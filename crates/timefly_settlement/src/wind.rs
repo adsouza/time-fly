@@ -646,7 +646,7 @@ mod tests {
                 style: Style::Medieval,
                 room_m: None,
             };
-            (site, layout::layout(&site))
+            (site, timefly_core::settlement::layout(&site))
         };
         let sites: Vec<_> = (0..12).map(village).collect();
         let mut survey = Survey::default();

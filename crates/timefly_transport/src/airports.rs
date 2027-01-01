@@ -148,22 +148,44 @@ fn propellers(a: &Airframe) -> Vec<Vec3> {
     }
 }
 
-fn aircraft(model: Model, gear: bool) -> Mesh {
-    let a = model.airframe();
-    let (l, w, d) = (a.length as f32, a.span as f32, a.diameter as f32);
-    let r = d / 2.;
-    let h = axis_height(&a);
-    let jet = is_jet(&a);
-    let mut body = Builder::default();
-    let mut paint = Builder::default();
-    let mut dark = Builder::default();
-    let mut metal = Builder::default();
+struct AircraftGeom<'a> {
+    model: Model,
+    a: &'a Airframe,
+    l: f32,
+    w: f32,
+    r: f32,
+    h: f32,
+    jet: bool,
+    tall: f32,
+    root_chord: f32,
+    tip_chord: f32,
+}
+
+fn aircraft_pod(b: &mut Builder, dk: &mut Builder, centre: Vec3, radius: f32, length: f32) {
+    b.prism(
+        centre - Vec3::X * length / 2.,
+        centre + Vec3::X * length / 2.,
+        radius,
+    );
+    dk.prism(
+        centre + Vec3::X * length / 2.,
+        centre + Vec3::X * (length / 2. + 0.05),
+        radius * 0.82,
+    );
+}
+
+fn aircraft_fuselage(
+    g: &AircraftGeom<'_>,
+    body: &mut Builder,
+    paint: &mut Builder,
+    dark: &mut Builder,
+) {
+    let (a, l, r, h, tall) = (g.a, g.l, g.r, g.h, g.tall);
     // Fuselage: a rounded nose, a long barrel and an upswept tail cone.
-    let tall = if a.deck >= 1. { 1.18 } else { 1. };
     let nose = if a.wing == Wing::Delta { 0.02 } else { 0.12 };
-    let barrel = if jet { 0.4 } else { 0.3 };
+    let barrel = if g.jet { 0.4 } else { 0.3 };
     profile(
-        &mut body,
+        body,
         &[
             [0.5 * l, h - 0.15 * r, nose * r, nose * r],
             [(0.5 - 0.05) * l, h - 0.05 * r, 0.62 * r * tall, 0.62 * r],
@@ -176,97 +198,113 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
     if a.deck > 0. && a.deck < 1. {
         let half = a.deck as f32 * l / 2.;
         oval(
-            &mut body,
+            body,
             Vec3::new(0.45 * l - half, h + 0.7 * r, 0.),
             Vec3::new(half, 0.78 * r, 0.8 * r),
         );
     }
     if a.gear == Gear::Hull {
         oval(
-            &mut paint,
+            paint,
             Vec3::new(0.05 * l, h - 0.55 * r, 0.),
             Vec3::new(0.42 * l, 0.5 * r, 0.9 * r),
         );
     }
     oval(
-        &mut dark,
+        dark,
         Vec3::new(0.44 * l, h + 0.35 * r, 0.),
         Vec3::new(0.035 * l, 0.3 * r, 0.86 * r),
     );
     // Windows and a cheatline in the period scheme's colour.
+    if l <= 12. {
+        return;
+    }
     let rows: &[f32] = if a.deck >= 1. { &[0.15, 0.85] } else { &[0.22] };
     for side in [-1., 1.] {
-        if l > 12. {
-            for &row in rows {
-                let mut x = -0.28 * l;
-                while x < 0.38 * l {
-                    dark.cuboid(
-                        Vec3::new(x, h + row * r * tall, side * r * 0.97),
-                        Vec3::new(0.32, 0.34, 0.12),
-                        Quat::IDENTITY,
-                    );
-                    x += if jet { 0.86 } else { 1.4 };
-                }
+        for &row in rows {
+            let mut x = -0.28 * l;
+            while x < 0.38 * l {
+                dark.cuboid(
+                    Vec3::new(x, h + row * r * tall, side * r * 0.97),
+                    Vec3::new(0.32, 0.34, 0.12),
+                    Quat::IDENTITY,
+                );
+                x += if g.jet { 0.86 } else { 1.4 };
             }
-            paint.cuboid(
-                Vec3::new(0.04 * l, h - 0.12 * r, side * r * 0.985),
-                Vec3::new(0.7 * l, 0.16 * r, 0.06),
-                Quat::IDENTITY,
-            );
         }
+        paint.cuboid(
+            Vec3::new(0.04 * l, h - 0.12 * r, side * r * 0.985),
+            Vec3::new(0.7 * l, 0.16 * r, 0.06),
+            Quat::IDENTITY,
+        );
     }
+}
+
+fn aircraft_tail(g: &AircraftGeom<'_>, paint: &mut Builder, metal: &mut Builder) {
+    let (a, l, w, r, h) = (g.a, g.l, g.w, g.r, g.h);
     // Fin and tailplane.
-    let fin_root = Vec3::new(if jet { -0.3 } else { -0.36 } * l, h + 0.6 * r * tall, 0.);
-    let fin_height = if jet { 0.17 * l } else { 0.12 * l + 0.6 };
-    let fin_sweep = if jet { 0.65 } else { 0.25 };
+    let fin_root = Vec3::new(
+        if g.jet { -0.3 } else { -0.36 } * l,
+        h + 0.6 * r * g.tall,
+        0.,
+    );
+    let fin_height = if g.jet { 0.17 * l } else { 0.12 * l + 0.6 };
+    let fin_sweep = if g.jet { 0.65 } else { 0.25 };
     let fin_tip = fin_root + Vec3::new(-fin_height * fin_sweep, fin_height, 0.);
-    let fin_chord = if jet { 0.15 * l } else { 0.12 * l };
+    let fin_chord = if g.jet { 0.15 * l } else { 0.12 * l };
     if a.wing == Wing::Delta {
         panel(
-            &mut paint,
+            paint,
             fin_root + Vec3::X * 0.05 * l,
             fin_tip,
             (0.18 * l, 0.05 * l),
             0.25,
             Vec3::Z,
         );
-    } else {
-        panel(
-            &mut paint,
-            fin_root,
-            fin_tip,
-            (fin_chord, fin_chord * 0.55),
-            (0.06 * r).max(0.12),
-            Vec3::Z,
-        );
-        let (tail_y, tail_x) = match a.tail {
-            Tail::T => (fin_tip.y, fin_tip.x + 0.02 * l),
-            Tail::Low => (h + 0.25 * r, -0.4 * l),
-        };
-        let tail_span = if jet { 0.36 * w } else { 0.34 * w };
-        let tail_chord = if jet { 0.1 * l } else { 0.11 * l };
-        for side in [-1., 1.] {
-            let root = Vec3::new(tail_x, tail_y, 0.);
-            let back = if jet { 0.45 } else { 0.1 };
-            let tip = root
-                + Vec3::new(
-                    -tail_span / 2. * back,
-                    0.02 * tail_span,
-                    side * tail_span / 2.,
-                );
-            panel(
-                &mut metal,
-                root,
-                tip,
-                (tail_chord, tail_chord * 0.45),
-                0.12,
-                Vec3::Y,
-            );
-        }
+        return;
     }
-    // Wings.
-    let mut wings = Builder::default();
-    let (root_chord, tip_chord) = wing_chords(&a);
+    panel(
+        paint,
+        fin_root,
+        fin_tip,
+        (fin_chord, fin_chord * 0.55),
+        (0.06 * r).max(0.12),
+        Vec3::Z,
+    );
+    let (tail_y, tail_x) = match a.tail {
+        Tail::T => (fin_tip.y, fin_tip.x + 0.02 * l),
+        Tail::Low => (h + 0.25 * r, -0.4 * l),
+    };
+    let tail_span = if g.jet { 0.36 * w } else { 0.34 * w };
+    let tail_chord = if g.jet { 0.1 * l } else { 0.11 * l };
+    for side in [-1., 1.] {
+        let root = Vec3::new(tail_x, tail_y, 0.);
+        let back = if g.jet { 0.45 } else { 0.1 };
+        let tip = root
+            + Vec3::new(
+                -tail_span / 2. * back,
+                0.02 * tail_span,
+                side * tail_span / 2.,
+            );
+        panel(
+            metal,
+            root,
+            tip,
+            (tail_chord, tail_chord * 0.45),
+            0.12,
+            Vec3::Y,
+        );
+    }
+}
+
+fn aircraft_wings(
+    g: &AircraftGeom<'_>,
+    wings: &mut Builder,
+    paint: &mut Builder,
+    dark: &mut Builder,
+    metal: &mut Builder,
+) {
+    let (a, l, w, r, h) = (g.a, g.l, g.w, g.r, g.h);
     let thick = (0.1 * r).max(0.12);
     for side in [-1., 1.] {
         if a.wing == Wing::Delta {
@@ -276,74 +314,81 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
             metal.add(&[apex, tip, tail], &[[0, 1, 2], [0, 2, 1]]);
             continue;
         }
-        let root = wing_at(&a, 0., side);
-        let tip = wing_at(&a, 1., side);
+        let root = wing_at(a, 0., side);
+        let tip = wing_at(a, 1., side);
         panel(
-            &mut wings,
+            wings,
             root,
             tip,
-            (root_chord, tip_chord),
+            (g.root_chord, g.tip_chord),
             thick,
             Vec3::Y,
         );
         if a.winglets {
-            let up = tip + Vec3::new(-0.3 * tip_chord, 0.06 * w, side * 0.01 * w);
+            let up = tip + Vec3::new(-0.3 * g.tip_chord, 0.06 * w, side * 0.01 * w);
             panel(
-                &mut paint,
+                paint,
                 tip,
                 up,
-                (tip_chord, tip_chord * 0.5),
+                (g.tip_chord, g.tip_chord * 0.5),
                 0.1,
                 Vec3::Z,
             );
         }
-        match a.wing {
-            Wing::Biplane => {
-                let lower = |f: f32| wing_at(&a, f, side) - Vec3::Y * (h + r + 0.9 - (h - 0.7 * r));
-                panel(
-                    &mut wings,
-                    lower(0.),
-                    lower(0.92),
-                    (root_chord, tip_chord),
-                    thick,
-                    Vec3::Y,
-                );
-                for f in [0.35, 0.7] {
-                    let top = wing_at(&a, f, side) - Vec3::X * root_chord * 0.4;
-                    let bottom = lower(f) - Vec3::X * root_chord * 0.4;
-                    dark.prism(bottom, top, 0.06);
-                }
-            }
-            Wing::Parasol => {
-                for x in [0., -root_chord * 0.6] {
-                    let top = wing_at(&a, 0.12, side) + Vec3::X * x;
-                    dark.prism(Vec3::new(top.x, h + r * 0.9, side * r * 0.6), top, 0.06);
-                }
-            }
-            Wing::High if !jet && w < 24. => {
-                // Light and older high wings are braced by a strut.
-                let top = wing_at(&a, 0.5, side) - Vec3::X * root_chord * 0.5;
-                dark.prism(Vec3::new(top.x, h - 0.7 * r, side * r * 0.9), top, 0.07);
-            }
-            _ => {}
-        }
+        aircraft_wing_bracing(g, side, thick, wings, dark);
     }
-    // Engines.
-    let pod = |b: &mut Builder, dk: &mut Builder, centre: Vec3, radius: f32, length: f32| {
-        b.prism(
-            centre - Vec3::X * length / 2.,
-            centre + Vec3::X * length / 2.,
-            radius,
-        );
-        dk.prism(
-            centre + Vec3::X * length / 2.,
-            centre + Vec3::X * (length / 2. + 0.05),
-            radius * 0.82,
-        );
-    };
+}
+
+fn aircraft_wing_bracing(
+    g: &AircraftGeom<'_>,
+    side: f32,
+    thick: f32,
+    wings: &mut Builder,
+    dark: &mut Builder,
+) {
+    let (a, w, r, h) = (g.a, g.w, g.r, g.h);
+    match a.wing {
+        Wing::Biplane => {
+            let lower = |f: f32| wing_at(a, f, side) - Vec3::Y * (h + r + 0.9 - (h - 0.7 * r));
+            panel(
+                wings,
+                lower(0.),
+                lower(0.92),
+                (g.root_chord, g.tip_chord),
+                thick,
+                Vec3::Y,
+            );
+            for f in [0.35, 0.7] {
+                let top = wing_at(a, f, side) - Vec3::X * g.root_chord * 0.4;
+                let bottom = lower(f) - Vec3::X * g.root_chord * 0.4;
+                dark.prism(bottom, top, 0.06);
+            }
+        }
+        Wing::Parasol => {
+            for x in [0., -g.root_chord * 0.6] {
+                let top = wing_at(a, 0.12, side) + Vec3::X * x;
+                dark.prism(Vec3::new(top.x, h + r * 0.9, side * r * 0.6), top, 0.06);
+            }
+        }
+        Wing::High if !g.jet && w < 24. => {
+            // Light and older high wings are braced by a strut.
+            let top = wing_at(a, 0.5, side) - Vec3::X * g.root_chord * 0.5;
+            dark.prism(Vec3::new(top.x, h - 0.7 * r, side * r * 0.9), top, 0.07);
+        }
+        _ => {}
+    }
+}
+
+fn aircraft_engines(
+    g: &AircraftGeom<'_>,
+    paint: &mut Builder,
+    dark: &mut Builder,
+    metal: &mut Builder,
+) {
+    let (a, l, r, h) = (g.a, g.l, g.r, g.h);
     match a.engines {
         Engines::WingJets(_) | Engines::WingAndFin if a.wing != Wing::Delta => {
-            let rn = if model == Model::B737Original {
+            let rn = if g.model == Model::B737Original {
                 0.3 * r
             } else if a.engines == Engines::WingJets(4) {
                 0.42 * r
@@ -357,20 +402,20 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
             };
             for side in [-1., 1.] {
                 for &f in stations {
-                    let le = wing_at(&a, f, side);
+                    let le = wing_at(a, f, side);
                     let length = 3.6 * rn;
                     let c = Vec3::new(le.x + 0.15 * length, le.y - rn * 0.8, le.z);
-                    pod(&mut paint, &mut dark, c, rn, length);
+                    aircraft_pod(paint, dark, c, rn, length);
                     metal.prism(
                         c + Vec3::Y * rn * 0.6,
-                        le - Vec3::X * 0.2 * root_chord,
+                        le - Vec3::X * 0.2 * g.root_chord,
                         0.25,
                     );
                 }
             }
             if a.engines == Engines::WingAndFin {
                 let c = Vec3::new(-0.39 * l, h + r + 1.1 * rn, 0.);
-                pod(&mut paint, &mut dark, c, rn * 0.95, 3.6 * rn);
+                aircraft_pod(paint, dark, c, rn * 0.95, 3.6 * rn);
             }
         }
         Engines::WingJets(_) | Engines::WingAndFin => {
@@ -383,65 +428,89 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
                 );
             }
         }
-        Engines::Rear(n) => {
-            let rn = 0.4 * r;
-            let x = -0.3 * l;
-            for side in [-1., 1.] {
-                let pairs: &[f32] = if n == 4 { &[-1.05, 1.05] } else { &[0.] };
-                for &dy in pairs {
-                    let c = Vec3::new(x, h + 0.3 * r + dy * rn, side * (r + rn * 1.15));
-                    pod(&mut paint, &mut dark, c, rn, 3.8 * rn);
-                    metal.prism(
-                        c - Vec3::Z * side * rn,
-                        c - Vec3::Z * side * (rn + 0.4 * r),
-                        0.2,
-                    );
-                }
-            }
-            if n == 3 {
-                pod(
-                    &mut paint,
-                    &mut dark,
-                    Vec3::new(x - 0.02 * l, h + r * tall + rn * 0.4, 0.),
-                    rn * 0.85,
-                    3.4 * rn,
-                );
-            }
-        }
+        Engines::Rear(n) => aircraft_rear_engines(g, n, paint, dark, metal),
         Engines::Nose | Engines::Trimotor | Engines::WingProps(_) => {
-            for (i, hub) in propellers(&a).into_iter().enumerate() {
-                if i == 0 && matches!(a.engines, Engines::Nose | Engines::Trimotor) {
-                    // The nose engine is the front of the fuselage.
-                    continue;
-                }
-                let nacelle = 0.07 * a.prop as f32 + 0.35;
-                let length = (0.09 * l).max(1.6);
-                pod(
-                    &mut paint,
-                    &mut dark,
-                    hub - Vec3::X * (length / 2. + 0.15),
-                    nacelle,
-                    length,
-                );
-            }
-            if matches!(a.engines, Engines::Nose | Engines::Trimotor) {
-                dark.prism(
-                    Vec3::new(0.5 * l, h - 0.15 * r, 0.),
-                    Vec3::new(0.5 * l + 0.25, h - 0.15 * r, 0.),
-                    0.18,
-                );
-            }
+            aircraft_prop_engines(g, paint, dark);
         }
     }
+}
+
+fn aircraft_rear_engines(
+    g: &AircraftGeom<'_>,
+    n: u8,
+    paint: &mut Builder,
+    dark: &mut Builder,
+    metal: &mut Builder,
+) {
+    let (l, r, h, tall) = (g.l, g.r, g.h, g.tall);
+    let rn = 0.4 * r;
+    let x = -0.3 * l;
+    for side in [-1., 1.] {
+        let pairs: &[f32] = if n == 4 { &[-1.05, 1.05] } else { &[0.] };
+        for &dy in pairs {
+            let c = Vec3::new(x, h + 0.3 * r + dy * rn, side * (r + rn * 1.15));
+            aircraft_pod(paint, dark, c, rn, 3.8 * rn);
+            metal.prism(
+                c - Vec3::Z * side * rn,
+                c - Vec3::Z * side * (rn + 0.4 * r),
+                0.2,
+            );
+        }
+    }
+    if n == 3 {
+        aircraft_pod(
+            paint,
+            dark,
+            Vec3::new(x - 0.02 * l, h + r * tall + rn * 0.4, 0.),
+            rn * 0.85,
+            3.4 * rn,
+        );
+    }
+}
+
+fn aircraft_prop_engines(g: &AircraftGeom<'_>, paint: &mut Builder, dark: &mut Builder) {
+    let (a, l, r, h) = (g.a, g.l, g.r, g.h);
+    for (i, hub) in propellers(a).into_iter().enumerate() {
+        if i == 0 && matches!(a.engines, Engines::Nose | Engines::Trimotor) {
+            // The nose engine is the front of the fuselage.
+            continue;
+        }
+        let nacelle = 0.07 * a.prop as f32 + 0.35;
+        let length = (0.09 * l).max(1.6);
+        aircraft_pod(
+            paint,
+            dark,
+            hub - Vec3::X * (length / 2. + 0.15),
+            nacelle,
+            length,
+        );
+    }
+    if matches!(a.engines, Engines::Nose | Engines::Trimotor) {
+        dark.prism(
+            Vec3::new(0.5 * l, h - 0.15 * r, 0.),
+            Vec3::new(0.5 * l + 0.25, h - 0.15 * r, 0.),
+            0.18,
+        );
+    }
+}
+
+fn aircraft_gear(
+    g: &AircraftGeom<'_>,
+    gear: bool,
+    paint: &mut Builder,
+    dark: &mut Builder,
+    metal: &mut Builder,
+) {
+    let (a, l, w, r, h) = (g.a, g.l, g.w, g.r, g.h);
     // Undercarriage, floats or hull floats.
     let fixed =
-        matches!(a.gear, Gear::Tailwheel) || matches!(model, Model::Cessna172 | Model::Caravan);
+        matches!(a.gear, Gear::Tailwheel) || matches!(g.model, Model::Cessna172 | Model::Caravan);
     match a.gear {
         Gear::Floats => {
             for side in [-1., 1.] {
                 let z = side * (0.12 * w).max(1.3);
                 oval(
-                    &mut paint,
+                    paint,
                     Vec3::new(0.03 * l, 0.35, z),
                     Vec3::new(0.38 * l, 0.35, 0.38),
                 );
@@ -456,9 +525,9 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
         }
         Gear::Hull => {
             for side in [-1., 1.] {
-                let tip = wing_at(&a, 0.8, side);
+                let tip = wing_at(a, 0.8, side);
                 oval(
-                    &mut paint,
+                    paint,
                     Vec3::new(tip.x - 0.5, 0.25, tip.z),
                     Vec3::new(1.2, 0.3, 0.3),
                 );
@@ -469,60 +538,91 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
                 );
             }
         }
-        _ if gear || fixed => {
-            let wheel = ((h - r) * 0.42).clamp(0.25, 0.75);
-            let (main_x, front_x, track) = if a.gear == Gear::Tailwheel {
-                (0.2 * l, -0.46 * l, (0.11 * w).max(1.1))
-            } else if a.wing == Wing::High {
-                (-0.02 * l, 0.36 * l, 0.95 * r)
-            } else {
-                (-0.04 * l, 0.38 * l, (0.09 * w).max(r * 0.8))
-            };
-            for side in [-1., 1.] {
-                let z = side * track;
-                metal.prism(
-                    Vec3::new(main_x, h - 0.8 * r, z * 0.6),
-                    Vec3::new(main_x, wheel, z),
-                    wheel * 0.25,
-                );
-                oval(
-                    &mut dark,
-                    Vec3::new(main_x, wheel, z),
-                    Vec3::new(wheel, wheel, wheel * 0.6),
-                );
-                if a.wake >= Wake::Heavy {
-                    oval(
-                        &mut dark,
-                        Vec3::new(main_x - 2.5 * wheel, wheel, z),
-                        Vec3::new(wheel, wheel, wheel * 0.6),
-                    );
-                }
-            }
-            let small = wheel * if a.gear == Gear::Tailwheel { 0.45 } else { 0.8 };
-            let y = if a.gear == Gear::Tailwheel {
-                h + 0.4 * r
-            } else {
-                h - 0.8 * r
-            };
-            metal.prism(
-                Vec3::new(front_x, y, 0.),
-                Vec3::new(front_x, small, 0.),
-                small * 0.25,
-            );
-            oval(
-                &mut dark,
-                Vec3::new(front_x, small, 0.),
-                Vec3::new(small, small, small * 0.6),
-            );
-        }
+        _ if gear || fixed => aircraft_wheels(g, dark, metal),
         _ => {}
     }
+}
+
+fn aircraft_wheels(g: &AircraftGeom<'_>, dark: &mut Builder, metal: &mut Builder) {
+    let (a, l, w, r, h) = (g.a, g.l, g.w, g.r, g.h);
+    let wheel = ((h - r) * 0.42).clamp(0.25, 0.75);
+    let (main_x, front_x, track) = if a.gear == Gear::Tailwheel {
+        (0.2 * l, -0.46 * l, (0.11 * w).max(1.1))
+    } else if a.wing == Wing::High {
+        (-0.02 * l, 0.36 * l, 0.95 * r)
+    } else {
+        (-0.04 * l, 0.38 * l, (0.09 * w).max(r * 0.8))
+    };
+    for side in [-1., 1.] {
+        let z = side * track;
+        metal.prism(
+            Vec3::new(main_x, h - 0.8 * r, z * 0.6),
+            Vec3::new(main_x, wheel, z),
+            wheel * 0.25,
+        );
+        oval(
+            dark,
+            Vec3::new(main_x, wheel, z),
+            Vec3::new(wheel, wheel, wheel * 0.6),
+        );
+        if a.wake >= Wake::Heavy {
+            oval(
+                dark,
+                Vec3::new(main_x - 2.5 * wheel, wheel, z),
+                Vec3::new(wheel, wheel, wheel * 0.6),
+            );
+        }
+    }
+    let small = wheel * if a.gear == Gear::Tailwheel { 0.45 } else { 0.8 };
+    let y = if a.gear == Gear::Tailwheel {
+        h + 0.4 * r
+    } else {
+        h - 0.8 * r
+    };
+    metal.prism(
+        Vec3::new(front_x, y, 0.),
+        Vec3::new(front_x, small, 0.),
+        small * 0.25,
+    );
+    oval(
+        dark,
+        Vec3::new(front_x, small, 0.),
+        Vec3::new(small, small, small * 0.6),
+    );
+}
+
+fn aircraft(model: Model, gear: bool) -> Mesh {
+    let a = model.airframe();
+    let (l, w, d) = (a.length as f32, a.span as f32, a.diameter as f32);
+    let (root_chord, tip_chord) = wing_chords(&a);
+    let g = AircraftGeom {
+        model,
+        a: &a,
+        l,
+        w,
+        r: d / 2.,
+        h: axis_height(&a),
+        jet: is_jet(&a),
+        tall: if a.deck >= 1. { 1.18 } else { 1. },
+        root_chord,
+        tip_chord,
+    };
+    let mut body = Builder::default();
+    let mut paint = Builder::default();
+    let mut dark = Builder::default();
+    let mut metal = Builder::default();
+    let mut wings = Builder::default();
+    aircraft_fuselage(&g, &mut body, &mut paint, &mut dark);
+    aircraft_tail(&g, &mut paint, &mut metal);
+    aircraft_wings(&g, &mut wings, &mut paint, &mut dark, &mut metal);
+    aircraft_engines(&g, &mut paint, &mut dark, &mut metal);
+    aircraft_gear(&g, gear, &mut paint, &mut dark, &mut metal);
     coloured_mesh([
         (body, a.body),
         (paint, a.paint),
         (dark, [30, 40, 46]),
         (metal, [172, 179, 180]),
-        (wings, if jet { [172, 179, 180] } else { a.body }),
+        (wings, if g.jet { [172, 179, 180] } else { a.body }),
     ])
 }
 fn buildings(r: &Strip) -> (f32, f32, f32) {

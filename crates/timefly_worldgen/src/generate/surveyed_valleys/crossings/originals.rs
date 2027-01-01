@@ -49,6 +49,11 @@ impl Site<'_> {
     }
 
     pub(super) fn original(&mut self, name: &str) {
+        let _ =
+            self.original_part_1(name) || self.original_part_2(name) || self.original_part_3(name);
+    }
+
+    fn original_part_1(&mut self, name: &str) -> bool {
         match name {
             "queensboro-bridge" => {
                 // Roosevelt Island separates the two cantilever spans.
@@ -172,6 +177,13 @@ impl Site<'_> {
                 self.landing(-162.5, 0., 9.8, 8., 29.);
                 self.landing(162.5, 0., 12., 8., 29.);
             }
+            _ => return false,
+        }
+        true
+    }
+
+    fn original_part_2(&mut self, name: &str) -> bool {
+        match name {
             "sandiego-san-diegocoronado-bridge" => {
                 self.landing(-1110., -368., 7., 22., 50.);
                 self.landing(1181., -196., 12., 22., 65.);
@@ -266,6 +278,13 @@ impl Site<'_> {
                 self.course(&[[95., 105.], [55., 66.], [0., 34.], [0., 0.]], 27.);
                 self.course(&[[0., -89.], [0., -178.]], 109.);
             }
+            _ => return false,
+        }
+        true
+    }
+
+    fn original_part_3(&mut self, name: &str) -> bool {
+        match name {
             "singapore-helix-bridge" => self.quay(140., 7., 119., 104.),
             "rome-ponte-santangelo" => {
                 // The river itself passes under the bridge (`lead_river_to`), aslant. Widen it to
@@ -322,7 +341,8 @@ impl Site<'_> {
                     82.,
                 );
             }
-            _ => {}
+            _ => return false,
         }
+        true
     }
 }

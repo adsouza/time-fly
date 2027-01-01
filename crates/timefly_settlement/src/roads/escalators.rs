@@ -126,7 +126,11 @@ mod tests {
             (50.4, 0., true),
             (52., 0., false),
         ] {
-            assert_eq!(under(DVec2::new(x, z), &flights), over, "{x}, {z}");
+            assert_eq!(
+                crate::tile_types::escalator_under(DVec2::new(x, z), &flights),
+                over,
+                "{x}, {z}"
+            );
         }
     }
 

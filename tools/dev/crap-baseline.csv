@@ -1,13 +1,1 @@
 key,cc,crap
-crates/timefly_transport/src/airports.rs::aircraft,72,72.0
-crates/timefly_shell/src/audio/cues.rs::Cue::files,41,41.0
-crates/timefly_railways/src/traffic/models/trams.rs::Paint::tram,58,58.0
-crates/timefly_ships/src/kits.rs::kit,47,47.0
-crates/timefly_core/src/aviation/fleet.rs::Model::airframe,55,55.0
-crates/timefly_core/src/vegetation/mix.rs::shrubs,65,65.0
-crates/timefly_core/src/vegetation/mix.rs::trees,67,67.12
-crates/timefly_settlement/src/meshes/regional.rs::mesh,122,122.0
-crates/timefly_wildlife/src/cenozoic.rs::beast,50,50.0
-crates/timefly_wildlife/src/modern.rs::quadruped_in,95,95.0
-crates/timefly_worldgen/src/generate/surveyed_valleys/crossings.rs::Site<'_>::fit,45,45.0
-crates/timefly_worldgen/src/generate/surveyed_valleys/crossings/originals.rs::Site<'_>::original,42,42.02
