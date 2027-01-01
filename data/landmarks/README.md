@@ -1618,6 +1618,12 @@ Venterskroon in the Vredefort Dome and the cableway over the Makhonjwa mountains
 module. The models are in
 [`world/fossils/`](../../crates/timefly_landmarks_americas/src/world/fossils/mod.rs).
 
+**Savannas and lakes of Africa (ranks 2261 to 2270)** is the sixty-third group: Gong Rock in the Serengeti, Selous's
+grave at Beho Beho in Nyerere park, the great Nile migration in Badingilo, Central Island in Lake Turkana, the geysers
+of Lake Bogoria, Koumbala in Manovo-Gounda St Floris, the pool of Bali in Pendjari, the research station in Comoé,
+Simenti in Niokolo-Koba and the pelican island of Djoudj. All ten are in one module. The models are in
+[`world/grassland/`](../../crates/timefly_landmarks_africa/src/world/grassland/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

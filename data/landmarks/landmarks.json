@@ -217673,6 +217673,752 @@
           ]
         }
       ]
+    },
+    {
+      "id": "moru-gong-rock",
+      "outside_city": true,
+      "rank": 2261,
+      "group": "moru-gong-rock",
+      "name": "Gong Rock, Serengeti",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.71762,
+        34.79446
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "moru-gong-rock",
+            "phase": "lions"
+          },
+          "caption": "there's miles of grass and one heap of stones, so the lions have got it. A million and a half wildebeest go past looking the other way, and whistling",
+          "top_m": 20.5,
+          "sources": [
+            "https://africadreamsafaris.com/moru-kopjes (the stone that rings, the paintings, and the rhinos: two females left, the bull that walked 70 miles, 19 now)",
+            "https://en.wikipedia.org/wiki/Serengeti_National_Park (the park of 1951; 1.5 million wildebeest; 3,000 lions)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where each boulder and tree stands; the year"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moru-gong-rock",
+            "phase": "moran"
+          },
+          "caption": "if you hit this one with a stone it goes bong. You can hear it for miles, and nobody's ever said come in. The young men have been round the side painting their shields on the wall, and an elephant, so it isn't left out",
+          "top_m": 19.6,
+          "sources": [
+            "https://africadreamsafaris.com/moru-kopjes (the stone that rings, the paintings, and the rhinos: two females left, the bull that walked 70 miles, 19 now)",
+            "Builder's estimates: when the pictures were painted; they're moved here from the next kopje but one; the cattle"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moru-gong-rock",
+            "phase": "two"
+          },
+          "caption": "there are two rhinos left. They're both ladies. I don't know if anybody's told them. They stay close together and they don't go bong",
+          "top_m": 19.6,
+          "sources": [
+            "https://africadreamsafaris.com/moru-kopjes (the stone that rings, the paintings, and the rhinos: two females left, the bull that walked 70 miles, 19 now)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moru-gong-rock",
+            "phase": "now"
+          },
+          "caption": "one of them walked here from the crater next door. It was seventy miles, and he just had a feeling. Now there are nineteen, and they've each got their own policeman",
+          "top_m": 19.6,
+          "sources": [
+            "https://africadreamsafaris.com/moru-kopjes (the stone that rings, the paintings, and the rhinos: two females left, the bull that walked 70 miles, 19 now)",
+            "https://en.wikipedia.org/wiki/Serengeti_National_Park (the park of 1951; 1.5 million wildebeest; 3,000 lions)",
+            "https://whc.unesco.org/en/list/156",
+            "Builder's estimates: the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selous-grave",
+      "outside_city": true,
+      "rank": 2262,
+      "group": "selous-grave",
+      "name": "Selous's Grave, Beho Beho",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -7.67321,
+        37.95024
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "selous-grave",
+            "phase": "quiet"
+          },
+          "caption": "there's nobody here except elephants. They come by at about the same time every day, and they stop under this tree, and then they remember where they were going",
+          "top_m": 12.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Battle_of_Behobeho (Selous's death in January 1917)",
+            "Builder's estimates: the trees and the elephants; the year"
+          ]
+        },
+        {
+          "from": 1917,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "selous-grave",
+            "phase": "stone"
+          },
+          "caption": "a man called Frederick's under this stone. He was sixty-five and he needn't have come to the war at all. He knew about elephants, and he collected butterflies. They named everything as far as you can see after him, and it's very quiet",
+          "top_m": 12.1,
+          "sources": [
+            "https://www.cwgc.org/find-a-cemetery/cemetery/5001015 (the grave's place)",
+            "https://en.wikipedia.org/wiki/Battle_of_Behobeho (Selous's death in January 1917)",
+            "https://whc.unesco.org/en/list/199",
+            "Builder's estimates: the stone's look and when it was laid; the trees; his age and the butterflies are well known, but these pages don't say them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "great-nile-migration",
+      "outside_city": true,
+      "rank": 2263,
+      "group": "great-nile-migration",
+      "name": "The Great Nile Migration, Badingilo",
+      "category": "Natural landmarks",
+      "anchor": [
+        5.9,
+        32.1
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          422,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "great-nile-migration",
+            "phase": "many"
+          },
+          "caption": "everybody's going that way. I asked one of them why and it said that everybody was. The ones in black coats with white ears are the gentlemen. There's no end to it. I waited",
+          "top_m": 9.0,
+          "sources": [
+            "https://www.nationalgeographic.com/animals/article/south-sudan-antelope-largest-overland-migration (six million antelope in 2023, counted from 330,000 photographs; 133,000 elephants in the 1970s and few now; the count of 2007)",
+            "Builder's estimates: this is one place out of a very long walk; the pool; the year"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "great-nile-migration",
+            "phase": "few"
+          },
+          "caption": "there's a war, so nobody's come to look for years. The elephants have nearly all gone. The rest are still going that way. They didn't put it off",
+          "top_m": 9.0,
+          "sources": [
+            "https://www.nationalgeographic.com/animals/article/south-sudan-antelope-largest-overland-migration (six million antelope in 2023, counted from 330,000 photographs; 133,000 elephants in the 1970s and few now; the count of 2007)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "great-nile-migration",
+            "phase": "counted"
+          },
+          "caption": "somebody's counted them at last. They flew up and down for two weeks and took three hundred and thirty thousand photographs, and there are six million. Then one of them moved",
+          "top_m": 9.3,
+          "sources": [
+            "https://www.nationalgeographic.com/animals/article/south-sudan-antelope-largest-overland-migration (six million antelope in 2023, counted from 330,000 photographs; 133,000 elephants in the 1970s and few now; the count of 2007)",
+            "https://whc.unesco.org/en/list/1808",
+            "Builder's estimates: the tents and the mast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-island-craters",
+      "outside_city": true,
+      "rank": 2264,
+      "group": "central-island-craters",
+      "name": "Central Island, Lake Turkana",
+      "category": "Natural landmarks",
+      "anchor": [
+        3.49611,
+        36.0365
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          3014,
+          2534
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 362,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "central-island-craters",
+            "phase": "quiet"
+          },
+          "caption": "it's a volcano with a lake round it, and it's got three lakes in it, so it's winning. One's for flamingos and one's for crocodiles. Someone thought about that",
+          "top_m": 196.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Island (the island's size and height, the craters, the sulphur in the 1930s and 1974)",
+            "https://www.turkanabasin.org/2014/10/trip-to-central-island/ (the three lakes: one with flamingos and no fish, one with crocodiles)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the hills' shape; the year"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-island-craters",
+            "phase": "smoke"
+          },
+          "caption": "the ground's gone yellow and it's puffing. The crocodiles have been here for millions of years, and they've seen this before, and they've closed one eye",
+          "top_m": 407.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Island (the island's size and height, the craters, the sulphur in the 1930s and 1974)",
+            "Builder's estimates: how much smoke there is, and that it goes on the whole time"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "central-island-craters",
+            "phase": "boats"
+          },
+          "caption": "people come over in a boat. It takes an hour. They look at the baby flamingos, which are grey and cross, and then someone says are there crocodiles, and they all look at the boat",
+          "top_m": 196.4,
+          "sources": [
+            "https://www.turkanabasin.org/2014/10/trip-to-central-island/ (the three lakes: one with flamingos and no fish, one with crocodiles)",
+            "https://whc.unesco.org/en/list/801",
+            "Builder's estimates: the two boats and the landing place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bogoria-geysers",
+      "outside_city": true,
+      "rank": 2265,
+      "group": "bogoria-geysers",
+      "name": "The Geysers, Lake Bogoria",
+      "category": "Natural landmarks",
+      "anchor": [
+        0.2285,
+        36.0931
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          282,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 993,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bogoria-geysers",
+            "phase": "quiet"
+          },
+          "caption": "the ground's boiling. Nobody's put anything in. There are two million flamingos standing in the next bit along, in warm soup, eating the soup, and going pink",
+          "top_m": 14.4,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Lake_Bogoria (the springs at Loburu, geysers up to 5 m, two million flamingos, James Hannington in 1885, the lake's rise by 2020)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: each geyser's place and height; the year"
+          ]
+        },
+        {
+          "from": 1885,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bogoria-geysers",
+            "phase": "bishop"
+          },
+          "caption": "a bishop's come by. He's got a very long way to walk and he isn't going to get there, but he doesn't know. He's looking at the flamingos. They call the lake after him for a while, and then they give it back",
+          "top_m": 14.4,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Lake_Bogoria (the springs at Loburu, geysers up to 5 m, two million flamingos, James Hannington in 1885, the lake's rise by 2020)",
+            "Builder's estimates: where he stood and who was with him"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bogoria-geysers",
+            "phase": "high"
+          },
+          "caption": "the lake's got up and come over here to see what all the noise is. Two of the geysers are going off under the water now. It's like someone blowing in a milk-shake",
+          "top_m": 13.6,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Lake_Bogoria (the springs at Loburu, geysers up to 5 m, two million flamingos, James Hannington in 1885, the lake's rise by 2020)",
+            "https://whc.unesco.org/en/list/1060",
+            "Builder's estimates: which springs are under the water, and how far the lake came up here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manovo-koumbala",
+      "outside_city": true,
+      "rank": 2266,
+      "group": "manovo-koumbala",
+      "name": "Koumbala, Manovo-Gounda St Floris",
+      "category": "Natural landmarks",
+      "anchor": [
+        8.4996,
+        21.2577
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "manovo-koumbala",
+            "phase": "herd"
+          },
+          "caption": "there's a big round rock, and there are so many elephants that they've got to take turns with it. Two rhinos are having an argument about whose bush it is. There are lots of bushes",
+          "top_m": 24.1,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/manovo-gounda-st-floris-national-park/ (the park of 1979, tourism until 1996, the elephants down by 95% by 2006, the rhinos gone)",
+            "Builder's estimates: the rock and the trees; the year"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "manovo-koumbala",
+            "phase": "camp"
+          },
+          "caption": "they've cut the grass in a very long line so that a plane can sit on it. People climb out and say where are the elephants, and the elephants are behind them. There aren't as many as there were",
+          "top_m": 24.1,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/manovo-gounda-st-floris-national-park/ (the park of 1979, tourism until 1996, the elephants down by 95% by 2006, the rhinos gone)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the huts, the hall and the plane; that the airstrip is from this year"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "manovo-koumbala",
+            "phase": "shut"
+          },
+          "caption": "it isn't safe, so nobody comes. The roofs have fallen in and the trees are coming down the runway, very slowly, with their arms out. There's an elephant and a small one. They're keeping it down",
+          "top_m": 24.1,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/manovo-gounda-st-floris-national-park/ (the park of 1979, tourism until 1996, the elephants down by 95% by 2006, the rhinos gone)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/475",
+            "Builder's estimates: what is left of the camp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pendjari-waterhole",
+      "outside_city": true,
+      "rank": 2267,
+      "group": "pendjari-waterhole",
+      "name": "Mare Bali, Pendjari",
+      "category": "Natural landmarks",
+      "anchor": [
+        11.20434,
+        1.50602
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "pendjari-waterhole",
+            "phase": "quiet"
+          },
+          "caption": "it hasn't rained for months and this is the only water left. So everyone's here. The crocodiles are being ever so good. The antelopes are drinking with their eyes open",
+          "top_m": 9.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pendjari_National_Park (the animals, the numbers and the trees)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the pool's outline; how many of each there are; the year"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pendjari-waterhole",
+            "phase": "hide"
+          },
+          "caption": "there's a hut on legs, and people sit in it all day and whisper. The hippos think it's a very tall animal with a lot of small shy ones inside. They're not wrong",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pendjari_National_Park (the animals, the numbers and the trees)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/749",
+            "Builder's estimates: the hut's look and its year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comoe-station",
+      "outside_city": true,
+      "rank": 2268,
+      "group": "comoe-station",
+      "name": "The Research Station, Comoé",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        8.76969,
+        -3.78944
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "comoe-station",
+            "phase": "quiet"
+          },
+          "caption": "there are towers here already. Ants built them, or something like ants. They've got a cellar and a nursery and a garden, and a draught going up the middle to keep it cool. I went in and I was asked to leave",
+          "top_m": 10.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Como%C3%A9_National_Park_Research_Station (the camp of 1989; the station of 2002, shut the same year by the war and open again in 2014; 14 houses, the laboratory and the water tower)",
+            "Builder's estimates: the termite towers' places and the trees; the year"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "comoe-station",
+            "phase": "camp"
+          },
+          "caption": "a professor's come to look at the ants. He's put up seven tents and a table. The ants have come to look at the table",
+          "top_m": 10.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Como%C3%A9_National_Park_Research_Station (the camp of 1989; the station of 2002, shut the same year by the war and open again in 2014; 14 houses, the laboratory and the water tower)",
+            "Builder's estimates: the tents, their number and the table"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "comoe-station",
+            "phase": "open"
+          },
+          "caption": "they built it properly, and it was open for about six months, and then there was a war for ten years. Now it's back, with a shower. The ants didn't stop. They've got notes on the whole thing",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Como%C3%A9_National_Park_Research_Station (the camp of 1989; the station of 2002, shut the same year by the war and open again in 2014; 14 houses, the laboratory and the water tower)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/227",
+            "Builder's estimates: where each house stands and what it looks like; the chimpanzees at the edge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "niokolo-simenti",
+      "outside_city": true,
+      "rank": 2269,
+      "group": "niokolo-simenti",
+      "name": "Simenti, Niokolo-Koba",
+      "category": "Natural landmarks",
+      "anchor": [
+        13.02636,
+        -13.29349
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "niokolo-simenti",
+            "phase": "quiet"
+          },
+          "caption": "the river comes round this corner very slowly, because of the hippos. They're not doing anything. They've been not doing anything since breakfast. You can see their eyes",
+          "top_m": 22.7,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/niokolo-koba-national-park/ (the hunting reserve of 1926, the park of 1954 and the hotel at Simenti)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the trees; how many hippos there are; the year"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "niokolo-simenti",
+            "phase": "hunt"
+          },
+          "caption": "it's a reserve. I thought that was good, but it's a hunting reserve. It's reserved for the ones with the guns. The hippos have gone down a bit",
+          "top_m": 22.7,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/niokolo-koba-national-park/ (the hunting reserve of 1926, the park of 1954 and the hotel at Simenti)",
+            "Builder's estimates: the tents and that they stood here"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "niokolo-simenti",
+            "phase": "hotel"
+          },
+          "caption": "they've changed their minds, so now you can only look. There's a hotel. The baboons come at four o'clock for whatever's on the table, and the warthogs mow the lawn on their knees",
+          "top_m": 22.7,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/niokolo-koba-national-park/ (the hunting reserve of 1926, the park of 1954 and the hotel at Simenti)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/153",
+            "Builder's estimates: the hotel's year and look; the huts; the warthogs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "djoudj-pelicans",
+      "outside_city": true,
+      "rank": 2270,
+      "group": "djoudj-pelicans",
+      "name": "The Pelican Island, Djoudj",
+      "category": "Natural landmarks",
+      "anchor": [
+        16.4178,
+        -16.27
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "djoudj-pelicans",
+            "phase": "quiet"
+          },
+          "caption": "it's a very small island and it's completely full of pelicans. If one comes home, everybody's got to breathe in. The big brown ones that shout are the babies",
+          "top_m": 3.5,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/djoudj-national-bird-sanctuary/ (the park of 1971; 10,000 white pelicans; the islets and platforms built for their nests; the canoes)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the island's size; that it was here so early; the year"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "djoudj-pelicans",
+            "phase": "park"
+          },
+          "caption": "it's a park now, and people come in a boat. The pelicans aren't bothered. They go fishing in a line, all at once, like people doing a dance they've known for years",
+          "top_m": 3.5,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/djoudj-national-bird-sanctuary/ (the park of 1971; 10,000 white pelicans; the islets and platforms built for their nests; the canoes)",
+            "Builder's estimates: the boat's look"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "djoudj-pelicans",
+            "phase": "raised"
+          },
+          "caption": "somebody built a dam, and the water went up and down at the wrong times, and the eggs got wet. So they've made the island taller, by hand, for ten thousand pelicans. Nobody's said thank you. It isn't that sort of island",
+          "top_m": 3.5,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/djoudj-national-bird-sanctuary/ (the park of 1971; 10,000 white pelicans; the islets and platforms built for their nests; the canoes)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "https://whc.unesco.org/en/list/25",
+            "Builder's estimates: the year and the look of the raised edge"
+          ]
+        }
+      ]
     }
   ]
 }
