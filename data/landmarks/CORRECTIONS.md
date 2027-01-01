@@ -5957,6 +5957,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1700, the leaf houses and the fire; the mountain's much bigger and further off; the year; at 1960, which fields, and what was in them; the year; at 1991, how quickly the trees came back, and which monkeys are here; the singing for visitors began some years later.
 
+### Palabek Stone Fort (rank 2651)
+
+* Guesses and notes: at 1700, where the other three walls stood and how big they were, the roofs, and the way in; the year is about right; at 2023, how much of the wall's down, and which trees are which.
+
+### Naletale (rank 2652)
+
+* Guesses and notes: at 1650, the order of the patterns and how far they go, the roofs and the people; the year is about right; at 2018, which parts have come down, and the tree.
+
+### The Pits and Steps of Ziwa (rank 2653)
+
+* Guesses and notes: at 1600, how many steps, what was growing, and how near the houses were; the year is about right; at 1946, the trees, and how much had fallen.
+
+### The Chilojo Cliffs (rank 2654)
+
+* Guesses and notes: at 10000 BCE, the height here, which is a third of the real one, and how the colours go; the people and the animals; the year; at 2025, how many elephants, and that they walk in a line just here; the height, which is a third of the real one.
+
+### The Bat Rock of Mavhuradonha (rank 2655)
+
+* Guesses and notes: at 5000 BCE, where the rock stands and its shape; how long the bats have lived there; the elephants; at 2017, where the rock stands and its shape, and the horses' colours.
+
+### Mount Binga, Chimanimani (rank 2656)
+
+* Guesses and notes: at 1000 BCE, the rock with the pictures, which ones are on it, and that it's just here; the mountain's size, which is very much smaller than it is; the year; at 1949, the pile of stones, and the people having lunch; at 2016, the frog's size, because you'd not have seen it, and the pool; the real one likes wet caves; what it said.
+
+### The Hydrobase, Saint-Louis (rank 2657)
+
+* Guesses and notes: at 1930, the sheds, the slope, the crowd and the colours of the aeroplane; at 2005, what the stone looks like and just where it is, and the houses.
+
+### The Church at Carabane (rank 2658)
+
+* Guesses and notes: at 1897, the church's height and its windows, which end the door's at, and the captain's stone, which is further off; at 1990, how much of the roof had gone, and the bush; the year; at 2019, how it looks mended, and the year, which is about right; they began in 2017.
+
+### Sarpan, the Madeleine Islands (rank 2659)
+
+* Guesses and notes: at 1444, what they wrote, where, and the ship; the island's size, which is half what it is; at 1749, that he's in it now, and the boat; the island's size; at 2020, how many birds and trees, and the visitors; the island's size.
+
+### Podor Fort (rank 2660)
+
+* Guesses and notes: at 1854, the old one's state, how the houses stand in the yard, and the gate; the river's further off; at 1890, the steamer, the houses' colours and the heaps; the year; at 2006, the flag and the colours; the goats.
+
+### The Rain House, Enampore (rank 2661)
+
+* Guesses and notes: at 1775, its size, the number of rooms, and just where in the village; the year is about right; at 1972, how many people were on it, and what was done that day; at 2022, where the holes are, and the tin roofs next door.
+
+### The Mounds of Cekeen (rank 2662)
+
+* Guesses and notes: at 1000, the year, which might be a good deal out, and which mound; how many people, and the baskets; at 1050, the year, and which mound; the stick on top; at 2005, just where the biggest one is, and the trees and the goats.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

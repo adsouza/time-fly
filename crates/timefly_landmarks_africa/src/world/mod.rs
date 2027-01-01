@@ -42,6 +42,7 @@ mod mirages;
 mod moons;
 mod oases;
 mod pylons;
+mod ramparts;
 mod rift;
 mod royal_tombs;
 mod sands;
@@ -82,6 +83,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| mirages::build(s, id))
         .or_else(|| mesas::build(s, id))
         .or_else(|| echoes::build(s, id))
+        .or_else(|| ramparts::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

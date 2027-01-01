@@ -1,0 +1,11 @@
+[{"id": "palabek", "center": [3.4754, 32.6126], "half_width_m": 5000, "sheds": true, "models": ["palabek-fort"]},
+ {"id": "naletale", "center": [-19.8814, 29.5305], "half_width_m": 5000, "sheds": true, "models": ["naletale"]},
+ {"id": "ziwa", "center": [-18.1353, 32.6368], "half_width_m": 5000, "sheds": true, "models": ["ziwa"]},
+ {"id": "chilojo", "center": [-21.4504, 32.078], "half_width_m": 5000, "sheds": true, "models": ["chilojo-cliffs"]},
+ {"id": "mavhuradonha", "center": [-16.442, 31.1734], "half_width_m": 5000, "sheds": true, "models": ["mavhuradonha"]},
+ {"id": "mount-binga", "center": [-19.7762, 33.0626], "half_width_m": 5000, "sheds": true, "models": ["mount-binga"]},
+ {"id": "carabane", "center": [12.5587, -16.699], "half_width_m": 5000, "sheds": true, "models": ["carabane-church"]},
+ {"id": "sarpan", "center": [14.6544, -17.472], "half_width_m": 5000, "sheds": true, "models": ["sarpan"]},
+ {"id": "podor", "center": [16.6568, -14.9566], "half_width_m": 5000, "sheds": true, "models": ["podor-fort"]},
+ {"id": "enampore", "center": [12.5159, -16.4474], "half_width_m": 5000, "sheds": true, "models": ["impluvium-house"]},
+ {"id": "cekeen", "center": [14.6983, -15.9562], "half_width_m": 5000, "sheds": true, "models": ["cekeen-tumuli"]}]

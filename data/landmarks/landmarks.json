@@ -258508,6 +258508,832 @@
           ]
         }
       ]
+    },
+    {
+      "id": "palabek-fort",
+      "outside_city": true,
+      "rank": 2651,
+      "group": "palabek-fort",
+      "name": "Palabek Stone Fort",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        3.4754,
+        32.6126
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palabek-fort",
+            "phase": "king"
+          },
+          "caption": "there's a king in there, and everybody he likes. The stones aren't stuck, they're only very well balanced. And there's little windows, so you can see who's come before they see if you're in",
+          "top_m": 12.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6795 (the walls' size, the small windows, the twenty-nine floors, the dates, the king and the trees)",
+            "Builder's estimates: where the other three walls stood and how big they were, the roofs, and the way in; the year is about right"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "palabek-fort",
+            "phase": "now"
+          },
+          "caption": "you can count the floors. There's twenty-nine, and that's all that's left of twenty-nine houses. The trees round it are the sort you get butter from, and trees don't know when to stop, so they've stayed",
+          "top_m": 10.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6795 (the walls' size, the small windows, the twenty-nine floors, the dates, the king and the trees)",
+            "Builder's estimates: how much of the wall's down, and which trees are which"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naletale",
+      "outside_city": true,
+      "rank": 2652,
+      "group": "naletale",
+      "name": "Naletale",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -19.88144,
+        29.53047
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naletale",
+            "phase": "king"
+          },
+          "caption": "it's a wall with a jumper on. That's zigzags, and that's a herring, and that's a draughts board, and they've done it all with stones and no glue. The best side's the side you come up, so you'd know what sort of king he was before you'd even knocked",
+          "top_m": 27.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6364 (the patterns, and when)",
+            "https://zimfieldguide.com/node/69 (the wall's size, the two ways in, the six turrets with a stone on, the king's floor and the red stripes)",
+            "Builder's estimates: the order of the patterns and how far they go, the roofs and the people; the year is about right"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "naletale",
+            "phase": "now"
+          },
+          "caption": "the king's gone and he's left his jumper. They've put a bit of cement under the stones on top, because people would keep taking one home",
+          "top_m": 24.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6364 (the patterns, and when)",
+            "https://zimfieldguide.com/node/69 (the wall's size, the two ways in, the six turrets with a stone on, the king's floor and the red stripes)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which parts have come down, and the tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ziwa",
+      "outside_city": true,
+      "rank": 2653,
+      "group": "ziwa",
+      "name": "The Pits and Steps of Ziwa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -18.1353,
+        32.63678
+      ],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [
+          226,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ziwa",
+            "phase": "busy"
+          },
+          "caption": "they've turned the hill into stairs, and then they've planted the stairs. And every house has got a hole in the middle, with stone sides, and a tunnel. It's for goats. Or pigs. Somebody said very small cows. You can only get out past Dad's bed",
+          "top_m": 93.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ziwa (the dates and the place)",
+            "https://www.zimfieldguide.com/sites/manicaland/pit-structures (the pit, its tunnel, the houses round it, and what might have lived in it)",
+            "https://whc.unesco.org/fr/listesindicatives/6935 (the terraces and the mountain)",
+            "Builder's estimates: how many steps, what was growing, and how near the houses were; the year is about right"
+          ]
+        },
+        {
+          "from": 1946,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ziwa",
+            "phase": "left"
+          },
+          "caption": "they all went, and they took the goats and left the hole. So now there's a hundred ideas about what it was for. Somebody said it was for prisoners. Somebody said it was for gold. It had a drain in it. It was for goats",
+          "top_m": 93.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ziwa (the dates and the place)",
+            "https://www.zimfieldguide.com/sites/manicaland/pit-structures (the pit, its tunnel, the houses round it, and what might have lived in it)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the trees, and how much had fallen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chilojo-cliffs",
+      "outside_city": true,
+      "rank": 2654,
+      "group": "chilojo-cliffs",
+      "name": "The Chilojo Cliffs",
+      "category": "Natural landmarks",
+      "anchor": [
+        -21.4504,
+        32.078
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          250,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -10000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "chilojo-cliffs",
+            "phase": "before"
+          },
+          "caption": "it's red because it's gone rusty. That's all it is. It's twenty kilometres of cliff that's been left out in the rain",
+          "top_m": 82.9,
+          "sources": [
+            "https://www.herald.co.zw/?p=269775 (180 metres high, twenty kilometres long, south of the Runde, the red)",
+            "Copernicus 30 m heights (the shape and the place)",
+            "Builder's estimates: the height here, which is a third of the real one, and how the colours go; the people and the animals; the year"
+          ]
+        },
+        {
+          "from": 2025,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chilojo-cliffs",
+            "phase": "now"
+          },
+          "caption": "when the sun goes down it goes pink, and then orange, and then a colour there isn't a crayon for. The elephants have come for their water. They don't look up. They've seen it",
+          "top_m": 82.9,
+          "sources": [
+            "https://www.herald.co.zw/?p=269775 (180 metres high, twenty kilometres long, south of the Runde, the red)",
+            "Copernicus 30 m heights (the shape and the place)",
+            "Builder's estimates: how many elephants, and that they walk in a line just here; the height, which is a third of the real one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mavhuradonha",
+      "outside_city": true,
+      "rank": 2655,
+      "group": "mavhuradonha",
+      "name": "The Bat Rock of Mavhuradonha",
+      "category": "Natural landmarks",
+      "anchor": [
+        -16.442,
+        31.1734
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          108,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mavhuradonha",
+            "phase": "bats"
+          },
+          "caption": "it's getting dark, so they're getting up. There's twenty thousand of them in there and only one door, and nobody's pushing. They go out for fruit, and they've got faces like foxes",
+          "top_m": 44.2,
+          "sources": [
+            "https://www.newsday.co.zw/2019/08/insights-into-mavhuradonha-wilderness-area/ (dripping water, the twenty thousand bats, the animals and 2017)",
+            "https://www.zimfieldguide.com/node/217 (Bat Cave rock, the bats at dusk and the riding)",
+            "Copernicus 30 m heights (the shape and the place)",
+            "Builder's estimates: where the rock stands and its shape; how long the bats have lived there; the elephants"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mavhuradonha",
+            "phase": "now"
+          },
+          "caption": "it means the water drips. They've said it's a special place now, and nobody's to spoil it. Some people have come on horses to see the bats go out. The horses have seen bats",
+          "top_m": 44.2,
+          "sources": [
+            "https://www.newsday.co.zw/2019/08/insights-into-mavhuradonha-wilderness-area/ (dripping water, the twenty thousand bats, the animals and 2017)",
+            "https://www.zimfieldguide.com/node/217 (Bat Cave rock, the bats at dusk and the riding)",
+            "Copernicus 30 m heights (the shape and the place)",
+            "Builder's estimates: where the rock stands and its shape, and the horses' colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mount-binga",
+      "outside_city": true,
+      "rank": 2656,
+      "group": "mount-binga",
+      "name": "Mount Binga, Chimanimani",
+      "category": "Natural landmarks",
+      "anchor": [
+        -19.77622,
+        33.06256
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          226,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mount-binga",
+            "phase": "paint"
+          },
+          "caption": "somebody's drawn an eland on the wall, and the eland's outside, so they could check. It's the highest bit of Zimbabwe there is. It's so old it's gone back to being white",
+          "top_m": 68.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6922 (the mountain's height, the park of 1949, the paintings, the eland, and the frog lost in 1962 and found in 2016)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the rock with the pictures, which ones are on it, and that it's just here; the mountain's size, which is very much smaller than it is; the year"
+          ]
+        },
+        {
+          "from": 1949,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mount-binga",
+            "phase": "top"
+          },
+          "caption": "it's a park now. Half of the top's in Zimbabwe and half's in Mozambique, so you can have your sandwich in one and your flask in the other",
+          "top_m": 68.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6922 (the mountain's height, the park of 1949, the paintings, the eland, and the frog lost in 1962 and found in 2016)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the pile of stones, and the people having lunch"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mount-binga",
+            "phase": "frog"
+          },
+          "caption": "there was a very small frog, and in 1962 nobody could find it. They looked for fifty-four years. Then somebody heard it, in a cave. It said eek. It had been saying it all the time",
+          "top_m": 68.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6922 (the mountain's height, the park of 1949, the paintings, the eland, and the frog lost in 1962 and found in 2016)",
+            "Builder's estimates: the frog's size, because you'd not have seen it, and the pool; the real one likes wet caves; what it said"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hydrobase",
+      "outside_city": true,
+      "rank": 2657,
+      "group": "hydrobase",
+      "name": "The Hydrobase, Saint-Louis",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        16.0037,
+        -16.5078
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          226,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hydrobase",
+            "phase": "fly"
+          },
+          "caption": "that's an aeroplane with boots on, because there isn't anywhere to put your feet where it's going. It's going to Brazil. It's full of letters. Mr Mermoz is driving and it'll take him till tomorrow teatime",
+          "top_m": 12.8,
+          "sources": [
+            "https://www.ndarinfo.com/Le-13-mai-1930-Jean-Mermoz-a-bord-d-un-hydravion-Latecoere-reliait-Saint-Louis-du-Senegal-a-Natal-Bresil--en-52_a2905.html (who, when and where to)",
+            "https://www.worldheritagesite.org/tentative/id/2072 (the Hydrobase and what's left)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the sheds, the slope, the crowd and the colours of the aeroplane"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hydrobase",
+            "phase": "stone"
+          },
+          "caption": "it's all fishing boats now. There's a stone with him on it, and he's looking at the river. He went out again one day, six years after, and he didn't come back. So they've got him looking",
+          "top_m": 12.8,
+          "sources": [
+            "https://www.worldheritagesite.org/tentative/id/2072 (the Hydrobase and what's left)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: what the stone looks like and just where it is, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carabane-church",
+      "outside_city": true,
+      "rank": 2658,
+      "group": "carabane-church",
+      "name": "The Church at Carabane",
+      "category": "Religious buildings",
+      "anchor": [
+        12.55871,
+        -16.699
+      ],
+      "yaw_deg": 278,
+      "footprint": {
+        "rect": [
+          210,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1897,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "carabane-church",
+            "phase": "new"
+          },
+          "caption": "they wanted a church like the ones at home, and home was Brittany, so they had it sent. All of it, on a boat. And that's the captain, in the pointed one. He asked to be buried standing up, so he could see the sea",
+          "top_m": 18.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Carabane (the church, the captain, the mission's house and the capital that moved)",
+            "https://fsspx.news/en/news/senegal-restoration-of-the-oldest-church-in-casamance (the years it took, the stones from France and the mending)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the church's height and its windows, which end the door's at, and the captain's stone, which is further off"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "carabane-church",
+            "phase": "empty"
+          },
+          "caption": "the capital was here, and then it got up and went somewhere else, and everybody went with it. The roof's let go. There's a bush in the third row",
+          "top_m": 18.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Carabane (the church, the captain, the mission's house and the capital that moved)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how much of the roof had gone, and the bush; the year"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "carabane-church",
+            "phase": "mended"
+          },
+          "caption": "they're putting the lid back on. It's the oldest church for miles, and it's been out in the rain long enough",
+          "top_m": 18.7,
+          "sources": [
+            "https://fsspx.news/en/news/senegal-restoration-of-the-oldest-church-in-casamance (the years it took, the stones from France and the mending)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how it looks mended, and the year, which is about right; they began in 2017"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sarpan",
+      "outside_city": true,
+      "rank": 2659,
+      "group": "sarpan",
+      "name": "Sarpan, the Madeleine Islands",
+      "category": "Natural landmarks",
+      "anchor": [
+        14.6544,
+        -17.472
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          226,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1444,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sarpan",
+            "phase": "names"
+          },
+          "caption": "some sailors have come a very long way, and they've found an island with nobody on it, and they've written on it. That's all they did. They wrote on it and went home",
+          "top_m": 29.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%8Eles_de_la_Madeleine (the carvings of 1444 and 1555, Adanson, and the birds)",
+            "https://whc.unesco.org/fr/listesindicatives/2077 (the cliff, the natural bath, the old house, and the spirit who lives there)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: what they wrote, where, and the ship; the island's size, which is half what it is"
+          ]
+        },
+        {
+          "from": 1749,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sarpan",
+            "phase": "swim"
+          },
+          "caption": "that's Mr Adanson, in the bath. It's a real one, it's just rocks, and the sea fills it up for you. He wrote down that it was quite safe. He wrote down everything",
+          "top_m": 29.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%8Eles_de_la_Madeleine (the carvings of 1444 and 1555, Adanson, and the birds)",
+            "https://whc.unesco.org/fr/listesindicatives/2077 (the cliff, the natural bath, the old house, and the spirit who lives there)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: that he's in it now, and the boat; the island's size"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sarpan",
+            "phase": "park"
+          },
+          "caption": "the baobabs are lying down because the wind won't let them get up. The white birds have got tails as long as they are. And there's somebody called Ndoek-Daour who lives here, and you can't see him, and he looks after the whole city from there. So you say hello",
+          "top_m": 29.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%8Eles_de_la_Madeleine (the carvings of 1444 and 1555, Adanson, and the birds)",
+            "https://whc.unesco.org/fr/listesindicatives/2077 (the cliff, the natural bath, the old house, and the spirit who lives there)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many birds and trees, and the visitors; the island's size"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "podor-fort",
+      "outside_city": true,
+      "rank": 2660,
+      "group": "podor-fort",
+      "name": "Podor Fort",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        16.65677,
+        -14.9566
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          226,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1854,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "podor-fort",
+            "phase": "new"
+          },
+          "caption": "there was one here already, a hundred years old, and it was falling in the river. So they've done it again. It's so hot they've built it all walls, and then they've stood in the shade of it",
+          "top_m": 16.6,
+          "sources": [
+            "https://au-senegal.com/restauration-du-fort-de-podor,1367.html (1744, 1854, the three buildings and 2006)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the old one's state, how the houses stand in the yard, and the gate; the river's further off"
+          ]
+        },
+        {
+          "from": 1890,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "podor-fort",
+            "phase": "boats"
+          },
+          "caption": "when the river's up the boats come, and there's a shop on every one. They swap you cloth for gum. It's gum off a tree, for sticking things, and you'd think they'd got enough stuck by now",
+          "top_m": 16.6,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/2078 (the quays and the trading houses)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the steamer, the houses' colours and the heaps; the year"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "podor-fort",
+            "phase": "mended"
+          },
+          "caption": "the soldiers went, and then the policemen went, and then it was only goats. They've mended it, with the old sort of plaster, and there's pictures inside of what it was for",
+          "top_m": 16.6,
+          "sources": [
+            "https://au-senegal.com/restauration-du-fort-de-podor,1367.html (1744, 1854, the three buildings and 2006)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the flag and the colours; the goats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "impluvium-house",
+      "outside_city": true,
+      "rank": 2661,
+      "group": "impluvium-house",
+      "name": "The Rain House, Enampore",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        12.5159,
+        -16.44735
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1775,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "impluvium-house",
+            "phase": "new"
+          },
+          "caption": "it's got a hole in the roof, on purpose. The rain comes down the hole and into a sort of bath, and out under the floor in a tree. The light comes down it as well. So you've got a tap and a lamp, and it's only a hole",
+          "top_m": 22.1,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/2076 (the ring of rooms, the funnel and the buried pipe)",
+            "https://www.seneweb.com/news/Culture/a-la-decouverte-de-la-mythique-case-a-im_n_381862.html (who built it, how old it is, and the straw every three years until 1972)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: its size, the number of rooms, and just where in the village; the year is about right"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "impluvium-house",
+            "phase": "thatch"
+          },
+          "caption": "it's the last time they did the whole roof. You're meant to do it every three years. It's like washing up",
+          "top_m": 22.1,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/2076 (the ring of rooms, the funnel and the buried pipe)",
+            "https://www.seneweb.com/news/Culture/a-la-decouverte-de-la-mythique-case-a-im_n_381862.html (who built it, how old it is, and the straw every three years until 1972)",
+            "Builder's estimates: how many people were on it, and what was done that day"
+          ]
+        },
+        {
+          "from": 2022,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "impluvium-house",
+            "phase": "now"
+          },
+          "caption": "there's some more holes now, and those weren't on purpose. The family's still in it. They're the same family",
+          "top_m": 22.1,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/2076 (the ring of rooms, the funnel and the buried pipe)",
+            "https://www.seneweb.com/news/Culture/a-la-decouverte-de-la-mythique-case-a-im_n_381862.html (who built it, how old it is, and the straw every three years until 1972)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: where the holes are, and the tin roofs next door"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cekeen-tumuli",
+      "outside_city": true,
+      "rank": 2662,
+      "group": "cekeen-tumuli",
+      "name": "The Mounds of Cekeen",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.69833,
+        -15.95622
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          210,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cekeen-tumuli",
+            "phase": "hut"
+          },
+          "caption": "somebody important's died. They've put him in his own house, with his own things, and everybody's brought some sand. It's one basket each, and then you go and get another one",
+          "top_m": 16.1,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/2079 (the fifty-six mounds, the twelve metres, and the house underneath)",
+            "https://en.wikipedia.org/wiki/Cekeen_Tumuli (what went in with him)",
+            "Builder's estimates: the year, which might be a good deal out, and which mound; how many people, and the baskets"
+          ]
+        },
+        {
+          "from": 1050,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cekeen-tumuli",
+            "phase": "hill"
+          },
+          "caption": "it's a hill. You'd never know there was a house in it, and a bed in the house. It's twelve metres. That's two giraffes and somebody waving",
+          "top_m": 15.8,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/2079 (the fifty-six mounds, the twelve metres, and the house underneath)",
+            "https://en.wikipedia.org/wiki/Cekeen_Tumuli (what went in with him)",
+            "Builder's estimates: the year, and which mound; the stick on top"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cekeen-tumuli",
+            "phase": "now"
+          },
+          "caption": "there's fifty-six of them just here, and there's ten thousand in the country, and the goats like them because it's the only up there is. He's still in there. You'd have to knock",
+          "top_m": 16.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/2079 (the fifty-six mounds, the twelve metres, and the house underneath)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Copernicus 30 m heights (the shape and the place)",
+            "Builder's estimates: just where the biggest one is, and the trees and the goats"
+          ]
+        }
+      ]
     }
   ]
 }
