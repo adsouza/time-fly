@@ -16,8 +16,10 @@ use super::furs;
 use super::household::srgb;
 use super::pose::{Person, Scene, Shape, Who};
 use super::{Doing, To};
-use crate::build::mesh;
-use crate::patch::{Patch, Solid, Tint, turned};
+pub use crate::parts::flicker;
+use crate::parts::mesh;
+pub(crate) use crate::parts::{FOLLOWS, tongue};
+use crate::patch::{Patch, Solid, turned};
 use crate::style::{Dice, Place, Style, Warmth, style};
 
 /// How far (m) from the middle of the fire someone sits, and stands.
@@ -48,29 +50,6 @@ pub struct Campfire {
 pub fn burns(place: &Place) -> bool {
     place.kit == "camps" && place.year < furs::CLOTH_FROM
 }
-
-/// The waves in which a tongue leaps up: how long (s) each takes, and how far it goes.
-pub(crate) const LEAPS: [[f32; 2]; 3] = [[0.61, 0.16], [0.23, 0.1], [1.7, 0.08]];
-
-/// Where in their turn the waves of the `k`th tongue's flicker are at first.
-pub(crate) fn phase(k: usize) -> f32 {
-    0.37 * k as f32
-}
-
-/// How many times its own size the `k`th tongue of the flames is `t` seconds in, about its foot.
-pub fn flicker(k: usize, t: f32) -> Vec3 {
-    let wave = |every: f32| (TAU * (t / every + phase(k))).sin();
-    let up = 1.0
-        + LEAPS
-            .map(|[every, far]| far * wave(every))
-            .iter()
-            .sum::<f32>();
-    let wide = 1.0 - 0.3 * (up - 1.0) + 0.05 * wave(0.41);
-    Vec3::new(wide, up, wide)
-}
-
-/// How much of its middle tongue's leap a fire's light follows, outdoors and in.
-pub(crate) const FOLLOWS: f32 = 0.5;
 
 /// How many times its usual light a fire gives `t` seconds in: it brightens as its middle tongue
 /// leaps up, half as much.
@@ -289,8 +268,6 @@ fn hearth(style: &Style, across: f32, ground: &dyn Fn(Vec2) -> f32, dice: &mut D
 }
 
 /// The colours of a flame at its foot, half way up and at its tip, brighter than white paper.
-const FLAME: [Tint; 3] = [[3.2, 1.9, 0.55], [2.6, 1.0, 0.16], [1.5, 0.22, 0.03]];
-
 fn flames(across: f32, dice: &mut Dice) -> Vec<(Vec3, Mesh)> {
     // The tall one in the middle, and those about it.
     let mut out = vec![(
@@ -308,49 +285,6 @@ fn flames(across: f32, dice: &mut Dice) -> Vec<(Vec3, Mesh)> {
         (Vec3::new(at.x, 0.05, at.y), tongue(size, lean))
     }));
     out
-}
-
-/// A tongue of flame, so broad and so high, its tip leaning so much of its height to a side.
-pub(crate) fn tongue([wide, high]: [f32; 2], lean: Vec2) -> Mesh {
-    let profile = [
-        [0.5 * wide, 0.0],
-        [0.95 * wide, 0.14 * high],
-        [wide, 0.28 * high],
-        [0.76 * wide, 0.48 * high],
-        [0.42 * wide, 0.68 * high],
-        [0.16 * wide, 0.86 * high],
-        [0.0, high],
-    ];
-    let mut patches: Vec<Patch> = Vec::new();
-    turned(
-        crate::patch::Surface::Plain,
-        [1.0; 3],
-        Vec3::ZERO,
-        &profile,
-        8,
-        &mut patches,
-    );
-    let up = |p: Vec3| (p.y / high).clamp(0.0, 1.0);
-    let colour = |p: Vec3| {
-        let between = |k: usize, t: f32| crate::patch::mix(FLAME[k], FLAME[k + 1], t);
-        if up(p) < 0.5 {
-            between(0, 2.0 * up(p))
-        } else {
-            between(1, 2.0 * up(p) - 1.0)
-        }
-    };
-    for patch in &mut patches {
-        patch.at = patch.at.map(|p| {
-            // First one way and then the other.
-            let off = lean * high * (up(p) * up(p) - 0.25 * (TAU * up(p)).sin());
-            p + Vec3::new(off.x, 0.0, off.y)
-        });
-    }
-    mesh(
-        patches
-            .iter()
-            .map(|p| (p, p.at.map(|v| crate::patch::steady(colour(v))))),
-    )
 }
 
 /// How far (m) the fire lights the ground.

@@ -12,7 +12,8 @@ use timefly_wording::street_signs::{
 };
 
 use super::{HighwaySign, Plate, Stand, StreetSign};
-use crate::street_detail::{Piece, turn};
+use crate::street_detail::Piece;
+use crate::street_kit::turn;
 
 const STEEL: [u8; 3] = [118, 122, 120];
 const POST: [u8; 3] = [72, 76, 78];

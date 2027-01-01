@@ -14,13 +14,14 @@
 //!
 //! How often each kind stands is art direction, not a survey.
 
-use super::architecture::Design;
 use super::city::{CivicGround, Surface};
-use super::layout::{
+use super::layout::house_height;
+use super::model::Design;
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_HOUSE, FORM_STEPPED, Layout, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK,
-    MATERIAL_REED, MATERIAL_STONE, OrientedRect, Path, house_height,
+    MATERIAL_REED, MATERIAL_STONE, OrientedRect, Path,
 };
-use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin, Style};
 use crate::deep_time::YearsBp;
 use crate::geo::{GeoDir, geo_to_latlon};

@@ -3,7 +3,7 @@
 //! and from high up, and the occupation names the year it began. Dates,
 //! scope and sources in data/culture/political/README.md.
 
-use super::territories::{Area, date};
+use super::rings::{Area, date};
 
 /// The present, when the survey's country records name a point's country.
 use crate::deep_time::YearCe;

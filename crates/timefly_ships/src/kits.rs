@@ -616,6 +616,14 @@ fn wooden_sloop(yacht: bool) -> VesselKit {
 
 /// The kit of vessel type `type_id`, if it has one yet.
 pub fn kit(type_id: &str) -> Option<VesselKit> {
+    kit_part_1(type_id)
+        .or_else(|| kit_part_2(type_id))
+        .or_else(|| kit_part_3(type_id))
+        .or_else(|| kit_part_4(type_id))
+        .or_else(|| cruise::of_type(type_id).map(cruise::kit))
+}
+
+fn kit_part_1(type_id: &str) -> Option<VesselKit> {
     Some(match type_id {
         "sailing-dinghy" => sloop(false),
         "sailing-yacht" => sloop(true),
@@ -669,6 +677,12 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             },
             paint(0.62, 0.6, 0.36, 0.95),
         ),
+        _ => return None,
+    })
+}
+
+fn kit_part_2(type_id: &str) -> Option<VesselKit> {
+    Some(match type_id {
         // A long, shallow hull with spoon ends, a tall square sail, a deckhouse aft and steering
         // oars.
         "egyptian-plank-boat" => VesselKit {
@@ -984,6 +998,12 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             },
             paint(0.82, 0.76, 0.62, 0.9),
         ),
+        _ => return None,
+    })
+}
+
+fn kit_part_3(type_id: &str) -> Option<VesselKit> {
+    Some(match type_id {
         // ---- Sea and lake types, sailing the coasts, lanes and lakes. ----
         // A long, low oared galley with a projecting bow, a raised stern, a square sail and a
         // canopy aft (the Thera flotilla).
@@ -1559,6 +1579,12 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 wood(0.34, 0.25, 0.16, 0.85),
             )
         },
+        _ => return None,
+    })
+}
+
+fn kit_part_4(type_id: &str) -> Option<VesselKit> {
+    Some(match type_id {
         // A light hull with a raised stern, three masts of lateen sails (the caravela latina).
         "caravel" => VesselKit {
             colours: vec![wood(0.36, 0.26, 0.17, 0.85), COTTON],
@@ -1994,7 +2020,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             },
             paint(0.72, 0.64, 0.4, 0.95),
         ),
-        _ => return cruise::of_type(type_id).map(cruise::kit),
+        _ => return None,
     })
 }
 

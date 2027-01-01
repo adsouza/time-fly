@@ -228,7 +228,17 @@ pub enum Params {
 impl Params {
     /// The model's name, as the table writes it.
     pub fn model(&self) -> &'static str {
-        match self {
+        self.model_part_1()
+            .or_else(|| self.model_part_2())
+            .or_else(|| self.model_part_3())
+            .or_else(|| self.model_part_4())
+            .or_else(|| self.model_part_5())
+            .or_else(|| self.model_part_6())
+            .expect("every Params variant has a model name")
+    }
+
+    fn model_part_1(&self) -> Option<&'static str> {
+        Some(match self {
             Params::AbbeyMount(_) | Params::Monastery(_) => self.abbey_model(),
             Params::ArchBridge(_) => "arch_bridge",
             Params::BasculeBridge(_) => "bascule_bridge",
@@ -244,6 +254,12 @@ impl Params {
             Params::CulturalSite(_) => "cultural_site",
             Params::Daibutsu(_) => "daibutsu",
             Params::Dam(_) => "dam",
+            _ => return None,
+        })
+    }
+
+    fn model_part_2(&self) -> Option<&'static str> {
+        Some(match self {
             Params::DoricTemple(_) => "doric_temple",
             Params::Etoile(_) => "etoile",
             Params::EuropeanMonument(_) => "european_monument",
@@ -259,6 +275,12 @@ impl Params {
             Params::KansaiTerminal(_) => "kansai_terminal",
             Params::KhmerTemple(_) => "khmer_temple",
             Params::Kofun(_) => "kofun",
+            _ => return None,
+        })
+    }
+
+    fn model_part_3(&self) -> Option<&'static str> {
+        Some(match self {
             Params::LatticeTower(_) => "lattice_tower",
             Params::Liberty(_) => "liberty",
             Params::Lighthouse(_) => "lighthouse",
@@ -274,6 +296,12 @@ impl Params {
             Params::NationalMall(_) => "national_mall",
             Params::Neuschwanstein(_) => "neuschwanstein",
             Params::NubianCemetery(_) => "nubian_cemetery",
+            _ => return None,
+        })
+    }
+
+    fn model_part_4(&self) -> Option<&'static str> {
+        Some(match self {
             Params::OilRig(_) | Params::OpenPit(_) | Params::PowerPlant(_) => self.energy_model(),
             Params::PalaceHalls(_) => "palace_halls",
             Params::Park(_) => "park",
@@ -289,6 +317,12 @@ impl Params {
             Params::Reflector(_) => "reflector",
             Params::RiverMonument(_) => "river_monument",
             Params::RockCitadel(_) => "rock_citadel",
+            _ => return None,
+        })
+    }
+
+    fn model_part_5(&self) -> Option<&'static str> {
+        Some(match self {
             Params::RockTemple(_) => "rock_temple",
             Params::RomanMilecastle(_) => "roman_milecastle",
             Params::SagradaFamilia(_) => "sagrada_familia",
@@ -304,6 +338,12 @@ impl Params {
             Params::StoneMonument(_) => "stone_monument",
             Params::SultanahmetPrecinct(_) => "sultanahmet_precinct",
             Params::SummitHeads(_) => "summit_heads",
+            _ => return None,
+        })
+    }
+
+    fn model_part_6(&self) -> Option<&'static str> {
+        Some(match self {
             Params::SummitStatue(_) => "summit_statue",
             Params::SurveyedLandscape(_) => "surveyed_landscape",
             Params::SurveyedMound(_) => "surveyed_mound",
@@ -318,7 +358,8 @@ impl Params {
             Params::UnityStatue(_) => "unity_statue",
             Params::Westminster(_) => "westminster",
             Params::WorldSite(_) => "world_site",
-        }
+            _ => return None,
+        })
     }
 
     /// [`Params::model`] of the two kinds of abbey.

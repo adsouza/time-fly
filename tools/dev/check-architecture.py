@@ -106,7 +106,7 @@ SETTLEMENT_DEPS = (
 )
 SETTLEMENT_MEMOS = {
     "roads/grades.rs": "deterministic memo of fitted road grades",
-    "tiles.rs": "cached placement lookup tables",
+    "tile_types.rs": "cached placement lookup tables",
 }
 # The insides of homes: rooms, furniture and the holes their open windows leave in a building's
 # mesh. The settlement scene's `homes` module spawns them; the crate never touches the ECS.
@@ -318,10 +318,8 @@ WRITERS = {
     "FlyPlace": {"application/position.rs"},
     "FlyMotion": {"application/position.rs"},
     "MeasuredSpeeds": {"ui/measured_speed.rs"},
-    # The two jobs that load tiles share the cache: the region job (relief tiles, the
-    # overview) and the hydro job (river tiles); so do the globe's tile stream (tiles near the
-    # fly for the globe's clipmap) and the headless globe capture (which preloads a shot's).
-    "TileCache": {"region/job.rs", "hydro/job.rs", "region/globe_tiles.rs", "globe/capture.rs"},
+    # Present-day terrain tiles: written through `region::tiles::{TileCacheWriter, preload_into_world}`.
+    "TileCache": {"region/tiles.rs"},
     # The globe's clipmap names the tiles it can show; the region loader's stream loads them.
     "GlobeTileWants": {"globe/clip.rs"},
     # Region state moves only through the region job's outcomes.
@@ -393,16 +391,16 @@ WRITERS = {
     # turns layers off.
     "GlobeExaggeration": {"globe_flight.rs", "globe/capture.rs"},
     "GlobeDebugView": {"globe/capture.rs", "bench/globe.rs"},
-    # The player's saved settings: each control writes its own field.
-    "Settings": {"audio/mod.rs", "ui/controls_key.rs", "ui/count_question.rs", "ui/hints_tab.rs", "ui/hud_scale.rs"},
-    # The one line of toast: whoever has something to say replaces it.
-    "ShotToast": {"ui/bug_shot.rs", "ui/own_place.rs", "ui/share_link.rs", "ui/swim_note.rs", "ui/tilt_button.rs"},
+    # The player's saved settings: written through `settings::SettingsWriter`.
+    "Settings": {"settings.rs"},
+    # The one line of toast: written through `ui::bug_shot::ToastWriter`.
+    "ShotToast": {"ui/bug_shot.rs"},
     # The shot, saved flight or link to fly to: started at launch or by the player's button, stepped
     # by the session, called off with Esc.
     "ShotRestore": {"session/own_place.rs", "session/snapshot.rs", "ui/cancel_flight.rs", "lib.rs"},
     "HeldCamera": {"session/own_place.rs", "session/snapshot.rs"},
-    # Each ground paint marks what it changed; the ground's tiles take the marks.
-    "GroundChanges": {"settlement/golf.rs", "settlement/mapped_roofs.rs", "terrain/ground_tiles.rs", "terrain/mod.rs"},
+    # Each ground paint marks what it changed through `terrain::ground_tiles::GroundChangesWriter`.
+    "GroundChanges": {"terrain/ground_tiles/changes.rs"},
     "ChangedParts": {"terrain/mod.rs", "terrain/patch_upload.rs"},
     # The rooms the fly may enter: each kind has a field, written by what draws it.
     "Underground": {"landmarks/mod.rs", "settlement/homes.rs", "subway.rs"},
@@ -490,17 +488,14 @@ LAYER_SEAMS = {
 # when you loosen one, lower its number. Move what the new part shares into a part below both.
 KNOT_LIMIT = 5
 KNOTS = {
-    "timefly_core/culture": 20,
     "timefly_core/fauna": 7,
     "timefly_core/hydrology": 9,
     "timefly_core/region": 6,
-    "timefly_core/settlement": 30,
+    "timefly_core/settlement": 14,
     "timefly_core/vegetation": 11,
-    "timefly_homes": 15,
     "timefly_landmarks_kit": 7,
-    "timefly_settlement": 27,
+    "timefly_settlement": 16,
     "timefly_settlement_scene/settlement": 6,
-    "timefly_ui/ui": 14,
 }
 # The web worker is a small shell of its own; all it keeps and reads for itself is here.
 WORKER_SHELL = {

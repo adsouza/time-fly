@@ -22,52 +22,19 @@
 //! - **Aotearoa before the settlements** (1840): the Māori *kāinga* round their marae, in the
 //!   islands' family, not the European timber family the coverage table falls back to.
 
-use super::layout::{
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT,
     MATERIAL_MUD_BRICK, MATERIAL_REED,
 };
-use super::sites::seed_unit_at;
-use super::{Site, SiteOrigin, Style, Tier};
+use super::{Site, SiteOrigin, Tier};
 use crate::deep_time::YearsBp;
-use crate::geo::{GeoDir, geo_to_latlon, render_to_geo};
+use crate::geo::{geo_to_latlon, render_to_geo};
 
-/// The coverage table's family for Oceania: pole-and-mat houses under thatch.
-pub const ISLANDS_FAMILY: &str = "pacific-islands";
-/// The family the coverage table falls back to in New Zealand from 1500.
-pub const TIMBER_FAMILY: &str = "european-timber";
-/// The villages' family from [`IRON_FROM`]: thatch, timber under iron, a church.
-pub const VILLAGE_FAMILY: &str = "pacific-villages";
-/// The colonial towns' family: weatherboard houses with verandas under iron.
-pub const COLONIAL_FAMILY: &str = "pacific-colonial";
-
-/// From 1900 (game years before present): corrugated iron on the villages' houses.
-pub const IRON_FROM: YearsBp = YearsBp(126.0);
-/// Before 1840 (game years before present): Aotearoa's sites are Māori kāinga.
-pub const AOTEAROA_SETTLEMENTS_FROM: YearsBp = YearsBp(186.0);
-
-/// The family of a site whose coverage row gives `row`, at `geo` and `age`, in `style`.
-pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp, style: Style) -> &'static str {
-    let (lat, lon) = geo_to_latlon(geo);
-    let row = if row == TIMBER_FAMILY && in_aotearoa(lat, lon) && age > AOTEAROA_SETTLEMENTS_FROM {
-        ISLANDS_FAMILY
-    } else {
-        row
-    };
-    if row != ISLANDS_FAMILY {
-        row
-    } else if style == Style::Colonial {
-        COLONIAL_FAMILY
-    } else if age <= IRON_FROM {
-        VILLAGE_FAMILY
-    } else {
-        row
-    }
-}
-
-/// Whether (`lat`, `lon`) in degrees lies in New Zealand.
-fn in_aotearoa(lat: f64, lon: f64) -> bool {
-    (-48.0..=-34.0).contains(&lat) && (165.0..=179.5).contains(&lon)
-}
+pub use super::families::pacific::{
+    AOTEAROA_SETTLEMENTS_FROM, COLONIAL_FAMILY, IRON_FROM, ISLANDS_FAMILY, TIMBER_FAMILY,
+    VILLAGE_FAMILY, family_for,
+};
 
 /// Whether (`lat`, `lon`) in degrees lies where houses stood on stilts over the shore and the
 /// swamp: New Guinea and Island Melanesia (the Papuan Gulf, the Sepik, Manus, the Solomons).
@@ -158,6 +125,7 @@ fn house(b: &mut Building, roll: f64, stilts: f64, iron: f64) {
 mod tests {
     use super::*;
     use crate::geo::latlon_to_geo;
+    use crate::settlement::Style;
 
     fn age(year: i32) -> YearsBp {
         YearsBp::of_year(year)

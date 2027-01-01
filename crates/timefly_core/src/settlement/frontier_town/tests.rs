@@ -1,6 +1,6 @@
 use super::*;
 use crate::geo::{geo_to_render, latlon_to_geo};
-use crate::settlement::layout::layout;
+use crate::settlement::layout;
 use crate::settlement::{KitId, Setting, SiteOrigin, Style, documented};
 
 fn town(buildings: u32, seed: u32) -> Site {

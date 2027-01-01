@@ -65,19 +65,7 @@ pub struct CrossingSpot {
     pub half: f64,
 }
 
-/// Deterministic spatial hash in `[0.0, 1.0)` quantised to a 1 m grid.
-pub(crate) fn hash_at(p: DVec2, salt: u32) -> f64 {
-    let x = p.x.round() as i64 as u64;
-    let z = p.y.round() as i64 as u64;
-    let mut h = x
-        .wrapping_mul(0x9E37_79B9_7F4A_7C15)
-        .wrapping_add(z.wrapping_mul(0xBF58_476D_1CE4_E5B9))
-        .wrapping_add(u64::from(salt).wrapping_mul(0x94D0_49BB_1331_11EB));
-    h = (h ^ (h >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-    h = (h ^ (h >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-    h ^= h >> 31;
-    (h >> 11) as f64 / ((1u64 << 53) as f64)
-}
+pub(crate) use crate::street_kit::hash_at;
 
 pub(super) fn clear_of(p: DVec2, others: &[DVec2], min_m: f64) -> bool {
     let sq = min_m * min_m;

@@ -17,7 +17,7 @@ use crate::prelude::*;
 use crate::pylons::{GANTRY_BOARD, GANTRY_SHARE, Hold, gantry_holds, holds, pad_box, solid};
 use crate::reach::SITE_REACH_M;
 use crate::survey::Survey;
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 const STREAM_HEIGHT: u32 = 0x5051;
 /// The lowest wire hangs at least this high (m) over the ground.

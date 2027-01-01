@@ -75,7 +75,7 @@
 use super::{Style, Tier};
 use crate::culture::{Chronology, RegionId, Regions, culture_at};
 use crate::deep_time::{YearCe, YearsBp};
-use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
+use crate::geo::{GeoDir, latlon_to_geo};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -334,7 +334,7 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
 /// When towns where the style rules make modern take [`Style::Metro`] (years before present):
 /// 1970, when towers and car suburbs had spread from North America to most of the world's
 /// towns (Jackson 1985; Gottmann 1961).
-pub const METRO_FROM: YearsBp = YearsBp(56.0);
+pub use super::model::METRO_FROM;
 
 /// Regions whose later eras build in one style, whatever culture the chronology gives (it
 /// leaves most of these spans closed, or open under an ancient name): from the age given
@@ -501,7 +501,7 @@ pub const REGION_ERA_STYLES: &[(&str, YearsBp, bool, Style)] = &[
     ("hawaii", YearsBp(176.0), true, Style::Colonial),
     ("oceania", YearsBp(146.0), true, Style::Colonial),
     // The Antilles from 1510, Brazil's coast from 1540, the Lesser Antilles from 1630, the
-    // mainland's towns from 1616 (Belém); its villages as `super::caribbean::style_for`.
+    // mainland's towns from 1616 (Belém); its villages as `super::families::caribbean::style_for`.
     ("greater-antilles", YearsBp(516.0), false, Style::Colonial),
     ("brazil-coast", YearsBp(486.0), false, Style::Colonial),
     ("lesser-antilles", YearsBp(396.0), false, Style::Colonial),
@@ -693,7 +693,7 @@ pub const REGION_DEFAULT_STYLES: &[(&str, YearsBp, bool, Style)] = &[
 /// The [`REGION_DEFAULT_STYLES`] style of the first of `holding` that has one, at (`lat`,
 /// `lon`) and `age`, for a town or not; a `native` area ([`super::contact`]) never takes the
 /// colonists' plan: the steppe's and the taiga's camps become street villages and wooden
-/// towns where and when houses were built there ([`super::steppe::style_for`]).
+/// towns where and when houses were built there ([`super::families::steppe::style_for`]).
 fn region_default(
     regions: &Regions,
     holding: &[RegionId],
@@ -712,9 +712,9 @@ fn region_default(
             })
             .map(|&(rid, .., s)| {
                 if STEPPE_DEFAULTS.contains(&rid) {
-                    super::steppe::style_for(s, lat, lon, age)
+                    super::families::steppe::style_for(s, lat, lon, age)
                 } else if rid == "amazonia-and-caribbean" {
-                    super::caribbean::style_for(s, lat, lon, age)
+                    super::families::caribbean::style_for(s, lat, lon, age)
                 } else {
                     s
                 }
@@ -739,21 +739,14 @@ pub fn style_for_culture(name: &str) -> Option<Style> {
 /// About 1 km, so a coastal site reads the land it stands on: at 0.25° a cell's centre could
 /// lie out at sea, where only a large region's outline reaches (Pompeii's villages read
 /// Frangistan's row at 79 CE). A lookup takes about 1.5 µs.
-pub const STYLE_CELL_DEG: f64 = 0.01;
+pub use super::model::STYLE_CELL_DEG;
 
 /// Where no region's outline holds a site's cell centre (the outlines are simplified, so they
 /// cut off some shores: Queens and Brooklyn fall outside North America's), the centre of the
 /// coarser cell of this size holding it is read instead.
 pub const STYLE_SHORE_CELL_DEG: f64 = 0.25;
 
-/// A site's [`STYLE_CELL_DEG`] cell (the lookup's cache key) at `geo`.
-pub(crate) fn style_cell(geo: GeoDir) -> (i32, i32) {
-    let (lat, lon) = geo_to_latlon(geo);
-    (
-        (lat / STYLE_CELL_DEG).floor() as i32,
-        (lon / STYLE_CELL_DEG).floor() as i32,
-    )
-}
+pub(crate) use super::model::style_cell;
 
 /// Where neither of those is held, the nearest held point this far (degrees of latitude) from
 /// the cell's centre is read: the bake simplifies the outlines by up to 0.15° (`SIMPLIFY_DEG` in

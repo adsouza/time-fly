@@ -439,7 +439,6 @@ mod tables {
         continent: Continent,
         ma: f64,
     ) -> &'static [MixEntry] {
-        use BiomeClass::*;
         let prototaxites = (PROTOTAXITES_MIN_MA..=PROTOTAXITES_MAX_MA).contains(&ma);
         match era {
             VegetationEra::Barren => &[],
@@ -447,293 +446,180 @@ mod tables {
                 const { &[e(Prototaxites, 1.0, 2.0, 8.0)] }
             }
             VegetationEra::EarlyPlants => &[],
-            VegetationEra::FirstForests if prototaxites => match biome {
-                Tundra | IceCap => &[],
-                _ => {
-                    const {
-                        &[
-                            e(TreeFern, 0.55, 3.0, 10.0),
-                            e(GiantClubmoss, 0.15, 8.0, 20.0),
-                            e(GiantHorsetail, 0.15, 3.0, 8.0),
-                            e(Prototaxites, 0.15, 2.0, 8.0),
-                        ]
-                    }
-                }
-            },
-            VegetationEra::FirstForests => match biome {
-                TropicalRainforest => {
-                    const {
-                        &[
-                            e(GiantClubmoss, 0.55, 20.0, 40.0),
-                            e(GiantHorsetail, 0.25, 5.0, 15.0),
-                            e(TreeFern, 0.2, 3.0, 10.0),
-                        ]
-                    }
-                }
-                TemperateRainforest => {
-                    const {
-                        &[
-                            e(GiantClubmoss, 0.4, 15.0, 35.0),
-                            e(TreeFern, 0.3, 3.0, 10.0),
-                            e(GiantHorsetail, 0.3, 5.0, 12.0),
-                        ]
-                    }
-                }
-                TemperateBroadleaf | MonsoonSavanna => {
-                    const {
-                        &[
-                            e(TreeFern, 0.4, 3.0, 8.0),
-                            e(GiantClubmoss, 0.3, 10.0, 30.0),
-                            e(GiantHorsetail, 0.3, 4.0, 10.0),
-                        ]
-                    }
-                }
-                Boreal => {
-                    const {
-                        &[
-                            e(GiantHorsetail, 0.5, 4.0, 10.0),
-                            e(TreeFern, 0.3, 3.0, 6.0),
-                            e(GiantClubmoss, 0.2, 8.0, 20.0),
-                        ]
-                    }
-                }
-                Mediterranean | Steppe => {
-                    const {
-                        &[
-                            e(TreeFern, 0.5, 2.0, 6.0),
-                            e(GiantHorsetail, 0.3, 3.0, 8.0),
-                            e(GiantClubmoss, 0.2, 8.0, 20.0),
-                        ]
-                    }
-                }
-                HotDesert => const { &[e(GiantHorsetail, 1.0, 3.0, 8.0)] },
-                ColdDesert => const { &[e(GiantHorsetail, 1.0, 2.0, 6.0)] },
-                Alpine => const { &[e(TreeFern, 1.0, 2.0, 5.0)] },
-                Tundra | IceCap => &[],
-            },
-            VegetationEra::ConiferAge => match biome {
-                TropicalRainforest => {
-                    const {
-                        &[
-                            e(ConiferTree, 0.5, 20.0, 45.0),
-                            e(TreeFern, 0.25, 3.0, 10.0),
-                            e(GiantHorsetail, 0.15, 2.0, 6.0),
-                            e(Ginkgo, 0.1, 10.0, 25.0),
-                        ]
-                    }
-                }
-                TemperateBroadleaf | MonsoonSavanna => {
-                    const {
-                        &[
-                            e(ConiferTree, 0.6, 15.0, 35.0),
-                            e(Ginkgo, 0.25, 10.0, 25.0),
-                            e(TreeFern, 0.15, 3.0, 8.0),
-                        ]
-                    }
-                }
-                TemperateRainforest => {
-                    const {
-                        &[
-                            e(ConiferTree, 0.65, 25.0, 50.0),
-                            e(TreeFern, 0.25, 3.0, 10.0),
-                            e(GiantHorsetail, 0.1, 2.0, 6.0),
-                        ]
-                    }
-                }
-                Mediterranean | Steppe => {
-                    const { &[e(ConiferTree, 0.8, 8.0, 25.0), e(Ginkgo, 0.2, 8.0, 20.0)] }
-                }
-                Boreal => const { &[e(ConiferTree, 0.85, 8.0, 24.0), e(Ginkgo, 0.15, 8.0, 20.0)] },
-                HotDesert => const { &[e(ConiferTree, 1.0, 3.0, 10.0)] },
-                ColdDesert => const { &[e(ConiferTree, 1.0, 2.0, 6.0)] },
-                Alpine => KRUMMHOLZ,
-                Tundra | IceCap => &[],
-            },
-            VegetationEra::FloweringPlants => {
-                let palms = ma < PALM_MAX_MA;
-                match biome {
-                    TropicalRainforest if palms => {
-                        const {
-                            &[
-                                e(BroadleafTree, 0.7, 15.0, 40.0),
-                                e(Palm, 0.15, 8.0, 22.0),
-                                e(ConiferTree, 0.15, 15.0, 35.0),
-                            ]
-                        }
-                    }
-                    TropicalRainforest => {
-                        const {
-                            &[
-                                e(BroadleafTree, 0.75, 15.0, 40.0),
-                                e(ConiferTree, 0.25, 15.0, 35.0),
-                            ]
-                        }
-                    }
-                    TemperateBroadleaf | MonsoonSavanna if palms => {
-                        const {
-                            &[
-                                e(BroadleafTree, 0.65, 12.0, 30.0),
-                                e(ConiferTree, 0.3, 12.0, 30.0),
-                                e(Palm, 0.05, 6.0, 15.0),
-                            ]
-                        }
-                    }
-                    TemperateBroadleaf | MonsoonSavanna => {
-                        const {
-                            &[
-                                e(BroadleafTree, 0.7, 12.0, 30.0),
-                                e(ConiferTree, 0.3, 12.0, 30.0),
-                            ]
-                        }
-                    }
-                    TemperateRainforest => {
-                        const {
-                            &[
-                                e(ConiferTree, 0.7, 25.0, 50.0),
-                                e(BroadleafTree, 0.3, 10.0, 30.0),
-                            ]
-                        }
-                    }
-                    Mediterranean | Steppe => {
-                        const {
-                            &[
-                                e(ConiferTree, 0.5, 6.0, 18.0),
-                                e(BroadleafTree, 0.5, 5.0, 14.0),
-                            ]
-                        }
-                    }
-                    Boreal => {
-                        const {
-                            &[
-                                e(ConiferTree, 0.85, 8.0, 24.0),
-                                e(BroadleafTree, 0.15, 6.0, 18.0),
-                            ]
-                        }
-                    }
-                    HotDesert => {
-                        const {
-                            &[
-                                e(ConiferTree, 0.5, 3.0, 8.0),
-                                e(BroadleafTree, 0.5, 3.0, 8.0),
-                            ]
-                        }
-                    }
-                    ColdDesert => const { &[e(ConiferTree, 1.0, 2.0, 6.0)] },
-                    Alpine => KRUMMHOLZ,
-                    Tundra | IceCap => &[],
+            VegetationEra::FirstForests if prototaxites => trees_era_4(biome),
+            VegetationEra::FirstForests => trees_era_5(biome),
+            VegetationEra::ConiferAge => trees_era_6(biome),
+            VegetationEra::FloweringPlants => trees_era_7(biome, ma),
+            VegetationEra::Modern => trees_era_8(biome, continent),
+        }
+    }
+
+    fn trees_era_4(biome: BiomeClass) -> &'static [MixEntry] {
+        use BiomeClass::*;
+        match biome {
+            Tundra | IceCap => &[],
+            _ => {
+                const {
+                    &[
+                        e(TreeFern, 0.55, 3.0, 10.0),
+                        e(GiantClubmoss, 0.15, 8.0, 20.0),
+                        e(GiantHorsetail, 0.15, 3.0, 8.0),
+                        e(Prototaxites, 0.15, 2.0, 8.0),
+                    ]
                 }
             }
-            VegetationEra::Modern => match biome {
+        }
+    }
+
+    fn trees_era_5(biome: BiomeClass) -> &'static [MixEntry] {
+        use BiomeClass::*;
+        match biome {
+            TropicalRainforest => {
+                const {
+                    &[
+                        e(GiantClubmoss, 0.55, 20.0, 40.0),
+                        e(GiantHorsetail, 0.25, 5.0, 15.0),
+                        e(TreeFern, 0.2, 3.0, 10.0),
+                    ]
+                }
+            }
+            TemperateRainforest => {
+                const {
+                    &[
+                        e(GiantClubmoss, 0.4, 15.0, 35.0),
+                        e(TreeFern, 0.3, 3.0, 10.0),
+                        e(GiantHorsetail, 0.3, 5.0, 12.0),
+                    ]
+                }
+            }
+            TemperateBroadleaf | MonsoonSavanna => {
+                const {
+                    &[
+                        e(TreeFern, 0.4, 3.0, 8.0),
+                        e(GiantClubmoss, 0.3, 10.0, 30.0),
+                        e(GiantHorsetail, 0.3, 4.0, 10.0),
+                    ]
+                }
+            }
+            Boreal => {
+                const {
+                    &[
+                        e(GiantHorsetail, 0.5, 4.0, 10.0),
+                        e(TreeFern, 0.3, 3.0, 6.0),
+                        e(GiantClubmoss, 0.2, 8.0, 20.0),
+                    ]
+                }
+            }
+            Mediterranean | Steppe => {
+                const {
+                    &[
+                        e(TreeFern, 0.5, 2.0, 6.0),
+                        e(GiantHorsetail, 0.3, 3.0, 8.0),
+                        e(GiantClubmoss, 0.2, 8.0, 20.0),
+                    ]
+                }
+            }
+            HotDesert => const { &[e(GiantHorsetail, 1.0, 3.0, 8.0)] },
+            ColdDesert => const { &[e(GiantHorsetail, 1.0, 2.0, 6.0)] },
+            Alpine => const { &[e(TreeFern, 1.0, 2.0, 5.0)] },
+            Tundra | IceCap => &[],
+        }
+    }
+
+    fn trees_era_6(biome: BiomeClass) -> &'static [MixEntry] {
+        use BiomeClass::*;
+        match biome {
+            TropicalRainforest => {
+                const {
+                    &[
+                        e(ConiferTree, 0.5, 20.0, 45.0),
+                        e(TreeFern, 0.25, 3.0, 10.0),
+                        e(GiantHorsetail, 0.15, 2.0, 6.0),
+                        e(Ginkgo, 0.1, 10.0, 25.0),
+                    ]
+                }
+            }
+            TemperateBroadleaf | MonsoonSavanna => {
+                const {
+                    &[
+                        e(ConiferTree, 0.6, 15.0, 35.0),
+                        e(Ginkgo, 0.25, 10.0, 25.0),
+                        e(TreeFern, 0.15, 3.0, 8.0),
+                    ]
+                }
+            }
+            TemperateRainforest => {
+                const {
+                    &[
+                        e(ConiferTree, 0.65, 25.0, 50.0),
+                        e(TreeFern, 0.25, 3.0, 10.0),
+                        e(GiantHorsetail, 0.1, 2.0, 6.0),
+                    ]
+                }
+            }
+            Mediterranean | Steppe => {
+                const { &[e(ConiferTree, 0.8, 8.0, 25.0), e(Ginkgo, 0.2, 8.0, 20.0)] }
+            }
+            Boreal => const { &[e(ConiferTree, 0.85, 8.0, 24.0), e(Ginkgo, 0.15, 8.0, 20.0)] },
+            HotDesert => const { &[e(ConiferTree, 1.0, 3.0, 10.0)] },
+            ColdDesert => const { &[e(ConiferTree, 1.0, 2.0, 6.0)] },
+            Alpine => KRUMMHOLZ,
+            Tundra | IceCap => &[],
+        }
+    }
+
+    fn trees_era_7(biome: BiomeClass, ma: f64) -> &'static [MixEntry] {
+        use BiomeClass::*;
+        {
+            let palms = ma < PALM_MAX_MA;
+            match biome {
+                TropicalRainforest if palms => {
+                    const {
+                        &[
+                            e(BroadleafTree, 0.7, 15.0, 40.0),
+                            e(Palm, 0.15, 8.0, 22.0),
+                            e(ConiferTree, 0.15, 15.0, 35.0),
+                        ]
+                    }
+                }
                 TropicalRainforest => {
                     const {
                         &[
-                            e(BroadleafTree, 0.38, 20., 45.),
-                            // 12 to 35 trees in a hundred stand on buttresses in tropical
-                            // forests (Chapman et al. 1998, Milliken 1998), the big ones above
-                            // all.
-                            e(ButtressTree, 0.2, 28., 50.),
-                            e(VineTree, 0.22, 20., 45.),
-                            e(Palm, 0.2, 8., 25.),
+                            e(BroadleafTree, 0.75, 15.0, 40.0),
+                            e(ConiferTree, 0.25, 15.0, 35.0),
                         ]
                     }
                 }
-                MonsoonSavanna if continent == Continent::Africa => {
+                TemperateBroadleaf | MonsoonSavanna if palms => {
                     const {
                         &[
-                            e(Acacia, 0.55, 4., 10.),
-                            e(Baobab, 0.07, 9., 18.),
-                            e(BroadleafTree, 0.23, 4., 14.),
-                            e(Palm, 0.15, 6., 15.),
+                            e(BroadleafTree, 0.65, 12.0, 30.0),
+                            e(ConiferTree, 0.3, 12.0, 30.0),
+                            e(Palm, 0.05, 6.0, 15.0),
                         ]
                     }
                 }
-                Steppe if continent == Continent::Africa => {
+                TemperateBroadleaf | MonsoonSavanna => {
                     const {
                         &[
-                            e(Acacia, 0.5, 4., 9.),
-                            e(BroadleafTree, 0.2, 4., 12.),
-                            e(ConiferTree, 0.3, 4., 10.),
-                        ]
-                    }
-                }
-                MonsoonSavanna if continent == Continent::Australia => {
-                    const {
-                        &[
-                            e(Eucalyptus, 0.65, 6., 16.),
-                            e(BroadleafTree, 0.2, 4., 14.),
-                            e(Palm, 0.15, 6., 15.),
-                        ]
-                    }
-                }
-                Steppe | Mediterranean if continent == Continent::Australia => {
-                    const {
-                        &[
-                            e(Eucalyptus, 0.55, 5., 14.),
-                            e(BroadleafTree, 0.25, 4., 12.),
-                            e(ConiferTree, 0.2, 5., 14.),
-                        ]
-                    }
-                }
-                TemperateBroadleaf if continent == Continent::Australia => {
-                    const {
-                        &[
-                            e(Eucalyptus, 0.65, 14., 35.),
-                            e(BroadleafTree, 0.2, 12., 30.),
-                            e(ConiferTree, 0.15, 12., 30.),
-                        ]
-                    }
-                }
-                // The mountain ash and alpine ash forests of Victoria, Tasmania and the high
-                // country of New South Wales, over myrtle beech and other broadleaves.
-                TemperateRainforest if continent == Continent::Australia => {
-                    const {
-                        &[
-                            e(Eucalyptus, 0.75, 30., 60.),
-                            e(BroadleafTree, 0.25, 10., 30.),
-                        ]
-                    }
-                }
-                MonsoonSavanna => {
-                    const { &[e(BroadleafTree, 0.85, 4.0, 14.0), e(Palm, 0.15, 6.0, 15.0)] }
-                }
-                HotDesert => const { &[e(BroadleafTree, 0.6, 3.0, 8.0), e(Palm, 0.4, 6.0, 15.0)] },
-                ColdDesert => {
-                    const {
-                        &[
-                            e(ConiferTree, 0.6, 2.0, 6.0),
-                            e(BroadleafTree, 0.4, 4.0, 10.0),
-                        ]
-                    }
-                }
-                Steppe => {
-                    const {
-                        &[
-                            e(BroadleafTree, 0.7, 4.0, 12.0),
-                            e(ConiferTree, 0.3, 4.0, 10.0),
-                        ]
-                    }
-                }
-                Mediterranean => {
-                    const {
-                        &[
-                            e(BroadleafTree, 0.6, 5.0, 14.0),
-                            e(ConiferTree, 0.4, 6.0, 18.0),
-                        ]
-                    }
-                }
-                TemperateBroadleaf => {
-                    const {
-                        &[
-                            e(BroadleafTree, 0.85, 12.0, 30.0),
-                            e(ConiferTree, 0.15, 12.0, 30.0),
+                            e(BroadleafTree, 0.7, 12.0, 30.0),
+                            e(ConiferTree, 0.3, 12.0, 30.0),
                         ]
                     }
                 }
                 TemperateRainforest => {
                     const {
                         &[
-                            e(ConiferTree, 0.75, 25.0, 60.0),
-                            e(BroadleafTree, 0.25, 10.0, 30.0),
+                            e(ConiferTree, 0.7, 25.0, 50.0),
+                            e(BroadleafTree, 0.3, 10.0, 30.0),
+                        ]
+                    }
+                }
+                Mediterranean | Steppe => {
+                    const {
+                        &[
+                            e(ConiferTree, 0.5, 6.0, 18.0),
+                            e(BroadleafTree, 0.5, 5.0, 14.0),
                         ]
                     }
                 }
@@ -745,9 +631,147 @@ mod tables {
                         ]
                     }
                 }
+                HotDesert => {
+                    const {
+                        &[
+                            e(ConiferTree, 0.5, 3.0, 8.0),
+                            e(BroadleafTree, 0.5, 3.0, 8.0),
+                        ]
+                    }
+                }
+                ColdDesert => const { &[e(ConiferTree, 1.0, 2.0, 6.0)] },
                 Alpine => KRUMMHOLZ,
                 Tundra | IceCap => &[],
-            },
+            }
+        }
+    }
+
+    fn trees_era_8(biome: BiomeClass, continent: Continent) -> &'static [MixEntry] {
+        use BiomeClass::*;
+        match biome {
+            TropicalRainforest => {
+                const {
+                    &[
+                        e(BroadleafTree, 0.38, 20., 45.),
+                        // 12 to 35 trees in a hundred stand on buttresses in tropical
+                        // forests (Chapman et al. 1998, Milliken 1998), the big ones above
+                        // all.
+                        e(ButtressTree, 0.2, 28., 50.),
+                        e(VineTree, 0.22, 20., 45.),
+                        e(Palm, 0.2, 8., 25.),
+                    ]
+                }
+            }
+            MonsoonSavanna if continent == Continent::Africa => {
+                const {
+                    &[
+                        e(Acacia, 0.55, 4., 10.),
+                        e(Baobab, 0.07, 9., 18.),
+                        e(BroadleafTree, 0.23, 4., 14.),
+                        e(Palm, 0.15, 6., 15.),
+                    ]
+                }
+            }
+            Steppe if continent == Continent::Africa => {
+                const {
+                    &[
+                        e(Acacia, 0.5, 4., 9.),
+                        e(BroadleafTree, 0.2, 4., 12.),
+                        e(ConiferTree, 0.3, 4., 10.),
+                    ]
+                }
+            }
+            MonsoonSavanna if continent == Continent::Australia => {
+                const {
+                    &[
+                        e(Eucalyptus, 0.65, 6., 16.),
+                        e(BroadleafTree, 0.2, 4., 14.),
+                        e(Palm, 0.15, 6., 15.),
+                    ]
+                }
+            }
+            Steppe | Mediterranean if continent == Continent::Australia => {
+                const {
+                    &[
+                        e(Eucalyptus, 0.55, 5., 14.),
+                        e(BroadleafTree, 0.25, 4., 12.),
+                        e(ConiferTree, 0.2, 5., 14.),
+                    ]
+                }
+            }
+            TemperateBroadleaf if continent == Continent::Australia => {
+                const {
+                    &[
+                        e(Eucalyptus, 0.65, 14., 35.),
+                        e(BroadleafTree, 0.2, 12., 30.),
+                        e(ConiferTree, 0.15, 12., 30.),
+                    ]
+                }
+            }
+            // The mountain ash and alpine ash forests of Victoria, Tasmania and the high
+            // country of New South Wales, over myrtle beech and other broadleaves.
+            TemperateRainforest if continent == Continent::Australia => {
+                const {
+                    &[
+                        e(Eucalyptus, 0.75, 30., 60.),
+                        e(BroadleafTree, 0.25, 10., 30.),
+                    ]
+                }
+            }
+            MonsoonSavanna => {
+                const { &[e(BroadleafTree, 0.85, 4.0, 14.0), e(Palm, 0.15, 6.0, 15.0)] }
+            }
+            HotDesert => const { &[e(BroadleafTree, 0.6, 3.0, 8.0), e(Palm, 0.4, 6.0, 15.0)] },
+            ColdDesert => {
+                const {
+                    &[
+                        e(ConiferTree, 0.6, 2.0, 6.0),
+                        e(BroadleafTree, 0.4, 4.0, 10.0),
+                    ]
+                }
+            }
+            Steppe => {
+                const {
+                    &[
+                        e(BroadleafTree, 0.7, 4.0, 12.0),
+                        e(ConiferTree, 0.3, 4.0, 10.0),
+                    ]
+                }
+            }
+            Mediterranean => {
+                const {
+                    &[
+                        e(BroadleafTree, 0.6, 5.0, 14.0),
+                        e(ConiferTree, 0.4, 6.0, 18.0),
+                    ]
+                }
+            }
+            TemperateBroadleaf => {
+                const {
+                    &[
+                        e(BroadleafTree, 0.85, 12.0, 30.0),
+                        e(ConiferTree, 0.15, 12.0, 30.0),
+                    ]
+                }
+            }
+            TemperateRainforest => {
+                const {
+                    &[
+                        e(ConiferTree, 0.75, 25.0, 60.0),
+                        e(BroadleafTree, 0.25, 10.0, 30.0),
+                    ]
+                }
+            }
+            Boreal => {
+                const {
+                    &[
+                        e(ConiferTree, 0.85, 8.0, 24.0),
+                        e(BroadleafTree, 0.15, 6.0, 18.0),
+                    ]
+                }
+            }
+            Alpine => KRUMMHOLZ,
+            Tundra | IceCap => &[],
         }
     }
 
@@ -757,102 +781,118 @@ mod tables {
         biome: BiomeClass,
         continent: Continent,
     ) -> &'static [MixEntry] {
-        use BiomeClass::*;
-        let americas = continent == Continent::Americas;
-        let old_world = matches!(continent, Continent::Africa | Continent::Eurasia);
         match era {
             VegetationEra::Barren | VegetationEra::EarlyPlants => &[],
-            VegetationEra::FirstForests => match biome {
-                TropicalRainforest | TemperateRainforest => {
-                    const { &[e(Fern, 0.6, 0.3, 1.5), e(SeedFern, 0.4, 1.0, 4.0)] }
-                }
-                TemperateBroadleaf | MonsoonSavanna => {
-                    const { &[e(SeedFern, 0.5, 1.0, 4.0), e(Fern, 0.5, 0.3, 1.2)] }
-                }
-                Boreal => const { &[e(Fern, 0.7, 0.3, 1.0), e(SeedFern, 0.3, 1.0, 3.0)] },
-                Mediterranean | Steppe => {
-                    const { &[e(SeedFern, 0.7, 1.0, 3.0), e(Fern, 0.3, 0.3, 1.0)] }
-                }
-                HotDesert => const { &[e(SeedFern, 1.0, 0.5, 2.0)] },
-                ColdDesert => const { &[e(SeedFern, 0.5, 0.5, 1.5), e(Fern, 0.5, 0.2, 0.6)] },
-                Tundra => const { &[e(Fern, 1.0, 0.1, 0.4)] },
-                Alpine => const { &[e(Fern, 1.0, 0.1, 0.5)] },
-                IceCap => &[],
-            },
-            VegetationEra::ConiferAge => match biome {
-                TropicalRainforest => const { &[e(Fern, 0.6, 0.5, 2.0), e(Cycad, 0.4, 0.5, 3.0)] },
-                TemperateBroadleaf | MonsoonSavanna => {
-                    const { &[e(Fern, 0.6, 0.3, 1.2), e(Cycad, 0.4, 0.5, 2.5)] }
-                }
-                TemperateRainforest => const { &[e(Fern, 0.9, 0.4, 1.8), e(Cycad, 0.1, 0.5, 2.5)] },
-                Mediterranean | Steppe => {
-                    const { &[e(Cycad, 0.6, 0.5, 2.5), e(Fern, 0.4, 0.3, 1.0)] }
-                }
-                Boreal => const { &[e(Fern, 1.0, 0.3, 1.0)] },
-                HotDesert => const { &[e(Cycad, 1.0, 0.5, 2.0)] },
-                ColdDesert => const { &[e(Fern, 1.0, 0.2, 0.6)] },
-                Tundra => const { &[e(Fern, 1.0, 0.1, 0.4)] },
-                Alpine => const { &[e(Fern, 1.0, 0.1, 0.5)] },
-                IceCap => &[],
-            },
-            VegetationEra::FloweringPlants => match biome {
-                TropicalRainforest => RAINFOREST_UNDERSTOREY,
-                TemperateBroadleaf | MonsoonSavanna => {
-                    const { &[e(Fern, 0.5, 0.3, 1.2), e(Shrub, 0.5, 0.5, 3.0)] }
-                }
-                TemperateRainforest => const { &[e(Fern, 0.8, 0.4, 1.8), e(Shrub, 0.2, 0.5, 3.0)] },
-                // Ferns fill the open ground that grass later takes.
-                Mediterranean | Steppe => {
-                    const { &[e(Shrub, 0.7, 0.5, 3.0), e(Fern, 0.3, 0.3, 1.0)] }
-                }
-                Boreal => const { &[e(Shrub, 0.6, 0.2, 1.5), e(Fern, 0.4, 0.3, 1.0)] },
-                HotDesert => const { &[e(Shrub, 1.0, 0.3, 1.5)] },
-                ColdDesert => const { &[e(Shrub, 1.0, 0.3, 1.2)] },
-                Tundra => DWARF_SHRUBS,
-                Alpine => ALPINE_SHRUBS,
-                IceCap => &[],
-            },
-            VegetationEra::Modern => match biome {
-                TropicalRainforest => RAINFOREST_UNDERSTOREY,
-                MonsoonSavanna if americas => {
-                    const { &[e(Shrub, 0.9, 0.5, 2.5), e(Cactus, 0.1, 0.5, 5.0)] }
-                }
-                MonsoonSavanna if old_world => {
-                    const { &[e(Shrub, 0.85, 0.5, 2.5), e(Succulent, 0.15, 0.5, 4.0)] }
-                }
-                MonsoonSavanna => const { &[e(Shrub, 1.0, 0.5, 2.5)] },
-                HotDesert if americas => {
-                    const { &[e(Shrub, 0.5, 0.3, 1.5), e(Cactus, 0.5, 0.5, 8.0)] }
-                }
-                HotDesert if old_world => {
-                    const { &[e(Shrub, 0.6, 0.3, 1.5), e(Succulent, 0.4, 0.3, 2.0)] }
-                }
-                HotDesert => const { &[e(Shrub, 1.0, 0.3, 1.5)] },
-                ColdDesert if americas => {
-                    const { &[e(Shrub, 0.9, 0.3, 1.2), e(Cactus, 0.1, 0.2, 0.8)] }
-                }
-                ColdDesert => const { &[e(Shrub, 1.0, 0.3, 1.2)] },
-                Steppe if americas => {
-                    const { &[e(Shrub, 0.9, 0.3, 1.5), e(Cactus, 0.1, 0.2, 0.8)] }
-                }
-                Steppe if old_world => {
-                    const { &[e(Shrub, 0.95, 0.3, 1.5), e(Succulent, 0.05, 0.2, 1.0)] }
-                }
-                Steppe => const { &[e(Shrub, 1.0, 0.3, 1.5)] },
-                Mediterranean if americas => {
-                    const { &[e(Shrub, 0.9, 0.5, 3.0), e(Cactus, 0.1, 0.3, 2.0)] }
-                }
-                Mediterranean if old_world => {
-                    const { &[e(Shrub, 0.9, 0.5, 3.0), e(Succulent, 0.1, 0.3, 1.5)] }
-                }
-                Mediterranean => const { &[e(Shrub, 1.0, 0.5, 3.0)] },
-                TemperateBroadleaf => const { &[e(Shrub, 0.6, 0.5, 3.0), e(Fern, 0.4, 0.3, 1.2)] },
-                TemperateRainforest => const { &[e(Fern, 0.7, 0.4, 1.8), e(Shrub, 0.3, 0.5, 3.0)] },
-                Boreal => const { &[e(Shrub, 0.8, 0.2, 1.5), e(Fern, 0.2, 0.3, 1.0)] },
-                Tundra => DWARF_SHRUBS,
-                Alpine => ALPINE_SHRUBS,
-                IceCap => &[],
-            },
+            VegetationEra::FirstForests => shrubs_era_2(biome),
+            VegetationEra::ConiferAge => shrubs_era_3(biome),
+            VegetationEra::FloweringPlants => shrubs_era_4(biome),
+            VegetationEra::Modern => shrubs_era_5(biome, continent),
+        }
+    }
+
+    fn shrubs_era_2(biome: BiomeClass) -> &'static [MixEntry] {
+        use BiomeClass::*;
+        match biome {
+            TropicalRainforest | TemperateRainforest => {
+                const { &[e(Fern, 0.6, 0.3, 1.5), e(SeedFern, 0.4, 1.0, 4.0)] }
+            }
+            TemperateBroadleaf | MonsoonSavanna => {
+                const { &[e(SeedFern, 0.5, 1.0, 4.0), e(Fern, 0.5, 0.3, 1.2)] }
+            }
+            Boreal => const { &[e(Fern, 0.7, 0.3, 1.0), e(SeedFern, 0.3, 1.0, 3.0)] },
+            Mediterranean | Steppe => {
+                const { &[e(SeedFern, 0.7, 1.0, 3.0), e(Fern, 0.3, 0.3, 1.0)] }
+            }
+            HotDesert => const { &[e(SeedFern, 1.0, 0.5, 2.0)] },
+            ColdDesert => const { &[e(SeedFern, 0.5, 0.5, 1.5), e(Fern, 0.5, 0.2, 0.6)] },
+            Tundra => const { &[e(Fern, 1.0, 0.1, 0.4)] },
+            Alpine => const { &[e(Fern, 1.0, 0.1, 0.5)] },
+            IceCap => &[],
+        }
+    }
+
+    fn shrubs_era_3(biome: BiomeClass) -> &'static [MixEntry] {
+        use BiomeClass::*;
+        match biome {
+            TropicalRainforest => const { &[e(Fern, 0.6, 0.5, 2.0), e(Cycad, 0.4, 0.5, 3.0)] },
+            TemperateBroadleaf | MonsoonSavanna => {
+                const { &[e(Fern, 0.6, 0.3, 1.2), e(Cycad, 0.4, 0.5, 2.5)] }
+            }
+            TemperateRainforest => const { &[e(Fern, 0.9, 0.4, 1.8), e(Cycad, 0.1, 0.5, 2.5)] },
+            Mediterranean | Steppe => const { &[e(Cycad, 0.6, 0.5, 2.5), e(Fern, 0.4, 0.3, 1.0)] },
+            Boreal => const { &[e(Fern, 1.0, 0.3, 1.0)] },
+            HotDesert => const { &[e(Cycad, 1.0, 0.5, 2.0)] },
+            ColdDesert => const { &[e(Fern, 1.0, 0.2, 0.6)] },
+            Tundra => const { &[e(Fern, 1.0, 0.1, 0.4)] },
+            Alpine => const { &[e(Fern, 1.0, 0.1, 0.5)] },
+            IceCap => &[],
+        }
+    }
+
+    fn shrubs_era_4(biome: BiomeClass) -> &'static [MixEntry] {
+        use BiomeClass::*;
+        match biome {
+            TropicalRainforest => RAINFOREST_UNDERSTOREY,
+            TemperateBroadleaf | MonsoonSavanna => {
+                const { &[e(Fern, 0.5, 0.3, 1.2), e(Shrub, 0.5, 0.5, 3.0)] }
+            }
+            TemperateRainforest => const { &[e(Fern, 0.8, 0.4, 1.8), e(Shrub, 0.2, 0.5, 3.0)] },
+            // Ferns fill the open ground that grass later takes.
+            Mediterranean | Steppe => const { &[e(Shrub, 0.7, 0.5, 3.0), e(Fern, 0.3, 0.3, 1.0)] },
+            Boreal => const { &[e(Shrub, 0.6, 0.2, 1.5), e(Fern, 0.4, 0.3, 1.0)] },
+            HotDesert => const { &[e(Shrub, 1.0, 0.3, 1.5)] },
+            ColdDesert => const { &[e(Shrub, 1.0, 0.3, 1.2)] },
+            Tundra => DWARF_SHRUBS,
+            Alpine => ALPINE_SHRUBS,
+            IceCap => &[],
+        }
+    }
+
+    fn shrubs_era_5(biome: BiomeClass, continent: Continent) -> &'static [MixEntry] {
+        use BiomeClass::*;
+        let pick = |americas: &'static [MixEntry],
+                    old_world: &'static [MixEntry],
+                    other: &'static [MixEntry]|
+         -> &'static [MixEntry] {
+            match continent {
+                Continent::Americas => americas,
+                Continent::Africa | Continent::Eurasia => old_world,
+                _ => other,
+            }
+        };
+        match biome {
+            TropicalRainforest => RAINFOREST_UNDERSTOREY,
+            MonsoonSavanna => pick(
+                const { &[e(Shrub, 0.9, 0.5, 2.5), e(Cactus, 0.1, 0.5, 5.0)] },
+                const { &[e(Shrub, 0.85, 0.5, 2.5), e(Succulent, 0.15, 0.5, 4.0)] },
+                const { &[e(Shrub, 1.0, 0.5, 2.5)] },
+            ),
+            HotDesert => pick(
+                const { &[e(Shrub, 0.5, 0.3, 1.5), e(Cactus, 0.5, 0.5, 8.0)] },
+                const { &[e(Shrub, 0.6, 0.3, 1.5), e(Succulent, 0.4, 0.3, 2.0)] },
+                const { &[e(Shrub, 1.0, 0.3, 1.5)] },
+            ),
+            ColdDesert => pick(
+                const { &[e(Shrub, 0.9, 0.3, 1.2), e(Cactus, 0.1, 0.2, 0.8)] },
+                const { &[e(Shrub, 1.0, 0.3, 1.2)] },
+                const { &[e(Shrub, 1.0, 0.3, 1.2)] },
+            ),
+            Steppe => pick(
+                const { &[e(Shrub, 0.9, 0.3, 1.5), e(Cactus, 0.1, 0.2, 0.8)] },
+                const { &[e(Shrub, 0.95, 0.3, 1.5), e(Succulent, 0.05, 0.2, 1.0)] },
+                const { &[e(Shrub, 1.0, 0.3, 1.5)] },
+            ),
+            Mediterranean => pick(
+                const { &[e(Shrub, 0.9, 0.5, 3.0), e(Cactus, 0.1, 0.3, 2.0)] },
+                const { &[e(Shrub, 0.9, 0.5, 3.0), e(Succulent, 0.1, 0.3, 1.5)] },
+                const { &[e(Shrub, 1.0, 0.5, 3.0)] },
+            ),
+            TemperateBroadleaf => const { &[e(Shrub, 0.6, 0.5, 3.0), e(Fern, 0.4, 0.3, 1.2)] },
+            TemperateRainforest => const { &[e(Fern, 0.7, 0.4, 1.8), e(Shrub, 0.3, 0.5, 3.0)] },
+            Boreal => const { &[e(Shrub, 0.8, 0.2, 1.5), e(Fern, 0.2, 0.3, 1.0)] },
+            Tundra => DWARF_SHRUBS,
+            Alpine => ALPINE_SHRUBS,
+            IceCap => &[],
         }
     }
 

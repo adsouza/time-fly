@@ -83,6 +83,7 @@ mod apps {
     use crate::scene::GlobeCamera;
     use crate::session::snapshot::ShotRestorePlugin;
     use crate::time::GlobeTime;
+    use crate::ui::bug_shot::ShotToast;
     use crate::ui::bug_shot::{LastShot, ShotFolder, ShotRequested};
     use crate::ui::{BlocksCamera, CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX};
 

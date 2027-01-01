@@ -449,7 +449,7 @@ async def check(url, software):
             # The globe must do without the tables that aren't its own.
 
             async def hold_late_table(route):
-                path = route.request.url.split("/assets/tables/")[1].split(".z")[0]
+                path = route.request.url.split("/assets/tables/")[1].split("?")[0].removesuffix(".z")
                 if path not in GLOBE_TABLES:
                     await late_tables.wait()
                 await _continue_route(route)
@@ -491,7 +491,8 @@ async def check(url, software):
                 return [early.length, early.filter(url => !fetched.includes(url))];
             }""")
             assert early and not unwanted, unwanted
-            shipped = await asyncio.wait_for(rivers, timeout=60)
+            # They come after the late tables, and a software adapter takes tens of seconds over a frame.
+            shipped = await asyncio.wait_for(rivers, timeout=180)
             assert shipped.ok, f"{shipped.status}: {shipped.url}"
             notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
             if texture_limit < 17:

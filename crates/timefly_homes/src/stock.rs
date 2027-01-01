@@ -9,152 +9,13 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::broadcast::{FLAT_FROM_CE, Programme, keys};
-use crate::flames::Flame;
+pub(crate) use crate::parts::FLAME;
+use crate::parts::{Flame, Perch, Table, To};
+pub use crate::parts::{Glass, Piece, Spot};
 use crate::patch::{
     Lamp, Patch, Surface as S, Tint, block, flat, mix, pillow, shade, skin, tint, turned,
 };
-use crate::people::{Perch, Table, To};
 use crate::style::{Dice, Style};
-
-/// Something a home can hold.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Piece {
-    // Fires and lights.
-    Hearth,
-    Brazier,
-    Fireplace,
-    IronStove,
-    /// A steel stove with a glass door, as the Nordic lands heat their living rooms.
-    WoodStove,
-    GreatStove,
-    ClayOven,
-    Range,
-    LampStand,
-    FloorLamp,
-    Pendant,
-    Lantern,
-    Fan,
-    // To sleep on.
-    Furs,
-    SleepingBench,
-    MatBed,
-    Charpoy,
-    Couch,
-    BoxBed,
-    PlainBed,
-    FourPoster,
-    BrassBed,
-    ModernBed,
-    Kang,
-    Hammock,
-    Cradle,
-    // To sit on and at.
-    Stools,
-    Bench,
-    Divan,
-    Cushions,
-    Settle,
-    Armchair,
-    Sofa,
-    LowTable,
-    TrayTable,
-    RoundTable,
-    Trestle,
-    Dining,
-    SquareTable,
-    Desk,
-    // To keep things in.
-    Chest,
-    Chests,
-    Dresser,
-    Wardrobe,
-    Bookcase,
-    Tansu,
-    Jars,
-    BigJar,
-    Baskets,
-    Sacks,
-    Barrel,
-    ShelfOfPots,
-    KitchenUnits,
-    Fridge,
-    // Work, music and the wide world.
-    Loom,
-    Quern,
-    Mortar,
-    Spears,
-    Drum,
-    Piano,
-    LongClock,
-    Radio,
-    Television,
-    Plant,
-    Screen,
-    // Flat on the floor, or on a wall.
-    Rug,
-    Mats,
-    Picture,
-    Scroll,
-    Hanging,
-    Icons,
-    LookingGlass,
-    // To wash.
-    WashStand,
-    Basin,
-    Toilet,
-    SquatToilet,
-    Latrine,
-    Bathtub,
-    SoakingTub,
-    Shower,
-    BucketAndTap,
-    TowelRack,
-    TowelRing,
-}
-
-/// Where a piece goes in a room.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum Spot {
-    /// With its back to a wall.
-    Wall,
-    /// In the open floor.
-    Middle,
-    /// Flat on the floor, with other things on it.
-    Floor,
-    /// Hung on a wall at this height (cm) over the floor, if nothing tall stands there.
-    Hung(u16),
-    /// Under the ceiling, over the middle.
-    Ceiling,
-}
-
-impl Piece {
-    pub fn spot(self) -> Spot {
-        use Piece::*;
-        match self {
-            Hearth | Brazier | Cushions | LowTable | TrayTable | RoundTable | Trestle | Dining
-            | SquareTable | Hammock => Spot::Middle,
-            Rug | Mats => Spot::Floor,
-            Picture => Spot::Hung(135),
-            Scroll => Spot::Hung(90),
-            Hanging => Spot::Hung(150),
-            Icons => Spot::Hung(165),
-            LookingGlass => Spot::Hung(125),
-            TowelRack => Spot::Hung(70),
-            TowelRing => Spot::Hung(95),
-            Pendant | Lantern | Fan => Spot::Ceiling,
-            _ => Spot::Wall,
-        }
-    }
-}
-
-/// A looking glass: a flat rectangle that shows what stands before it.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Glass {
-    pub middle: Vec3,
-    /// The way it faces, across the floor.
-    pub front: Vec2,
-    pub size: Vec2,
-}
 
 /// A piece, made.
 #[derive(Clone, Debug, Default)]
@@ -183,7 +44,6 @@ impl Model {
 }
 
 const WARM: Tint = [1.0, 0.62, 0.30];
-pub(crate) const FLAME: Tint = [1.0, 0.45, 0.13];
 pub(crate) const SOFT_WHITE: Tint = [1.0, 0.86, 0.68];
 
 pub(crate) struct Maker<'a> {

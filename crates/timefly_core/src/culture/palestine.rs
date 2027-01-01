@@ -1,7 +1,7 @@
 //! Time Fly's caption choices for Palestine. See data/culture/political/README.md
 //! for sources, date conventions and the scope of these display-only corrections.
 
-use super::political::{Ring, within};
+use super::rings::{Ring, within};
 use crate::deep_time::YearCe;
 use std::sync::LazyLock;
 

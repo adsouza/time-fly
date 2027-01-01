@@ -31,7 +31,7 @@ use super::generate::{GenError, PrepTimes};
 use super::job_events::{
     RegionDataFallback, RegionGenerationMetrics, RegionJobProgress, TilesReady,
 };
-use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, tile_path};
+use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCacheWriter, TileManifest, tile_path};
 use super::worker::{self, WorkerPoll, WorkerRun};
 use super::{
     ActiveRegion, GenMode, GenPace, PendingRegion, REGION_SEED, RegionEntered, RegionGenerated,
@@ -899,7 +899,7 @@ pub(super) fn start_region_request(
 /// Starts the tile manifest's load once the globe data is ready (before any region request:
 /// the continental pass reads the overview), and takes it in when it arrives.
 pub(super) fn poll_tile_manifest(
-    mut cache: ResMut<TileCache>,
+    mut cache: TileCacheWriter,
     mut index: ResMut<TileIndex>,
     server: Res<AssetServer>,
     mut manifests: ResMut<Assets<TileManifest>>,
@@ -969,7 +969,7 @@ pub(super) fn poll_overview(
     mut index: ResMut<TileIndex>,
     server: Res<AssetServer>,
     mut grids: ResMut<Assets<CpuGrid>>,
-    mut cache: ResMut<TileCache>,
+    mut cache: TileCacheWriter,
     clock: Res<LoadClock>,
     mut fallbacks: MessageWriter<RegionDataFallback>,
 ) {
@@ -1065,7 +1065,7 @@ fn fail(
 fn queue_tiles(
     server: &AssetServer,
     index: &TileIndex,
-    cache: &mut TileCache,
+    cache: &mut TileCacheWriter,
     tiles: &[(u8, u8)],
     now_s: f64,
     fallbacks: &mut TileFallbacks,
@@ -1114,7 +1114,7 @@ pub(super) fn advance_frames(
     mut frame_cache: ResMut<FrameCache>,
     globe: Option<Res<GlobeData>>,
     index: Res<TileIndex>,
-    mut cache: ResMut<TileCache>,
+    mut cache: TileCacheWriter,
     mut next: ResMut<NextState<RegionState>>,
     mut preload_failed: MessageWriter<RegionPreloadFailed>,
     clock: Res<LoadClock>,
@@ -1253,7 +1253,7 @@ fn receive_tile(
     tile: &PendingTile,
     state: LoadStep,
     grids: &mut Assets<CpuGrid>,
-    cache: &mut TileCache,
+    cache: &mut TileCacheWriter,
     needed: &[(u8, u8)],
 ) -> Result<(), ReceiveTileError> {
     match state {
@@ -1280,7 +1280,7 @@ pub(super) fn advance_tiles(
     job: Option<ResMut<RegionJob>>,
     server: Res<AssetServer>,
     mut grids: ResMut<Assets<CpuGrid>>,
-    mut cache: ResMut<TileCache>,
+    mut cache: TileCacheWriter,
     index: Res<TileIndex>,
     globe: Option<Res<GlobeData>>,
     mut commands: Commands,

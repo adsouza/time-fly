@@ -7,79 +7,11 @@ use super::dated::{
     Says::{By, Text},
     first, since,
 };
-use super::political::{Ring, cell, within};
+pub(super) use super::rings::{Area, DAKHLA, date, in_box};
+use super::rings::{Ring, bce, cell, outline, within};
 use crate::deep_time::YearCe;
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
-
-#[derive(Clone, Copy, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Area {
-    Taiwan,
-    Offshore,
-    HongKong,
-    Macao,
-    AksaiChin,
-    Shaksgam,
-    Siachen,
-    Ladakh,
-    JammuKashmir,
-    Azad,
-    Gilgit,
-    Tibet,
-    Sevastopol,
-    Crimea,
-    Donbas,
-    Ukraine,
-    Golan,
-    Separation,
-    NorthernCyprus,
-    CyprusBuffer,
-    Abkhazia,
-    SouthOssetia,
-    SaharaWest,
-    SaharaEast,
-    Estonia,
-    Latvia,
-    Lithuania,
-    TimorLeste,
-    Korea,
-    Ryukyu,
-    Amami,
-    Hawaii,
-    Araucania,
-    Hokkaido,
-    Kurils,
-    SouthSakhalin,
-    Sapmi,
-    Makah,
-    HaidaGwaii,
-    Nunaat,
-    Nunavut,
-    Nunavik,
-    Inuvialuit,
-    Nunatsiavut,
-    Northland,
-    Waikato,
-    Aotearoa,
-    Rekohu,
-    KwaZuluNatal,
-    WesternCape,
-    EasternCape,
-    Gauteng,
-    Lesotho,
-    Eswatini,
-    SouthAfrica,
-    Zimbabwe,
-    Botswana,
-    Mozambique,
-    Malawi,
-    Zambia,
-    Namibia,
-    Asante,
-    Kinshasa,
-    Kampala,
-    Mombasa,
-}
 
 #[derive(Deserialize)]
 struct Polygon([f64; 4], Vec<Ring>);
@@ -121,8 +53,6 @@ static INDEX: LazyLock<Index> = LazyLock::new(|| {
 
 /// Villa Cisneros (Dakhla), on a peninsula the Western Sahara outline
 /// misses; Spain held it from 1884.
-pub(super) const DAKHLA: [f64; 4] = [-16.1, 23.55, -15.75, 23.95];
-
 pub(super) fn area(lon: f64, lat: f64) -> Option<Area> {
     INDEX
         .get(&cell(lon, lat))
@@ -132,14 +62,6 @@ pub(super) fn area(lon: f64, lat: f64) -> Option<Area> {
                 .find_map(|&(key, polygon)| polygon.contains(lon, lat).then_some(key))
         })
         .or_else(|| in_box(DAKHLA, lon, lat).then_some(Area::SaharaWest))
-}
-
-pub(super) fn in_box([w, s, e, n]: [f64; 4], lon: f64, lat: f64) -> bool {
-    w <= lon && lon <= e && s <= lat && lat <= n
-}
-
-pub(super) const fn date(year: u16, month: usize, day: u16) -> crate::deep_time::YearCe {
-    crate::deep_time::YearCe::from_ymd(year, month, day)
 }
 
 #[derive(Deserialize)]
@@ -163,7 +85,7 @@ impl From<String> for Date {
 struct Period {
     start: Date,
     end: Option<Date>,
-    #[serde(deserialize_with = "super::regional::outline")]
+    #[serde(deserialize_with = "outline")]
     outline: Ring,
 }
 
@@ -469,7 +391,7 @@ const ARRIVALS: &[Row] = &[
     ),
     since(
         &[Area::Tibet],
-        YearCe(super::captions::bce(3000)),
+        YearCe(bce(3000)),
         Text("Tibetan Plateau communities · Tibet"),
     ),
     since(&[Area::Taiwan], date(1945, 10, 25), By(|_| None)),

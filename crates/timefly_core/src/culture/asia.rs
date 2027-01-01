@@ -16,8 +16,8 @@
 
 mod outlines;
 
-use super::empires::inside;
-use super::territories::date;
+use super::rings::date;
+use super::rings::inside;
 use crate::deep_time::YearCe;
 use outlines::*;
 
@@ -240,7 +240,7 @@ const BLANKS: &[Blank] = &[
     // blank.
     (
         "Safavid Empire",
-        &[super::empires::IRAN],
+        &[super::rings::IRAN],
         YearCe(1501.),
         date(1736, 3, 8),
     ),

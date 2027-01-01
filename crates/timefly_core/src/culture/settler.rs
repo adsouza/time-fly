@@ -7,7 +7,7 @@ mod australia;
 mod canada;
 mod us;
 
-use super::territories::{Area, date};
+use super::rings::{Area, date};
 use crate::deep_time::YearCe;
 
 struct Status {

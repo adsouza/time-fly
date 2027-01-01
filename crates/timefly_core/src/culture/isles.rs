@@ -9,8 +9,8 @@
 //! survey's blank years in the British Isles. Dates and sources in
 //! data/culture/political/README.md.
 
-use super::empires::inside;
-use super::territories::date;
+use super::rings::date;
+use super::rings::inside;
 use crate::deep_time::YearCe;
 
 /// Wales, with Anglesey, along the border with England from the Dee to

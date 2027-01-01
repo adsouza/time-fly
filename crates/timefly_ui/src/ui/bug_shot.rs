@@ -33,6 +33,7 @@ use std::path::{Path, PathBuf};
 use crate::args::NoiseMode;
 #[cfg(test)]
 use crate::terrain::NoiseQuality;
+use bevy::ecs::system::SystemParam;
 #[cfg(test)]
 use bevy::math::DVec3;
 use bevy::prelude::*;
@@ -46,7 +47,7 @@ use timefly_core::geo::RenderDir;
 #[cfg(test)]
 use timefly_core::region::grid::RegionSpec;
 
-use super::key_strip::{KeyStrip, STRIP_GAP_PX};
+use super::hud_layout::{KeyStrip, STRIP_GAP_PX, SliderRoot};
 #[cfg(test)]
 use super::position::ShotWorld;
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
@@ -309,10 +310,26 @@ impl ShotToast {
     }
 }
 
+/// Single-owner writer for the shared HUD toast ([`ShotToast`]).
+#[derive(SystemParam)]
+pub(super) struct ToastWriter<'w> {
+    toast: ResMut<'w, ShotToast>,
+}
+
+impl ToastWriter<'_> {
+    pub(super) fn show(&mut self, text: String, now_s: f64) {
+        self.toast.show(text, now_s);
+    }
+
+    pub(super) fn clear(&mut self) {
+        self.toast.clear();
+    }
+}
+
 /// Puts the toast above the key strip's laid-out top when the strip is shown, and at
 /// the measured slider top plus a gap when the strip is hidden.
 fn place_toast(
-    slider: Query<&ComputedNode, With<super::slider::SliderRoot>>,
+    slider: Query<&ComputedNode, With<SliderRoot>>,
     strip: Query<(&Node, &ComputedNode), With<KeyStrip>>,
     mut toast: Query<&mut Node, (With<ToastRoot>, Without<KeyStrip>)>,
 ) {

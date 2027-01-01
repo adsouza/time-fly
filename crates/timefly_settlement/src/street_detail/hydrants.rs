@@ -25,7 +25,7 @@ use super::{Piece, turn, yaw};
 use crate::street_signs::seat::by_square;
 use crate::street_trees::{Footing, dry_and_clear, footing_y};
 use crate::survey::Survey;
-use crate::tiles::SettlementSource;
+use crate::tile_types::SettlementSource;
 
 /// A hydrant stands at most one to a square of this side (m): New York has some 109,000 on its
 /// 780 km².

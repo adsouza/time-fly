@@ -15,6 +15,7 @@ use crate::region::RegionState;
 use crate::scene::GlobeRenderStatus;
 use crate::time::GlobeTime;
 use crate::ui::altitude::AltitudeOverlayPlugin;
+use crate::ui::bug_shot::ShotToast;
 use crate::ui::position::PositionOverlayPlugin;
 
 /// The HUD's column over the interactive globe, the button in it.

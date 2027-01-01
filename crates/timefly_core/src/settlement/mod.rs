@@ -39,8 +39,10 @@ pub mod city;
 pub mod city_names;
 pub mod contact;
 pub mod coverage;
+pub mod dispatch;
 pub mod documented;
 pub mod europe;
+pub mod families;
 pub mod farm_work;
 pub mod farms;
 pub mod field;
@@ -52,6 +54,7 @@ pub mod layout;
 pub mod madagascar;
 pub mod marinas;
 pub mod maya;
+pub mod model;
 mod ohm;
 pub mod oilfields;
 pub mod outline;
@@ -87,11 +90,11 @@ use crate::region::grid::RegionGrid;
 use crate::spatial::{LatticeCell, TileRect};
 
 pub use crate::deep_time::bce_age;
+pub use dispatch::layout;
 pub use documented::{DocumentedSite, SitesError, curated_sites, shipped_sites, sites_from_json};
 pub use field::{SettlementField, SiteCarry};
-pub use layout::{
+pub use model::{
     Building, FieldPatch, FormId, HardStanding, Landing, Layout, MaterialId, OrientedRect, Path,
-    layout,
 };
 pub use params::*;
 pub use sites::{

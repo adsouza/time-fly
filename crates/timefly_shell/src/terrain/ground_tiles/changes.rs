@@ -101,6 +101,66 @@ impl GroundChanges {
     }
 }
 
+/// Single-owner writer for [`GroundChanges`].
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct GroundChangesWriter<'w> {
+    changes: Option<ResMut<'w, GroundChanges>>,
+}
+
+impl GroundChangesWriter<'_> {
+    pub fn is_present(&self) -> bool {
+        self.changes.is_some()
+    }
+
+    pub(in crate::terrain) fn clearings(&mut self, slots: Vec<PatchInstance>) {
+        if let Some(changes) = &mut self.changes {
+            changes.clearings(slots);
+        }
+    }
+
+    pub(in crate::terrain) fn marks(&mut self, slots: Vec<PatchInstance>) {
+        if let Some(changes) = &mut self.changes {
+            changes.marks(slots);
+        }
+    }
+
+    pub fn roofs(&mut self, tiles: HashMap<Entity, Rect>) {
+        if let Some(changes) = &mut self.changes {
+            changes.roofs(tiles);
+        }
+    }
+
+    pub fn golf(&mut self, tiles: HashMap<Entity, Rect>) {
+        if let Some(changes) = &mut self.changes {
+            changes.golf(tiles);
+        }
+    }
+
+    pub(in crate::terrain) fn golf_window(&mut self, middle: [f64; 2]) {
+        if let Some(changes) = &mut self.changes {
+            changes.golf_window(middle);
+        }
+    }
+
+    pub(super) fn clear_areas(&mut self) {
+        if let Some(changes) = &mut self.changes {
+            changes.areas.clear();
+        }
+    }
+
+    pub(super) fn everywhere(&mut self) {
+        if let Some(changes) = &mut self.changes {
+            changes.everywhere();
+        }
+    }
+
+    pub(super) fn drain_into(&mut self, target: &mut Vec<Rect>) {
+        if let Some(changes) = &mut self.changes {
+            target.append(&mut changes.areas);
+        }
+    }
+}
+
 /// The ground a clearing's slot can change: its reach in `land_slots_outlined`, at its widest.
 fn clearing_area(slot: &SlotBits) -> Rect {
     let [x, z, half_x, half_z] = bytemuck::cast::<_, PatchInstance>(*slot).morph;

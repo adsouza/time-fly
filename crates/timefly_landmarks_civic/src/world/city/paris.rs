@@ -1,5 +1,12 @@
 use super::*;
 pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
+    build_part_1(s, name)
+        .or_else(|| build_part_2(s, name))
+        .or_else(|| build_part_3(s, name))
+        .or_else(|| build_part_4(s, name))
+}
+
+fn build_part_1(s: &mut Site, name: &str) -> Option<()> {
     match name {
         "accor-arena" => {
             s.bercy();
@@ -69,6 +76,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.portico(PALE, [-51., 88., 44., 8.], 0., 24.);
             s.statue(COPPER, [0., 87., 6., 6.], 32., 38.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_2(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "grand-palais" => {
             s.masonry(PALE, [0., 0., 221., 71.], 0., 19.);
             s.vault(GLASS, [0., 0., 201., 66.], 19., 40.);
@@ -148,6 +162,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.statue(GOLD, [36., 41., 6., 6.], 26., 36.);
             s.statue(GOLD, [-36., 41., 6., 6.], 26., 36.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_3(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "pantheon" => {
             s.nave(PALE, [0., 0., 82., 110.], 38.);
             s.rotunda(STONE, [0., -6., 34., 34.], 35., 72.);
@@ -221,6 +242,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.column(GOLD, [73., -17., 6., 6.], 0., 26.);
             s.column(GOLD, [-73., -17., 6., 6.], 0., 26.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_4(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "pont-diena" => {
             s.arcades(SAND, [0., 0., 155., 35.], 0., 9., 5);
             s.statue(COPPER, [72., 13., 6., 6.], 9., 17.);

@@ -20,66 +20,12 @@ use timefly_core::settlement::sites::{biome_at, seed_unit_at};
 use timefly_core::settlement::{Climate, KitId};
 use timefly_geom::Builder;
 
-use crate::finishes::Finish;
 use crate::meshes::MESHES;
-use crate::tiles::{Band, PlacedBuilding, SettlementSource};
+use crate::tile_types::{Band, PlacedBuilding, SettlementSource};
 
-/// What a stack is built of.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum Masonry {
-    Brick,
-    /// Brick under limewash or render.
-    White,
-    /// Fieldstone.
-    Stone,
-}
-
-impl Masonry {
-    /// The finish it is drawn in on a building of the settlement's own.
-    pub fn finish(self) -> Finish {
-        match self {
-            Masonry::Brick => Finish::Brick,
-            Masonry::White => Finish::Lime,
-            Masonry::Stone => Finish::Granite,
-        }
-    }
-
-    /// Its colour (sRGB) on a mapped one, whose plain parts are painted.
-    pub fn colour(self) -> [u8; 3] {
-        match self {
-            Masonry::Brick => [136, 78, 62],
-            Masonry::White => [212, 208, 198],
-            Masonry::Stone => [128, 124, 116],
-        }
-    }
-}
-
-/// A part of a stack that is a metre wide, deep and high: its middle, its size, and whether it is a
-/// clay pot, which is not of the stack's own masonry.
-type Part = ([f32; 3], [f32; 3], bool);
-
-/// The shaft, the course of bricks that stands out near its top, and the pot over its flue.
-pub const PARTS: [Part; 3] = [
-    ([0.0, 0.45, 0.0], [1.0, 0.9, 1.0], false),
-    ([0.0, 0.82, 0.0], [1.2, 0.08, 1.2], false),
-    ([0.0, 0.94, 0.0], [0.5, 0.12, 0.5], true),
-];
+pub use crate::tile_types::{Chimney, Masonry, PARTS};
 /// The pots' colour (sRGB) on a mapped house: sooty.
 const POT: [u8; 3] = [74, 58, 50];
-
-/// A house's chimney. Its place is the way from its building's middle and foot, along the
-/// building's own axes (m); a mapped building's are the region's.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Chimney {
-    /// The middle of its foot, within the roof, and half its sides.
-    pub foot: [f32; 3],
-    pub half: [f32; 2],
-    pub height_m: f32,
-    pub masonry: Masonry,
-    /// `false` where the building's own mesh has it.
-    pub drawn: bool,
-    pub smoke: Smoke,
-}
 
 /// How far (m) a stack stands over its roof's ridge.
 const OVER_RIDGE_M: [f32; 2] = [0.65, 1.1];

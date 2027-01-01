@@ -19,6 +19,13 @@ const SIDES: [f32; 2] = [-1., 1.];
 
 pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let name = id.strip_prefix("crossing-")?;
+    build_part_1(s, name, ends)
+        .or_else(|| build_part_2(s, name, ends))
+        .or_else(|| build_part_3(s, name, ends))
+        .or_else(|| build_more(s, name, ends))
+}
+
+fn build_part_1(s: &mut Site, name: &str, ends: Option<[f32; 2]>) -> Option<()> {
     match name {
         "stari-most" => masonry::mostar(s),
         "golden" => timber::golden(s),
@@ -32,6 +39,13 @@ pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         "gateshead" => metal::gateshead(s),
         "jk" => metal::brasilia(s, ends),
         "vizcaya" => metal::vizcaya(s),
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_2(s: &mut Site, name: &str, ends: Option<[f32; 2]>) -> Option<()> {
+    match name {
         "octavio-frias" => metal::sao_paulo(s),
         "rialto" => masonry::rialto(s),
         "charles" => masonry::prague(s),
@@ -44,6 +58,13 @@ pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         "oresund" => modern::oresund(s),
         "howrah" => modern::howrah(s),
         "erasmus" => modern::erasmus(s, ends),
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_3(s: &mut Site, name: &str, ends: Option<[f32; 2]>) -> Option<()> {
+    match name {
         "nongriat" => heritage::nongriat(s),
         "dragon" => heritage::dragon(s),
         "clifton" => suspension::clifton(s),
@@ -52,7 +73,7 @@ pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         "maputo" => suspension::maputo(s, ends),
         "old-london" => old_london::build(s),
         "avignon" => heritage::avignon(s),
-        _ => return build_more(s, name, ends),
+        _ => return None,
     }
     Some(())
 }

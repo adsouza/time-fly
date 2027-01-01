@@ -140,9 +140,7 @@ const fn home(
     }
 }
 
-pub(super) const fn rect(w: f64, s: f64, e: f64, n: f64) -> [[f64; 2]; 4] {
-    [[w, s], [e, s], [e, n], [w, n]]
-}
+pub(super) use super::rings::{IRAN, inside, rect};
 
 const AKKAD: [[f64; 2]; 4] = rect(43.5, 32.3, 45.5, 33.8);
 const ASSYRIA: [[f64; 2]; 4] = rect(42.5, 35.0, 44.5, 37.2);
@@ -296,24 +294,6 @@ const MAGHREB: &[[f64; 2]] = &[
     [-8.7, 27.7],
 ];
 
-/// The Iranian plateau.
-pub(super) const IRAN: &[[f64; 2]] = &[
-    [44.0, 39.5],
-    [48.0, 38.5],
-    [54.0, 37.5],
-    [61.0, 36.8],
-    [61.5, 31.0],
-    [61.8, 25.2],
-    [57.0, 25.6],
-    [54.0, 26.6],
-    [50.5, 29.5],
-    [48.6, 30.2],
-    [47.5, 31.5],
-    [45.5, 33.9],
-    [44.5, 35.5],
-    [44.0, 37.5],
-];
-
 /// Manchuria with the Amur and Ussuri lands (Primorye), the Jurchens' home.
 const MANCHURIA: &[[f64; 2]] = &[
     [119.0, 40.5],
@@ -459,19 +439,6 @@ const HOME_NAMES: &[(Homeland, &str)] = &[(
     home("Mongol", (YearCe(1271.), YearCe::INFINITY), CHINA_PROPER),
     "Great Yuan",
 )];
-
-pub(super) fn inside(outline: &[[f64; 2]], lon: f64, lat: f64) -> bool {
-    let mut inside = false;
-    let mut j = outline.len() - 1;
-    for (i, &[x, y]) in outline.iter().enumerate() {
-        let [u, v] = outline[j];
-        if (y > lat) != (v > lat) && lon < x + (u - x) * (lat - y) / (v - y) {
-            inside = !inside;
-        }
-        j = i;
-    }
-    inside
-}
 
 impl Homeland {
     fn covers(&self, lon: f64, lat: f64, year: YearCe) -> bool {

@@ -6,7 +6,8 @@ use timefly_wording::street_signs::{HighwaySigns, highway_message};
 
 use super::{HighwaySign, dice, flat};
 use crate::roads::freeway::{Segment, Span};
-use crate::street_detail::{Ground, Piece, yaw};
+use crate::street_detail::Piece;
+use crate::street_kit::{Ground, yaw};
 use crate::survey::{CHUNK_M, Chunk};
 
 /// How far (m) past an exit the sign about it stands.
