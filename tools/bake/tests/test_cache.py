@@ -12,7 +12,7 @@ _BAKE = str(Path(__file__).resolve().parents[1])
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 
-from timefly_bake.cache import decode, load_cache, save_cache
+from timefly_bake.cache import _decode, load_cache, save_cache
 
 
 class CacheTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class CacheTests(unittest.TestCase):
 
     def test_unknown_tag_rejected(self) -> None:
         with self.assertRaises(ValueError):
-            decode({"__tf_type__": "pickle", "data": "boom"})
+            _decode({"__tf_type__": "pickle", "data": "boom"})
 
     def test_unsupported_type_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as td:
