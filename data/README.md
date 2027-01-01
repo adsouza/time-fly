@@ -75,6 +75,7 @@ bundle check without `--remote-osm`.
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | [Power lines](power/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-12-16.0 | ODbL 1.0, separate database (`modern-power/` packs) | [Power line bake](../tools/bakers/bake_power_lines.py) |
 | [Power plants](landmarks/power_plants/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-12-16.0; [Global Power Plant Database v1.3.0](https://datasets.wri.org/datasets/global-power-plant-database), World Resources Institute (2021), CC BY 4.0; [Wikidata](https://www.wikidata.org) (CC0) | ODbL 1.0, separate database (`landmarks/power_plants/plants.json`) | [Power plant bake](../tools/bakers/bake_power_plants.py) |
+| [Castles of the World](landmarks/castles/) | [Castles of the World v2.5.0](https://github.com/Flightmussy/castlemap-dataset/tree/b066dcd88fb1b4aa922c71a200864f39cc71e9a8) (`Flightmussy/castlemap-dataset`, DOI [`10.5281/zenodo.21322359`](https://doi.org/10.5281/zenodo.21322359)); curated from [Wikidata](https://www.wikidata.org) (CC0) | CC0 1.0 (`landmarks/castles/castles.json`); factual data only, photos and Wikipedia texts excluded | [Castles bake](../tools/bakers/bake_castles.py) |
 | [Animal paddocks](ecology/README.md#paddocks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via the Overpass API, 2026-12-28; dates and counts by hand | ODbL 1.0, separate database (`ecology/paddocks.json`) | Kept by hand |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
 | City shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [City shores](#city-shores) | ODbL 1.0, separate database (`hydrology/city_shores.bin`) | [City shore bake](../tools/bakers/bake_city_shores.py) |
@@ -1532,6 +1533,16 @@ Nearly 8,000 coal, oil, gas, nuclear, geothermal, biomass and hydro plants stand
 | File | URL | SHA-256 |
 |---|---|---|
 | `data/raw/power/global_power_plant_database_v_1_3.zip` | https://wri-dataportal-prod.s3.amazonaws.com/manual/global_power_plant_database_v_1_3.zip | `59f3e57312a85eec3c281608e5f3c8f993d8fdad5dde179430dca42f2ac6ce99` |
+
+## Castles of the World
+
+9,461 castles, fortresses, palaces and ruins outside the curated landmarks and OpenHistoricalMap
+buildings, baked from factual Wikidata-derived records under CC0 1.0 (no Commons photos or
+Wikipedia texts). [Castles of the World](landmarks/castles/README.md)
+
+| File | URL | SHA-256 |
+|---|---|---|
+| `data/raw/castles/castles.csv` | https://raw.githubusercontent.com/Flightmussy/castlemap-dataset/b066dcd88fb1b4aa922c71a200864f39cc71e9a8/castles.csv | `0cdcef08ceabf360bcc9b09b59a4e3e23f6de42e9ba56da24bd7c805d584abb9` |
 
 ## Modern waterfront piers
 

@@ -83,7 +83,8 @@ fn of_category(category: &str) -> LandmarkType {
         | "ancient and medieval monuments"
         | "earthworks and geoglyphs"
         | "funerary"
-        | "pyramid" => Ancient,
+        | "pyramid"
+        | "ruin" => Ancient,
         "religious sites"
         | "religious"
         | "religious buildings"
@@ -99,6 +100,7 @@ fn of_category(category: &str) -> LandmarkType {
         | "fort"
         | "fortification"
         | "fortifications"
+        | "castle"
         | "castles"
         | "palace"
         | "palaces"

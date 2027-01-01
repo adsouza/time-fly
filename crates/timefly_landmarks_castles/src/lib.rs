@@ -13,6 +13,7 @@ pub mod models {
 
 pub mod castles;
 pub mod frangistani_castles;
+pub mod generic;
 pub mod lalibela;
 pub mod milecastle;
 pub mod prayer_hall;

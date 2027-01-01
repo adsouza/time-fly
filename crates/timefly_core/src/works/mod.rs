@@ -1102,8 +1102,9 @@ mod tests {
         assert!(!early.reserved(on.x, on.y));
     }
 
-    fn is_plant(w: &Work) -> bool {
-        matches!(w, Work::Landmark(l) if l.entry.group == crate::landmarks::power_plants::GROUP)
+    fn is_plant_or_castle(w: &Work) -> bool {
+        matches!(w, Work::Landmark(l) if l.entry.group == crate::landmarks::power_plants::GROUP
+            || l.entry.group == crate::landmarks::castles::GROUP)
     }
 
     #[test]
@@ -1121,12 +1122,13 @@ mod tests {
             let s = spec(year, lat, lon);
             let strips = aviation::strips(&s);
             assert!(!strips.is_empty(), "{year} {lat}");
-            // The Colnbrook waste plant stands off the end of Heathrow's north runway.
+            // The Colnbrook waste plant stands off the end of Heathrow's north runway, and
+            // Someries Castle stands off Luton's runway inside the 1991 Heathrow grid.
             let works = Works::of(
                 Works::for_region(&s)
                     .works()
                     .iter()
-                    .filter(|w| !is_plant(w))
+                    .filter(|w| !is_plant_or_castle(w))
                     .cloned(),
             );
             let mut taken = 0;

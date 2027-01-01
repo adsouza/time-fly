@@ -6,6 +6,7 @@
 
 pub mod armories;
 pub mod canals;
+pub mod castles;
 pub mod channels;
 pub mod city_buildings;
 pub mod dam_walls;
@@ -390,7 +391,8 @@ pub fn sites_in(
 /// canyon reservoirs filled by then ([`dam_walls`]), the lights burning on the coasts of England
 /// and Wales ([`lighthouses`]), the Cistercian abbeys standing then ([`monasteries`]), the
 /// castle-like armories of the United States ([`armories`]), the power plants running then
-/// ([`power_plants`]) and the city buildings with a model of their own ([`city_buildings`]).
+/// ([`power_plants`]), the castles, fortresses, palaces and ruins of Castles of the World
+/// ([`castles`]) and the city buildings with a model of their own ([`city_buildings`]).
 pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
     let mut out = for_region_in(table::shipped(), spec);
     out.extend(for_region_in(narrow_land::shipped(), spec));
@@ -403,6 +405,7 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
         monasteries::shipped(),
         armories::shipped(),
         power_plants::shipped(),
+        castles::shipped(),
     ] {
         let standing = for_region_in(table, spec);
         out.extend(

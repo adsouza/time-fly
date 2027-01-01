@@ -1,7 +1,7 @@
 use super::*;
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
-use crate::landmarks::{armories, power_plants};
+use crate::landmarks::{armories, castles, power_plants};
 use crate::region::falls_ground::{FallsGround, FallsPatch};
 use crate::region::grid::{Field, RIVER_NONE, RegionGrid};
 use crate::region::ground_feature::GroundFeature;
@@ -75,16 +75,17 @@ fn digest(f: &Field) -> u64 {
 /// Croydon 1929 was re-pinned on 2026-12-28 when Hyde Park, round the Serpentine, joined them,
 /// and on 2026-12-29 when the Science Museum did.
 /// Newark 1929 was re-pinned on 2026-12-30 when Central Park's sights got ground of their own.
-/// All six were re-pinned on 2027-01-01 for the power plants in their grids.
+/// All six were re-pinned on 2027-01-01 for the power plants in their grids, and again for the
+/// Castles of the World entries in their grids.
 /// London's three were re-pinned the same day when the Great Pagoda at Kew joined the table.
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
-    (1929, 51.36, -0.12, 0x8f55547ae6d31b61),
-    (1991, 51.4775, -0.4614, 0x3590a58a4c84a432),
-    (2026, 51.4775, -0.4614, 0x446c2c591053f988),
-    (1991, 22.31355, 114.2055, 0xafe790d9051d8690),
-    (2026, 22.308, 113.918, 0xe79bfe98d8c2edf0),
-    (1929, 40.69, -74.17, 0xd8de4118a7a27b53),
+    (1929, 51.36, -0.12, 0x8d89bb87302f7209),
+    (1991, 51.4775, -0.4614, 0x847a9230aa8cccea),
+    (2026, 51.4775, -0.4614, 0x4e9fafcdc37af0c0),
+    (1991, 22.31355, 114.2055, 0xa460c2494258c970),
+    (2026, 22.308, 113.918, 0x652add30cf00a128),
+    (1929, 40.69, -74.17, 0x4ae25014c9bbda63),
 ];
 
 #[test]
@@ -103,11 +104,11 @@ fn airport_grade_is_unchanged() {
 fn before_city_pads(work: &Work) -> bool {
     // Only remove the New York and London batches, the two parks round a boating lake (Hyde
     // Park reaches London's grids), the Science Museum, Tate Britain, New York's old churches
-    // and Museum of Modern Art, Central Park's sights, Kew's pagoda, the armories and the power
-    // plants. All airport strips, earlier landmarks and generic venues must still reproduce the
-    // original grades.
+    // and Museum of Modern Art, Central Park's sights, Kew's pagoda, the armories, the power
+    // plants and the generic castles. All airport strips, earlier landmarks and generic venues
+    // must still reproduce the original grades.
     !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 1689..=1693 | 2098..=2099 | 2151 | 2175..=2176 | 2221..=2242 | 2398)
-        || [armories::GROUP, power_plants::GROUP].contains(&site.entry.group.as_str()))
+        || [armories::GROUP, castles::GROUP, power_plants::GROUP].contains(&site.entry.group.as_str()))
 }
 
 #[test]
