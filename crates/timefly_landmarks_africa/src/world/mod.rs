@@ -54,6 +54,7 @@ mod sands;
 mod savanna;
 mod stelae;
 mod stopovers;
+mod tazunu;
 mod thebes;
 mod tides;
 mod zanj;
@@ -94,6 +95,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| saltroad::build(s, id))
         .or_else(|| mares::build(s, id))
         .or_else(|| parley::build(s, id))
+        .or_else(|| tazunu::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

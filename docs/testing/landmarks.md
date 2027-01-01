@@ -1620,6 +1620,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2719 | The Nki Clearing, 2.1942, 14.6042 | From 1950: elephants, gorillas and parrots in a forest clearing. From 2018: a wooden watching tower at its edge. |
 | 2720 | Bouba Njida, 8.6203, 14.6155 | From 1932: striped elands, elephants and lions by a sandy river. From 2013: fewer elands, no elephants, and a few huts. |
 | 2721 | The Turtle Beach at Ebodjé, 2.5665, 9.8236 | From 1900: big dark turtles crawling up a beach below the forest. From 2012: a fenced patch of eggs, huts and canoes. |
+| 2722 | The Palace of Bafut, 6.08874, 10.11366 | From 1910: a tall straw-roofed shrine between bamboo houses, with a wood behind. From 1950: long red brick houses with tile roofs round the same shrine. |
+| 2723 | The Great House of Bandjoun, 5.34972, 10.4096 | From 1600: a huge pointed straw roof on carved posts, between smaller houses. From 2005: black posts on a burnt floor. From 2008: the house again, with a museum outside the fence. |
+| 2724 | The Lizard Tower of Goulfey, 12.3858, 14.9036 | From 1300: a square grey tower with a long stair, in a mud town. From 1500: a mosque beside it. From 2018: ladders and people with clay at the tower. |
+| 2725 | The Palace of Rey Bouba, 8.6712, 14.1768 | From 1808: a high earth wall round huts and gardens, with one gatehouse and horsemen. From 2018: a few tin roofs inside. |
+| 2726 | The Circles of Bidzar, 9.8522, 14.1136 | From 500 BCE: flat coloured marble with rings cut in it, and people carving. From 1971: a white quarry beside it. |
+| 2727 | The Standing Stones of Djohong, 6.836, 14.692 | From 500 CE: two standing stones in a ring of people. From 2018: one of them lying down. |
+| 2728 | The Stone Circles of Saa, 6.5117, 10.6783 | From 500 BCE: stones in rings, a square and a line, and people hauling one. From 2018: the same stones with cows round them. |
+| 2729 | The Njock Tunnels, 3.5734, 10.9145 | From 1924: people digging a tunnel into a rock along a railway line. From 1927: a train at the tunnel. |
+| 2730 | Waza National Park, 11.35, 14.62 | From 1968: giraffes, elephants, antelopes and lions round a small pond. From 2018: a bigger pond in green grass. |
+| 2731 | The Lobé Falls, 2.88285, 9.8973 | From 1900: a river falling into the sea in four streams, with canoes. From 2018: straw shelters on the beach. |
+| 2732 | Shum Laka, 5.8586, 10.0778 | From 20000 BCE: a wide rock shelter with a fire in it, in a forest. From 5500 BCE: graves at the back. From 2018: string squares, grass and cows. |
+| 2733 | Darak, Lake Chad, 12.87768, 14.29698 | From 1985: a few huts on a low island, with canoes. From 2018: a crowded village with smoking ovens and more canoes. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

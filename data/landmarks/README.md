@@ -1939,6 +1939,12 @@ No Return, Ouidah; Koumi; Taneka-Beri; The Underground Village of Agongointo; Th
 Njida; and The Turtle Beach at Ebodjé. All twelve are in one module. The models are in
 [`world/parley/`](../../crates/timefly_landmarks_africa/src/world/parley/mod.rs).
 
+**Palaces, stones and wild places of Cameroon (ranks 2722 to 2733)** is the one hundred and seventeenth group: The
+Palace of Bafut; The Great House of Bandjoun; The Lizard Tower of Goulfey; The Palace of Rey Bouba; The Circles of
+Bidzar; The Standing Stones of Djohong; The Stone Circles of Saa; The Njock Tunnels; Waza National Park; The Lobé
+Falls; Shum Laka; and Darak, Lake Chad. All twelve are in one module. The models are in
+[`world/tazunu/`](../../crates/timefly_landmarks_africa/src/world/tazunu/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

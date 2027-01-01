@@ -6241,6 +6241,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1900, the year, what sort of turtle, how many, and that it's daytime; at 2012, the fence, the eggs, and that everybody used to eat them.
 
+### The Palace of Bafut (rank 2722)
+
+* Guesses and notes: at 1910, where the houses are, and the bamboo ones; at 1950, the year, and which house is where.
+
+### The Great House of Bandjoun (rank 2723)
+
+* Guesses and notes: at 1600, the year, which could be any time in that king's reign, the yard, and how wide it is; at 2005, which posts were left; at 2008, the museum's shape, and the yard.
+
+### The Lizard Tower of Goulfey (rank 2724)
+
+* Guesses and notes: at 1300, the year, the houses, and how many steps; at 1500, the year, and the mosque's shape; at 2018, the ladders, the houses, and what the men do.
+
+### The Palace of Rey Bouba (rank 2725)
+
+* Guesses and notes: at 1808, where things are inside, the horses, and that the wall's a square; at 2018, which roofs are tin, and the town outside.
+
+### The Circles of Bidzar (rank 2726)
+
+* Guesses and notes: at 500 BCE, the year, which could be anywhere from three thousand years ago to three hundred, and which circle's where; at 1971, the year, and the quarry's place and shape.
+
+### The Standing Stones of Djohong (rank 2727)
+
+* Guesses and notes: at 500 CE, the year, the people, the little stones, and just where it is; at 2018, that it ever stood, and the village.
+
+### The Stone Circles of Saa (rank 2728)
+
+* Guesses and notes: at 500 BCE, the year, the logs and the rope, and how many people; at 2018, how the stones are set out, and which have fallen.
+
+### The Njock Tunnels (rank 2729)
+
+* Guesses and notes: at 1924, the year, the people's places, and the rock's shape; at 1927, the train, and how big the hole is.
+
+### Waza National Park (rank 2730)
+
+* Guesses and notes: at 1968, how many of each, and just which pond it is; at 2018, how many there are now, and the pond's shape.
+
+### The Lobé Falls (rank 2731)
+
+* Guesses and notes: at 1900, the year, how many streams, and the people on the beach; at 2018, the huts, and how many boats.
+
+### Shum Laka (rank 2732)
+
+* Guesses and notes: at 20000 BCE, the year, which is any time from thirty thousand years ago, the water coming over the front, and which way it looks; at 5500 BCE, where the graves are, and the stones on them; at 2018, the string, the cows, and the water.
+
+### Darak, Lake Chad (rank 2733)
+
+* Guesses and notes: at 1985, the year, how many houses, and that it was under water before; at 2018, the houses, the smoking ovens, and how many boats.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
