@@ -24,6 +24,7 @@
 
 use crate::ease::smoothstep_f32;
 use crate::region::grid::{Field, RIBBON_NONE_M, decode_river};
+use crate::region::river_joins::JoinedRiver;
 
 use super::{CROSSING_REACH_TEXELS, DRY_BELOW_M, TapTexel, WaterSample, bilerp};
 
@@ -117,8 +118,17 @@ pub fn on_bank(water: &WaterSample, share: f32) -> bool {
 
 /// The ground `h` at a point of a field with its bank (module docs), drawn with quads `quad_m`
 /// wide: from the point's four taps `t` (in [`super::taps`]' order), its bilinear weights and the
-/// texels' spacing.
-pub fn banked_m(h: f32, t: &[BankTap; 4], fu: f32, fv: f32, spacing_m: f32, quad_m: f32) -> f32 {
+/// texels' spacing. Where rivers meet, `join` has their own courses
+/// ([`crate::region::river_joins`]).
+pub fn banked_m(
+    h: f32,
+    t: &[BankTap; 4],
+    fu: f32,
+    fv: f32,
+    spacing_m: f32,
+    quad_m: f32,
+    join: Option<JoinedRiver>,
+) -> f32 {
     let none = RIBBON_NONE_M as f32;
     let river = |x: &BankTap| !x.standing() && x.half_width_m > -none;
     if !t.iter().any(river) {
@@ -137,13 +147,17 @@ pub fn banked_m(h: f32, t: &[BankTap; 4], fu: f32, fv: f32, spacing_m: f32, quad
         .fold((f32::MAX, f32::MIN), |(lo, hi), &o| (lo.min(o), hi.max(o)));
     // Two rivers, not one seen from both banks (`field_water`).
     let crossing = lo < 0.0 && hi > 0.0 && hi - lo > CROSSING_REACH_TEXELS * spacing_m;
-    let (half_width, inside) = if crossing {
+    let (half_width, offset) = if crossing {
         let ribbon = bilerp([0, 1, 2, 3].map(|k| widths[k] - offsets[k].abs()), fu, fv);
-        (ribbon, ribbon)
+        (ribbon, 0.0)
     } else {
-        let width = bilerp(widths, fu, fv);
-        (width, width - bilerp(offsets, fu, fv).abs())
+        (bilerp(widths, fu, fv), bilerp(offsets, fu, fv))
     };
+    let [half_width, offset] = match join {
+        Some(join) => join.over(half_width, offset),
+        None => [half_width, offset],
+    };
+    let inside = half_width - offset.abs();
     let half_width = half_width.max(0.01);
     let coarse = smoothstep_f32(COARSE_QUADS[0], COARSE_QUADS[1], quad_m / half_width);
     let sunk = SUNK_M + SUNK_PER_QUAD * quad_m;
@@ -189,7 +203,7 @@ mod tests {
         let fu = 0.5 + across / T;
         let h = 8.0 - 0.5 * fu;
         let t = taps(half_width_m, 0.5);
-        (h, banked_m(h, &t, fu, 0.5, T, quad))
+        (h, banked_m(h, &t, fu, 0.5, T, quad, None))
     }
 
     #[test]
@@ -264,16 +278,16 @@ mod tests {
     #[test]
     fn higher_land_and_land_without_a_river_stay() {
         let mut t = taps(10.0, 0.5);
-        assert_eq!(banked_m(30.0, &t, 0.7, 0.5, T, FINE), 30.0);
+        assert_eq!(banked_m(30.0, &t, 0.7, 0.5, T, FINE, None), 30.0);
         for x in &mut t {
             x.half_width_m = -(RIBBON_NONE_M as f32);
         }
-        assert_eq!(banked_m(3.0, &t, 0.7, 0.5, T, FINE), 3.0);
+        assert_eq!(banked_m(3.0, &t, 0.7, 0.5, T, FINE, None), 3.0);
         // Where a lake or the sea comes in, the shore is its own.
         let mut t = taps(10.0, 0.5);
         for x in &mut t[..2] {
             (x.half_width_m, x.offset_m) = (STANDING_HALF_WIDTH_M, 0.0);
         }
-        assert_eq!(banked_m(3.0, &t, 0.7, 0.3, T, FINE), 3.0);
+        assert_eq!(banked_m(3.0, &t, 0.7, 0.3, T, FINE, None), 3.0);
     }
 }

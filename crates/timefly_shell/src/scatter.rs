@@ -394,6 +394,7 @@ impl<M: Material> ScatterPool<M> {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ScatterWater {
     pub patches: Table,
+    pub volcanic_features: Table,
     pub inner_water: Handle<Image>,
     pub apron_water: Handle<Image>,
 }
@@ -420,8 +421,14 @@ impl ScatterWater {
         } else {
             BufferUsages::STORAGE | BufferUsages::COPY_DST
         };
+        // A lone row of zeros: no features.
+        let none = crate::terrain::material::no_rail_cuts();
+        let [patches, volcanic_features] = buffers
+            .map(|b| [buffer, none].map(|v| table(&b.add(v))))
+            .unwrap_or_default();
         ScatterWater {
-            patches: buffers.map(|b| table(&b.add(buffer))).unwrap_or_default(),
+            patches,
+            volcanic_features,
             inner_water: images.add(water_image(&dry)),
             apron_water: images.add(water_image(&dry)),
         }
@@ -430,11 +437,13 @@ impl ScatterWater {
     /// The region water of the terrain scene's buffer and textures.
     pub fn of(
         patches: &Handle<ShaderBuffer>,
+        volcanic_features: &Handle<ShaderBuffer>,
         inner_water: &Handle<Image>,
         apron_water: &Handle<Image>,
     ) -> Self {
         ScatterWater {
             patches: table(patches),
+            volcanic_features: table(volcanic_features),
             inner_water: inner_water.clone(),
             apron_water: apron_water.clone(),
         }
@@ -443,6 +452,7 @@ impl ScatterWater {
     /// Binds this water to `extension`.
     pub fn bind(&self, extension: &mut ScatterExtension) {
         extension.patches = self.patches.clone();
+        extension.volcanic_features = self.volcanic_features.clone();
         extension.inner_water = self.inner_water.clone();
         extension.apron_water = self.apron_water.clone();
     }
@@ -466,6 +476,7 @@ pub fn scatter_material(
             palette: palette.clone(),
             look,
             patches: water.patches.clone(),
+            volcanic_features: water.volcanic_features.clone(),
             inner_water: water.inner_water.clone(),
             apron_water: water.apron_water.clone(),
             natural: crate::textures::NATURAL_TEXTURES,

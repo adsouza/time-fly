@@ -30,6 +30,8 @@ mod glaciers;
 mod lighthouse_shores;
 #[path = "real_bake_region/listed_falls.rs"]
 mod listed_falls;
+#[path = "real_bake_region/river_meetings.rs"]
+mod river_meetings;
 #[path = "real_bake_region/shelves.rs"]
 mod shelves;
 #[path = "real_bake_region/tank_grounds.rs"]
@@ -4898,9 +4900,17 @@ fn sibling_streams_do_not_run_side_by_side() {
         };
         let g = RegionGenerator::new(spec, &field, Some(&h));
         let rivers = g.rivers(FieldKind::Inner).expect("a pass");
-        // Each river's drawn course, in local metres.
+        let mut last: HashMap<u32, u32> = HashMap::new();
+        for p in rivers.subpoints() {
+            last.insert(p.river, p.k);
+        }
+        // Each river's drawn course, in local metres, without the piece that leads one that stops
+        // early on to its river: that runs into it, not beside it.
         let mut course: HashMap<u32, Vec<(f64, f64)>> = HashMap::new();
         for (a, b) in rivers.sub_segments() {
+            if b.river != a.river && a.k < last[&a.river] {
+                continue;
+            }
             let line = course.entry(a.river).or_default();
             for p in [a, b] {
                 if let Some(l) = frame.dir_to_local(RenderDir(p.dir))
@@ -7206,4 +7216,12 @@ fn listed_falls_stand_in_their_rivers() {
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn churchill_falls_stands_in_its_river_before_the_power_station() {
     listed_falls::check_before(1950, region_ago);
+}
+
+/// A tributary's water runs into its river's at seven meetings, one of them from two regions' centres
+/// and one at two dates.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn rivers_that_meet_are_one_water() {
+    river_meetings::check(region_ago);
 }

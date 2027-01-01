@@ -75,6 +75,10 @@ pub struct ScatterExtension {
     #[cfg_attr(not(feature = "webgl"), texture(105, dimension = "2d_array"))]
     #[cfg_attr(not(feature = "webgl"), sampler(106))]
     pub natural: Handle<Image>,
+    /// The terrain's ground-feature records (`TerrainScene::volcanic_features`), at the terrain's
+    /// own binding: the collars' water follows the rivers' courses where they meet.
+    #[cfg_attr(not(feature = "webgl"), storage(115, read_only))]
+    pub volcanic_features: Table,
 }
 
 #[cfg(feature = "webgl")]
@@ -88,6 +92,7 @@ crate::gpu_table::webgl_bind_group!(
     (tex 104, apron_water, vf, u, d2),
     (tex 105, natural, vf, f_lin, arr),
     (sampler 106, natural, vf, filtering),
+    (table_tex 115, volcanic_features, f),
     (table_ubo 121, patches, vf),
 );
 

@@ -24,6 +24,7 @@ pub mod ice_shelves;
 pub mod land_cover;
 pub mod level_ground;
 pub mod noise;
+pub mod river_joins;
 pub mod shore;
 pub mod solar_rows;
 pub mod strata;

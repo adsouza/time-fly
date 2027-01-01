@@ -978,7 +978,7 @@ fn the_ecology_textures_bind_for_terrain_and_prepass() {
 
 /// Water-fit Task 5: the water is drawn only within a river's own width, and the ground beside
 /// it is painted as wet bank: darker and glossier, by the distance from the water's edge read
-/// from the river's ribbon exactly as the water rebuilds it (`field_water` over the inner water,
+/// from the river's ribbon exactly as the water rebuilds it (`inner_field_water` over the inner water,
 /// binding 113), faded on steep ground and under snow. Never from the coarse vertices' river
 /// floors (`river_drop`): they lower every quad a river crosses, and from a few km up the wet
 /// bank followed those quads in stair-stepped dark bands (bench shots of 2026-12-04). The paint
@@ -991,7 +991,7 @@ fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
         "@group(constants::MATERIAL_BIND_GROUP) @binding(113) var inner_water: texture_2d<u32>;",
         "const WET_BANK_REACH_M = vec2<f32>(1.5, 6.0);",
         "if inner > 0.0 && textureDimensions(inner_water).x == u32(params.inner.z) {",
-        "out.water = field_water(inner_water, params.inner, field_spot(params.inner, origin, render_xz));",
+        "out.water = inner_field_water(inner_water, params, field_spot(params.inner, origin, render_xz));",
         "let ribbon = w.z - abs(w.w);",
         // A stream's bank is as much narrower as the stream (2026-12-16, the Morocco render).
         "let share = clamp(w.z / WET_BANK_FULL_HALF_WIDTH_M, WET_BANK_MIN_SHARE, 1.0);",

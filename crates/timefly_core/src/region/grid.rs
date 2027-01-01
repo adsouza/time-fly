@@ -315,6 +315,9 @@ pub struct Field {
     /// The surveyed ground at the great waterfalls ([`super::falls_ground`]): the inner field's;
     /// empty elsewhere.
     pub(crate) falls: super::falls_ground::FallsGround,
+    /// The rivers' courses where they meet ([`super::river_joins`]): the inner field's; empty
+    /// elsewhere.
+    pub(crate) river_joins: super::river_joins::RiverJoins,
     pub(crate) res: u32,
     pub size_m: f64,
     /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
@@ -378,6 +381,7 @@ impl Field {
             strata: Vec::new(),
             shore: Default::default(),
             falls: Default::default(),
+            river_joins: Default::default(),
             volcanic: vec![Default::default(); elevation_m.len()],
             res,
             size_m,
@@ -423,6 +427,21 @@ impl Field {
         self.changing_ground();
         self.falls = falls;
     }
+    /// The rivers' courses where they meet ([`super::river_joins`]).
+    pub fn river_joins(&self) -> &super::river_joins::RiverJoins {
+        &self.river_joins
+    }
+    pub fn set_river_joins(&mut self, joins: super::river_joins::RiverJoins) {
+        self.changing_ground();
+        self.river_joins = joins;
+    }
+    /// Draws river `river` at texel `i` in place of the generator's own: where rivers meet, the
+    /// texel's water counts from now on, not their courses there.
+    pub fn redraw_river(&mut self, i: usize, river: [u16; 4]) {
+        self.river_mut()[i] = river;
+        let (i, n) = (i as u32, self.res);
+        self.river_joins.yield_texel(i % n, i / n);
+    }
     /// An empty field of `res × res` texels, `size_m` across, for a generator to fill with
     /// [`Field::append_rows`]: room for its rows, land use unset, `ground_features` recorded.
     pub fn for_rows(
@@ -438,6 +457,7 @@ impl Field {
             strata: Vec::new(),
             shore: Default::default(),
             falls: Default::default(),
+            river_joins: Default::default(),
             res,
             size_m,
             elevation_m: Vec::with_capacity(total),
@@ -737,6 +757,7 @@ impl RegionGrid {
                         .sum::<usize>()
                     + f.shore.bytes()
                     + f.falls.bytes()
+                    + f.river_joins.bytes()
                     + f.elevation_m.capacity() * 4
                     + f.volcanic.capacity()
                     + f.surface.capacity() * 4

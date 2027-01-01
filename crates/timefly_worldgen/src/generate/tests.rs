@@ -2864,10 +2864,12 @@ mod water {
     /// one is rough. Leaving the shore's ground out reproduces the old hash.
     /// Re-pinned on 2026-12-27: `APRON_RIVER_MIN_DISCHARGE_M3S` lowered from 200 to 50 m³/s so
     /// medium rivers appear on the apron and globe.
+    /// Re-pinned on 2027-01-01: a tributary that stops short of a larger river is led on into it.
+    /// Leaving the leads out reproduces the old hash.
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x0435_70fb_7d3d_86b9;
+        const GOLDEN: u64 = 0xb05c_ffde_b2ed_44c6;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

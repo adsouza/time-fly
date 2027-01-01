@@ -29,6 +29,7 @@ RUN=(
   "timefly_worldgen real_bake_region dry_snowline_on_the_real_bake"
   "timefly_worldgen real_bake_region grand_canyon_relief"
   "timefly_worldgen real_bake_region listed_falls_stand_in_their_rivers"
+  "timefly_worldgen real_bake_region rivers_that_meet_are_one_water"
   "timefly_worldgen real_bake_region glaciers_lie_where_they_are_mapped"
   "timefly_worldgen real_bake_region ice_shelves_end_when_they_broke_up"
   "timefly_worldgen real_bake_region churchill_falls_stands_in_its_river_before_the_power_station"
@@ -155,6 +156,7 @@ MANUAL=(
 DEFAULT_COST=10
 COST=(
   "listed_falls_stand_in_their_rivers 60"
+  "rivers_that_meet_are_one_water 60"
   "churchill_falls_stands_in_its_river_before_the_power_station 30"
   "lakes_are_drawn_along_their_mapped_shores 40"
   "shores_are_rock_shingle_or_sand_on_the_real_bake 83"
