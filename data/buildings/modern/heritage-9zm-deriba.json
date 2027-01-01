@@ -1,0 +1,11 @@
+[{"id": "soleb", "center": [20.4364, 30.334], "half_width_m": 5000, "sheds": true, "models": ["soleb"]},
+ {"id": "sai-island", "center": [20.7366, 30.3319], "half_width_m": 5000, "sheds": true, "models": ["sai-island"]},
+ {"id": "banganarti", "center": [18.1667, 30.7849], "half_width_m": 5000, "sheds": true, "models": ["banganarti"]},
+ {"id": "al-khandaq", "center": [18.6067, 30.5659], "half_width_m": 5000, "sheds": true, "models": ["al-khandaq"]},
+ {"id": "gala-abou-ahmed", "center": [17.72, 29.75], "half_width_m": 5000, "sheds": true, "models": ["gala-abou-ahmed"], "bare": true},
+ {"id": "deriba", "center": [12.948, 24.259], "half_width_m": 5000, "sheds": true, "models": ["deriba"]},
+ {"id": "jebel-al-dair", "center": [12.47, 30.68], "half_width_m": 5000, "sheds": true, "models": ["jebel-al-dair"]},
+ {"id": "al-hassania", "center": [17.6483, 32.8636], "half_width_m": 5000, "sheds": true, "models": ["al-hassania"]},
+ {"id": "dinder", "center": [12.5213, 35.035], "half_width_m": 5000, "sheds": true, "models": ["dinder"], "bare": true},
+ {"id": "al-radom", "center": [9.8298, 24.8705], "half_width_m": 5000, "sheds": true, "models": ["al-radom"]},
+ {"id": "kwanza", "center": [-9.5207, 13.9596], "half_width_m": 5000, "sheds": true, "models": ["kwanza"]}]

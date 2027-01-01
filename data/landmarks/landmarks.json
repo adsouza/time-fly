@@ -264708,6 +264708,764 @@
           ]
         }
       ]
+    },
+    {
+      "id": "soleb",
+      "outside_city": true,
+      "rank": 2746,
+      "group": "soleb",
+      "name": "The Temple of Soleb",
+      "category": "Religious buildings",
+      "anchor": [
+        20.43636,
+        30.33404
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          270,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "soleb",
+            "phase": "new"
+          },
+          "caption": "the king made it for a god. Then his son was the king, and he liked a different god, so he rubbed the name out and wrote the other one in. And then somebody rubbed that out. It's the best house in the country and nobody knows who to post things to",
+          "top_m": 18.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6596 (the gateways, the avenue of sheep, the two courts, the sixty pillars, and the two gods)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, how big each bit is, and how high"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "soleb",
+            "phase": "now"
+          },
+          "caption": "there's some pillars that still think there's a ceiling. Don't say anything",
+          "top_m": 14.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6596 (the gateways, the avenue of sheep, the two courts, the sixty pillars, and the two gods)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which pillars are up, and how high"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dokki-gel",
+      "outside_city": true,
+      "rank": 2747,
+      "group": "dokki-gel",
+      "name": "Dokki Gel",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        19.60738,
+        30.42413
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dokki-gel",
+            "phase": "palace"
+          },
+          "caption": "it's fourteen hundred legs with a roof on. I've only got six and I get muddled. There's one gap down the middle, and that's for walking to the king, and everywhere else you'd have to go sideways",
+          "top_m": 16.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6594 (the palace 55 by 49 metres with its fourteen hundred pillars, the fort on top of it, and the seven kings)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the roof, how high it is, and the round houses"
+          ]
+        },
+        {
+          "from": -1490,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dokki-gel",
+            "phase": "fort"
+          },
+          "caption": "some other people won, and they flattened it, and they put theirs on top. Theirs has got corners. That's how you can tell it's a different king, this one likes corners",
+          "top_m": 16.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6594 (the palace 55 by 49 metres with its fourteen hundred pillars, the fort on top of it, and the seven kings)",
+            "Builder's estimates: the year, the wall, and which temple's where"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dokki-gel",
+            "phase": "now"
+          },
+          "caption": "they found a hole, and it had seven kings in it, all in bits. Somebody'd been very cross with them. And then somebody else had put them in the hole quite gently. They're in the museum now, really. These are so you can see who they were",
+          "top_m": 16.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6594 (the palace 55 by 49 metres with its fourteen hundred pillars, the fort on top of it, and the seven kings)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: where the lines are, and putting the kings outside"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sai-island",
+      "outside_city": true,
+      "rank": 2748,
+      "group": "sai-island",
+      "name": "Sai",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        20.73657,
+        30.33195
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sai-island",
+            "phase": "town"
+          },
+          "caption": "it's an island, and it's got a town on it, and the town's been drawn with a ruler. Every street's straight. You can't get lost and you can't get a surprise either",
+          "top_m": 17.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6595 (the town on a grid, the stone temple, and the fort of the sixteenth century)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, where the houses are, and the boats"
+          ]
+        },
+        {
+          "from": 1590,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sai-island",
+            "phase": "fort"
+          },
+          "caption": "there was a Sultan who lived ever so far away, and he put his finger on the map and said a fort there please. He never came. They kept it nice in case",
+          "top_m": 17.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6595 (the town on a grid, the stone temple, and the fort of the sixteenth century)",
+            "Builder's estimates: the year, the fort's shape, and how much of the town was left"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sai-island",
+            "phase": "now"
+          },
+          "caption": "there's one fat tower that hasn't noticed. Everything else has sat down",
+          "top_m": 17.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6595 (the town on a grid, the stone temple, and the fort of the sixteenth century)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which walls are up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "banganarti",
+      "outside_city": true,
+      "rank": 2749,
+      "group": "banganarti",
+      "name": "Banganarti",
+      "category": "Religious buildings",
+      "anchor": [
+        18.16669,
+        30.78491
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          198,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "banganarti",
+            "phase": "whole"
+          },
+          "caption": "you walk here, for days, and then you ask the angel for something. And you write it on the wall with your name, so he knows which one you are. There's nearly a thousand. He's got a lot on",
+          "top_m": 13.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6597 (the church with seven chapels, the kings, the nearly a thousand writings, and 2001)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, how high it is, and the roof's shape"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "banganarti",
+            "phase": "now"
+          },
+          "caption": "they've put a shed on it so the writing doesn't get wet. It hardly ever rains here. But you'd be so cross if it did",
+          "top_m": 13.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6597 (the church with seven chapels, the kings, the nearly a thousand writings, and 2001)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the shed, and how high the walls are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-khandaq",
+      "outside_city": true,
+      "rank": 2750,
+      "group": "al-khandaq",
+      "name": "Al Khandaq",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        18.60668,
+        30.56585
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-khandaq",
+            "phase": "busy"
+          },
+          "caption": "everybody's rich here. Camels come in that side and boats come in this side, and you stand in the middle and say that'll be five please. That's how you get an upstairs",
+          "top_m": 20.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6598 (the red fort, the two-storey houses, and the merchants)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, where each house is, and the boats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "al-khandaq",
+            "phase": "now"
+          },
+          "caption": "the boats stopped coming, so the upstairses fell into the downstairses. The red fort was old already, so it's used to it",
+          "top_m": 20.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6598 (the red fort, the two-storey houses, and the merchants)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: why they stopped, and which houses are still up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gala-abou-ahmed",
+      "outside_city": true,
+      "rank": 2751,
+      "group": "gala-abou-ahmed",
+      "name": "Gala Abou Ahmed",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        17.72,
+        29.75
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          266,
+          314
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gala-abou-ahmed",
+            "phase": "whole"
+          },
+          "caption": "it's a castle, and it's four days from anybody. They've done walls five metres thick in case. In case of what, I said, and nobody knew",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gala_Abu_Ahmed (120 by 180 metres, 110 kilometres from the Nile, and 1984)",
+            "https://www.uni-koeln.de/inter-fak/sfb389/a/a2/download/poster_gala_abu_ahmed.pdf (walls 5 metres thick and 4 high, two gates, and the stairs)",
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN17_Jesse-et-al.pdf (1200 to 400 BC, and the stone houses)",
+            "Builder's estimates: the year, where the houses are, the corners, the cows, which way round it is, and just where it is along the valley"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gala-abou-ahmed",
+            "phase": "now"
+          },
+          "caption": "somebody came round a sand hill and there was a castle. It'd been there two and a half thousand years and nobody'd told anybody. It was probably waiting to be asked",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gala_Abu_Ahmed (120 by 180 metres, 110 kilometres from the Nile, and 1984)",
+            "https://www.uni-koeln.de/inter-fak/sfb389/a/a2/download/poster_gala_abu_ahmed.pdf (walls 5 metres thick and 4 high, two gates, and the stairs)",
+            "Builder's estimates: how much is standing where, and the camels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deriba",
+      "outside_city": true,
+      "rank": 2752,
+      "group": "deriba",
+      "name": "The Lake in Jebel Marra",
+      "category": "Natural landmarks",
+      "anchor": [
+        12.948,
+        24.259
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1522,
+          1442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "deriba",
+            "phase": "wild"
+          },
+          "caption": "the top of the mountain went off. All of it, bang. And then it rained in the hole, for ages, and now it's a lake and it's pretending it's always been one",
+          "top_m": 114.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6519 (the crater, the great eruption, and the salty lakes)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, how high the sides are, and the bushes"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "deriba",
+            "phase": "now"
+          },
+          "caption": "you can walk down and have a look. You can't drink it, it's salty. I don't know who did that. It's nowhere near any chips",
+          "top_m": 114.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6519 (the crater, the great eruption, and the salty lakes)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the people, and the animals"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jebel-al-dair",
+      "outside_city": true,
+      "rank": 2753,
+      "group": "jebel-al-dair",
+      "name": "Jebel al-Dair",
+      "category": "Natural landmarks",
+      "anchor": [
+        12.47,
+        30.68
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          346,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jebel-al-dair",
+            "phase": "wild"
+          },
+          "caption": "it's all flat, for days, and then there's this. So everybody who likes climbing has come here. Those are kudu, they've got corkscrews on. And that's a baboon, and he thinks it's his",
+          "top_m": 69.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6516 (the kudu, the baboons, the springs, and 2010)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, this bit of valley, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jebel-al-dair",
+            "phase": "now"
+          },
+          "caption": "it's a park now. They told all the animals. The baboon said he'd had that arrangement already",
+          "top_m": 69.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6516 (the kudu, the baboons, the springs, and 2010)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the people, and where the path goes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-hassania",
+      "outside_city": true,
+      "rank": 2754,
+      "group": "al-hassania",
+      "name": "Jakdul Wells",
+      "category": "Natural landmarks",
+      "anchor": [
+        17.64827,
+        32.86362
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-hassania",
+            "phase": "wild"
+          },
+          "caption": "there's one drink. It's at the bottom of that hill. Everybody in the whole desert knows where it is, and they all come at different times so it isn't awkward",
+          "top_m": 24.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6517 (the hill called Gagdool, the pool at the bottom of it, the gazelles, and 2003)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the pool's size, the hills' shapes, and how many gazelles"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-hassania",
+            "phase": "now"
+          },
+          "caption": "those are gazelles. They hardly ever have a drink, they get it out of leaves. So they've come all this way to the only pool and they're just looking at it",
+          "top_m": 24.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6517 (the hill called Gagdool, the pool at the bottom of it, the gazelles, and 2003)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the camels, and what they're up to"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dinder",
+      "outside_city": true,
+      "rank": 2755,
+      "group": "dinder",
+      "name": "Dinder",
+      "category": "Natural landmarks",
+      "anchor": [
+        12.5213,
+        35.035
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          266,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dinder",
+            "phase": "wild"
+          },
+          "caption": "the river used to go round that way. Then it went straight on and forgot this bit. So it's a pond now, and it's the best thing that's ever happened to ducks",
+          "top_m": 12.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6515 (1935, the forty ponds, the animals and the birds)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the giraffes, the pond's shape, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dinder",
+            "phase": "now"
+          },
+          "caption": "there's forty ponds, and they take turns drying up. All the birds know which one it is. I went to the wrong one. It was just me and a cross crab",
+          "top_m": 12.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6515 (1935, the forty ponds, the animals and the birds)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: who's here at once. And there wasn't a crab"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-radom",
+      "outside_city": true,
+      "rank": 2756,
+      "group": "al-radom",
+      "name": "Al Radom",
+      "category": "Natural landmarks",
+      "anchor": [
+        9.8298,
+        24.8705
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          266,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-radom",
+            "phase": "wild"
+          },
+          "caption": "those pointy red things are termites' houses. They haven't got any eyes, and it's got a cellar and air conditioning. I've got thousands of eyes and I live on a bin",
+          "top_m": 16.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6518 (the river, the termites' hills, the animals, and 1980)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the hippos, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-radom",
+            "phase": "now"
+          },
+          "caption": "there was a war, and people had to run, and some of them ran here. So it's got people in now, and cows, and not so many of the big animals. I don't think anybody did it wrong",
+          "top_m": 16.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6518 (the river, the termites' hills, the animals, and 1980)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many huts, and how many of everybody"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kwanza",
+      "outside_city": true,
+      "rank": 2757,
+      "group": "kwanza",
+      "name": "Muxima",
+      "category": "Religious buildings",
+      "anchor": [
+        -9.52066,
+        13.95961
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          274,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kwanza",
+            "phase": "old"
+          },
+          "caption": "people were brought here in chains. They were made to have a splash of water and a new name in that church, and then they were put on boats and they didn't come back. I don't think it should be allowed to be that pretty",
+          "top_m": 33.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6250 (the river, the forts, the churches and the trading houses)",
+            "https://en.wikipedia.org/wiki/Church_of_Nossa_Senhora_da_Conceição_da_Muxima (1599, 1641, what happened to the people who were baptized here, and the pilgrims)",
+            "https://en.wikipedia.org/wiki/Fortress_of_Muxima (1599)",
+            "Builder's estimates: the year, and that it's been mended after the fire"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kwanza",
+            "phase": "now"
+          },
+          "caption": "it means heart. And the people who come now come because they want to, loads of them, and they write her letters. It's a good thing to do with it, I think. I'd like to ask somebody whose place it is",
+          "top_m": 33.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6250 (the river, the forts, the churches and the trading houses)",
+            "https://en.wikipedia.org/wiki/Church_of_Nossa_Senhora_da_Conceição_da_Muxima (1599, 1641, what happened to the people who were baptized here, and the pilgrims)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many people, the letters, the fort's shape, and the houses"
+          ]
+        }
+      ]
     }
   ]
 }

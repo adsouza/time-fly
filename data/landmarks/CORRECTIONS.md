@@ -6337,6 +6337,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 4000 BCE, the year, and the hippos, the cows and the huts; at 2001, the tree, and just where along it we are.
 
+### The Temple of Soleb (rank 2746)
+
+* Guesses and notes: at 1350 BCE, the year, how big each bit is, and how high; at 2018, which pillars are up, and how high.
+
+### Dokki Gel (rank 2747)
+
+* Guesses and notes: at 1550 BCE, the year, the roof, how high it is, and the round houses; at 1490 BCE, the year, the wall, and which temple's where; at 2018, where the lines are, and putting the kings outside.
+
+### Sai (rank 2748)
+
+* Guesses and notes: at 1400 BCE, the year, where the houses are, and the boats; at 1590, the year, the fort's shape, and how much of the town was left; at 2018, which walls are up.
+
+### Banganarti (rank 2749)
+
+* Guesses and notes: at 1150, the year, how high it is, and the roof's shape; at 2018, the shed, and how high the walls are.
+
+### Al Khandaq (rank 2750)
+
+* Guesses and notes: at 1850, the year, where each house is, and the boats; at 2018, why they stopped, and which houses are still up.
+
+### Gala Abou Ahmed (rank 2751)
+
+* Guesses and notes: at 700 BCE, the year, where the houses are, the corners, the cows, which way round it is, and just where it is along the valley; at 1984, how much is standing where, and the camels.
+
+### The Lake in Jebel Marra (rank 2752)
+
+* Guesses and notes: at 1000 BCE, the year, how high the sides are, and the bushes; at 2018, the people, and the animals.
+
+### Jebel al-Dair (rank 2753)
+
+* Guesses and notes: at 1900, the year, this bit of valley, and how many of everybody; at 2018, the people, and where the path goes.
+
+### Jakdul Wells (rank 2754)
+
+* Guesses and notes: at 1800, the year, the pool's size, the hills' shapes, and how many gazelles; at 2018, the camels, and what they're up to.
+
+### Dinder (rank 2755)
+
+* Guesses and notes: at 1935, the giraffes, the pond's shape, and how many of everybody; at 2018, who's here at once. And there wasn't a crab.
+
+### Al Radom (rank 2756)
+
+* Guesses and notes: at 1950, the year, the hippos, and how many of everybody; at 2018, how many huts, and how many of everybody.
+
+### Muxima (rank 2757)
+
+* Guesses and notes: at 1650, the year, and that it's been mended after the fire; at 2018, how many people, the letters, the fort's shape, and the houses.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -1644,6 +1644,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2743 | Zakouma, 10.9, 19.8 | From 1963: a great herd of elephants by a pond. From 2010: a small herd with no calves. From 2018: a bigger herd with many calves. |
 | 2744 | The Islands of Lake Chad, 13.47, 14.745 | From 1900: sandy islands with huts, papyrus, and big-horned cattle swimming. From 2018: green fields between two islands. |
 | 2745 | Wadi Howar, 17.33, 27.3 | From 4000 BCE: a river with hippos, cattle and huts. From 2001: a dry sandy bed with gazelles and camels. |
+| 2746 | The Temple of Soleb, 20.43636, 30.33404 | From 1350 BCE: a long sandstone temple with two gateways, courts of pillars and an avenue of stone rams. From 2018: some standing pillars and a broken gateway. |
+| 2747 | Dokki Gel, 19.60738, 30.42413 | From 1550 BCE: a palace of hundreds of posts, half roofed, among round huts. From 1490 BCE: a square fort with temples. From 2018: low wall lines, a round floor with post holes and seven dark statues. |
+| 2748 | Sai, 20.73657, 30.33195 | From 1400 BCE: a walled town on a grid by the river with a stone temple. From 1590: a small fort with round towers over its corner. From 2018: one fat tower among low walls. |
+| 2749 | Banganarti, 18.16669, 30.78491 | From 1150: a red-brick church inside a wall with huts. From 2018: a modern roof over the church's remains. |
+| 2750 | Al Khandaq, 18.60668, 30.56585 | From 1850: rows of two-storey mud houses, a red fort, boats and camels. From 2018: mostly broken houses and an empty river. |
+| 2751 | Gala Abou Ahmed, 17.72, 29.75 | From 700 BCE: a great stone-walled rectangle in the desert with cattle coming in. From 1984: the walls broken, with camels. |
+| 2752 | The Lake in Jebel Marra, 12.948, 24.259 | From 1000 BCE: a green crater lake with a white shore. From 2018: people and animals by the shore. |
+| 2753 | Jebel al-Dair, 12.47, 30.68 | From 1900: two granite hills with a dry stream, kudu and baboons. From 2018: the same with people. |
+| 2754 | Jakdul Wells, 17.64827, 32.86362 | From 1800: black hills, a dark pool, a pale dry stream and gazelles. From 2018: camels and two people. |
+| 2755 | Dinder, 12.5213, 35.035 | From 1935: a bent pond full of birds with elephants and giraffes. From 2018: the pond without them. |
+| 2756 | Al Radom, 9.8298, 24.8705 | From 1950: a river with hippos, buffalo, elephants and termite hills. From 2018: huts and cattle, and fewer animals. |
+| 2757 | Muxima, -9.52066, 13.95961 | From 1650: a white church by a wide river with a fort on the hill and huts. From 2018: a great crowd and houses. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
