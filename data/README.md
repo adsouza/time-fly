@@ -984,7 +984,7 @@ Both were downloaded 2027-01-01 from noaadata.apps.nsidc.org. The bake
 onto cells half a degree tall and a degree wide, drops cover under 8%, and gives land the cover of
 the nearest sea, for fjords narrower than the grids. Ice at 15% or more covers 11.1 million km² in
 the northern summer about 1857, 9.9 about 1991 and 8.1 about 2013. The result is 48,025 bytes, sha256
-b5968c90f289a207937d7e189271f862a3369145cda26eeb2920717c8a5790bb.
+0d09f6fd45fee37310b5e0801c6246531b696e88b280143819f1cffbc58e6ee6.
 
 `timefly_core::maritime::sea_ice` scatters its floes by this cover. Before the records the year
 decides which of the maps the Arctic is given, a judgement after Kinnard et al. (2011,

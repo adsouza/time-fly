@@ -1,0 +1,11 @@
+[
+ {"id": "novgorod", "center": [58.5221, 31.2767], "half_width_m": 5000, "sheds": true, "models": ["novgorod-sophia"]},
+ {"id": "nerl", "center": [56.1962, 40.5613], "half_width_m": 5000, "sheds": true, "models": ["nerl-church"]},
+ {"id": "sergiev-posad", "center": [56.31, 38.13], "half_width_m": 5000, "sheds": true, "models": ["trinity-lavra"]},
+ {"id": "yaroslavl", "center": [57.6266, 39.8938], "half_width_m": 5000, "sheds": true, "models": ["yaroslavl-elijah"]},
+ {"id": "kazan", "center": [55.8004, 49.1056], "half_width_m": 5000, "sheds": true, "models": ["kazan-soyembika"]},
+ {"id": "sviyazhsk", "center": [55.7717, 48.655], "half_width_m": 5000, "sheds": true, "models": ["sviyazhsk-trinity"]},
+ {"id": "pskov-mirozh", "center": [57.8064, 28.3286], "half_width_m": 5000, "sheds": true, "models": ["mirozhsky-cathedral"]},
+ {"id": "bolgar", "center": [54.9789, 49.0578], "half_width_m": 5000, "sheds": true, "models": ["bolgar-mosque"]},
+ {"id": "engelhardt", "center": [55.8392, 48.8179], "half_width_m": 5000, "sheds": true, "models": ["engelhardt-observatory"]}
+]

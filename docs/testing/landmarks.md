@@ -928,6 +928,71 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1824 | Hosios Loukas, 38.395405, 22.746608 | At the stop after 955 one small church. From 1026 a much bigger one with a wide dome touching it, and rows of cells. |
 | 1825 | Monastery of St John, Patmos, 37.309074, 26.547637 | From 1200 a grey castle wall with small domes inside. From 1728 a wall of bells on top and white houses close by. |
 | 1826 | Asinou Church, 35.046273, 32.973459 | From 1200 a small church like a barn, with a steep roof and a lower porch in front. |
+| 1827 | Cathedral of St Lawrence, Trogir, 43.517054, 16.251434 | At 1350 a church with three round ends and no tower. At 1450 to 1600 one floor of a tower. From 1655 a tall tower whose three floors all look different. |
+| 1828 | Cathedral of St James, Šibenik, 43.735822, 15.889296 | At 1450 half-built walls with a wooden crane. From 1600 a white church with round stone roofs, a dome, and a row of heads round the back. |
+| 1829 | Euphrasian Basilica, Poreč, 45.228618, 13.592885 | At 960 a church, a court with columns and an eight-sided bath in a row. From 1526 a square bell tower behind the bath. |
+| 1830 | Stari Grad Plain, 43.1817, 16.63 | At 200 four fields with low walls, small vines and people with a rope. From 960 thick white walls, big olive trees and round stone huts. |
+| 1831 | Palace of the Grand Master, Rhodes, 36.445798, 28.224081 | At 1350 to 1776 a castle with two round towers at the gate and a big yard. At 1857 to 1929 broken walls and heaps of stone. From 1950 it is whole again. |
+| 1832 | Old Fortress, Corfu, 39.623438, 19.928825 | At 1200 a wall round the top of a rock. From 1600 great sloping walls and houses. From 1857 a church like a Greek temple and a lighthouse. |
+| 1833 | Plakida Bridge, Zagori, 39.8617, 20.786333 | At 1728 and 1776 planks on posts. From 1820 three stone arches that go up and down like a caterpillar. |
+| 1834 | Ħal Saflieni Hypogeum, 35.869547, 14.506933 | At the stop after 3600 BC a ring of tall stones with a gate and stairs. After 2500 BC a few stumps. From 1929 a pale house with a red spiral on it. |
+| 1835 | Ġgantija, Gozo, 36.047291, 14.269067 | At the stop after 3600 BC two temples with round rooms inside one very high wall. After 2500 BC no lintels and lower walls. At 2026 planks to walk on. |
+| 1836 | Guaita Tower, San Marino, 43.93523, 12.449274 | At 1200 to 1450 one tower with five corners on a rock. From 1526 two rings of walls and a sloping lid. From 1974 a small chapel and cannons. |
+| 1837 | Saint Sophia, Novgorod, 58.522117, 31.276708 | From 1200 a white church with six grey helmets, one of them on a stair tower at the corner. From 1450 the biggest is gold. |
+| 1838 | Church on the Nerl, Bogolyubovo, 56.19628, 40.56149 | At 1200 to 1776 a small white church on a hill of stone, with an open walk round it. From 1820 no walk, a green onion and trees. |
+| 1839 | Church of the Ascension, Kolomenskoye, 55.66729, 37.67073 | From 1600 a very tall white tent with a net of ribs on it, over rows of round gables. From 1900 green roofs on the walk and the stairs. |
+| 1840 | Trinity Lavra of St Sergius, 56.31015, 38.13012 | At 1450 to 1526 one white church, wooden huts and a fence of logs. From 1600 three churches, the biggest with a gold dome and four blue ones. From 1776 a very tall blue and white bell tower. |
+| 1841 | Novodevichy Convent, Moscow, 55.72596, 37.55661 | At 1526 to 1655 a white church on a high floor. From 1728 a tall red and white bell tower too, and a gold dome with four dark ones. |
+| 1842 | Church of Elijah the Prophet, Yaroslavl, 57.62682, 39.89447 | From 1655 a white church with five green onions, a bell tower and a chapel with tall tents, and covered walks. |
+| 1843 | Söyembikä Tower, Kazan, 55.800478, 49.105179 | From 1728 a red tower of seven floors, each smaller than the one below. An eagle at the top, from 1950 a red star, and from 1991 a crescent. |
+| 1844 | Trinity Church, Sviyazhsk, 55.770403, 48.659552 | At 1600 to 1728 a church of logs with a tall wooden tent, a log wall and a tower. From 1776 boards on it, a low green roof and trees. |
+| 1845 | Mirozhsky Monastery, Pskov, 57.806399, 28.328991 | At 1200 to 1526 a church like a plus sign with a round dome. From 1600 white, with an onion much too big for it. |
+| 1846 | Great Mosque, Bolgar, 54.985519, 49.055953 | At 1350 a square hall with a roof and a tower. From 1450 broken walls with thick corners. At 1857 to 1991 the tower is a heap of stones. At 2026 it stands again. |
+| 1847 | Engelhardt Observatory, Kazan, 55.8396, 48.81492 | From 1929 a yellow house with a silver dome, a round tower with another and a small house with a third. |
+| 1848 | Saint Sophia, Kyiv, 50.45295, 30.5143 | At 1200 to 1450 a pink church with thirteen grey domes. At 1526 and 1600 parts of it have fallen. From 1655 white. From 1728 green roofs, gold tops and a tall blue bell tower. |
+| 1849 | Solovetsky Monastery, 65.024689, 35.71034 | At 1450 and 1526 a wooden church like a tent, huts and a log wall. From 1600 a white cathedral on a high floor inside a wall of huge round stones. From 1820 a bell tower and more white houses too. |
+| 1850 | Ferapontov Monastery, 59.9566, 38.5677 | At 1526 to 1655 a white church with rows of round gables, and wooden huts. From 1728 a gate with two tents, a bell tower and a small church with a tent. |
+| 1851 | Porzhensky Pogost, Kenozero, 61.910197, 38.109486 | From 1820 a church and a bell tower of logs inside a log fence with little roofed gates. From 1950 big trees all round and a gap in the fence. |
+| 1852 | Besov Nos, Lake Onega, 61.6823, 36.0427 | At the stop after 3500 BC a red rock by the water with pale figures cut in it: one like a man with a square head, a fish and an otter. From 1450 a cross on the man's arm and pine trees. |
+| 1853 | Shulgan-Tash Cave, 53.04442, 57.06389 | At the Ice Age stop after 16,500 BC a white cliff with a huge arch, fires and people. Later nobody. From 1974 a walk of planks and a gate. |
+| 1854 | Mir Castle, 53.4511, 26.4729 | At 1526 to 1600 five red towers with white patterns and thick walls. From 1655 a palace inside. At 1820 to 1929 broken walls and towers without hats. From 1950 whole again. |
+| 1855 | Nesvizh Castle, 53.2228, 26.6917 | At 1600 to 1728 a white house with four corner towers, two wings and a gate tower, inside earth walls and water. From 1776 yellow, and all joined together. |
+| 1856 | Opera, Odesa, 46.4854, 30.7412 | At 1820 and 1857 a white house like a Greek temple. From 1900 a round building with a green dome and two rows of arches. |
+| 1857 | Old Observatory, Tartu, 58.37881, 26.720094 | At 1820 a small white house with a round tower. From 1857 a turning top on the tower with a telescope looking out. |
+| 1858 | House of the Blackheads, Riga, 56.947257, 24.106653 | At 1350 to 1600 a red house with a gable like stairs. From 1655 a high curly gable with a blue clock and white people on it. At 1950 to 1991 bare marks on the ground. At 2026 whole again. |
+| 1859 | Old Bridge, Kuldīga, 56.970085, 21.977616 | From 1900 a long brick bridge with seven arches over the river, with carts on it. From 1929 two arches a little paler, and lamps. |
+| 1860 | St Anne's Church, Vilnius, 54.683182, 25.292983 | From 1526 a small red church with three thin spires and curved ribs all over its front. From 1900 a red bell tower beside it. |
+| 1861 | Christ's Resurrection Church, Kaunas, 54.902631, 23.916994 | At 1950 white, with a tall tower and a cross. At 1974 and 1991 grey, with no cross, rows of windows and a chimney. At 2026 white again, with people on the roof. |
+| 1862 | Kernavė, 54.883255, 24.851845 | At 1350 four steep hills with log walls and houses on top, and a town below. From 1450 green hills with wooden steps. |
+| 1863 | Roskilde Cathedral, 55.642629, 12.080422 | At 1350 to 1600 a long red church with two towers that aren't finished. From 1655 two green spires, thin as needles, and chapels with gables. At 1991 a low house with eight sides on the lawn too. |
+| 1864 | Kronborg, 56.039011, 12.621718 | At 1450 and 1526 a square brick wall with a house in each corner. From 1600 a pale castle with green roofs and five towers. The fire of 1629 falls between two stops. |
+| 1865 | Jelling, 55.757234, 9.418822 | At 1026 two green mounds, a long ship of standing stones and a church of logs. From 1200 a white church. At 2026 white slabs where the stones stood. |
+| 1866 | Trelleborg, 55.3942, 11.2653 | At 1026 a round bank with broken posts and fallen roofs in it. From 1950 a green ring with sixteen houses marked in white. The whole fort falls between two stops. |
+| 1867 | Eremitage Palace, Dyrehaven, 55.795214, 12.571465 | At 1728 a small house of timber. From 1776 a pale palace on a terrace, with a steep dark roof. Deer at every date. |
+| 1868 | Hvalsey Church, 60.828743, -45.781736 | At 1350 a small grey church with a turf roof, and people outside it. From 1450 only its walls and two gables. |
+| 1869 | Aasivissuit, 67.0639, -51.4331 | At 1350 to 1929 tents of skins, two rows of piled stones, caribou and people. From 1950 the stones and nobody else. |
+| 1870 | Drottningholm Palace, 59.321668, 17.886835 | At 1600 and 1655 a white stone house with four round towers. From 1728 a long yellow palace with a black roof and a green dome at each end. From 1991 a flag on top. |
+| 1871 | City Wall, Visby, 57.644691, 18.301036 | At 1350 a low grey wall with a few short towers. From 1450 it's nearly twice as high, with tall towers and a red roof on the gate. |
+| 1872 | Skogskyrkogården, Stockholm, 59.275686, 18.099936 | At 1929 pine trees with graves between them. From 1950 a big dark cross, a hall of square pillars with a hole in its roof, a pond with lilies and a green hill with trees on top. |
+| 1873 | Great Square, Karlskrona, 56.160826, 15.587102 | At 1728 a round church with a dome, and beside it only walls and scaffolding. From 1776 a long yellow church with two towers there. |
+| 1874 | Engelsberg Ironworks, 59.967055, 16.01006 | At 1728 and 1776 a square stone furnace and a hut by a stream. From 1820 a dark timber house with a stack through its roof, and a yellow manor. From 1929 the fire is out. |
+| 1875 | Gammelstad Church Town, 65.64572, 22.028235 | At 1526 a big pale church and a few log huts. From 1857 rows and rows of small red houses, and a white bell tower. |
+| 1876 | Grimeton Radio Station, 57.107381, 12.392736 | From 1929 six tall steel masts in a line, each with its arms out, with wires from one to the next and a yellow house at one end. |
+| 1877 | Erik-Anders, Hälsingland, 61.272457, 16.993265 | At 1857 and 1900 a tall yellow wooden house among log barns. From 1929 everything is red, with one very big barn. |
+| 1878 | Birka, 59.334117, 17.544643 | At 750 a crowded town of reed roofs with ships beside it and a fort on the hill. At 1026 only green humps. From 1857 a stone cross on the hill. |
+| 1879 | Eketorp, 56.295547, 16.48607 | At 640 a round stone wall full of small houses. At 1200 two walls. At 1350 to 1974 a ring of fallen stones with sheep in it. From 1991 the wall stands again, with some of the houses. |
+| 1880 | Bryggen, Bergen, 60.397449, 5.323008 | At 1450 to 1655 nine rows of dark wooden houses with cranes and heaps of dried fish in front. From 1728 painted gables, red, white and yellow. At 1974 a hole with diggers in it where four of them were. From 1991 all nine again. |
+| 1881 | Urnes Stave Church, 61.298115, 7.322609 | From 1200 a small dark church of upright planks with a second roof on top of the first, and a carved door on its north side. From 1728 a longer choir, two windows and a little bell tower. |
+| 1882 | Røros, 62.577371, 11.387785 | At 1655 to 1776 a dark wooden church with a spire. From 1820 a big white one with eight sides, among log houses with grass on top and black heaps. |
+| 1883 | Vemork, Rjukan, 59.871123, 8.491346 | From 1929 a long stone hall with eleven pipes coming down the hill behind it, and a tall pale block in front. From 1991 the block's gone and there's a low house on its floor. |
+| 1884 | Rock Art of Alta, 69.946945, 23.187771 | Before 500 BCE people by smooth sloping rocks with pale pictures, a boat and two tents. From 500 BCE only rocks and birches. From 1991 red pictures and a wooden walk. |
+| 1885 | Nes, Vega, 65.70688, 11.9345 | At 960 to 1857 turf houses and seven small stone boxes. From 1900 painted houses, boathouses on posts, and fourteen stone boxes with a duck in each. |
+| 1886 | Church of the Holy Cross, Rauma, 61.129626, 21.512284 | At 1526 a grey stone church with brick gables and wooden rooms beside it. From 1820 a tower with a white top. |
+| 1887 | Petäjävesi Old Church, 62.25007, 25.18364 | At 1776 a cross of logs with steep roofs. From 1857 a bell tower on its west end. |
+| 1888 | Verla Mill, 61.062236, 26.640683 | At 1900 to 1950 a red brick mill with stepped gables by a river, with smoke and logs. From 1974 no smoke and no logs. |
+| 1889 | Sammallahdenmäki, 61.1206, 21.7775 | Before 500 BCE pale heaps of stones with people carrying more. From 500 BCE grey heaps among pines, one of them square and flat. |
+| 1890 | Paimio Sanatorium, 60.464736, 22.735363 | At 1950 a long white block with a wing of open balconies and beds on them. From 1974 the balconies have glass. |
+| 1891 | Þingvellir, 64.25855, -21.123 | At 960 to 1776 a crowd below a black cliff, with a man on a green mound and cloth roofs on the booths. At 1820 sheep. From 1900 a small white church. From 1950 a farmhouse with five gables and a flag. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |
