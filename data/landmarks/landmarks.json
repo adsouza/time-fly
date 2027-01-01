@@ -227995,6 +227995,1051 @@
           ]
         }
       ]
+    },
+    {
+      "id": "wuerzburg-residence",
+      "rank": 1750,
+      "group": "wuerzburg-residence",
+      "name": "Würzburg Residence",
+      "category": "Historic buildings",
+      "anchor": [
+        49.792798,
+        9.938752
+      ],
+      "yaw_deg": 288,
+      "footprint": {
+        "rect": [
+          200,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1744,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wuerzburg-residence",
+            "phase": "gate"
+          },
+          "caption": "a bishop lives here, in nearly four hundred rooms. He keeps losing his slippers",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/W%C3%BCrzburg_Residence (built from 1720 to 1744; burnt on 16 March 1945, all but the middle; the work after that lasted until 1987; the iron gates taken away in 1821; the fountain of 1894; the garden of 1759 to 1770; 92 by 167 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the garden, which is later; the gates' pattern"
+          ]
+        },
+        {
+          "from": 1894,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wuerzburg-residence",
+            "phase": "fountain"
+          },
+          "caption": "the gates are gone, and there's a lady on a fountain. I can get in for nothing now",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/W%C3%BCrzburg_Residence (built from 1720 to 1744; burnt on 16 March 1945, all but the middle; the work after that lasted until 1987; the iron gates taken away in 1821; the fountain of 1894; the garden of 1759 to 1770; 92 by 167 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the fountain's size"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "wuerzburg-residence",
+            "phase": "ruined"
+          },
+          "caption": "it burned in one night. The ceiling over the big stairs held, with all its painted people",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/W%C3%BCrzburg_Residence (built from 1720 to 1744; burnt on 16 March 1945, all but the middle; the work after that lasted until 1987; the iron gates taken away in 1821; the fountain of 1894; the garden of 1759 to 1770; 92 by 167 m)",
+            "Builder's estimates: how high the walls stood"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "wuerzburg-residence",
+            "phase": "now"
+          },
+          "caption": "it's got its roofs back. They'll be painting the rooms for years yet",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/W%C3%BCrzburg_Residence (built from 1720 to 1744; burnt on 16 March 1945, all but the middle; the work after that lasted until 1987; the iron gates taken away in 1821; the fountain of 1894; the garden of 1759 to 1770; 92 by 167 m)",
+            "https://whc.unesco.org/en/list/169",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the outside was whole again; inside it took until 1987"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bamberg-old-town-hall",
+      "rank": 1751,
+      "group": "bamberg-old-town-hall",
+      "name": "Old Town Hall, Bamberg",
+      "category": "government & civic",
+      "anchor": [
+        49.891573,
+        10.88684
+      ],
+      "yaw_deg": 153,
+      "footprint": {
+        "rect": [
+          70,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1467,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bamberg-old-town-hall",
+            "phase": "gothic"
+          },
+          "caption": "the bishop wouldn't give them any land, so they built it in the river. Ha",
+          "top_m": 36.0,
+          "sources": [
+            "https://structurae.net/structures/old-bamberg-city-hall (built from 1461 to 1467)",
+            "https://www.hmdb.org/m.asp?m=142862 (built about 1467; made new from 1744 to 1756 by J. J. M. Küchel; painted by Johann Anwander in 1755)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how the first hall looked; the heights"
+          ]
+        },
+        {
+          "from": 1756,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bamberg-old-town-hall",
+            "phase": "now"
+          },
+          "caption": "somebody's painted it all over. One of the babies has a leg that really sticks out",
+          "top_m": 40.0,
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=142862 (built about 1467; made new from 1744 to 1756 by J. J. M. Küchel; painted by Johann Anwander in 1755)",
+            "https://fromplacetoplace.travel/germany/bavaria/bamberg/bamberg-old-town-hall/ (burnt in 1460; the timber house for the chiefs of the watch; the cherub's leg)",
+            "https://whc.unesco.org/en/list/624",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the pictures, which are far simpler; the age of the timber house"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regensburg-stone-bridge",
+      "rank": 1752,
+      "group": "regensburg-stone-bridge",
+      "name": "Stone Bridge, Regensburg",
+      "category": "bridge",
+      "anchor": [
+        49.022631,
+        12.097133
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          330,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1146,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "regensburg-stone-bridge",
+            "phase": "new"
+          },
+          "caption": "a stone bridge over the whole Danube! You could walk to Jerusalem from here. People do",
+          "top_m": 10.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stone_Bridge_(Regensburg) (built from about 1135 to 1146; sixteen arches; the three towers, of which one stands; an arch blown up in 1633 and mended in 1790 and 1791; the middle tower down in 1784 and the northern one in 1810; two piers blown up on 23 April 1945 and mended by 1967; the little man of 1854)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the arches' sizes; the heights"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "regensburg-stone-bridge",
+            "phase": "towers"
+          },
+          "caption": "it's got three towers now. They charge you at every one, unless you're a fly",
+          "top_m": 36.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stone_Bridge_(Regensburg) (built from about 1135 to 1146; sixteen arches; the three towers, of which one stands; an arch blown up in 1633 and mended in 1790 and 1791; the middle tower down in 1784 and the northern one in 1810; two piers blown up on 23 April 1945 and mended by 1967; the little man of 1854)",
+            "Builder's estimates: the towers' shapes; the year, about 1300"
+          ]
+        },
+        {
+          "from": 1633,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "regensburg-stone-bridge",
+            "phase": "drawbridge"
+          },
+          "caption": "they blew a hole in it to keep an army out, and then they had to get over it themselves",
+          "top_m": 36.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stone_Bridge_(Regensburg) (built from about 1135 to 1146; sixteen arches; the three towers, of which one stands; an arch blown up in 1633 and mended in 1790 and 1791; the middle tower down in 1784 and the northern one in 1810; two piers blown up on 23 April 1945 and mended by 1967; the little man of 1854)",
+            "Builder's estimates: the wooden part"
+          ]
+        },
+        {
+          "from": 1810,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "regensburg-stone-bridge",
+            "phase": "plain"
+          },
+          "caption": "two of the towers have gone. The traffic's getting ideas",
+          "top_m": 36.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stone_Bridge_(Regensburg) (built from about 1135 to 1146; sixteen arches; the three towers, of which one stands; an arch blown up in 1633 and mended in 1790 and 1791; the middle tower down in 1784 and the northern one in 1810; two piers blown up on 23 April 1945 and mended by 1967; the little man of 1854)",
+            "Builder's estimates: the little man, who is of 1854 in this shape"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "regensburg-stone-bridge",
+            "phase": "blown"
+          },
+          "caption": "blown up again, a few days before the end. There are planks. Mind the gaps",
+          "top_m": 36.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stone_Bridge_(Regensburg) (built from about 1135 to 1146; sixteen arches; the three towers, of which one stands; an arch blown up in 1633 and mended in 1790 and 1791; the middle tower down in 1784 and the northern one in 1810; two piers blown up on 23 April 1945 and mended by 1967; the little man of 1854)",
+            "Builder's estimates: how much fell; the planks"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "regensburg-stone-bridge",
+            "phase": "now"
+          },
+          "caption": "mended! The little man on top says it's hot. He's been saying it since 1854",
+          "top_m": 36.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stone_Bridge_(Regensburg) (built from about 1135 to 1146; sixteen arches; the three towers, of which one stands; an arch blown up in 1633 and mended in 1790 and 1791; the middle tower down in 1784 and the northern one in 1810; two piers blown up on 23 April 1945 and mended by 1967; the little man of 1854)",
+            "https://whc.unesco.org/en/list/1155",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the piers' stone islands, which were made smaller"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bayreuth-opera",
+      "rank": 1753,
+      "group": "bayreuth-opera",
+      "name": "Margravial Opera House, Bayreuth",
+      "category": "performance & entertainment",
+      "anchor": [
+        49.944339,
+        11.578674
+      ],
+      "yaw_deg": 269,
+      "footprint": {
+        "rect": [
+          90,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bayreuth-opera",
+            "phase": "now"
+          },
+          "caption": "the margravine writes the songs, builds the theatre and sits in the best seat. Bravo",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Margravial_Opera_House (built from 1745 to 1750; 71.5 m long, 31 m wide and 26 m high; the columns, and Minerva, Apollo and six Muses on the roof; painted wood inside)",
+            "https://whc.unesco.org/en/list/1379",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the front's small ornament; the side windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wieskirche",
+      "outside_city": true,
+      "rank": 1754,
+      "group": "wieskirche",
+      "name": "Wieskirche, Steingaden",
+      "category": "Religious buildings",
+      "anchor": [
+        47.680581,
+        10.900534
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          84,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1754,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wieskirche",
+            "phase": "now"
+          },
+          "caption": "an egg in a meadow, with gold and angels in it. The cows aren't a bit surprised",
+          "top_m": 46.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wieskirche (the figure's tears of 1738; the church of 1745 to 1754; an oval with a long choir)",
+            "https://whc.unesco.org/en/list/271",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the tower's cap; the windows, which are curlier"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "augsburg-water-towers",
+      "rank": 1755,
+      "group": "augsburg-water-towers",
+      "name": "Water Towers, Augsburg",
+      "category": "Engineering",
+      "anchor": [
+        48.359926,
+        10.903383
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          68,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1416,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "augsburg-water-towers",
+            "phase": "wood"
+          },
+          "caption": "they push a whole brook up a wooden tower, so that it can run down again. I don't ask",
+          "top_m": 27.0,
+          "sources": [
+            "https://wassersystem-augsburg.de/en/objects/waterworks-rotes-tor (the first tower of 1416, of wood; the second of 1470; the Box Tower of 1599; made higher in 1669 and 1672; the brick aqueduct of 1777, with six double arches; in use until 1879)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's look; the gate; the wooden trough"
+          ]
+        },
+        {
+          "from": 1470,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "augsburg-water-towers",
+            "phase": "two"
+          },
+          "caption": "a second tower. The brewers were thirsty",
+          "top_m": 31.0,
+          "sources": [
+            "https://wassersystem-augsburg.de/en/objects/waterworks-rotes-tor (the first tower of 1416, of wood; the second of 1470; the Box Tower of 1599; made higher in 1669 and 1672; the brick aqueduct of 1777, with six double arches; in use until 1879)",
+            "Builder's estimates: the heights and roofs"
+          ]
+        },
+        {
+          "from": 1599,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "augsburg-water-towers",
+            "phase": "three"
+          },
+          "caption": "three towers now, and a bath for every baker",
+          "top_m": 31.0,
+          "sources": [
+            "https://wassersystem-augsburg.de/en/objects/waterworks-rotes-tor (the first tower of 1416, of wood; the second of 1470; the Box Tower of 1599; made higher in 1669 and 1672; the brick aqueduct of 1777, with six double arches; in use until 1879)",
+            "Builder's estimates: the heights; the gate's round top is of 1622"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "augsburg-water-towers",
+            "phase": "now"
+          },
+          "caption": "the brook walks in over its own bridge. It's a very well-treated brook",
+          "top_m": 35.6,
+          "sources": [
+            "https://wassersystem-augsburg.de/en/objects/waterworks-rotes-tor (the first tower of 1416, of wood; the second of 1470; the Box Tower of 1599; made higher in 1669 and 1672; the brick aqueduct of 1777, with six double arches; in use until 1879)",
+            "https://whc.unesco.org/en/list/1580",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the wheel, for the pumps stopped in 1879"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wilhelmshoehe-hercules",
+      "outside_city": true,
+      "rank": 1756,
+      "group": "wilhelmshoehe-hercules",
+      "name": "Hercules, Kassel",
+      "category": "monuments & public art",
+      "anchor": [
+        51.316103,
+        9.393207
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          658,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 536,
+        "lawn": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -40,
+            -40,
+            531.9,
+            350
+          ],
+          [
+            100,
+            -320,
+            573.9,
+            270
+          ],
+          [
+            -40,
+            280,
+            568.8,
+            350
+          ],
+          [
+            -120,
+            -300,
+            541.1,
+            270
+          ],
+          [
+            280,
+            280,
+            495.1,
+            200
+          ],
+          [
+            20,
+            -180,
+            565.4,
+            150
+          ],
+          [
+            120,
+            400,
+            547.1,
+            150
+          ],
+          [
+            -360,
+            0,
+            524.6,
+            270
+          ],
+          [
+            280,
+            -200,
+            501.4,
+            150
+          ],
+          [
+            -320,
+            260,
+            522.4,
+            200
+          ],
+          [
+            160,
+            160,
+            515.4,
+            150
+          ],
+          [
+            160,
+            -140,
+            530.2,
+            80
+          ],
+          [
+            -320,
+            -220,
+            518.6,
+            150
+          ],
+          [
+            300,
+            -360,
+            489.6,
+            110
+          ],
+          [
+            300,
+            100,
+            468.3,
+            80
+          ],
+          [
+            80,
+            100,
+            544.1,
+            60
+          ],
+          [
+            -220,
+            400,
+            532.0,
+            110
+          ],
+          [
+            240,
+            460,
+            468.7,
+            80
+          ],
+          [
+            -80,
+            -200,
+            556.3,
+            110
+          ],
+          [
+            80,
+            -100,
+            548.3,
+            45
+          ],
+          [
+            220,
+            -120,
+            507.1,
+            60
+          ],
+          [
+            -100,
+            -80,
+            541.3,
+            80
+          ],
+          [
+            220,
+            -400,
+            532.1,
+            80
+          ],
+          [
+            -220,
+            300,
+            543.2,
+            110
+          ],
+          [
+            400,
+            140,
+            457.7,
+            110
+          ],
+          [
+            -200,
+            -160,
+            537.2,
+            80
+          ],
+          [
+            20,
+            -80,
+            554.2,
+            45
+          ],
+          [
+            60,
+            380,
+            563.2,
+            80
+          ],
+          [
+            60,
+            -240,
+            580.1,
+            80
+          ],
+          [
+            -200,
+            60,
+            527.8,
+            110
+          ],
+          [
+            40,
+            80,
+            548.0,
+            45
+          ],
+          [
+            240,
+            80,
+            480.8,
+            60
+          ],
+          [
+            400,
+            -280,
+            449.1,
+            80
+          ],
+          [
+            260,
+            400,
+            481.2,
+            60
+          ],
+          [
+            280,
+            -460,
+            468.1,
+            60
+          ],
+          [
+            280,
+            -300,
+            509.2,
+            45
+          ],
+          [
+            220,
+            -220,
+            518.9,
+            60
+          ],
+          [
+            180,
+            520,
+            462.3,
+            60
+          ],
+          [
+            120,
+            -120,
+            533.5,
+            60
+          ],
+          [
+            280,
+            -120,
+            488.5,
+            45
+          ],
+          [
+            -320,
+            420,
+            497.5,
+            60
+          ],
+          [
+            -20,
+            -80,
+            550.7,
+            45
+          ],
+          [
+            -120,
+            0,
+            536.6,
+            60
+          ],
+          [
+            220,
+            300,
+            505.3,
+            80
+          ],
+          [
+            340,
+            -280,
+            479.4,
+            45
+          ],
+          [
+            -20,
+            -260,
+            565.7,
+            60
+          ],
+          [
+            0,
+            480,
+            516.6,
+            60
+          ],
+          [
+            160,
+            -400,
+            556.2,
+            60
+          ],
+          [
+            280,
+            140,
+            482.2,
+            60
+          ],
+          [
+            160,
+            80,
+            509.6,
+            45
+          ],
+          [
+            400,
+            -200,
+            454.5,
+            60
+          ],
+          [
+            480,
+            80,
+            443.8,
+            60
+          ],
+          [
+            340,
+            160,
+            469.4,
+            60
+          ],
+          [
+            -260,
+            140,
+            525.9,
+            110
+          ],
+          [
+            -200,
+            -60,
+            524.1,
+            45
+          ],
+          [
+            260,
+            -340,
+            510.9,
+            45
+          ],
+          [
+            60,
+            520,
+            486.8,
+            60
+          ],
+          [
+            120,
+            540,
+            464.7,
+            45
+          ],
+          [
+            80,
+            160,
+            539.7,
+            45
+          ],
+          [
+            -260,
+            -120,
+            523.4,
+            80
+          ],
+          [
+            220,
+            420,
+            495.7,
+            45
+          ],
+          [
+            160,
+            280,
+            521.1,
+            45
+          ],
+          [
+            420,
+            -140,
+            443.5,
+            45
+          ],
+          [
+            220,
+            -340,
+            538.9,
+            45
+          ],
+          [
+            220,
+            -160,
+            512.4,
+            45
+          ],
+          [
+            0,
+            -320,
+            560.5,
+            45
+          ],
+          [
+            0,
+            440,
+            536.1,
+            60
+          ],
+          [
+            60,
+            -140,
+            562.1,
+            45
+          ],
+          [
+            200,
+            480,
+            478.1,
+            45
+          ],
+          [
+            240,
+            360,
+            498.8,
+            45
+          ],
+          [
+            240,
+            -480,
+            471.5,
+            45
+          ],
+          [
+            120,
+            180,
+            523.1,
+            45
+          ],
+          [
+            0,
+            -120,
+            560.7,
+            45
+          ],
+          [
+            460,
+            220,
+            439.8,
+            80
+          ],
+          [
+            -260,
+            -220,
+            525.7,
+            45
+          ],
+          [
+            -200,
+            -220,
+            537.0,
+            45
+          ],
+          [
+            -20,
+            -220,
+            566.6,
+            60
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1717,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wilhelmshoehe-hercules",
+            "phase": "now"
+          },
+          "caption": "a man as tall as a house on a needle on a castle on a hill. He's still looking down on me",
+          "top_m": 70.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hercules_monument_(Kassel) (built from 1701 to 1717; the octagon 32.65 m, the pyramid 29.60 m and the figure 8.25 m high; cascades 250 m long)",
+            "https://whc.unesco.org/en/list/1413",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rock's shape; the cascades' steps, which follow the real hill; the water, which runs only on some days"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voelklingen-ironworks",
+      "rank": 1757,
+      "group": "voelklingen-ironworks",
+      "name": "Völklingen Ironworks",
+      "category": "Engineering",
+      "anchor": [
+        49.24899,
+        6.843947
+      ],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [
+          232,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1883,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "voelklingen-ironworks",
+            "phase": "first"
+          },
+          "caption": "it's roaring in there. I came to get warm and now I'm going to go and get cold",
+          "top_m": 63.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/V%C3%B6lklingen_Ironworks (the first furnace of 1883; shut in 1986)",
+            "https://voelklinger-huette.org/en/weltkulturerbe/orte-und-schauplaetze/hochofengruppe/ (six furnaces, built from 1883 to 1916; the platform, 27 m high and 240 m long; three stoves to a furnace, up to 40 m high; the hanging railway of 1911 to 1918)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first furnaces' look; how many there were, for four more came by 1893"
+          ]
+        },
+        {
+          "from": 1916,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "voelklingen-ironworks",
+            "phase": "six"
+          },
+          "caption": "six of them now! The night's the colour of oranges",
+          "top_m": 89.1,
+          "sources": [
+            "https://voelklinger-huette.org/en/weltkulturerbe/orte-und-schauplaetze/hochofengruppe/ (six furnaces, built from 1883 to 1916; the platform, 27 m high and 240 m long; three stoves to a furnace, up to 40 m high; the hanging railway of 1911 to 1918)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the pipes; the chimneys; the smoke"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "voelklingen-ironworks",
+            "phase": "now"
+          },
+          "caption": "it's gone quiet. There are birch trees where the noise was",
+          "top_m": 64.0,
+          "sources": [
+            "https://voelklinger-huette.org/en/weltkulturerbe/orte-und-schauplaetze/hochofengruppe/ (six furnaces, built from 1883 to 1916; the platform, 27 m high and 240 m long; three stoves to a furnace, up to 40 m high; the hanging railway of 1911 to 1918)",
+            "https://en.wikipedia.org/wiki/V%C3%B6lklingen_Ironworks (the first furnace of 1883; shut in 1986)",
+            "https://whc.unesco.org/en/list/687",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the pipes and the lift, which are simpler than the real ones"
+          ]
+        }
+      ]
     }
   ]
 }

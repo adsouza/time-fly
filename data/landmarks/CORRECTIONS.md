@@ -3209,6 +3209,44 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The hall stands for the German one of the Moravian settlements. What stood of it in 1945 is a guess, and so is the shape of its roof before.
 * The burial ground on the hill isn't modelled. The fly can't go in.
 
+### Würzburg Residence (rank 1750)
+
+* The heights are guesses, and so are the pattern of the lost gates and how high the walls stood in 1945. The garden is in the first stage already, though it is of 1759 to 1770.
+* The painted stairs and halls aren't modelled, and the fly can't go in.
+
+### Old Town Hall, Bamberg (rank 1751)
+
+* It stands for the whole old town. How the hall of 1467 looked is a guess, and so are the heights.
+* The painted walls are only coloured arches between pillars, with the one leg that sticks out.
+
+### Stone Bridge, Regensburg (rank 1752)
+
+* It stands for the whole old town. The arches all have nearly the same width; the real ones differ more. The two lost towers' shapes, the wooden part of 1633 and the planks of 1945 are guesses.
+* The little man is there from 1810, though in this shape he is of 1854.
+
+### Margravial Opera House, Bayreuth (rank 1753)
+
+* The front has less carving than the real one. The painted wooden theatre inside isn't modelled, and the fly can't go in.
+
+### Wieskirche, Steingaden (rank 1754)
+
+* The heights and the tower's cap are guesses, and the windows are plainer than the real curly ones. The paintings inside aren't modelled, and the fly can't go in.
+
+### Water Towers, Augsburg (rank 1755)
+
+* They stand for the whole water system: the canals, the fountains and the power stations aren't modelled.
+* The look of the wooden tower and the heights are guesses. The gate's round top is in the stage of 1599 already, though it is of 1622, and the wheel still stands today, though the pumps stopped in 1879.
+
+### Hercules, Kassel (rank 1756)
+
+* It stands for the whole hill park; the castle, the aqueduct and the great fountain aren't modelled.
+* The cascades follow the height map's hill, so their steps are the model's own. Water always runs in them here; the real water runs only on some days in summer.
+
+### Völklingen Ironworks (rank 1757)
+
+* How the first two furnaces looked is a guess, and four more came between 1885 and 1893, before the next stage. The pipes, the lift, the chimneys and the smoke are simpler than the real ones.
+* The blowing hall, the sintering plant and the coking plant aren't modelled. The monument of the forced labourers isn't either.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

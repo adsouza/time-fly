@@ -14,6 +14,7 @@ pub use timefly_landmarks_kit::world::{
 };
 
 mod blue_lagoon;
+mod danube;
 mod elbe;
 mod france;
 mod greek;
@@ -39,6 +40,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| rhine::build(s, id))
         .or_else(|| hansa::build(s, id))
         .or_else(|| elbe::build(s, id))
+        .or_else(|| danube::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

@@ -1,0 +1,10 @@
+[
+ {"id": "wuerzburg", "center": [49.7928, 9.9388], "half_width_m": 5000, "sheds": true, "models": ["wuerzburg-residence"]},
+ {"id": "bamberg", "center": [49.8916, 10.8868], "half_width_m": 5000, "sheds": true, "models": ["bamberg-old-town-hall"]},
+ {"id": "regensburg", "center": [49.0226, 12.0971], "half_width_m": 5000, "sheds": true, "models": ["regensburg-stone-bridge"]},
+ {"id": "bayreuth", "center": [49.9443, 11.5787], "half_width_m": 5000, "sheds": true, "models": ["bayreuth-opera"]},
+ {"id": "wies", "center": [47.6806, 10.9005], "half_width_m": 5000, "sheds": true, "models": ["wieskirche"]},
+ {"id": "augsburg", "center": [48.3599, 10.9034], "half_width_m": 5000, "sheds": true, "models": ["augsburg-water-towers"]},
+ {"id": "kassel", "center": [51.3161, 9.4060], "half_width_m": 5000, "sheds": true, "models": ["wilhelmshoehe-hercules"]},
+ {"id": "voelklingen", "center": [49.2490, 6.8440], "half_width_m": 5000, "sheds": true, "models": ["voelklingen-ironworks"]}
+]

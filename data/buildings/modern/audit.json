@@ -37403,17 +37403,180 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-wuerzburg": {
+      "first_pack": 5162,
+      "packs": 3,
+      "buildings": 37633,
+      "heights": {
+        "reported": 13886,
+        "floors": 4787,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 18958,
+        "default": 52,
+        "podium": 71,
+        "part_height": 592,
+        "part_floors": 122
+      },
+      "street_fits": {
+        "large": 257,
+        "conflicts": 80,
+        "fitted": 67,
+        "wings": 305
+      }
+    },
+    "model-bamberg": {
+      "first_pack": 5165,
+      "packs": 2,
+      "buildings": 30777,
+      "heights": {
+        "reported": 8018,
+        "floors": 14958,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7829,
+        "default": 33,
+        "part_floors": 216,
+        "part_height": 40,
+        "podium": 8
+      },
+      "street_fits": {
+        "large": 201,
+        "conflicts": 51,
+        "fitted": 44,
+        "wings": 196
+      }
+    },
+    "model-regensburg": {
+      "first_pack": 5167,
+      "packs": 3,
+      "buildings": 36026,
+      "heights": {
+        "reported": 12445,
+        "floors": 9597,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14182,
+        "default": 12,
+        "part_floors": 385,
+        "part_height": 118,
+        "podium": 37
+      },
+      "street_fits": {
+        "large": 327,
+        "conflicts": 100,
+        "fitted": 82,
+        "wings": 444
+      }
+    },
+    "model-bayreuth": {
+      "first_pack": 5170,
+      "packs": 2,
+      "buildings": 25766,
+      "heights": {
+        "reported": 7638,
+        "floors": 2049,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16313,
+        "default": 15,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 184,
+        "conflicts": 80,
+        "fitted": 61,
+        "wings": 311
+      }
+    },
+    "model-wies": {
+      "first_pack": 5172,
+      "packs": 1,
+      "buildings": 3264,
+      "heights": {
+        "reported": 1803,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1407,
+        "default": 54
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-augsburg": {
+      "first_pack": 5173,
+      "packs": 4,
+      "buildings": 54182,
+      "heights": {
+        "reported": 16599,
+        "floors": 9697,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 26791,
+        "default": 17,
+        "podium": 601,
+        "part_floors": 2495,
+        "part_height": 1306
+      },
+      "street_fits": {
+        "large": 426,
+        "conflicts": 140,
+        "fitted": 123,
+        "wings": 495
+      }
+    },
+    "model-kassel": {
+      "first_pack": 5177,
+      "packs": 2,
+      "buildings": 30963,
+      "heights": {
+        "reported": 15528,
+        "floors": 5987,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9492,
+        "default": 33,
+        "part_floors": 121,
+        "podium": 16,
+        "part_height": 112
+      },
+      "street_fits": {
+        "large": 93,
+        "conflicts": 44,
+        "fitted": 34,
+        "wings": 174
+      }
+    },
+    "model-voelklingen": {
+      "first_pack": 5179,
+      "packs": 3,
+      "buildings": 36571,
+      "heights": {
+        "reported": 8855,
+        "floors": 475,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 27260,
+        "default": 113,
+        "part_floors": 10,
+        "part_height": 2,
+        "podium": 6
+      },
+      "street_fits": {
+        "large": 116,
+        "conflicts": 49,
+        "fitted": 42,
+        "wings": 183
+      }
     }
   },
-  "buildings": 64081853,
-  "records": 65149016,
-  "bytes": 563515911,
+  "buildings": 64337035,
+  "records": 65410160,
+  "bytes": 565813790,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 368160,
-    "conflicts": 129804,
-    "fitted": 98630,
-    "wings": 460752
+    "large": 369766,
+    "conflicts": 130349,
+    "fitted": 99083,
+    "wings": 462860
   }
 }

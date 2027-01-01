@@ -851,6 +851,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1747 | New Castle, Bad Muskau, 51.547656, 14.723061 | From 1655 a plain yellow castle on three sides of a court. From 1900 many carved gables. From 1950 bare walls. Today raspberry red. |
 | 1748 | Frohnau Hammer Mill, 50.581661, 12.995339 | From 1728 a mill with a water wheel, three hammers and a half-timbered house beside it. From 1929 a garden with trees. |
 | 1749 | Church Hall, Herrnhut, 51.016092, 14.74505 | From 1776 a big white hall with a small bell turret and two side wings. At 1950 bare walls. |
+| 1750 | Würzburg Residence, 49.792798, 9.938752 | At 1776 a wide sand-coloured palace with four courts and an iron fence across the front. From 1900 a fountain instead of the fence. At 1950 walls without roofs. From 1974 slate roofs again. |
+| 1751 | Old Town Hall, Bamberg, 49.891573, 10.88684 | From 1526 a hall and a gate tower on an island in the river, white with red timbers. From 1776 painted, with a timber house over the water in front. |
+| 1752 | Stone Bridge, Regensburg, 49.022631, 12.097133 | At 1200 a long bridge of many arches. At 1350 three towers. At 1655 a wooden part in it. At 1820 one tower. At 1950 planks over two gaps. From 1974 whole. |
+| 1753 | Margravial Opera House, Bayreuth, 49.944339, 11.578674 | From 1776 a stone front with four tall columns and eight figures on the roof, and a long slate roof behind. |
+| 1754 | Wieskirche, Steingaden, 47.680581, 10.900534 | From 1776 an oval white church with a red roof and a green-capped tower, alone in the meadows. |
+| 1755 | Water Towers, Augsburg, 48.359926, 10.903383 | At 1450 a wooden tower by a gate, with a trough on posts. At 1526 two towers. At 1655 three. From 1820 taller ones with rails round their tops, and a brick bridge of double arches. |
+| 1756 | Hercules, Kassel, 51.316103, 9.393207 | From 1728 a green giant on a pyramid on an eight-sided castle, and stairs of falling water down the hill. |
+| 1757 | Völklingen Ironworks, 49.24899, 6.843947 | At 1900 two small furnaces with smoke. From 1929 six in a row, with eighteen tall stoves and chimneys, all smoking. From 1991 no smoke. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

@@ -1689,6 +1689,11 @@ Putorana, the tigers of Blagodatnoye, the Margerie Glacier, the biggest beaver d
 the Hall of Mosses in the Hoh forest, Cades Cove and Chesser Island. All nine are in one module. The models are in
 [`world/pines/`](../../crates/timefly_landmarks_southeast_asia/src/world/pines/mod.rs).
 
+**Southern Germany (ranks 1750 to 1757)** is the seventy-fifth group: the Würzburg Residence, the Old Town Hall of
+Bamberg, the Stone Bridge of Regensburg, the Margravial Opera House at Bayreuth, the Wieskirche, the water towers of
+Augsburg, the Hercules at Kassel and the Völklingen Ironworks. The models are in
+[`world/danube/`](../../crates/timefly_landmarks_frangistan/src/world/danube/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
