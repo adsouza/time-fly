@@ -1867,6 +1867,12 @@ Guh, Tigray; Temple of Yeha; Ura Kidane Mehret, Lake Tana; The Iya, Benin City; 
 Oke Idanre. All twelve are in one module. The models are in
 [`world/lofty/`](../../crates/timefly_landmarks_africa/src/world/lofty/mod.rs).
 
+**Caves, walls and apes of Nigeria, Tanzania and South Africa (ranks 2581 to 2592)** is the one hundred and fifth
+group: The Long Juju, Arochukwu; Ogbunike Caves; The Alok Stones, Ikom; Oldonyo Murwak; Kano City Walls; Surame;
+uMgungundlovu; Phoenix Settlement, Inanda; Lake Chad; Gombe Stream; Gorillas, Cross River; and Gashaka Gumti. All
+twelve are in one module. The models are in
+[`world/callers/`](../../crates/timefly_landmarks_africa/src/world/callers/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

@@ -1479,6 +1479,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2578 | Kwiambana, 11.0867, 6.5608 | From 1500: a hill with two tops, and round huts inside a wall. From 1810: the wall broken and the huts gone. |
 | 2579 | Niger Delta Mangroves, 4.62, 7.27 | From 3000 BCE: small trees standing on their roots along a creek. From 1910: houses on posts, and palms with no trunks. From 2009: dark oil on the water. |
 | 2580 | Oke Idanre, 7.1035, 5.0945 | From 1700: a long stair up to thatched houses between bald hills. From 1896: a school. From 1923: most of the houses gone. |
+| 2581 | The Long Juju, Arochukwu, 5.395, 7.9028 | From 1750: a stream coming red out of a cave in a wood, and a line of people. From 1902: the cave half fallen in, and a small pale statue. |
+| 2582 | Ogbunike Caves, 6.18586, 6.90608 | From 3000 BCE: a wide low cave with bats coming out. From 1995: a long stair down to it, and shoes in a row. |
+| 2583 | The Alok Stones, Ikom, 6.317, 8.648 | From 200 CE: thirteen small stones with faces in a ring. From 1960: the same painted orange, blue and white, with people round them. |
+| 2584 | Oldonyo Murwak, -3.363, 37.048 | From 1850: a hill on a plain with cows. From 1990: a ring of low houses and a crowd in red. |
+| 2585 | Kano City Walls, 11.98215, 8.5132 | From 1400: a very high mud wall with points on top. From 1810: a gate through it. From 2010: lumps of it with a road through, and donkeys. |
+| 2586 | Surame, 13.0892, 4.88985 | From 1530: a stone wall with a ditch of thorns and huts behind it. From 1715: low lines of stones and thorn trees. |
+| 2587 | uMgungundlovu, -28.42845, 31.26723 | From 1835: a big ring of round houses with cattle in the middle. From 1838: black rings on the ground. From 1985: red rings on the ground and a few houses. |
+| 2588 | Phoenix Settlement, Inanda, -29.70337, 30.97169 | From 1904: two iron houses, tents and bundles of paper. From 1985: burnt walls with small houses all round. From 2000: the two houses again. |
+| 2589 | Lake Chad, 13.05, 14.05 | From 1870: an island in wide water, with white cows swimming. From 1985: a pool, grass, and a boat on dry land. |
+| 2590 | Gombe Stream, -4.66958, 29.62333 | From 3000 BCE: chimpanzees at a termite hill by a lake. From 1960: two tents. From 1967: huts, and boxes of bananas. |
+| 2591 | Gorillas, Cross River, 6.28333, 9.23333 | From 3000 BCE: gorillas in beds of leaves on a wooded hill. From 2009: a line of them walking past a box on a tree. |
+| 2592 | Gashaka Gumti, 7.31, 11.58 | From 3000 BCE: chimpanzees at a hollow tree by a stream. From 2000: three huts, and people watching. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

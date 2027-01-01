@@ -5677,6 +5677,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1700, where the town lies between the hills, which are drawn smaller than they are; the houses; the year; at 1896, the school's look; the steps are drawn larger and fewer; at 1923, which houses are left; why they moved.
 
+### The Long Juju, Arochukwu (rank 2581)
+
+* Guesses and notes: at 1750, the cave's shape and the trees; where each thing stood; the year; what the red was; at 1902, how much fell; when the statue was put up; the visitors.
+
+### Ogbunike Caves (rank 2582)
+
+* Guesses and notes: at 3000 BCE, the mouth's shape and the valley; the year; at 1995, the year is about right; the steps are drawn larger and fewer; the rail.
+
+### The Alok Stones, Ikom (rank 2583)
+
+* Guesses and notes: at 200 CE, how many stand here and how they're spaced; the year is one guess of several; the huts; at 1960, the year; the houses; where the yams go; the dancers.
+
+### Oldonyo Murwak (rank 2584)
+
+* Guesses and notes: at 1850, which of the hills here it is, and its shape; the year; the cattle; at 1990, the ring of houses and the pole; the year; how long it takes.
+
+### Kano City Walls (rank 2585)
+
+* Guesses and notes: at 1400, the points along the top and the houses; only this piece is drawn; the year; at 1810, the gatehouse's look; the year is from the emir's reign, which the page names; at 2010, which lumps are left; the donkeys' number.
+
+### Surame (rank 2586)
+
+* Guesses and notes: at 1530, the gate's look, the wall's height and the huts; the year; at 1715, how high it stands; where the thorn trees are; the year is about right.
+
+### uMgungundlovu (rank 2587)
+
+* Guesses and notes: at 1835, each house; it's drawn smaller than it was, with fewer houses; the people sitting; at 1838, which posts were left standing; at 1985, how many were put back, and where; the year; the floors' polish.
+
+### Phoenix Settlement, Inanda (rank 2588)
+
+* Guesses and notes: at 1904, where each house stood, and its size; the tents' places; at 1985, how much stood; the houses round it; at 2000, the colours; the houses round it.
+
+### Lake Chad (rank 2589)
+
+* Guesses and notes: at 1870, this island and its huts; whether the horns help; at 1985, how dry it was at this spot; the boats; the year is about right.
+
+### Gombe Stream (rank 2590)
+
+* Guesses and notes: at 3000 BCE, the termites' hill and who's at it; the year; at 1960, where the tents stood; at 1967, the huts and the banana boxes; what was changed is a well-known remark, and isn't on these pages.
+
+### Gorillas, Cross River (rank 2591)
+
+* Guesses and notes: at 3000 BCE, this hill, and who's in the family; the year; at 2009, the spot; the pictures of 2020 were taken on another hill; the office.
+
+### Gashaka Gumti (rank 2592)
+
+* Guesses and notes: at 3000 BCE, the tree, the sticks and who does what with them; the year; at 2000, the huts' look and place; the year is about right.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

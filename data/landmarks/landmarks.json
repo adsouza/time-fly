@@ -253791,6 +253791,797 @@
           ]
         }
       ]
+    },
+    {
+      "id": "arochukwu-long-juju",
+      "outside_city": true,
+      "rank": 2581,
+      "group": "arochukwu-long-juju",
+      "name": "The Long Juju, Arochukwu",
+      "category": "Religious buildings",
+      "anchor": [
+        5.395,
+        7.9028
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "arochukwu-long-juju",
+            "phase": "ask"
+          },
+          "caption": "people walk for weeks to ask it a question. Some of them come out again. When they don't, the water goes red, and their family goes home. It's dye. They've been sold, out of the back",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ibini_Ukpabi (the gully, the altar, the throne, the hill of rags, the tunnels, the red water, where people were sold, and the end of it)",
+            "https://dailytrust.com/ibini-ukpabi-the-temple-of-judgment-that-serves-as-slave-route (the statue of Kamalu, and what the water's sound was for)",
+            "Builder's estimates: the cave's shape and the trees; where each thing stood; the year; what the red was"
+          ]
+        },
+        {
+          "from": 1902,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "arochukwu-long-juju",
+            "phase": "blown"
+          },
+          "caption": "there's been a war and it's been blown up. The waterfall's still talking. You can go in with a man who'll show you the back way, and everyone goes quiet when they get to it",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ibini_Ukpabi (the gully, the altar, the throne, the hill of rags, the tunnels, the red water, where people were sold, and the end of it)",
+            "https://dailytrust.com/ibini-ukpabi-the-temple-of-judgment-that-serves-as-slave-route (the statue of Kamalu, and what the water's sound was for)",
+            "Builder's estimates: how much fell; when the statue was put up; the visitors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ogbunike",
+      "outside_city": true,
+      "rank": 2582,
+      "group": "ogbunike",
+      "name": "Ogbunike Caves",
+      "category": "Natural landmarks",
+      "anchor": [
+        6.18586,
+        6.90608
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          250,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ogbunike",
+            "phase": "bats"
+          },
+          "caption": "it's got ten tunnels, and they all start in the same room. The bats have had a meeting about it. They've decided to live in all of them",
+          "top_m": 36.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ogbunike_Caves (the steps, the ten tunnels, the bats, the warm water and the cold, and the shoes)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the mouth's shape and the valley; the year"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ogbunike",
+            "phase": "shoes"
+          },
+          "caption": "there are three hundred and seventeen steps down. Then you take your shoes off. In one place the water's warm, and it runs into the river, and that's cold, and you can stand with a foot in each",
+          "top_m": 36.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ogbunike_Caves (the steps, the ten tunnels, the bats, the warm water and the cold, and the shoes)",
+            "https://aroundus.com/p/8613547-ogbunike-caves (the place, and who found them)",
+            "Builder's estimates: the year is about right; the steps are drawn larger and fewer; the rail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alok-monoliths",
+      "outside_city": true,
+      "rank": 2583,
+      "group": "alok-monoliths",
+      "name": "The Alok Stones, Ikom",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        6.317,
+        8.648
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "alok-monoliths",
+            "phase": "ring"
+          },
+          "caption": "somebody's made some people out of stone, and they've all got their mouths open. They're about as tall as you. They're standing in a ring, so whatever it is, they're telling each other",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ikom_monoliths (the stones, their size, the year, and the circles)",
+            "https://africanrockart.britishmuseum.org/country/nigeria/ikom-monoliths%20/ (the faces, the painting for the yams and its colours, and how many are left)",
+            "Builder's estimates: how many stand here and how they're spaced; the year is one guess of several; the huts"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alok-monoliths",
+            "phase": "paint"
+          },
+          "caption": "it's the day for the yams. You can't eat one till it's been introduced. They've painted all the stones orange and blue and white, and now they look as if they're singing",
+          "top_m": 14.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ikom_monoliths (the stones, their size, the year, and the circles)",
+            "https://africanrockart.britishmuseum.org/country/nigeria/ikom-monoliths%20/ (the faces, the painting for the yams and its colours, and how many are left)",
+            "Builder's estimates: the year; the houses; where the yams go; the dancers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oldonyo-murwak",
+      "outside_city": true,
+      "rank": 2584,
+      "group": "oldonyo-murwak",
+      "name": "Oldonyo Murwak",
+      "category": "Natural landmarks",
+      "anchor": [
+        -3.363,
+        37.048
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "oldonyo-murwak",
+            "phase": "quiet"
+          },
+          "caption": "it isn't the big one. The big one's over there, with snow on. But it's this one they come to, and the cows know the way",
+          "top_m": 35.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/848 (the names of the age sets, and how often)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which of the hills here it is, and its shape; the year; the cattle"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "oldonyo-murwak",
+            "phase": "names"
+          },
+          "caption": "everyone who grew up at the same time gets one name, all together, and then they're old. It takes days. They come every twelve or fourteen years, so if you've missed it you'll have to stay young",
+          "top_m": 35.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/848 (the names of the age sets, and how often)",
+            "Builder's estimates: the ring of houses and the pole; the year; how long it takes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kano-walls",
+      "outside_city": true,
+      "rank": 2585,
+      "group": "kano-walls",
+      "name": "Kano City Walls",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        11.98215,
+        8.5132
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          254,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kano-walls",
+            "phase": "wall"
+          },
+          "caption": "it's fifty feet tall and it's made of mud. It goes all the way round, nearly nine miles. It must've been a very big puddle",
+          "top_m": 19.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Kano_City_Walls (the years, the height and thickness, and Lugard)",
+            "https://phys.org/news/2018-07-peopleand-politicsthreaten-kano-ancient-walls.pdf (the length, the walk on top, the trench, the digging and the donkeys, and how much has gone)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the points along the top and the houses; only this piece is drawn; the year"
+          ]
+        },
+        {
+          "from": 1810,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kano-walls",
+            "phase": "gate"
+          },
+          "caption": "the emir's son came home late and the gate was shut, so he broke a hole in the wall. They could've mended it. They've put a door in, and now it's got his side and everybody else's",
+          "top_m": 19.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Kano_City_Walls (the years, the height and thickness, and Lugard)",
+            "https://dailytrust.com/in-kano-puzzling-demolition-of-500-yr-old-landmark/ (the prince who broke the wall, the door from another gate, and the demolition)",
+            "Builder's estimates: the gatehouse's look; the year is from the emir's reign, which the page names"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kano-walls",
+            "phase": "gone"
+          },
+          "caption": "somebody's knocked the gate down, to let the road through, and there's a row about it. People take the wall home on donkeys. It's good mud. It's been ready for nine hundred years",
+          "top_m": 15.4,
+          "sources": [
+            "https://phys.org/news/2018-07-peopleand-politicsthreaten-kano-ancient-walls.pdf (the length, the walk on top, the trench, the digging and the donkeys, and how much has gone)",
+            "https://dailytrust.com/in-kano-puzzling-demolition-of-500-yr-old-landmark/ (the prince who broke the wall, the door from another gate, and the demolition)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which lumps are left; the donkeys' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "surame",
+      "outside_city": true,
+      "rank": 2586,
+      "group": "surame",
+      "name": "Surame",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        13.0892,
+        4.88985
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          262,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1530,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "surame",
+            "phase": "town"
+          },
+          "caption": "king Kanta's built a wall out of stones, and another wall in case of the first one. The ditch is full of thorns. He's put seven big gates in, so you can see he'd like visitors",
+          "top_m": 11.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Surame (the founder, the stone walls, the ditches of thorns, and the year everybody left)",
+            "https://trustradio.com.ng/en/surame-city-600-years-after-kanta (two walls, the gates and the palace)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the gate's look, the wall's height and the huts; the year"
+          ]
+        },
+        {
+          "from": 1715,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "surame",
+            "phase": "left"
+          },
+          "caption": "everyone's moved to Kebbi. They left the walls, because of the weight. You can still see both of them, going all the way round nobody",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Surame (the founder, the stone walls, the ditches of thorns, and the year everybody left)",
+            "https://trustradio.com.ng/en/surame-city-600-years-after-kanta (two walls, the gates and the palace)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how high it stands; where the thorn trees are; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "umgungundlovu",
+      "outside_city": true,
+      "rank": 2587,
+      "group": "umgungundlovu",
+      "name": "uMgungundlovu",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -28.42845,
+        31.26723
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          302,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1835,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "umgungundlovu",
+            "phase": "king"
+          },
+          "caption": "there are seventeen hundred houses, in a ring, and the cows have got the middle. The king's house has twenty-two posts in it, and every one of them's wearing beads. He's called Dingane, and nobody coughs",
+          "top_m": 17.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/UMgungundlovu (the oval of houses, how many, the gate, the king's end, and the posts covered in beads)",
+            "https://nmsa.org.za/online-exhibition/pieces-of-umgungundlovu.html (the size, the fire and who lit it, and the museum)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: each house; it's drawn smaller than it was, with fewer houses; the people sitting"
+          ]
+        },
+        {
+          "from": 1838,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "umgungundlovu",
+            "phase": "burnt"
+          },
+          "caption": "there's been a war. He asked some people to come and see him and they didn't go home. Then more people came. He burned it all down himself before they got here, and went",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/UMgungundlovu (the oval of houses, how many, the gate, the king's end, and the posts covered in beads)",
+            "https://nmsa.org.za/online-exhibition/pieces-of-umgungundlovu.html (the size, the fire and who lit it, and the museum)",
+            "Builder's estimates: which posts were left standing"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "umgungundlovu",
+            "phase": "again"
+          },
+          "caption": "they've built a few of the houses back. The floors were still here. They'd been polished so hard that the fire didn't know what to do with them",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/UMgungundlovu (the oval of houses, how many, the gate, the king's end, and the posts covered in beads)",
+            "https://nmsa.org.za/online-exhibition/pieces-of-umgungundlovu.html (the size, the fire and who lit it, and the museum)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many were put back, and where; the year; the floors' polish"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phoenix-settlement",
+      "outside_city": true,
+      "rank": 2588,
+      "group": "phoenix-settlement",
+      "name": "Phoenix Settlement, Inanda",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -29.70337,
+        30.97169
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          218,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1904,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-settlement",
+            "phase": "iron"
+          },
+          "caption": "Mr Gandhi's bought a field with snakes in it and some orange trees. They've put a printing press in a shed. The engine keeps stopping, so everybody has to turn the handle, and then everybody has to fold",
+          "top_m": 16.4,
+          "sources": [
+            "https://hcipretoria.gov.in/content/Gandhi%20sites%20in%20Durban.pdf (the tents, the iron houses, the press and its engine, the snakes and the oranges, and who folded the paper)",
+            "https://www.sahistory.org.za/place/phoenix-settlement-and-gandhi-trail (the year, the riots of 1985, and the repair)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: where each house stood, and its size; the tents' places"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-settlement",
+            "phase": "burnt"
+          },
+          "caption": "there was a riot, and his house went, and the shed. He'd have been very sorry, and then he'd have asked if anybody was hungry",
+          "top_m": 16.4,
+          "sources": [
+            "https://www.sahistory.org.za/place/phoenix-settlement-and-gandhi-trail (the year, the riots of 1985, and the repair)",
+            "https://www.mkgandhi.org/newannou/phoenix_ashram.html (the house being put back from old photographs)",
+            "Builder's estimates: how much stood; the houses round it"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-settlement",
+            "phase": "again"
+          },
+          "caption": "they've built it again out of old photographs. It's the same house, but it knows what happens next",
+          "top_m": 16.4,
+          "sources": [
+            "https://www.mkgandhi.org/newannou/phoenix_ashram.html (the house being put back from old photographs)",
+            "https://www.sahistory.org.za/place/phoenix-settlement-and-gandhi-trail (the year, the riots of 1985, and the repair)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the colours; the houses round it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-chad",
+      "outside_city": true,
+      "rank": 2589,
+      "group": "lake-chad",
+      "name": "Lake Chad",
+      "category": "Natural landmarks",
+      "anchor": [
+        13.05,
+        14.05
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          250,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1870,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lake-chad",
+            "phase": "wide"
+          },
+          "caption": "it's as big as Belgium, and you could stand up in most of it. The cows swim from one island to the next. Their horns are full of nothing, like armbands",
+          "top_m": 7.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Chad (its size in each year, and how deep it is)",
+            "https://core.ac.uk/download/132634058.pdf (Kuri cattle: their horns, and how they swim between the islands)",
+            "Builder's estimates: this island and its huts; whether the horns help"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-chad",
+            "phase": "small"
+          },
+          "caption": "it's gone down. It was up to here, and now it's over there, and you can't see it from here. That's a boat. The cows keep looking at the grass as if it'll come back in",
+          "top_m": 7.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Chad (its size in each year, and how deep it is)",
+            "https://core.ac.uk/download/132634058.pdf (Kuri cattle: their horns, and how they swim between the islands)",
+            "Builder's estimates: how dry it was at this spot; the boats; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gombe",
+      "outside_city": true,
+      "rank": 2590,
+      "group": "gombe",
+      "name": "Gombe Stream",
+      "category": "Natural landmarks",
+      "anchor": [
+        -4.66958,
+        29.62333
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          258,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "gombe",
+            "phase": "sticks"
+          },
+          "caption": "she's picked a bit of grass, and she's poked it down the hole. When it comes out there are termites on it. She's been doing it for ages, and nobody's written it down",
+          "top_m": 43.7,
+          "sources": [
+            "https://www.nationalgeographic.com/magazine/1963/08/jane-goodall-original-story-chimpanzees-still-astonishes (the camp, the mother and her clinic, the bananas, the termites, and David Greybeard)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the termites' hill and who's at it; the year"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gombe",
+            "phase": "tent"
+          },
+          "caption": "Jane's come to look at the chimpanzees. They had to send somebody with her, so she's brought her mum. They ran away for months. Then one with a grey beard came and had a banana",
+          "top_m": 43.7,
+          "sources": [
+            "https://www.nationalgeographic.com/magazine/1963/08/jane-goodall-original-story-chimpanzees-still-astonishes (the camp, the mother and her clinic, the bananas, the termites, and David Greybeard)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: where the tents stood"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gombe",
+            "phase": "huts"
+          },
+          "caption": "it's a proper station now, with huts. She's told everybody they use tools, and people have had to change what a tool is, or what a person is. They haven't said which",
+          "top_m": 43.7,
+          "sources": [
+            "https://www.nationalgeographic.com/magazine/1963/08/jane-goodall-original-story-chimpanzees-still-astonishes (the camp, the mother and her clinic, the bananas, the termites, and David Greybeard)",
+            "https://en.wikipedia.org/wiki/Gombe_Stream_National_Park (1967)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the huts and the banana boxes; what was changed is a well-known remark, and isn't on these pages"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cross-river-gorillas",
+      "outside_city": true,
+      "rank": 2591,
+      "group": "cross-river-gorillas",
+      "name": "Gorillas, Cross River",
+      "category": "Natural landmarks",
+      "anchor": [
+        6.28333,
+        9.23333
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cross-river-gorillas",
+            "phase": "quiet"
+          },
+          "caption": "they make a bed every night. They don't make it in the morning. If you come too close they throw grass at you. It doesn't hurt, but you know what they mean",
+          "top_m": 44.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cross_River_gorilla (the nests, the size of a family, the food, and that they throw grass)",
+            "https://en.wikipedia.org/wiki/Cross_River_National_Park (the place, 1991, and how many gorillas)",
+            "Builder's estimates: this hill, and who's in the family; the year"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cross-river-gorillas",
+            "phase": "camera"
+          },
+          "caption": "there are about three hundred left, anywhere. They're so shy that they had to be photographed by a box. In one of the pictures they've got a baby, and everybody in the office cried",
+          "top_m": 44.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cross_River_gorilla (the nests, the size of a family, the food, and that they throw grass)",
+            "https://phys.org/news/2021-07-camera-images-reveal-haven-rare.pdf (the camera pictures, and the snares)",
+            "Builder's estimates: the spot; the pictures of 2020 were taken on another hill; the office"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gashaka-gumti",
+      "outside_city": true,
+      "rank": 2592,
+      "group": "gashaka-gumti",
+      "name": "Gashaka Gumti",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.31,
+        11.58
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          250,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "gashaka-gumti",
+            "phase": "honey"
+          },
+          "caption": "there are bees in that tree and she knows it. She's brought sticks. You want a fat one for knocking and a thin one for licking, and somebody else to stand nearer",
+          "top_m": 46.1,
+          "sources": [
+            "https://news.mongabay.com/?p=317407 (the honey and the tools, and the people who look after them)",
+            "Builder's estimates: the tree, the sticks and who does what with them; the year"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gashaka-gumti",
+            "phase": "camp"
+          },
+          "caption": "some people have come to watch. It's two days' drive and three rivers, and then thirteen kilometres on foot. You get up before it's light, and mostly you see where they were",
+          "top_m": 46.1,
+          "sources": [
+            "https://www.ucl.ac.uk/gashaka/visiting (Kwano, and how you get there)",
+            "https://news.mongabay.com/?p=317407 (the honey and the tools, and the people who look after them)",
+            "Builder's estimates: the huts' look and place; the year is about right"
+          ]
+        }
+      ]
     }
   ]
 }
