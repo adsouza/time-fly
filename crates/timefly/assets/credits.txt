@@ -87,7 +87,7 @@ Historical political boundaries and place names courtesy of OpenHistoricalMap co
 
 Historical empire and regional state borders use Cliopatria v0.2.2 by the
   Seshat Global History Databank (Bennett et al., 2025, Scientific Data).
-  doi:10.1038/s41597-025-04516-9 · doi:10.5281/zenodo.13363121
+  doi:10.1038/s41597-025-04516-9; doi:10.5281/zenodo.13363121
   https://github.com/Seshat-Global-History-Databank/cliopatria
   Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
   https://creativecommons.org/licenses/by/4.0/
