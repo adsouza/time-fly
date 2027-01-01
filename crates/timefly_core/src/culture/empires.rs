@@ -17,6 +17,10 @@ struct Baked {
     empires: Vec<Grid>,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 /// One empire's grid: each cell holds an index into `runs`, the year ranges
 /// (Cliopatria's whole years, BCE negative, both ends inclusive) in which
 /// the cell's centre lay inside the empire. `rle` pairs an index with a
@@ -24,6 +28,10 @@ struct Baked {
 #[derive(Deserialize)]
 struct Grid {
     occupier: String,
+    #[serde(default)]
+    state: Option<String>,
+    #[serde(default = "default_true")]
+    occupies: bool,
     x0: i32,
     y0: i32,
     width: i32,
@@ -155,6 +163,28 @@ const TRANSOXIANA: [[f64; 2]; 4] = rect(63.0, 37.5, 70.5, 42.5);
 const KABUL: [[f64; 2]; 4] = rect(67.5, 33.5, 71.5, 35.8);
 const MEXICO_VALLEY: [[f64; 2]; 4] = rect(-99.5, 19.0, -98.6, 20.0);
 const CUSCO: [[f64; 2]; 4] = rect(-72.5, -14.0, -71.3, -13.0);
+const CENTRAL_ANATOLIA: [[f64; 2]; 4] = rect(31.0, 38.0, 37.5, 41.5);
+const BABYLONIA: [[f64; 2]; 4] = rect(43.0, 30.0, 48.0, 34.0);
+const WESTERN_SAHARA_SOUS: [[f64; 2]; 4] = rect(-15.0, 18.0, -5.0, 31.5);
+const MOROCCO_ATLAS: [[f64; 2]; 4] = rect(-10.5, 29.5, -2.0, 35.8);
+const MANDEN: [[f64; 2]; 4] = rect(-10.5, 10.0, -6.0, 14.5);
+const GAO: [[f64; 2]; 4] = rect(-1.5, 14.5, 3.0, 17.8);
+const GHAZNI: [[f64; 2]; 4] = rect(66.5, 32.0, 70.5, 35.0);
+const GHOR: [[f64; 2]; 4] = rect(63.0, 32.5, 67.5, 35.5);
+const KHWARAZM: [[f64; 2]; 4] = rect(57.5, 40.5, 62.5, 44.0);
+const BACTRIA: [[f64; 2]; 4] = rect(64.0, 35.0, 71.5, 39.0);
+/// Tamil Nadu on the mainland, excluding Sri Lanka across the Palk Strait.
+const TAMIL_NADU: &[[f64; 2]] = &[
+    [76.5, 8.0],
+    [78.5, 8.0],
+    [79.4, 9.2],
+    [79.9, 10.2],
+    [80.4, 13.5],
+    [76.5, 13.5],
+];
+const TIBET_CORE: [[f64; 2]; 4] = rect(78.5, 27.5, 99.0, 36.5);
+const CAMBODIA_CORE: [[f64; 2]; 4] = rect(102.3, 10.4, 107.6, 14.7);
+const BURMA_CORE: [[f64; 2]; 4] = rect(94.0, 16.0, 97.8, 23.0);
 /// Greece and Thrace, with Crete.
 const GREECE_THRACE: [[f64; 2]; 4] = rect(19.3, 34.8, 29.0, 43.0);
 
@@ -431,6 +461,27 @@ const HOMELANDS: &[Homeland] = &[
     home("Qing", ALWAYS, CHINA_PROPER),
     home("Aztec", ALWAYS, &MEXICO_VALLEY),
     home("Inca", ALWAYS, &CUSCO),
+    home("Egyptian", ALWAYS, EGYPT),
+    home("Hittite", ALWAYS, &CENTRAL_ANATOLIA),
+    home("Babylonian", ALWAYS, &BABYLONIA),
+    home("Byzantine", ALWAYS, &GREECE_THRACE),
+    home("Byzantine", ALWAYS, ANATOLIA),
+    home("Almoravid", ALWAYS, &WESTERN_SAHARA_SOUS),
+    home("Almohad", ALWAYS, &MOROCCO_ATLAS),
+    home("Mali", ALWAYS, &MANDEN),
+    home("Songhai", ALWAYS, &GAO),
+    home("Ghaznavid", ALWAYS, &GHAZNI),
+    home("Ghurid", ALWAYS, &GHOR),
+    home("Khwarazmian", ALWAYS, &KHWARAZM),
+    home("Kushan", ALWAYS, &BACTRIA),
+    home("Göktürk", ALWAYS, &MONGOLIA),
+    home("Chola", ALWAYS, TAMIL_NADU),
+    home("Han", ALWAYS, CHINA_PROPER),
+    home("Tang", ALWAYS, CHINA_PROPER),
+    home("Ming", ALWAYS, CHINA_PROPER),
+    home("Tibetan", ALWAYS, &TIBET_CORE),
+    home("Khmer", ALWAYS, &CAMBODIA_CORE),
+    home("Taungoo", ALWAYS, &BURMA_CORE),
 ];
 
 /// Names for a dynasty at home where the survey has no line for it: the
@@ -458,6 +509,35 @@ fn home_name(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
         .iter()
         .find(|(h, _)| h.covers(lon, lat, year) && began(h.occupier, lon, lat, year).is_some())
         .map(|&(_, name)| name)
+}
+
+/// The proper state name for a blank survey line: picks the latest-starting polity covering
+/// the point and year, breaking ties by smallest bounding grid area so regional kingdoms beat
+/// broader confederations.
+fn state_name(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
+    let (resolution, empires) = &*EMPIRES;
+    empires
+        .iter()
+        .filter_map(|e| {
+            let state = e.grid.state.as_deref()?;
+            let began = e.began(lon, lat, year, *resolution)?;
+            (!super::overreach::denied(state, lon, lat, year)
+                && !super::overreach::denied(&e.grid.occupier, lon, lat, year))
+            .then_some((
+                state,
+                began,
+                std::cmp::Reverse(i64::from(e.grid.width) * i64::from(e.height)),
+            ))
+        })
+        .max_by(|a, b| a.1.total_cmp(b.1).then(a.2.cmp(&b.2)))
+        .map(|(state, _, _)| state)
+}
+
+/// Whether any baked empire or regional polity covers this point and year.
+pub(super) fn covers(lon: f64, lat: f64, year: YearCe) -> bool {
+    holder(lon, lat, year).is_some()
+        || home_name(lon, lat, year).is_some()
+        || state_name(lon, lat, year).is_some()
 }
 
 /// Kandahar changed hands with the Mughal–Safavid wars, and the borders, which pass by the city,
@@ -490,6 +570,7 @@ pub(crate) fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, 
     let (resolution, empires) = &*EMPIRES;
     empires
         .iter()
+        .filter(|e| e.grid.occupies)
         .filter_map(|e| {
             let began = e.began(lon, lat, year, *resolution)?;
             let occupier = e.grid.occupier.as_str();
@@ -505,7 +586,7 @@ pub(super) fn began(occupier: &str, lon: f64, lat: f64, year: YearCe) -> Option<
     let (resolution, empires) = &*EMPIRES;
     empires
         .iter()
-        .find(|e| e.grid.occupier == occupier)?
+        .find(|e| e.grid.occupies && e.grid.occupier == occupier)?
         .began(lon, lat, year, *resolution)
 }
 
@@ -527,7 +608,7 @@ const STATE_WORDS: &[&str] = &[
 pub(super) fn names_empire(label: &str) -> bool {
     let (_, empires) = &*EMPIRES;
     !label.starts_with("Holy Roman")
-        && empires.iter().any(|e| {
+        && empires.iter().filter(|e| e.grid.occupies).any(|e| {
             let occupier = e.grid.occupier.as_str();
             label == occupier
                 || (label.contains(occupier) && STATE_WORDS.iter().any(|w| label.contains(w)))
@@ -544,17 +625,20 @@ pub(super) fn with_empire(
         return labels;
     }
     let Some((occupier, _)) = holder(lon, lat, year) else {
-        return or_home_name(labels, (lon, lat, year));
+        return or_state_name(labels, (lon, lat, year));
     };
     let mut labels: Vec<String> = labels.into_iter().filter(|l| !names_empire(l)).collect();
     labels.push(format!("{occupier}{OCCUPATION}"));
     labels
 }
 
-fn or_home_name(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
-    match home_name(lon, lat, year) {
-        Some(name) if labels.is_empty() => vec![name.to_owned()],
-        _ => labels,
+fn or_state_name(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
+    if !labels.is_empty() {
+        return labels;
+    }
+    match home_name(lon, lat, year).or_else(|| state_name(lon, lat, year)) {
+        Some(name) => vec![name.to_owned()],
+        None => labels,
     }
 }
 
@@ -571,7 +655,9 @@ mod tests {
         let (_, empires) = &*EMPIRES;
         for h in HOMELANDS {
             assert!(
-                empires.iter().any(|e| e.grid.occupier == h.occupier),
+                empires
+                    .iter()
+                    .any(|e| e.grid.occupies && e.grid.occupier == h.occupier),
                 "{}",
                 h.occupier
             );
@@ -579,6 +665,9 @@ mod tests {
         for e in empires {
             let cells: u32 = e.grid.rle.chunks(2).map(|p| p[1]).sum();
             assert_eq!(cells as i32, e.grid.width * e.height, "{}", e.grid.occupier);
+            if !e.grid.occupies {
+                assert!(e.grid.state.is_some(), "{}", e.grid.occupier);
+            }
         }
     }
 
@@ -630,6 +719,65 @@ mod tests {
     }
 
     #[test]
+    fn expanded_conquests_and_blank_gap_polities_cover_every_region() {
+        // West Africa: Timbuktu under Mali and Songhai.
+        assert_eq!(who(-3.0, 16.77, YearCe(1350.)), Some("Mali"));
+        assert_eq!(who(-3.0, 16.77, YearCe(1500.)), Some("Songhai"));
+        // Southeast Asia: Angkor is the Khmer homeland; Bangkok is conquered.
+        assert_eq!(who(103.86, 13.41, YearCe(1200.)), None);
+        assert_eq!(who(100.5, 13.75, YearCe(1200.)), Some("Khmer"));
+        assert_eq!(
+            with_empire(vec![], (103.86, 13.41, YearCe(1200.))),
+            ["Khmer Empire"]
+        );
+        assert_eq!(
+            with_empire(vec![], (104.75, -2.99, YearCe(900.))),
+            ["Srivijaya"]
+        );
+        assert_eq!(
+            with_empire(vec![], (112.38, -7.56, YearCe(1350.))),
+            ["Majapahit"]
+        );
+        // South Asia: Thanjavur is the Chola homeland; Anuradhapura is conquered.
+        assert_eq!(who(79.13, 10.78, YearCe(1026.)), None);
+        assert_eq!(who(80.4, 8.35, YearCe(1026.)), Some("Chola"));
+        assert_eq!(
+            with_empire(vec![], (85.14, 25.61, YearCe(400.))),
+            ["Gupta Empire"]
+        );
+        // East Asia: Tang at home in Chang'an/Beijing vs occupation in Hanoi.
+        assert_eq!(who(116.4, 39.9, YearCe(800.)), None);
+        assert_eq!(who(105.85, 21.03, YearCe(800.)), Some("Tang"));
+        // Horn of Africa, Europe and the pre-Columbian Americas fill blank lines without occupying.
+        assert_eq!(who(38.72, 14.13, YearCe(400.)), None);
+        assert_eq!(
+            with_empire(vec![], (38.72, 14.13, YearCe(400.))),
+            ["Kingdom of Aksum"]
+        );
+        assert_eq!(who(30.52, 50.45, YearCe(1026.)), None);
+        assert_eq!(
+            with_empire(vec![], (30.52, 50.45, YearCe(1026.))),
+            ["Kievan Rus'"]
+        );
+        assert_eq!(who(-79.07, -8.11, YearCe(1350.)), None);
+        assert_eq!(
+            with_empire(vec![], (-79.07, -8.11, YearCe(1350.))),
+            ["Chimu Empire"]
+        );
+        assert_eq!(
+            with_empire(vec![], (-89.62, 17.22, YearCe(600.))),
+            ["Mayan City-States"]
+        );
+        // Byzantine homeland in Constantinople (European shore cell; 28.98, 41.01 sits in a
+        // shifted Bosphorus cell covered only in 674-681 and 1326-1332).
+        assert_eq!(who(28.95, 41.15, YearCe(900.)), None);
+        assert_eq!(
+            with_empire(vec![], (28.95, 41.15, YearCe(900.))),
+            ["Byzantine Empire"]
+        );
+    }
+
+    #[test]
     fn the_occupier_replaces_the_empires_own_name() {
         let labels = vec!["Province of Judaea".to_owned(), "Roman Empire".to_owned()];
         assert_eq!(
@@ -640,7 +788,11 @@ mod tests {
             with_empire(vec![], (116.4, 39.9, YearCe(1300.))),
             ["Great Yuan"]
         );
-        assert!(with_empire(vec![], (116.4, 39.9, YearCe(1500.))).is_empty());
+        assert_eq!(
+            with_empire(vec![], (116.4, 39.9, YearCe(1500.))),
+            ["Ming Dynasty"]
+        );
+        assert!(with_empire(vec![], (116.4, 39.9, YearCe(2026.))).is_empty());
         let held = vec!["British occupation".to_owned()];
         assert_eq!(
             with_empire(held.clone(), (35.23, 31.78, YearCe(1920.))),
