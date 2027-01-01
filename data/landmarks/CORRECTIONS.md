@@ -6193,6 +6193,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1900, the year, how many hippos show, and the elephants; at 1987, the boats, the huts and the lilies, and the stick.
 
+### The House of the People, Ouagadougou (rank 2710)
+
+* Guesses and notes: at 1965, the fins, the porch, and where the chimneys and the elephants are; at 2023, how worn it looks.
+
+### Ouahabou Old Mosque (rank 2711)
+
+* Guesses and notes: at 1900, the year, the shape, the towers and how big it is, because I've only found where it is; at 2026, the same, and the ladders.
+
+### Barani Mosque (rank 2712)
+
+* Guesses and notes: at 1900, the year, the queue, and the shape of it, because I've only found where it is; at 2026, that there are three, and the shape of it.
+
+### Porto-Novo Great Mosque (rank 2713)
+
+* Guesses and notes: at 1925, the colours, how big it is, and which bit's which; at 2009, the new one's shape and colours, and how worn the old one was.
+
+### The Door of No Return, Ouidah (rank 2714)
+
+* Guesses and notes: at 1995, its height and its size, the shape of the statues, and the palm trees.
+
+### Koumi (rank 2715)
+
+* Guesses and notes: at 1900, the year, which house is where, and what the masks are wearing; at 2026, the ditches' depth, and which roofs are tin.
+
+### Taneka-Beri (rank 2716)
+
+* Guesses and notes: at 1900, the year, what the pots are for, and how the houses are set out; at 2022, the tin roofs, and where he's sitting.
+
+### The Underground Village of Agongointo (rank 2717)
+
+* Guesses and notes: at 1650, the year, which could be any time from the fifteen hundreds on, the rooms' shape and how many; and the side's not really cut off; at 1998, the digger, the big hole and the ladders, and just where by the village it is.
+
+### The Aguégués (rank 2718)
+
+* Guesses and notes: at 1800, the year, the houses, and how many boats; at 2020, the gardens, the fish holes' size, and the blue houses.
+
+### The Nki Clearing (rank 2719)
+
+* Guesses and notes: at 1950, the year, who'd be there at once, and the stream; at 2018, the tree house and the notebook.
+
+### Bouba Njida (rank 2720)
+
+* Guesses and notes: at 1932, that these ones are elands, how many, and the lions; the year's when it was first looked after; at 2013, how many guards, and that it's their camp.
+
+### The Turtle Beach at Ebodjé (rank 2721)
+
+* Guesses and notes: at 1900, the year, what sort of turtle, how many, and that it's daytime; at 2012, the fence, the eggs, and that everybody used to eat them.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

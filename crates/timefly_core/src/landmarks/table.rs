@@ -195,6 +195,7 @@ use std::sync::LazyLock;
 /// Mosques, churches, forts and lakes of Mali and Mauritania: 2675–2685.
 /// Gold towns, palaces and salt pans of Mauritania and Niger: 2686–2697.
 /// Ponds, tombs and a dinosaur of Niger and Burkina Faso: 2698–2709.
+/// Mosques and villages of Burkina Faso, Benin and Cameroon: 2710–2721.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

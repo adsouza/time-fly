@@ -1933,6 +1933,12 @@ Tagalagal; The Dinosaur of Tiguidi; The Tombs of Madarounfa; The Burial Grounds 
 Mengao; The Marked Cliffs of Dramandougou; and Hippopotamus Pond. All twelve are in one module. The models are in
 [`world/mares/`](../../crates/timefly_landmarks_africa/src/world/mares/mod.rs).
 
+**Mosques and villages of Burkina Faso, Benin and Cameroon (ranks 2710 to 2721)** is the one hundred and sixteenth
+group: The House of the People, Ouagadougou; Ouahabou Old Mosque; Barani Mosque; Porto-Novo Great Mosque; The Door of
+No Return, Ouidah; Koumi; Taneka-Beri; The Underground Village of Agongointo; The Aguégués; The Nki Clearing; Bouba
+Njida; and The Turtle Beach at Ebodjé. All twelve are in one module. The models are in
+[`world/parley/`](../../crates/timefly_landmarks_africa/src/world/parley/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
