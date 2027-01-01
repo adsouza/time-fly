@@ -1843,6 +1843,12 @@ Mama Mutere, Kakamega Forest; Panga ya Saidi; The Marakwet Furrows, Tot; The Cro
 and Mawanga, Mfangano Island. All eleven are in one module. The models are in
 [`world/rift/`](../../crates/timefly_landmarks_africa/src/world/rift/mod.rs).
 
+**Lakes and temples of Kenya and Egypt (ranks 2532 to 2544)** is the one hundred and first group: Lake Paradise,
+Marsabit; Mount Kulal; Treetops; Olorgesailie; The Dancing Stones, Kalokol; Kakapel; The Oracle, Siwa; Shali, Siwa;
+Qasr Qarun; Serabit el-Khadim; The Bent Pyramid, Dahshur; Pelusium; and The Temple of Hathor, Dendera. All thirteen
+are in one module. The models are in
+[`world/stelae/`](../../crates/timefly_landmarks_africa/src/world/stelae/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

@@ -180,6 +180,7 @@ use std::sync::LazyLock;
 /// Peaks, falls and caves from the Jungfrau to Lapland: 2499–2509.
 /// Old woods, dunes and wetlands of Europe: 2510–2520.
 /// Forests, rivers and caves of Kenya: 2521–2531.
+/// Lakes and temples of Kenya and Egypt: 2532–2544.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

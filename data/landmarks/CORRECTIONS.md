@@ -5481,6 +5481,58 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 3000 BCE, the rock's shape; the year; at 1000 BCE, each circle's place; how many of each there are; the year; at 2008, the sign and the rail; the year, which is the island museum's.
 
+### Lake Paradise, Marsabit (rank 2532)
+
+* Guesses and notes: at 3000 BCE, the crater, which is drawn smaller than it is; the trees and the animals; the year; at 1924, how many houses there were and where; the garden; where the camera stood; at 1970, where he's standing; the soldiers' manners.
+
+### Mount Kulal (rank 2533)
+
+* Guesses and notes: at 3000 BCE, the mountain, which is drawn far smaller than it is; the gorge's line; the year; at 1850, the huts, the goats and the year.
+
+### Treetops (rank 2534)
+
+* Guesses and notes: at 1932, the tree's shape and the house's look; the ladder; at 1952, the platform; where she stood; at 1954, how much of the tree was left; at 1957, the year the big one was finished, the windows and the roof; the bells are as visitors tell it.
+
+### Olorgesailie (rank 2535)
+
+* Guesses and notes: at 23974 BCE, where each axe lies; the bones; the year; at 1943, the tents and the people; at 1947, the walk's line and the roofs.
+
+### The Dancing Stones, Kalokol (rank 2536)
+
+* Guesses and notes: at 2400 BCE, where each stone stands and how it leans; the people; at 1700, when the pebbles began.
+
+### Kakapel (rank 2537)
+
+* Guesses and notes: at 3000 BCE, the rock's shape; the year; at 2000 BCE, each circle's place; the year; at 500 CE, each cow's place; the year; at 2004, the squares' places; the museum's look.
+
+### The Oracle, Siwa (rank 2538)
+
+* Guesses and notes: at 570 BCE, the walls in front; that the gap was for a voice is a guess people have often made; at 331 BCE, the soldiers and the horses; the birds are as his friends told it; at 1300, the houses, the year, and who lived where; the minaret's date; at 1972, which walls are left.
+
+### Shali, Siwa (rank 2539)
+
+* Guesses and notes: at 1203, where each house stands; the year, which is the one usually given; at 1926, which houses fell, and how far they melted; at 2020, the shops' places; the year.
+
+### Qasr Qarun (rank 2540)
+
+* Guesses and notes: at 250 BCE, the rooms; the houses; the couch, the earring and the cake are as they're told of his cousins in the next town; the year; at 1900, which way the door looks, to the degree; the people; the year.
+
+### Serabit el-Khadim (rank 2541)
+
+* Guesses and notes: at 1950 BCE, how many stones stood then, and where; at 1450 BCE, how many rooms there were and their roofs; the man and his sphinx are true, but the day isn't; the year; at 1905, which stones stand; the camp's place.
+
+### The Bent Pyramid, Dahshur (rank 2542)
+
+* Guesses and notes: at 2610 BCE, the year, the ramp, and how high it was when they thought again; at 2600 BCE, the wall round it is drawn simply; why it bends is still argued about; at 2019, how worn the corners are; the stair; the lady.
+
+### Pelusium (rank 2543)
+
+* Guesses and notes: at 525 BCE, the fort, the army's size, and that it was just here; the story's from long after; at 200 CE, the theatre's size and its stage wall; the houses; at 1700, how much is left standing; the year.
+
+### The Temple of Hathor, Dendera (rank 2544)
+
+* Guesses and notes: at 34 CE, the colours; the procession; the small houses' shapes; at 1799, how deep the sand was; the houses on the roof; at 1900, the year; the trees in the dry lake.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

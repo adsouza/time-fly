@@ -250389,6 +250389,977 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lake-paradise",
+      "outside_city": true,
+      "rank": 2532,
+      "group": "lake-paradise",
+      "name": "Lake Paradise, Marsabit",
+      "category": "Natural landmarks",
+      "anchor": [
+        2.26253,
+        37.93441
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          374,
+          334
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lake-paradise",
+            "phase": "quiet"
+          },
+          "caption": "it used to be a volcano. It went off, and it got that out of its system, and then it rained. Now it's a lake with elephants round it, in the middle of a desert. I don't think it tells people",
+          "top_m": 65.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Marsabit_National_Park (the crater lakes, and the animals)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the crater, which is drawn smaller than it is; the trees and the animals; the year"
+          ]
+        },
+        {
+          "from": 1924,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-paradise",
+            "phase": "film"
+          },
+          "caption": "two people called Martin and Osa have come to film the elephants. They were only stopping for a bit. They've built a village and planted sweet potatoes, and the elephants come round at night and help themselves, and nobody films that",
+          "top_m": 63.8,
+          "sources": [
+            "https://davidlansing.com/discovering-the-johnsons-1924-camp/ (the Johnsons' camp of 1924 over the lake)",
+            "https://en.wikipedia.org/wiki/Marsabit_National_Park (the crater lakes, and the animals)",
+            "Builder's estimates: how many houses there were and where; the garden; where the camera stood"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-paradise",
+            "phase": "ahmed"
+          },
+          "caption": "that one's Ahmed. His teeth go all the way down to the floor. So many children wrote to the president about him that he's been made the law. He's got two soldiers. They're not allowed to sit down if he isn't",
+          "top_m": 65.0,
+          "sources": [
+            "https://artsandculture.google.com/story/VgWRphyjpXIfNA (Ahmed: his tusks, the schoolchildren's letters, the decree of 1970, his two guards, and his death in 1974)",
+            "https://en.wikipedia.org/wiki/Marsabit_National_Park (the crater lakes, and the animals)",
+            "Builder's estimates: where he's standing; the soldiers' manners"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mount-kulal",
+      "outside_city": true,
+      "rank": 2533,
+      "group": "mount-kulal",
+      "name": "Mount Kulal",
+      "category": "Natural landmarks",
+      "anchor": [
+        2.72917,
+        36.92333
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          370,
+          346
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mount-kulal",
+            "phase": "quiet"
+          },
+          "caption": "it's split right down the middle. There's a wood on that half and a wood on this half, and they can see each other. There's a desert all round. All the clouds for miles have come here, because it's the only place to sit",
+          "top_m": 99.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Kulal (the height, the reserve of 1978 and the white-eye)",
+            "https://www.paukwa.or.ke/?p=18457 (the ravine that cuts it in two, and the misty forest on top)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the mountain, which is drawn far smaller than it is; the gorge's line; the year"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mount-kulal",
+            "phase": "halves"
+          },
+          "caption": "some people have brought their goats up. There's a small green bird with white glasses on that lives here and nowhere else at all. It's had a look at the desert. It's fine, thank you",
+          "top_m": 99.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Kulal (the height, the reserve of 1978 and the white-eye)",
+            "https://www.paukwa.or.ke/?p=18457 (the ravine that cuts it in two, and the misty forest on top)",
+            "Builder's estimates: the huts, the goats and the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "treetops",
+      "outside_city": true,
+      "rank": 2534,
+      "group": "treetops",
+      "name": "Treetops",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -0.36004,
+        36.90063
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "treetops",
+            "phase": "hut"
+          },
+          "caption": "it's a house up a tree, for grown-ups. There are two rooms. You have to be quiet all night, and there's a man with a gun to walk you to the ladder, and it's only Wednesdays",
+          "top_m": 28.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Treetops_Hotel (two rooms in 1932, four in 1952, the fire of 27 May 1954, and the hotel on stilts)",
+            "Builder's estimates: the tree's shape and the house's look; the ladder"
+          ]
+        },
+        {
+          "from": 1952,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "treetops",
+            "phase": "princess"
+          },
+          "caption": "a princess went up the ladder to look at the elephants. In the night her dad died, a long way off, so when she came down she was the queen. Nobody up there knew. The elephants didn't do anything different",
+          "top_m": 28.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Treetops_Hotel (two rooms in 1932, four in 1952, the fire of 27 May 1954, and the hotel on stilts)",
+            "Builder's estimates: the platform; where she stood"
+          ]
+        },
+        {
+          "from": 1954,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "treetops",
+            "phase": "burnt"
+          },
+          "caption": "it's burnt down. There's a war, about whose country it is, and it's a fair question. The tree was three hundred years old and it wasn't on anybody's side",
+          "top_m": 28.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Treetops_Hotel (two rooms in 1932, four in 1952, the fire of 27 May 1954, and the hotel on stilts)",
+            "Builder's estimates: how much of the tree was left"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "treetops",
+            "phase": "hotel"
+          },
+          "caption": "they've built it again on legs, with thirty-five rooms. It isn't up a tree now. There's a bell by your bed, and it rings once for a hyena and more for something good, and everyone runs out in their pyjamas",
+          "top_m": 28.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Treetops_Hotel (two rooms in 1932, four in 1952, the fire of 27 May 1954, and the hotel on stilts)",
+            "Builder's estimates: the year the big one was finished, the windows and the roof; the bells are as visitors tell it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "olorgesailie",
+      "outside_city": true,
+      "rank": 2535,
+      "group": "olorgesailie",
+      "name": "Olorgesailie",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -1.578,
+        36.447
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          178,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -23974,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "olorgesailie",
+            "phase": "lake"
+          },
+          "caption": "there was a lake here, and people who weren't quite people. They made stone axes, and they made them all the same, for seven hundred thousand years. Then they went out and left them on the floor. Nobody's been back",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Olorgesailie (Gregory in 1919, the Leakeys from 1943 to 1947, and the hand axes)",
+            "https://humanorigins.si.edu/node/15147 (the elephant, the 2,300 stone tools round it, and the ages)",
+            "Builder's estimates: where each axe lies; the bones; the year"
+          ]
+        },
+        {
+          "from": 1943,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "olorgesailie",
+            "phase": "found"
+          },
+          "caption": "a lady called Mary came over that bank and there they all were. She shouted for her husband. He came over and put his foot on another one",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Olorgesailie (Gregory in 1919, the Leakeys from 1943 to 1947, and the hand axes)",
+            "Builder's estimates: the tents and the people"
+          ]
+        },
+        {
+          "from": 1947,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "olorgesailie",
+            "phase": "walk"
+          },
+          "caption": "there's a path on legs, so you can look and you can't touch. They've left them where they were. It's the longest anyone's ever not tidied up, and now there's a rule about it",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Olorgesailie (Gregory in 1919, the Leakeys from 1943 to 1947, and the hand axes)",
+            "https://humanorigins.si.edu/node/15147 (the elephant, the 2,300 stone tools round it, and the ages)",
+            "Builder's estimates: the walk's line and the roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kalokol-pillars",
+      "outside_city": true,
+      "rank": 2536,
+      "group": "kalokol-pillars",
+      "name": "The Dancing Stones, Kalokol",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        3.42278,
+        35.80278
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          146,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kalokol-pillars",
+            "phase": "new"
+          },
+          "caption": "they've dragged nineteen long stones here and stood them up in a circle. It's too hot to do that for no reason. They've brought the cows to see",
+          "top_m": 9.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kalokol_Pillar_Site (the nineteen pillars, and the date of about 2400 BC)",
+            "Builder's estimates: where each stone stands and how it leans; the people"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kalokol-pillars",
+            "phase": "pebbles"
+          },
+          "caption": "it's people. The devil sang them a silly song and said whoever laughs is a stone. They nearly all went at once. The straight one in the middle's the chief. He held out the longest, and then he smiled. If you leave a pebble they don't feel so bad",
+          "top_m": 9.0,
+          "sources": [
+            "https://nation.africa/kenya/news/at-namoratunga-the-devil-is-said-to-have-turned-men-into-stones-1134534 (the devil's song, and the stones that visitors leave)",
+            "https://en.wikipedia.org/wiki/Kalokol_Pillar_Site (the nineteen pillars, and the date of about 2400 BC)",
+            "Builder's estimates: when the pebbles began"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kakapel",
+      "outside_city": true,
+      "rank": 2537,
+      "group": "kakapel",
+      "name": "Kakapel",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        0.66956,
+        34.35837
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          108,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kakapel",
+            "phase": "quiet"
+          },
+          "caption": "it's one stone, the size of a hill, and it's got a dry bit underneath with a nice flat wall. Nobody's written on it. It won't last",
+          "top_m": 24.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakapel_Rockshelter (the three shelters, the paintings' layers, and the monument of 2004)",
+            "Builder's estimates: the rock's shape; the year"
+          ]
+        },
+        {
+          "from": -2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kakapel",
+            "phase": "circles"
+          },
+          "caption": "there. Somebody's done circles. They did it with a finger, and they've wiped the finger on the edge",
+          "top_m": 24.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakapel_Rockshelter (the three shelters, the paintings' layers, and the monument of 2004)",
+            "https://kenyamzima.blogspot.com/2015/01/rock-arts-in-kenya.html (who painted which layer)",
+            "Builder's estimates: each circle's place; the year"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kakapel",
+            "phase": "cattle"
+          },
+          "caption": "some people with cows came in out of the rain. They've done the cows, on top of the circles. They asked first, I expect. There was nobody to ask",
+          "top_m": 24.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakapel_Rockshelter (the three shelters, the paintings' layers, and the monument of 2004)",
+            "https://kenyamzima.blogspot.com/2015/01/rock-arts-in-kenya.html (who painted which layer)",
+            "Builder's estimates: each cow's place; the year"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kakapel",
+            "phase": "museum"
+          },
+          "caption": "somebody else did white squares on top of the cows, and now you're not allowed to do any more. It's a shame. There's room by the corner",
+          "top_m": 24.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakapel_Rockshelter (the three shelters, the paintings' layers, and the monument of 2004)",
+            "https://kenyamzima.blogspot.com/2015/01/rock-arts-in-kenya.html (who painted which layer)",
+            "Builder's estimates: the squares' places; the museum's look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "siwa-oracle",
+      "outside_city": true,
+      "rank": 2538,
+      "group": "siwa-oracle",
+      "name": "The Oracle, Siwa",
+      "category": "Religious buildings",
+      "anchor": [
+        29.20528,
+        25.54333
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          250,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -570,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "siwa-oracle",
+            "phase": "voice"
+          },
+          "caption": "if you ask it something, a voice says the answer. There's a small room over the ceiling that's just big enough for a man lying down. I'm not saying anything",
+          "top_m": 30.1,
+          "sources": [
+            "https://de.wikivoyage.org/wiki/Agh%C5%ABrm%C4%AB (the rock's size, the temple's size and place, Alexander's visit, and when the people left)",
+            "https://en.wikipedia.org/wiki/Siwa_Oasis (the oracle; Shali, its salt and mud, and the three days of rain in 1926)",
+            "Builder's estimates: the walls in front; that the gap was for a voice is a guess people have often made"
+          ]
+        },
+        {
+          "from": -331,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "siwa-oracle",
+            "phase": "alexander"
+          },
+          "caption": "a man called Alexander's come all the way across the desert to ask a question. Two ravens showed him where. He went in on his own, and he came out, and everybody said what did it say, and he said it was fine",
+          "top_m": 31.3,
+          "sources": [
+            "https://de.wikivoyage.org/wiki/Agh%C5%ABrm%C4%AB (the rock's size, the temple's size and place, Alexander's visit, and when the people left)",
+            "https://en.wikipedia.org/wiki/Siwa_Oasis (the oracle; Shali, its salt and mud, and the three days of rain in 1926)",
+            "Builder's estimates: the soldiers and the horses; the birds are as his friends told it"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "siwa-oracle",
+            "phase": "houses"
+          },
+          "caption": "people have built their houses all over the rock. There's one family who live in the temple. They asked it where to put the beds",
+          "top_m": 35.0,
+          "sources": [
+            "https://de.wikivoyage.org/wiki/Agh%C5%ABrm%C4%AB (the rock's size, the temple's size and place, Alexander's visit, and when the people left)",
+            "Builder's estimates: the houses, the year, and who lived where; the minaret's date"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "siwa-oracle",
+            "phase": "empty"
+          },
+          "caption": "everyone's moved down to the bottom, where there's water in the taps. It's only the old room now, and the gap over the ceiling. I asked it if it minded. It was fine",
+          "top_m": 35.0,
+          "sources": [
+            "https://de.wikivoyage.org/wiki/Agh%C5%ABrm%C4%AB (the rock's size, the temple's size and place, Alexander's visit, and when the people left)",
+            "https://en.wikipedia.org/wiki/Siwa_Oasis (the oracle; Shali, its salt and mud, and the three days of rain in 1926)",
+            "Builder's estimates: which walls are left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shali-siwa",
+      "outside_city": true,
+      "rank": 2539,
+      "group": "shali-siwa",
+      "name": "Shali, Siwa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.2016,
+        25.5192
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          238,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1203,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shali-siwa",
+            "phase": "whole"
+          },
+          "caption": "they've built a town out of salt. It's what there is. It goes straight up, because nobody's allowed to live outside the wall, so when you get married they put another floor on",
+          "top_m": 35.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Siwa_Oasis (the oracle; Shali, its salt and mud, and the three days of rain in 1926)",
+            "Builder's estimates: where each house stands; the year, which is the one usually given"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "shali-siwa",
+            "phase": "rain"
+          },
+          "caption": "it rained. It hardly ever rains here, and it rained for three days, and the whole town's made of salt. You can't say anything. They just picked up their blankets and walked down",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Siwa_Oasis (the oracle; Shali, its salt and mud, and the three days of rain in 1926)",
+            "Builder's estimates: which houses fell, and how far they melted"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shali-siwa",
+            "phase": "mended"
+          },
+          "caption": "some of it's been put back, and there's a café at the bottom. I licked it. It's very salty. The man said everybody does that",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Siwa_Oasis (the oracle; Shali, its salt and mud, and the three days of rain in 1926)",
+            "Builder's estimates: the shops' places; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qasr-qarun",
+      "outside_city": true,
+      "rank": 2540,
+      "group": "qasr-qarun",
+      "name": "Qasr Qarun",
+      "category": "Religious buildings",
+      "anchor": [
+        29.40583,
+        30.41833
+      ],
+      "yaw_deg": 117,
+      "footprint": {
+        "rect": [
+          190,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-qarun",
+            "phase": "sobek"
+          },
+          "caption": "a crocodile lives here. He's a god, so he's got fourteen rooms, and an earring, and somebody brings him cake. On the good days four men take him out on a couch to see everybody. They hold it by the corners",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qasr_Qarun (the crocodile god's temple, and the sun on 21 December)",
+            "https://whc.unesco.org/en/statesparties/EG/ (Egypt's Tentative List)",
+            "Builder's estimates: the rooms; the houses; the couch, the earring and the cake are as they're told of his cousins in the next town; the year"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-qarun",
+            "phase": "solstice"
+          },
+          "caption": "the town's gone and he's gone. But on the shortest day the sun still comes in at the front door and walks down to the end room, to see if he's up",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qasr_Qarun (the crocodile god's temple, and the sun on 21 December)",
+            "https://whc.unesco.org/en/statesparties/EG/ (Egypt's Tentative List)",
+            "Builder's estimates: which way the door looks, to the degree; the people; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "serabit-el-khadim",
+      "outside_city": true,
+      "rank": 2541,
+      "group": "serabit-el-khadim",
+      "name": "Serabit el-Khadim",
+      "category": "Religious buildings",
+      "anchor": [
+        29.0367,
+        33.45945
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          210,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "serabit-el-khadim",
+            "phase": "caves"
+          },
+          "caption": "they come up here to dig for blue stones, and it's a horrible climb, so they've made the lady who's in charge of blue stones a cave. If you get home all right you put up a stone to say so. There are nine so far",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Serabit_el-Khadim (Senusret I, the New Kingdom's rooms, the stones along the path, Petrie, and the first alphabet)",
+            "Builder's estimates: how many stones stood then, and where"
+          ]
+        },
+        {
+          "from": -1450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "serabit-el-khadim",
+            "phase": "rooms"
+          },
+          "caption": "every king's wanted to give her a room, and the caves are at the back, so they've each put theirs on the front. It's a corridor now. The man at the end can't read, so he's made up some letters that are just the sounds. An ox for A. I think it might catch on",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Serabit_el-Khadim (Senusret I, the New Kingdom's rooms, the stones along the path, Petrie, and the first alphabet)",
+            "Builder's estimates: how many rooms there were and their roofs; the man and his sphinx are true, but the day isn't; the year"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "serabit-el-khadim",
+            "phase": "petrie"
+          },
+          "caption": "the roofs have gone, and the stones are still standing up in a row, like people who haven't been told. A man called Flinders has counted them all, and he's got them in a list, and he's had sardines",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Serabit_el-Khadim (Senusret I, the New Kingdom's rooms, the stones along the path, Petrie, and the first alphabet)",
+            "Builder's estimates: which stones stand; the camp's place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bent-pyramid",
+      "outside_city": true,
+      "rank": 2542,
+      "group": "bent-pyramid",
+      "name": "The Bent Pyramid, Dahshur",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.79046,
+        31.20936
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          386,
+          386
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2610,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bent-pyramid",
+            "phase": "ramp"
+          },
+          "caption": "they've got this far, and there's a crack. The man in charge is standing over there looking at it with his head on one side. Nobody's talking. It's very steep",
+          "top_m": 45.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bent_Pyramid (its size, its two slopes, the bend at 47 m, its casing, the small pyramid, and the opening of 2019)",
+            "Builder's estimates: the year, the ramp, and how high it was when they thought again"
+          ]
+        },
+        {
+          "from": -2600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bent-pyramid",
+            "phase": "bent"
+          },
+          "caption": "so they've just leaned the top half in. Nobody's said anything to the king. He's having another one built over there, and it's going to be all the second sort",
+          "top_m": 105.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bent_Pyramid (its size, its two slopes, the bend at 47 m, its casing, the small pyramid, and the opening of 2019)",
+            "Builder's estimates: the wall round it is drawn simply; why it bends is still argued about"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bent-pyramid",
+            "phase": "bats"
+          },
+          "caption": "you can go in now. It was shut for fifty-four years. It's twelve metres up and then eighty metres down, and you have to go backwards, and there are bats, and a lady came out and said it was just a room",
+          "top_m": 105.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bent_Pyramid (its size, its two slopes, the bend at 47 m, its casing, the small pyramid, and the opening of 2019)",
+            "Builder's estimates: how worn the corners are; the stair; the lady"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pelusium-theatre",
+      "outside_city": true,
+      "rank": 2543,
+      "group": "pelusium-theatre",
+      "name": "Pelusium",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.04251,
+        32.54614
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          266,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -525,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "pelusium-theatre",
+            "phase": "cats"
+          },
+          "caption": "the Persians have brought cats. It's so that the Egyptians won't shoot, because you can't, if there's a cat. So they've lost. It's the only war I know of with cats in it, and the cats don't know which side they were on",
+          "top_m": 15.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pelusium (the battle of 525 BC and the cats, the Roman theatre, and the digs)",
+            "Builder's estimates: the fort, the army's size, and that it was just here; the story's from long after"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pelusium-theatre",
+            "phase": "play"
+          },
+          "caption": "there's a theatre now, with room for thousands. They're doing the sad one. Everybody knows how it ends, and they've come anyway, with cushions",
+          "top_m": 19.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pelusium (the battle of 525 BC and the cats, the Roman theatre, and the digs)",
+            "https://whc.unesco.org/en/statesparties/EG/ (Egypt's Tentative List)",
+            "Builder's estimates: the theatre's size and its stage wall; the houses"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pelusium-theatre",
+            "phase": "left"
+          },
+          "caption": "the river used to come out here and it's moved. So the boats went, and then the people did, and the salt's come up through the floor. If you stand in the middle and whisper, nothing happens. I tried",
+          "top_m": 6.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pelusium (the battle of 525 BC and the cats, the Roman theatre, and the digs)",
+            "Builder's estimates: how much is left standing; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dendera-hathor",
+      "outside_city": true,
+      "rank": 2544,
+      "group": "dendera-hathor",
+      "name": "The Temple of Hathor, Dendera",
+      "category": "Religious buildings",
+      "anchor": [
+        26.14195,
+        32.67022
+      ],
+      "yaw_deg": 288,
+      "footprint": {
+        "rect": [
+          274,
+          286
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 34,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dendera-hathor",
+            "phase": "new"
+          },
+          "caption": "she's called Hathor and she's got cow's ears. She's in charge of music and being in love. There are twenty-four of her holding up the roof, and she's looking every way at once, so you can't be late",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dendera_Temple_complex (the building from 54 BC on, the hall of Tiberius, and the cleaning)",
+            "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Dendera (the temple's size and its columns)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours; the procession; the small houses' shapes"
+          ]
+        },
+        {
+          "from": 1799,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dendera-hathor",
+            "phase": "sand"
+          },
+          "caption": "the sand's come up to her chin. There's a village on the roof. A Frenchman called Vivant's found it, and he's drawing as fast as he can, because the army won't wait, and he's drawing on his knee with his hat on",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dendera_Temple_complex (the building from 54 BC on, the hall of Tiberius, and the cleaning)",
+            "Builder's estimates: how deep the sand was; the houses on the roof"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "dendera-hathor",
+            "phase": "clean"
+          },
+          "caption": "they've dug her out. There was a map of the stars on the ceiling, and somebody sawed it off and took it to Paris. So that bit's a copy. She's been looking at where it was ever since",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dendera_Temple_complex (the building from 54 BC on, the hall of Tiberius, and the cleaning)",
+            "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Dendera (the temple's size and its columns)",
+            "Builder's estimates: the year; the trees in the dry lake"
+          ]
+        }
+      ]
     }
   ]
 }

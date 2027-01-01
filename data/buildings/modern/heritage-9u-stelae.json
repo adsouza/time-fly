@@ -1,0 +1,12 @@
+[{"id": "lake-paradise", "center": [2.2625, 37.9344], "half_width_m": 5000, "sheds": true, "models": ["lake-paradise"]},
+ {"id": "mount-kulal", "center": [2.7292, 36.9233], "half_width_m": 5000, "sheds": true, "models": ["mount-kulal"]},
+ {"id": "treetops", "center": [-0.36, 36.9006], "half_width_m": 5000, "sheds": true, "models": ["treetops"]},
+ {"id": "olorgesailie", "center": [-1.578, 36.447], "half_width_m": 5000, "sheds": true, "models": ["olorgesailie"]},
+ {"id": "kalokol", "center": [3.4228, 35.8028], "half_width_m": 5000, "sheds": true, "models": ["kalokol-pillars"]},
+ {"id": "kakapel", "center": [0.6696, 34.3584], "half_width_m": 5000, "sheds": true, "models": ["kakapel"]},
+ {"id": "siwa", "center": [29.2034, 25.5313], "half_width_m": 5000, "sheds": true, "models": ["siwa-oracle", "shali-siwa"]},
+ {"id": "qasr-qarun", "center": [29.4058, 30.4183], "half_width_m": 5000, "sheds": true, "models": ["qasr-qarun"]},
+ {"id": "serabit", "center": [29.0367, 33.4594], "half_width_m": 5000, "sheds": true, "models": ["serabit-el-khadim"]},
+ {"id": "dahshur", "center": [29.7905, 31.2094], "half_width_m": 5000, "sheds": true, "models": ["bent-pyramid"]},
+ {"id": "pelusium", "center": [31.0425, 32.5461], "half_width_m": 5000, "sheds": true, "models": ["pelusium-theatre"]},
+ {"id": "dendera", "center": [26.142, 32.6702], "half_width_m": 5000, "sheds": true, "models": ["dendera-hathor"]}]
