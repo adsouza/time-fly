@@ -6,6 +6,8 @@ use bevy::prelude::*;
 use super::status::status_message;
 use super::{BlocksCamera, FullScreenOverlay, PANEL_COLOR, TEXT_COLOR};
 use crate::scene::GlobeRenderStatus;
+use crate::settings::SettingsWriter;
+#[cfg(test)]
 use crate::settings::{Settings, SettingsStore};
 use crate::usage::Count;
 use crate::usage::native::{Choice, Counter};
@@ -126,18 +128,14 @@ fn answer_button(label: &str, choice: Choice) -> impl Bundle {
         bevy::ui_widgets::observe(
             move |_: On<bevy::ui_widgets::Activate>,
                   mut counter: ResMut<Counter>,
-                  mut settings: ResMut<Settings>,
-                  store: Option<Res<SettingsStore>>,
+                  mut settings: SettingsWriter,
                   questions: Query<Entity, With<Question>>,
                   mut commands: Commands| {
                 info!(count = choice.word(), "usage: the player chose");
                 counter.choose(choice);
-                settings.count = Some(choice.word().into());
-                if let Some(store) = store
-                    && let Err(e) = store.save(&settings)
-                {
-                    warn!(settings = %store.describe(), error = %e, "usage: the choice was not saved");
-                }
+                settings.update("usage: the choice was not saved", |settings| {
+                    settings.count = Some(choice.word().into());
+                });
                 for question in &questions {
                     commands.entity(question).despawn();
                 }

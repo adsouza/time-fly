@@ -393,10 +393,10 @@ WRITERS = {
     # turns layers off.
     "GlobeExaggeration": {"globe_flight.rs", "globe/capture.rs"},
     "GlobeDebugView": {"globe/capture.rs", "bench/globe.rs"},
-    # The player's saved settings: each control writes its own field.
-    "Settings": {"audio/mod.rs", "ui/controls_key.rs", "ui/count_question.rs", "ui/hints_tab.rs", "ui/hud_scale.rs"},
-    # The one line of toast: whoever has something to say replaces it.
-    "ShotToast": {"ui/bug_shot.rs", "ui/own_place.rs", "ui/share_link.rs", "ui/swim_note.rs", "ui/tilt_button.rs"},
+    # The player's saved settings: written through `settings::SettingsWriter`.
+    "Settings": {"settings.rs"},
+    # The one line of toast: written through `ui::bug_shot::ToastWriter`.
+    "ShotToast": {"ui/bug_shot.rs"},
     # The shot, saved flight or link to fly to: started at launch or by the player's button, stepped
     # by the session, called off with Esc.
     "ShotRestore": {"session/own_place.rs", "session/snapshot.rs", "ui/cancel_flight.rs", "lib.rs"},

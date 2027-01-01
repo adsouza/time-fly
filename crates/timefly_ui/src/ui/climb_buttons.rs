@@ -12,7 +12,7 @@ use bevy::picking::pointer::{PointerId, PointerPressState};
 use bevy::prelude::*;
 
 use super::hud_layout::HudColumn;
-pub(super) use super::hud_layout::{ClimbButton, PILL_HEIGHT_PX, PILL_PX, REACH_PX, set_display};
+pub(super) use super::hud_layout::{ClimbButton, PILL_PX, REACH_PX, set_display};
 use super::key_strip::{InputKind, KeyStrip, LastInput};
 use super::position::{break_readout, spawn_position, update_readout};
 use super::throttle::{Direction, ThrottleKind, ThrottleRow, chevron};

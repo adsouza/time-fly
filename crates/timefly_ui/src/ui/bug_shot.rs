@@ -33,6 +33,7 @@ use std::path::{Path, PathBuf};
 use crate::args::NoiseMode;
 #[cfg(test)]
 use crate::terrain::NoiseQuality;
+use bevy::ecs::system::SystemParam;
 #[cfg(test)]
 use bevy::math::DVec3;
 use bevy::prelude::*;
@@ -306,6 +307,22 @@ impl ShotToast {
     #[cfg(test)]
     pub(super) fn text(&self) -> &str {
         &self.text
+    }
+}
+
+/// Single-owner writer for the shared HUD toast ([`ShotToast`]).
+#[derive(SystemParam)]
+pub(super) struct ToastWriter<'w> {
+    toast: ResMut<'w, ShotToast>,
+}
+
+impl ToastWriter<'_> {
+    pub(super) fn show(&mut self, text: String, now_s: f64) {
+        self.toast.show(text, now_s);
+    }
+
+    pub(super) fn clear(&mut self) {
+        self.toast.clear();
     }
 }
 

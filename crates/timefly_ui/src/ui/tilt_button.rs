@@ -8,7 +8,7 @@
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use super::bug_shot::ShotToast;
+use super::bug_shot::ToastWriter;
 use super::climb_buttons::TouchControls;
 use super::hud_layout::{
     HudColumn, HudRow, KeyStrip, PILL_HEIGHT_PX, PLACE_WIDTH_PX, REACH_PX, SOUND_BUTTON_WIDTH_PX,
@@ -111,7 +111,7 @@ fn spawn_button(mut commands: Commands) {
 /// Switches off, and says why, once it is clear that nothing will come.
 fn give_up(
     mut sensor: ResMut<TiltSensor>,
-    mut toast: ResMut<ShotToast>,
+    mut toast: ToastWriter,
     mut silent_since: Local<Option<f64>>,
     time: Res<Time<Real>>,
 ) {

@@ -17,8 +17,8 @@ use super::hud_layout::{
     HudRow, KeyStrip, PILL_HEIGHT_PX, REACH_PX, TILT_WIDTH_PX, TiltButton, laid_rect, set_display,
 };
 pub(super) use super::hud_layout::{
-    SOUND_BUTTON_WIDTH_PX as BUTTON_WIDTH_PX, SOUND_ENDS_PX as ENDS_PX, SOUND_GAP_PX as GAP_PX,
-    SOUND_TOP_PX as TOP_PX, SoundButton, SoundPanel,
+    SOUND_BUTTON_WIDTH_PX as BUTTON_WIDTH_PX, SOUND_GAP_PX as GAP_PX, SOUND_TOP_PX as TOP_PX,
+    SoundButton, SoundPanel,
 };
 use super::hud_scale::ui_scale_factor;
 use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, PANEL_COLOR, TEXT_COLOR};

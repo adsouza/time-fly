@@ -10,7 +10,7 @@ pub(super) use super::hud_layout::HintsAway;
 use super::hud_layout::{KeyStrip, StripHint, laid_rect, set_display};
 use super::throttle::{Direction, chevron};
 use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR};
-use crate::settings::{Settings, SettingsStore};
+use crate::settings::{Settings, SettingsWriter};
 
 /// What shows of the tab: no wider than the gutter, so it lies over no hint, and as tall as the hints
 /// (owner, 2026-12-25).
@@ -112,22 +112,11 @@ fn spawn_tab(mut commands: Commands) {
         .observe(tap);
 }
 
-fn tap(
-    _: On<PointerClick>,
-    mut hints: ResMut<HintsAway>,
-    settings: Option<ResMut<Settings>>,
-    store: Option<Res<SettingsStore>>,
-) {
+fn tap(_: On<PointerClick>, mut hints: ResMut<HintsAway>, mut settings: SettingsWriter) {
     hints.away = !hints.away;
-    let Some(mut settings) = settings else {
-        return;
-    };
-    settings.hints = !hints.away;
-    if let Some(store) = store
-        && let Err(e) = store.save(&settings)
-    {
-        warn!(settings = %store.describe(), error = %e, "hints: the choice was not saved");
-    }
+    settings.update("hints: the choice was not saved", |settings| {
+        settings.hints = !hints.away;
+    });
 }
 
 fn show_arrow(hints: Res<HintsAway>, mut arrows: Query<(&Arrow, &mut Node)>) {
