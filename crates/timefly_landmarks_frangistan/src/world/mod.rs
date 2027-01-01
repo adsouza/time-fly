@@ -25,6 +25,7 @@ mod knossos;
 mod lowlands;
 mod moravia;
 mod mycenae;
+mod pannonia;
 mod rhine;
 mod romans;
 mod rumelia;
@@ -49,6 +50,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| moravia::build(s, id))
         .or_else(|| vistula::build(s, id))
         .or_else(|| tatra::build(s, id))
+        .or_else(|| pannonia::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

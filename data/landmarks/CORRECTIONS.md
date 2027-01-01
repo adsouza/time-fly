@@ -3442,6 +3442,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The avenues and meadows round it aren't modelled. The wings of 1770, the heights and the yards inside the stables are guesses. The horses in the ring are for the fly.
 
+### Hollókő (rank 1804)
+
+* The castle on its hill isn't modelled. The houses' heights, which of them stood at each date and the patterns of the porches are guesses.
+
+### Pannonhalma Archabbey (rank 1805)
+
+* The two west towers and the wings before 1832 are guesses, and so are all the heights but the tower's, about 55 m. The library's books aren't modelled, and the fly can't go in.
+
+### Cellar Rows, Hercegkút (rank 1806)
+
+* They stand for the whole wine country of Tokaj. The years, the number of cellars at first, the size of the fronts and the way they look are guesses. The cellars themselves aren't modelled.
+
+### Eszterháza (rank 1807)
+
+* It stands for the whole land round Lake Fertő, in Hungary and Austria. The hunting lodge of 1720, the heights and the pattern of the gate are guesses. The opera house and the park aren't modelled.
+
+### Nine-arched Bridge, Hortobágy (rank 1808)
+
+* It stands for the whole of the Hortobágy plain. The wooden bridge before it, the heights and the curve of the spreading walls are guesses. The herds aren't modelled.
+
+### Fortified Church, Biertan (rank 1809)
+
+* It stands for the seven villages with fortified churches. The lines and heights of the three walls and the year 1600 are guesses.
+
+### Clock Tower, Sighișoara (rank 1810)
+
+* It stands for the whole citadel. The first tower, the roof before the fire of 1676 and the outline of today's roof are guesses. The figures in the clock don't move.
+
+### Voroneț Monastery (rank 1811)
+
+* It stands for the eight painted churches of Moldavia. The painted people are rows of plain figures, not the real scenes. The heights and the wall round the yard are guesses.
+
+### Hurezi Monastery (rank 1812)
+
+* The number of arches, the heights of the wings and the first wall are guesses. The stair porch came a little later than it is drawn.
+
+### Endless Column, Târgu Jiu (rank 1813)
+
+* The Table of Silence and the Gate of the Kiss aren't modelled. The width of a bead and the trees are guesses.
+
+### Gold Mine, Roșia Montană (rank 1814)
+
+* The place of the Roman gallery, the huts, and the places and sizes of the stamp mills are guesses. People dug here in the Middle Ages too, which isn't shown. The galleries aren't modelled inside.
+
+### Triple Bridge, Ljubljana (rank 1815)
+
+* It stands for all of Plečnik's works in Ljubljana. The heights and the number of balusters on each rail are guesses. The stairs down to the water aren't modelled.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

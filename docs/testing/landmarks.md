@@ -905,6 +905,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1801 | Korniakt Tower, Lviv, 49.842128, 24.034463 | At 1600 a grey tower of three floors with a green tent. At 1655 a church with three green domes beside it. From 1728 a fourth floor and a green cap with corner spikes. |
 | 1802 | Metropolitans' Residence, Chernivtsi, 48.296779, 25.924443 | From 1900 three red brick buildings round a garden, with striped roofs of many colours, a church with green domes and a clock tower. |
 | 1803 | Stud Farm, Kladruby nad Labem, 50.057802, 15.485216 | At 1776 and 1820 a long yellow house and a long stable with a ring of horses between. From 1857 stables round two yards, a green clock tower, and white horses with one black one. |
+| 1804 | Hollókő, 47.999091, 19.588142 | At 1820 and 1857 one street of white houses with wooden roofs. At 1900 a tiny church with a wooden bell turret at the fork of the street. From 1929 red tiles on all the houses. |
+| 1805 | Pannonhalma Archabbey, 47.552703, 17.760969 | At 1350 and 1450 a church with two towers inside a wall. From 1526 a square cloister beside it. From 1857 a tall pale tower with a ring of columns and a green dome, and long yellow wings. |
+| 1806 | Cellar Rows, Hercegkút, 48.329146, 21.535572 | At 1776 and 1820 one row of little stone doors in a green bank. From 1857 four rows, one above the other, with a small lookout chapel above. |
+| 1807 | Eszterháza, 47.621021, 16.871709 | At 1728 a small hunting lodge. At 1776 a wide yellow palace with a raised middle. From 1820 round wings that close the yard like a horseshoe, with a fountain. |
+| 1808 | Nine-arched Bridge, Hortobágy, 47.581794, 21.147654 | At 1728 to 1820 a long wooden bridge on piles. From 1857 a white bridge of nine arches whose walls spread at both ends. |
+| 1809 | Fortified Church, Biertan, 46.135189, 24.521467 | At 1526 a tall church inside two walls. At 1600 to 1776 three walls and a shooting gallery round the choir. From 1820 no gallery. |
+| 1810 | Clock Tower, Sighișoara, 46.219251, 24.793343 | At 1350 to 1526 a low gate tower. At 1600 and 1655 two more floors and a plain roof. From 1728 a very tall striped roof with four turrets, a balcony and a clock with small figures. |
+| 1811 | Voroneț Monastery, 47.517222, 25.864197 | At 1526 a white church with a wide brown roof like a hat. From 1600 blue walls with rows of painted people. |
+| 1812 | Hurezi Monastery, 45.16986, 24.007318 | From 1728 a white church with two small towers in a yard with arches on two floors all round. |
+| 1813 | Endless Column, Târgu Jiu, 45.037455, 23.285409 | From 1950 a thin golden column like a string of beads on a round lawn. |
+| 1814 | Gold Mine, Roșia Montană, 46.307071, 23.133732 | From 200 a dark hole in a bank, small huts and people with baskets. After the Romans left, one hole and trees. At 1776 to 1991 three wooden stamp mills under a water channel. At 2026 one mill and a white house. |
+| 1815 | Triple Bridge, Ljubljana, 46.051097, 14.506216 | At 1857 to 1929 one stone bridge with an iron rail. From 1950 three bridges side by side with white balusters and lamps. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

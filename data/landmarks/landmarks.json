@@ -234068,6 +234068,827 @@
           ]
         }
       ]
+    },
+    {
+      "id": "holloko-village",
+      "rank": 1804,
+      "group": "holloko-village",
+      "name": "Hollókő",
+      "category": "Vernacular architecture",
+      "anchor": [
+        47.999091,
+        19.588142
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          140,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1782,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "holloko-village",
+            "phase": "first"
+          },
+          "caption": "one street, white houses, wooden roofs. Somebody's cooking dinner over a fire. What could go wrong",
+          "top_m": 9.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Holl%C3%B3k%C5%91 (one street in 1782; the last great fire in 1909; 67 houses in two streets; white walls, wooden porches)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which houses stood; the bell post; the houses' heights"
+          ]
+        },
+        {
+          "from": 1889,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "holloko-village",
+            "phase": "church"
+          },
+          "caption": "everybody gave a coin and they got a church. It's tiny! I've got more legs than it's got pews",
+          "top_m": 17.3,
+          "sources": [
+            "https://www.nogradgeopark.eu/en/sights/holloko (the church of 1889 with its wooden tower; shingle roofs that burned; tiles after 1909)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the church's heights; which houses stood"
+          ]
+        },
+        {
+          "from": 1909,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "holloko-village",
+            "phase": "now"
+          },
+          "caption": "the roofs burned again, so now they're tiles. That's better",
+          "top_m": 17.3,
+          "sources": [
+            "https://www.nogradgeopark.eu/en/sights/holloko (the church of 1889 with its wooden tower; shingle roofs that burned; tiles after 1909)",
+            "https://en.wikipedia.org/wiki/Holl%C3%B3k%C5%91 (one street in 1782; the last great fire in 1909; 67 houses in two streets; white walls, wooden porches)",
+            "https://whc.unesco.org/en/list/401",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the porches' patterns; the houses' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pannonhalma-archabbey",
+      "rank": 1805,
+      "group": "pannonhalma-archabbey",
+      "name": "Pannonhalma Archabbey",
+      "category": "Religious buildings",
+      "anchor": [
+        47.552703,
+        17.760969
+      ],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [
+          126,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1224,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pannonhalma-archabbey",
+            "phase": "church"
+          },
+          "caption": "monks on a hill, with a wall round them. They've already been here for 200 years",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pannonhalma_Archabbey (the church of about 1224; the cloister finished in 1486; the library and the tower by J%C3%A1nos Packh, finished in 1832)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the two west towers; the wings; the wall; all the heights"
+          ]
+        },
+        {
+          "from": 1486,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pannonhalma-archabbey",
+            "phase": "cloister"
+          },
+          "caption": "a new square walk with a garden in it. You go round and round and never arrive",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pannonhalma_Archabbey (the church of about 1224; the cloister finished in 1486; the library and the tower by J%C3%A1nos Packh, finished in 1832)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the west towers; the wings; the wall; the arches' number"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pannonhalma-archabbey",
+            "phase": "now"
+          },
+          "caption": "they've put a temple on a tower and a hat on the temple. And 400,000 books next door!",
+          "top_m": 55.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pannonhalma_Archabbey (the church of about 1224; the cloister finished in 1486; the library and the tower by J%C3%A1nos Packh, finished in 1832)",
+            "https://whc.unesco.org/en/list/758",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's height, about 55 m; the heights of the wings; which wings are younger than 1832; the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hercegkut-cellars",
+      "outside_city": true,
+      "rank": 1806,
+      "group": "hercegkut-cellars",
+      "name": "Cellar Rows, Hercegkút",
+      "category": "Vernacular architecture",
+      "anchor": [
+        48.329146,
+        21.535572
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          88,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1760,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hercegkut-cellars",
+            "phase": "first"
+          },
+          "caption": "little doors in a hill. I thought somebody small lived there. It's wine",
+          "top_m": 8.0,
+          "sources": [
+            "https://dailynewshungary.com/meet-the-picturesque-wine-cellars-of-gombos-hill-a-new-unesco-word-heritage-site/ (almost 80 cellars in four rows; fronts of andesite, tunnels in tuff; the calvary of 2004; people from Swabia in the 18th century)",
+            "https://www.amusingplanet.com/2020/11/the-wine-cellars-of-hercegkut.html (fronts like tents, with grass on top; 10 to 40 m deep)",
+            "Builder's estimates: the year; how many there were at first; the fronts' sizes; which way they look"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hercegkut-cellars",
+            "phase": "now"
+          },
+          "caption": "four rows of them, all with grass hair. One for every house in the village",
+          "top_m": 23.8,
+          "sources": [
+            "https://dailynewshungary.com/meet-the-picturesque-wine-cellars-of-gombos-hill-a-new-unesco-word-heritage-site/ (almost 80 cellars in four rows; fronts of andesite, tunnels in tuff; the calvary of 2004; people from Swabia in the 18th century)",
+            "https://www.amusingplanet.com/2020/11/the-wine-cellars-of-hercegkut.html (fronts like tents, with grass on top; 10 to 40 m deep)",
+            "https://whc.unesco.org/en/list/1063",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, since nobody wrote down when the rows were full; the fronts' sizes; the terraces; the lookout chapel, which is of 2004"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esterhaza-palace",
+      "rank": 1807,
+      "group": "esterhaza-palace",
+      "name": "Eszterháza",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        47.621021,
+        16.871709
+      ],
+      "yaw_deg": 173,
+      "footprint": {
+        "rect": [
+          176,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1720,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "esterhaza-palace",
+            "phase": "lodge"
+          },
+          "caption": "a house for people who shoot ducks, in the middle of a swamp",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eszterh%C3%A1za (the lodge of about 1720; lived in from 1766; 126 rooms; the fountain of 1784)",
+            "Builder's estimates: the lodge's size and look"
+          ]
+        },
+        {
+          "from": 1766,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "esterhaza-palace",
+            "phase": "palace"
+          },
+          "caption": "the prince has made it a bit bigger. 126 rooms! There's a man called Haydn at the back, writing very fast",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eszterh%C3%A1za (the lodge of about 1720; lived in from 1766; 126 rooms; the fountain of 1784)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows' number; which wings were first"
+          ]
+        },
+        {
+          "from": 1784,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "esterhaza-palace",
+            "phase": "now"
+          },
+          "caption": "now it curls round like a horseshoe, with a fountain. I've been round twice and I still can't find the kitchen",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eszterh%C3%A1za (the lodge of about 1720; lived in from 1766; 126 rooms; the fountain of 1784)",
+            "https://whc.unesco.org/en/list/772",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the gate's pattern; the stairs; the fountain's shape; the colour"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hortobagy-bridge",
+      "rank": 1808,
+      "group": "hortobagy-bridge",
+      "name": "Nine-arched Bridge, Hortobágy",
+      "category": "bridge",
+      "anchor": [
+        47.581794,
+        21.147654
+      ],
+      "yaw_deg": 79,
+      "footprint": {
+        "rect": [
+          168,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1702,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hortobagy-bridge",
+            "phase": "wood"
+          },
+          "caption": "a wooden bridge, and here come 500 cows. It's making a noise",
+          "top_m": 4.6,
+          "sources": [
+            "https://www.hnp.hu/en/szervezeti-egyseg/CONSERVATION/oldal/the-nine--arch-bridge (wooden bridges until 1827, one of them of 1702; the stone one of 1833 by Ferenc Povolny; 92.13 m between its ends and 167.3 m with its walls)",
+            "Builder's estimates: the wooden bridge's length, width and height"
+          ]
+        },
+        {
+          "from": 1833,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hortobagy-bridge",
+            "phase": "now"
+          },
+          "caption": "nine arches! It holds its arms out at both ends so that the cows can't miss it",
+          "top_m": 6.8,
+          "sources": [
+            "https://www.hnp.hu/en/szervezeti-egyseg/CONSERVATION/oldal/the-nine--arch-bridge (wooden bridges until 1827, one of them of 1702; the stone one of 1833 by Ferenc Povolny; 92.13 m between its ends and 167.3 m with its walls)",
+            "https://whc.unesco.org/en/list/474",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the walls' curve; the columns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biertan-church",
+      "rank": 1809,
+      "group": "biertan-church",
+      "name": "Fortified Church, Biertan",
+      "category": "Religious buildings",
+      "anchor": [
+        46.135189,
+        24.521467
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          114,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1524,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "biertan-church",
+            "phase": "church"
+          },
+          "caption": "a church with two walls round it. They're building a third. I think they're worried",
+          "top_m": 34.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=122989 (the end of the 15th century to 1524; three rings and nine towers; the wooden gallery taken down in 1803; the covered stair)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' lines and heights; the towers' heights; the gallery round the choir"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "biertan-church",
+            "phase": "ring"
+          },
+          "caption": "three walls! If two people were cross with each other, they got locked in a tower with one bed and one spoon",
+          "top_m": 34.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=122989 (the end of the 15th century to 1524; three rings and nine towers; the wooden gallery taken down in 1803; the covered stair)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the walls' lines and heights; the towers' heights; the story of the locked room, which is told there"
+          ]
+        },
+        {
+          "from": 1803,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "biertan-church",
+            "phase": "now"
+          },
+          "caption": "they've taken the shooting gallery off the roof. It's just a church now, with a lot of towers",
+          "top_m": 34.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=122989 (the end of the 15th century to 1524; three rings and nine towers; the wooden gallery taken down in 1803; the covered stair)",
+            "https://whc.unesco.org/en/list/596",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' lines and heights; the towers' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sighisoara-clock-tower",
+      "rank": 1810,
+      "group": "sighisoara-clock-tower",
+      "name": "Clock Tower, Sighișoara",
+      "category": "government & civic",
+      "anchor": [
+        46.219251,
+        24.793343
+      ],
+      "yaw_deg": 144,
+      "footprint": {
+        "rect": [
+          28,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sighisoara-clock-tower",
+            "phase": "gate"
+          },
+          "caption": "a big gate with a house on it. There's no clock yet, so everybody's late",
+          "top_m": 21.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/clock-tower-of-sighi-oara/ (12 by 8.66 m; 30 m to the roof and 64 m in all; the turrets 12.5 m; two passages; two floors of brick in the 16th century; the roof of 1677)",
+            "https://en.wikipedia.org/wiki/Sighi%C8%99oara_Clock_Tower (finished in the 14th century; the fire of 1676)",
+            "Builder's estimates: the year; the first roof; the walls beside it"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sighisoara-clock-tower",
+            "phase": "hall"
+          },
+          "caption": "two more floors and a balcony. The mayor's up there, looking down on people",
+          "top_m": 43.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/clock-tower-of-sighi-oara/ (12 by 8.66 m; 30 m to the roof and 64 m in all; the turrets 12.5 m; two passages; two floors of brick in the 16th century; the roof of 1677)",
+            "Builder's estimates: the year; the shape of the roof before the fire"
+          ]
+        },
+        {
+          "from": 1677,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sighisoara-clock-tower",
+            "phase": "now"
+          },
+          "caption": "it all burned, so they gave it a roof that's taller than the tower. There are little wooden people in the clock!",
+          "top_m": 64.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/clock-tower-of-sighi-oara/ (12 by 8.66 m; 30 m to the roof and 64 m in all; the turrets 12.5 m; two passages; two floors of brick in the 16th century; the roof of 1677)",
+            "https://en.wikipedia.org/wiki/Sighi%C8%99oara_Clock_Tower (finished in the 14th century; the fire of 1676)",
+            "https://whc.unesco.org/en/list/902",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof's outline between its known heights; the tiles' colours, which are of a later repair; the figures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voronet-church",
+      "rank": 1811,
+      "group": "voronet-church",
+      "name": "Voroneț Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        47.517222,
+        25.864197
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          84,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1488,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "voronet-church",
+            "phase": "first"
+          },
+          "caption": "they built it in less than four months! I've had longer naps",
+          "top_m": 28.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vorone%C8%9B_Monastery (built from May to September 1488; the porch and the outside pictures of 1547; the discs under the eaves)",
+            "https://www.ancient-history-sites.com/sites/vorone-monastery/ (the plan; the tower's 16 niches, four with windows; the bell tower)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the buttresses; the wall round the yard; the white walls"
+          ]
+        },
+        {
+          "from": 1547,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "voronet-church",
+            "phase": "now"
+          },
+          "caption": "somebody's painted the whole outside, like a comic. And that blue! Nobody knows how they made it",
+          "top_m": 28.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vorone%C8%9B_Monastery (built from May to September 1488; the porch and the outside pictures of 1547; the discs under the eaves)",
+            "https://www.ancient-history-sites.com/sites/vorone-monastery/ (the plan; the tower's 16 niches, four with windows; the bell tower)",
+            "https://whc.unesco.org/en/list/598",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; where each figure stands; the wall round the yard"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hurezi-monastery",
+      "rank": 1812,
+      "group": "hurezi-monastery",
+      "name": "Hurezi Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        45.16986,
+        24.007318
+      ],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [
+          116,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1693,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hurezi-monastery",
+            "phase": "church"
+          },
+          "caption": "ten stone columns, and every one's got its own leaves",
+          "top_m": 20.2,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=123531 (32 m long and 14 m high; ten columns before the door; finished in 1693, and the yard in 1697)",
+            "https://en.wikipedia.org/wiki/Horezu_Monastery",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the columns' carving; the pictures; the first wall"
+          ]
+        },
+        {
+          "from": 1697,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hurezi-monastery",
+            "phase": "now"
+          },
+          "caption": "arches all round the yard, upstairs and downstairs. It's a very pretty place to be quiet in. I tried",
+          "top_m": 22.2,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=123531 (32 m long and 14 m high; ten columns before the door; finished in 1693, and the yard in 1697)",
+            "https://en.wikipedia.org/wiki/Horezu_Monastery",
+            "https://whc.unesco.org/en/list/597",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wings' heights; the arches' number; the stair porch, which came in the next century"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "endless-column",
+      "rank": 1813,
+      "group": "endless-column",
+      "name": "Endless Column, Târgu Jiu",
+      "category": "monuments & public art",
+      "anchor": [
+        45.037455,
+        23.285409
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          62,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1938,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "endless-column",
+            "phase": "now"
+          },
+          "caption": "it says it's endless. I flew up to check. It stops after 29 m, but it doesn't look as if it wants to",
+          "top_m": 30.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sculptural_Ensemble_of_Constantin_Br%C3%A2ncu%C8%99i_at_T%C3%A2rgu_Jiu (29.3 m; 15 whole beads and two halves; opened on 27 October 1938)",
+            "https://whc.unesco.org/en/list/1473",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: a bead's width, 0.9 m; the round lawn and its trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rosia-montana-mine",
+      "outside_city": true,
+      "rank": 1814,
+      "group": "rosia-montana-mine",
+      "name": "Gold Mine, Roșia Montană",
+      "category": "monument",
+      "anchor": [
+        46.307071,
+        23.133732
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          64,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 131,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rosia-montana-mine",
+            "phase": "roman"
+          },
+          "caption": "the Romans are going into a hole that's fatter at the bottom. They come out with a very small bit of gold",
+          "top_m": 10.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ro%C8%99ia_Montan%C4%83 (Alburnus Maior, first named in 131; ponds from 1733; the state's mine closed in 2006)",
+            "https://whc.unesco.org/en/list/1552 (Roman galleries with sides that lean in; ponds that fed the stamp mills)",
+            "Builder's estimates: where this gallery was; the huts; the tools"
+          ]
+        },
+        {
+          "from": 271,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "rosia-montana-mine",
+            "phase": "quiet"
+          },
+          "caption": "the Romans have gone home. The hole hasn't. It's full of bats, and they're not interested in gold",
+          "top_m": 10.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ro%C8%99ia_Montan%C4%83 (Alburnus Maior, first named in 131; ponds from 1733; the state's mine closed in 2006)",
+            "https://whc.unesco.org/en/list/1552 (Roman galleries with sides that lean in; ponds that fed the stamp mills)",
+            "Builder's estimates: the trees; how the gallery looked with nobody in it; people dug here again in the Middle Ages, which isn't shown"
+          ]
+        },
+        {
+          "from": 1733,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rosia-montana-mine",
+            "phase": "mills"
+          },
+          "caption": "bang, bang, bang! The water lifts the posts and the posts squash the rocks. All day. All night, too",
+          "top_m": 10.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ro%C8%99ia_Montan%C4%83 (Alburnus Maior, first named in 131; ponds from 1733; the state's mine closed in 2006)",
+            "https://whc.unesco.org/en/list/1552 (Roman galleries with sides that lean in; ponds that fed the stamp mills)",
+            "Builder's estimates: the mills' sizes and places; the trough"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rosia-montana-mine",
+            "phase": "now"
+          },
+          "caption": "it's stopped. You can put a hat on and have a look. I didn't need the hat",
+          "top_m": 10.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ro%C8%99ia_Montan%C4%83 (Alburnus Maior, first named in 131; ponds from 1733; the state's mine closed in 2006)",
+            "https://whc.unesco.org/en/list/1552 (Roman galleries with sides that lean in; ponds that fed the stamp mills)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the visitors' house; the rock's shape; the mill, which is one of those kept here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ljubljana-triple-bridge",
+      "rank": 1815,
+      "group": "ljubljana-triple-bridge",
+      "name": "Triple Bridge, Ljubljana",
+      "category": "bridge",
+      "anchor": [
+        46.051097,
+        14.506216
+      ],
+      "yaw_deg": 147.6,
+      "footprint": {
+        "rect": [
+          38,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1842,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ljubljana-triple-bridge",
+            "phase": "old"
+          },
+          "caption": "a nice stone bridge. It's a bit narrow. Somebody should do something",
+          "top_m": 5.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Triple_Bridge (the stone bridge of 1842 with two arches; the side bridges of 1931 and 1932 by Jo%C5%BEe Ple%C4%8Dnik; 642 balusters; only for people on foot since 2007)",
+            "Builder's estimates: the rail; the arches' width; the height over the water"
+          ]
+        },
+        {
+          "from": 1932,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ljubljana-triple-bridge",
+            "phase": "now"
+          },
+          "caption": "it was too narrow, so he built two more! One on each side. Why not",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Triple_Bridge (the stone bridge of 1842 with two arches; the side bridges of 1931 and 1932 by Jo%C5%BEe Ple%C4%8Dnik; 642 balusters; only for people on foot since 2007)",
+            "https://whc.unesco.org/en/list/1643",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the balusters' number on each side; the banks; the stairs to the water, which are left out"
+          ]
+        }
+      ]
     }
   ]
 }

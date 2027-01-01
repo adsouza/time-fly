@@ -1,0 +1,14 @@
+[
+ {"id": "holloko", "center": [47.9991, 19.5881], "half_width_m": 5000, "sheds": true, "models": ["holloko-village"]},
+ {"id": "pannonhalma", "center": [47.5527, 17.761], "half_width_m": 5000, "sheds": true, "models": ["pannonhalma-archabbey"]},
+ {"id": "hercegkut", "center": [48.3291, 21.5356], "half_width_m": 5000, "sheds": true, "models": ["hercegkut-cellars"]},
+ {"id": "esterhaza", "center": [47.621, 16.8717], "half_width_m": 5000, "sheds": true, "models": ["esterhaza-palace"]},
+ {"id": "hortobagy", "center": [47.5818, 21.1477], "half_width_m": 5000, "sheds": true, "models": ["hortobagy-bridge"]},
+ {"id": "biertan", "center": [46.1352, 24.5215], "half_width_m": 5000, "sheds": true, "models": ["biertan-church"]},
+ {"id": "sighisoara", "center": [46.2193, 24.7933], "half_width_m": 5000, "sheds": true, "models": ["sighisoara-clock-tower"]},
+ {"id": "voronet", "center": [47.5172, 25.8642], "half_width_m": 5000, "sheds": true, "models": ["voronet-church"]},
+ {"id": "hurezi", "center": [45.1699, 24.0073], "half_width_m": 5000, "sheds": true, "models": ["hurezi-monastery"]},
+ {"id": "targu-jiu", "center": [45.0375, 23.2854], "half_width_m": 5000, "sheds": true, "models": ["endless-column"]},
+ {"id": "rosia", "center": [46.3071, 23.1337], "half_width_m": 5000, "sheds": true, "models": ["rosia-montana-mine"]},
+ {"id": "ljubljana", "center": [46.0511, 14.5062], "half_width_m": 5000, "sheds": true, "models": ["ljubljana-triple-bridge"]}
+]

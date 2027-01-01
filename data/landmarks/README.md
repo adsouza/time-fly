@@ -1718,6 +1718,12 @@ the Korniakt Tower in Lviv, the residence of the metropolitans in Chernivtsi and
 are in
 [`world/tatra/`](../../crates/timefly_landmarks_frangistan/src/world/tatra/mod.rs).
 
+**Hungary, Romania and Slovenia (ranks 1804 to 1815)** is the eightieth group: the village of Hollókő, Pannonhalma
+Archabbey, the cellar rows of Hercegkút, Eszterháza, the Nine-arched Bridge of Hortobágy, the fortified church of
+Biertan, the clock tower of Sighișoara, the monasteries of Voroneț and Hurezi, the Endless Column, the gold mine of
+Roșia Montană and the Triple Bridge of Ljubljana. The models are in
+[`world/pannonia/`](../../crates/timefly_landmarks_frangistan/src/world/pannonia/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
