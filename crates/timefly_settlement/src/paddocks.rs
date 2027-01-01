@@ -11,7 +11,7 @@ use timefly_core::terrain::drawn_ground_m;
 
 use crate::street_detail::Piece;
 use crate::survey::Survey;
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 /// The most (m) between two posts of a fence.
 const BAY_M: f64 = 3.0;

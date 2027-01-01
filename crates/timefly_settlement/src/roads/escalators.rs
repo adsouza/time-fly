@@ -17,9 +17,6 @@ const ALONG: f64 = 0.97;
 const SCRAP_M: f64 = 1.5;
 /// A footbridge comes down to the ground this near an escalator's end (m).
 const LANDING_M: f64 = 8.;
-/// Lamps and poles keep this far off an escalator (m).
-const POLE_CLEAR_M: f64 = 0.5;
-
 /// The region's flights of escalators on ground that climbs enough to carry them.
 pub(crate) fn standing(grid: &RegionGrid, settings: &LodSettings) -> Vec<Footprint> {
     let mut flights = escalator::supports(&grid.spec, in_building_window);
@@ -84,15 +81,6 @@ pub(super) fn beside(
         .collect()
 }
 
-/// Whether one of the `flights` stands at `p`, or so near that a pole there would be in the way.
-pub(crate) fn under(p: DVec2, flights: &[Footprint]) -> bool {
-    flights.iter().any(|f| {
-        let off = p - f.centre;
-        off.dot(f.axis).abs() < f.half.x + POLE_CLEAR_M
-            && off.perp_dot(f.axis).abs() < f.half.y + POLE_CLEAR_M
-    })
-}
-
 /// Whether people step on or off one of the `flights` by `p`.
 pub(super) fn landing(p: DVec2, flights: &[Footprint]) -> bool {
     flights.iter().any(|f| {
@@ -150,7 +138,7 @@ mod tests {
         source.escalators = [flight(20., 50., 0.)].into();
         for (x, over) in [(30., true), (60., false)] {
             let p = DVec2::new(x, 0.);
-            let painted = crate::tiles::PaintedGround(&source);
+            let painted = crate::tile_types::PaintedGround(&source);
             assert_eq!(painted.escalator_at(p), over);
             assert_eq!(
                 crate::roads::grades::SourceGround(&source).escalator_at(p),

@@ -106,7 +106,7 @@ SETTLEMENT_DEPS = (
 )
 SETTLEMENT_MEMOS = {
     "roads/grades.rs": "deterministic memo of fitted road grades",
-    "tiles.rs": "cached placement lookup tables",
+    "tile_types.rs": "cached placement lookup tables",
 }
 # The insides of homes: rooms, furniture and the holes their open windows leave in a building's
 # mesh. The settlement scene's `homes` module spawns them; the crate never touches the ECS.
@@ -496,7 +496,7 @@ KNOTS = {
     "timefly_core/settlement": 30,
     "timefly_core/vegetation": 11,
     "timefly_landmarks_kit": 7,
-    "timefly_settlement": 27,
+    "timefly_settlement": 16,
     "timefly_settlement_scene/settlement": 6,
 }
 # The web worker is a small shell of its own; all it keeps and reads for itself is here.

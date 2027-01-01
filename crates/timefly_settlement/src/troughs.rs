@@ -24,11 +24,11 @@ use timefly_core::settlement::{Layout, OrientedRect, Site, SiteCarry};
 use timefly_core::terrain::drawn_ground_m;
 
 use crate::frontages::StreetFrontages;
-use crate::street_detail::{Piece, hash_at};
+use crate::street_detail::Piece;
+use crate::street_kit::hash_at;
 use crate::survey::Survey;
-use crate::tiles::{
+use crate::tile_types::{
     BUILDING_EMBED_M, Band, PlacedBuilding, PlatformFace, SettlementSource, city_landmark,
-    open_spot,
 };
 
 /// Street troughs stand at most one to a square this wide (m), in this share of the squares with
@@ -216,9 +216,9 @@ pub(crate) fn hides(troughs: &SurveyGround, front: &Piece) -> bool {
 }
 
 /// The troughs of a tile.
-pub(crate) fn pieces(tile: &Placed) -> Vec<Piece> {
+pub(crate) fn pieces(tile: &Placed, open: &impl Fn(&OrientedRect, f32) -> bool) -> Vec<Piece> {
     let mut out = tile.in_pens();
-    out.extend(tile.on_streets());
+    out.extend(tile.on_streets(open));
     out
 }
 
@@ -253,7 +253,7 @@ impl Placed<'_> {
         out
     }
 
-    fn on_streets(&self) -> Vec<Piece> {
+    fn on_streets(&self, open: &impl Fn(&OrientedRect, f32) -> bool) -> Vec<Piece> {
         let cells = self.walls_by_cell();
         if cells.is_empty() {
             return Vec::new();
@@ -267,7 +267,7 @@ impl Placed<'_> {
                 .iter()
                 .filter_map(|(_, w)| Some((w, ways.front(w)?)))
                 .take(TRIES)
-                .find_map(|(w, front)| self.stand(aim, w, front, &taken));
+                .find_map(|(w, front)| self.stand(aim, w, front, &taken, open));
             if let Some((piece, rect)) = stood {
                 reserve(&mut taken.standing, &rect);
                 reserve(&mut taken.standing, &before(&rect, HORSE_REACH_M));
@@ -430,6 +430,7 @@ impl Placed<'_> {
         wall: &Wall,
         front: Front,
         taken: &Taken,
+        open: &impl Fn(&OrientedRect, f32) -> bool,
     ) -> Option<(Piece, OrientedRect)> {
         let [a, b] = wall.ends;
         let along = (b - a).normalize();
@@ -450,7 +451,7 @@ impl Placed<'_> {
                     half: [length / 2.0, half_width],
                     yaw,
                 };
-                if let Some(piece) = self.trough(aim.roll, &rect, front, taken) {
+                if let Some(piece) = self.trough(aim.roll, &rect, front, taken, open) {
                     return Some((piece, rect));
                 }
             }
@@ -460,7 +461,14 @@ impl Placed<'_> {
 
     /// The trough on the ground `rect`, its street on its `+z` side, if nothing is in the way of
     /// it or of those who use it.
-    fn trough(&self, roll: f64, rect: &OrientedRect, front: Front, taken: &Taken) -> Option<Piece> {
+    fn trough(
+        &self,
+        roll: f64,
+        rect: &OrientedRect,
+        front: Front,
+        taken: &Taken,
+        open: &impl Fn(&OrientedRect, f32) -> bool,
+    ) -> Option<Piece> {
         let (along, out) = axes(rect.yaw);
         let at = DVec2::from(rect.centre);
         let free = |reach: f64| {
@@ -477,7 +485,7 @@ impl Placed<'_> {
             || taken.standing.overlaps(rect)
             || wet
             || !free(REACH_M)
-            || !open_spot(self.source, self.survey, rect, STREET_SIZE.height)
+            || !open(rect, STREET_SIZE.height)
         {
             return None;
         }
@@ -688,14 +696,17 @@ mod tests {
     fn among(year: i32, buildings: &[PlacedBuilding], survey: &Survey) -> Vec<Piece> {
         let source = flat_source_in(COTSWOLDS.0, COTSWOLDS.1, 30.0, CalendarYear(year));
         let basis = source.grid.spec.frame().basis();
-        pieces(&Placed {
-            source: &source,
-            basis: &basis,
-            survey,
-            buildings,
-            starts: &[],
-            sites: &[],
-        })
+        pieces(
+            &Placed {
+                source: &source,
+                basis: &basis,
+                survey,
+                buildings,
+                starts: &[],
+                sites: &[],
+            },
+            &|r, h| crate::tiles::open_spot(&source, survey, r, h),
+        )
     }
 
     /// A row of houses 8 m wide and deep along a street `clear` m from their fronts, on its north
@@ -833,7 +844,9 @@ mod tests {
                 at: DVec2::ZERO,
                 roll: 0.0001,
             };
-            let (piece, _) = tile.stand(aim, &wall, front, taken)?;
+            let (piece, _) = tile.stand(aim, &wall, front, taken, &|r, h| {
+                crate::tiles::open_spot(tile.source, tile.survey, r, h)
+            })?;
             let (r, horses, at) = parts(&piece);
             assert!((at.y - 30.17).abs() < 1e-3, "on the pavement: {at}");
             assert!(horses.iter().all(|h| (h.y - 30.02).abs() < 1e-3));
@@ -965,14 +978,17 @@ mod tests {
         let mut survey = Survey::default();
         let shift = DVec2::X * 300.0;
         Arc::make_mut(&mut survey.streets).insert(1, a - shift, b - shift, 3.0);
-        let there = pieces(&Placed {
-            source: &source,
-            basis: &source.grid.spec.frame().basis(),
-            survey: &survey,
-            buildings: &moved,
-            starts: &[],
-            sites: &[],
-        });
+        let there = pieces(
+            &Placed {
+                source: &source,
+                basis: &source.grid.spec.frame().basis(),
+                survey: &survey,
+                buildings: &moved,
+                starts: &[],
+                sites: &[],
+            },
+            &|r, h| crate::tiles::open_spot(&source, &survey, r, h),
+        );
         assert!(here.len() >= 2 && here.len() == there.len());
         for piece in &here {
             let (r, horses, _) = parts(piece);

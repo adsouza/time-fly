@@ -19,7 +19,7 @@ use timefly_geom::Builder;
 
 use crate::prelude::*;
 use crate::survey::Survey;
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 /// Tile streaming distances (m).
 pub const SPAWN_M: f64 = 2_200.0;

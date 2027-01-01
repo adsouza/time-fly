@@ -1876,7 +1876,7 @@ pub fn form_meshes() -> Vec<Mesh> {
 /// clay pot its roof.
 pub fn chimney_mesh() -> Mesh {
     let mut b = Builder::default();
-    for (middle, size, pot) in crate::chimneys::PARTS {
+    for (middle, size, pot) in crate::tile_types::PARTS {
         let (middle, half) = (Vec3::from(middle), Vec3::from(size) / 2.0);
         let part = if pot { Part::Roof } else { Part::Wall };
         b.cuboid(middle - half, middle + half, part, part, false);

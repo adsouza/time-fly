@@ -24,7 +24,7 @@ use crate::courts::PlacedCourts;
 use crate::street_signs::seat::{BlockEdge, by_square, pavement_m, stands};
 use crate::street_signs::walls::{Wall, each_outline};
 use crate::survey::Survey;
-use crate::tiles::{PlacedBuilding, SettlementSource};
+use crate::tile_types::{PlacedBuilding, SettlementSource};
 
 /// A dumpster stands at most one to a square of this side (m).
 const SQUARE_M: f64 = 190.0;

@@ -20,7 +20,7 @@ use timefly_core::vegetation::place::{near_drawn_water, open_country};
 
 use crate::prelude::*;
 use crate::survey::Survey;
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 use crate::wind_models::{HUB_AHEAD, LOOKS, SEA_FOOT_M, windmill};
 
 /// Half the side (m) of the ground that a windmill keeps clear, and a turbine.

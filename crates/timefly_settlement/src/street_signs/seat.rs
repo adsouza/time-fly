@@ -11,9 +11,9 @@ use super::canopies::{self, Canopy};
 use super::walls::{Wall, WallEnd, WallEnds, each_outline};
 use super::{corners, highways};
 use crate::frontages::StreetFrontages;
-use crate::street_detail::{CANAL_CLEAR_M, Ground};
+use crate::street_kit::{CANAL_CLEAR_M, Ground};
 use crate::survey::Survey;
-use crate::tiles::{PlacedBuilding, SettlementSource};
+use crate::tile_types::{PlacedBuilding, SettlementSource};
 
 /// A place's signs are looked up once for each square of this side (m).
 const LOOKS_M: f64 = 1000.0;
