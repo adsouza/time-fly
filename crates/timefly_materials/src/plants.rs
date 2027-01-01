@@ -171,10 +171,10 @@ impl bevy_render::render_resource::AsBindGroup for PlantExtension {
         _force_no_bindless: bool,
         output: &mut bevy_render::render_resource::BindGroupBuilder,
     ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
-        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
         use crate::gpu_table::{
             encode_uniform, prepare_sampler, prepare_texture, prepare_uniform_buffer,
         };
+        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
         output.push((
             100,
             prepare_texture(images, &self.palette, TextureViewDimension::D2)?,
@@ -196,11 +196,11 @@ impl bevy_render::render_resource::AsBindGroup for PlantExtension {
         _render_device: &bevy_render::renderer::RenderDevice,
         _force_no_bindless: bool,
     ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
-        use bevy_render::render_resource::{
-            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
-        };
         use crate::gpu_table::{
             sampler_layout_entry, texture_layout_entry, uniform_buffer_layout_entry,
+        };
+        use bevy_render::render_resource::{
+            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
         };
         vec![
             texture_layout_entry(

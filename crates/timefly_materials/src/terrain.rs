@@ -252,10 +252,10 @@ impl bevy_render::render_resource::AsBindGroup for GroundPaint {
         _force_no_bindless: bool,
         output: &mut bevy_render::render_resource::BindGroupBuilder,
     ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
-        use bevy_render::render_resource::TextureViewDimension;
         use crate::gpu_table::{
             encode_uniform, prepare_table_texture, prepare_texture, prepare_uniform_buffer,
         };
+        use bevy_render::render_resource::TextureViewDimension;
         let d2 = TextureViewDimension::D2;
         output.push((100, prepare_table_texture(images, &self.patches)?));
         output.push((101, prepare_texture(images, &self.inner_height, d2)?));
@@ -272,14 +272,8 @@ impl bevy_render::render_resource::AsBindGroup for GroundPaint {
         ));
         output.push((112, prepare_texture(images, &self.landuse, d2)?));
         output.push((113, prepare_texture(images, &self.inner_water, d2)?));
-        output.push((
-            115,
-            prepare_table_texture(images, &self.volcanic_features)?,
-        ));
-        output.push((
-            121,
-            prepare_uniform_buffer(buffers, self.patches.buffer())?,
-        ));
+        output.push((115, prepare_table_texture(images, &self.volcanic_features)?));
+        output.push((121, prepare_uniform_buffer(buffers, self.patches.buffer())?));
         Ok(())
     }
 
@@ -287,10 +281,8 @@ impl bevy_render::render_resource::AsBindGroup for GroundPaint {
         _render_device: &bevy_render::renderer::RenderDevice,
         _force_no_bindless: bool,
     ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
-        use bevy_render::render_resource::{
-            ShaderStages, TextureSampleType, TextureViewDimension,
-        };
         use crate::gpu_table::{texture_layout_entry, uniform_buffer_layout_entry};
+        use bevy_render::render_resource::{ShaderStages, TextureSampleType, TextureViewDimension};
         let f = ShaderStages::FRAGMENT;
         let d2 = TextureViewDimension::D2;
         let f_nf = TextureSampleType::Float { filterable: false };
@@ -405,11 +397,11 @@ impl bevy_render::render_resource::AsBindGroup for TerrainExtension {
         _force_no_bindless: bool,
         output: &mut bevy_render::render_resource::BindGroupBuilder,
     ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
-        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
         use crate::gpu_table::{
             encode_uniform, prepare_sampler, prepare_table_texture, prepare_texture,
             prepare_uniform_buffer,
         };
+        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
         let d2 = TextureViewDimension::D2;
         let arr = TextureViewDimension::D2Array;
         output.push((100, prepare_table_texture(images, &self.patches)?));
@@ -424,10 +416,7 @@ impl bevy_render::render_resource::AsBindGroup for TerrainExtension {
             prepare_sampler(images, &self.natural, SamplerBindingType::Filtering)?,
         ));
         output.push((114, prepare_table_texture(images, &self.rail_cuts)?));
-        output.push((
-            115,
-            prepare_table_texture(images, &self.volcanic_features)?,
-        ));
+        output.push((115, prepare_table_texture(images, &self.volcanic_features)?));
         output.push((116, prepare_texture(images, &self.saved_albedo, arr)?));
         output.push((117, prepare_texture(images, &self.saved_shape, arr)?));
         output.push((118, prepare_texture(images, &self.saved_kinds, arr)?));
@@ -435,10 +424,7 @@ impl bevy_render::render_resource::AsBindGroup for TerrainExtension {
             119,
             prepare_sampler(images, &self.saved_albedo, SamplerBindingType::Filtering)?,
         ));
-        output.push((
-            121,
-            prepare_uniform_buffer(buffers, self.patches.buffer())?,
-        ));
+        output.push((121, prepare_uniform_buffer(buffers, self.patches.buffer())?));
         Ok(())
     }
 
@@ -446,11 +432,11 @@ impl bevy_render::render_resource::AsBindGroup for TerrainExtension {
         _render_device: &bevy_render::renderer::RenderDevice,
         _force_no_bindless: bool,
     ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
-        use bevy_render::render_resource::{
-            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
-        };
         use crate::gpu_table::{
             sampler_layout_entry, texture_layout_entry, uniform_buffer_layout_entry,
+        };
+        use bevy_render::render_resource::{
+            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
         };
         let v = ShaderStages::VERTEX;
         let f = ShaderStages::FRAGMENT;

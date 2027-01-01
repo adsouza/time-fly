@@ -106,23 +106,17 @@ impl bevy_render::render_resource::AsBindGroup for WaterExtension {
         _force_no_bindless: bool,
         output: &mut bevy_render::render_resource::BindGroupBuilder,
     ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
-        use bevy_render::render_resource::TextureViewDimension;
         use crate::gpu_table::{
             encode_uniform, prepare_table_texture, prepare_texture, prepare_uniform_buffer,
         };
+        use bevy_render::render_resource::TextureViewDimension;
         let d2 = TextureViewDimension::D2;
         output.push((100, prepare_table_texture(images, &self.patches)?));
         output.push((101, prepare_texture(images, &self.inner_water, d2)?));
         output.push((102, prepare_texture(images, &self.apron_water, d2)?));
         output.push((103, encode_uniform(render_device, &self.look)));
-        output.push((
-            115,
-            prepare_table_texture(images, &self.volcanic_features)?,
-        ));
-        output.push((
-            121,
-            prepare_uniform_buffer(buffers, self.patches.buffer())?,
-        ));
+        output.push((115, prepare_table_texture(images, &self.volcanic_features)?));
+        output.push((121, prepare_uniform_buffer(buffers, self.patches.buffer())?));
         Ok(())
     }
 
@@ -130,10 +124,8 @@ impl bevy_render::render_resource::AsBindGroup for WaterExtension {
         _render_device: &bevy_render::renderer::RenderDevice,
         _force_no_bindless: bool,
     ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
-        use bevy_render::render_resource::{
-            ShaderStages, TextureSampleType, TextureViewDimension,
-        };
         use crate::gpu_table::{texture_layout_entry, uniform_buffer_layout_entry};
+        use bevy_render::render_resource::{ShaderStages, TextureSampleType, TextureViewDimension};
         let vf = ShaderStages::VERTEX_FRAGMENT;
         let d2 = TextureViewDimension::D2;
         let u = TextureSampleType::Uint;

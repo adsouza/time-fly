@@ -103,11 +103,11 @@ impl bevy_render::render_resource::AsBindGroup for ScatterExtension {
         _force_no_bindless: bool,
         output: &mut bevy_render::render_resource::BindGroupBuilder,
     ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
-        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
         use crate::gpu_table::{
             encode_uniform, prepare_sampler, prepare_table_texture, prepare_texture,
             prepare_uniform_buffer,
         };
+        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
         let d2 = TextureViewDimension::D2;
         output.push((100, prepare_table_texture(images, &self.patches)?));
         output.push((101, encode_uniform(render_device, &self.look)));
@@ -122,10 +122,7 @@ impl bevy_render::render_resource::AsBindGroup for ScatterExtension {
             106,
             prepare_sampler(images, &self.natural, SamplerBindingType::Filtering)?,
         ));
-        output.push((
-            121,
-            prepare_uniform_buffer(buffers, self.patches.buffer())?,
-        ));
+        output.push((121, prepare_uniform_buffer(buffers, self.patches.buffer())?));
         Ok(())
     }
 
@@ -133,11 +130,11 @@ impl bevy_render::render_resource::AsBindGroup for ScatterExtension {
         _render_device: &bevy_render::renderer::RenderDevice,
         _force_no_bindless: bool,
     ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
-        use bevy_render::render_resource::{
-            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
-        };
         use crate::gpu_table::{
             sampler_layout_entry, texture_layout_entry, uniform_buffer_layout_entry,
+        };
+        use bevy_render::render_resource::{
+            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
         };
         let vf = ShaderStages::VERTEX_FRAGMENT;
         let d2 = TextureViewDimension::D2;
