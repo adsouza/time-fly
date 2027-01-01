@@ -5629,6 +5629,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1808, the houses next door, the windows' number, and the sacks; the year is about right; at 1985, the year; which house is missing; the wall.
 
+### Dababiya Quarry (rank 2569)
+
+* Guesses and notes: at 3000 BCE, the face's shape; the man and his bucket; the year; at 2004, the tents; how many people came; that they looked in every country.
+
+### Helwan Observatory (rank 2570)
+
+* Guesses and notes: at 1904, the second dome's place, the windows and the trees; the picture was taken in 1909; whether it was the first is argued about; at 1963, the buildings round it.
+
+### El Bagawat, Kharga (rank 2571)
+
+* Guesses and notes: at 400 CE, each chapel's place and size; fewer are drawn than there are; the year; at 1900, which ones have fallen; the year.
+
+### Dirre Sheikh Hussein (rank 2572)
+
+* Guesses and notes: at 1250, the first tomb's look; why the door is small; the year; at 1790, which tomb is whose, and the wall; the painting; where the shoes go; the year; at 2007, the tents' places; the year, which is the road's; some come by bus.
+
+### Sof Omar Caves (rank 2573)
+
+* Guesses and notes: at 1200, the front's shape; how far the river goes; the year; the fire; at 1900, where the market was, and its year; the camels; at 1972, the year and the boat; the string.
+
+### Abuna Yemata Guh, Tigray (rank 2574)
+
+* Guesses and notes: at 3000 BCE, the rocks' shapes; they're drawn lower than they are; the year; at 550 CE, the year is the legend's; the door and the footholds; what he wanted; at 1450, the year; the babies are well known, but this page doesn't say it; who checked.
+
+### Temple of Yeha (rank 2575)
+
+* Guesses and notes: at 700 BCE, the porch and the roof; the temple's size; which god it was for; the glue; at 550 CE, the roof; the year; at 1949, the new church's look; the piece of paper.
+
+### Ura Kidane Mehret, Lake Tana (rank 2576)
+
+* Guesses and notes: at 1550, the roof, the eggs on top of it and the landing place; the church's exact spot; the boats and how long they last; the year; at 1990, when the tin went on; the hut; how he shows them.
+
+### The Iya, Benin City (rank 2577)
+
+* Guesses and notes: at 1460, how many are digging here; the baskets; the slope; at 1600, the gate's look and the houses; the year; the giraffes are three, if they're tall ones; at 1961, the road and the houses here.
+
+### Kwiambana (rank 2578)
+
+* Guesses and notes: at 1500, the huts and where the gate was; the cattle; the year; at 1810, how much stood; the baboons; the year.
+
+### Niger Delta Mangroves (rank 2579)
+
+* Guesses and notes: at 3000 BCE, the creek's line and each tree; the mudskippers are well known, but this page doesn't say them; the year; at 1910, the village on posts; where the palms were first put; the year is about right; at 2009, where the oil lay; the pipe's line; which trees died.
+
+### Oke Idanre (rank 2580)
+
+* Guesses and notes: at 1700, where the town lies between the hills, which are drawn smaller than they are; the houses; the year; at 1896, the school's look; the steps are drawn larger and fewer; at 1923, which houses are left; why they moved.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

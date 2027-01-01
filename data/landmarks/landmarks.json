@@ -252964,6 +252964,833 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dababiya",
+      "outside_city": true,
+      "rank": 2569,
+      "group": "dababiya",
+      "name": "Dababiya Quarry",
+      "category": "Natural landmarks",
+      "anchor": [
+        25.5,
+        32.531
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "dababiya",
+            "phase": "stripe"
+          },
+          "caption": "see that dark line? Under it's one age, and on top of it's the next one. In the middle everything got hot, all over the world, quite suddenly. It's as thick as a table's tall. He's come for clay",
+          "top_m": 11.4,
+          "sources": [
+            "https://stratigraphy.org/gssps/files/ypresian.pdf (the quarry, its height, the dark bed and its thickness, the pink beds above it, the age, the metal label, and 2004)",
+            "Builder's estimates: the face's shape; the man and his bucket; the year"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dababiya",
+            "phase": "found"
+          },
+          "caption": "some people have looked at stripes like this in every country there is, and they've voted, and this is the best one. They've stuck a label on it. So if anyone asks where it starts, it starts there",
+          "top_m": 11.4,
+          "sources": [
+            "https://stratigraphy.org/gssps/files/ypresian.pdf (the quarry, its height, the dark bed and its thickness, the pink beds above it, the age, the metal label, and 2004)",
+            "Builder's estimates: the tents; how many people came; that they looked in every country"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helwan-observatory",
+      "outside_city": true,
+      "rank": 2570,
+      "group": "helwan-observatory",
+      "name": "Helwan Observatory",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.859,
+        31.343
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1904,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "helwan-observatory",
+            "phase": "comet"
+          },
+          "caption": "it used to be in Cairo, but Cairo kept the lights on. They were the first to catch Halley's comet coming back, on a picture. It was a smudge. They only noticed afterwards, when they went and looked for it",
+          "top_m": 20.4,
+          "sources": [
+            "https://arxiv.org/pdf/1305.2289 (the move from Cairo, the opening of 1904, the building, the dome and the tower, Reynolds's telescope, the plate of 24 August 1909, and the move to Kottamia)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the second dome's place, the windows and the trees; the picture was taken in 1909; whether it was the first is argued about"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "helwan-observatory",
+            "phase": "lights"
+          },
+          "caption": "Cairo's caught up. There are lights all round it now, and you can see nearly nothing. They've moved the looking eighty kilometres further off, and everybody's hoping",
+          "top_m": 20.4,
+          "sources": [
+            "https://arxiv.org/pdf/1305.2289 (the move from Cairo, the opening of 1904, the building, the dome and the tower, Reynolds's telescope, the plate of 24 August 1909, and the move to Kottamia)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the buildings round it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bagawat",
+      "outside_city": true,
+      "rank": 2571,
+      "group": "bagawat",
+      "name": "El Bagawat, Kharga",
+      "category": "Religious buildings",
+      "anchor": [
+        25.4834,
+        30.5552
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          354,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bagawat",
+            "phase": "new"
+          },
+          "caption": "it's a town, with streets and front doors, and everybody in it's dead. There are two hundred and sixty-three houses. In one of them somebody's painted Jonah and the whale, where you could see it lying down",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Bagawat (263 chapels, the years, and Jonah and the whale)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: each chapel's place and size; fewer are drawn than there are; the year"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bagawat",
+            "phase": "quiet"
+          },
+          "caption": "nobody's moved in since. Some of the roofs have come off, so they've got the sky now. I went in one. It was very tidy, and I said excuse me when I left",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Bagawat (263 chapels, the years, and Jonah and the whale)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which ones have fallen; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheikh-hussein",
+      "outside_city": true,
+      "rank": 2572,
+      "group": "sheikh-hussein",
+      "name": "Dirre Sheikh Hussein",
+      "category": "Religious buildings",
+      "anchor": [
+        7.74666,
+        40.70735
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          274,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-hussein",
+            "phase": "first"
+          },
+          "caption": "there was a kind man called Hussein, and this is where he is. The door's very small. It's so everybody comes in the same way, and nobody comes in tall",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sheikh_Hussein (the saint, the numbers of pilgrims, the sticks, the small door, the ponds and the two fig trees)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first tomb's look; why the door is small; the year"
+          ]
+        },
+        {
+          "from": 1790,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-hussein",
+            "phase": "white"
+          },
+          "caption": "the Emir of Harar's come and built one for somebody else, next door. They paint them white every time they look tired. There are two fig trees by the gate, and that's where you leave your shoes",
+          "top_m": 18.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sheikh_Hussein (the saint, the numbers of pilgrims, the sticks, the small door, the ponds and the two fig trees)",
+            "https://qantara.de/en/photo-essay/ethiopias-sheikh-hussein-mecca-poor (bare feet, the forked sticks, the tents, the horn, and the painted faces)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which tomb is whose, and the wall; the painting; where the shoes go; the year"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-hussein",
+            "phase": "crowd"
+          },
+          "caption": "fifty thousand people have come, twice a year, on foot, and then it all goes quiet. Everyone's got a stick with a fork at the top. It isn't for anything. It's so you can tell",
+          "top_m": 18.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sheikh_Hussein (the saint, the numbers of pilgrims, the sticks, the small door, the ponds and the two fig trees)",
+            "https://qantara.de/en/photo-essay/ethiopias-sheikh-hussein-mecca-poor (bare feet, the forked sticks, the tents, the horn, and the painted faces)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tents' places; the year, which is the road's; some come by bus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sof-omar",
+      "outside_city": true,
+      "rank": 2573,
+      "group": "sof-omar",
+      "name": "Sof Omar Caves",
+      "category": "Natural landmarks",
+      "anchor": [
+        6.90653,
+        40.84536
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          266,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sof-omar",
+            "phase": "omar"
+          },
+          "caption": "the river's gone in through the front door. It doesn't come out for over a kilometre. A man called Omar's living in there with his daughter, and he says it's very peaceful, if you like water",
+          "top_m": 32.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sof_Omar_Caves (the length, the forty-two entrances, the river, and the holy man and his daughter)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the front's shape; how far the river goes; the year; the fire"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sof-omar",
+            "phase": "market"
+          },
+          "caption": "there's a market on the roof. You can buy a camel, and underneath you there's a room fifty metres high with nobody in it. The camels stand very still. I think they know",
+          "top_m": 32.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sof_Omar_Caves (the length, the forty-two entrances, the river, and the holy man and his daughter)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the market was, and its year; the camels"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sof-omar",
+            "phase": "lamps"
+          },
+          "caption": "some people have gone in with a rubber boat and a lot of string. They've found fifteen kilometres of it, and forty-two doors, and they say only about four of them are any use",
+          "top_m": 32.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sof_Omar_Caves (the length, the forty-two entrances, the river, and the holy man and his daughter)",
+            "Builder's estimates: the year and the boat; the string"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abuna-yemata-guh",
+      "outside_city": true,
+      "rank": 2574,
+      "group": "abuna-yemata-guh",
+      "name": "Abuna Yemata Guh, Tigray",
+      "category": "Religious buildings",
+      "anchor": [
+        13.91528,
+        39.34306
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          274,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "abuna-yemata-guh",
+            "phase": "quiet"
+          },
+          "caption": "there isn't anything up there. There's a ledge, and then there isn't a ledge. You'd have to be very religious, or a bird",
+          "top_m": 109.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abuna_Yemata_Guh (the height, the climb, the bridge, the paintings and their age, and that nobody has fallen)",
+            "Builder's estimates: the rocks' shapes; they're drawn lower than they are; the year"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abuna-yemata-guh",
+            "phase": "carve"
+          },
+          "caption": "Father Yemata wanted somewhere he wouldn't be bothered. So he's gone up a cliff, and along the edge, and cut a church in it. Now people come to ask him how he got there",
+          "top_m": 109.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abuna_Yemata_Guh (the height, the climb, the bridge, the paintings and their age, and that nobody has fallen)",
+            "Builder's estimates: the year is the legend's; the door and the footholds; what he wanted"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "abuna-yemata-guh",
+            "phase": "visit"
+          },
+          "caption": "they've painted the ceiling. There are nine saints looking down at you, and two hundred metres looking up. They take the babies along that ledge to be christened. Nobody's ever fallen off. They've checked",
+          "top_m": 109.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abuna_Yemata_Guh (the height, the climb, the bridge, the paintings and their age, and that nobody has fallen)",
+            "Builder's estimates: the year; the babies are well known, but this page doesn't say it; who checked"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yeha",
+      "outside_city": true,
+      "rank": 2575,
+      "group": "yeha",
+      "name": "Temple of Yeha",
+      "category": "Religious buildings",
+      "anchor": [
+        14.286,
+        39.019
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yeha",
+            "phase": "moon"
+          },
+          "caption": "they haven't used any glue. The stones just fit, all of them, all the way up. They did it for the moon, and the moon's never said anything, but it does come round and look",
+          "top_m": 18.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yeha (the temple's age, its time as a church, and the new church of 1948 to 1949)",
+            "https://whc.unesco.org/en/tentativelists/6477 (the temple)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the porch and the roof; the temple's size; which god it was for; the glue"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "yeha",
+            "phase": "church"
+          },
+          "caption": "it's a church now. They didn't have to do much. They changed who it was for, and put a lid on",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yeha (the temple's age, its time as a church, and the new church of 1948 to 1949)",
+            "Builder's estimates: the roof; the year"
+          ]
+        },
+        {
+          "from": 1949,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "yeha",
+            "phase": "still"
+          },
+          "caption": "they've built another church, just there, and it's got a tin roof. The old one hasn't got a roof at all. It's two thousand six hundred years old, and you still couldn't get a piece of paper in the crack",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yeha (the temple's age, its time as a church, and the new church of 1948 to 1949)",
+            "https://whc.unesco.org/en/tentativelists/6477 (the temple)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the new church's look; the piece of paper"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ura-kidane-mehret",
+      "outside_city": true,
+      "rank": 2576,
+      "group": "ura-kidane-mehret",
+      "name": "Ura Kidane Mehret, Lake Tana",
+      "category": "Religious buildings",
+      "anchor": [
+        11.6882,
+        37.338
+      ],
+      "yaw_deg": 73,
+      "footprint": {
+        "rect": [
+          250,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ura-kidane-mehret",
+            "phase": "thatch"
+          },
+          "caption": "it's round, so there isn't a corner to be naughty in. The boats are made out of paper, or what paper's made out of, and they last about a month, and then you make another one",
+          "top_m": 21.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ura_Kidane_Mehret (the founder, the round church, its pictures, and the crowns in the treasury)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the roof, the eggs on top of it and the landing place; the church's exact spot; the boats and how long they last; the year"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ura-kidane-mehret",
+            "phase": "tin"
+          },
+          "caption": "it's got a tin roof now, and when it rains nobody can hear the priest. In the hut next door there are four kings' crowns. He gets them out if you ask, and holds one up, and puts it back",
+          "top_m": 21.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ura_Kidane_Mehret (the founder, the round church, its pictures, and the crowns in the treasury)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: when the tin went on; the hut; how he shows them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "benin-iya",
+      "outside_city": true,
+      "rank": 2577,
+      "group": "benin-iya",
+      "name": "The Iya, Benin City",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        6.3286,
+        5.6189
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          266,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1460,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "benin-iya",
+            "phase": "dig"
+          },
+          "caption": "the king wants a ditch. He wants it twelve kilometres long, and it goes all the way round and comes back. You take a basket of hole, and you put it on the hill. That's the whole job",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Benin_Moat (the year, the length, the depth, how long the digging would take, the nine gates, and how much has gone)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how many are digging here; the baskets; the slope"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "benin-iya",
+            "phase": "gate"
+          },
+          "caption": "from the bottom of the ditch to the top of the bank's as high as five giraffes, nearly. There are nine gates, and they shut them at night. All the houses are red, and polished",
+          "top_m": 29.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Benin_Moat (the year, the length, the depth, how long the digging would take, the nine gates, and how much has gone)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the gate's look and the houses; the year; the giraffes are three, if they're tall ones"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "benin-iya",
+            "phase": "now"
+          },
+          "caption": "they've made it a monument, so you aren't allowed to fill it in. People have been filling it in. There's a road through, and some of it's somebody's garden, and trees have got the rest",
+          "top_m": 26.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Benin_Moat (the year, the length, the depth, how long the digging would take, the nine gates, and how much has gone)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the road and the houses here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kwiambana",
+      "outside_city": true,
+      "rank": 2578,
+      "group": "kwiambana",
+      "name": "Kwiambana",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        11.0867,
+        6.5608
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          442,
+          370
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kwiambana",
+            "phase": "town"
+          },
+          "caption": "it's a hill with two tops and a town round its ankles. There's a ditch, then a bank, then a wall, and the wall's got little holes in for looking out of and for something else",
+          "top_m": 43.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kwiambana (the hill with two tops, the ditch and bank, the wall with its loopholes, the houses, and its end)",
+            "Builder's estimates: the huts and where the gate was; the cattle; the year"
+          ]
+        },
+        {
+          "from": 1810,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kwiambana",
+            "phase": "left"
+          },
+          "caption": "there was a war and everybody went. The wall hasn't been told. It's still going all the way round, and nobody's got in, apart from the baboons, and they came over the top",
+          "top_m": 43.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kwiambana (the hill with two tops, the ditch and bank, the wall with its loopholes, the houses, and its end)",
+            "Builder's estimates: how much stood; the baboons; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "niger-delta",
+      "outside_city": true,
+      "rank": 2579,
+      "group": "niger-delta",
+      "name": "Niger Delta Mangroves",
+      "category": "Natural landmarks",
+      "anchor": [
+        4.62,
+        7.27
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          266,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "niger-delta",
+            "phase": "quiet"
+          },
+          "caption": "the trees are up on their fingers because of the mud. They breathe through them. Those small things walking about are fish. They've got as far as the mud and they're having a think",
+          "top_m": 13.8,
+          "sources": [
+            "https://news.mongabay.com/2022/08/niger-delta-mangroves-in-grave-danger-from-oil-spills-extraction-invasive-species/ (the breathing roots, why the nipa palm was planted, and the oil in Bodo Creek)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the creek's line and each tree; the mudskippers are well known, but this page doesn't say them; the year"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "niger-delta",
+            "phase": "palm"
+          },
+          "caption": "somebody's brought a palm from the other side of the world to hold the mud still. It doesn't have a trunk. It holds the mud beautifully. It's started holding everything else",
+          "top_m": 13.8,
+          "sources": [
+            "https://news.mongabay.com/2022/08/niger-delta-mangroves-in-grave-danger-from-oil-spills-extraction-invasive-species/ (the breathing roots, why the nipa palm was planted, and the oil in Bodo Creek)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the village on posts; where the palms were first put; the year is about right"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "niger-delta",
+            "phase": "oil"
+          },
+          "caption": "a pipe broke, and it went on being broken. There's oil all over the creek. The trees can't breathe with it on. It looks like a rainbow, and everybody's stopped fishing",
+          "top_m": 13.8,
+          "sources": [
+            "https://news.mongabay.com/2022/08/niger-delta-mangroves-in-grave-danger-from-oil-spills-extraction-invasive-species/ (the breathing roots, why the nipa palm was planted, and the oil in Bodo Creek)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the oil lay; the pipe's line; which trees died"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "idanre",
+      "outside_city": true,
+      "rank": 2580,
+      "group": "idanre",
+      "name": "Oke Idanre",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        7.1035,
+        5.0945
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          502,
+          442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "idanre",
+            "phase": "town"
+          },
+          "caption": "everyone lives on top, because nobody can be bothered to come up and fight them. There's a king, with a door, and the queen's got her own door, and then there's one for you",
+          "top_m": 105.4,
+          "sources": [
+            "https://guardian.ng/?p=2866495 (the 682 steps, the palace and its doors, the court, the school of 1896, and the move down in 1923)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the town lies between the hills, which are drawn smaller than they are; the houses; the year"
+          ]
+        },
+        {
+          "from": 1896,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "idanre",
+            "phase": "school"
+          },
+          "caption": "they've opened a school up here. It's six hundred and eighty-two steps. If you've left your book at the bottom, you've left it",
+          "top_m": 105.4,
+          "sources": [
+            "https://guardian.ng/?p=2866495 (the 682 steps, the palace and its doors, the court, the school of 1896, and the move down in 1923)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the school's look; the steps are drawn larger and fewer"
+          ]
+        },
+        {
+          "from": 1923,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "idanre",
+            "phase": "quiet"
+          },
+          "caption": "they've all moved down to the bottom. They lived up here eight hundred years, and then somebody must have carried something heavy. The palace is still here, with its three doors, and you can use any of them",
+          "top_m": 105.4,
+          "sources": [
+            "https://guardian.ng/?p=2866495 (the 682 steps, the palace and its doors, the court, the school of 1896, and the move down in 1923)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which houses are left; why they moved"
+          ]
+        }
+      ]
     }
   ]
 }

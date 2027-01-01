@@ -1467,6 +1467,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2566 | Roda Nilometer, 30.00693, 31.225 | From 861 CE: a square pit with a marked column in water. From 1900: a pointed roof over it. |
 | 2567 | Waterwheels of Fayoum, 29.3085, 30.84 | From 250 BCE: four wooden wheels in a canal with palms. From 1900: the same, black with tar. |
 | 2568 | Amasyali House, Rosetta, 31.40364, 30.41968 | From 1808: three tall striped brick houses with wooden windows. From 1985: two of them. |
+| 2569 | Dababiya Quarry, 25.5, 32.531 | From 3000 BCE: a low grey face with a dark stripe and three pink ones, and a man with a pot. From 2004: the same with a small yellow label and two tents. |
+| 2570 | Helwan Observatory, 29.859, 31.343 | From 1904: a pale building round a courtyard with a silver dome and a square tower. From 1963: houses with lit windows all round it. |
+| 2571 | El Bagawat, Kharga, 25.4834, 30.5552 | From 400 CE: a hill of small domed houses with streets between them. From 1900: the same, browner, with some roofs gone. |
+| 2572 | Dirre Sheikh Hussein, 7.74666, 40.70735 | From 1250: one white tomb and two big trees. From 1790: five white tombs in a white wall. From 2007: a crowd with forked sticks, and tents. |
+| 2573 | Sof Omar Caves, 6.90653, 40.84536 | From 1200: a river going into a tall cave, and a fire. From 1900: camels and a market on top. From 1972: a rubber boat and a tent. |
+| 2574 | Abuna Yemata Guh, Tigray, 13.91528, 39.34306 | From 3000 BCE: tall red pillars of rock. From 550 CE: a door high up on the side of one. From 1450: people on the ledge. |
+| 2575 | Temple of Yeha, 14.286, 39.019 | From 700 BCE: a tall stone box with a porch. From 550 CE: a thatched roof on it. From 1949: no roof, and a church next door. |
+| 2576 | Ura Kidane Mehret, Lake Tana, 11.6882, 37.338 | From 1550: a big round thatched church by a lake, and narrow boats. From 1990: the same with a tin roof. |
+| 2577 | The Iya, Benin City, 6.3286, 5.6189 | From 1460: crowds digging a red ditch. From 1600: a gate through the bank, and long red houses. From 1961: trees on the bank, and a road through it. |
+| 2578 | Kwiambana, 11.0867, 6.5608 | From 1500: a hill with two tops, and round huts inside a wall. From 1810: the wall broken and the huts gone. |
+| 2579 | Niger Delta Mangroves, 4.62, 7.27 | From 3000 BCE: small trees standing on their roots along a creek. From 1910: houses on posts, and palms with no trunks. From 2009: dark oil on the water. |
+| 2580 | Oke Idanre, 7.1035, 5.0945 | From 1700: a long stair up to thatched houses between bald hills. From 1896: a school. From 1923: most of the houses gone. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

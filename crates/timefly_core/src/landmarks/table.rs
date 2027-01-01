@@ -183,6 +183,7 @@ use std::sync::LazyLock;
 /// Lakes and temples of Kenya and Egypt: 2532–2544.
 /// Castles, tombs and birds of the deserts of Egypt: 2545–2556.
 /// Temples, monasteries and deserts of Egypt: 2557–2568.
+/// Cliffs, churches and creeks of Egypt, Ethiopia and Nigeria: 2569–2580.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
