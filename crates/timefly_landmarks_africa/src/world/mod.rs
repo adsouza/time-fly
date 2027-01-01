@@ -28,6 +28,7 @@ mod catherine;
 mod classical_africa;
 mod coast;
 mod congo;
+mod echoes;
 mod grassland;
 mod gulfs;
 mod historic;
@@ -36,13 +37,18 @@ mod limpopo;
 mod lofty;
 mod maghreb;
 mod medieval;
+mod mesas;
+mod mirages;
 mod moons;
+mod oases;
 mod pylons;
+mod ramparts;
 mod rift;
 mod royal_tombs;
 mod sands;
 mod savanna;
 mod stelae;
+mod stopovers;
 mod thebes;
 mod tides;
 mod zanj;
@@ -72,6 +78,12 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| rift::build(s, id))
         .or_else(|| lofty::build(s, id))
         .or_else(|| callers::build(s, id))
+        .or_else(|| stopovers::build(s, id))
+        .or_else(|| oases::build(s, id))
+        .or_else(|| mirages::build(s, id))
+        .or_else(|| mesas::build(s, id))
+        .or_else(|| echoes::build(s, id))
+        .or_else(|| ramparts::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

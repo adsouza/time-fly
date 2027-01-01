@@ -1873,6 +1873,42 @@ uMgungundlovu; Phoenix Settlement, Inanda; Lake Chad; Gombe Stream; Gorillas, Cr
 twelve are in one module. The models are in
 [`world/callers/`](../../crates/timefly_landmarks_africa/src/world/callers/mod.rs).
 
+**Woods, mosques and ruins of Tanzania and Morocco (ranks 2593 to 2603)** is the one hundred and sixth group: Jozani
+Forest; Amani; The Caravanserai, Bagamoyo; Tendaguru; Moulay Idriss Zerhoun; The Great Mosque of Taza; The Mosque of
+Tinmal; Lixus; El Gour; The Cave of Pigeons, Taforalt; and God's Bridge, Akchour. All eleven are in one module. The
+models are in
+[`world/stopovers/`](../../crates/timefly_landmarks_africa/src/world/stopovers/mod.rs).
+
+**Oases, towers and tombs of Morocco and Algeria (ranks 2604 to 2615)** is the one hundred and seventh group: Dragon
+Trees, Jbel Imzi; Khnifiss Lagoon; Monk Seals, Cabo Blanco; The Stone Minaret, Figuig; The Clock Tower, Casablanca;
+Tighmert Oasis; Our Lady of Victories, Tetouan; Aghem n'Draa; Augustine's Olive Tree, Souk Ahras; The Old Town of
+Boussemghoun; The Medracen; and The Balconies of Ghoufi. All twelve are in one module. The models are in
+[`world/oases/`](../../crates/timefly_landmarks_africa/src/world/oases/mod.rs).
+
+**Mountains, gardens and a salt lake of Algeria and Tunisia (ranks 2616 to 2627)** is the one hundred and eighth
+group: Garet el Djenoun; The Great Mosque of Nedroma; Lake Tonga; Tikjda, the Djurdjura; The Arch of Caracalla,
+Tebessa; Taghit; The Sunk Gardens of the Souf; The Stags of El Feija; The Oryx of Bou Hedma; Chott el Djerid; The
+Oasis of Gabes; and Kbor Klib. All twelve are in one module. The models are in
+[`world/mirages/`](../../crates/timefly_landmarks_africa/src/world/mirages/mod.rs).
+
+**Temples, walls and hills of Tunisia, and two in Madagascar (ranks 2628 to 2639)** is the one hundred and ninth
+group: The Water Temple of Zaghouan; The Yellow Hill of Chemtou; Tisavar, Ksar Ghilane; The Walls of Sfax; Jebel
+Tebaga; The Red Line of El Kef; Jugurtha's Table; Ksar Ouled Soltane; The Snail Heap of El Mekta; The Three Temples of
+Sbeitla; The Works at Mantasoa; and The Church at Ambodifotatra. All twelve are in one module. The models are in
+[`world/mesas/`](../../crates/timefly_landmarks_africa/src/world/mesas/mod.rs).
+
+**Islands, caves, ditches and salt of Madagascar and Uganda (ranks 2640 to 2650)** is the one hundred and tenth group:
+Nosy Lonjo; Nosy Iranja; The Black Indri of Anjanaharibe; A Mahafaly Tomb; The Queen's Palace, Antananarivo; The
+Ditches of Bigo; The Two Heaps of Ntusi; The Salt Gardens of Kibiro; The Nyero Rocks; Kitum Cave, Mount Elgon; and
+Garama Cave, Mgahinga. All eleven are in one module. The models are in
+[`world/echoes/`](../../crates/timefly_landmarks_africa/src/world/echoes/mod.rs).
+
+**Walls, cliffs and roofs of Uganda, Zimbabwe and Senegal (ranks 2651 to 2662)** is the one hundred and eleventh
+group: Palabek Stone Fort; Naletale; The Pits and Steps of Ziwa; The Chilojo Cliffs; The Bat Rock of Mavhuradonha;
+Mount Binga, Chimanimani; The Hydrobase, Saint-Louis; The Church at Carabane; Sarpan, the Madeleine Islands; Podor
+Fort; The Rain House, Enampore; and The Mounds of Cekeen. All twelve are in one module. The models are in
+[`world/ramparts/`](../../crates/timefly_landmarks_africa/src/world/ramparts/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

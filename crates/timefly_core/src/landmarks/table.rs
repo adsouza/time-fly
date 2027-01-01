@@ -185,6 +185,12 @@ use std::sync::LazyLock;
 /// Temples, monasteries and deserts of Egypt: 2557–2568.
 /// Cliffs, churches and creeks of Egypt, Ethiopia and Nigeria: 2569–2580.
 /// Caves, walls and apes of Nigeria, Tanzania and South Africa: 2581–2592.
+/// Woods, mosques and ruins of Tanzania and Morocco: 2593–2603.
+/// Oases, towers and tombs of Morocco and Algeria: 2604–2615.
+/// Mountains, gardens and a salt lake of Algeria and Tunisia: 2616–2627.
+/// Temples, walls and hills of Tunisia, and two in Madagascar: 2628–2639.
+/// Islands, caves, ditches and salt of Madagascar and Uganda: 2640–2650.
+/// Walls, cliffs and roofs of Uganda, Zimbabwe and Senegal: 2651–2662.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

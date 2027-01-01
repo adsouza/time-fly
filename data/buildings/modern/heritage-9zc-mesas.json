@@ -1,0 +1,11 @@
+[{"id": "zaghouan", "center": [36.3871, 10.1311], "half_width_m": 5000, "sheds": true, "models": ["zaghouan-temple"]},
+ {"id": "chemtou", "center": [36.4929, 8.58], "half_width_m": 5000, "sheds": true, "models": ["chemtou-hill"]},
+ {"id": "ksar-ghilane", "center": [33.0086, 9.6162], "half_width_m": 5000, "sheds": true, "models": ["tisavar-fort"]},
+ {"id": "sfax", "center": [34.7347, 10.7623], "half_width_m": 5000, "sheds": true, "models": ["sfax-walls"]},
+ {"id": "jebel-tebaga", "center": [33.4042, 10.1758], "half_width_m": 5000, "sheds": true, "models": ["jebel-tebaga"]},
+ {"id": "kef-boundary", "center": [36.1537, 8.6486], "half_width_m": 5000, "sheds": true, "models": ["kef-boundary"]},
+ {"id": "jugurtha-table", "center": [35.7439, 8.3802], "half_width_m": 5000, "sheds": true, "models": ["jugurtha-table"]},
+ {"id": "ouled-soltane", "center": [32.7884, 10.5152], "half_width_m": 5000, "sheds": true, "models": ["ouled-soltane"]},
+ {"id": "el-mekta", "center": [34.5288, 8.731], "half_width_m": 5000, "sheds": true, "models": ["el-mekta"]},
+ {"id": "mantasoa", "center": [-19.0125, 47.832], "half_width_m": 5000, "sheds": true, "models": ["mantasoa-works"]},
+ {"id": "ambodifotatra", "center": [-17.0059, 49.8491], "half_width_m": 5000, "sheds": true, "models": ["sainte-marie-church"]}]

@@ -1,0 +1,11 @@
+[{"id": "nosy-lonjo", "center": [-12.3027, 49.3192], "half_width_m": 5000, "sheds": true, "models": ["nosy-lonjo"]},
+ {"id": "nosy-iranja", "center": [-13.6, 47.8203], "half_width_m": 5000, "sheds": true, "models": ["nosy-iranja"]},
+ {"id": "anjanaharibe", "center": [-14.735, 49.49], "half_width_m": 5000, "sheds": true, "models": ["anjanaharibe"]},
+ {"id": "ampanihy", "center": [-24.72, 44.7], "half_width_m": 5000, "sheds": true, "models": ["mahafaly-tomb"]},
+ {"id": "antananarivo", "center": [-18.9237, 47.5321], "half_width_m": 5000, "sheds": true, "models": ["manjakamiadana"]},
+ {"id": "bigo", "center": [0.1532, 31.2612], "half_width_m": 5000, "sheds": true, "models": ["bigo-ditches"]},
+ {"id": "ntusi", "center": [0.0505, 31.2165], "half_width_m": 5000, "sheds": true, "models": ["ntusi-mounds"]},
+ {"id": "kibiro", "center": [1.6765, 31.2561], "half_width_m": 5000, "sheds": true, "models": ["kibiro-salt"]},
+ {"id": "nyero", "center": [1.4715, 33.8462], "half_width_m": 5000, "sheds": true, "models": ["nyero-rocks"]},
+ {"id": "kitum-cave", "center": [1.031, 34.756], "half_width_m": 5000, "sheds": true, "models": ["kitum-cave"]},
+ {"id": "mgahinga", "center": [-1.3573, 29.6315], "half_width_m": 5000, "sheds": true, "models": ["garama-cave"]}]

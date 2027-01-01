@@ -506,7 +506,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 2205
+    assert len(assigned) == 2270
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -857,6 +857,24 @@ def test_mapped_buildings_around_models():
         "cross-river-gorillas",
         "gashaka-gumti",
         "lake-chad",
+        # No house for a kilometre: dragon trees, a lagoon, seals, two towers, a church, two.
+        "ajgal-dragon-trees",
+        "cabo-blanco-seals",
+        "khnifiss",
+        "aghem-draa",
+        # No house for a kilometre: two mountains, a lake, a mosque, an arch, two desert towns.
+        "garet-el-djenoun",
+        "chott-el-djerid",
+        # No house for a kilometre: two islands, a wood, a tomb and a palace of Madagascar, and.
+        "anjanaharibe",
+        "nosy-lonjo",
+        "kitum-cave",
+        # No house for a kilometre: a stone fort of Uganda, two stone towns, red cliffs, a rock.
+        "chilojo-cliffs",
+        "sarpan",
+        "mount-binga",
+        "mavhuradonha",
+        "cekeen-tumuli",
     }
 
 
@@ -875,7 +893,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 2314
+    assert len(routes) == len(audit["approaches"]) == 2379
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

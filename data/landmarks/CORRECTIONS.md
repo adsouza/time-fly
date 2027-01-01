@@ -5725,6 +5725,286 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 3000 BCE, the tree, the sticks and who does what with them; the year; at 2000, the huts' look and place; the year is about right.
 
+### Jozani Forest (rank 2593)
+
+* Guesses and notes: at 3000 BCE, who's in the clearing; the year; at 1985, the charcoal heap's place; the sign; the year is about right.
+
+### Amani (rank 2594)
+
+* Guesses and notes: at 1892, the rock, the tent; that it was for his father is the usual story, and isn't on this page; the year; at 1902, the house's look; where the rows are; the frogs' noise.
+
+### The Caravanserai, Bagamoyo (rank 2595)
+
+* Guesses and notes: at 1860, the huts and who's sitting where; the singing; the year; at 1895, where the ten roofs stood; the building's year isn't known; at 1990, the roof's colour; the sign's place; the year.
+
+### Tendaguru (rank 2596)
+
+* Guesses and notes: at 1906, the falling over; what people knew; where the bones lay; at 1909, the pits' places and sizes; the roofs over them; at 1931, how the pits look; that bones are left is a guess from the later digs.
+
+### Moulay Idriss Zerhoun (rank 2597)
+
+* Guesses and notes: at 791 CE, the first tomb's look; the houses; what he died of is the old story; at 1721, the roofs' plan; the town's houses; the minaret is drawn square, and the town also has a round one of 1939; the bar.
+
+### The Great Mosque of Taza (rank 2598)
+
+* Guesses and notes: at 1142, the first building's size; which corner the tower's on; the houses; who copied it; at 1292, the domes' places and the yard's size; where people sit.
+
+### The Mosque of Tinmal (rank 2599)
+
+* Guesses and notes: at 1148, the roofs and the points on the walls; the tower's first height; at 1700, the year; how much had gone; at 2023, which walls stand, and the scaffold; that the pieces were kept, and how many they know.
+
+### Lixus (rank 2600)
+
+* Guesses and notes: at 700 BCE, the houses, the ships and the shore; whether Pliny came himself; at 60 CE, where each tank is, how many are drawn, and the sheds; why the town's up there; at 550 CE, how high they stand; the river; the cows.
+
+### El Gour (rank 2601)
+
+* Guesses and notes: at 300 BCE, the top's shape; who it's for isn't known; the people; the year; at 1000, how it wore down, and when; the cows.
+
+### The Cave of Pigeons, Taforalt (rank 2602)
+
+* Guesses and notes: at 13000 BCE, the cave's shape; the fires' places; why they're close together; at 1951, the squares, the tent and the boxes' labels.
+
+### God's Bridge, Akchour (rank 2603)
+
+* Guesses and notes: at 3000 BCE, the gorge's shape, the bridge's length; the year; at 2004, the path, the people and the sign; the year is the park's.
+
+### Dragon Trees, Jbel Imzi (rank 2604)
+
+* Guesses and notes: at 1000 BCE, what's painted, and where; the year; at 1996, this cliff, and where each tree is; that nobody asked.
+
+### Khnifiss Lagoon (rank 2605)
+
+* Guesses and notes: at 1478, the tower's height and look, the ship and the camels; at 1524, how much stood; the dune; at 2006, the island's shape and place, the boats; what the flamingos thought.
+
+### Monk Seals, Cabo Blanco (rank 2606)
+
+* Guesses and notes: at 1300, this beach and how many; the year; at 1700, the caves' shape; the year; at 1997, the tent and where they're counting from.
+
+### The Stone Minaret, Figuig (rank 2607)
+
+* Guesses and notes: at 1147, the mosque and the houses; the year is one of two; at 1283, the houses and the palms; the year is worked out from the two dates given; who looks at the clock.
+
+### The Clock Tower, Casablanca (rank 2608)
+
+* Guesses and notes: at 1937, the tower's height and its corner, the third garden, which isn't drawn, the fountain and the pigeons.
+
+### Tighmert Oasis (rank 2609)
+
+* Guesses and notes: at 1850, the house's plan and its age, the tents, what's on which camel; at 2003, the sign; the year.
+
+### Our Lady of Victories, Tetouan (rank 2610)
+
+* Guesses and notes: at 1927, the colours, the bell tower's look and the round garden; what the architect liked; another page says 1919.
+
+### Aghem n'Draa (rank 2611)
+
+* Guesses and notes: at 1000, the rooms, the towers and the wall's height; the year; at 1900, how much stands; the year.
+
+### Augustine's Olive Tree, Souk Ahras (rank 2612)
+
+* Guesses and notes: at 370 CE, the tree's size and the houses; the pears are from his own book, which isn't on these pages; whether he sat here at all; at 1843, the small domed building, the wall and the houses, which are of a later date; the hill's exact place.
+
+### The Old Town of Boussemghoun (rank 2613)
+
+* Guesses and notes: at 1781, each house, the tower and the gate; where the jar was; at 1982, which houses fell; the year is about right.
+
+### The Medracen (rank 2614)
+
+* Guesses and notes: at 300 BCE, how the top was finished, the platform and the people; the year; at 1850, the fallen stones and the sheep; the year; the mending was in 2006.
+
+### The Balconies of Ghoufi (rank 2615)
+
+* Guesses and notes: at 1400, each house and the shelves of rock; the lock; the year; at 1975, how much has fallen, the white house; who leans on the wall.
+
+### Garet el Djenoun (rank 2616)
+
+* Guesses and notes: at 1500, the trees on top, the noise and the fire; the real one is seven hundred metres of rock, and this is a small one; the year; at 1935, the way they went and how many are on the rope; what the spirits were doing.
+
+### The Great Mosque of Nedroma (rank 2617)
+
+* Guesses and notes: at 1145, the size of the court, the doors and the houses; at 1348, the tower's height, its pattern and which corner it's in.
+
+### Lake Tonga (rank 2618)
+
+* Guesses and notes: at 3000 BCE, this corner of the lake, which is really two and a half kilometres across; the year; at 1930, where the ditch is, and who's digging; the year; at 1983, the hut; how the lake felt; the year is about right.
+
+### Tikjda, the Djurdjura (rank 2619)
+
+* Guesses and notes: at 8000 BCE, which cedars, and how many apes; the year; at 1950, the houses' look and how many; the year; the sandwiches.
+
+### The Arch of Caracalla, Tebessa (rank 2620)
+
+* Guesses and notes: at 214 CE, the little shrines' look, the roof and the houses; people still argue about what was on top; at 535 CE, how much wall, the two towers and the door itself; the year is about right; at 1850, the trees and the houses; the year.
+
+### Taghit (rank 2621)
+
+* Guesses and notes: at 1300, each house and how high the dune is; the year; how long it takes; at 1903, where the tents were, and the fort's look; at 1904, what's been built since isn't drawn; the humming.
+
+### The Sunk Gardens of the Souf (rank 2622)
+
+* Guesses and notes: at 1450, how many people and the way up; the year; at 1850, how many holes here, and the houses with domes; the year; at 1990, which one drowned and which dried; the year is about right.
+
+### The Stags of El Feija (rank 2623)
+
+* Guesses and notes: at 5000 BCE, this clearing, and how many; the year; at 1990, the fence, the house and how many; which side's the good one.
+
+### The Oryx of Bou Hedma (rank 2624)
+
+* Guesses and notes: at 3000 BCE, how many, and each tree; the year; at 1906, the goats, and how many trees were left; at 1985, the boxes and how many; the aeroplane; what it's thinking.
+
+### Chott el Djerid (rank 2625)
+
+* Guesses and notes: at 450 BCE, the boat, the birds and the island that isn't there; the year; the headache is from another story about the same goddess; at 1878, the camp, the camels and the flags; at 1985, the stalls, the boat and the heaps of salt; the year; the bank is straighter than the real one.
+
+### The Oasis of Gabes (rank 2626)
+
+* Guesses and notes: at 77 CE, each bed, the jar for timing, and the man with it; the year is the book's; at 1985, the pump house and how many trees have gone; the year is about right.
+
+### Kbor Klib (rank 2627)
+
+* Guesses and notes: at 100 BCE, how high it was, which way the stairs go, the shields' size and the altars; the year, which is anybody's guess; at 1850, how the stones lie, and the sheep; the year.
+
+### The Water Temple of Zaghouan (rank 2628)
+
+* Guesses and notes: at 130 CE, the roofs, the statues and how high it all stood; the year is about right; at 700 CE, what's fallen, and how much of the channel is left; they did mend it once more, in 1862.
+
+### The Yellow Hill of Chemtou (rank 2629)
+
+* Guesses and notes: at 120 BCE, the columns, the shields and the false door's size; the year is about right; at 150 CE, how big the hole was by then, the road and the rollers; the year; at 350 CE, the church's size and roof, and the blocks left lying; the year is about right.
+
+### Tisavar, Ksar Ghilane (rank 2630)
+
+* Guesses and notes: at 188 CE, the height, the flat roofs and the flag; the year is about right; at 1700, how deep it was buried, and the goats; the year; at 1900, the tents, and where they put the sand.
+
+### The Walls of Sfax (rank 2631)
+
+* Guesses and notes: at 849 CE, how near the sea was, the boats, and every house; which towers are round; at 2000, the stalls and the palms; the socks; the year.
+
+### Jebel Tebaga (rank 2632)
+
+* Guesses and notes: at 8000 BCE, how many, and that they'd be standing loose like this, and much bigger than they are; the year; at 1934, the tent, the table and who came; the size of everything that isn't rice.
+
+### The Red Line of El Kef (rank 2633)
+
+* Guesses and notes: at 8000 BCE, this bank, and the line, which is really only as thick as a slice of bread; the year; at 1991, the nail's size, the steps and the sign; the year is when it was agreed.
+
+### Jugurtha's Table (rank 2634)
+
+* Guesses and notes: at 108 BCE, the camps, and whether this is really the hill he used; the door; the hill's ten times as big and much higher; the year; at 1750, his houses and his tower; the year; at 1950, the walls left, and how many sheep; the year.
+
+### Ksar Ouled Soltane (rank 2635)
+
+* Guesses and notes: at 1500, how many cupboards, and how high each pile; the year is about right; at 1850, how many, and the sticks; the year; at 1997, the camera and where it stood; whether they filmed the very same week as the mending.
+
+### The Snail Heap of El Mekta (rank 2636)
+
+* Guesses and notes: at 7500 BCE, the huts, the fire and the stone person's size; the shells are much too big; the year; at 1930, how deep and which way the trench goes, and the tents; the year.
+
+### The Three Temples of Sbeitla (rank 2637)
+
+* Guesses and notes: at 150 CE, which god had which, the stalls and the colours; the year is about right; at 647 CE, how much fell and when; nobody wrote it down; at 1915, the cow; it took them from 1906 to 1921.
+
+### The Works at Mantasoa (rank 2638)
+
+* Guesses and notes: at 1841, each shed and the chimney, and the lake, which was smaller then; the year is about right; at 1857, what was broken, and how quickly; that they were glad.
+
+### The Church at Ambodifotatra (rank 2639)
+
+* Guesses and notes: at 1857, which end the door's at, the brown roof and the cart; at 2023, the path, and the palms; what the pirates did on Sundays, which was before there was a church at all.
+
+### Nosy Lonjo (rank 2640)
+
+* Guesses and notes: at 3000 BCE, the year, how many trees and bats, and the size; the real one's twice as high and the beach is further off; at 1850, the boats and how many people; that it moved; the year is about right; at 2018, who's there and what they've brought.
+
+### Nosy Iranja (rank 2641)
+
+* Guesses and notes: at 2000 BCE, how many, and that you can see them by day; the sand's really two kilometres long; the year; at 1909, the houses and the boats; what the turtles decided.
+
+### The Black Indri of Anjanaharibe (rank 2642)
+
+* Guesses and notes: at 8000 BCE, this tree and this stream; what the white ones do about it; the year; at 1909, the tree's place and its size, and how many came; at 1994, how many people; that they stood round it.
+
+### A Mahafaly Tomb (rank 2643)
+
+* Guesses and notes: at 1890, it's one of many, and not any one family's; the place, the number of posts and horns, and the year; at 1980, it's one of many; the colours, and which post has what; the year.
+
+### The Queen's Palace, Antananarivo (rank 2644)
+
+* Guesses and notes: at 1840, the railings, the windows and the houses round it; at 1873, the tops of the towers and the houses round it; it was begun in 1867 and the year it was done is about right; at 1996, what was lying inside, and the rope; at 2026, the houses round it.
+
+### The Ditches of Bigo (rank 2645)
+
+* Guesses and notes: at 1400, the houses and the people; the real rings are spread over three hundred hectares, so these are very much smaller; the year is about right; at 1800, how many cows, and how worn the banks were; the fingers are a story told about it; the year; at 1957, where the trench was, and the tents.
+
+### The Two Heaps of Ntusi (rank 2646)
+
+* Guesses and notes: at 1100, the houses, the water in the basins and how many cows; which heap's on which side; the year is about right; at 1600, what the cows are doing here; the year.
+
+### The Salt Gardens of Kibiro (rank 2647)
+
+* Guesses and notes: at 1300, the squares' sizes and how many, and the houses; the year is about right; at 1989, where the hole was and its size; at 2025, the tin roofs and the boats.
+
+### The Nyero Rocks (rank 2648)
+
+* Guesses and notes: at 1000 BCE, which were first, and the ladder; the year, which might be a good deal out; the rocks round about; at 1900, what's been left, and how many people; the year; at 1997, the board, and what he says.
+
+### Kitum Cave, Mount Elgon (rank 2649)
+
+* Guesses and notes: at 20000 BCE, when they began, and how big it was then; the mouth's shape; nobody was there; at 1000 BCE, that it was this cave, and the huts inside; the year is about right; at 1987, that you can see them by day; the tails; the cave only goes in a little way here; the year is about right.
+
+### Garama Cave, Mgahinga (rank 2650)
+
+* Guesses and notes: at 1700, the leaf houses and the fire; the mountain's much bigger and further off; the year; at 1960, which fields, and what was in them; the year; at 1991, how quickly the trees came back, and which monkeys are here; the singing for visitors began some years later.
+
+### Palabek Stone Fort (rank 2651)
+
+* Guesses and notes: at 1700, where the other three walls stood and how big they were, the roofs, and the way in; the year is about right; at 2023, how much of the wall's down, and which trees are which.
+
+### Naletale (rank 2652)
+
+* Guesses and notes: at 1650, the order of the patterns and how far they go, the roofs and the people; the year is about right; at 2018, which parts have come down, and the tree.
+
+### The Pits and Steps of Ziwa (rank 2653)
+
+* Guesses and notes: at 1600, how many steps, what was growing, and how near the houses were; the year is about right; at 1946, the trees, and how much had fallen.
+
+### The Chilojo Cliffs (rank 2654)
+
+* Guesses and notes: at 10000 BCE, the height here, which is a third of the real one, and how the colours go; the people and the animals; the year; at 2025, how many elephants, and that they walk in a line just here; the height, which is a third of the real one.
+
+### The Bat Rock of Mavhuradonha (rank 2655)
+
+* Guesses and notes: at 5000 BCE, where the rock stands and its shape; how long the bats have lived there; the elephants; at 2017, where the rock stands and its shape, and the horses' colours.
+
+### Mount Binga, Chimanimani (rank 2656)
+
+* Guesses and notes: at 1000 BCE, the rock with the pictures, which ones are on it, and that it's just here; the mountain's size, which is very much smaller than it is; the year; at 1949, the pile of stones, and the people having lunch; at 2016, the frog's size, because you'd not have seen it, and the pool; the real one likes wet caves; what it said.
+
+### The Hydrobase, Saint-Louis (rank 2657)
+
+* Guesses and notes: at 1930, the sheds, the slope, the crowd and the colours of the aeroplane; at 2005, what the stone looks like and just where it is, and the houses.
+
+### The Church at Carabane (rank 2658)
+
+* Guesses and notes: at 1897, the church's height and its windows, which end the door's at, and the captain's stone, which is further off; at 1990, how much of the roof had gone, and the bush; the year; at 2019, how it looks mended, and the year, which is about right; they began in 2017.
+
+### Sarpan, the Madeleine Islands (rank 2659)
+
+* Guesses and notes: at 1444, what they wrote, where, and the ship; the island's size, which is half what it is; at 1749, that he's in it now, and the boat; the island's size; at 2020, how many birds and trees, and the visitors; the island's size.
+
+### Podor Fort (rank 2660)
+
+* Guesses and notes: at 1854, the old one's state, how the houses stand in the yard, and the gate; the river's further off; at 1890, the steamer, the houses' colours and the heaps; the year; at 2006, the flag and the colours; the goats.
+
+### The Rain House, Enampore (rank 2661)
+
+* Guesses and notes: at 1775, its size, the number of rooms, and just where in the village; the year is about right; at 1972, how many people were on it, and what was done that day; at 2022, where the holes are, and the tin roofs next door.
+
+### The Mounds of Cekeen (rank 2662)
+
+* Guesses and notes: at 1000, the year, which might be a good deal out, and which mound; how many people, and the baskets; at 1050, the year, and which mound; the stick on top; at 2005, just where the biggest one is, and the trees and the goats.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
