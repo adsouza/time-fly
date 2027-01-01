@@ -1306,10 +1306,12 @@ mod tests {
         }
         assert_eq!(opening(&app), 1.0);
         assert_eq!(boxes_over_the_field(&app), 0, "open, the way down is clear");
+        // Other landmarks near by have moving parts of their own (the MuchMusic truck's wheels).
         let turned = app
             .world_mut()
             .query::<(&MovingPart, &Transform)>()
             .iter(app.world())
+            .filter(|(p, _)| matches!(p.mover.kind, moving::Kind::Roof(_)))
             .filter(|(_, t)| **t != Transform::default())
             .count();
         assert_eq!(turned, 3, "one panel stands still");
