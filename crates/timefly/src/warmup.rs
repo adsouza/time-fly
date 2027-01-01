@@ -3,9 +3,9 @@
 //! The region camera is spawned inactive, and the terrain, sea and sky only draw once it is
 //! active, so without this their pipelines (main pass and the sun's shadow pass) compile on the
 //! first frame the region camera draws: 1.1 s on a cold Metal shader cache, and through Tint on
-//! every cold page load in Chrome. So while the globe's own pipelines compile
-//! ([`GlobeRenderStatus::PreparingGpu`], behind the loading screen), a tiny stand-in region is
-//! drawn through a camera built like the region camera:
+//! every cold page load in Chrome. So while the globe's data loads and its own pipelines compile
+//! (behind the loading screen), a tiny stand-in region is drawn through a camera built like the
+//! region camera:
 //!
 //! - **Without a graphics card.** WebGL's software driver gets stand-ins without triangles
 //!   ([`builds_shaders_slowly_at_first_draw`]).
@@ -101,18 +101,17 @@ use crate::settlement::material::{
     SettlementMaterial, settlement_crowd_material, settlement_material,
 };
 use crate::settlement::meshes::block_mesh;
-use crate::settlement::textures::kit_texture_arrays;
+use crate::settlement::textures::ensure_kit_textures;
 use crate::sky::{SkyMaterial, distance_fog, sky_params};
 use crate::terrain::ground_tiles::{GroundWarmUp, SavedImages};
 use crate::terrain::material::{
-    GroundPaint, TerrainMaterial, TerrainParams, palette_image, patch_instances, terrain_material,
+    GroundPaint, TerrainMaterial, TerrainParams, palette_image, patch_instances, terrain_look,
+    terrain_material,
 };
 use crate::terrain::view::{
     REGION_SKY, region_camera_parts, region_shadows_enabled, region_sun, region_sun_parts,
 };
-use crate::terrain::{
-    TerrainOptions, grid_mesh, ground_paint, look_for, patch_buffer, upload_fields,
-};
+use crate::terrain::{grid_mesh, ground_paint, patch_buffer, upload_fields};
 use crate::underwater::submerged::{
     SubmergedMaterial, clear_material, growth_material, stand_in_mesh, submerged_material,
 };
@@ -193,8 +192,8 @@ pub enum WarmupAction {
 
 /// The warm-up's decision. `phase` is `None` while it is not running; `done` once it has run;
 /// `clean_streak` is the render probe's frames without a pending pipeline. It starts once while
-/// the globe's pipelines compile, takes the shadow phase once the globe is interactive (none if
-/// the globe failed), and never starts again.
+/// the globe loads or its pipelines compile, takes the shadow phase once the globe is interactive
+/// (none if the globe failed), and never starts again.
 pub fn warmup_action(
     status: &GlobeRenderStatus,
     phase: Option<WarmupPhase>,
@@ -203,8 +202,13 @@ pub fn warmup_action(
 ) -> WarmupAction {
     use WarmupPhase as P;
     match phase {
-        None if !done && *status == GlobeRenderStatus::PreparingGpu => WarmupAction::Start,
-        None => WarmupAction::Wait,
+        None => match status {
+            _ if done => WarmupAction::Wait,
+            GlobeRenderStatus::Interactive { .. } | GlobeRenderStatus::Failed(_) => {
+                WarmupAction::Wait
+            }
+            _ => WarmupAction::Start,
+        },
         Some(P::MainPass) => WarmupAction::Phase(match status {
             GlobeRenderStatus::Interactive { .. } => P::Shadows { frames: 0 },
             GlobeRenderStatus::Failed(_) => P::Retiring { frames: 0 },
@@ -266,7 +270,8 @@ impl Plugin for RegionWarmupPlugin {
     }
 }
 
-/// A stand-in region: a 3 × 3 field rising from sea to land, so its look is an ordinary one.
+/// A stand-in region: a 3 × 3 field rising from sea to land, so its look is an ordinary one. It is
+/// older than any town, mine or orchard, whose tables the web game may still be waiting for.
 pub fn warmup_grid() -> RegionGrid {
     let field = |size_m: f64| {
         Field::dry(
@@ -282,7 +287,7 @@ pub fn warmup_grid() -> RegionGrid {
         spec: RegionSpec {
             inner_res: 3,
             apron_res: 3,
-            ..RegionSpec::new(geo_to_render(latlon_to_geo(46.5, 10.0)), YearsBp(0.0), 0)
+            ..RegionSpec::new(geo_to_render(latlon_to_geo(46.5, 10.0)), YearsBp(1.0e6), 0)
         },
         inner: field(REGION_SIZE_M),
         apron: field(APRON_SIZE_M),
@@ -435,8 +440,9 @@ fn spawn_warmup(
         &buffer,
         buffers.add(crate::terrain::material::no_rail_cuts()),
         &volcanic_features,
-        // A uniform value doesn't change a pipeline, so the default options warm every one.
-        look_for(&grid, TerrainOptions::default()),
+        // A uniform value doesn't change a pipeline, so any look warms every one. A region's own
+        // takes the tables of its towns.
+        terrain_look(Vec3::ONE, 1.0, 0.0, 0.0, &grid.spec.frame(), false),
     );
     let saved = SavedImages::new(0, images);
     let terrain = terrain_m.add(terrain_material(&paint, &saved));
@@ -702,9 +708,9 @@ fn spawn_secondary_warmup(
                 .id()
         })
         .collect::<Vec<_>>();
-    let (kit_colour_img, kit_normal_img) = kit_texture_arrays();
-    let kit_colour = images.add(kit_colour_img);
-    let kit_normal = images.add(kit_normal_img);
+    // The game's own: what is on them doesn't change a pipeline, and a second pair would take a
+    // browser a second to work out.
+    let (kit_colour, kit_normal) = ensure_kit_textures(images);
     let settlement_mesh = stand_in(block_mesh());
     let family = &shipped_kits().families[0];
     let block_crowd = commands
@@ -898,8 +904,8 @@ mod tests {
         let interactive = S::Interactive { first_frame: 9 };
         let failed = S::Failed("no adapter".into());
         let act = |status: &S, phase, done, clean| warmup_action(status, phase, done, clean);
-        // Starts only while the globe's pipelines compile, and only once.
-        assert_eq!(act(&S::LoadingData, None, false, 0), A::Wait);
+        // Starts only behind the loading screen, and only once.
+        assert_eq!(act(&S::LoadingData, None, false, 0), A::Start);
         assert_eq!(act(&S::PreparingGpu, None, false, 0), A::Start);
         assert_eq!(act(&S::PreparingGpu, None, true, 0), A::Wait);
         assert_eq!(act(&interactive, None, false, 9), A::Wait);
@@ -980,7 +986,6 @@ mod tests {
             .init_asset::<SettlementMaterial>()
             .init_asset::<StandardMaterial>()
             .init_asset::<SurfaceMaterial>()
-            .insert_resource(GlobeRenderStatus::LoadingData)
             .add_plugins(RegionWarmupPlugin);
         app
     }
@@ -1033,7 +1038,7 @@ mod tests {
             if let Some(adapter) = adapter {
                 app.insert_resource(RenderAdapterInfo::new(adapter));
             }
-            *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+            app.insert_resource(GlobeRenderStatus::PreparingGpu);
             app.update();
             *app.world_mut().resource_mut::<GlobeRenderStatus>() =
                 GlobeRenderStatus::Interactive { first_frame: 1 };
@@ -1060,7 +1065,7 @@ mod tests {
         assert!(app.world().get_resource::<RegionWarmup>().is_none());
         assert_eq!(asset_counts(&app), [0; 15]);
 
-        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
         assert_eq!(
@@ -1150,9 +1155,12 @@ mod tests {
         for e in entities {
             assert!(app.world().get_entity(e).is_err());
         }
-        assert_eq!(asset_counts(&app), [0; 15]);
+        // But the kits' two texture arrays, which are the game's own.
+        let mut left = [0; 15];
+        left[0] = 2;
+        assert_eq!(asset_counts(&app), left);
         // Never again.
-        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
         app.update();
         assert!(app.world().get_resource::<RegionWarmup>().is_none());
     }
@@ -1162,7 +1170,7 @@ mod tests {
     #[test]
     fn the_warm_up_draws_the_dragonfly() {
         let mut app = warmup_app();
-        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };
@@ -1200,7 +1208,7 @@ mod tests {
     fn the_warm_up_draws_the_new_water() {
         use bevy::render::render_resource::TextureFormat;
         let mut app = warmup_app();
-        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
         let world = app.world_mut();
@@ -1241,7 +1249,7 @@ mod tests {
         use crate::scatter::scatter_material;
         use bevy::camera::visibility::VisibilityRange;
         let mut app = warmup_app();
-        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };
@@ -1343,7 +1351,7 @@ mod tests {
         use crate::plants::material::{PLANT_VERTEX_ATTRIBUTES, PlantSurface, plant_material};
         use bevy::camera::visibility::VisibilityRange;
         let mut app = warmup_app();
-        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };
@@ -1430,7 +1438,7 @@ mod tests {
     #[test]
     fn the_warm_up_draws_a_crowd_of_each_plant_surface() {
         let mut app = warmup_app();
-        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };
@@ -1462,7 +1470,7 @@ mod tests {
     #[test]
     fn the_warm_up_cloud_sits_at_a_finite_depth() {
         let mut app = warmup_app();
-        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
         app.update();
         let world = app.world();
         let clouds = world.resource::<Assets<CloudMaterial>>();
@@ -1474,7 +1482,7 @@ mod tests {
     #[test]
     fn the_warm_up_draws_full_settlements_and_standard_materials() {
         let mut app = warmup_app();
-        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };

@@ -89,10 +89,13 @@ fn main() {
          pub const TABLES_REVISION: &str = {revision:?};\n\
          pub(crate) const TABLES: &[Table] = &[\n"
     );
-    for path in text.lines().map(str::trim) {
-        if path.is_empty() || path.starts_with('#') {
-            continue;
-        }
+    let listed = |line: &&str| !line.is_empty() && !line.starts_with('#');
+    let globe_list = data.join("globe_tables.txt");
+    println!("cargo::rerun-if-changed={}", globe_list.display());
+    let globe = std::fs::read_to_string(globe_list).expect("reading data/globe_tables.txt");
+    let mut globe: std::collections::BTreeSet<&str> =
+        globe.lines().map(str::trim).filter(listed).collect();
+    for path in text.lines().map(str::trim).filter(listed) {
         assert!(
             path.split('/').all(|part| !matches!(part, "" | "." | ".."))
                 && path
@@ -112,11 +115,17 @@ fn main() {
         };
         writeln!(
             tables,
-            "    Table {{ path: {path:?}, bytes: {bytes}, sha256: {sha256:?}, data_repo: {} }},",
-            pin.is_some()
+            "    Table {{ path: {path:?}, bytes: {bytes}, sha256: {sha256:?}, data_repo: {}, \
+             for_globe: {} }},",
+            pin.is_some(),
+            globe.remove(path)
         )
         .expect("a String takes writes");
     }
+    assert!(
+        globe.is_empty(),
+        "data/globe_tables.txt names tables that fetched_tables.txt doesn't: {globe:?}"
+    );
     tables.push_str("];\n");
     std::fs::write(out.join("tables.rs"), tables).expect("writing tables.rs");
 }

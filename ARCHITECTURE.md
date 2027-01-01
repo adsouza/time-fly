@@ -1652,13 +1652,16 @@ The same code builds for both targets. The main differences are:
   `python3 packaging/native_downloads.py _site/assets --write` so its hash covers the wire bytes.
   To smoke-test the deployed data with a temporary cache, run
   `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
-- **World tables.** Both targets load the tables in `data/fetched_tables.txt` before play.
+- **World tables.** Both targets load the tables in `data/fetched_tables.txt`. Desktop does so
+  before play. The web game starts once it has those in `data/globe_tables.txt`, a few MB of the
+  155, and the rest come behind the globe: no region or river is worked out until they are
+  in (`packed::all_in`), and a dive before then says what it waits for.
   The large baked ones are kept in Time Fly Data and pinned in `data/tables/`.
   `packaging/fetch_tables.py` puts them under `data/`, where tests, examples and the packages
   need them (`data/tables/README.md`).
   The core build script records each path, byte count and SHA-256. The shell supplies bytes
   to `packed::TableBatch`, which verifies them and publishes the complete set atomically, once
-  per process: the core's one ambient global (spec §19). Either loader fails with a
+  per process (on the web, the globe's own set before it): the core's one ambient global (spec §19). Either loader fails with a
   `tables::TablesError` that names the table.
   Tests and examples that call core APIs without a game session have fixtures through the
   dev-only `test-tables` feature. The core does no filesystem or network I/O.
