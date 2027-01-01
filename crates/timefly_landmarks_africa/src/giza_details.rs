@@ -829,14 +829,22 @@ pub(super) fn mamun_rubble(m: &mut Model) {
     let mut x = 72.5_f32;
     let mut i = 0u32;
     while x < 102.0 {
-        let side = if i % 2 == 0 { 1.0_f32 } else { -1.0_f32 };
+        let side = if i.is_multiple_of(2) {
+            1.0_f32
+        } else {
+            -1.0_f32
+        };
         let (za, zb) = if side > 0.0 {
             (0.68, 0.96)
         } else {
             (-0.96, -0.68)
         };
         let h = 0.12 + (i % 3) as f32 * 0.07;
-        let col = if i % 2 == 0 { MAMUN_STONE } else { MAMUN_FLOOR };
+        let col = if i.is_multiple_of(2) {
+            MAMUN_STONE
+        } else {
+            MAMUN_FLOOR
+        };
         block(
             m.part(col),
             Vec3::new(x, Y_JUNC, za),

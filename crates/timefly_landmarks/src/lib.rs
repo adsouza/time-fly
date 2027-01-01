@@ -388,12 +388,12 @@ mod tests {
             .fold(f64::INFINITY, f64::min);
         assert!(lowest < 40.0, "subterranean chamber lowest={lowest}");
         // The lower shell (model y = 20, world y = 80) is hollow inside and solid at the faces;
-        // the upper pyramid (model y = 60, world y = 120) is solid through its middle.
+        // the upper pyramid (model y = 80, world y = 140) is solid through its middle.
         let hollow = DVec3::new(khufu.centre.x, 80.0, khufu.centre.y);
         assert!(boxes.iter().all(|o| o.contact(hollow, 0.25).is_none()));
-        let shell_s = DVec3::new(khufu.centre.x, 80.0, khufu.centre.y + 93.0);
+        let shell_s = DVec3::new(khufu.centre.x, 80.0, khufu.centre.y + 96.0);
         assert!(boxes.iter().any(|o| o.contact(shell_s, 0.25).is_some()));
-        let upper = DVec3::new(khufu.centre.x, 120.0, khufu.centre.y);
+        let upper = DVec3::new(khufu.centre.x, 140.0, khufu.centre.y);
         assert!(boxes.iter().any(|o| o.contact(upper, 0.25).is_some()));
         let outside = DVec3::new(khufu.centre.x + 400.0, 80.0, khufu.centre.y);
         assert!(boxes.iter().all(|o| o.contact(outside, 0.25).is_none()));
