@@ -1636,6 +1636,12 @@ gorillas of Bwindi, the canopy walk of Nyungwe and the golden bamboo lemurs of R
 module. The models are in
 [`world/bushveld/`](../../crates/timefly_landmarks_africa/src/world/bushveld/mod.rs).
 
+**Reefs and islands of the west (ranks 2291 to 2302)** is the sixty-sixth group: Half Moon Caye and its lighthouse,
+the Maya canal at Sian Ka'an, Flamingo in the Everglades, the albatrosses of Midway, the terns of Isla Rasa, the
+whales of San Ignacio, the volcano Bárcena on San Benedicto, Darwin's Arch, Wafer Bay on Cocos Island, Malpelo, the
+prison of Coiba and the peak of Fernando de Noronha. All twelve are in one module. The models are in
+[`world/corals/`](../../crates/timefly_landmarks_americas/src/world/corals/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

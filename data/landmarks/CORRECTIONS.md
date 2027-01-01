@@ -3976,6 +3976,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The research centre's place is real. Its look, the camp of 1985, the river's steps and the bamboo are guesses.
 
+### Half Moon Caye (rank 2291)
+
+* The light's place and dates are real. The keeper's house, the frame's braces, how the fallen tower lies and the deck in the trees are guesses. The deck's place is moved nearer the middle of the island.
+
+### The Canal, Sian Ka'an (rank 2292)
+
+* The place is where the lagoon runs out into the canal. The canal's year and width, the temple's look when new and how far the trees grew over it are guesses.
+
+### Flamingo, the Everglades (rank 2293)
+
+* The visitor centre's place is real. The village's houses are drawn on the same ground, and how many flamingos there were at each date is a guess. That the warden, Guy Bradley, was killed in 1905 is in the notes, not the caption.
+
+### The Albatrosses, Midway (rank 2294)
+
+* The cable company's four houses, the hangar, the tower and the strip are real things of the island drawn closer together than they are. The birds' number and places are guesses.
+
+### The Terns, Isla Rasa (rank 2295)
+
+* The size and height are real. The shore, the hills and where the birds sit are guesses, and so is the stone house's look.
+
+### The Whales, San Ignacio (rank 2296)
+
+* The lagoon's edge is simplified. The whaling ship is drawn at 1857, when the ships were at the next lagoon; they came to this one a little later. One source gives 1972 for the first touch, another 1973.
+
+### Bárcena, San Benedicto (rank 2297)
+
+* The volcano and the old end of the island are drawn at half their size. The old island's shape before 1952 is a guess.
+
+### Darwin's Arch, the Galápagos (rank 2298)
+
+* Height, length and thickness are real. The stone's shape and how the pieces lie are guesses.
+
+### Wafer Bay, Cocos Island (rank 2299)
+
+* Gissler's house, garden and holes are guesses, and so is putting them at this bay. The bridge of fishing nets is real, but later than 1978 and drawn in another shape.
+
+### Malpelo (rank 2300)
+
+* The size and height are real. The ridges, the flat place, the soldiers' huts and the pole with its ladder are guesses. A post stood there before 2006.
+
+### The Main Camp, Coiba (rank 2301)
+
+* The main camp's place is real. Its buildings' look and size are guesses. Since June 2026 a few prisoners are held again at the naval station near by, which isn't shown.
+
+### The Peak, Fernando de Noronha (rank 2302)
+
+* The peak's place is real. Its shape and lean are guesses, and it stands about 250 m above the ground here. The fort is moved here from further along the shore.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
