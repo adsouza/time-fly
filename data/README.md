@@ -94,7 +94,7 @@ bundle check without `--remote-osm`.
 | Simple dam walls (the reservoir table's canyon dams) | Global Dam Watch v1.0 (dam names, barrier points, lengths); Copernicus GLO-90 DEM (the wall's line, the gorge's floor); GRanD v1.3 fill years; see [Gorges at dams](#gorges-at-dams) | CC BY 4.0; GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA (`landmarks/dam_walls.json`) | [Dam gorges](../tools/bakers/bake_dam_gorges.py) |
 | Lighthouses, harbour lights and lightships of England and Wales | Buxton-Dunn, Alvarez-Palau, Bogart & Shaw-Taylor (2020), [Historical light aids to navigation 1514–1911](https://doi.org/10.5255/UKDA-SN-854172), UK Data Service; those standing today from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), and which stand off the shore via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Lights of England and Wales](landmarks/lighthouses/) | CC BY-NC-SA 4.0, separate database (`landmarks/lighthouses/lights.json`), **non-commercial**; ODbL 1.0, separate database (`landmarks/lighthouses/standing.json`, `landmarks/lighthouses/moved.json`) | [Lighthouse bake](../tools/bakers/bake_lighthouses.py) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); sections of Manhattan's and San Francisco's buildings from [USGS 3DEP lidar](https://registry.opendata.aws/usgs-lidar/); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../tools/bakers/bake_skylines.py), [eras](../tools/bakers/bake_skyline_eras.py) |
-| [Present-day metro buildings](#present-day-metro-buildings) | [Overture Maps buildings](https://docs.overturemaps.org/attribution/#buildings) 2026-11-18.0, Google's [Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal) (2023) and [GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE) | ODbL 1.0, separate database (Google's heights are offered under CC BY 4.0 or ODbL 1.0) | [Metro bake](../tools/bakers/bake_metro_buildings.py) |
+| [Present-day metro buildings](#present-day-metro-buildings) | [Overture Maps buildings](https://docs.overturemaps.org/attribution/#buildings) 2026-11-18.0, [MLIT Project PLATEAU](https://www.mlit.go.jp/plateau/) LOD1, [3DBAG v20250903](https://data.3dbag.nl/), [IGN BD TOPO v3.4](https://geoservices.ign.fr/bdtopo), [CNBH-10m v1](https://zenodo.org/records/7923866), Google's [Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal) (2023) and [GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE) | ODbL 1.0, separate database (PLATEAU, 3DBAG, CNBH-10m and Google's heights CC BY 4.0; IGN BD TOPO Etalab Licence Ouverte 2.0) | [Metro bake](../tools/bakers/bake_metro_buildings.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/bakers/hybrid/estuaries.py) |
 | Modern hybrid routing | [HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers), Lehner & Grill (2013), plus curated courses | HydroSHEDS attribution terms | [Hybrid bake](../tools/bakers/hybrid/README.md) |
@@ -533,10 +533,16 @@ and [city gap surveys](buildings/modern/city-gaps.json). It uses
 the [Overture Maps Foundation buildings theme](https://docs.overturemaps.org/attribution/#buildings)
 from release 2026-11-18.0. The [credits](../crates/timefly/assets/credits.txt) list the
 contributors and source licences. If the reported height and floor count are unavailable
-or implausible, the bake uses the footprint's height in the
+or implausible, the bake tries four ODbL-compatible national and regional height datasets
+where they reach: Japan's [MLIT Project PLATEAU](https://www.mlit.go.jp/plateau/) LOD1
+(CC BY 4.0), the Netherlands' [3DBAG v20250903](https://data.3dbag.nl/) by 3D
+Geoinformation group (TU Delft) and 3DGI (CC BY 4.0), France's
+[IGN BD TOPO v3.4](https://geoservices.ign.fr/bdtopo) 2025-03-15 (Etalab Licence Ouverte
+2.0) and mainland China's [CNBH-10m v1](https://zenodo.org/records/7923866) (Wu et al.
+2023, ESSD, CC BY 4.0). Next it uses the footprint's height in the
 [Open Buildings 2.5D Temporal map](https://sites.research.google/gr/open-buildings/temporal) for 2023
 ([Sirko et al. 2023](https://arxiv.org/abs/2310.11622), Google Research), which covers Africa,
-southern Asia and Latin America. Elsewhere, and for larger buildings that map misses, it uses the
+southern Asia and Latin America. Elsewhere, and for larger buildings those maps miss, it uses the
 2018 mean net building height in the surrounding
 [GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE)
 cell (Pesaresi and Politis, European Commission Joint Research Centre), then a default.
@@ -634,28 +640,43 @@ city's own houses.
 
 ### Dated towers
 
-Eleven cities whose skylines rose before the Present stop have their documented towers alone,
-each with its own years (`dated` in the `surveys` of [`culture/skylines.json`](culture/skylines.json),
-2026-12-17): London (20), Paris (49), Tokyo (13), Shanghai west of the river (8), Hong Kong (16),
-Moscow (6), São Paulo (5), Sydney (9), Toronto (12), and from 2026-12-30 Montreal (29) and
-Edmonton (15). Chicago's Loop survey already dates its
+Forty-one cities whose skylines rose before the Present stop have their documented towers alone,
+each with its own years (`dated` in the `surveys` of [`culture/skylines.json`](culture/skylines.json)):
+from 2026-12-17 London (20), Paris (49), Tokyo (13), Shanghai west of the river (8), Hong Kong (16),
+Moscow (6), São Paulo (5), Sydney (9) and Toronto (12); from 2026-12-30 Montreal (29) and
+Edmonton (15); Mexico City (12), Istanbul (20), Lima (12), Beijing (18), Hanoi (13) and Xi'an (14);
+and from 2027-01-01 twenty-four more major global cities (491 towers): Los Angeles (26), Boston (24),
+Philadelphia (21), Houston (26), Dallas (22), Miami (21), Seattle (24), Vancouver (21), Dubai (20),
+Seoul (15), Singapore (25), Bangkok (13), Kuala Lumpur (23), Jakarta (24), Manila (24), Mumbai (19),
+Frankfurt (20), Berlin (15), Madrid (17), Milan (15), Melbourne (20), Buenos Aires (17),
+Rio de Janeiro (20) and Johannesburg (19). Chicago's Loop survey already dates its
 own. Each tower comes from its city's list of tallest buildings on Wikipedia (linked as `list`):
-completion year and height, for buildings about 100 m and taller by 1991 plus the few that
-stood by 1950 (Shanghai's Bund and Nanjing Road, São Paulo's Martinelli and Altino Arantes,
+completion year and height, for buildings about 100 m and taller by 1991 plus iconic pre-1958
+towers (Shanghai's Bund and Nanjing Road, São Paulo's Martinelli and Altino Arantes,
 Toronto's Royal York and Commerce Court North, Hong Kong's 1935 HSBC building, Moscow's
-Stalin high-rises). Its box is today's footprint (`overture`: the Overture building id, release
+Stalin high-rises, Boston's Custom House Tower and Berkeley Building, Seattle's Smith Tower and
+Seattle Tower, Vancouver's Marine Building and Hotel Vancouver, Los Angeles's Eastern Columbia
+Building, Houston's Gulf Building, Dallas's Magnolia Building, Buenos Aires's Barolo Palace,
+Rio's Edifício A Noite and Johannesburg's Ansteys Building). Its box is today's footprint (`overture`: the Overture building id, release
 2026-11-18.0) fitted like the other surveys, held to at most 50 m across where the footprint takes
 in a podium (Keio Plaza, Hotel Ukraina, the Ministry of Foreign Affairs). Demolished towers
 (Drapers' Gardens 1967–2007, Southwark Towers 1976–2009, Tokyo's World Trade Center Building
-1970–2021, HSBC 1935–1981, Sydney's State Office Block 1965–1997) and Sunshine 60, which
-Overture folds into Sunshine City, have boxes placed by hand. Every tower ends at the Present
-stop, where the surveyed metro buildings draw today's skyline. With no complete observation
+1970–2021, HSBC 1935–1981, Sydney's State Office Block 1965–1997, Philadelphia's One Meridian Plaza
+1972–1999, Vancouver's Empire Landmark Hotel 1973–2018, Frankfurt's AfE-Turm 1972–2014,
+Los Angeles's Richfield Tower 1929–1969, Johannesburg's Escom House 1937–1983) and towers that
+Overture folds into a podium or lacks have boxes placed by hand. Most towers end at the Present
+stop (`until_year: 2026`), where the surveyed metro buildings draw today's skyline; where
+Overture `2026-11-18.0` lacks at least 80% of a standing tower's documented height (common across
+Mumbai, Jakarta, Kuala Lumpur, Bangkok, Rio and Johannesburg), `until_year: 0` keeps the documented
+tower visible in 2026. With no complete observation
 behind them these surveys never claim their bounds: the city's own fabric stands everywhere
 but on the towers. A tower from before glass curtain walls (1958) is masonry, and its `facing`
 records what it was clad in where that is clear from its photographs: `"stone"` for pale
 limestone, granite or terracotta (Sassoon House, the 1935 HSBC building, Moscow's six
 high-rises, the Martinelli, Altino Arantes and CBI Esplanada, the Sterling Tower, the Royal York
-and Commerce Court North) and `"brick"` for Shanghai's Park Hotel and Broadway Mansions. The
+and Commerce Court North, Custom House Tower, Smith Tower, Barolo Palace, Edifício A Noite,
+Ansteys Building and others) and `"brick"` for Shanghai's Park Hotel and Broadway Mansions,
+Seattle Tower, Vancouver's Marine Building and Madrid's Edificio España. The
 bake writes it as a ninth column (1 brick, 2 stone); a tower without one (Toronto's Traders
 Bank, Canadian Pacific and Royal Bank buildings, every surveyed city's own early towers, the
 Manhattan eras' lots) is pale stone or brick by a hash of its position, stone for 60% of them
@@ -664,7 +685,7 @@ Manhattan eras' lots) is pale stone or brick by a hash of its position, stone fo
 ```sh
 uv run --project tools/bake --with rasterio --with shapely --with pyarrow --with fsspec --with aiohttp \
   python tools/bakers/bake_skylines.py data/culture/skylines.json data/culture/skylines /tmp/sky-cache \
-  london-towers,paris-towers,tokyo-towers,shanghai-towers,hong-kong-towers,moscow-towers,sao-paulo-towers,sydney-towers,toronto-towers,montreal-towers,edmonton-towers
+  london-towers,paris-towers,tokyo-towers,shanghai-towers,hong-kong-towers,moscow-towers,sao-paulo-towers,sydney-towers,toronto-towers,montreal-towers,edmonton-towers,mexico-city-towers,istanbul-towers,lima-towers,beijing-towers,hanoi-towers,xian-towers,los-angeles-towers,boston-towers,philadelphia-towers,houston-towers,dallas-towers,miami-towers,seattle-towers,vancouver-towers,dubai-towers,seoul-towers,singapore-towers,bangkok-towers,kuala-lumpur-towers,jakarta-towers,manila-towers,mumbai-towers,frankfurt-towers,berlin-towers,madrid-towers,milan-towers,melbourne-towers,buenos-aires-towers,rio-de-janeiro-towers,johannesburg-towers
 ```
 
 ## Harbour shores

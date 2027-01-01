@@ -5700,6 +5700,8119 @@
           "until_year": 2026
         }
       ]
+    },
+    {
+      "id": "los-angeles-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Los_Angeles",
+      "origin": [
+        34.0522,
+        -118.2437
+      ],
+      "dated": [
+        {
+          "name": "Richfield Tower",
+          "latlon": [
+            34.0507,
+            -118.2552
+          ],
+          "half_m": [
+            15,
+            15
+          ],
+          "yaw_deg": 0,
+          "height_m": 113,
+          "from_year": 1929,
+          "until_year": 1969,
+          "facing": "stone"
+        },
+        {
+          "name": "Eastern Columbia Building",
+          "latlon": [
+            34.044509,
+            -118.25534
+          ],
+          "half_m": [
+            17,
+            17
+          ],
+          "yaw_deg": 52,
+          "height_m": 80,
+          "from_year": 1930,
+          "until_year": 0,
+          "facing": "stone",
+          "overture": "235252e8-5ddd-426b-adfd-36e388233303"
+        },
+        {
+          "name": "Title Guarantee and Trust Company Building",
+          "latlon": [
+            34.049408,
+            -118.250683
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 142,
+          "height_m": 74,
+          "from_year": 1930,
+          "until_year": 0,
+          "facing": "stone",
+          "overture": "b78e184e-92fa-4e16-915b-355dd21abffc"
+        },
+        {
+          "name": "611 Place",
+          "overture": "8d528278-2a1d-4492-aab1-a9463ae9f555",
+          "latlon": [
+            34.049301,
+            -118.255393
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 142,
+          "height_m": 189,
+          "from_year": 1969,
+          "until_year": 2026
+        },
+        {
+          "name": "City National Tower",
+          "overture": "d81d241d-ba35-4bc8-b8cf-d1e1dddee440",
+          "latlon": [
+            34.051546,
+            -118.256952
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 142,
+          "height_m": 213,
+          "from_year": 1971,
+          "until_year": 2026
+        },
+        {
+          "name": "Aon Center",
+          "overture": "e1e2f717-ea6a-4c25-aa3e-5b3252528bd7",
+          "latlon": [
+            34.049232,
+            -118.25699
+          ],
+          "half_m": [
+            25,
+            17
+          ],
+          "yaw_deg": 52,
+          "height_m": 262,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Bank of America Plaza",
+          "overture": "20d0da1f-8653-472c-9c71-351131174a97",
+          "latlon": [
+            34.053618,
+            -118.253273
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 97,
+          "height_m": 224,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Century Plaza Tower I",
+          "overture": "926f911f-3fec-4ea4-9e46-61362edc2f42",
+          "latlon": [
+            34.05945,
+            -118.413871
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 99,
+          "height_m": 174,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "FourFortyFour South Flower",
+          "overture": "59a2750d-6e88-46eb-aa15-1d0a8f3bdac3",
+          "latlon": [
+            34.051612,
+            -118.255104
+          ],
+          "half_m": [
+            24,
+            24
+          ],
+          "yaw_deg": 142,
+          "height_m": 190,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "Wells Fargo Tower",
+          "overture": "6868585a-5065-4d17-baeb-f6ac8577ca4c",
+          "latlon": [
+            34.052936,
+            -118.251868
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 52,
+          "height_m": 226,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "Wells Fargo South Tower",
+          "overture": "0285ebe1-423c-4d13-8acd-5a89d16df084",
+          "latlon": [
+            34.052155,
+            -118.252783
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 142,
+          "height_m": 185,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "One California Plaza",
+          "overture": "5fb4306a-3610-4387-851e-415e293fc981",
+          "latlon": [
+            34.052261,
+            -118.251405
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 53,
+          "height_m": 176,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Figueroa at Wilshire",
+          "overture": "2ace75c3-96c2-454d-9d03-720909d7a10b",
+          "latlon": [
+            34.050793,
+            -118.259289
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 142,
+          "height_m": 218,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Gas Company Tower",
+          "overture": "5a59dbd5-78d3-479d-859a-c0bb8430befc",
+          "latlon": [
+            34.050111,
+            -118.253131
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 141,
+          "height_m": 228,
+          "from_year": 1991,
+          "until_year": 2026
+        },
+        {
+          "name": "777 Tower",
+          "overture": "6736f13f-228b-44ca-b5e2-c9dfe6f3d97d",
+          "latlon": [
+            34.04847,
+            -118.261426
+          ],
+          "half_m": [
+            19,
+            25
+          ],
+          "yaw_deg": 52,
+          "height_m": 221,
+          "from_year": 1991,
+          "until_year": 2026
+        },
+        {
+          "name": "Two California Plaza",
+          "overture": "69e99e72-6f5a-40ab-8ea6-4dfb06c5764b",
+          "latlon": [
+            34.051447,
+            -118.251652
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 142,
+          "height_m": 229,
+          "from_year": 1992,
+          "until_year": 2026
+        },
+        {
+          "name": "Constellation Place",
+          "overture": "68e6fa22-b4a8-4088-a329-5ab8f9a64da7",
+          "latlon": [
+            34.057045,
+            -118.41751
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 40,
+          "height_m": 150,
+          "from_year": 2003,
+          "until_year": 2026
+        },
+        {
+          "name": "The Century",
+          "overture": "00140797-7d8c-4696-915f-a95f8a2639e2",
+          "latlon": [
+            34.056286,
+            -118.414596
+          ],
+          "half_m": [
+            25,
+            14
+          ],
+          "yaw_deg": 9,
+          "height_m": 146,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "The Ritz-Carlton Los Angeles",
+          "overture": "58879368-a64f-4cd5-90bc-fb5e84bb1d6a",
+          "latlon": [
+            34.04516,
+            -118.266713
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 61,
+          "height_m": 203,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "Ten Thousand",
+          "overture": "69862306-1b3a-472c-8705-01f0d07c1969",
+          "latlon": [
+            34.063176,
+            -118.414367
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 40,
+          "height_m": 147,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "Thea at Metropolis Tower 3",
+          "overture": "fc22b5c2-63a6-440a-bd3c-696db877584d",
+          "latlon": [
+            34.048831,
+            -118.263607
+          ],
+          "half_m": [
+            20,
+            16
+          ],
+          "yaw_deg": 143,
+          "height_m": 191,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "820 Olive",
+          "overture": "d8bf2b8b-c98b-4884-be05-6ebae7522895",
+          "latlon": [
+            34.044238,
+            -118.256882
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 142,
+          "height_m": 172,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "Park Elm at Century Plaza I",
+          "overture": "933d557d-d7b0-4c7a-a052-5e633d1d5e81",
+          "latlon": [
+            34.057399,
+            -118.416436
+          ],
+          "half_m": [
+            15,
+            16
+          ],
+          "yaw_deg": 65,
+          "height_m": 170,
+          "from_year": 2022,
+          "until_year": 2026
+        },
+        {
+          "name": "The Grand by Gehry",
+          "overture": "5a50543b-8cf3-4197-a3e3-6f6a6ea3f561",
+          "latlon": [
+            34.054407,
+            -118.249009
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 147,
+          "height_m": 156,
+          "from_year": 2022,
+          "until_year": 0
+        },
+        {
+          "name": "The Beaudry",
+          "overture": "8d10098a-c823-40a5-b726-f17e88ed2f19",
+          "latlon": [
+            34.049163,
+            -118.262141
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 52,
+          "height_m": 212,
+          "from_year": 2023,
+          "until_year": 2026
+        },
+        {
+          "name": "Olympic and Hill",
+          "overture": "e748b02a-b653-4589-9308-1b2a7819ec82",
+          "latlon": [
+            34.040942,
+            -118.258616
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 52,
+          "height_m": 181,
+          "from_year": 2025,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "boston-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Boston",
+      "origin": [
+        42.3554,
+        -71.0605
+      ],
+      "dated": [
+        {
+          "name": "Custom House Tower",
+          "latlon": [
+            42.359045,
+            -71.053567
+          ],
+          "half_m": [
+            21,
+            13
+          ],
+          "yaw_deg": 105,
+          "height_m": 151,
+          "from_year": 1915,
+          "until_year": 2026,
+          "facing": "stone",
+          "overture": "9f09bef8-9304-4abb-9ee8-1d5193f804f7"
+        },
+        {
+          "name": "Berkeley Building",
+          "latlon": [
+            42.349702,
+            -71.073526
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 20,
+          "height_m": 151,
+          "from_year": 1947,
+          "until_year": 2026,
+          "facing": "stone",
+          "overture": "185f7d27-5202-4343-8ebe-e30822a83fd0"
+        },
+        {
+          "name": "Prudential Tower",
+          "overture": "6a74af46-22b6-41f6-9244-127795a4ffab",
+          "latlon": [
+            42.347172,
+            -71.082507
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 110,
+          "height_m": 228,
+          "from_year": 1964,
+          "until_year": 2026
+        },
+        {
+          "name": "One Boston Place",
+          "overture": "56d79d42-6f9d-4151-9430-a2a5938428f0",
+          "latlon": [
+            42.358528,
+            -71.058376
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 177,
+          "height_m": 183,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "100 Federal Street",
+          "overture": "d4c61e30-1c3e-483d-b8ee-155abfe3d92f",
+          "latlon": [
+            42.355062,
+            -71.055959
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 97,
+          "height_m": 180,
+          "from_year": 1971,
+          "until_year": 2026
+        },
+        {
+          "name": "One Beacon Street",
+          "overture": "88742cf6-af92-47d1-af2e-8c2376355e86",
+          "latlon": [
+            42.358449,
+            -71.060833
+          ],
+          "half_m": [
+            22,
+            25
+          ],
+          "yaw_deg": 77,
+          "height_m": 154,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "One Federal Street",
+          "overture": "ba8ce818-0135-49d4-96c1-2e4997410994",
+          "latlon": [
+            42.356081,
+            -71.056981
+          ],
+          "half_m": [
+            21,
+            25
+          ],
+          "yaw_deg": 6,
+          "height_m": 158,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "60 State Street",
+          "overture": "75a3d12e-fb22-4da3-a97b-23118945ce5b",
+          "latlon": [
+            42.359257,
+            -71.056438
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 102,
+          "height_m": 155,
+          "from_year": 1977,
+          "until_year": 2026
+        },
+        {
+          "name": "Federal Reserve Bank Building",
+          "overture": "74990ee2-5785-4d5e-9b6d-3cdb2d06e876",
+          "latlon": [
+            42.352655,
+            -71.053596
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 151,
+          "height_m": 187,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "One Post Office Square",
+          "overture": "05f7c75f-3604-4ab4-8aeb-ee299009cdc0",
+          "latlon": [
+            42.356815,
+            -71.055103
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 126,
+          "height_m": 160,
+          "from_year": 1981,
+          "until_year": 2026
+        },
+        {
+          "name": "One Financial Center",
+          "overture": "1666f036-70fc-4ea9-bea6-92643639f024",
+          "latlon": [
+            42.352344,
+            -71.05636
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 161,
+          "height_m": 180,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "Exchange Place",
+          "overture": "30c7a351-1d12-42d2-b80b-10b3cba4fd86",
+          "latlon": [
+            42.358381,
+            -71.056132
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 15,
+          "height_m": 155,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "One International Place",
+          "overture": "387a30c4-16a4-405c-8a03-141d89cf595f",
+          "latlon": [
+            42.355695,
+            -71.052163
+          ],
+          "half_m": [
+            23,
+            22
+          ],
+          "yaw_deg": 135,
+          "height_m": 183,
+          "from_year": 1987,
+          "until_year": 2026
+        },
+        {
+          "name": "Two International Place",
+          "overture": "77b60bac-3347-4b74-a681-79ef37fed22a",
+          "latlon": [
+            42.356321,
+            -71.051925
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 142,
+          "height_m": 164,
+          "from_year": 1993,
+          "until_year": 2026
+        },
+        {
+          "name": "111 Huntington Avenue",
+          "overture": "e0a86240-1dad-4799-bae3-6a808bba648f",
+          "latlon": [
+            42.346484,
+            -71.08147
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 92,
+          "height_m": 169,
+          "from_year": 2002,
+          "until_year": 2026
+        },
+        {
+          "name": "One Lincoln Street",
+          "overture": "5c040146-0695-4daa-9ff0-23d2746140fa",
+          "latlon": [
+            42.352752,
+            -71.058456
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 175,
+          "height_m": 153,
+          "from_year": 2003,
+          "until_year": 2026
+        },
+        {
+          "name": "33 Arch Street",
+          "overture": "1a0604ba-1f59-4c6d-88b5-c3c3c1c2c3ca",
+          "latlon": [
+            42.356127,
+            -71.058229
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 170,
+          "height_m": 149,
+          "from_year": 2004,
+          "until_year": 0
+        },
+        {
+          "name": "Millennium Tower",
+          "overture": "471a779d-92bb-421e-b829-d785109b392b",
+          "latlon": [
+            42.355728,
+            -71.059506
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 141,
+          "height_m": 209,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "Hub on Causeway Residential Tower",
+          "overture": "c0cd1c1d-149f-4251-9714-d7017f12bcea",
+          "latlon": [
+            42.365466,
+            -71.062226
+          ],
+          "half_m": [
+            25,
+            11
+          ],
+          "yaw_deg": 125,
+          "height_m": 151,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "One Dalton",
+          "overture": "0e7115c6-ff39-4d85-8c96-b0fbf16ddc55",
+          "latlon": [
+            42.345722,
+            -71.083956
+          ],
+          "half_m": [
+            17,
+            15
+          ],
+          "yaw_deg": 49,
+          "height_m": 226,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "The Sudbury",
+          "overture": "aac8ebdd-3b7b-4ba5-bf0e-171b85dbf7bb",
+          "latlon": [
+            42.362205,
+            -71.059669
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 33,
+          "height_m": 158,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "Hub on Causeway Office Tower",
+          "overture": "dc636b3e-25ea-4e6f-8710-6fe15e331907",
+          "latlon": [
+            42.365973,
+            -71.061172
+          ],
+          "half_m": [
+            23,
+            25
+          ],
+          "yaw_deg": 125,
+          "height_m": 155,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "Winthrop Center",
+          "overture": "9475c93c-711a-4ef9-9b43-f84d34dea2b4",
+          "latlon": [
+            42.354565,
+            -71.05705
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 76,
+          "height_m": 211,
+          "from_year": 2023,
+          "until_year": 2026
+        },
+        {
+          "name": "One Congress",
+          "overture": "bc2c1af1-cf04-46fb-beef-41eabc9126e1",
+          "latlon": [
+            42.362652,
+            -71.060025
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 26,
+          "height_m": 186,
+          "from_year": 2023,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Philadelphia",
+      "origin": [
+        39.9526,
+        -75.1652
+      ],
+      "dated": [
+        {
+          "name": "Loews Philadelphia Hotel",
+          "overture": "c8845c44-8ffc-42b9-b810-677aeafceb09",
+          "latlon": [
+            39.951415,
+            -75.160323
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 81,
+          "height_m": 150,
+          "from_year": 1932,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "One South Broad",
+          "overture": "909518ee-550d-4107-901d-91d12f801c7f",
+          "latlon": [
+            39.951176,
+            -75.163491
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 81,
+          "height_m": 144,
+          "from_year": 1932,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Five Penn Center",
+          "overture": "69fe07d9-56e1-4d6a-947f-eb7ce7e76df1",
+          "latlon": [
+            39.953136,
+            -75.167344
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 170,
+          "height_m": 149,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "One Meridian Plaza",
+          "latlon": [
+            39.951389,
+            -75.164722
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 150,
+          "from_year": 1972,
+          "until_year": 1999
+        },
+        {
+          "name": "Centre Square II",
+          "overture": "38ce7dd7-7312-470c-ab7f-fceb2888a849",
+          "latlon": [
+            39.952277,
+            -75.166586
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 81,
+          "height_m": 149,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "1818 Market Street",
+          "overture": "a8342a2a-8b45-40f0-9118-46807f1ac897",
+          "latlon": [
+            39.952925,
+            -75.171022
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 81,
+          "height_m": 152,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "One Commerce Square",
+          "overture": "652530cb-e94a-4b3e-9fac-b5f4fc4d0b48",
+          "latlon": [
+            39.954272,
+            -75.174604
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 81,
+          "height_m": 174,
+          "from_year": 1987,
+          "until_year": 2026
+        },
+        {
+          "name": "Two Logan Square",
+          "overture": "c5ad1e95-5b12-405c-9b28-ce2f0ff4e60f",
+          "latlon": [
+            39.955711,
+            -75.169782
+          ],
+          "half_m": [
+            20,
+            25
+          ],
+          "yaw_deg": 171,
+          "height_m": 133,
+          "from_year": 1987,
+          "until_year": 2026
+        },
+        {
+          "name": "BNY Mellon Center",
+          "overture": "3939ef6d-7522-48bd-802c-a168f2ff8bfd",
+          "latlon": [
+            39.953647,
+            -75.16952
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 81,
+          "height_m": 241,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "G. Fred DiBona Jr. Building",
+          "overture": "b7d5d398-3ba2-42c2-84f3-5f6f439dfa78",
+          "latlon": [
+            39.953812,
+            -75.171922
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 170,
+          "height_m": 190,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Three Logan Square",
+          "overture": "d8840835-0c51-46f6-be91-89598637efab",
+          "latlon": [
+            39.955415,
+            -75.169029
+          ],
+          "half_m": [
+            25,
+            17
+          ],
+          "yaw_deg": 171,
+          "height_m": 225,
+          "from_year": 1991,
+          "until_year": 2026
+        },
+        {
+          "name": "The St. James",
+          "overture": "524d4226-81b0-4a9b-a92a-569c7a38b240",
+          "latlon": [
+            39.947761,
+            -75.154026
+          ],
+          "half_m": [
+            24,
+            17
+          ],
+          "yaw_deg": 81,
+          "height_m": 152,
+          "from_year": 2004,
+          "until_year": 2026
+        },
+        {
+          "name": "Cira Centre",
+          "overture": "06688ee7-b9fc-4012-9f18-a2eb1463d041",
+          "latlon": [
+            39.957332,
+            -75.182432
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 171,
+          "height_m": 133,
+          "from_year": 2005,
+          "until_year": 2026
+        },
+        {
+          "name": "Comcast Center",
+          "overture": "e26556ab-73d9-45ba-986c-4bc3ea0023c6",
+          "latlon": [
+            39.954736,
+            -75.168615
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 171,
+          "height_m": 297,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Murano",
+          "overture": "d77fa0fb-0eec-4f45-82d9-ff74f5c3b086",
+          "latlon": [
+            39.954354,
+            -75.1753
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 78,
+          "height_m": 145,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "The Residences at The Ritz-Carlton",
+          "overture": "20a87e70-b1e5-4fb3-b174-2bd497fccd52",
+          "latlon": [
+            39.951523,
+            -75.165046
+          ],
+          "half_m": [
+            25,
+            14
+          ],
+          "yaw_deg": 171,
+          "height_m": 158,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "Comcast Technology Center",
+          "overture": "270de132-a8fd-40ab-973a-8012f049e033",
+          "latlon": [
+            39.955011,
+            -75.170396
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 170,
+          "height_m": 342,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "FMC Tower at Cira Centre South",
+          "overture": "db76d157-acd0-43fc-a151-359e777e62dd",
+          "latlon": [
+            39.952051,
+            -75.183525
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 171,
+          "height_m": 222,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "The W Philadelphia and Element Philadelphia",
+          "overture": "ecd11694-387a-466a-968b-f5f7168c4976",
+          "latlon": [
+            39.951224,
+            -75.165009
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 171,
+          "height_m": 188,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "The Laurel",
+          "overture": "02d53840-0926-4514-b12d-50ad8dfe2b1f",
+          "latlon": [
+            39.95071,
+            -75.172967
+          ],
+          "half_m": [
+            15,
+            20
+          ],
+          "yaw_deg": 171,
+          "height_m": 183,
+          "from_year": 2022,
+          "until_year": 2026
+        },
+        {
+          "name": "Arthaus",
+          "overture": "206ce530-ec31-42c5-8c9a-c728e9dd0f1e",
+          "latlon": [
+            39.946512,
+            -75.16445
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 80,
+          "height_m": 160,
+          "from_year": 2022,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "houston-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Houston",
+      "origin": [
+        29.7604,
+        -95.3698
+      ],
+      "dated": [
+        {
+          "name": "Niels Esperson Building",
+          "latlon": [
+            29.758645,
+            -95.365494
+          ],
+          "half_m": [
+            25,
+            11
+          ],
+          "yaw_deg": 145,
+          "height_m": 125,
+          "from_year": 1927,
+          "until_year": 0,
+          "facing": "stone",
+          "overture": "0bfa5b55-7a36-4b65-b652-ea3b0398cea3"
+        },
+        {
+          "name": "Gulf Building",
+          "latlon": [
+            29.760121,
+            -95.365621
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 145,
+          "height_m": 130,
+          "from_year": 1929,
+          "until_year": 2026,
+          "facing": "stone",
+          "overture": "03fa68bf-166b-45e0-ab67-a3438b2e3e6c"
+        },
+        {
+          "name": "One Shell Plaza",
+          "overture": "6a69c0a9-8d31-44e1-9df9-e9fc50bf52e3",
+          "latlon": [
+            29.759151,
+            -95.367664
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 55,
+          "height_m": 218,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "CenterPoint Energy Plaza",
+          "overture": "e3213e42-da11-440d-9755-f71b55cba120",
+          "latlon": [
+            29.757127,
+            -95.367988
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 55,
+          "height_m": 226,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "LyondellBassell Tower",
+          "overture": "2c77525d-bea7-40c4-a5f0-f7293d7516bd",
+          "latlon": [
+            29.75606,
+            -95.362332
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 145,
+          "height_m": 207,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "Enterprise Plaza",
+          "overture": "3dec1a38-8808-4b10-9174-116f9b6b1c94",
+          "latlon": [
+            29.757649,
+            -95.368899
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 146,
+          "height_m": 232,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "Three Allen Center",
+          "overture": "3862f226-58b4-40b2-98a2-1052afe724c4",
+          "latlon": [
+            29.757355,
+            -95.371915
+          ],
+          "half_m": [
+            21,
+            25
+          ],
+          "yaw_deg": 101,
+          "height_m": 209,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "JPMorgan Chase Tower",
+          "overture": "6fd2220f-256e-41f3-b0b1-1e4b387ae691",
+          "latlon": [
+            29.760399,
+            -95.364005
+          ],
+          "half_m": [
+            23,
+            23
+          ],
+          "yaw_deg": 55,
+          "height_m": 305,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "Fulbright Tower",
+          "overture": "8ad25860-999d-40cf-b8ac-e66382e3aaf8",
+          "latlon": [
+            29.755513,
+            -95.361615
+          ],
+          "half_m": [
+            24,
+            24
+          ],
+          "yaw_deg": 100,
+          "height_m": 221,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "Wells Fargo Bank Plaza",
+          "overture": "82d21e5b-3a42-47d9-a4e3-e8f3efd2338f",
+          "latlon": [
+            29.758436,
+            -95.368302
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 61,
+          "height_m": 302,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "TC Energy Center",
+          "overture": "a3e3c9d2-b018-471f-8e75-a3e062946b5b",
+          "latlon": [
+            29.760645,
+            -95.366459
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 55,
+          "height_m": 238,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "1400 Smith Street",
+          "overture": "75342936-ea2e-42b1-a5a4-c945ec04e080",
+          "latlon": [
+            29.755563,
+            -95.371814
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 0,
+          "height_m": 211,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "1600 Smith Street",
+          "overture": "b03c802e-7710-42e5-9761-f6bbf382fc47",
+          "latlon": [
+            29.754452,
+            -95.372759
+          ],
+          "half_m": [
+            16,
+            16
+          ],
+          "yaw_deg": 55,
+          "height_m": 223,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "Heritage Plaza",
+          "overture": "3931d1b0-fa5c-4b7f-8510-70e6b5fea639",
+          "latlon": [
+            29.758784,
+            -95.370724
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 56,
+          "height_m": 232,
+          "from_year": 1987,
+          "until_year": 2026
+        },
+        {
+          "name": "1500 Louisiana Street",
+          "overture": "a2b60e8d-57e1-459e-ad71-d37a04fbf898",
+          "latlon": [
+            29.754584,
+            -95.371231
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 2,
+          "height_m": 183,
+          "from_year": 2002,
+          "until_year": 2026
+        },
+        {
+          "name": "1000 Main",
+          "overture": "1311f91e-6d84-4dc1-84bb-e03d7b0fa505",
+          "latlon": [
+            29.756998,
+            -95.365561
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 146,
+          "height_m": 158,
+          "from_year": 2003,
+          "until_year": 2026
+        },
+        {
+          "name": "Memorial Hermann Tower",
+          "overture": "68abb57c-aa4a-4573-9a5e-acea1a9ccf6c",
+          "latlon": [
+            29.782559,
+            -95.545547
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 0,
+          "height_m": 165,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "One Park Place",
+          "overture": "f8e6f46e-9b98-4470-b67e-d1f0dacf387f",
+          "latlon": [
+            29.754087,
+            -95.361159
+          ],
+          "half_m": [
+            16,
+            25
+          ],
+          "yaw_deg": 145,
+          "height_m": 153,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "Methodist Outpatient Care Center",
+          "overture": "09869fbb-e5f5-4229-8630-7a8634451f48",
+          "latlon": [
+            29.712285,
+            -95.399497
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 56,
+          "height_m": 156,
+          "from_year": 2010,
+          "until_year": 0
+        },
+        {
+          "name": "811 Main",
+          "overture": "38bb9d87-ae96-493b-84fc-1b309307369b",
+          "latlon": [
+            29.757944,
+            -95.3635
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 150,
+          "height_m": 193,
+          "from_year": 2011,
+          "until_year": 2026
+        },
+        {
+          "name": "2929 Weslayan",
+          "overture": "d4b85582-d410-4db0-b78c-7eafb5353ce2",
+          "latlon": [
+            29.738703,
+            -95.441032
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 92,
+          "height_m": 162,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "609 Main at Texas",
+          "overture": "a0c5934e-7ca8-4d5b-a8c5-10847812fe4c",
+          "latlon": [
+            29.759155,
+            -95.362524
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 145,
+          "height_m": 230,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Market Square Tower",
+          "overture": "10e0fcfb-9c59-4a19-b0e1-25b4efd6b38f",
+          "latlon": [
+            29.763036,
+            -95.363309
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 145,
+          "height_m": 153,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Bank of America Tower",
+          "overture": "36e64097-48f2-4660-a3e0-f29db161340b",
+          "latlon": [
+            29.759734,
+            -95.364659
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 145,
+          "height_m": 176,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "Texas Tower",
+          "overture": "7f2c7cc8-a7d9-4569-985b-f47e32ae33d1",
+          "latlon": [
+            29.761161,
+            -95.363517
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 55,
+          "height_m": 224,
+          "from_year": 2021,
+          "until_year": 0
+        },
+        {
+          "name": "Brava",
+          "overture": "930a7e4e-e893-4c39-a93b-7347c600d44c",
+          "latlon": [
+            29.762296,
+            -95.363704
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 55,
+          "height_m": 167,
+          "from_year": 2022,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "dallas-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dallas",
+      "origin": [
+        32.7767,
+        -96.797
+      ],
+      "dated": [
+        {
+          "name": "Magnolia Building",
+          "latlon": [
+            32.780159,
+            -96.799065
+          ],
+          "half_m": [
+            14,
+            23
+          ],
+          "yaw_deg": 104,
+          "height_m": 122,
+          "from_year": 1922,
+          "until_year": 2026,
+          "facing": "stone",
+          "overture": "6e9faa09-8cc4-4d8c-a6d7-235563a903f4"
+        },
+        {
+          "name": "Mercantile National Bank Building",
+          "latlon": [
+            32.780798,
+            -96.796635
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 105,
+          "height_m": 159,
+          "from_year": 1943,
+          "until_year": 2026,
+          "facing": "stone",
+          "overture": "041fb0f4-5d40-43f8-9ee4-e115b2ebd09d"
+        },
+        {
+          "name": "First National Bank Tower",
+          "overture": "0f6f6022-3d20-453d-acaa-29732ce8060e",
+          "latlon": [
+            32.781547,
+            -96.800579
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 14,
+          "height_m": 191,
+          "from_year": 1965,
+          "until_year": 2026
+        },
+        {
+          "name": "Renaissance Tower",
+          "overture": "628f04a0-8fb1-4098-81dd-2b41821c5e59",
+          "latlon": [
+            32.781297,
+            -96.801835
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 104,
+          "height_m": 270,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Santander Tower",
+          "overture": "3b474e9e-19f0-47d2-9b5f-9f133c2824ee",
+          "latlon": [
+            32.782039,
+            -96.798123
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 14,
+          "height_m": 196,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "1700 Pacific",
+          "overture": "3aea2e99-f708-4bd7-8987-c19c60d0df3e",
+          "latlon": [
+            32.782312,
+            -96.796434
+          ],
+          "half_m": [
+            19,
+            25
+          ],
+          "yaw_deg": 104,
+          "height_m": 200,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "Energy Plaza",
+          "overture": "1b70744d-b077-4c82-a59f-cc3cf783c558",
+          "latlon": [
+            32.78316,
+            -96.799149
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 44,
+          "height_m": 192,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "Trammell Crow Center",
+          "overture": "77945dd7-d89f-4a9d-9d55-6a3e20239a88",
+          "latlon": [
+            32.787616,
+            -96.799246
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 45,
+          "height_m": 209,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "Bank of America Plaza",
+          "overture": "2eacdc0b-bd32-4854-a950-50c1fb6e2cd6",
+          "latlon": [
+            32.780015,
+            -96.803901
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 103,
+          "height_m": 281,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Fountain Place",
+          "overture": "3842c35f-7e02-4de0-af59-73065ed98cbb",
+          "latlon": [
+            32.784797,
+            -96.802544
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 45,
+          "height_m": 220,
+          "from_year": 1986,
+          "until_year": 2026
+        },
+        {
+          "name": "Comerica Bank Tower",
+          "overture": "2dea05cb-9034-4588-be8f-f7f1ef5742e7",
+          "latlon": [
+            32.781611,
+            -96.796528
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 14,
+          "height_m": 240,
+          "from_year": 1987,
+          "until_year": 2026
+        },
+        {
+          "name": "Chase Tower",
+          "overture": "a5e7e069-d974-400e-8fa6-ff55e05f935d",
+          "latlon": [
+            32.787953,
+            -96.796641
+          ],
+          "half_m": [
+            24,
+            25
+          ],
+          "yaw_deg": 135,
+          "height_m": 225,
+          "from_year": 1987,
+          "until_year": 2026
+        },
+        {
+          "name": "W Dallas Victory Hotel & Residences",
+          "overture": "3ad0ad03-6d4b-4e88-bc8a-a44b3570caf2",
+          "latlon": [
+            32.788578,
+            -96.810155
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 5,
+          "height_m": 134,
+          "from_year": 2006,
+          "until_year": 2026
+        },
+        {
+          "name": "Museum Tower",
+          "overture": "e9f3f320-b3d0-478d-9aea-cbf2560f083f",
+          "latlon": [
+            32.7895,
+            -96.800152
+          ],
+          "half_m": [
+            24,
+            12
+          ],
+          "yaw_deg": 134,
+          "height_m": 171,
+          "from_year": 2013,
+          "until_year": 0
+        },
+        {
+          "name": "The Katy",
+          "overture": "0b9fd8ff-42b7-4c28-9dc4-bc8972db172e",
+          "latlon": [
+            32.794208,
+            -96.813233
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 39,
+          "height_m": 120,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Bleu Ciel",
+          "overture": "252f65d8-60e8-4c5a-a308-ab22fbe97b10",
+          "latlon": [
+            32.796982,
+            -96.811235
+          ],
+          "half_m": [
+            22,
+            17
+          ],
+          "yaw_deg": 45,
+          "height_m": 114,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "AMLI Fountain Place",
+          "overture": "2b8cc6c9-2cdf-43f8-b300-4761a9fef7f2",
+          "latlon": [
+            32.785496,
+            -96.803385
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 134,
+          "height_m": 171,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "HALL Arts Hotel and Residences",
+          "overture": "4da55e7e-6f3f-4a0f-9bf2-c5d17f4710e5",
+          "latlon": [
+            32.789368,
+            -96.795785
+          ],
+          "half_m": [
+            18,
+            22
+          ],
+          "yaw_deg": 44,
+          "height_m": 134,
+          "from_year": 2020,
+          "until_year": 0
+        },
+        {
+          "name": "Atelier Tower",
+          "overture": "6570f894-3c66-411e-b6f0-ff46236efd51",
+          "latlon": [
+            32.788866,
+            -96.799504
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 45,
+          "height_m": 134,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "The Victor",
+          "overture": "49364074-bb16-40e4-8db1-b4f24b23574d",
+          "latlon": [
+            32.789333,
+            -96.809828
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 125,
+          "height_m": 132,
+          "from_year": 2021,
+          "until_year": 0
+        },
+        {
+          "name": "Harwood No. 14 Office Tower",
+          "overture": "5817a6f2-4139-4bf7-b39f-df066e9a1b2a",
+          "latlon": [
+            32.793951,
+            -96.80881
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 133,
+          "height_m": 118,
+          "from_year": 2023,
+          "until_year": 0
+        },
+        {
+          "name": "23Springs",
+          "overture": "0e8ed0b4-4a77-4f33-b6d2-784302d4b40d",
+          "latlon": [
+            32.795771,
+            -96.805984
+          ],
+          "half_m": [
+            25,
+            17
+          ],
+          "yaw_deg": 45,
+          "height_m": 122,
+          "from_year": 2025,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "miami-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Miami",
+      "origin": [
+        25.7743,
+        -80.1937
+      ],
+      "dated": [
+        {
+          "name": "Dade County Courthouse",
+          "overture": "4346aa17-7361-48e1-b80c-11a8ba8394dc",
+          "latlon": [
+            25.774587,
+            -80.195136
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 1,
+          "height_m": 110,
+          "from_year": 1928,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "One Biscayne Tower",
+          "overture": "75fa486f-95c3-4914-ac47-a2fb262f4af4",
+          "latlon": [
+            25.773902,
+            -80.187999
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 12,
+          "height_m": 150,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Southeast Financial Center",
+          "overture": "80ee9ff0-39a6-4403-952e-21a01be37e64",
+          "latlon": [
+            25.772173,
+            -80.187714
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 92,
+          "height_m": 233,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "Stephen P. Clark Government Center",
+          "overture": "e08898d3-a684-488e-8057-a74f8c97e115",
+          "latlon": [
+            25.775798,
+            -80.196616
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 2,
+          "height_m": 155,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Four Seasons Hotel Miami",
+          "overture": "0075bdca-c4d5-40eb-8427-fa93c531c98c",
+          "latlon": [
+            25.758764,
+            -80.191519
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 167,
+          "height_m": 240,
+          "from_year": 2003,
+          "until_year": 2026
+        },
+        {
+          "name": "900 Biscayne Bay",
+          "overture": "1ff0ce2d-419a-4b89-8124-b73089f988e9",
+          "latlon": [
+            25.783391,
+            -80.19016
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 92,
+          "height_m": 198,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Infinity at Brickell",
+          "overture": "b74a4973-e326-424b-9c3f-ed3c0cf0d927",
+          "latlon": [
+            25.761078,
+            -80.194353
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 93,
+          "height_m": 192,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Marquis Miami",
+          "overture": "2251f6b2-7301-4155-ae35-9ea5400e3f70",
+          "latlon": [
+            25.785199,
+            -80.190144
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 2,
+          "height_m": 214,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "Mint at Riverfront",
+          "overture": "1a4c7b6e-5fb8-4292-b325-627937e578d4",
+          "latlon": [
+            25.769585,
+            -80.195239
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 93,
+          "height_m": 192,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "Wells Fargo Center",
+          "overture": "c3e0994a-1c15-476b-b72c-47fd4b16e87b",
+          "latlon": [
+            25.771295,
+            -80.189501
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 2,
+          "height_m": 200,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "Panorama Tower",
+          "overture": "71b2a2ef-33e8-4034-91a9-88246ae66869",
+          "latlon": [
+            25.763043,
+            -80.190362
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 166,
+          "height_m": 265,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Echo Brickell",
+          "overture": "54bc7294-eb17-4de8-9c31-098ea69557dd",
+          "latlon": [
+            25.758123,
+            -80.192388
+          ],
+          "half_m": [
+            16,
+            24
+          ],
+          "yaw_deg": 167,
+          "height_m": 194,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Brickell Flatiron",
+          "overture": "8ec8b67b-53bd-42d8-b5ac-b2bdea011ef3",
+          "latlon": [
+            25.764006,
+            -80.19295
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 92,
+          "height_m": 224,
+          "from_year": 2019,
+          "until_year": 0
+        },
+        {
+          "name": "One Thousand Museum",
+          "overture": "d34abcc9-0681-4bba-a04f-608936b62ba3",
+          "latlon": [
+            25.784226,
+            -80.190147
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 2,
+          "height_m": 216,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "Paramount Miami Worldcenter",
+          "overture": "fff741ba-28ab-436b-b5eb-a11f2d36ec8a",
+          "latlon": [
+            25.782437,
+            -80.191841
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 90,
+          "height_m": 213,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "Elysee",
+          "overture": "e00ee43f-50e0-444d-886c-9a42bf12c8a4",
+          "latlon": [
+            25.798543,
+            -80.18563
+          ],
+          "half_m": [
+            24,
+            14
+          ],
+          "yaw_deg": 91,
+          "height_m": 196,
+          "from_year": 2021,
+          "until_year": 0
+        },
+        {
+          "name": "Aston Martin Residences",
+          "overture": "58a3425b-4494-41b1-8468-0b0587fc3959",
+          "latlon": [
+            25.77067,
+            -80.188363
+          ],
+          "half_m": [
+            19,
+            25
+          ],
+          "yaw_deg": 92,
+          "height_m": 250,
+          "from_year": 2022,
+          "until_year": 2026
+        },
+        {
+          "name": "Missoni Baia",
+          "overture": "1c4ba289-a136-401c-aa7c-dbab4336802b",
+          "latlon": [
+            25.802037,
+            -80.185742
+          ],
+          "half_m": [
+            20,
+            17
+          ],
+          "yaw_deg": 91,
+          "height_m": 198,
+          "from_year": 2023,
+          "until_year": 0
+        },
+        {
+          "name": "830 Brickell",
+          "overture": "b8e8104e-aad2-4dd9-87b8-5a2d17337352",
+          "latlon": [
+            25.76598,
+            -80.192459
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 79,
+          "height_m": 221,
+          "from_year": 2024,
+          "until_year": 2026
+        },
+        {
+          "name": "The River District First Tower",
+          "overture": "422bf598-2640-4713-8e76-373ad09c3da1",
+          "latlon": [
+            25.76862,
+            -80.198822
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 3,
+          "height_m": 195,
+          "from_year": 2025,
+          "until_year": 0
+        },
+        {
+          "name": "Aria Reserve South Tower",
+          "overture": "71b398a7-dcd6-4614-a6e5-b9db45236bb2",
+          "latlon": [
+            25.799816,
+            -80.1856
+          ],
+          "half_m": [
+            14,
+            8
+          ],
+          "yaw_deg": 2,
+          "height_m": 194,
+          "from_year": 2025,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "seattle-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Seattle",
+      "origin": [
+        47.6062,
+        -122.3321
+      ],
+      "dated": [
+        {
+          "name": "Smith Tower",
+          "latlon": [
+            47.60198,
+            -122.33173
+          ],
+          "half_m": [
+            19,
+            17
+          ],
+          "yaw_deg": 121,
+          "height_m": 149,
+          "from_year": 1914,
+          "until_year": 2026,
+          "facing": "stone",
+          "overture": "07429434-47e1-4ea2-83dd-5a6f13bf7252"
+        },
+        {
+          "name": "Seattle Tower",
+          "latlon": [
+            47.607688,
+            -122.335457
+          ],
+          "half_m": [
+            18,
+            16
+          ],
+          "yaw_deg": 122,
+          "height_m": 107,
+          "from_year": 1929,
+          "until_year": 2026,
+          "facing": "brick",
+          "overture": "be8a46ac-4cba-49d7-8197-0da742bc9db8"
+        },
+        {
+          "name": "Safeco Plaza",
+          "overture": "b7c05429-351f-41dd-af5a-aa3168bb8441",
+          "latlon": [
+            47.60619,
+            -122.333899
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 121,
+          "height_m": 192,
+          "from_year": 1969,
+          "until_year": 2026
+        },
+        {
+          "name": "901 Fifth Avenue",
+          "overture": "a9db7897-9661-49ee-9e80-720b868eacb2",
+          "latlon": [
+            47.605828,
+            -122.331881
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 32,
+          "height_m": 163,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Rainier Tower",
+          "overture": "d08bc78f-8e3b-45c4-bc62-f84e0290a92f",
+          "latlon": [
+            47.608817,
+            -122.334353
+          ],
+          "half_m": [
+            23,
+            22
+          ],
+          "yaw_deg": 121,
+          "height_m": 157,
+          "from_year": 1977,
+          "until_year": 2026
+        },
+        {
+          "name": "800 Fifth Avenue",
+          "overture": "83c7d0d9-a403-48db-b476-88423d1a3c1e",
+          "latlon": [
+            47.605698,
+            -122.330228
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 121,
+          "height_m": 166,
+          "from_year": 1981,
+          "until_year": 2026
+        },
+        {
+          "name": "Docusign Tower",
+          "overture": "52e3b18d-ab7e-4c9f-86c1-c53b2692973b",
+          "latlon": [
+            47.605057,
+            -122.33415
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 31,
+          "height_m": 175,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "Columbia Center",
+          "overture": "fe48e70b-b654-43ca-81a5-bebeaf8ebd63",
+          "latlon": [
+            47.604502,
+            -122.330747
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 32,
+          "height_m": 286,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "1000 Second Avenue",
+          "overture": "fb11aa44-77ae-47a6-bbc5-41b6177d164f",
+          "latlon": [
+            47.604597,
+            -122.335478
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 32,
+          "height_m": 150,
+          "from_year": 1986,
+          "until_year": 2026
+        },
+        {
+          "name": "1201 Third Avenue",
+          "overture": "7f9f3239-ba0a-447f-b768-268085e839f4",
+          "latlon": [
+            47.607204,
+            -122.336163
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 32,
+          "height_m": 235,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "Two Union Square",
+          "overture": "ebe47406-7341-47d4-a6e2-6e99efd09d37",
+          "latlon": [
+            47.610435,
+            -122.332077
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 31,
+          "height_m": 230,
+          "from_year": 1989,
+          "until_year": 2026
+        },
+        {
+          "name": "U.S. Bank Center",
+          "overture": "c119de84-c74f-4946-bc2e-f4937af58cc5",
+          "latlon": [
+            47.610493,
+            -122.334571
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 122,
+          "height_m": 185,
+          "from_year": 1989,
+          "until_year": 0
+        },
+        {
+          "name": "Seattle Municipal Tower",
+          "overture": "5db96bcc-857e-4be2-8cf0-b72d627826c2",
+          "latlon": [
+            47.605039,
+            -122.329602
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 121,
+          "height_m": 220,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Fourth and Madison Building",
+          "overture": "0a2251fe-48c4-4a7a-b6f5-af7069d83ce5",
+          "latlon": [
+            47.605452,
+            -122.332795
+          ],
+          "half_m": [
+            16,
+            18
+          ],
+          "yaw_deg": 32,
+          "height_m": 156,
+          "from_year": 2003,
+          "until_year": 2026
+        },
+        {
+          "name": "JPMorganChase Center",
+          "overture": "28a0aea7-5e97-4c5b-8073-f51e00ecdc22",
+          "latlon": [
+            47.606695,
+            -122.337224
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 121,
+          "height_m": 182,
+          "from_year": 2006,
+          "until_year": 2026
+        },
+        {
+          "name": "1918 Eighth Avenue",
+          "overture": "57379dc5-96c5-43ca-aaa6-a0cb25d10f4a",
+          "latlon": [
+            47.615658,
+            -122.335927
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 139,
+          "height_m": 150,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "Doppler",
+          "overture": "1ad58558-cb49-4b20-9ee2-ab468ba7186d",
+          "latlon": [
+            47.614946,
+            -122.338339
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 49,
+          "height_m": 160,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "F5 Tower",
+          "overture": "20305455-758c-4cf8-8e13-96b0ea742f8d",
+          "latlon": [
+            47.605212,
+            -122.331065
+          ],
+          "half_m": [
+            19,
+            20
+          ],
+          "yaw_deg": 121,
+          "height_m": 197,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Madison Centre",
+          "overture": "01287ecc-773a-48c5-a301-dc22a6956084",
+          "latlon": [
+            47.606328,
+            -122.331149
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 122,
+          "height_m": 170,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Day 1",
+          "overture": "587756e5-edd4-4ebb-b89d-ceda8e193126",
+          "latlon": [
+            47.616045,
+            -122.340135
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 49,
+          "height_m": 159,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Hyatt Regency Seattle",
+          "overture": "d554932d-f941-4352-826e-47e4c865a4f0",
+          "latlon": [
+            47.614861,
+            -122.334452
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 134,
+          "height_m": 160,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Qualtrics Tower",
+          "overture": "cef77fc1-1d72-42d0-9257-848ee607a9e9",
+          "latlon": [
+            47.608107,
+            -122.336972
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 121,
+          "height_m": 161,
+          "from_year": 2019,
+          "until_year": 0
+        },
+        {
+          "name": "Rainier Square Tower",
+          "overture": "bffb77cb-5b55-4536-94a2-e52504282cea",
+          "latlon": [
+            47.609021,
+            -122.334882
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 121,
+          "height_m": 258,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "The Ivey on Boren",
+          "overture": "92372a59-17ad-49ed-a461-723f7db99281",
+          "latlon": [
+            47.618079,
+            -122.335201
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 139,
+          "height_m": 145,
+          "from_year": 2022,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "vancouver-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Vancouver",
+      "origin": [
+        49.2827,
+        -123.1207
+      ],
+      "dated": [
+        {
+          "name": "Marine Building",
+          "latlon": [
+            49.287514,
+            -123.117102
+          ],
+          "half_m": [
+            22,
+            21
+          ],
+          "yaw_deg": 67,
+          "height_m": 98,
+          "from_year": 1930,
+          "until_year": 2026,
+          "facing": "brick",
+          "overture": "8b8a444f-ef6e-4bc1-8204-5664a2107fbb"
+        },
+        {
+          "name": "Hotel Vancouver",
+          "latlon": [
+            49.2837,
+            -123.1209
+          ],
+          "half_m": [
+            22,
+            16
+          ],
+          "yaw_deg": 45,
+          "height_m": 111,
+          "from_year": 1939,
+          "until_year": 0,
+          "facing": "stone"
+        },
+        {
+          "name": "TD Tower",
+          "overture": "6e00ed21-ff50-4fcc-bed5-f0880cd7ded8",
+          "latlon": [
+            49.282686,
+            -123.119157
+          ],
+          "half_m": [
+            22,
+            23
+          ],
+          "yaw_deg": 136,
+          "height_m": 127,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Granville Square",
+          "overture": "8cee6292-1f82-46f1-be13-bd30a0a4af93",
+          "latlon": [
+            49.286883,
+            -123.112806
+          ],
+          "half_m": [
+            22,
+            20
+          ],
+          "yaw_deg": 148,
+          "height_m": 142,
+          "from_year": 1973,
+          "until_year": 0
+        },
+        {
+          "name": "Royal Centre",
+          "overture": "8b257a78-932b-4e5d-9936-5975efb2a032",
+          "latlon": [
+            49.285301,
+            -123.121582
+          ],
+          "half_m": [
+            19,
+            19
+          ],
+          "yaw_deg": 45,
+          "height_m": 141,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Empire Landmark Hotel",
+          "latlon": [
+            49.2881,
+            -123.131
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 120,
+          "from_year": 1973,
+          "until_year": 2018
+        },
+        {
+          "name": "Three Bentall Centre",
+          "overture": "3988b486-c2c4-413c-bd67-f175797c194e",
+          "latlon": [
+            49.286201,
+            -123.119916
+          ],
+          "half_m": [
+            23,
+            18
+          ],
+          "yaw_deg": 135,
+          "height_m": 122,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Scotia Tower",
+          "overture": "06db0fcd-f18e-4d3c-a7d5-a16478b99bed",
+          "latlon": [
+            49.281901,
+            -123.118005
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 135,
+          "height_m": 138,
+          "from_year": 1977,
+          "until_year": 2026
+        },
+        {
+          "name": "Four Bentall Centre",
+          "overture": "a6739c56-6ea1-4c50-9a8a-dc3801bfa6f0",
+          "latlon": [
+            49.286486,
+            -123.121297
+          ],
+          "half_m": [
+            22,
+            20
+          ],
+          "yaw_deg": 46,
+          "height_m": 138,
+          "from_year": 1981,
+          "until_year": 2026
+        },
+        {
+          "name": "Park Place",
+          "overture": "a5e3ffe3-9d27-4d92-8719-bb8dc1fcbc91",
+          "latlon": [
+            49.28501,
+            -123.119136
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 135,
+          "height_m": 140,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "Cathedral Place",
+          "overture": "0678d616-220f-4020-b9e9-2188f3801e25",
+          "latlon": [
+            49.284192,
+            -123.119964
+          ],
+          "half_m": [
+            25,
+            17
+          ],
+          "yaw_deg": 45,
+          "height_m": 116,
+          "from_year": 1991,
+          "until_year": 2026
+        },
+        {
+          "name": "One Wall Centre",
+          "overture": "76e04dcf-2e9b-45b7-96ba-89b53721718b",
+          "latlon": [
+            49.2802,
+            -123.126184
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 45,
+          "height_m": 150,
+          "from_year": 2001,
+          "until_year": 2026
+        },
+        {
+          "name": "Shaw Tower",
+          "overture": "c872164c-7063-4e82-8f21-5a3d0f428f66",
+          "latlon": [
+            49.288417,
+            -123.117927
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 156,
+          "height_m": 149,
+          "from_year": 2004,
+          "until_year": 2026
+        },
+        {
+          "name": "The Melville",
+          "overture": "d20db675-0370-4bd2-99af-6985dd673e80",
+          "latlon": [
+            49.287785,
+            -123.123518
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 134,
+          "height_m": 141,
+          "from_year": 2007,
+          "until_year": 2026
+        },
+        {
+          "name": "Living Shangri-La",
+          "overture": "1345d7bd-ae46-465d-abd0-4b88b96b24a3",
+          "latlon": [
+            49.285716,
+            -123.123769
+          ],
+          "half_m": [
+            22,
+            17
+          ],
+          "yaw_deg": 135,
+          "height_m": 201,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "The Private Residences at Hotel Georgia",
+          "overture": "c72d569d-d4cf-47b1-8430-f0950003d490",
+          "latlon": [
+            49.283808,
+            -123.118682
+          ],
+          "half_m": [
+            15,
+            18
+          ],
+          "yaw_deg": 45,
+          "height_m": 158,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "MNP Tower",
+          "overture": "9a3f8e26-345a-481d-a4cf-ae439fb4f6e0",
+          "latlon": [
+            49.287621,
+            -123.117592
+          ],
+          "half_m": [
+            18,
+            15
+          ],
+          "yaw_deg": 67,
+          "height_m": 143,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "Paradox Hotel Vancouver",
+          "overture": "ddb9516e-0ee3-4677-be25-6a9b5f4022fc",
+          "latlon": [
+            49.286838,
+            -123.124188
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 136,
+          "height_m": 188,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "One Burrard Place",
+          "overture": "6f744f36-3165-4414-93f9-9ce61d5b018c",
+          "latlon": [
+            49.277827,
+            -123.129589
+          ],
+          "half_m": [
+            16,
+            25
+          ],
+          "yaw_deg": 136,
+          "height_m": 168,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "The Stack",
+          "overture": "e3e2a85f-f204-4a1f-8dfc-4703baebb0bd",
+          "latlon": [
+            49.287342,
+            -123.122823
+          ],
+          "half_m": [
+            17,
+            25
+          ],
+          "yaw_deg": 46,
+          "height_m": 162,
+          "from_year": 2023,
+          "until_year": 0
+        },
+        {
+          "name": "The Butterfly",
+          "overture": "27b09a59-ce53-475e-9474-1e666e4dacf3",
+          "latlon": [
+            49.282005,
+            -123.126624
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 135,
+          "height_m": 179,
+          "from_year": 2024,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "dubai-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "origin": [
+        25.2048,
+        55.2708
+      ],
+      "dated": [
+        {
+          "name": "Dubai World Trade Centre",
+          "overture": "5f13cd7c-b459-4f6c-930f-a7a0e8496c4f",
+          "latlon": [
+            25.227616,
+            55.288793
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 42,
+          "height_m": 184,
+          "from_year": 1979,
+          "until_year": 2026
+        },
+        {
+          "name": "Emirates Office Tower",
+          "overture": "9e25a355-e5c1-42d0-a1ee-af73f7d8c149",
+          "latlon": [
+            25.217609,
+            55.282985
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 179,
+          "height_m": 355,
+          "from_year": 2000,
+          "until_year": 0
+        },
+        {
+          "name": "Rose Rayhaan by Rotana",
+          "overture": "a560d9aa-a195-49e5-a6f0-a045b225ca19",
+          "latlon": [
+            25.211671,
+            55.276592
+          ],
+          "half_m": [
+            13,
+            12
+          ],
+          "yaw_deg": 58,
+          "height_m": 333,
+          "from_year": 2007,
+          "until_year": 2026
+        },
+        {
+          "name": "Almas Tower",
+          "overture": "c1421988-9be1-42b6-beef-15796eb30631",
+          "latlon": [
+            25.069119,
+            55.141112
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 31,
+          "height_m": 360,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "The Index",
+          "overture": "fad05ffe-c739-4dfd-bf80-ce62d8a8297a",
+          "latlon": [
+            25.207462,
+            55.277718
+          ],
+          "half_m": [
+            21,
+            25
+          ],
+          "yaw_deg": 90,
+          "height_m": 326,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "HHHR Tower",
+          "overture": "fcb1758d-cb70-49b2-a1b8-b48f3522fa90",
+          "latlon": [
+            25.221324,
+            55.28067
+          ],
+          "half_m": [
+            25,
+            14
+          ],
+          "yaw_deg": 149,
+          "height_m": 318,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "Ocean Heights",
+          "overture": "00a17979-cf23-4cb0-9f9f-a72505b5a4cb",
+          "latlon": [
+            25.090666,
+            55.148777
+          ],
+          "half_m": [
+            20,
+            19
+          ],
+          "yaw_deg": 50,
+          "height_m": 310,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "The Torch",
+          "overture": "4674530c-9c9b-4e8b-bdcc-84006f91b388",
+          "latlon": [
+            25.087961,
+            55.147436
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 141,
+          "height_m": 352,
+          "from_year": 2011,
+          "until_year": 2026
+        },
+        {
+          "name": "Princess Tower",
+          "overture": "3717d805-d328-49bd-a779-e39084866cee",
+          "latlon": [
+            25.088646,
+            55.146772
+          ],
+          "half_m": [
+            20,
+            19
+          ],
+          "yaw_deg": 44,
+          "height_m": 414,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "23 Marina",
+          "overture": "78c98e6d-c103-46a1-8f93-db1392ab3798",
+          "latlon": [
+            25.089707,
+            55.150727
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 48,
+          "height_m": 393,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "Elite Residence",
+          "overture": "84090dac-874e-4b91-8e64-d1f969b536e9",
+          "latlon": [
+            25.089519,
+            55.147896
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 49,
+          "height_m": 381,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "JW Marriott Marquis Dubai Tower 1",
+          "overture": "0c6c2e6c-1506-47c0-98e3-364a171551cb",
+          "latlon": [
+            25.185697,
+            55.258106
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 51,
+          "height_m": 355,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "JW Marriott Marquis Dubai Tower 2",
+          "overture": "ebe8f96d-a4b9-41d0-9226-0fe4b6d7baf7",
+          "latlon": [
+            25.185376,
+            55.257737
+          ],
+          "half_m": [
+            23,
+            10
+          ],
+          "yaw_deg": 88,
+          "height_m": 355,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "Al Yaqoub Tower",
+          "overture": "ce7f6dc2-4a23-45da-830c-ee974a745d83",
+          "latlon": [
+            25.216403,
+            55.279777
+          ],
+          "half_m": [
+            17,
+            17
+          ],
+          "yaw_deg": 147,
+          "height_m": 328,
+          "from_year": 2013,
+          "until_year": 2026
+        },
+        {
+          "name": "Kempinski The Boulevard",
+          "overture": "6e6e8167-aaaf-48f3-a95e-e9aad52bd75c",
+          "latlon": [
+            25.200897,
+            55.27609
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 105,
+          "height_m": 370,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "Gevora Hotel",
+          "overture": "dd802a4b-0530-4ea3-a706-76dc33c7488b",
+          "latlon": [
+            25.21237,
+            55.277145
+          ],
+          "half_m": [
+            16,
+            16
+          ],
+          "yaw_deg": 148,
+          "height_m": 356,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "DAMAC Residenze",
+          "overture": "a13b5a2e-0660-46ef-a574-7b775e014820",
+          "latlon": [
+            25.087387,
+            55.145555
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 132,
+          "height_m": 335,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Uptown Tower",
+          "overture": "4509903c-ad9d-4e4e-ada2-a8daa3aacbc7",
+          "latlon": [
+            25.060692,
+            55.141573
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 74,
+          "height_m": 333,
+          "from_year": 2023,
+          "until_year": 2026
+        },
+        {
+          "name": "Il Primo",
+          "overture": "455718ff-01b9-4da9-8125-a6492453c3b7",
+          "latlon": [
+            25.196327,
+            55.272073
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 6,
+          "height_m": 356,
+          "from_year": 2024,
+          "until_year": 2026
+        },
+        {
+          "name": "Ciel Vignette Collection",
+          "overture": "ced6990c-71eb-40fc-868e-5ec7db62ff9a",
+          "latlon": [
+            25.087384,
+            55.144698
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 17,
+          "height_m": 377,
+          "from_year": 2025,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "seoul-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Seoul",
+      "origin": [
+        37.5665,
+        126.978
+      ],
+      "dated": [
+        {
+          "name": "63 Building",
+          "overture": "341d5a83-e5f5-4829-bf50-907a59f276ee",
+          "latlon": [
+            37.519849,
+            126.940251
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 38,
+          "height_m": 249,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Trade Tower",
+          "overture": "8fc67162-d754-41d5-9189-af8c60773de3",
+          "latlon": [
+            37.510315,
+            127.060983
+          ],
+          "half_m": [
+            20,
+            25
+          ],
+          "yaw_deg": 113,
+          "height_m": 228,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "LG Gangnam Tower",
+          "overture": "16ca38fb-7392-400c-9df4-0da102980296",
+          "latlon": [
+            37.502047,
+            127.037428
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 21,
+          "height_m": 173,
+          "from_year": 1998,
+          "until_year": 2026
+        },
+        {
+          "name": "ASEM Tower",
+          "overture": "14b110e2-d186-4317-b31d-294fe32b9934",
+          "latlon": [
+            37.512947,
+            127.059874
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 114,
+          "height_m": 176,
+          "from_year": 1999,
+          "until_year": 2026
+        },
+        {
+          "name": "Gangnam Finance Center",
+          "overture": "8c853160-e816-4fa5-9bc8-37d2a4902c39",
+          "latlon": [
+            37.50001,
+            127.036544
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 20,
+          "height_m": 204,
+          "from_year": 2000,
+          "until_year": 2026
+        },
+        {
+          "name": "Samsung Tower Palace 3 Tower G",
+          "overture": "4666319a-bea3-42fe-8ba3-9ac5b0576009",
+          "latlon": [
+            37.488744,
+            127.053232
+          ],
+          "half_m": [
+            25,
+            12
+          ],
+          "yaw_deg": 30,
+          "height_m": 264,
+          "from_year": 2003,
+          "until_year": 0
+        },
+        {
+          "name": "Mok-dong Hyperion I Tower A",
+          "overture": "d17a295c-c15f-459a-99f0-78bd56c3155b",
+          "latlon": [
+            37.527129,
+            126.875451
+          ],
+          "half_m": [
+            21,
+            22
+          ],
+          "yaw_deg": 169,
+          "height_m": 256,
+          "from_year": 2003,
+          "until_year": 2026
+        },
+        {
+          "name": "Samsung Electronics Headquarters",
+          "overture": "11ce39b4-914d-469e-b321-645439192b79",
+          "latlon": [
+            37.496566,
+            127.026902
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 111,
+          "height_m": 203,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Three IFC Office Tower",
+          "overture": "dac596b7-1f73-41ce-92ef-c08967f71c42",
+          "latlon": [
+            37.525013,
+            126.92583
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 38,
+          "height_m": 284,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "Federation of Korean Industries Head Office Building",
+          "overture": "2ebe038e-a480-410b-9862-89c614eb5638",
+          "latlon": [
+            37.522173,
+            126.919929
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 38,
+          "height_m": 245,
+          "from_year": 2013,
+          "until_year": 2026
+        },
+        {
+          "name": "Raemian Caelitus Tower 1",
+          "overture": "510f887d-8889-4562-9492-36a5d7e5c453",
+          "latlon": [
+            37.517411,
+            126.979753
+          ],
+          "half_m": [
+            16,
+            15
+          ],
+          "yaw_deg": 114,
+          "height_m": 201,
+          "from_year": 2015,
+          "until_year": 0
+        },
+        {
+          "name": "Lotte World Tower",
+          "overture": "63a5ee87-0cbf-4c8f-a75e-08c527397d02",
+          "latlon": [
+            37.512541,
+            127.102658
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 113,
+          "height_m": 555,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Amorepacific Headquarters",
+          "overture": "17789974-1223-44f7-9bc0-4d302d8cb742",
+          "latlon": [
+            37.528796,
+            126.968622
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 143,
+          "height_m": 110,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Parc1 Tower A",
+          "overture": "93497269-96c2-4bbc-8bca-206e7131a976",
+          "latlon": [
+            37.525957,
+            126.928425
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 127,
+          "height_m": 333,
+          "from_year": 2020,
+          "until_year": 0
+        },
+        {
+          "name": "Seed Cube Changdong",
+          "overture": "010969e9-c4b0-4314-a518-1b6ba74d48d8",
+          "latlon": [
+            37.654448,
+            127.049884
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 16,
+          "height_m": 160,
+          "from_year": 2023,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "singapore-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+      "origin": [
+        1.2834,
+        103.8515
+      ],
+      "dated": [
+        {
+          "name": "Hilton Singapore Orchard Tower Two",
+          "overture": "64a7b921-5f94-4955-ac43-df90df5b02ce",
+          "latlon": [
+            1.301967,
+            103.836036
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 62,
+          "height_m": 152,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "OUE Downtown Tower 1",
+          "overture": "e1a777c4-532c-4df1-ae71-2501cccc93ad",
+          "latlon": [
+            1.277402,
+            103.848671
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 59,
+          "height_m": 201,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "OCBC Centre",
+          "overture": "6057aa77-45b3-4704-992e-358ac87f938c",
+          "latlon": [
+            1.285014,
+            103.849197
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 73,
+          "height_m": 198,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "International Plaza",
+          "overture": "b1b5fae1-a8c0-4546-b7d3-5f2c0c9287e2",
+          "latlon": [
+            1.275888,
+            103.845958
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 96,
+          "height_m": 190,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Hong Leong Finance Building",
+          "overture": "fcc32f85-426f-4ea0-90ec-62ab25bc08a7",
+          "latlon": [
+            1.281361,
+            103.850914
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 59,
+          "height_m": 158,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Singapore Land Tower",
+          "overture": "30a5c2d0-264f-41ca-873f-e00ca5983082",
+          "latlon": [
+            1.284662,
+            103.852068
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 85,
+          "height_m": 213,
+          "from_year": 1980,
+          "until_year": 0
+        },
+        {
+          "name": "Six Battery Road",
+          "overture": "b09f858e-e9e8-4ca1-928e-3deb20d85c04",
+          "latlon": [
+            1.285481,
+            103.85181
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 24,
+          "height_m": 174,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "mTower",
+          "overture": "6c998b46-4f14-4778-a7ab-f4b20caad7a8",
+          "latlon": [
+            1.273623,
+            103.801339
+          ],
+          "half_m": [
+            25,
+            14
+          ],
+          "yaw_deg": 154,
+          "height_m": 183,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "One Raffles Place",
+          "overture": "eee87b7b-7870-457e-9935-8d39dcca3d9e",
+          "latlon": [
+            1.284466,
+            103.850953
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 85,
+          "height_m": 280,
+          "from_year": 1986,
+          "until_year": 2026
+        },
+        {
+          "name": "Swissôtel The Stamford",
+          "overture": "c4b8591a-0e35-41ae-beb5-b8bd06225098",
+          "latlon": [
+            1.293914,
+            103.853339
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 54,
+          "height_m": 226,
+          "from_year": 1986,
+          "until_year": 2026
+        },
+        {
+          "name": "The Gateway East",
+          "overture": "2b413bf6-6805-4125-a7f2-02c5efab5807",
+          "latlon": [
+            1.298833,
+            103.859356
+          ],
+          "half_m": [
+            25,
+            11
+          ],
+          "yaw_deg": 135,
+          "height_m": 150,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "UOB Plaza One",
+          "overture": "43d2ac74-4c37-48af-bba3-89eb0e561786",
+          "latlon": [
+            1.285477,
+            103.850211
+          ],
+          "half_m": [
+            19,
+            19
+          ],
+          "yaw_deg": 75,
+          "height_m": 280,
+          "from_year": 1992,
+          "until_year": 2026
+        },
+        {
+          "name": "Republic Plaza",
+          "overture": "5399e326-7158-4b5f-b40f-c44beaa0b555",
+          "latlon": [
+            1.283182,
+            103.850839
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 86,
+          "height_m": 280,
+          "from_year": 1995,
+          "until_year": 2026
+        },
+        {
+          "name": "Millenia Tower",
+          "overture": "26bcbfcf-3d6c-4d8e-9d3b-d8b1f30b2cea",
+          "latlon": [
+            1.292631,
+            103.860301
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 152,
+          "height_m": 223,
+          "from_year": 1996,
+          "until_year": 2026
+        },
+        {
+          "name": "Capital Tower",
+          "overture": "e8090893-44da-4ccd-b08f-625b7e2e6051",
+          "latlon": [
+            1.277657,
+            103.847639
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 148,
+          "height_m": 254,
+          "from_year": 2000,
+          "until_year": 2026
+        },
+        {
+          "name": "One Raffles Quay North Tower",
+          "overture": "61117757-719b-4532-aba7-a5f56c906a15",
+          "latlon": [
+            1.281186,
+            103.851899
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 147,
+          "height_m": 245,
+          "from_year": 2006,
+          "until_year": 2026
+        },
+        {
+          "name": "The Sail @ Marina Bay Tower 2",
+          "overture": "ad3e4dae-fe87-48a4-b63a-5147bde22247",
+          "latlon": [
+            1.280759,
+            103.852938
+          ],
+          "half_m": [
+            11,
+            20
+          ],
+          "yaw_deg": 148,
+          "height_m": 215,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Marina Bay Financial Centre Tower 3",
+          "overture": "67b625ee-00a9-4847-aba0-233ca8a07d5e",
+          "latlon": [
+            1.280176,
+            103.854211
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 70,
+          "height_m": 239,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "The Orchard Residences",
+          "overture": "35dff5ca-5290-47c4-bc42-0b4ce33a62ee",
+          "latlon": [
+            1.303981,
+            103.832012
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 145,
+          "height_m": 218,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "Asia Square Tower 1",
+          "overture": "978cd6c2-1405-4e7f-8fa2-1e1e74501bfe",
+          "latlon": [
+            1.278605,
+            103.851006
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 57,
+          "height_m": 229,
+          "from_year": 2011,
+          "until_year": 0
+        },
+        {
+          "name": "Asia Square Tower 2",
+          "overture": "6f9b995e-152f-4273-bf0a-87456073d6d3",
+          "latlon": [
+            1.279174,
+            103.850487
+          ],
+          "half_m": [
+            12,
+            15
+          ],
+          "yaw_deg": 150,
+          "height_m": 221,
+          "from_year": 2013,
+          "until_year": 2026
+        },
+        {
+          "name": "Altez",
+          "overture": "ac9c182d-5f44-472b-9e8b-63d3194146b6",
+          "latlon": [
+            1.274603,
+            103.844358
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 87,
+          "height_m": 250,
+          "from_year": 2014,
+          "until_year": 2026
+        },
+        {
+          "name": "Guoco Tower",
+          "overture": "38205cf0-b30c-48f1-b537-d457b7c9ed89",
+          "latlon": [
+            1.27702,
+            103.845473
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 6,
+          "height_m": 290,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "V on Shenton",
+          "overture": "0b3ef459-916c-4c62-98f4-4a0e20a01b97",
+          "latlon": [
+            1.277411,
+            103.849369
+          ],
+          "half_m": [
+            17,
+            25
+          ],
+          "yaw_deg": 148,
+          "height_m": 237,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Marina One East Tower",
+          "overture": "78d1bd26-002b-42d2-9c6d-187bc0760185",
+          "latlon": [
+            1.277402,
+            103.853693
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 60,
+          "height_m": 225,
+          "from_year": 2018,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "bangkok-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Bangkok",
+      "origin": [
+        13.7367,
+        100.5331
+      ],
+      "dated": [
+        {
+          "name": "Baiyoke Tower I",
+          "latlon": [
+            13.753393,
+            100.540921
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 166,
+          "height_m": 151,
+          "from_year": 1987,
+          "until_year": 0,
+          "overture": "3cb608d1-d51e-4492-b9bb-66106f67e7f3"
+        },
+        {
+          "name": "Sinn Sathorn Tower",
+          "overture": "2c3cf6c3-fae6-4455-ada6-9eacecb04c06",
+          "latlon": [
+            13.721812,
+            100.499567
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 90,
+          "height_m": 195,
+          "from_year": 1993,
+          "until_year": 2026
+        },
+        {
+          "name": "Jewelry Trade Center",
+          "overture": "d8ff02fd-f3df-4d5f-aa64-5c2316951ef7",
+          "latlon": [
+            13.722782,
+            100.520125
+          ],
+          "half_m": [
+            13,
+            25
+          ],
+          "yaw_deg": 10,
+          "height_m": 221,
+          "from_year": 1996,
+          "until_year": 2026
+        },
+        {
+          "name": "Baiyoke Tower II",
+          "overture": "dffab451-93fa-44c3-94b9-5e58ee7714df",
+          "latlon": [
+            13.754537,
+            100.540378
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 68,
+          "height_m": 309,
+          "from_year": 1997,
+          "until_year": 2026
+        },
+        {
+          "name": "Empire Tower",
+          "overture": "bfd1f20e-466d-4ef6-914e-2e6dcb5c2683",
+          "latlon": [
+            13.720308,
+            100.530131
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 25,
+          "height_m": 227,
+          "from_year": 1999,
+          "until_year": 2026
+        },
+        {
+          "name": "State Tower",
+          "overture": "e1e6d0f4-ac83-4de2-a4ea-9fbc62cfc035",
+          "latlon": [
+            13.721123,
+            100.51777
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 105,
+          "height_m": 247,
+          "from_year": 2001,
+          "until_year": 0
+        },
+        {
+          "name": "The Met",
+          "overture": "a1fad461-a6d8-4f76-abd7-616231945b3b",
+          "latlon": [
+            13.722003,
+            100.533908
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 18,
+          "height_m": 228,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "The River South Tower",
+          "overture": "6ddf6b0f-6ef0-4258-8f98-c8e309760f32",
+          "latlon": [
+            13.721384,
+            100.510555
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 169,
+          "height_m": 258,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "King Power MahaNakhon",
+          "overture": "46b17d23-e79d-4dbb-9b96-d5ad1cb552c5",
+          "latlon": [
+            13.723463,
+            100.528201
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 110,
+          "height_m": 314,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "Magnolias Waterfront Residences Iconsiam",
+          "overture": "6734a34c-be94-40fd-9250-f5c10d321115",
+          "latlon": [
+            13.726704,
+            100.510201
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 2,
+          "height_m": 318,
+          "from_year": 2018,
+          "until_year": 0
+        },
+        {
+          "name": "Four Seasons Private Residences Bangkok",
+          "overture": "6c76086e-c3ef-48e0-9848-dccc6f8a7571",
+          "latlon": [
+            13.712408,
+            100.51059
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 154,
+          "height_m": 300,
+          "from_year": 2019,
+          "until_year": 0
+        },
+        {
+          "name": "The ESSE Asoke",
+          "overture": "07371dc7-126b-4a46-94e5-c2729745cf26",
+          "latlon": [
+            13.74382,
+            100.561737
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 79,
+          "height_m": 237,
+          "from_year": 2019,
+          "until_year": 0
+        },
+        {
+          "name": "One City Centre",
+          "latlon": [
+            13.743996,
+            100.546642
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 169,
+          "height_m": 276,
+          "from_year": 2023,
+          "until_year": 0,
+          "overture": "5b49fc81-4d36-4917-b97a-ab2ca5c35460"
+        }
+      ]
+    },
+    {
+      "id": "kuala-lumpur-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Kuala_Lumpur",
+      "origin": [
+        3.1579,
+        101.7116
+      ],
+      "dated": [
+        {
+          "name": "Menara Takaful",
+          "overture": "6f3db4a3-2d55-467c-9b87-916fae36e97c",
+          "latlon": [
+            3.139299,
+            101.696079
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 46,
+          "height_m": 110,
+          "from_year": 1971,
+          "until_year": 0
+        },
+        {
+          "name": "Crowne Plaza Mutiara KL",
+          "latlon": [
+            3.151611,
+            101.710917
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 130,
+          "from_year": 1973,
+          "until_year": 0
+        },
+        {
+          "name": "Menara Bank Muamalat",
+          "overture": "a2b7b96e-16c6-4af7-af98-500e89c47fab",
+          "latlon": [
+            3.150458,
+            101.697045
+          ],
+          "half_m": [
+            22,
+            25
+          ],
+          "yaw_deg": 44,
+          "height_m": 150,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "Bangunan Dewan Bandaraya",
+          "overture": "ddc2e9b3-b88c-4c37-ad7a-2352a1e71d34",
+          "latlon": [
+            3.152205,
+            101.694092
+          ],
+          "half_m": [
+            19,
+            15
+          ],
+          "yaw_deg": 1,
+          "height_m": 151,
+          "from_year": 1980,
+          "until_year": 0
+        },
+        {
+          "name": "Menara KH",
+          "overture": "aead7be5-fb45-4d0f-8b57-2de731dc8316",
+          "latlon": [
+            3.151172,
+            101.709886
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 112,
+          "height_m": 152,
+          "from_year": 1983,
+          "until_year": 0
+        },
+        {
+          "name": "Dayabumi Complex",
+          "overture": "92dcba66-2482-41b3-b533-e8bbd687d140",
+          "latlon": [
+            3.144725,
+            101.694111
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 93,
+          "height_m": 157,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "Tabung Haji Building",
+          "overture": "196e51e2-e913-4cf3-a781-49dcff7f53b6",
+          "latlon": [
+            3.158307,
+            101.719851
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 151,
+          "height_m": 152,
+          "from_year": 1984,
+          "until_year": 0
+        },
+        {
+          "name": "Menara Dato'Onn",
+          "overture": "2dd9dd5b-86d5-44fe-8b88-80643b0da7fe",
+          "latlon": [
+            3.169263,
+            101.69115
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 69,
+          "height_m": 175,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Menara PNB",
+          "overture": "6eddecaa-32ba-4fca-bb2d-bebcc30f35cf",
+          "latlon": [
+            3.157627,
+            101.720134
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 16,
+          "height_m": 171,
+          "from_year": 1985,
+          "until_year": 0
+        },
+        {
+          "name": "Menara Maybank",
+          "overture": "9ab17c05-891e-459f-9986-529095748368",
+          "latlon": [
+            3.147425,
+            101.699407
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 46,
+          "height_m": 244,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "Standard Chartered Tower",
+          "overture": "b2cb9f66-a84c-46c8-967f-45ac13c5a3a4",
+          "latlon": [
+            3.149733,
+            101.711513
+          ],
+          "half_m": [
+            25,
+            14
+          ],
+          "yaw_deg": 16,
+          "height_m": 193,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Vista Tower",
+          "overture": "0b7a4314-551d-4c3f-8957-b106178afbc0",
+          "latlon": [
+            3.161695,
+            101.720316
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 112,
+          "height_m": 238,
+          "from_year": 1994,
+          "until_year": 2026
+        },
+        {
+          "name": "Menara Telekom",
+          "overture": "dc84b317-5a1f-4c14-85ab-2a919fc78e0c",
+          "latlon": [
+            3.116233,
+            101.665841
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 133,
+          "height_m": 310,
+          "from_year": 2001,
+          "until_year": 2026
+        },
+        {
+          "name": "Petronas Tower 3",
+          "overture": "6ceafa57-0137-4019-aff1-2812b1e42cb8",
+          "latlon": [
+            3.156565,
+            101.711327
+          ],
+          "half_m": [
+            22,
+            19
+          ],
+          "yaw_deg": 116,
+          "height_m": 267,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "Ilham Tower",
+          "overture": "68a0612c-dd70-4955-87ce-7469e64bd714",
+          "latlon": [
+            3.158877,
+            101.718839
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 124,
+          "height_m": 274,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "Banyan Tree Signature",
+          "overture": "70787f41-3582-484b-a179-b1ba1e2aec6d",
+          "latlon": [
+            3.150515,
+            101.713807
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 90,
+          "height_m": 240,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "Vortex Tower",
+          "overture": "15d62736-d826-4e32-b7fb-97eb078ec89f",
+          "latlon": [
+            3.154732,
+            101.707307
+          ],
+          "half_m": [
+            15,
+            14
+          ],
+          "yaw_deg": 47,
+          "height_m": 235,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "The Vogue Suites One",
+          "overture": "0f6324e4-fd60-4b8d-8e60-0a56aa71b85e",
+          "latlon": [
+            3.157211,
+            101.705162
+          ],
+          "half_m": [
+            25,
+            12
+          ],
+          "yaw_deg": 162,
+          "height_m": 243,
+          "from_year": 2017,
+          "until_year": 0
+        },
+        {
+          "name": "Four Seasons Place Kuala Lumpur",
+          "overture": "2e6815d6-c9f3-4398-9508-8c403a565a11",
+          "latlon": [
+            3.15808,
+            101.713865
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 155,
+          "height_m": 343,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "The Exchange 106",
+          "overture": "c3f4e0e5-1e0b-4a78-a6f1-c172533c5ae2",
+          "latlon": [
+            3.142678,
+            101.717796
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 160,
+          "height_m": 454,
+          "from_year": 2019,
+          "until_year": 0
+        },
+        {
+          "name": "Star Residences 2",
+          "overture": "a8960771-3426-42ad-82a4-0da674464d99",
+          "latlon": [
+            3.161151,
+            101.712645
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 29,
+          "height_m": 265,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "Affin Bank TRX",
+          "overture": "9196163d-cdc5-42a0-ad20-cfb623381769",
+          "latlon": [
+            3.14181,
+            101.71869
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 27,
+          "height_m": 233,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "Merdeka Maybank Tower",
+          "overture": "e4e8269e-6b88-440f-adb1-8923100076b5",
+          "latlon": [
+            3.141574,
+            101.700674
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 69,
+          "height_m": 679,
+          "from_year": 2023,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "jakarta-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Jakarta",
+      "origin": [
+        -6.2088,
+        106.8219
+      ],
+      "dated": [
+        {
+          "name": "Wisma Nusantara",
+          "overture": "b1db0d0d-8496-4377-a3d4-6f0be2c5340c",
+          "latlon": [
+            -6.193922,
+            106.823763
+          ],
+          "half_m": [
+            25,
+            13
+          ],
+          "yaw_deg": 1,
+          "height_m": 117,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Intiland Tower",
+          "overture": "9846ca0c-5d1c-447d-bc76-f533d1e722b0",
+          "latlon": [
+            -6.214391,
+            106.817712
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 128,
+          "height_m": 110,
+          "from_year": 1986,
+          "until_year": 2026
+        },
+        {
+          "name": "Wisma 46",
+          "overture": "76e5abb9-ac55-4de7-bd9c-a3e3d7b86414",
+          "latlon": [
+            -6.203657,
+            106.820379
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 83,
+          "height_m": 262,
+          "from_year": 1996,
+          "until_year": 2026
+        },
+        {
+          "name": "Kempinski Residences",
+          "overture": "01591a07-c164-423b-bd22-2e25d0981bda",
+          "latlon": [
+            -6.194753,
+            106.821264
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 89,
+          "height_m": 215,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Keraton at The Plaza",
+          "overture": "acb67efd-604c-4e60-ba87-e93406e15a6c",
+          "latlon": [
+            -6.193391,
+            106.821919
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 1,
+          "height_m": 225,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "Denpasar Residence 1, Kuningan City",
+          "overture": "91ffd6c1-b53d-4174-937c-9f774f6aedc0",
+          "latlon": [
+            -6.224575,
+            106.82962
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 175,
+          "height_m": 218,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "Raffles Hotel",
+          "overture": "03ad436a-28db-453a-ba83-4bb110e4621a",
+          "latlon": [
+            -6.224384,
+            106.823276
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 132,
+          "height_m": 253,
+          "from_year": 2014,
+          "until_year": 0
+        },
+        {
+          "name": "Sahid Sudirman Center",
+          "overture": "5fb93d0d-bbd9-4757-97f8-2087fcd31c4a",
+          "latlon": [
+            -6.210855,
+            106.818618
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 3,
+          "height_m": 240,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "Gama Tower",
+          "overture": "ec69a048-9a7e-4cea-983b-be146c9e8bdb",
+          "latlon": [
+            -6.223979,
+            106.833842
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 10,
+          "height_m": 289,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "BTPN Tower",
+          "overture": "ce4afe1a-dd8f-4c8e-aee2-bc5cb30c3b7e",
+          "latlon": [
+            -6.227331,
+            106.824286
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 59,
+          "height_m": 223,
+          "from_year": 2016,
+          "until_year": 0
+        },
+        {
+          "name": "The Tower Jakarta",
+          "overture": "9cd8d030-928c-4a9d-acb5-61a8daec0680",
+          "latlon": [
+            -6.225219,
+            106.817483
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 125,
+          "height_m": 212,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "Casa Domaine Tower 2",
+          "overture": "ef29753f-8f76-4d9b-8950-a6c7fc8f3c0b",
+          "latlon": [
+            -6.200063,
+            106.814708
+          ],
+          "half_m": [
+            16,
+            14
+          ],
+          "yaw_deg": 96,
+          "height_m": 210,
+          "from_year": 2016,
+          "until_year": 0
+        },
+        {
+          "name": "World Capital Tower",
+          "overture": "af222994-d8bb-4254-9b53-32ec2e004210",
+          "latlon": [
+            -6.229485,
+            106.826689
+          ],
+          "half_m": [
+            23,
+            25
+          ],
+          "yaw_deg": 2,
+          "height_m": 244,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Mangkuluhur City Apartment Tower A",
+          "overture": "b05d925f-350f-43c6-b516-224c92625eba",
+          "latlon": [
+            -6.220954,
+            106.814571
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 35,
+          "height_m": 224,
+          "from_year": 2017,
+          "until_year": 0
+        },
+        {
+          "name": "PCPD Tower",
+          "overture": "15143f4f-2268-4c30-af4f-a7c4170b6f6b",
+          "latlon": [
+            -6.227684,
+            106.808467
+          ],
+          "half_m": [
+            24,
+            25
+          ],
+          "yaw_deg": 178,
+          "height_m": 211,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Treasury Tower",
+          "overture": "448a146a-ee70-44ea-b3e6-a2432d74204d",
+          "latlon": [
+            -6.207122,
+            106.821235
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 86,
+          "height_m": 280,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Revenue Tower Jakarta",
+          "overture": "e2762710-6f06-42a9-814e-8a16a95c69c9",
+          "latlon": [
+            -6.227543,
+            106.807117
+          ],
+          "half_m": [
+            24,
+            19
+          ],
+          "yaw_deg": 174,
+          "height_m": 260,
+          "from_year": 2018,
+          "until_year": 0
+        },
+        {
+          "name": "Millennium Office Tower",
+          "overture": "39ba692b-6ca3-486c-86b8-8680b1634af6",
+          "latlon": [
+            -6.224611,
+            106.803759
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 37,
+          "height_m": 254,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "Trinity Tower",
+          "overture": "1afb0492-61cb-4f7c-b441-df0f88b55bba",
+          "latlon": [
+            -6.224932,
+            106.833628
+          ],
+          "half_m": [
+            23,
+            24
+          ],
+          "yaw_deg": 52,
+          "height_m": 246,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "St Regis Hotel and Residence",
+          "overture": "f21df349-70b2-4f6d-be4f-145d6af3897e",
+          "latlon": [
+            -6.20889,
+            106.824948
+          ],
+          "half_m": [
+            13,
+            8
+          ],
+          "yaw_deg": 20,
+          "height_m": 244,
+          "from_year": 2021,
+          "until_year": 0
+        },
+        {
+          "name": "Autograph Tower",
+          "overture": "60a90114-0501-4f77-9dc4-e458e3b2ebb3",
+          "latlon": [
+            -6.19898,
+            106.822353
+          ],
+          "half_m": [
+            25,
+            12
+          ],
+          "yaw_deg": 3,
+          "height_m": 383,
+          "from_year": 2022,
+          "until_year": 0
+        },
+        {
+          "name": "The Jakarta Mori Tower",
+          "overture": "c3c98177-2229-4ea2-a8dd-e657935415cf",
+          "latlon": [
+            -6.218551,
+            106.810086
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 90,
+          "height_m": 266,
+          "from_year": 2022,
+          "until_year": 0
+        },
+        {
+          "name": "Azure Tower",
+          "overture": "8418c4b7-4a14-465c-b79a-751a98fb3574",
+          "latlon": [
+            -6.148228,
+            106.846246
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 10,
+          "height_m": 288,
+          "from_year": 2024,
+          "until_year": 0
+        },
+        {
+          "name": "7Point8",
+          "overture": "494224ce-601a-451e-9bfc-c858a9c8c386",
+          "latlon": [
+            -6.207801,
+            106.820113
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 63,
+          "height_m": 298,
+          "from_year": 2025,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "manila-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Metro_Manila",
+      "origin": [
+        14.5547,
+        121.0244
+      ],
+      "dated": [
+        {
+          "name": "Pacific Star Building",
+          "overture": "56b408ed-2251-4e6d-9d0a-9bf7c02101ec",
+          "latlon": [
+            14.561239,
+            121.027029
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 73,
+          "height_m": 112,
+          "from_year": 1989,
+          "until_year": 2026
+        },
+        {
+          "name": "Petron Megaplaza",
+          "overture": "f6205702-825b-44ba-8272-7316575726fd",
+          "latlon": [
+            14.561634,
+            121.0259
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 166,
+          "height_m": 210,
+          "from_year": 1998,
+          "until_year": 2026
+        },
+        {
+          "name": "PBCom Tower",
+          "overture": "170bb661-72eb-4b0b-b5a9-d255a6804c34",
+          "latlon": [
+            14.558517,
+            121.019365
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 56,
+          "height_m": 259,
+          "from_year": 2000,
+          "until_year": 2026
+        },
+        {
+          "name": "Philamlife Tower",
+          "overture": "8737692e-38d2-4366-a245-84733828696a",
+          "latlon": [
+            14.557421,
+            121.021765
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 17,
+          "height_m": 200,
+          "from_year": 2000,
+          "until_year": 2026
+        },
+        {
+          "name": "GT International Tower",
+          "overture": "3eac8c36-97b8-4073-b1c2-454300d58567",
+          "latlon": [
+            14.56002,
+            121.017011
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 144,
+          "height_m": 217,
+          "from_year": 2001,
+          "until_year": 2026
+        },
+        {
+          "name": "One San Miguel Avenue",
+          "overture": "77295af5-f4fc-48de-8566-dbb0d30cc843",
+          "latlon": [
+            14.578118,
+            121.05764
+          ],
+          "half_m": [
+            14,
+            18
+          ],
+          "yaw_deg": 50,
+          "height_m": 203,
+          "from_year": 2001,
+          "until_year": 0
+        },
+        {
+          "name": "RCBC Plaza Yuchengco Tower",
+          "overture": "79e6df98-8d6f-4338-a082-429fa9dcb19e",
+          "latlon": [
+            14.560875,
+            121.016413
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 10,
+          "height_m": 192,
+          "from_year": 2001,
+          "until_year": 2026
+        },
+        {
+          "name": "UnionBank Plaza",
+          "overture": "e6feccc4-c5c7-43c1-8eaa-e98f3c8ec416",
+          "latlon": [
+            14.587149,
+            121.063407
+          ],
+          "half_m": [
+            24,
+            15
+          ],
+          "yaw_deg": 0,
+          "height_m": 206,
+          "from_year": 2004,
+          "until_year": 2026
+        },
+        {
+          "name": "The St. Francis Shangri-La Place Tower A",
+          "overture": "af105e2e-03d6-4459-a321-379e3ccb1129",
+          "latlon": [
+            14.580324,
+            121.056213
+          ],
+          "half_m": [
+            17,
+            13
+          ],
+          "yaw_deg": 47,
+          "height_m": 213,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "The Residences at Greenbelt – San Lorenzo Tower",
+          "overture": "8c95e527-3d6f-478c-a48d-3d4cb851859c",
+          "latlon": [
+            14.551233,
+            121.020056
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 174,
+          "height_m": 204,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "One Corporate Centre",
+          "overture": "f190021e-22e5-47ba-88a2-1606afe5ab54",
+          "latlon": [
+            14.58393,
+            121.063297
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 0,
+          "height_m": 202,
+          "from_year": 2009,
+          "until_year": 0
+        },
+        {
+          "name": "One Rockwell West Tower",
+          "overture": "f5585e88-b8fc-4b80-b1a6-c2b07ad00f3b",
+          "latlon": [
+            14.563466,
+            121.038368
+          ],
+          "half_m": [
+            25,
+            11
+          ],
+          "yaw_deg": 139,
+          "height_m": 202,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "Grand Riviera Suites",
+          "overture": "a5de7243-bdf8-4186-98a4-8351a102258e",
+          "latlon": [
+            14.576858,
+            120.977328
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 119,
+          "height_m": 230,
+          "from_year": 2014,
+          "until_year": 0
+        },
+        {
+          "name": "One Shangri-La Place Tower North",
+          "overture": "3dadedd2-840b-4148-a60d-e838a95cb155",
+          "latlon": [
+            14.58177,
+            121.055687
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 139,
+          "height_m": 227,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "Milano Residences",
+          "overture": "69861173-8e92-4f91-8459-59a7ba45666b",
+          "latlon": [
+            14.561821,
+            121.049811
+          ],
+          "half_m": [
+            13,
+            8
+          ],
+          "yaw_deg": 28,
+          "height_m": 196,
+          "from_year": 2016,
+          "until_year": 0
+        },
+        {
+          "name": "Metrobank Center",
+          "overture": "5b0381de-24bb-4df8-bb0e-d594f8f67b3d",
+          "latlon": [
+            14.557004,
+            121.052009
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 72,
+          "height_m": 318,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Trump Tower Manila",
+          "overture": "961cbfea-26f6-4582-abe9-797d9c1eb81e",
+          "latlon": [
+            14.565173,
+            121.028301
+          ],
+          "half_m": [
+            15,
+            15
+          ],
+          "yaw_deg": 153,
+          "height_m": 251,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Shang Salcedo Place",
+          "overture": "eed42b2f-f600-40dc-aa59-a2b27c148a72",
+          "latlon": [
+            14.561529,
+            121.020412
+          ],
+          "half_m": [
+            25,
+            24
+          ],
+          "yaw_deg": 7,
+          "height_m": 250,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "The Skysuites Tower",
+          "overture": "95d6e640-9de6-46f9-ad59-924f70c63dfe",
+          "latlon": [
+            14.644177,
+            121.036499
+          ],
+          "half_m": [
+            24,
+            25
+          ],
+          "yaw_deg": 123,
+          "height_m": 223,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Mega Tower",
+          "overture": "c232220e-afc3-4711-b974-c82c25c1a809",
+          "latlon": [
+            14.582868,
+            121.055678
+          ],
+          "half_m": [
+            25,
+            17
+          ],
+          "yaw_deg": 152,
+          "height_m": 250,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "The Proscenium Residences at The Proscenium at Rockwell",
+          "overture": "43443376-613b-4e9f-840f-fa6207ef7521",
+          "latlon": [
+            14.564915,
+            121.036471
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 90,
+          "height_m": 195,
+          "from_year": 2021,
+          "until_year": 0
+        },
+        {
+          "name": "Century Spire",
+          "overture": "6fa6eaaf-131f-4a0e-b4df-1ab343cb8318",
+          "latlon": [
+            14.566339,
+            121.028159
+          ],
+          "half_m": [
+            17,
+            25
+          ],
+          "yaw_deg": 65,
+          "height_m": 245,
+          "from_year": 2022,
+          "until_year": 2026
+        },
+        {
+          "name": "Primex Tower",
+          "overture": "9445311d-01da-40f3-a774-e24add65de09",
+          "latlon": [
+            14.601791,
+            121.058689
+          ],
+          "half_m": [
+            19,
+            19
+          ],
+          "yaw_deg": 23,
+          "height_m": 203,
+          "from_year": 2023,
+          "until_year": 2026
+        },
+        {
+          "name": "Park Central South Tower",
+          "overture": "0e84f0c5-1bd9-4b44-8f06-1d8d6abaafa8",
+          "latlon": [
+            14.559527,
+            121.027409
+          ],
+          "half_m": [
+            25,
+            13
+          ],
+          "yaw_deg": 17,
+          "height_m": 248,
+          "from_year": 2024,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "mumbai-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+      "origin": [
+        18.9986,
+        72.8286
+      ],
+      "dated": [
+        {
+          "name": "World Trade Center Mumbai",
+          "overture": "6adfba3d-d5d8-4629-9bf0-290a1944c984",
+          "latlon": [
+            18.914209,
+            72.818312
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 143,
+          "height_m": 156,
+          "from_year": 1970,
+          "until_year": 0
+        },
+        {
+          "name": "Imperial Tower 2",
+          "overture": "44dd7ef9-724b-4bc6-9201-b4a3a6c64e2d",
+          "latlon": [
+            18.970622,
+            72.812818
+          ],
+          "half_m": [
+            11,
+            23
+          ],
+          "yaw_deg": 3,
+          "height_m": 256,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "One Avighna Park",
+          "overture": "28ca13d7-edc0-4132-8315-a2c335d1ffdd",
+          "latlon": [
+            18.994461,
+            72.834886
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 64,
+          "height_m": 260,
+          "from_year": 2017,
+          "until_year": 0
+        },
+        {
+          "name": "World One",
+          "overture": "4ac5d2fc-6999-45c6-87f1-a0393236aa3d",
+          "latlon": [
+            19.002605,
+            72.826116
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 0,
+          "height_m": 280,
+          "from_year": 2020,
+          "until_year": 0
+        },
+        {
+          "name": "World View",
+          "overture": "393c41ad-ea33-469e-93d2-146b1b9e7d3f",
+          "latlon": [
+            19.003258,
+            72.826621
+          ],
+          "half_m": [
+            21,
+            19
+          ],
+          "yaw_deg": 133,
+          "height_m": 278,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "Omkar 1973 Tower A",
+          "overture": "15b0b126-a06d-4b0c-8b67-0cef0ddc4c4f",
+          "latlon": [
+            19.008805,
+            72.82359
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 101,
+          "height_m": 267,
+          "from_year": 2020,
+          "until_year": 0
+        },
+        {
+          "name": "Nathani Heights",
+          "overture": "a6ff97a1-0db9-48d8-a43c-d08351b6b34e",
+          "latlon": [
+            18.968582,
+            72.819957
+          ],
+          "half_m": [
+            25,
+            12
+          ],
+          "yaw_deg": 7,
+          "height_m": 262,
+          "from_year": 2020,
+          "until_year": 0
+        },
+        {
+          "name": "Lodha Allura",
+          "overture": "14186258-3de4-4006-a27b-218235dd9dba",
+          "latlon": [
+            19.004875,
+            72.829675
+          ],
+          "half_m": [
+            21,
+            19
+          ],
+          "yaw_deg": 53,
+          "height_m": 266,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "Lodha Parkside",
+          "overture": "c7eb22c1-7bea-4cad-85d7-77ff95e2c727",
+          "latlon": [
+            19.003669,
+            72.829686
+          ],
+          "half_m": [
+            25,
+            14
+          ],
+          "yaw_deg": 154,
+          "height_m": 266,
+          "from_year": 2021,
+          "until_year": 0
+        },
+        {
+          "name": "Trump Tower Mumbai",
+          "overture": "ab89bdc7-1ba6-4530-8cd8-0f198f7af07a",
+          "latlon": [
+            19.00514,
+            72.82857
+          ],
+          "half_m": [
+            23,
+            20
+          ],
+          "yaw_deg": 158,
+          "height_m": 266,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "Lodha Marquise",
+          "overture": "52bc1326-967a-48e1-b02a-ccb9ca0770c8",
+          "latlon": [
+            19.005616,
+            72.829537
+          ],
+          "half_m": [
+            16,
+            10
+          ],
+          "yaw_deg": 85,
+          "height_m": 264,
+          "from_year": 2021,
+          "until_year": 0
+        },
+        {
+          "name": "Lokhandwala Minerva",
+          "latlon": [
+            18.987725,
+            72.827825
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 301,
+          "from_year": 2022,
+          "until_year": 0
+        },
+        {
+          "name": "Piramal Aranya Arav",
+          "overture": "79d7d789-1757-4b3c-a6a3-77817658972e",
+          "latlon": [
+            18.977372,
+            72.840982
+          ],
+          "half_m": [
+            25,
+            13
+          ],
+          "yaw_deg": 84,
+          "height_m": 282,
+          "from_year": 2022,
+          "until_year": 2026
+        },
+        {
+          "name": "Lodha Park Kiara",
+          "overture": "8a4d7201-84b5-455c-93bc-f5de9fd33bd6",
+          "latlon": [
+            19.00489,
+            72.830165
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 92,
+          "height_m": 267,
+          "from_year": 2022,
+          "until_year": 2026
+        },
+        {
+          "name": "Three Sixty West Tower B",
+          "overture": "d96c9015-808a-4ac6-9b8f-d80e0125fe65",
+          "latlon": [
+            19.01098,
+            72.822644
+          ],
+          "half_m": [
+            22,
+            8
+          ],
+          "yaw_deg": 117,
+          "height_m": 361,
+          "from_year": 2023,
+          "until_year": 0
+        },
+        {
+          "name": "Palais Royale",
+          "overture": "01d87bca-7bca-4a4b-a5d4-68da3e43ccd9",
+          "latlon": [
+            18.999215,
+            72.82039
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 177,
+          "height_m": 320,
+          "from_year": 2023,
+          "until_year": 2026
+        },
+        {
+          "name": "Rustomjee Crown Tower A",
+          "overture": "8554ef2b-f131-41f9-a523-31b02782f1a1",
+          "latlon": [
+            19.010688,
+            72.830791
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 68,
+          "height_m": 260,
+          "from_year": 2023,
+          "until_year": 0
+        },
+        {
+          "name": "Rustomjee Crown Tower B",
+          "overture": "e0346440-05d8-4850-9115-1669c31e559c",
+          "latlon": [
+            19.010718,
+            72.831355
+          ],
+          "half_m": [
+            12,
+            25
+          ],
+          "yaw_deg": 146,
+          "height_m": 260,
+          "from_year": 2023,
+          "until_year": 0
+        },
+        {
+          "name": "Wadhwa 25 South A",
+          "overture": "573e59ee-0ef4-4b7a-80f5-3f7dd2f94176",
+          "latlon": [
+            19.018662,
+            72.829577
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 39,
+          "height_m": 270,
+          "from_year": 2024,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "frankfurt-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Frankfurt",
+      "origin": [
+        50.1109,
+        8.672
+      ],
+      "dated": [
+        {
+          "name": "AfE-Turm",
+          "latlon": [
+            50.1161,
+            8.65083
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 116,
+          "from_year": 1972,
+          "until_year": 2014
+        },
+        {
+          "name": "City-Haus",
+          "overture": "90a93bf2-9086-4f9e-80e5-6f00fdb03da1",
+          "latlon": [
+            50.110352,
+            8.659853
+          ],
+          "half_m": [
+            22,
+            15
+          ],
+          "yaw_deg": 47,
+          "height_m": 142,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Westend Gate",
+          "overture": "b845f66d-6f26-46f7-ac9d-b12b20b90356",
+          "latlon": [
+            50.114328,
+            8.650387
+          ],
+          "half_m": [
+            25,
+            11
+          ],
+          "yaw_deg": 153,
+          "height_m": 159,
+          "from_year": 1976,
+          "until_year": 0
+        },
+        {
+          "name": "Garden Tower",
+          "overture": "5a16d082-920e-4371-9d1b-65305372b41f",
+          "latlon": [
+            50.112039,
+            8.672658
+          ],
+          "half_m": [
+            21,
+            17
+          ],
+          "yaw_deg": 122,
+          "height_m": 127,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Eurotower",
+          "overture": "942450e8-1310-47c3-82c7-7df6d6f4fb84",
+          "latlon": [
+            50.109536,
+            8.673895
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 120,
+          "height_m": 148,
+          "from_year": 1977,
+          "until_year": 2026
+        },
+        {
+          "name": "Silberturm",
+          "overture": "b91e925e-2205-4b89-83c3-577d4dc1d3b7",
+          "latlon": [
+            50.109669,
+            8.66913
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 7,
+          "height_m": 166,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "Frankfurter Büro Center",
+          "overture": "cff5bf28-cc12-44f6-b239-9bacd3b2cfd7",
+          "latlon": [
+            50.111562,
+            8.664534
+          ],
+          "half_m": [
+            25,
+            12
+          ],
+          "yaw_deg": 122,
+          "height_m": 142,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "Deutsche Bank I",
+          "overture": "d50d0fbb-5a58-4612-a5bc-88fd8abc1b59",
+          "latlon": [
+            50.113866,
+            8.668243
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 12,
+          "height_m": 155,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "Messe Torhaus",
+          "overture": "446f8132-d6f2-4cdd-8d81-c02f1a82d09e",
+          "latlon": [
+            50.111581,
+            8.642813
+          ],
+          "half_m": [
+            25,
+            17
+          ],
+          "yaw_deg": 63,
+          "height_m": 117,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Messeturm",
+          "overture": "92ae892b-710c-4cff-bbb2-4b662581be1d",
+          "latlon": [
+            50.112377,
+            8.652718
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 145,
+          "height_m": 256,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Westendstrasse 1",
+          "overture": "7b4c29cd-4e0a-4ca7-8288-3e412e8fb321",
+          "latlon": [
+            50.110574,
+            8.662376
+          ],
+          "half_m": [
+            24,
+            17
+          ],
+          "yaw_deg": 107,
+          "height_m": 208,
+          "from_year": 1993,
+          "until_year": 2026
+        },
+        {
+          "name": "Trianon",
+          "overture": "5d66be71-f312-4e49-bcb3-acc22f5bab7b",
+          "latlon": [
+            50.112726,
+            8.666671
+          ],
+          "half_m": [
+            22,
+            20
+          ],
+          "yaw_deg": 94,
+          "height_m": 186,
+          "from_year": 1993,
+          "until_year": 2026
+        },
+        {
+          "name": "Commerzbank Tower",
+          "overture": "8f241af3-7367-4251-aa92-edd6f3dd93fb",
+          "latlon": [
+            50.111177,
+            8.674362
+          ],
+          "half_m": [
+            24,
+            22
+          ],
+          "yaw_deg": 2,
+          "height_m": 259,
+          "from_year": 1997,
+          "until_year": 2026
+        },
+        {
+          "name": "Main Tower",
+          "overture": "bd1dd3be-f93a-4790-ae9b-c9d287ac1a0c",
+          "latlon": [
+            50.112521,
+            8.672189
+          ],
+          "half_m": [
+            22,
+            17
+          ],
+          "yaw_deg": 121,
+          "height_m": 200,
+          "from_year": 1999,
+          "until_year": 2026
+        },
+        {
+          "name": "Tower 185",
+          "overture": "6c07d17a-394d-47ef-a986-6a8485e60945",
+          "latlon": [
+            50.11015,
+            8.655875
+          ],
+          "half_m": [
+            23,
+            19
+          ],
+          "yaw_deg": 163,
+          "height_m": 200,
+          "from_year": 2011,
+          "until_year": 2026
+        },
+        {
+          "name": "Seat of the European Central Bank",
+          "overture": "eece731b-2cd5-47a2-a6d7-1056d8501fb5",
+          "latlon": [
+            50.108983,
+            8.703159
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 161,
+          "height_m": 184,
+          "from_year": 2014,
+          "until_year": 2026
+        },
+        {
+          "name": "Omniturm",
+          "overture": "03b39512-178f-407b-8b5c-2ae90ed606b2",
+          "latlon": [
+            50.111566,
+            8.673087
+          ],
+          "half_m": [
+            19,
+            20
+          ],
+          "yaw_deg": 31,
+          "height_m": 190,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "Grand Tower",
+          "overture": "1c7c1b6d-23aa-4387-8539-ab59b687acb9",
+          "latlon": [
+            50.108504,
+            8.654443
+          ],
+          "half_m": [
+            21,
+            16
+          ],
+          "yaw_deg": 94,
+          "height_m": 180,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "ONE",
+          "overture": "347f5a8f-36ed-493f-b49c-223f230015c6",
+          "latlon": [
+            50.110266,
+            8.653669
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 55,
+          "height_m": 191,
+          "from_year": 2022,
+          "until_year": 2026
+        },
+        {
+          "name": "Four I",
+          "overture": "b3080380-486d-4472-bae8-863f35d28d78",
+          "latlon": [
+            50.112373,
+            8.674699
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 165,
+          "height_m": 233,
+          "from_year": 2025,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "berlin-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Berlin",
+      "origin": [
+        52.5163,
+        13.3777
+      ],
+      "dated": [
+        {
+          "name": "Europa-Center",
+          "overture": "4d09be7a-f84e-489a-8be4-7b35050ee368",
+          "latlon": [
+            52.504458,
+            13.338123
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 82,
+          "height_m": 103,
+          "from_year": 1965,
+          "until_year": 2026
+        },
+        {
+          "name": "Park Inn by Radisson Berlin Alexanderplatz",
+          "overture": "061c1fb2-f0a3-4722-ab76-408b14547453",
+          "latlon": [
+            52.522843,
+            13.412789
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 144,
+          "height_m": 125,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Kudamm Karree",
+          "overture": "2b3479df-cf1b-41e9-a664-e5677e01cc2b",
+          "latlon": [
+            52.500948,
+            13.323546
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 175,
+          "height_m": 102,
+          "from_year": 1974,
+          "until_year": 0
+        },
+        {
+          "name": "Deutsche Rentenversicherung-Bund Tower",
+          "overture": "b3c7f685-333a-499c-a4af-33052d51f0e5",
+          "latlon": [
+            52.489388,
+            13.302841
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 87,
+          "height_m": 95,
+          "from_year": 1977,
+          "until_year": 2026
+        },
+        {
+          "name": "Internationales Handelszentrum",
+          "overture": "8469430a-b7a2-4e09-ba54-a18896110eff",
+          "latlon": [
+            52.519356,
+            13.389813
+          ],
+          "half_m": [
+            25,
+            11
+          ],
+          "yaw_deg": 96,
+          "height_m": 94,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "Steglitzer Kreisel",
+          "overture": "caa03f47-8643-4c6b-b4e0-9903e4d1c4ac",
+          "latlon": [
+            52.455922,
+            13.320865
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 54,
+          "height_m": 120,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "Die Pyramide",
+          "overture": "f67711ee-d4d1-45d9-a148-ab569942c172",
+          "latlon": [
+            52.534641,
+            13.518837
+          ],
+          "half_m": [
+            25,
+            11
+          ],
+          "yaw_deg": 98,
+          "height_m": 100,
+          "from_year": 1995,
+          "until_year": 2026
+        },
+        {
+          "name": "Atrium Tower",
+          "overture": "cbb91d0c-4eb9-44b7-8c35-2debba9c072b",
+          "latlon": [
+            52.506004,
+            13.372864
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 81,
+          "height_m": 106,
+          "from_year": 1997,
+          "until_year": 0
+        },
+        {
+          "name": "Treptowers",
+          "overture": "8931a667-9446-4d7c-b803-c2156922d08e",
+          "latlon": [
+            52.495418,
+            13.460876
+          ],
+          "half_m": [
+            22,
+            8
+          ],
+          "yaw_deg": 145,
+          "height_m": 125,
+          "from_year": 1998,
+          "until_year": 0
+        },
+        {
+          "name": "Kollhoff-Tower",
+          "latlon": [
+            52.5091,
+            13.3744
+          ],
+          "half_m": [
+            15,
+            14
+          ],
+          "yaw_deg": 15,
+          "height_m": 103,
+          "from_year": 1999,
+          "until_year": 0
+        },
+        {
+          "name": "Bahntower",
+          "overture": "8cbafdd8-83e9-4fec-b22e-e18301c155c3",
+          "latlon": [
+            52.509669,
+            13.375037
+          ],
+          "half_m": [
+            25,
+            10
+          ],
+          "yaw_deg": 7,
+          "height_m": 103,
+          "from_year": 2000,
+          "until_year": 2026
+        },
+        {
+          "name": "Zoofenster",
+          "overture": "106a1ff2-3697-4bd3-959d-44b1268ea9e2",
+          "latlon": [
+            52.505566,
+            13.33271
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 174,
+          "height_m": 119,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "Upper West",
+          "latlon": [
+            52.505,
+            13.3324
+          ],
+          "half_m": [
+            18,
+            12
+          ],
+          "yaw_deg": 10,
+          "height_m": 119,
+          "from_year": 2017,
+          "until_year": 0
+        },
+        {
+          "name": "Stream Tower",
+          "latlon": [
+            52.505247,
+            13.442752
+          ],
+          "half_m": [
+            16,
+            16
+          ],
+          "yaw_deg": 0,
+          "height_m": 97,
+          "from_year": 2022,
+          "until_year": 0
+        },
+        {
+          "name": "Edge East Side Tower",
+          "overture": "c920d0ab-d27a-4ee2-bda8-e0ded5139ab2",
+          "latlon": [
+            52.506016,
+            13.448558
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 164,
+          "height_m": 142,
+          "from_year": 2023,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "madrid-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Madrid",
+      "origin": [
+        40.44,
+        -3.69
+      ],
+      "dated": [
+        {
+          "name": "Edificio España",
+          "overture": "6d56ccb4-f569-40c1-aaf8-eeddce3c3eae",
+          "latlon": [
+            40.42412,
+            -3.710954
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 125,
+          "height_m": 117,
+          "from_year": 1953,
+          "until_year": 2026,
+          "facing": "brick"
+        },
+        {
+          "name": "Torre de Madrid",
+          "overture": "23000203-75c6-4320-90cb-f1d458f3728e",
+          "latlon": [
+            40.424475,
+            -3.712378
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 32,
+          "height_m": 142,
+          "from_year": 1957,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Valencia Tower",
+          "overture": "6659ff3e-e352-4252-b9ad-7c704fb122ce",
+          "latlon": [
+            40.421347,
+            -3.679356
+          ],
+          "half_m": [
+            24,
+            25
+          ],
+          "yaw_deg": 87,
+          "height_m": 94,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Torres de Colón",
+          "overture": "c73b0933-2435-40d3-a0e9-913019bc9d65",
+          "latlon": [
+            40.425802,
+            -3.691159
+          ],
+          "half_m": [
+            23,
+            18
+          ],
+          "yaw_deg": 163,
+          "height_m": 115,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre del Complejo Cuzco",
+          "overture": "d8763cd3-3d5b-4b5e-b054-d92ffa05eef3",
+          "latlon": [
+            40.458,
+            -3.688659
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 87,
+          "height_m": 100,
+          "from_year": 1979,
+          "until_year": 2026
+        },
+        {
+          "name": "Castellana 81",
+          "overture": "13c25f5a-9f5e-47e4-8142-8704933ab129",
+          "latlon": [
+            40.447604,
+            -3.691963
+          ],
+          "half_m": [
+            19,
+            14
+          ],
+          "yaw_deg": 177,
+          "height_m": 107,
+          "from_year": 1981,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Europa",
+          "overture": "2f3f0bf6-f942-4635-a2d8-7a9bc65d00cf",
+          "latlon": [
+            40.451621,
+            -3.691625
+          ],
+          "half_m": [
+            24,
+            17
+          ],
+          "yaw_deg": 116,
+          "height_m": 116,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Picasso",
+          "overture": "b08ea5a7-e5db-453d-8af4-0d413008e135",
+          "latlon": [
+            40.450295,
+            -3.693017
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 86,
+          "height_m": 156,
+          "from_year": 1989,
+          "until_year": 2026
+        },
+        {
+          "name": "Gate of Europe Tower 1",
+          "overture": "cd35aec0-5240-4a50-b7d0-c0fb28a193e6",
+          "latlon": [
+            40.467004,
+            -3.689998
+          ],
+          "half_m": [
+            25,
+            18
+          ],
+          "yaw_deg": 168,
+          "height_m": 114,
+          "from_year": 1996,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre de Cristal",
+          "overture": "ebb88967-8a15-4d97-a547-27a0bc1d50cc",
+          "latlon": [
+            40.478207,
+            -3.687508
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 168,
+          "height_m": 249,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Moeve",
+          "overture": "c488042d-fa54-412a-b244-cbee54eacd3a",
+          "latlon": [
+            40.475716,
+            -3.687751
+          ],
+          "half_m": [
+            24,
+            19
+          ],
+          "yaw_deg": 168,
+          "height_m": 248,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre PwC",
+          "overture": "70f142b5-f716-496c-bd69-3cb7ed60709e",
+          "latlon": [
+            40.476698,
+            -3.687945
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 18,
+          "height_m": 236,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Emperador",
+          "overture": "86c41942-c0ed-47ea-88ee-e44fe31f359f",
+          "latlon": [
+            40.479103,
+            -3.686821
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 78,
+          "height_m": 224,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Titania",
+          "overture": "d14339d9-30c2-442c-8b01-220e1760576c",
+          "latlon": [
+            40.446841,
+            -3.694384
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 86,
+          "height_m": 104,
+          "from_year": 2011,
+          "until_year": 2026
+        },
+        {
+          "name": "Caleido",
+          "overture": "f7835905-a47f-4f51-89d9-a7a14975a483",
+          "latlon": [
+            40.477715,
+            -3.68909
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 168,
+          "height_m": 173,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "Skyline Madrid Tower 1",
+          "overture": "6d1d5de7-5422-4104-9a15-a363bf435eaa",
+          "latlon": [
+            40.468545,
+            -3.708157
+          ],
+          "half_m": [
+            23,
+            16
+          ],
+          "yaw_deg": 73,
+          "height_m": 100,
+          "from_year": 2022,
+          "until_year": 2026
+        },
+        {
+          "name": "Torres AXA 1",
+          "overture": "cf614e0a-f0ba-49f5-ad7e-fea50c8653f2",
+          "latlon": [
+            40.464507,
+            -3.705949
+          ],
+          "half_m": [
+            25,
+            9
+          ],
+          "yaw_deg": 159,
+          "height_m": 100,
+          "from_year": 2024,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "milan-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milan",
+      "origin": [
+        45.481,
+        9.19
+      ],
+      "dated": [
+        {
+          "name": "Torre Breda",
+          "overture": "7b05ae84-b1b8-4963-990a-20998457673b",
+          "latlon": [
+            45.480376,
+            9.199485
+          ],
+          "half_m": [
+            18,
+            10
+          ],
+          "yaw_deg": 56,
+          "height_m": 117,
+          "from_year": 1954,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Pirelli Tower",
+          "overture": "05d5ec05-66af-4ea1-98b3-45fba6af6609",
+          "latlon": [
+            45.484785,
+            9.201177
+          ],
+          "half_m": [
+            25,
+            8
+          ],
+          "yaw_deg": 55,
+          "height_m": 127,
+          "from_year": 1958,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Velasca",
+          "overture": "0a13e337-9db2-406a-aab1-839ab8feb2b2",
+          "latlon": [
+            45.45988,
+            9.190697
+          ],
+          "half_m": [
+            23,
+            14
+          ],
+          "yaw_deg": 46,
+          "height_m": 106,
+          "from_year": 1958,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Galfa",
+          "overture": "bd39e786-ea32-4801-8c31-fabadb55f905",
+          "latlon": [
+            45.486328,
+            9.198766
+          ],
+          "half_m": [
+            19,
+            9
+          ],
+          "yaw_deg": 52,
+          "height_m": 102,
+          "from_year": 1959,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre di Porta Romana",
+          "overture": "98a8dc4f-9097-491a-bc11-245c298347a1",
+          "latlon": [
+            45.451421,
+            9.200846
+          ],
+          "half_m": [
+            17,
+            8
+          ],
+          "yaw_deg": 90,
+          "height_m": 90,
+          "from_year": 1959,
+          "until_year": 2026
+        },
+        {
+          "name": "Palazzo Lombardia",
+          "overture": "863a355c-d7ef-403f-bf6e-3dba7ef03985",
+          "latlon": [
+            45.486729,
+            9.196048
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 61,
+          "height_m": 161,
+          "from_year": 2011,
+          "until_year": 2026
+        },
+        {
+          "name": "Unicredit Tower – Tower A",
+          "overture": "0480e82e-9f87-4c7c-b7d3-4f0ef35c38cd",
+          "latlon": [
+            45.483857,
+            9.18991
+          ],
+          "half_m": [
+            25,
+            14
+          ],
+          "yaw_deg": 135,
+          "height_m": 218,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Diamante",
+          "overture": "847ada21-f134-4391-932b-4d95a30b4d8a",
+          "latlon": [
+            45.48109,
+            9.196148
+          ],
+          "half_m": [
+            12,
+            21
+          ],
+          "yaw_deg": 58,
+          "height_m": 140,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Solaria",
+          "overture": "38a4e7f5-4b4d-4ea2-800b-c126693e60af",
+          "latlon": [
+            45.482202,
+            9.193605
+          ],
+          "half_m": [
+            21,
+            12
+          ],
+          "yaw_deg": 146,
+          "height_m": 143,
+          "from_year": 2013,
+          "until_year": 2026
+        },
+        {
+          "name": "Bosco Verticale – Tower E",
+          "overture": "1a2eb77e-438a-49f6-9e2f-d4a75645b4ca",
+          "latlon": [
+            45.485705,
+            9.190537
+          ],
+          "half_m": [
+            16,
+            10
+          ],
+          "yaw_deg": 9,
+          "height_m": 116,
+          "from_year": 2014,
+          "until_year": 2026
+        },
+        {
+          "name": "Allianz Tower",
+          "overture": "10aaccc8-8914-4928-804c-76833fe4b4f8",
+          "latlon": [
+            45.477621,
+            9.157327
+          ],
+          "half_m": [
+            25,
+            12
+          ],
+          "yaw_deg": 43,
+          "height_m": 209,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "Generali Tower",
+          "overture": "0bd07e4b-2277-40c8-8e1d-fa7a7bcbcc4d",
+          "latlon": [
+            45.478316,
+            9.154849
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 178,
+          "height_m": 177,
+          "from_year": 2017,
+          "until_year": 0
+        },
+        {
+          "name": "Libeskind Tower",
+          "overture": "f03bf313-3961-4aed-b351-a51d2c5d9da4",
+          "latlon": [
+            45.478836,
+            9.156667
+          ],
+          "half_m": [
+            24,
+            13
+          ],
+          "yaw_deg": 158,
+          "height_m": 176,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "Gioia 22",
+          "overture": "23b28bc1-082d-4a0b-a68e-ed066701000c",
+          "latlon": [
+            45.485282,
+            9.196991
+          ],
+          "half_m": [
+            21,
+            25
+          ],
+          "yaw_deg": 140,
+          "height_m": 121,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "UnipolSai Tower",
+          "overture": "45cf2528-b06f-4adf-af67-c8f0788dec7e",
+          "latlon": [
+            45.482719,
+            9.191758
+          ],
+          "half_m": [
+            25,
+            12
+          ],
+          "yaw_deg": 121,
+          "height_m": 126,
+          "from_year": 2023,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "melbourne-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Melbourne",
+      "origin": [
+        -37.8136,
+        144.9631
+      ],
+      "dated": [
+        {
+          "name": "Manchester Unity Building",
+          "latlon": [
+            -37.815269,
+            144.96613
+          ],
+          "half_m": [
+            16,
+            12
+          ],
+          "yaw_deg": 111,
+          "height_m": 62,
+          "from_year": 1932,
+          "until_year": 0,
+          "facing": "stone",
+          "overture": "79be9e41-f977-4820-898e-bbf501356cfb"
+        },
+        {
+          "name": "ICI House",
+          "latlon": [
+            -37.808952,
+            144.975317
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 82,
+          "height_m": 81,
+          "from_year": 1958,
+          "until_year": 0,
+          "overture": "63af189a-f434-43da-aff4-fe569875cee1"
+        },
+        {
+          "name": "Nauru House",
+          "overture": "71a49f1a-c7ae-4d06-a3e3-2eb5371b9892",
+          "latlon": [
+            -37.813453,
+            144.970734
+          ],
+          "half_m": [
+            20,
+            20
+          ],
+          "yaw_deg": 65,
+          "height_m": 182,
+          "from_year": 1977,
+          "until_year": 2026
+        },
+        {
+          "name": "ANZ Tower at Collins Place",
+          "overture": "9f0a449f-f287-44b0-a397-71e39283f3cd",
+          "latlon": [
+            -37.814492,
+            144.97252
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 20,
+          "height_m": 188,
+          "from_year": 1978,
+          "until_year": 0
+        },
+        {
+          "name": "385 Bourke Street",
+          "overture": "946b2a2e-e9f0-407f-b2f1-ae8adc237b95",
+          "latlon": [
+            -37.81491,
+            144.962921
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 20,
+          "height_m": 169,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "Rialto Towers",
+          "overture": "8eea914e-acec-4830-b8c0-4bbc4f5f3f55",
+          "latlon": [
+            -37.81868,
+            144.957506
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 111,
+          "height_m": 251,
+          "from_year": 1986,
+          "until_year": 0
+        },
+        {
+          "name": "120 Collins Street",
+          "overture": "37d5df07-0cc1-4e56-bf66-1b6b9c7490e3",
+          "latlon": [
+            -37.813936,
+            144.969434
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 110,
+          "height_m": 267,
+          "from_year": 1991,
+          "until_year": 2026
+        },
+        {
+          "name": "101 Collins Street",
+          "overture": "0ebff04e-da95-4b71-bb63-2856d22d606c",
+          "latlon": [
+            -37.814896,
+            144.97064
+          ],
+          "half_m": [
+            19,
+            20
+          ],
+          "yaw_deg": 110,
+          "height_m": 260,
+          "from_year": 1991,
+          "until_year": 2026
+        },
+        {
+          "name": "Bourke Place",
+          "overture": "fab0ba52-b3e1-4d47-b82b-b723d9adc057",
+          "latlon": [
+            -37.815719,
+            144.956125
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 109,
+          "height_m": 224,
+          "from_year": 1991,
+          "until_year": 2026
+        },
+        {
+          "name": "Melbourne Central",
+          "overture": "ee44fe79-f12a-4afb-aac7-368529797410",
+          "latlon": [
+            -37.810825,
+            144.962121
+          ],
+          "half_m": [
+            23,
+            21
+          ],
+          "yaw_deg": 65,
+          "height_m": 211,
+          "from_year": 1991,
+          "until_year": 2026
+        },
+        {
+          "name": "Prima Pearl",
+          "overture": "b12beb0b-d72c-49fb-98ed-2829e6ec1d2b",
+          "latlon": [
+            -37.822933,
+            144.961383
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 165,
+          "height_m": 254,
+          "from_year": 2014,
+          "until_year": 2026
+        },
+        {
+          "name": "Victoria One",
+          "overture": "6b145908-2ec6-4485-9d5b-59638f5c83dc",
+          "latlon": [
+            -37.80831,
+            144.960852
+          ],
+          "half_m": [
+            19,
+            13
+          ],
+          "yaw_deg": 20,
+          "height_m": 247,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Aurora Melbourne Central",
+          "overture": "5b2f54da-5d70-453f-866f-b99445be5aa0",
+          "latlon": [
+            -37.809648,
+            144.96233
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 20,
+          "height_m": 270,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "Australia 108",
+          "overture": "f5103c40-cee2-4cdc-97b8-29ef323802e1",
+          "latlon": [
+            -37.823194,
+            144.963931
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 47,
+          "height_m": 317,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "Swanston Central",
+          "overture": "e18b1465-112d-4408-b87a-22608bc080ab",
+          "latlon": [
+            -37.806125,
+            144.961946
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 82,
+          "height_m": 237,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "West Side Place Tower A",
+          "overture": "7f92a178-f713-490d-918e-82b932b8e7d9",
+          "latlon": [
+            -37.814235,
+            144.952504
+          ],
+          "half_m": [
+            22,
+            13
+          ],
+          "yaw_deg": 19,
+          "height_m": 269,
+          "from_year": 2021,
+          "until_year": 0
+        },
+        {
+          "name": "Queens Place North Tower",
+          "overture": "d5cc2a27-997f-431f-ace2-7dafe75bd5e4",
+          "latlon": [
+            -37.810072,
+            144.959196
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 20,
+          "height_m": 253,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "Premier Tower",
+          "overture": "5c513ec3-2584-4a86-88af-b92b9ce32ece",
+          "latlon": [
+            -37.817406,
+            144.95377
+          ],
+          "half_m": [
+            25,
+            16
+          ],
+          "yaw_deg": 110,
+          "height_m": 246,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "Melbourne Square Tower 1",
+          "overture": "36540a58-bbaa-4911-83ba-dc53958077f7",
+          "latlon": [
+            -37.82592,
+            144.963651
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 121,
+          "height_m": 231,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "West Side Place Tower D",
+          "overture": "edc437d7-c3f6-417e-8965-a6b1d96a058a",
+          "latlon": [
+            -37.81404,
+            144.953325
+          ],
+          "half_m": [
+            20,
+            13
+          ],
+          "yaw_deg": 169,
+          "height_m": 239,
+          "from_year": 2023,
+          "until_year": 2026
+        }
+      ]
+    },
+    {
+      "id": "buenos-aires-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Buenos_Aires",
+      "origin": [
+        -34.6037,
+        -58.3816
+      ],
+      "dated": [
+        {
+          "name": "Barolo Palace",
+          "overture": "0c1a3066-4c43-41f2-956c-56ee411221c4",
+          "latlon": [
+            -34.609661,
+            -58.385727
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 5,
+          "height_m": 100,
+          "from_year": 1923,
+          "until_year": 0,
+          "facing": "stone"
+        },
+        {
+          "name": "SAFICO building",
+          "overture": "66a55198-20ec-4971-93d0-e34bfa6aa901",
+          "latlon": [
+            -34.603513,
+            -58.373297
+          ],
+          "half_m": [
+            14,
+            22
+          ],
+          "yaw_deg": 2,
+          "height_m": 92,
+          "from_year": 1934,
+          "until_year": 0,
+          "facing": "stone"
+        },
+        {
+          "name": "Kavanagh Building",
+          "overture": "d89347be-ee97-41e7-978e-d75d26e45c81",
+          "latlon": [
+            -34.59543,
+            -58.37462
+          ],
+          "half_m": [
+            23,
+            16
+          ],
+          "yaw_deg": 94,
+          "height_m": 120,
+          "from_year": 1936,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Alas Building",
+          "overture": "2cf27c0d-4fc1-4fdc-9aaa-2b582b3a878c",
+          "latlon": [
+            -34.599169,
+            -58.370345
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 7,
+          "height_m": 141,
+          "from_year": 1950,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Le Parc Tower",
+          "overture": "f6efba43-8dca-436e-9c99-e2166aa33643",
+          "latlon": [
+            -34.575204,
+            -58.42144
+          ],
+          "half_m": [
+            21,
+            12
+          ],
+          "yaw_deg": 153,
+          "height_m": 158,
+          "from_year": 1995,
+          "until_year": 2026
+        },
+        {
+          "name": "El Faro I",
+          "overture": "aae5092d-8d12-4e8b-8969-b052bc644540",
+          "latlon": [
+            -34.612336,
+            -58.359325
+          ],
+          "half_m": [
+            9,
+            8
+          ],
+          "yaw_deg": 101,
+          "height_m": 160,
+          "from_year": 2003,
+          "until_year": 2026
+        },
+        {
+          "name": "Galicia Central Tower",
+          "overture": "be5872fc-42f5-4afe-963d-03786879b7bb",
+          "latlon": [
+            -34.605863,
+            -58.37263
+          ],
+          "half_m": [
+            17,
+            15
+          ],
+          "yaw_deg": 4,
+          "height_m": 145,
+          "from_year": 2005,
+          "until_year": 2026
+        },
+        {
+          "name": "Repsol-YPF Tower",
+          "overture": "bbfde731-dc13-49f9-8203-26bc8637bf2c",
+          "latlon": [
+            -34.605467,
+            -58.362226
+          ],
+          "half_m": [
+            20,
+            19
+          ],
+          "yaw_deg": 139,
+          "height_m": 160,
+          "from_year": 2007,
+          "until_year": 2026
+        },
+        {
+          "name": "Le Parc Puerto Madero Towers",
+          "overture": "3a508030-b1cf-40c8-8402-4144a4f031d7",
+          "latlon": [
+            -34.611082,
+            -58.361041
+          ],
+          "half_m": [
+            15,
+            11
+          ],
+          "yaw_deg": 5,
+          "height_m": 144,
+          "from_year": 2007,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Cavia",
+          "overture": "b694f3d5-ea59-4c07-a35a-60c146afcbf5",
+          "latlon": [
+            -34.575663,
+            -58.405041
+          ],
+          "half_m": [
+            19,
+            10
+          ],
+          "yaw_deg": 45,
+          "height_m": 173,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "Mulieris Tower I",
+          "overture": "45d1bd44-f49e-4b65-a5b8-a76235e811c3",
+          "latlon": [
+            -34.612725,
+            -58.361157
+          ],
+          "half_m": [
+            25,
+            9
+          ],
+          "yaw_deg": 96,
+          "height_m": 161,
+          "from_year": 2009,
+          "until_year": 0
+        },
+        {
+          "name": "Château Puerto Madero",
+          "overture": "f9d21299-9be5-4236-93a8-9524e619bae5",
+          "latlon": [
+            -34.613053,
+            -58.360125
+          ],
+          "half_m": [
+            13,
+            19
+          ],
+          "yaw_deg": 132,
+          "height_m": 156,
+          "from_year": 2009,
+          "until_year": 2026
+        },
+        {
+          "name": "Torres del Yacht",
+          "overture": "8bd1017d-f8a1-4ca0-acf0-07379754e0c8",
+          "latlon": [
+            -34.603494,
+            -58.363236
+          ],
+          "half_m": [
+            20,
+            12
+          ],
+          "yaw_deg": 106,
+          "height_m": 135,
+          "from_year": 2014,
+          "until_year": 0
+        },
+        {
+          "name": "Renoir II",
+          "overture": "c738a72f-2ca9-4b8e-bbd0-1d0c26a826e8",
+          "latlon": [
+            -34.610516,
+            -58.360932
+          ],
+          "half_m": [
+            11,
+            11
+          ],
+          "yaw_deg": 3,
+          "height_m": 171,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "BBVA Tower",
+          "overture": "d8f7fcbc-4d0d-4fff-8f77-8df4464cc33a",
+          "latlon": [
+            -34.59791,
+            -58.370141
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 19,
+          "height_m": 155,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "Alvear Tower",
+          "overture": "e650c3c4-eb47-4250-8dcc-04bff9d97174",
+          "latlon": [
+            -34.612396,
+            -58.360295
+          ],
+          "half_m": [
+            19,
+            15
+          ],
+          "yaw_deg": 6,
+          "height_m": 235,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Della Paolera 261",
+          "overture": "9482ef9e-5d09-4eb0-8942-27599072772f",
+          "latlon": [
+            -34.595278,
+            -58.371122
+          ],
+          "half_m": [
+            16,
+            21
+          ],
+          "yaw_deg": 57,
+          "height_m": 125,
+          "from_year": 2021,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "rio-de-janeiro-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Rio_de_Janeiro",
+      "origin": [
+        -22.9068,
+        -43.1729
+      ],
+      "dated": [
+        {
+          "name": "Edifício A Noite",
+          "latlon": [
+            -22.897267,
+            -43.181109
+          ],
+          "half_m": [
+            25,
+            10
+          ],
+          "yaw_deg": 161,
+          "height_m": 102,
+          "from_year": 1929,
+          "until_year": 2026,
+          "facing": "stone",
+          "overture": "c20852a5-98d5-4507-9871-6db18825168a"
+        },
+        {
+          "name": "Central do Brasil",
+          "latlon": [
+            -22.903436,
+            -43.191492
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 101,
+          "height_m": 122,
+          "from_year": 1943,
+          "until_year": 0,
+          "facing": "stone",
+          "overture": "a72d1dcd-0127-412c-98fd-8deaed4eaf29"
+        },
+        {
+          "name": "Edificio Avenida Central",
+          "overture": "c5d49424-092d-44b2-bbea-dbf45cc152b8",
+          "latlon": [
+            -22.907042,
+            -43.177527
+          ],
+          "half_m": [
+            25,
+            12
+          ],
+          "yaw_deg": 22,
+          "height_m": 136,
+          "from_year": 1961,
+          "until_year": 2026
+        },
+        {
+          "name": "Sede do Banerj",
+          "overture": "5575bf53-97cf-408e-852b-f005764b95bd",
+          "latlon": [
+            -22.906728,
+            -43.176373
+          ],
+          "half_m": [
+            23,
+            14
+          ],
+          "yaw_deg": 179,
+          "height_m": 136,
+          "from_year": 1965,
+          "until_year": 2026
+        },
+        {
+          "name": "Sede BNH",
+          "overture": "cc29cabf-3d47-4770-a7d5-e5a8f7e44844",
+          "latlon": [
+            -22.908492,
+            -43.180984
+          ],
+          "half_m": [
+            23,
+            13
+          ],
+          "yaw_deg": 20,
+          "height_m": 135,
+          "from_year": 1968,
+          "until_year": 2026
+        },
+        {
+          "name": "Edifício Bokel",
+          "overture": "10ce6296-aefd-4821-91f8-a5a7ad168a9f",
+          "latlon": [
+            -22.910952,
+            -43.175164
+          ],
+          "half_m": [
+            14,
+            9
+          ],
+          "yaw_deg": 19,
+          "height_m": 130,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Santos Dumont Building",
+          "overture": "b126e5b6-69dd-4886-956e-18da3011ce40",
+          "latlon": [
+            -22.910585,
+            -43.173411
+          ],
+          "half_m": [
+            14,
+            14
+          ],
+          "yaw_deg": 92,
+          "height_m": 141,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Conde Pereira Carneiro Building",
+          "overture": "53164d4c-704c-48ca-a724-f3d37851b606",
+          "latlon": [
+            -22.90407,
+            -43.178284
+          ],
+          "half_m": [
+            10,
+            12
+          ],
+          "yaw_deg": 19,
+          "height_m": 145,
+          "from_year": 1976,
+          "until_year": 0
+        },
+        {
+          "name": "Sedan Building",
+          "overture": "e87b5898-dd21-4663-8cab-f1cb1648bee8",
+          "latlon": [
+            -22.909618,
+            -43.178152
+          ],
+          "half_m": [
+            17,
+            21
+          ],
+          "yaw_deg": 28,
+          "height_m": 146,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "Edificio Lineu de Paula Machado",
+          "overture": "f39998bb-6142-4904-ae2a-70a506d57c19",
+          "latlon": [
+            -22.908201,
+            -43.176129
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 19,
+          "height_m": 138,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "Rio Sul Center",
+          "overture": "43060d20-c315-430e-a173-20a1ef22686d",
+          "latlon": [
+            -22.957323,
+            -43.176153
+          ],
+          "half_m": [
+            23,
+            22
+          ],
+          "yaw_deg": 57,
+          "height_m": 163,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "Cândido Mendes Center",
+          "overture": "c10f5930-c3f4-4c13-8907-7c88ffecbc51",
+          "latlon": [
+            -22.90413,
+            -43.17527
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 33,
+          "height_m": 140,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "BNDES Building",
+          "overture": "e29878b9-b014-4ae4-ad69-a8b78eb0b364",
+          "latlon": [
+            -22.908523,
+            -43.179974
+          ],
+          "half_m": [
+            21,
+            21
+          ],
+          "yaw_deg": 110,
+          "height_m": 129,
+          "from_year": 1982,
+          "until_year": 2026
+        },
+        {
+          "name": "Seculo Frontin",
+          "overture": "12a18d87-cea7-4e0a-ba93-266df630950c",
+          "latlon": [
+            -22.907317,
+            -43.176468
+          ],
+          "half_m": [
+            18,
+            10
+          ],
+          "yaw_deg": 19,
+          "height_m": 131,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "Banco Centro do Brasil",
+          "overture": "e312118e-bb3e-405c-b0ac-9c29c132ecc9",
+          "latlon": [
+            -22.901935,
+            -43.182764
+          ],
+          "half_m": [
+            23,
+            19
+          ],
+          "yaw_deg": 23,
+          "height_m": 130,
+          "from_year": 1984,
+          "until_year": 0
+        },
+        {
+          "name": "Manhattan Tower",
+          "overture": "be58be78-d9f8-4f91-abfd-d5309b75a9c8",
+          "latlon": [
+            -22.902422,
+            -43.178441
+          ],
+          "half_m": [
+            8,
+            17
+          ],
+          "yaw_deg": 19,
+          "height_m": 114,
+          "from_year": 1992,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Almirante",
+          "overture": "0970d550-f804-46bd-9728-ed57bc2d2ea2",
+          "latlon": [
+            -22.907344,
+            -43.175339
+          ],
+          "half_m": [
+            22,
+            15
+          ],
+          "yaw_deg": 20,
+          "height_m": 120,
+          "from_year": 2004,
+          "until_year": 2026
+        },
+        {
+          "name": "Ventura Corporate Towers",
+          "overture": "9794fdac-0c07-4f6b-af93-ea7d4e3a1117",
+          "latlon": [
+            -22.909201,
+            -43.181866
+          ],
+          "half_m": [
+            23,
+            23
+          ],
+          "yaw_deg": 110,
+          "height_m": 151,
+          "from_year": 2010,
+          "until_year": 0
+        },
+        {
+          "name": "Vista Guanabara",
+          "overture": "fcd08042-566c-4887-a139-e83e186c7c96",
+          "latlon": [
+            -22.895221,
+            -43.187199
+          ],
+          "half_m": [
+            18,
+            25
+          ],
+          "yaw_deg": 70,
+          "height_m": 101,
+          "from_year": 2016,
+          "until_year": 0
+        },
+        {
+          "name": "Residencial Skylux by Tegra",
+          "overture": "1cf00a5b-6bed-48ad-a91e-a330b5830c60",
+          "latlon": [
+            -22.899506,
+            -43.179003
+          ],
+          "half_m": [
+            9,
+            9
+          ],
+          "yaw_deg": 108,
+          "height_m": 109,
+          "from_year": 2024,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "johannesburg-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Johannesburg",
+      "origin": [
+        -26.2041,
+        28.0473
+      ],
+      "dated": [
+        {
+          "name": "Ansteys Building",
+          "latlon": [
+            -26.203341,
+            28.044148
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 7,
+          "height_m": 74,
+          "from_year": 1937,
+          "until_year": 0,
+          "facing": "stone",
+          "overture": "c1cd7100-2f94-4993-82d1-fed9ba6b2f61"
+        },
+        {
+          "name": "Escom House",
+          "latlon": [
+            -26.2044,
+            28.0422
+          ],
+          "half_m": [
+            15,
+            15
+          ],
+          "yaw_deg": 0,
+          "height_m": 72,
+          "from_year": 1937,
+          "until_year": 1983,
+          "facing": "stone"
+        },
+        {
+          "name": "Schlesinger Building",
+          "overture": "cb02a56a-3bcc-4ae5-a419-3e3f17c85c89",
+          "latlon": [
+            -26.194901,
+            28.04118
+          ],
+          "half_m": [
+            10,
+            25
+          ],
+          "yaw_deg": 97,
+          "height_m": 110,
+          "from_year": 1965,
+          "until_year": 0
+        },
+        {
+          "name": "Standard Bank Centre",
+          "overture": "102144ad-217e-4525-b5bd-f746751a7cc7",
+          "latlon": [
+            -26.206622,
+            28.039514
+          ],
+          "half_m": [
+            15,
+            15
+          ],
+          "yaw_deg": 8,
+          "height_m": 139,
+          "from_year": 1968,
+          "until_year": 2026
+        },
+        {
+          "name": "ABSA Tower",
+          "overture": "e310737d-32a0-4ed2-9ab8-b1a68e90cc86",
+          "latlon": [
+            -26.205272,
+            28.049788
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 97,
+          "height_m": 140,
+          "from_year": 1970,
+          "until_year": 0
+        },
+        {
+          "name": "KwaDukuza eGoli Hotel Tower 1",
+          "overture": "06b70ccb-e948-470a-965d-bfcdc9761db7",
+          "latlon": [
+            -26.201788,
+            28.0465
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 97,
+          "height_m": 140,
+          "from_year": 1970,
+          "until_year": 0
+        },
+        {
+          "name": "Trust Bank Building",
+          "overture": "f470e6c5-347a-4c29-932e-0c689e9d658b",
+          "latlon": [
+            -26.206028,
+            28.044462
+          ],
+          "half_m": [
+            10,
+            22
+          ],
+          "yaw_deg": 97,
+          "height_m": 140,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Highpoint Hillbrow",
+          "overture": "fb9399e4-8299-432f-8ff4-b76221f831fb",
+          "latlon": [
+            -26.189375,
+            28.04843
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 8,
+          "height_m": 105,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Carlton Centre",
+          "overture": "ef1f4cf8-26c2-43b2-8940-86be2e57656b",
+          "latlon": [
+            -26.205668,
+            28.046718
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 155,
+          "height_m": 223,
+          "from_year": 1973,
+          "until_year": 0
+        },
+        {
+          "name": "Marble Towers",
+          "overture": "b195b457-bff2-44b5-9ad9-877f51a2b376",
+          "latlon": [
+            -26.201992,
+            28.047519
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 97,
+          "height_m": 152,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Sandton City Office Tower",
+          "overture": "f0a1450e-0f4f-43b0-abff-911518aa040c",
+          "latlon": [
+            -26.108989,
+            28.052518
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 149,
+          "height_m": 141,
+          "from_year": 1973,
+          "until_year": 0
+        },
+        {
+          "name": "Southern Life Centre",
+          "overture": "22411e38-c5f5-4aac-8f9c-87068c2ca0d9",
+          "latlon": [
+            -26.205742,
+            28.036597
+          ],
+          "half_m": [
+            23,
+            23
+          ],
+          "yaw_deg": 97,
+          "height_m": 138,
+          "from_year": 1973,
+          "until_year": 0
+        },
+        {
+          "name": "Carlton Hotel",
+          "overture": "d851fca1-b078-4ccf-980f-1b103bb8bf10",
+          "latlon": [
+            -26.205937,
+            28.046337
+          ],
+          "half_m": [
+            25,
+            19
+          ],
+          "yaw_deg": 7,
+          "height_m": 119,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Kine Centre",
+          "overture": "839eb23d-9865-4d53-a57d-c89567bf6a6e",
+          "latlon": [
+            -26.204567,
+            28.046302
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 97,
+          "height_m": 123,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Ponte City Apartments",
+          "overture": "302c05a1-3851-4fff-acb1-15f4f06829b3",
+          "latlon": [
+            -26.190578,
+            28.057343
+          ],
+          "half_m": [
+            14,
+            13
+          ],
+          "yaw_deg": 69,
+          "height_m": 173,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Radiopark",
+          "overture": "c5ed7ed9-5000-403d-8366-b5929bf958cc",
+          "latlon": [
+            -26.186603,
+            28.010875
+          ],
+          "half_m": [
+            25,
+            13
+          ],
+          "yaw_deg": 2,
+          "height_m": 151,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "UCS Building",
+          "overture": "e773f2db-7cdc-4931-a0f9-c9f02f88da27",
+          "latlon": [
+            -26.194293,
+            28.039876
+          ],
+          "half_m": [
+            22,
+            13
+          ],
+          "yaw_deg": 7,
+          "height_m": 128,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Michelangelo Towers",
+          "overture": "f324b1d0-503a-4ac2-81bd-5bf6d6696875",
+          "latlon": [
+            -26.106457,
+            28.054089
+          ],
+          "half_m": [
+            18,
+            22
+          ],
+          "yaw_deg": 137,
+          "height_m": 140,
+          "from_year": 2005,
+          "until_year": 2026
+        },
+        {
+          "name": "The Leonardo",
+          "overture": "0e7c80f4-f0ec-4b5b-b84d-61f8426fb499",
+          "latlon": [
+            -26.104198,
+            28.055564
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 114,
+          "height_m": 227,
+          "from_year": 2018,
+          "until_year": 2026
+        }
+      ]
     }
   ]
 }

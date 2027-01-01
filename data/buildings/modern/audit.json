@@ -17,19 +17,21 @@
       "packs": 2,
       "buildings": 25622,
       "heights": {
-        "reported": 217,
+        "reported": 216,
         "floors": 1612,
-        "ghsl_2018": 24156,
+        "cnbh_10m": 21588,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2563,
         "default": 0,
         "part_floors": 75,
-        "part_height": 139,
-        "podium": 42
+        "part_height": 127,
+        "podium": 40
       },
       "street_fits": {
-        "large": 410,
-        "conflicts": 134,
-        "fitted": 112,
-        "wings": 539
+        "large": 412,
+        "conflicts": 132,
+        "fitted": 109,
+        "wings": 528
       }
     },
     "beijing-1": {
@@ -37,19 +39,21 @@
       "packs": 3,
       "buildings": 36727,
       "heights": {
-        "reported": 317,
+        "reported": 319,
         "floors": 2350,
-        "ghsl_2018": 34288,
+        "cnbh_10m": 31063,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3218,
         "default": 3,
-        "part_height": 1517,
-        "podium": 24,
+        "part_height": 1274,
+        "podium": 31,
         "part_floors": 14
       },
       "street_fits": {
         "large": 457,
-        "conflicts": 139,
-        "fitted": 115,
-        "wings": 514
+        "conflicts": 137,
+        "fitted": 113,
+        "wings": 502
       }
     },
     "hong-kong-1": {
@@ -57,19 +61,21 @@
       "packs": 1,
       "buildings": 13547,
       "heights": {
-        "reported": 605,
+        "reported": 609,
         "floors": 6336,
-        "ghsl_2018": 6556,
+        "cnbh_10m": 5249,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1308,
         "default": 0,
-        "podium": 272,
-        "part_floors": 726,
-        "part_height": 486
+        "podium": 268,
+        "part_floors": 716,
+        "part_height": 373
       },
       "street_fits": {
-        "large": 296,
-        "conflicts": 178,
-        "fitted": 113,
-        "wings": 525
+        "large": 298,
+        "conflicts": 180,
+        "fitted": 114,
+        "wings": 527
       }
     },
     "shenzhen-1": {
@@ -78,18 +84,20 @@
       "buildings": 11799,
       "heights": {
         "reported": 130,
-        "floors": 1670,
-        "ghsl_2018": 10079,
+        "floors": 1662,
+        "cnbh_10m": 8310,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1759,
         "default": 61,
-        "part_height": 165,
+        "part_height": 151,
         "podium": 24,
         "part_floors": 46
       },
       "street_fits": {
         "large": 320,
-        "conflicts": 110,
-        "fitted": 54,
-        "wings": 248
+        "conflicts": 102,
+        "fitted": 47,
+        "wings": 223
       }
     },
     "shenzhen-2": {
@@ -97,17 +105,19 @@
       "packs": 1,
       "buildings": 10022,
       "heights": {
-        "reported": 25,
+        "reported": 26,
         "floors": 975,
-        "ghsl_2018": 9190,
+        "cnbh_10m": 7460,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1730,
         "default": 20,
-        "part_floors": 46,
-        "part_height": 56,
+        "part_floors": 44,
+        "part_height": 40,
         "podium": 6
       },
       "street_fits": {
-        "large": 283,
-        "conflicts": 103,
+        "large": 284,
+        "conflicts": 102,
         "fitted": 60,
         "wings": 267
       }
@@ -118,18 +128,20 @@
       "buildings": 33937,
       "heights": {
         "reported": 95,
-        "floors": 3181,
-        "ghsl_2018": 31117,
+        "floors": 3153,
+        "cnbh_10m": 27888,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3221,
         "default": 2,
-        "podium": 64,
-        "part_floors": 151,
+        "podium": 66,
+        "part_floors": 135,
         "part_height": 61
       },
       "street_fits": {
         "large": 772,
-        "conflicts": 226,
-        "fitted": 158,
-        "wings": 702
+        "conflicts": 213,
+        "fitted": 149,
+        "wings": 657
       }
     },
     "dongguan-1": {
@@ -139,14 +151,16 @@
       "heights": {
         "reported": 30,
         "floors": 42,
-        "ghsl_2018": 23482,
+        "cnbh_10m": 20719,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2765,
         "default": 12
       },
       "street_fits": {
         "large": 272,
         "conflicts": 32,
-        "fitted": 17,
-        "wings": 93
+        "fitted": 18,
+        "wings": 96
       }
     },
     "delhi-1": {
@@ -684,19 +698,21 @@
       "packs": 4,
       "buildings": 53965,
       "heights": {
-        "reported": 2834,
-        "floors": 33904,
-        "ghsl_2018": 17326,
+        "reported": 2827,
+        "floors": 33936,
+        "ign_bdtopo": 16418,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 920,
         "default": 13,
-        "podium": 437,
-        "part_floors": 815,
-        "part_height": 3470
+        "podium": 396,
+        "part_floors": 736,
+        "part_height": 1851
       },
       "street_fits": {
-        "large": 508,
-        "conflicts": 255,
-        "fitted": 155,
-        "wings": 855
+        "large": 509,
+        "conflicts": 249,
+        "fitted": 152,
+        "wings": 845
       }
     },
     "milan-1": {
@@ -1567,19 +1583,21 @@
       "packs": 8,
       "buildings": 119754,
       "heights": {
-        "reported": 31931,
-        "floors": 7250,
-        "ghsl_2018": 80276,
+        "reported": 31932,
+        "floors": 7244,
+        "plateau_lod1": 52154,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 28117,
         "default": 0,
-        "part_height": 1699,
-        "podium": 74,
-        "part_floors": 52
+        "part_height": 1473,
+        "podium": 88,
+        "part_floors": 51
       },
       "street_fits": {
         "large": 452,
-        "conflicts": 163,
-        "fitted": 127,
-        "wings": 508
+        "conflicts": 151,
+        "fitted": 119,
+        "wings": 487
       }
     },
     "keihanshin-1": {
@@ -1587,19 +1605,21 @@
       "packs": 6,
       "buildings": 87760,
       "heights": {
-        "reported": 57455,
-        "floors": 4911,
-        "ghsl_2018": 25430,
+        "reported": 57447,
+        "floors": 4910,
+        "plateau_lod1": 21110,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4320,
         "default": 1,
-        "part_height": 113,
-        "part_floors": 350,
+        "part_height": 108,
+        "part_floors": 334,
         "podium": 43
       },
       "street_fits": {
         "large": 227,
-        "conflicts": 78,
-        "fitted": 56,
-        "wings": 245
+        "conflicts": 74,
+        "fitted": 53,
+        "wings": 232
       }
     },
     "keihanshin-2": {
@@ -1609,17 +1629,19 @@
       "heights": {
         "reported": 225,
         "floors": 5417,
-        "ghsl_2018": 97802,
+        "plateau_lod1": 93595,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4201,
         "default": 2,
-        "part_height": 52,
+        "part_height": 50,
         "podium": 6,
         "part_floors": 10
       },
       "street_fits": {
         "large": 156,
-        "conflicts": 54,
-        "fitted": 42,
-        "wings": 173
+        "conflicts": 51,
+        "fitted": 41,
+        "wings": 166
       }
     },
     "keihanshin-3": {
@@ -1629,6 +1651,7 @@
       "heights": {
         "reported": 38,
         "floors": 2752,
+        "open_buildings_2023": 0,
         "ghsl_2018": 20437,
         "default": 6,
         "podium": 7,
@@ -1637,7 +1660,7 @@
       },
       "street_fits": {
         "large": 297,
-        "conflicts": 57,
+        "conflicts": 55,
         "fitted": 47,
         "wings": 214
       }
@@ -1647,19 +1670,21 @@
       "packs": 6,
       "buildings": 90133,
       "heights": {
-        "reported": 42305,
+        "reported": 42302,
         "floors": 1172,
-        "ghsl_2018": 45894,
+        "plateau_lod1": 38079,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7795,
         "default": 0,
-        "part_height": 1854,
-        "podium": 9,
+        "part_height": 1613,
+        "podium": 31,
         "part_floors": 17
       },
       "street_fits": {
         "large": 154,
-        "conflicts": 45,
-        "fitted": 37,
-        "wings": 152
+        "conflicts": 35,
+        "fitted": 29,
+        "wings": 119
       }
     },
     "fukuoka-1": {
@@ -1667,18 +1692,20 @@
       "packs": 4,
       "buildings": 54831,
       "heights": {
-        "reported": 34626,
-        "floors": 703,
-        "ghsl_2018": 19504,
+        "reported": 34630,
+        "floors": 704,
+        "plateau_lod1": 17550,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1951,
         "default": 0,
         "podium": 16,
-        "part_floors": 74,
-        "part_height": 272
+        "part_floors": 54,
+        "part_height": 254
       },
       "street_fits": {
         "large": 218,
-        "conflicts": 43,
-        "fitted": 32,
+        "conflicts": 39,
+        "fitted": 31,
         "wings": 130
       }
     },
@@ -2249,19 +2276,21 @@
       "packs": 7,
       "buildings": 96327,
       "heights": {
-        "reported": 81568,
-        "floors": 1837,
-        "ghsl_2018": 13548,
+        "reported": 81558,
+        "floors": 1836,
+        "bag3d_2025": 9289,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4257,
         "default": 6,
-        "podium": 74,
-        "part_height": 1209,
-        "part_floors": 299
+        "podium": 77,
+        "part_height": 1148,
+        "part_floors": 262
       },
       "street_fits": {
         "large": 756,
-        "conflicts": 372,
-        "fitted": 276,
-        "wings": 1213
+        "conflicts": 357,
+        "fitted": 270,
+        "wings": 1192
       }
     },
     "district-athens": {
@@ -2411,19 +2440,20 @@
       "packs": 11,
       "buildings": 171186,
       "heights": {
-        "reported": 10285,
+        "reported": 10200,
         "floors": 4584,
-        "ghsl_2018": 157289,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 157268,
         "default": 7,
-        "podium": 95,
-        "part_floors": 365,
-        "part_height": 553
+        "podium": 105,
+        "part_floors": 342,
+        "part_height": 516
       },
       "street_fits": {
-        "large": 763,
-        "conflicts": 381,
-        "fitted": 310,
-        "wings": 1521
+        "large": 765,
+        "conflicts": 344,
+        "fitted": 282,
+        "wings": 1384
       }
     },
     "district-budapest": {
@@ -2555,11 +2585,13 @@
       "heights": {
         "reported": 227,
         "floors": 1054,
-        "ghsl_2018": 40910,
+        "cnbh_10m": 35962,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4948,
         "default": 0,
         "podium": 97,
-        "part_floors": 339,
-        "part_height": 571
+        "part_floors": 326,
+        "part_height": 542
       },
       "street_fits": {
         "large": 905,
@@ -2575,7 +2607,9 @@
       "heights": {
         "reported": 69,
         "floors": 868,
-        "ghsl_2018": 28565,
+        "cnbh_10m": 19850,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8707,
         "default": 209,
         "podium": 6,
         "part_floors": 12,
@@ -2583,9 +2617,9 @@
       },
       "street_fits": {
         "large": 258,
-        "conflicts": 69,
-        "fitted": 54,
-        "wings": 291
+        "conflicts": 68,
+        "fitted": 53,
+        "wings": 282
       }
     },
     "district-colombo": {
@@ -2878,7 +2912,9 @@
       "heights": {
         "reported": 1119,
         "floors": 92,
-        "ghsl_2018": 27707,
+        "cnbh_10m": 20713,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6990,
         "default": 8,
         "podium": 11,
         "part_height": 39,
@@ -2886,9 +2922,9 @@
       },
       "street_fits": {
         "large": 785,
-        "conflicts": 221,
-        "fitted": 132,
-        "wings": 580
+        "conflicts": 220,
+        "fitted": 131,
+        "wings": 575
       }
     },
     "district-hong-kong-kowloon-east": {
@@ -2898,7 +2934,9 @@
       "heights": {
         "reported": 541,
         "floors": 7704,
-        "ghsl_2018": 8041,
+        "cnbh_10m": 5949,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2092,
         "default": 31,
         "part_floors": 270,
         "part_height": 68,
@@ -3114,19 +3152,21 @@
       "packs": 2,
       "buildings": 18534,
       "heights": {
-        "reported": 6671,
-        "floors": 653,
-        "ghsl_2018": 11631,
-        "default": 202,
+        "reported": 6652,
+        "floors": 651,
+        "cnbh_10m": 9045,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2570,
+        "default": 193,
         "podium": 128,
-        "part_height": 264,
+        "part_height": 253,
         "part_floors": 34
       },
       "street_fits": {
         "large": 554,
-        "conflicts": 261,
-        "fitted": 188,
-        "wings": 942
+        "conflicts": 244,
+        "fitted": 173,
+        "wings": 881
       }
     },
     "district-manama": {
@@ -3294,19 +3334,21 @@
       "packs": 4,
       "buildings": 47308,
       "heights": {
-        "reported": 1863,
-        "floors": 1000,
-        "ghsl_2018": 44682,
+        "reported": 1844,
+        "floors": 996,
+        "cnbh_10m": 40461,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4215,
         "default": 33,
         "podium": 47,
-        "part_height": 2660,
-        "part_floors": 32
+        "part_height": 2643,
+        "part_floors": 25
       },
       "street_fits": {
         "large": 610,
-        "conflicts": 123,
-        "fitted": 74,
-        "wings": 403
+        "conflicts": 116,
+        "fitted": 68,
+        "wings": 367
       }
     },
     "district-nashville": {
@@ -3415,19 +3457,21 @@
       "packs": 5,
       "buildings": 79779,
       "heights": {
-        "reported": 16047,
-        "floors": 5994,
-        "ghsl_2018": 58446,
-        "default": 6,
-        "podium": 121,
-        "part_floors": 300,
-        "part_height": 256
+        "reported": 16029,
+        "floors": 6013,
+        "ign_bdtopo": 38283,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 20120,
+        "default": 4,
+        "podium": 111,
+        "part_floors": 278,
+        "part_height": 192
       },
       "street_fits": {
         "large": 625,
-        "conflicts": 322,
-        "fitted": 217,
-        "wings": 1111
+        "conflicts": 301,
+        "fitted": 203,
+        "wings": 1043
       }
     },
     "district-perth": {
@@ -3555,18 +3599,20 @@
       "buildings": 24989,
       "heights": {
         "reported": 82,
-        "floors": 2445,
-        "ghsl_2018": 22691,
+        "floors": 2442,
+        "cnbh_10m": 20233,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2456,
         "default": 5,
-        "part_height": 72,
+        "part_height": 65,
         "part_floors": 40,
-        "podium": 21
+        "podium": 22
       },
       "street_fits": {
         "large": 358,
-        "conflicts": 85,
-        "fitted": 69,
-        "wings": 339
+        "conflicts": 83,
+        "fitted": 67,
+        "wings": 332
       }
     },
     "district-riyadh-kafd": {
@@ -3591,19 +3637,21 @@
       "packs": 6,
       "buildings": 87818,
       "heights": {
-        "reported": 7532,
-        "floors": 5444,
-        "ghsl_2018": 75260,
-        "default": 3,
-        "podium": 83,
-        "part_floors": 417,
-        "part_height": 642
+        "reported": 7510,
+        "floors": 5440,
+        "bag3d_2025": 73188,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2041,
+        "default": 1,
+        "podium": 93,
+        "part_floors": 397,
+        "part_height": 588
       },
       "street_fits": {
         "large": 748,
-        "conflicts": 297,
-        "fitted": 211,
-        "wings": 918
+        "conflicts": 264,
+        "fitted": 190,
+        "wings": 832
       }
     },
     "district-salvador-bahia-pituba": {
@@ -3736,16 +3784,18 @@
       "heights": {
         "reported": 23,
         "floors": 36,
-        "ghsl_2018": 27806,
+        "cnbh_10m": 24418,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3380,
         "default": 49,
         "podium": 1,
         "part_height": 3
       },
       "street_fits": {
         "large": 699,
-        "conflicts": 91,
-        "fitted": 64,
-        "wings": 381
+        "conflicts": 90,
+        "fitted": 63,
+        "wings": 372
       }
     },
     "district-sydney-parramatta": {
@@ -3815,7 +3865,9 @@
       "heights": {
         "reported": 281,
         "floors": 175,
-        "ghsl_2018": 44069,
+        "cnbh_10m": 40115,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3947,
         "default": 0,
         "podium": 2,
         "part_height": 2,
@@ -3823,9 +3875,9 @@
       },
       "street_fits": {
         "large": 667,
-        "conflicts": 157,
-        "fitted": 129,
-        "wings": 630
+        "conflicts": 155,
+        "fitted": 127,
+        "wings": 621
       }
     },
     "district-tokyo-shibuya": {
@@ -3833,19 +3885,21 @@
       "packs": 14,
       "buildings": 220280,
       "heights": {
-        "reported": 34469,
-        "floors": 4956,
-        "ghsl_2018": 180306,
-        "default": 2,
-        "part_height": 2681,
-        "podium": 104,
-        "part_floors": 245
+        "reported": 34475,
+        "floors": 4952,
+        "plateau_lod1": 173547,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6756,
+        "default": 0,
+        "part_height": 2242,
+        "podium": 134,
+        "part_floors": 230
       },
       "street_fits": {
-        "large": 538,
-        "conflicts": 210,
-        "fitted": 168,
-        "wings": 731
+        "large": 539,
+        "conflicts": 202,
+        "fitted": 164,
+        "wings": 715
       }
     },
     "district-tokyo-shinjuku": {
@@ -3853,19 +3907,21 @@
       "packs": 8,
       "buildings": 120942,
       "heights": {
-        "reported": 49766,
-        "floors": 2896,
-        "ghsl_2018": 67119,
+        "reported": 49771,
+        "floors": 2903,
+        "plateau_lod1": 64596,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2521,
         "default": 0,
-        "part_height": 3266,
-        "podium": 67,
-        "part_floors": 57
+        "part_height": 2721,
+        "podium": 89,
+        "part_floors": 49
       },
       "street_fits": {
         "large": 141,
-        "conflicts": 58,
-        "fitted": 46,
-        "wings": 200
+        "conflicts": 55,
+        "fitted": 44,
+        "wings": 190
       }
     },
     "district-toronto-north-york": {
@@ -3975,10 +4031,12 @@
       "heights": {
         "reported": 46,
         "floors": 1004,
-        "ghsl_2018": 39235,
+        "cnbh_10m": 34953,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4282,
         "default": 4,
         "podium": 47,
-        "part_height": 100,
+        "part_height": 98,
         "part_floors": 10
       },
       "street_fits": {
@@ -3994,17 +4052,19 @@
       "buildings": 65961,
       "heights": {
         "reported": 79,
-        "floors": 210,
-        "ghsl_2018": 66044,
+        "floors": 208,
+        "cnbh_10m": 62811,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3230,
         "default": 0,
         "part_height": 23,
         "podium": 1
       },
       "street_fits": {
         "large": 1007,
-        "conflicts": 162,
-        "fitted": 121,
-        "wings": 497
+        "conflicts": 159,
+        "fitted": 118,
+        "wings": 489
       }
     },
     "district-zurich": {
@@ -4032,18 +4092,20 @@
       "packs": 10,
       "buildings": 154486,
       "heights": {
-        "reported": 934,
-        "floors": 2713,
-        "ghsl_2018": 151142,
+        "reported": 935,
+        "floors": 2716,
+        "plateau_lod1": 145116,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6026,
         "default": 0,
         "podium": 17,
-        "part_height": 612,
-        "part_floors": 116
+        "part_height": 419,
+        "part_floors": 111
       },
       "street_fits": {
         "large": 586,
-        "conflicts": 151,
-        "fitted": 103,
+        "conflicts": 141,
+        "fitted": 101,
         "wings": 505
       }
     },
@@ -4169,7 +4231,9 @@
       "heights": {
         "reported": 9,
         "floors": 189,
-        "ghsl_2018": 42196,
+        "cnbh_10m": 39760,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2436,
         "default": 4,
         "podium": 3,
         "part_height": 6,
@@ -4189,8 +4253,10 @@
       "heights": {
         "reported": 1,
         "floors": 3,
-        "ghsl_2018": 46805,
-        "default": 5
+        "cnbh_10m": 43426,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3380,
+        "default": 4
       },
       "street_fits": {
         "large": 972,
@@ -4357,7 +4423,9 @@
       "heights": {
         "reported": 6,
         "floors": 73,
-        "ghsl_2018": 48795,
+        "cnbh_10m": 43616,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5179,
         "default": 55
       },
       "street_fits": {
@@ -4392,7 +4460,9 @@
       "heights": {
         "reported": 11,
         "floors": 147,
-        "ghsl_2018": 38065,
+        "cnbh_10m": 36579,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1486,
         "default": 2
       },
       "street_fits": {
@@ -4486,7 +4556,9 @@
       "heights": {
         "reported": 33,
         "floors": 420,
-        "ghsl_2018": 58858,
+        "cnbh_10m": 54475,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4383,
         "default": 0,
         "podium": 8,
         "part_floors": 22,
@@ -5130,17 +5202,19 @@
       "heights": {
         "reported": 4812,
         "floors": 318,
-        "ghsl_2018": 7721,
-        "default": 20,
+        "ign_bdtopo": 6802,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 922,
+        "default": 10,
         "podium": 4,
-        "part_floors": 19,
-        "part_height": 30
+        "part_floors": 17,
+        "part_height": 29
       },
       "street_fits": {
         "large": 51,
-        "conflicts": 36,
-        "fitted": 25,
-        "wings": 164
+        "conflicts": 35,
+        "fitted": 24,
+        "wings": 156
       }
     },
     "model-montreal-biodome-de-montreal": {
@@ -5286,19 +5360,21 @@
       "packs": 5,
       "buildings": 69881,
       "heights": {
-        "reported": 13988,
-        "floors": 13213,
-        "ghsl_2018": 43908,
+        "reported": 13953,
+        "floors": 13216,
+        "ign_bdtopo": 29707,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14194,
         "default": 3,
-        "podium": 153,
-        "part_floors": 432,
-        "part_height": 315
+        "podium": 149,
+        "part_floors": 410,
+        "part_height": 218
       },
       "street_fits": {
-        "large": 1091,
-        "conflicts": 495,
-        "fitted": 379,
-        "wings": 1810
+        "large": 1092,
+        "conflicts": 465,
+        "fitted": 358,
+        "wings": 1745
       }
     },
     "model-paris-bassin-du-dragon": {
@@ -5306,19 +5382,21 @@
       "packs": 2,
       "buildings": 31597,
       "heights": {
-        "reported": 4562,
-        "floors": 2523,
-        "ghsl_2018": 24827,
-        "default": 26,
-        "part_floors": 37,
+        "reported": 4546,
+        "floors": 2521,
+        "ign_bdtopo": 23448,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1351,
+        "default": 18,
+        "part_floors": 36,
         "podium": 10,
         "part_height": 5
       },
       "street_fits": {
         "large": 297,
-        "conflicts": 132,
-        "fitted": 92,
-        "wings": 448
+        "conflicts": 105,
+        "fitted": 75,
+        "wings": 377
       }
     },
     "model-paris-vaires-sur-marne-nautical-stadium": {
@@ -5326,19 +5404,21 @@
       "packs": 4,
       "buildings": 52136,
       "heights": {
-        "reported": 9013,
-        "floors": 536,
-        "ghsl_2018": 42810,
-        "default": 43,
-        "part_floors": 126,
+        "reported": 8999,
+        "floors": 530,
+        "ign_bdtopo": 40429,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2370,
+        "default": 38,
         "part_height": 30,
-        "podium": 4
+        "podium": 4,
+        "part_floors": 122
       },
       "street_fits": {
         "large": 370,
-        "conflicts": 128,
-        "fitted": 87,
-        "wings": 384
+        "conflicts": 109,
+        "fitted": 75,
+        "wings": 336
       }
     },
     "model-philadelphia-frankford-avenue-bridge": {
@@ -5636,7 +5716,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 20,
+        "bag3d_2025": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13,
         "default": 0
       },
       "street_fits": {
@@ -5785,19 +5867,20 @@
       "packs": 8,
       "buildings": 119980,
       "heights": {
-        "reported": 7374,
-        "floors": 1969,
-        "ghsl_2018": 111119,
+        "reported": 7349,
+        "floors": 1971,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 111097,
         "default": 22,
-        "part_height": 261,
-        "part_floors": 235,
-        "podium": 54
+        "part_height": 220,
+        "podium": 54,
+        "part_floors": 224
       },
       "street_fits": {
         "large": 651,
-        "conflicts": 210,
-        "fitted": 164,
-        "wings": 805
+        "conflicts": 191,
+        "fitted": 153,
+        "wings": 749
       }
     },
     "model-arecibo": {
@@ -6004,8 +6087,10 @@
       "heights": {
         "reported": 1528,
         "floors": 77,
-        "ghsl_2018": 1717,
-        "default": 15
+        "bag3d_2025": 1019,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 703,
+        "default": 10
       },
       "street_fits": {
         "large": 15,
@@ -6020,18 +6105,20 @@
       "buildings": 30946,
       "heights": {
         "reported": 117,
-        "floors": 567,
-        "ghsl_2018": 30689,
-        "default": 20,
-        "part_height": 26,
+        "floors": 561,
+        "cnbh_10m": 27067,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3618,
+        "default": 19,
+        "part_height": 25,
         "part_floors": 74,
         "podium": 11
       },
       "street_fits": {
         "large": 815,
-        "conflicts": 167,
-        "fitted": 127,
-        "wings": 605
+        "conflicts": 164,
+        "fitted": 124,
+        "wings": 591
       }
     },
     "model-bulguksa": {
@@ -6115,17 +6202,19 @@
       "buildings": 13605,
       "heights": {
         "reported": 434,
-        "floors": 133,
-        "ghsl_2018": 12930,
-        "default": 62,
-        "podium": 49,
-        "part_floors": 80
+        "floors": 143,
+        "ign_bdtopo": 12600,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 343,
+        "default": 50,
+        "podium": 46,
+        "part_floors": 69
       },
       "street_fits": {
         "large": 10,
         "conflicts": 4,
-        "fitted": 2,
-        "wings": 11
+        "fitted": 3,
+        "wings": 20
       }
     },
     "model-cctv-headquarters": {
@@ -6133,9 +6222,11 @@
       "packs": 3,
       "buildings": 33870,
       "heights": {
-        "reported": 128,
-        "floors": 3328,
-        "ghsl_2018": 30784,
+        "reported": 124,
+        "floors": 3324,
+        "cnbh_10m": 27215,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3564,
         "default": 7,
         "part_floors": 33,
         "podium": 7,
@@ -6143,9 +6234,9 @@
       },
       "street_fits": {
         "large": 696,
-        "conflicts": 144,
-        "fitted": 116,
-        "wings": 509
+        "conflicts": 140,
+        "fitted": 112,
+        "wings": 492
       }
     },
     "model-chambord-garden-terrace": {
@@ -6155,9 +6246,11 @@
       "heights": {
         "reported": 336,
         "floors": 4,
-        "ghsl_2018": 2643,
-        "default": 13,
-        "part_height": 202,
+        "ign_bdtopo": 2451,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 200,
+        "default": 5,
+        "part_height": 198,
         "part_floors": 2,
         "podium": 1
       },
@@ -6195,14 +6288,16 @@
       "heights": {
         "reported": 1009,
         "floors": 1849,
-        "ghsl_2018": 19798,
-        "default": 32
+        "ign_bdtopo": 19378,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 442,
+        "default": 7
       },
       "street_fits": {
         "large": 111,
-        "conflicts": 41,
-        "fitted": 29,
-        "wings": 144
+        "conflicts": 35,
+        "fitted": 26,
+        "wings": 138
       }
     },
     "model-channel-tunnel-folkestone": {
@@ -6459,17 +6554,18 @@
       "buildings": 73040,
       "heights": {
         "reported": 15,
-        "floors": 437,
-        "ghsl_2018": 72743,
+        "floors": 431,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 72735,
         "default": 2,
         "podium": 3,
         "part_floors": 14
       },
       "street_fits": {
         "large": 209,
-        "conflicts": 60,
-        "fitted": 40,
-        "wings": 201
+        "conflicts": 53,
+        "fitted": 36,
+        "wings": 183
       }
     },
     "model-crossing-avignon": {
@@ -6477,19 +6573,21 @@
       "packs": 3,
       "buildings": 35359,
       "heights": {
-        "reported": 4899,
-        "floors": 576,
-        "ghsl_2018": 30177,
-        "default": 43,
-        "part_floors": 13,
+        "reported": 4889,
+        "floors": 573,
+        "ign_bdtopo": 28425,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1751,
+        "default": 23,
+        "part_floors": 12,
         "podium": 2,
-        "part_height": 2
+        "part_height": 1
       },
       "street_fits": {
         "large": 212,
-        "conflicts": 115,
-        "fitted": 94,
-        "wings": 435
+        "conflicts": 105,
+        "fitted": 84,
+        "wings": 391
       }
     },
     "model-crossing-bixby": {
@@ -6516,7 +6614,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 650,
+        "cnbh_10m": 433,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 217,
         "default": 37
       },
       "street_fits": {
@@ -6653,7 +6753,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 1616,
+        "cnbh_10m": 836,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 780,
         "default": 166
       },
       "street_fits": {
@@ -6708,14 +6810,15 @@
       "heights": {
         "reported": 0,
         "floors": 76,
-        "ghsl_2018": 26061,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 26060,
         "default": 10
       },
       "street_fits": {
         "large": 80,
-        "conflicts": 14,
-        "fitted": 11,
-        "wings": 43
+        "conflicts": 13,
+        "fitted": 10,
+        "wings": 41
       }
     },
     "model-crossing-landwasser": {
@@ -6944,19 +7047,21 @@
       "packs": 14,
       "buildings": 220978,
       "heights": {
-        "reported": 75611,
-        "floors": 6701,
-        "ghsl_2018": 138473,
+        "reported": 75608,
+        "floors": 6712,
+        "plateau_lod1": 106302,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 32171,
         "default": 0,
-        "part_height": 801,
-        "podium": 42,
-        "part_floors": 100
+        "part_height": 653,
+        "podium": 49,
+        "part_floors": 76
       },
       "street_fits": {
         "large": 539,
-        "conflicts": 96,
-        "fitted": 80,
-        "wings": 307
+        "conflicts": 90,
+        "fitted": 77,
+        "wings": 298
       }
     },
     "model-delta-bathse-spuisluis": {
@@ -6966,8 +7071,10 @@
       "heights": {
         "reported": 1630,
         "floors": 17,
-        "ghsl_2018": 2356,
-        "default": 64
+        "bag3d_2025": 1504,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 853,
+        "default": 63
       },
       "street_fits": {
         "large": 128,
@@ -6983,7 +7090,9 @@
       "heights": {
         "reported": 3783,
         "floors": 448,
-        "ghsl_2018": 3180,
+        "bag3d_2025": 2530,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 650,
         "default": 18,
         "podium": 1,
         "part_height": 1
@@ -7002,8 +7111,10 @@
       "heights": {
         "reported": 2015,
         "floors": 279,
-        "ghsl_2018": 4324,
-        "default": 25
+        "bag3d_2025": 3862,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 470,
+        "default": 17
       },
       "street_fits": {
         "large": 19,
@@ -7017,16 +7128,18 @@
       "packs": 1,
       "buildings": 8338,
       "heights": {
-        "reported": 3391,
+        "reported": 3388,
         "floors": 12,
-        "ghsl_2018": 4933,
-        "default": 18
+        "bag3d_2025": 4653,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 286,
+        "default": 12
       },
       "street_fits": {
         "large": 23,
-        "conflicts": 6,
-        "fitted": 4,
-        "wings": 20
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 16
       }
     },
     "model-delta-hartel": {
@@ -7034,19 +7147,21 @@
       "packs": 4,
       "buildings": 56641,
       "heights": {
-        "reported": 6674,
+        "reported": 6665,
         "floors": 1310,
-        "ghsl_2018": 48756,
-        "default": 119,
+        "bag3d_2025": 45253,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3531,
+        "default": 94,
         "part_floors": 45,
         "podium": 5,
         "part_height": 8
       },
       "street_fits": {
         "large": 391,
-        "conflicts": 106,
-        "fitted": 83,
-        "wings": 315
+        "conflicts": 98,
+        "fitted": 78,
+        "wings": 304
       }
     },
     "model-delta-oesterdam": {
@@ -7054,18 +7169,20 @@
       "packs": 1,
       "buildings": 12612,
       "heights": {
-        "reported": 2051,
-        "floors": 27,
-        "ghsl_2018": 10576,
-        "default": 24,
+        "reported": 2039,
+        "floors": 25,
+        "bag3d_2025": 10335,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 255,
+        "default": 10,
         "podium": 1,
         "part_height": 1
       },
       "street_fits": {
         "large": 101,
-        "conflicts": 21,
-        "fitted": 18,
-        "wings": 85
+        "conflicts": 15,
+        "fitted": 12,
+        "wings": 65
       }
     },
     "model-delta-veerse-gatdam": {
@@ -7075,9 +7192,11 @@
       "heights": {
         "reported": 2992,
         "floors": 270,
-        "ghsl_2018": 2218,
-        "default": 19,
-        "part_height": 13
+        "bag3d_2025": 1531,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 692,
+        "default": 14,
+        "part_height": 11
       },
       "street_fits": {
         "large": 10,
@@ -7093,8 +7212,10 @@
       "heights": {
         "reported": 2105,
         "floors": 1,
-        "ghsl_2018": 5581,
-        "default": 46
+        "bag3d_2025": 5197,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 388,
+        "default": 42
       },
       "street_fits": {
         "large": 32,
@@ -7108,16 +7229,18 @@
       "packs": 2,
       "buildings": 16621,
       "heights": {
-        "reported": 4151,
+        "reported": 4146,
         "floors": 6,
-        "ghsl_2018": 12478,
-        "default": 55
+        "bag3d_2025": 11899,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 585,
+        "default": 48
       },
       "street_fits": {
         "large": 59,
-        "conflicts": 20,
-        "fitted": 17,
-        "wings": 86
+        "conflicts": 18,
+        "fitted": 15,
+        "wings": 78
       }
     },
     "model-disneyland-matterhorn": {
@@ -7145,18 +7268,20 @@
       "buildings": 36999,
       "heights": {
         "reported": 556,
-        "floors": 837,
-        "ghsl_2018": 35788,
-        "default": 2,
-        "part_height": 235,
-        "part_floors": 132,
+        "floors": 824,
+        "plateau_lod1": 11642,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 24150,
+        "default": 1,
+        "part_height": 220,
+        "part_floors": 125,
         "podium": 7
       },
       "street_fits": {
         "large": 423,
-        "conflicts": 97,
-        "fitted": 74,
-        "wings": 366
+        "conflicts": 88,
+        "fitted": 70,
+        "wings": 352
       }
     },
     "model-djoser": {
@@ -7224,17 +7349,19 @@
       "packs": 3,
       "buildings": 33111,
       "heights": {
-        "reported": 7645,
+        "reported": 7641,
         "floors": 1414,
-        "ghsl_2018": 24004,
-        "default": 146,
-        "part_height": 40
+        "bag3d_2025": 22945,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1124,
+        "default": 66,
+        "part_height": 38
       },
       "street_fits": {
         "large": 178,
-        "conflicts": 35,
-        "fitted": 29,
-        "wings": 131
+        "conflicts": 30,
+        "fitted": 24,
+        "wings": 107
       }
     },
     "model-el-morro": {
@@ -7358,7 +7485,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 563,
+        "cnbh_10m": 248,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 315,
         "default": 102
       },
       "street_fits": {
@@ -7395,8 +7524,10 @@
       "heights": {
         "reported": 0,
         "floors": 10,
-        "ghsl_2018": 8006,
-        "default": 84
+        "bag3d_2025": 7162,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 858,
+        "default": 70
       },
       "street_fits": {
         "large": 67,
@@ -7411,18 +7542,20 @@
       "buildings": 30650,
       "heights": {
         "reported": 18,
-        "floors": 182,
-        "ghsl_2018": 30504,
-        "default": 93,
+        "floors": 175,
+        "bag3d_2025": 30136,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 295,
+        "default": 84,
         "podium": 26,
-        "part_floors": 37,
+        "part_floors": 36,
         "part_height": 5
       },
       "street_fits": {
         "large": 193,
-        "conflicts": 66,
-        "fitted": 61,
-        "wings": 236
+        "conflicts": 29,
+        "fitted": 24,
+        "wings": 110
       }
     },
     "model-flevoland-wortman": {
@@ -7431,17 +7564,19 @@
       "buildings": 24995,
       "heights": {
         "reported": 9,
-        "floors": 695,
-        "ghsl_2018": 24176,
-        "default": 258,
+        "floors": 691,
+        "bag3d_2025": 23651,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 536,
+        "default": 229,
         "podium": 2,
         "part_floors": 6
       },
       "street_fits": {
         "large": 105,
-        "conflicts": 50,
-        "fitted": 41,
-        "wings": 187
+        "conflicts": 44,
+        "fitted": 36,
+        "wings": 160
       }
     },
     "model-florence-duomo": {
@@ -7656,7 +7791,8 @@
       "heights": {
         "reported": 2,
         "floors": 364,
-        "ghsl_2018": 90168,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 90163,
         "default": 23,
         "podium": 2,
         "part_floors": 3,
@@ -7664,9 +7800,9 @@
       },
       "street_fits": {
         "large": 261,
-        "conflicts": 89,
-        "fitted": 69,
-        "wings": 339
+        "conflicts": 86,
+        "fitted": 67,
+        "wings": 332
       }
     },
     "model-great-mosque-djenne": {
@@ -7749,8 +7885,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 10877,
-        "default": 329
+        "cnbh_10m": 7472,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3406,
+        "default": 328
       },
       "street_fits": {
         "large": 21,
@@ -7841,18 +7979,20 @@
       "buildings": 96105,
       "heights": {
         "reported": 1523,
-        "floors": 500,
-        "ghsl_2018": 94173,
-        "default": 5,
+        "floors": 496,
+        "plateau_lod1": 88317,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5857,
+        "default": 4,
         "part_floors": 17,
         "podium": 8,
         "part_height": 8
       },
       "street_fits": {
         "large": 198,
-        "conflicts": 40,
-        "fitted": 31,
-        "wings": 138
+        "conflicts": 37,
+        "fitted": 30,
+        "wings": 133
       }
     },
     "model-hoover-dam": {
@@ -7877,19 +8017,21 @@
       "packs": 4,
       "buildings": 50224,
       "heights": {
-        "reported": 6450,
+        "reported": 6434,
         "floors": 767,
-        "ghsl_2018": 43213,
+        "bag3d_2025": 42604,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 623,
         "default": 0,
-        "part_height": 76,
-        "part_floors": 26,
+        "part_height": 64,
+        "part_floors": 19,
         "podium": 7
       },
       "street_fits": {
         "large": 245,
-        "conflicts": 75,
-        "fitted": 61,
-        "wings": 289
+        "conflicts": 68,
+        "fitted": 57,
+        "wings": 283
       }
     },
     "model-inscriptions": {
@@ -7989,17 +8131,19 @@
       "buildings": 111213,
       "heights": {
         "reported": 54,
-        "floors": 602,
-        "ghsl_2018": 110601,
-        "default": 2,
+        "floors": 599,
+        "plateau_lod1": 89584,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 21018,
+        "default": 0,
         "podium": 1,
-        "part_floors": 8
+        "part_floors": 6
       },
       "street_fits": {
         "large": 136,
-        "conflicts": 34,
-        "fitted": 20,
-        "wings": 70
+        "conflicts": 29,
+        "fitted": 18,
+        "wings": 64
       }
     },
     "model-kanazawa": {
@@ -8007,19 +8151,21 @@
       "packs": 6,
       "buildings": 93457,
       "heights": {
-        "reported": 6215,
-        "floors": 4016,
-        "ghsl_2018": 82813,
+        "reported": 6209,
+        "floors": 4005,
+        "plateau_lod1": 67953,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14849,
         "default": 2,
-        "part_height": 1155,
-        "part_floors": 47,
-        "podium": 99
+        "part_height": 1078,
+        "part_floors": 39,
+        "podium": 108
       },
       "street_fits": {
         "large": 298,
-        "conflicts": 66,
-        "fitted": 55,
-        "wings": 273
+        "conflicts": 56,
+        "fitted": 47,
+        "wings": 237
       }
     },
     "model-kansai": {
@@ -8029,12 +8175,13 @@
       "heights": {
         "reported": 2,
         "floors": 40,
+        "open_buildings_2023": 0,
         "ghsl_2018": 2461,
         "default": 1
       },
       "street_fits": {
         "large": 58,
-        "conflicts": 12,
+        "conflicts": 11,
         "fitted": 8,
         "wings": 38
       }
@@ -8062,18 +8209,20 @@
       "packs": 3,
       "buildings": 39030,
       "heights": {
-        "reported": 5989,
+        "reported": 5986,
         "floors": 283,
-        "ghsl_2018": 32963,
-        "default": 40,
-        "part_height": 7,
+        "bag3d_2025": 31560,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1422,
+        "default": 14,
+        "part_height": 6,
         "podium": 1
       },
       "street_fits": {
         "large": 327,
-        "conflicts": 89,
-        "fitted": 81,
-        "wings": 329
+        "conflicts": 85,
+        "fitted": 78,
+        "wings": 316
       }
     },
     "model-kings-cambridge": {
@@ -8193,7 +8342,9 @@
       "heights": {
         "reported": 0,
         "floors": 7,
-        "ghsl_2018": 10041,
+        "cnbh_10m": 8720,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1321,
         "default": 172,
         "podium": 1,
         "part_floors": 2
@@ -8289,19 +8440,21 @@
       "packs": 2,
       "buildings": 30283,
       "heights": {
-        "reported": 7633,
-        "floors": 262,
-        "ghsl_2018": 22647,
-        "default": 39,
-        "podium": 81,
-        "part_floors": 79,
+        "reported": 7619,
+        "floors": 282,
+        "bag3d_2025": 20930,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1721,
+        "default": 32,
+        "podium": 61,
+        "part_floors": 59,
         "part_height": 25
       },
       "street_fits": {
         "large": 864,
-        "conflicts": 155,
-        "fitted": 135,
-        "wings": 514
+        "conflicts": 150,
+        "fitted": 130,
+        "wings": 492
       }
     },
     "model-majorelle": {
@@ -8447,11 +8600,13 @@
       "heights": {
         "reported": 5185,
         "floors": 73,
-        "ghsl_2018": 5346,
-        "default": 50,
+        "ign_bdtopo": 5099,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 270,
+        "default": 27,
         "part_height": 2,
         "podium": 4,
-        "part_floors": 5
+        "part_floors": 4
       },
       "street_fits": {
         "large": 26,
@@ -8502,11 +8657,13 @@
       "heights": {
         "reported": 411,
         "floors": 26,
-        "ghsl_2018": 1218,
-        "default": 10,
-        "podium": 2,
+        "ign_bdtopo": 1097,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 123,
+        "default": 9,
+        "podium": 1,
         "part_floors": 5,
-        "part_height": 14
+        "part_height": 12
       },
       "street_fits": {
         "large": 3,
@@ -8557,15 +8714,16 @@
       "heights": {
         "reported": 5,
         "floors": 389,
-        "ghsl_2018": 64620,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 64598,
         "default": 49,
         "part_floors": 2
       },
       "street_fits": {
         "large": 144,
-        "conflicts": 28,
-        "fitted": 23,
-        "wings": 100
+        "conflicts": 22,
+        "fitted": 18,
+        "wings": 73
       }
     },
     "model-neuschwanstein": {
@@ -8726,7 +8884,8 @@
       "heights": {
         "reported": 1,
         "floors": 10,
-        "open_buildings_2023": 3221,
+        "cnbh_10m": 443,
+        "open_buildings_2023": 2778,
         "ghsl_2018": 7,
         "default": 3
       },
@@ -8782,8 +8941,10 @@
       "heights": {
         "reported": 1392,
         "floors": 37,
-        "ghsl_2018": 8046,
-        "default": 70
+        "ign_bdtopo": 7082,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 988,
+        "default": 46
       },
       "street_fits": {
         "large": 18,
@@ -8799,8 +8960,10 @@
       "heights": {
         "reported": 0,
         "floors": 3,
-        "ghsl_2018": 34820,
-        "default": 120
+        "cnbh_10m": 29806,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5015,
+        "default": 119
       },
       "street_fits": {
         "large": 355,
@@ -8887,7 +9050,9 @@
       "heights": {
         "reported": 2,
         "floors": 1,
-        "ghsl_2018": 27022,
+        "cnbh_10m": 22962,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4060,
         "default": 159
       },
       "street_fits": {
@@ -8904,7 +9069,9 @@
       "heights": {
         "reported": 3,
         "floors": 19,
-        "ghsl_2018": 31828,
+        "cnbh_10m": 28272,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3556,
         "default": 118,
         "part_floors": 3
       },
@@ -8980,8 +9147,10 @@
       "heights": {
         "reported": 3278,
         "floors": 1,
-        "ghsl_2018": 2065,
-        "default": 29
+        "ign_bdtopo": 1833,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 245,
+        "default": 16
       },
       "street_fits": {
         "large": 10,
@@ -9165,7 +9334,9 @@
       "heights": {
         "reported": 1,
         "floors": 0,
-        "ghsl_2018": 1508,
+        "cnbh_10m": 1125,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 383,
         "default": 75
       },
       "street_fits": {
@@ -9333,8 +9504,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 8724,
-        "default": 943
+        "cnbh_10m": 6028,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2697,
+        "default": 942
       },
       "street_fits": {
         "large": 101,
@@ -9620,19 +9793,21 @@
       "packs": 12,
       "buildings": 186163,
       "heights": {
-        "reported": 116118,
+        "reported": 116120,
         "floors": 598,
-        "ghsl_2018": 67557,
-        "default": 6,
-        "part_height": 4928,
-        "part_floors": 127,
-        "podium": 12
+        "plateau_lod1": 63226,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4329,
+        "default": 5,
+        "part_height": 4242,
+        "podium": 55,
+        "part_floors": 115
       },
       "street_fits": {
         "large": 308,
-        "conflicts": 101,
-        "fitted": 65,
-        "wings": 278
+        "conflicts": 93,
+        "fitted": 62,
+        "wings": 268
       }
     },
     "model-al-bayt-stadium": {
@@ -9995,19 +10170,21 @@
       "packs": 3,
       "buildings": 42204,
       "heights": {
-        "reported": 6624,
+        "reported": 6598,
         "floors": 706,
-        "ghsl_2018": 35077,
-        "default": 21,
-        "podium": 3,
+        "ign_bdtopo": 32718,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2361,
+        "default": 9,
+        "podium": 4,
         "part_floors": 5,
-        "part_height": 113
+        "part_height": 97
       },
       "street_fits": {
         "large": 258,
-        "conflicts": 89,
-        "fitted": 63,
-        "wings": 292
+        "conflicts": 75,
+        "fitted": 53,
+        "wings": 246
       }
     },
     "model-amphitheatre-of-padua": {
@@ -10073,19 +10250,21 @@
       "packs": 4,
       "buildings": 63945,
       "heights": {
-        "reported": 1393,
-        "floors": 12797,
-        "ghsl_2018": 50068,
-        "default": 6,
-        "podium": 45,
-        "part_floors": 731,
-        "part_height": 182
+        "reported": 1392,
+        "floors": 12787,
+        "ign_bdtopo": 47790,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2255,
+        "default": 1,
+        "podium": 42,
+        "part_floors": 626,
+        "part_height": 145
       },
       "street_fits": {
         "large": 467,
-        "conflicts": 179,
-        "fitted": 134,
-        "wings": 660
+        "conflicts": 154,
+        "fitted": 118,
+        "wings": 602
       }
     },
     "model-amphitheatre-of-thuburbo-majus": {
@@ -10418,19 +10597,21 @@
       "packs": 2,
       "buildings": 19299,
       "heights": {
-        "reported": 2409,
+        "reported": 2406,
         "floors": 2006,
-        "ghsl_2018": 14899,
-        "default": 52,
+        "ign_bdtopo": 13549,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1373,
+        "default": 25,
         "part_floors": 3,
         "podium": 3,
-        "part_height": 157
+        "part_height": 155
       },
       "street_fits": {
         "large": 80,
-        "conflicts": 29,
-        "fitted": 22,
-        "wings": 93
+        "conflicts": 24,
+        "fitted": 18,
+        "wings": 82
       }
     },
     "model-at-t-stadium": {
@@ -10594,15 +10775,17 @@
       "heights": {
         "reported": 15,
         "floors": 780,
-        "ghsl_2018": 12596,
+        "cnbh_10m": 11689,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 907,
         "default": 12,
-        "part_height": 139,
+        "part_height": 130,
         "podium": 22,
         "part_floors": 42
       },
       "street_fits": {
         "large": 414,
-        "conflicts": 100,
+        "conflicts": 99,
         "fitted": 74,
         "wings": 311
       }
@@ -10702,17 +10885,18 @@
       "packs": 4,
       "buildings": 56860,
       "heights": {
-        "reported": 9031,
+        "reported": 9015,
         "floors": 424,
-        "ghsl_2018": 47545,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 47549,
         "default": 20,
         "part_floors": 10
       },
       "street_fits": {
         "large": 236,
-        "conflicts": 67,
-        "fitted": 49,
-        "wings": 212
+        "conflicts": 60,
+        "fitted": 45,
+        "wings": 196
       }
     },
     "model-brigetio-amphitheatre": {
@@ -11265,14 +11449,16 @@
       "heights": {
         "reported": 3,
         "floors": 73,
-        "ghsl_2018": 26403,
+        "cnbh_10m": 23093,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3290,
         "default": 4
       },
       "street_fits": {
         "large": 570,
-        "conflicts": 120,
-        "fitted": 100,
-        "wings": 479
+        "conflicts": 113,
+        "fitted": 95,
+        "wings": 454
       }
     },
     "model-darul-makmur-stadium": {
@@ -11338,7 +11524,9 @@
       "heights": {
         "reported": 2,
         "floors": 257,
-        "ghsl_2018": 105962,
+        "plateau_lod1": 95322,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10624,
         "default": 2,
         "part_floors": 9,
         "podium": 6,
@@ -11346,9 +11534,9 @@
       },
       "street_fits": {
         "large": 256,
-        "conflicts": 49,
-        "fitted": 40,
-        "wings": 179
+        "conflicts": 42,
+        "fitted": 35,
+        "wings": 158
       }
     },
     "model-dinamo-arena": {
@@ -11432,16 +11620,18 @@
       "packs": 1,
       "buildings": 10394,
       "heights": {
-        "reported": 3575,
+        "reported": 3572,
         "floors": 32,
-        "ghsl_2018": 6803,
-        "default": 17
+        "ign_bdtopo": 6124,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 684,
+        "default": 12
       },
       "street_fits": {
         "large": 39,
-        "conflicts": 11,
-        "fitted": 8,
-        "wings": 41
+        "conflicts": 10,
+        "fitted": 7,
+        "wings": 37
       }
     },
     "model-edmund-szyc-stadium": {
@@ -12396,19 +12586,21 @@
       "packs": 5,
       "buildings": 72012,
       "heights": {
-        "reported": 1168,
-        "floors": 2104,
-        "ghsl_2018": 68702,
-        "default": 220,
-        "part_height": 368,
+        "reported": 1167,
+        "floors": 2101,
+        "bag3d_2025": 67369,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1401,
+        "default": 95,
+        "part_height": 207,
         "podium": 19,
-        "part_floors": 34
+        "part_floors": 18
       },
       "street_fits": {
         "large": 300,
-        "conflicts": 105,
-        "fitted": 74,
-        "wings": 344
+        "conflicts": 81,
+        "fitted": 57,
+        "wings": 260
       }
     },
     "model-giants-stadium": {
@@ -12551,8 +12743,10 @@
       "heights": {
         "reported": 0,
         "floors": 556,
-        "ghsl_2018": 22225,
-        "default": 180,
+        "cnbh_10m": 15471,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6755,
+        "default": 179,
         "part_floors": 2
       },
       "street_fits": {
@@ -12606,19 +12800,21 @@
       "packs": 4,
       "buildings": 60036,
       "heights": {
-        "reported": 10621,
-        "floors": 8588,
-        "ghsl_2018": 41045,
+        "reported": 10600,
+        "floors": 8580,
+        "bag3d_2025": 101,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 40945,
         "default": 11,
-        "part_floors": 410,
-        "podium": 67,
-        "part_height": 261
+        "part_floors": 396,
+        "podium": 65,
+        "part_height": 247
       },
       "street_fits": {
-        "large": 366,
-        "conflicts": 170,
-        "fitted": 133,
-        "wings": 559
+        "large": 368,
+        "conflicts": 149,
+        "fitted": 120,
+        "wings": 516
       }
     },
     "model-highmark-stadium-1973": {
@@ -12643,19 +12839,21 @@
       "packs": 4,
       "buildings": 51194,
       "heights": {
-        "reported": 21572,
+        "reported": 21573,
         "floors": 614,
-        "ghsl_2018": 28667,
-        "default": 5,
-        "part_height": 811,
-        "part_floors": 37,
-        "podium": 2
+        "plateau_lod1": 26902,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1764,
+        "default": 0,
+        "part_height": 686,
+        "part_floors": 36,
+        "podium": 13
       },
       "street_fits": {
         "large": 100,
-        "conflicts": 16,
-        "fitted": 11,
-        "wings": 39
+        "conflicts": 14,
+        "fitted": 9,
+        "wings": 31
       }
     },
     "model-hispellum-amphitheatre": {
@@ -12704,14 +12902,16 @@
       "heights": {
         "reported": 34,
         "floors": 127,
-        "ghsl_2018": 26022,
-        "default": 158
+        "cnbh_10m": 20963,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5074,
+        "default": 150
       },
       "street_fits": {
         "large": 394,
-        "conflicts": 143,
+        "conflicts": 142,
         "fitted": 92,
-        "wings": 464
+        "wings": 471
       }
     },
     "model-husky-stadium": {
@@ -12778,17 +12978,19 @@
       "heights": {
         "reported": 411,
         "floors": 1906,
-        "ghsl_2018": 127424,
+        "plateau_lod1": 121313,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6094,
         "default": 0,
-        "part_floors": 77,
+        "part_floors": 75,
         "podium": 8,
         "part_height": 7
       },
       "street_fits": {
         "large": 284,
-        "conflicts": 84,
-        "fitted": 60,
-        "wings": 259
+        "conflicts": 75,
+        "fitted": 54,
+        "wings": 236
       }
     },
     "model-jaber-al-ahmad-international-stadium": {
@@ -12872,7 +13074,9 @@
       "heights": {
         "reported": 1,
         "floors": 89,
-        "ghsl_2018": 17794,
+        "cnbh_10m": 15255,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2539,
         "default": 42,
         "podium": 2,
         "part_floors": 4
@@ -12891,16 +13095,18 @@
       "heights": {
         "reported": 73,
         "floors": 238,
-        "ghsl_2018": 22250,
+        "cnbh_10m": 20184,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2063,
         "default": 27,
         "podium": 1,
         "part_floors": 1
       },
       "street_fits": {
         "large": 541,
-        "conflicts": 120,
-        "fitted": 93,
-        "wings": 396
+        "conflicts": 119,
+        "fitted": 92,
+        "wings": 392
       }
     },
     "model-jma-wireless-dome": {
@@ -12928,19 +13134,21 @@
       "packs": 2,
       "buildings": 29139,
       "heights": {
-        "reported": 14174,
-        "floors": 659,
-        "ghsl_2018": 14311,
-        "default": 8,
-        "part_height": 1502,
-        "part_floors": 653,
-        "podium": 18
+        "reported": 14184,
+        "floors": 660,
+        "bag3d_2025": 13273,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1035,
+        "default": 6,
+        "part_height": 1369,
+        "part_floors": 571,
+        "podium": 20
       },
       "street_fits": {
         "large": 230,
-        "conflicts": 117,
-        "fitted": 83,
-        "wings": 365
+        "conflicts": 111,
+        "fitted": 80,
+        "wings": 366
       }
     },
     "model-jordan-hare-stadium": {
@@ -13044,6 +13252,7 @@
       "heights": {
         "reported": 1,
         "floors": 100,
+        "open_buildings_2023": 0,
         "ghsl_2018": 25259,
         "default": 22
       },
@@ -13151,18 +13360,20 @@
       "buildings": 125760,
       "heights": {
         "reported": 1188,
-        "floors": 8457,
-        "ghsl_2018": 116323,
+        "floors": 8451,
+        "plateau_lod1": 94,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 116224,
         "default": 2,
-        "part_floors": 83,
+        "part_floors": 81,
         "podium": 18,
         "part_height": 2
       },
       "street_fits": {
         "large": 413,
-        "conflicts": 93,
-        "fitted": 79,
-        "wings": 334
+        "conflicts": 88,
+        "fitted": 75,
+        "wings": 319
       }
     },
     "model-kroger-field": {
@@ -14147,15 +14358,16 @@
       "heights": {
         "reported": 67,
         "floors": 432,
-        "ghsl_2018": 43103,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 43101,
         "default": 4,
         "part_height": 5
       },
       "street_fits": {
         "large": 144,
-        "conflicts": 45,
-        "fitted": 35,
-        "wings": 150
+        "conflicts": 41,
+        "fitted": 33,
+        "wings": 146
       }
     },
     "model-palaran-stadium": {
@@ -14215,19 +14427,21 @@
       "packs": 2,
       "buildings": 32405,
       "heights": {
-        "reported": 9926,
+        "reported": 9901,
         "floors": 520,
-        "ghsl_2018": 22176,
-        "default": 15,
+        "ign_bdtopo": 20894,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1277,
+        "default": 9,
         "podium": 2,
         "part_floors": 13,
         "part_height": 4
       },
       "street_fits": {
         "large": 421,
-        "conflicts": 89,
-        "fitted": 63,
-        "wings": 299
+        "conflicts": 74,
+        "fitted": 53,
+        "wings": 253
       }
     },
     "model-peter-mokaba-stadium": {
@@ -14387,17 +14601,19 @@
       "buildings": 59014,
       "heights": {
         "reported": 1,
-        "floors": 1325,
-        "ghsl_2018": 57673,
+        "floors": 1321,
+        "plateau_lod1": 27621,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 30029,
         "default": 70,
-        "podium": 12,
-        "part_floors": 32
+        "part_floors": 27,
+        "podium": 11
       },
       "street_fits": {
         "large": 113,
-        "conflicts": 26,
-        "fitted": 21,
-        "wings": 92
+        "conflicts": 15,
+        "fitted": 14,
+        "wings": 57
       }
     },
     "model-rajko-mitic-stadium": {
@@ -14660,18 +14876,20 @@
       "packs": 2,
       "buildings": 27372,
       "heights": {
-        "reported": 15993,
+        "reported": 15972,
         "floors": 296,
-        "ghsl_2018": 11153,
-        "default": 16,
+        "ign_bdtopo": 10268,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 888,
+        "default": 11,
         "podium": 2,
-        "part_floors": 15
+        "part_floors": 14
       },
       "street_fits": {
         "large": 121,
-        "conflicts": 39,
-        "fitted": 29,
-        "wings": 120
+        "conflicts": 32,
+        "fitted": 23,
+        "wings": 91
       }
     },
     "model-roman-amphitheatre-of-lucera": {
@@ -14731,19 +14949,21 @@
       "packs": 5,
       "buildings": 66957,
       "heights": {
-        "reported": 9058,
-        "floors": 6786,
-        "ghsl_2018": 51546,
+        "reported": 9009,
+        "floors": 6787,
+        "ign_bdtopo": 42531,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9006,
         "default": 1,
-        "part_floors": 261,
-        "podium": 60,
-        "part_height": 140
+        "part_floors": 245,
+        "podium": 59,
+        "part_height": 125
       },
       "street_fits": {
         "large": 536,
-        "conflicts": 207,
-        "fitted": 148,
-        "wings": 700
+        "conflicts": 172,
+        "fitted": 126,
+        "wings": 620
       }
     },
     "model-roman-amphitheatre-of-saintes": {
@@ -14751,18 +14971,20 @@
       "packs": 2,
       "buildings": 19258,
       "heights": {
-        "reported": 6070,
-        "floors": 103,
-        "ghsl_2018": 13167,
-        "default": 33,
+        "reported": 6051,
+        "floors": 99,
+        "ign_bdtopo": 12655,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 516,
+        "default": 23,
         "podium": 1,
         "part_floors": 1
       },
       "street_fits": {
         "large": 81,
-        "conflicts": 31,
-        "fitted": 24,
-        "wings": 140
+        "conflicts": 23,
+        "fitted": 18,
+        "wings": 105
       }
     },
     "model-roman-amphitheatre-of-salona": {
@@ -15018,9 +15240,12 @@
       "heights": {
         "reported": 6337,
         "floors": 3987,
-        "ghsl_2018": 90807,
+        "plateau_lod1": 86152,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4655,
         "default": 2,
-        "part_height": 427
+        "part_height": 326,
+        "podium": 15
       },
       "street_fits": {
         "large": 161,
@@ -15148,16 +15373,18 @@
       "packs": 1,
       "buildings": 7499,
       "heights": {
-        "reported": 869,
+        "reported": 860,
         "floors": 356,
-        "ghsl_2018": 6312,
-        "default": 37
+        "ign_bdtopo": 5768,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 557,
+        "default": 22
       },
       "street_fits": {
         "large": 49,
-        "conflicts": 22,
-        "fitted": 17,
-        "wings": 92
+        "conflicts": 19,
+        "fitted": 14,
+        "wings": 78
       }
     },
     "model-seoul-world-cup-stadium": {
@@ -15186,12 +15413,14 @@
       "buildings": 41809,
       "heights": {
         "reported": 135,
-        "floors": 1856,
-        "ghsl_2018": 40028,
+        "floors": 1857,
+        "cnbh_10m": 34301,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5728,
         "default": 1,
-        "part_height": 626,
-        "part_floors": 495,
-        "podium": 28
+        "part_height": 461,
+        "part_floors": 460,
+        "podium": 29
       },
       "street_fits": {
         "large": 652,
@@ -15207,8 +15436,10 @@
       "heights": {
         "reported": 1,
         "floors": 6,
-        "ghsl_2018": 25222,
-        "default": 153
+        "cnbh_10m": 20786,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4437,
+        "default": 152
       },
       "street_fits": {
         "large": 390,
@@ -15224,9 +15455,11 @@
       "heights": {
         "reported": 7,
         "floors": 36,
-        "ghsl_2018": 16647,
+        "cnbh_10m": 15338,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1309,
         "default": 9,
-        "part_floors": 23,
+        "part_floors": 20,
         "part_height": 62,
         "podium": 1
       },
@@ -15261,8 +15494,10 @@
       "heights": {
         "reported": 9,
         "floors": 1286,
-        "ghsl_2018": 37792,
-        "default": 21,
+        "plateau_lod1": 34482,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3313,
+        "default": 18,
         "podium": 4,
         "part_floors": 5
       },
@@ -15356,18 +15591,20 @@
       "buildings": 50127,
       "heights": {
         "reported": 102,
-        "floors": 7607,
-        "ghsl_2018": 42593,
+        "floors": 7608,
+        "ign_bdtopo": 1875,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 40673,
         "default": 28,
-        "part_floors": 578,
-        "podium": 37,
-        "part_height": 47
+        "part_floors": 516,
+        "podium": 36,
+        "part_height": 44
       },
       "street_fits": {
         "large": 355,
-        "conflicts": 126,
-        "fitted": 106,
-        "wings": 485
+        "conflicts": 111,
+        "fitted": 94,
+        "wings": 427
       }
     },
     "model-stade-de-la-paix": {
@@ -15492,19 +15729,21 @@
       "packs": 5,
       "buildings": 75478,
       "heights": {
-        "reported": 16886,
-        "floors": 6709,
-        "ghsl_2018": 52250,
-        "default": 13,
-        "part_height": 247,
-        "podium": 14,
+        "reported": 16878,
+        "floors": 6706,
+        "ign_bdtopo": 33686,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 18579,
+        "default": 10,
+        "part_height": 171,
+        "podium": 13,
         "part_floors": 49
       },
       "street_fits": {
         "large": 310,
-        "conflicts": 163,
-        "fitted": 119,
-        "wings": 532
+        "conflicts": 154,
+        "fitted": 117,
+        "wings": 530
       }
     },
     "model-stadio-olimpico": {
@@ -15858,14 +16097,16 @@
       "heights": {
         "reported": 2,
         "floors": 46,
-        "ghsl_2018": 66146,
-        "default": 14
+        "plateau_lod1": 51402,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14732,
+        "default": 9
       },
       "street_fits": {
         "large": 315,
-        "conflicts": 74,
-        "fitted": 53,
-        "wings": 250
+        "conflicts": 67,
+        "fitted": 49,
+        "wings": 229
       }
     },
     "model-tripoli-international-stadium": {
@@ -16296,10 +16537,12 @@
       "heights": {
         "reported": 0,
         "floors": 96,
-        "ghsl_2018": 23273,
-        "default": 153,
+        "cnbh_10m": 17199,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6083,
+        "default": 144,
         "podium": 34,
-        "part_floors": 98
+        "part_floors": 96
       },
       "street_fits": {
         "large": 245,
@@ -16506,19 +16749,21 @@
       "packs": 3,
       "buildings": 35969,
       "heights": {
-        "reported": 4641,
-        "floors": 14000,
-        "ghsl_2018": 17663,
+        "reported": 4636,
+        "floors": 13991,
+        "ign_bdtopo": 16186,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1471,
         "default": 0,
-        "podium": 162,
-        "part_floors": 504,
-        "part_height": 101
+        "podium": 160,
+        "part_floors": 473,
+        "part_height": 74
       },
       "street_fits": {
         "large": 409,
-        "conflicts": 206,
-        "fitted": 136,
-        "wings": 714
+        "conflicts": 193,
+        "fitted": 127,
+        "wings": 683
       }
     },
     "model-paris-parc-des-princes": {
@@ -16526,19 +16771,21 @@
       "packs": 2,
       "buildings": 26521,
       "heights": {
-        "reported": 4742,
-        "floors": 5421,
-        "ghsl_2018": 16586,
-        "default": 3,
-        "part_floors": 96,
+        "reported": 4729,
+        "floors": 5420,
+        "ign_bdtopo": 14530,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2049,
+        "default": 1,
+        "part_floors": 87,
         "podium": 11,
-        "part_height": 167
+        "part_height": 152
       },
       "street_fits": {
         "large": 167,
-        "conflicts": 92,
-        "fitted": 62,
-        "wings": 333
+        "conflicts": 83,
+        "fitted": 57,
+        "wings": 305
       }
     },
     "model-paris-stade-yves-du-manoir": {
@@ -16546,19 +16793,21 @@
       "packs": 3,
       "buildings": 37807,
       "heights": {
-        "reported": 9659,
+        "reported": 9637,
         "floors": 845,
-        "ghsl_2018": 27600,
-        "default": 4,
+        "ign_bdtopo": 25000,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2605,
+        "default": 2,
         "podium": 3,
         "part_floors": 16,
         "part_height": 1
       },
       "street_fits": {
         "large": 258,
-        "conflicts": 100,
-        "fitted": 79,
-        "wings": 385
+        "conflicts": 92,
+        "fitted": 72,
+        "wings": 359
       }
     },
     "model-phoenix-modern-manor": {
@@ -16742,17 +16991,19 @@
       "buildings": 30218,
       "heights": {
         "reported": 32,
-        "floors": 4156,
-        "ghsl_2018": 26311,
+        "floors": 4152,
+        "cnbh_10m": 23556,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2746,
         "default": 0,
         "podium": 1,
         "part_floors": 5
       },
       "street_fits": {
         "large": 555,
-        "conflicts": 116,
-        "fitted": 86,
-        "wings": 368
+        "conflicts": 112,
+        "fitted": 82,
+        "wings": 351
       }
     },
     "model-ibn-tulun": {
@@ -16782,18 +17033,20 @@
       "buildings": 104172,
       "heights": {
         "reported": 49,
-        "floors": 2397,
-        "ghsl_2018": 101893,
-        "default": 32,
-        "part_floors": 22,
+        "floors": 2395,
+        "plateau_lod1": 97122,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4765,
+        "default": 28,
+        "part_floors": 21,
         "podium": 10,
         "part_height": 30
       },
       "street_fits": {
         "large": 179,
-        "conflicts": 73,
-        "fitted": 60,
-        "wings": 276
+        "conflicts": 70,
+        "fitted": 59,
+        "wings": 263
       }
     },
     "model-lotte-adventure": {
@@ -16917,17 +17170,19 @@
       "heights": {
         "reported": 4826,
         "floors": 1333,
-        "ghsl_2018": 14980,
+        "plateau_lod1": 13554,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1419,
         "default": 0,
-        "part_height": 347,
-        "podium": 14,
-        "part_floors": 50
+        "part_height": 328,
+        "podium": 16,
+        "part_floors": 47
       },
       "street_fits": {
         "large": 203,
-        "conflicts": 45,
-        "fitted": 33,
-        "wings": 141
+        "conflicts": 42,
+        "fitted": 30,
+        "wings": 130
       }
     },
     "model-al-merrikh-stadium": {
@@ -17034,7 +17289,9 @@
       "heights": {
         "reported": 75,
         "floors": 1080,
-        "ghsl_2018": 3485,
+        "cnbh_10m": 2417,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1068,
         "default": 8,
         "part_height": 35,
         "part_floors": 66,
@@ -17109,9 +17366,10 @@
       "packs": 2,
       "buildings": 29956,
       "heights": {
-        "reported": 3623,
+        "reported": 3618,
         "floors": 274,
-        "ghsl_2018": 26196,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 26189,
         "default": 18,
         "podium": 9,
         "part_floors": 33,
@@ -17119,9 +17377,9 @@
       },
       "street_fits": {
         "large": 150,
-        "conflicts": 51,
-        "fitted": 42,
-        "wings": 211
+        "conflicts": 48,
+        "fitted": 40,
+        "wings": 197
       }
     },
     "model-kingdome": {
@@ -17185,19 +17443,21 @@
       "packs": 9,
       "buildings": 136639,
       "heights": {
-        "reported": 89007,
-        "floors": 375,
-        "ghsl_2018": 45977,
+        "reported": 89005,
+        "floors": 374,
+        "plateau_lod1": 39860,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6117,
         "default": 0,
-        "part_height": 2949,
-        "podium": 11,
+        "part_height": 2663,
+        "podium": 35,
         "part_floors": 2
       },
       "street_fits": {
         "large": 186,
-        "conflicts": 43,
-        "fitted": 34,
-        "wings": 146
+        "conflicts": 41,
+        "fitted": 32,
+        "wings": 139
       }
     },
     "model-national-stadium": {
@@ -17248,7 +17508,9 @@
       "heights": {
         "reported": 40,
         "floors": 525,
-        "ghsl_2018": 20746,
+        "cnbh_10m": 18465,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2281,
         "default": 1,
         "podium": 5,
         "part_floors": 9,
@@ -17347,17 +17609,19 @@
       "heights": {
         "reported": 26,
         "floors": 395,
-        "ghsl_2018": 26302,
+        "cnbh_10m": 21743,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4554,
         "default": 119,
         "podium": 6,
-        "part_height": 18,
+        "part_height": 14,
         "part_floors": 23
       },
       "street_fits": {
         "large": 460,
-        "conflicts": 112,
-        "fitted": 78,
-        "wings": 392
+        "conflicts": 108,
+        "fitted": 76,
+        "wings": 385
       }
     },
     "model-tianjin-olympic-center-stadium": {
@@ -17367,8 +17631,10 @@
       "heights": {
         "reported": 1,
         "floors": 36,
-        "ghsl_2018": 20539,
-        "default": 52
+        "cnbh_10m": 17895,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2650,
+        "default": 46
       },
       "street_fits": {
         "large": 324,
@@ -17648,14 +17914,15 @@
       "packs": 15,
       "buildings": 236012,
       "heights": {
-        "reported": 121,
+        "reported": 124,
         "floors": 12516,
-        "open_buildings_2023": 222823,
-        "ghsl_2018": 589,
+        "cnbh_10m": 194909,
+        "open_buildings_2023": 28326,
+        "ghsl_2018": 177,
         "default": 7,
-        "podium": 39,
-        "part_floors": 25,
-        "part_height": 383
+        "podium": 36,
+        "part_height": 297,
+        "part_floors": 25
       },
       "street_fits": {
         "large": 78,
@@ -17841,16 +18108,18 @@
       "heights": {
         "reported": 21,
         "floors": 1170,
-        "ghsl_2018": 2211,
-        "default": 52,
+        "cnbh_10m": 1379,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 831,
+        "default": 51,
         "podium": 3,
         "part_floors": 5
       },
       "street_fits": {
         "large": 41,
-        "conflicts": 17,
-        "fitted": 12,
-        "wings": 64
+        "conflicts": 16,
+        "fitted": 11,
+        "wings": 61
       }
     },
     "travel-t023": {
@@ -17860,8 +18129,10 @@
       "heights": {
         "reported": 577,
         "floors": 285,
-        "ghsl_2018": 2730,
-        "default": 278,
+        "cnbh_10m": 1696,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1036,
+        "default": 276,
         "podium": 8,
         "part_height": 38
       },
@@ -17953,18 +18224,20 @@
       "packs": 4,
       "buildings": 58673,
       "heights": {
-        "reported": 7945,
+        "reported": 7922,
         "floors": 1025,
-        "ghsl_2018": 49901,
-        "default": 18,
+        "bag3d_2025": 48952,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 955,
+        "default": 16,
         "part_floors": 2,
-        "part_height": 4
+        "part_height": 3
       },
       "street_fits": {
         "large": 220,
-        "conflicts": 77,
-        "fitted": 60,
-        "wings": 279
+        "conflicts": 64,
+        "fitted": 50,
+        "wings": 250
       }
     },
     "travel-t029": {
@@ -17993,19 +18266,21 @@
       "packs": 5,
       "buildings": 81310,
       "heights": {
-        "reported": 41006,
-        "floors": 3003,
-        "ghsl_2018": 37483,
+        "reported": 40999,
+        "floors": 3004,
+        "plateau_lod1": 31116,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6376,
         "default": 0,
-        "part_height": 48,
-        "part_floors": 164,
-        "podium": 6
+        "part_height": 41,
+        "part_floors": 160,
+        "podium": 5
       },
       "street_fits": {
         "large": 568,
-        "conflicts": 95,
-        "fitted": 72,
-        "wings": 316
+        "conflicts": 93,
+        "fitted": 71,
+        "wings": 317
       }
     },
     "travel-t031": {
@@ -18054,15 +18329,17 @@
       "buildings": 37854,
       "heights": {
         "reported": 20,
-        "floors": 269,
-        "ghsl_2018": 37562,
-        "default": 27
+        "floors": 267,
+        "plateau_lod1": 35128,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2441,
+        "default": 20
       },
       "street_fits": {
         "large": 34,
-        "conflicts": 12,
-        "fitted": 8,
-        "wings": 32
+        "conflicts": 10,
+        "fitted": 7,
+        "wings": 29
       }
     },
     "travel-t034": {
@@ -18072,17 +18349,19 @@
       "heights": {
         "reported": 453,
         "floors": 2760,
-        "ghsl_2018": 84179,
-        "default": 18,
-        "part_floors": 68,
+        "plateau_lod1": 71690,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12488,
+        "default": 1,
+        "part_floors": 66,
         "podium": 28,
         "part_height": 2
       },
       "street_fits": {
         "large": 188,
-        "conflicts": 68,
-        "fitted": 54,
-        "wings": 248
+        "conflicts": 61,
+        "fitted": 51,
+        "wings": 227
       }
     },
     "travel-t035": {
@@ -18304,14 +18583,16 @@
       "heights": {
         "reported": 1,
         "floors": 26,
-        "ghsl_2018": 25508,
+        "cnbh_10m": 21419,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4083,
         "default": 12
       },
       "street_fits": {
         "large": 498,
-        "conflicts": 49,
-        "fitted": 33,
-        "wings": 181
+        "conflicts": 47,
+        "fitted": 32,
+        "wings": 174
       }
     },
     "travel-t047": {
@@ -18340,18 +18621,20 @@
       "buildings": 39298,
       "heights": {
         "reported": 27,
-        "floors": 2440,
-        "ghsl_2018": 37273,
+        "floors": 2432,
+        "cnbh_10m": 33878,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3390,
         "default": 2,
         "podium": 14,
-        "part_floors": 50,
-        "part_height": 12
+        "part_floors": 49,
+        "part_height": 11
       },
       "street_fits": {
         "large": 694,
-        "conflicts": 186,
-        "fitted": 127,
-        "wings": 592
+        "conflicts": 181,
+        "fitted": 122,
+        "wings": 574
       }
     },
     "travel-t049": {
@@ -18359,16 +18642,18 @@
       "packs": 4,
       "buildings": 50501,
       "heights": {
-        "reported": 85,
+        "reported": 77,
         "floors": 765,
-        "ghsl_2018": 50179,
+        "cnbh_10m": 43845,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6312,
         "default": 32
       },
       "street_fits": {
         "large": 758,
-        "conflicts": 191,
-        "fitted": 143,
-        "wings": 703
+        "conflicts": 184,
+        "fitted": 138,
+        "wings": 668
       }
     },
     "travel-t050": {
@@ -18417,17 +18702,19 @@
       "heights": {
         "reported": 421,
         "floors": 2464,
-        "ghsl_2018": 13085,
+        "cnbh_10m": 9411,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3665,
         "default": 78,
-        "part_height": 300,
-        "part_floors": 147,
+        "part_height": 299,
+        "part_floors": 134,
         "podium": 19
       },
       "street_fits": {
         "large": 640,
-        "conflicts": 201,
-        "fitted": 113,
-        "wings": 646
+        "conflicts": 198,
+        "fitted": 112,
+        "wings": 636
       }
     },
     "travel-t053": {
@@ -18530,18 +18817,20 @@
       "buildings": 121923,
       "heights": {
         "reported": 60,
-        "floors": 7281,
-        "ghsl_2018": 114858,
-        "default": 10,
+        "floors": 7270,
+        "plateau_lod1": 109490,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5370,
+        "default": 1,
         "part_height": 4,
-        "part_floors": 137,
-        "podium": 20
+        "part_floors": 127,
+        "podium": 19
       },
       "street_fits": {
         "large": 451,
-        "conflicts": 108,
-        "fitted": 87,
-        "wings": 417
+        "conflicts": 98,
+        "fitted": 82,
+        "wings": 393
       }
     },
     "travel-t059": {
@@ -18570,19 +18859,21 @@
       "packs": 3,
       "buildings": 35073,
       "heights": {
-        "reported": 32052,
+        "reported": 32043,
         "floors": 106,
-        "ghsl_2018": 3178,
-        "default": 4,
-        "part_height": 38,
+        "ign_bdtopo": 2603,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 577,
+        "default": 2,
+        "part_height": 33,
         "part_floors": 10,
         "podium": 3
       },
       "street_fits": {
         "large": 165,
-        "conflicts": 95,
-        "fitted": 70,
-        "wings": 354
+        "conflicts": 92,
+        "fitted": 68,
+        "wings": 343
       }
     },
     "travel-t061": {
@@ -18629,18 +18920,20 @@
       "buildings": 71697,
       "heights": {
         "reported": 63609,
-        "floors": 2589,
-        "ghsl_2018": 5424,
+        "floors": 2586,
+        "plateau_lod1": 3179,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2245,
         "default": 0,
-        "part_height": 287,
+        "part_height": 284,
         "podium": 6,
-        "part_floors": 8
+        "part_floors": 7
       },
       "street_fits": {
         "large": 125,
-        "conflicts": 22,
-        "fitted": 20,
-        "wings": 61
+        "conflicts": 21,
+        "fitted": 19,
+        "wings": 57
       }
     },
     "travel-t064": {
@@ -19138,18 +19431,20 @@
       "packs": 1,
       "buildings": 8285,
       "heights": {
-        "reported": 301,
-        "floors": 176,
-        "ghsl_2018": 7901,
-        "default": 58,
+        "reported": 278,
+        "floors": 165,
+        "cnbh_10m": 6439,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1408,
+        "default": 55,
         "podium": 2,
         "part_floors": 3
       },
       "street_fits": {
         "large": 205,
-        "conflicts": 53,
-        "fitted": 43,
-        "wings": 196
+        "conflicts": 24,
+        "fitted": 16,
+        "wings": 78
       }
     },
     "travel-t091": {
@@ -19949,8 +20244,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 24,
-        "default": 10
+        "cnbh_10m": 30,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2,
+        "default": 2
       },
       "street_fits": {
         "large": 1,
@@ -20817,7 +21114,9 @@
       "heights": {
         "reported": 74,
         "floors": 17,
-        "ghsl_2018": 36246,
+        "cnbh_10m": 32261,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3985,
         "default": 7,
         "podium": 11,
         "part_height": 114,
@@ -20825,7 +21124,7 @@
       },
       "street_fits": {
         "large": 539,
-        "conflicts": 73,
+        "conflicts": 71,
         "fitted": 46,
         "wings": 216
       }
@@ -20837,8 +21136,10 @@
       "heights": {
         "reported": 0,
         "floors": 14,
-        "ghsl_2018": 20567,
-        "default": 60
+        "cnbh_10m": 17584,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2985,
+        "default": 58
       },
       "street_fits": {
         "large": 625,
@@ -21060,7 +21361,9 @@
       "heights": {
         "reported": 0,
         "floors": 19,
-        "ghsl_2018": 32394,
+        "cnbh_10m": 27997,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4397,
         "default": 22
       },
       "street_fits": {
@@ -21077,14 +21380,16 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 8306,
-        "default": 76
+        "cnbh_10m": 7451,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 857,
+        "default": 74
       },
       "street_fits": {
         "large": 27,
-        "conflicts": 5,
-        "fitted": 5,
-        "wings": 18
+        "conflicts": 4,
+        "fitted": 4,
+        "wings": 17
       }
     },
     "historic-delhi-nizamuddin-lodhi": {
@@ -21288,14 +21593,16 @@
       "heights": {
         "reported": 29,
         "floors": 37,
-        "ghsl_2018": 19524,
+        "cnbh_10m": 17803,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1714,
         "default": 5
       },
       "street_fits": {
         "large": 570,
-        "conflicts": 80,
-        "fitted": 50,
-        "wings": 297
+        "conflicts": 79,
+        "fitted": 49,
+        "wings": 289
       }
     },
     "historic-xian-gaoxin-cbd": {
@@ -21305,7 +21612,9 @@
       "heights": {
         "reported": 28,
         "floors": 42,
-        "ghsl_2018": 18589,
+        "cnbh_10m": 17272,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1317,
         "default": 0
       },
       "street_fits": {
@@ -21322,7 +21631,9 @@
       "heights": {
         "reported": 27,
         "floors": 0,
-        "ghsl_2018": 25047,
+        "cnbh_10m": 23356,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1691,
         "default": 16
       },
       "street_fits": {
@@ -21339,7 +21650,9 @@
       "heights": {
         "reported": 18,
         "floors": 61,
-        "ghsl_2018": 30710,
+        "cnbh_10m": 28140,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2570,
         "default": 35
       },
       "street_fits": {
@@ -21356,8 +21669,10 @@
       "heights": {
         "reported": 0,
         "floors": 25,
-        "ghsl_2018": 20789,
-        "default": 88
+        "cnbh_10m": 17927,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2863,
+        "default": 87
       },
       "street_fits": {
         "large": 631,
@@ -21443,7 +21758,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 24217,
+        "cnbh_10m": 20254,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3963,
         "default": 558
       },
       "street_fits": {
@@ -21635,8 +21952,9 @@
       "heights": {
         "reported": 20,
         "floors": 624,
-        "open_buildings_2023": 80477,
-        "ghsl_2018": 541,
+        "cnbh_10m": 40726,
+        "open_buildings_2023": 39926,
+        "ghsl_2018": 366,
         "default": 3,
         "podium": 3,
         "part_height": 44
@@ -21673,7 +21991,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "ghsl_2018": 33272,
+        "cnbh_10m": 27925,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5347,
         "default": 84
       },
       "street_fits": {
@@ -22114,8 +22434,10 @@
       "heights": {
         "reported": 963,
         "floors": 9,
-        "ghsl_2018": 4929,
-        "default": 79
+        "ign_bdtopo": 4322,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 642,
+        "default": 44
       },
       "street_fits": {
         "large": 9,
@@ -22343,6 +22665,7 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "open_buildings_2023": 0,
         "ghsl_2018": 10,
         "default": 1
       },
@@ -22395,7 +22718,9 @@
       "heights": {
         "reported": 55,
         "floors": 0,
-        "ghsl_2018": 148,
+        "ign_bdtopo": 129,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 19,
         "default": 3
       },
       "street_fits": {
@@ -24201,9 +24526,10 @@
       "heights": {
         "reported": 6141,
         "floors": 292,
+        "ign_bdtopo": 10020,
         "open_buildings_2023": 0,
-        "ghsl_2018": 11014,
-        "default": 24,
+        "ghsl_2018": 1007,
+        "default": 11,
         "podium": 2,
         "part_height": 200,
         "part_floors": 1
@@ -24222,9 +24548,10 @@
       "heights": {
         "reported": 65,
         "floors": 0,
+        "ign_bdtopo": 199,
         "open_buildings_2023": 0,
-        "ghsl_2018": 231,
-        "default": 21
+        "ghsl_2018": 46,
+        "default": 7
       },
       "street_fits": {
         "large": 1,
@@ -25540,8 +25867,9 @@
       "heights": {
         "reported": 1,
         "floors": 14,
-        "open_buildings_2023": 19270,
-        "ghsl_2018": 11,
+        "cnbh_10m": 8682,
+        "open_buildings_2023": 10593,
+        "ghsl_2018": 6,
         "default": 0
       },
       "street_fits": {
@@ -26046,8 +26374,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "open_buildings_2023": 1105,
-        "ghsl_2018": 11,
+        "cnbh_10m": 149,
+        "open_buildings_2023": 958,
+        "ghsl_2018": 9,
         "default": 0
       },
       "street_fits": {
@@ -26064,9 +26393,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "open_buildings_2023": 949,
-        "ghsl_2018": 30,
-        "default": 1
+        "cnbh_10m": 311,
+        "open_buildings_2023": 644,
+        "ghsl_2018": 25,
+        "default": 0
       },
       "street_fits": {
         "large": 6,
@@ -26324,9 +26654,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "open_buildings_2023": 11098,
-        "ghsl_2018": 43,
-        "default": 1
+        "cnbh_10m": 5681,
+        "open_buildings_2023": 5449,
+        "ghsl_2018": 12,
+        "default": 0
       },
       "street_fits": {
         "large": 0,
@@ -26450,8 +26781,9 @@
       "heights": {
         "reported": 0,
         "floors": 3,
+        "cnbh_10m": 14,
         "open_buildings_2023": 0,
-        "ghsl_2018": 23,
+        "ghsl_2018": 9,
         "default": 3
       },
       "street_fits": {
@@ -26468,8 +26800,9 @@
       "heights": {
         "reported": 0,
         "floors": 2,
+        "cnbh_10m": 11874,
         "open_buildings_2023": 0,
-        "ghsl_2018": 14054,
+        "ghsl_2018": 2180,
         "default": 84,
         "podium": 1,
         "part_floors": 6
@@ -26488,9 +26821,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 2542,
         "open_buildings_2023": 0,
-        "ghsl_2018": 6608,
-        "default": 4304
+        "ghsl_2018": 4067,
+        "default": 4303
       },
       "street_fits": {
         "large": 55,
@@ -26506,9 +26840,10 @@
       "heights": {
         "reported": 0,
         "floors": 1,
+        "cnbh_10m": 652,
         "open_buildings_2023": 0,
-        "ghsl_2018": 2889,
-        "default": 2483
+        "ghsl_2018": 2242,
+        "default": 2478
       },
       "street_fits": {
         "large": 8,
@@ -26524,8 +26859,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 1982,
         "open_buildings_2023": 0,
-        "ghsl_2018": 3230,
+        "ghsl_2018": 1248,
         "default": 268
       },
       "street_fits": {
@@ -26542,9 +26878,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 2117,
         "open_buildings_2023": 0,
-        "ghsl_2018": 6197,
-        "default": 315
+        "ghsl_2018": 4082,
+        "default": 313
       },
       "street_fits": {
         "large": 16,
@@ -26560,9 +26897,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 79,
         "open_buildings_2023": 0,
-        "ghsl_2018": 154,
-        "default": 258
+        "ghsl_2018": 95,
+        "default": 238
       },
       "street_fits": {
         "large": 0,
@@ -26578,8 +26916,9 @@
       "heights": {
         "reported": 0,
         "floors": 1,
+        "cnbh_10m": 2182,
         "open_buildings_2023": 0,
-        "ghsl_2018": 4435,
+        "ghsl_2018": 2253,
         "default": 497
       },
       "street_fits": {
@@ -26596,9 +26935,10 @@
       "heights": {
         "reported": 10,
         "floors": 0,
+        "cnbh_10m": 7805,
         "open_buildings_2023": 0,
-        "ghsl_2018": 9643,
-        "default": 358
+        "ghsl_2018": 1839,
+        "default": 357
       },
       "street_fits": {
         "large": 131,
@@ -26614,8 +26954,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 17185,
         "open_buildings_2023": 0,
-        "ghsl_2018": 22097,
+        "ghsl_2018": 4912,
         "default": 212
       },
       "street_fits": {
@@ -26632,9 +26973,10 @@
       "heights": {
         "reported": 1,
         "floors": 360,
+        "cnbh_10m": 11601,
         "open_buildings_2023": 0,
-        "ghsl_2018": 14334,
-        "default": 561
+        "ghsl_2018": 2741,
+        "default": 553
       },
       "street_fits": {
         "large": 91,
@@ -26650,9 +26992,10 @@
       "heights": {
         "reported": 0,
         "floors": 2,
+        "cnbh_10m": 10544,
         "open_buildings_2023": 0,
-        "ghsl_2018": 11550,
-        "default": 61
+        "ghsl_2018": 1007,
+        "default": 60
       },
       "street_fits": {
         "large": 61,
@@ -26668,8 +27011,9 @@
       "heights": {
         "reported": 1,
         "floors": 8,
+        "cnbh_10m": 39306,
         "open_buildings_2023": 0,
-        "ghsl_2018": 41257,
+        "ghsl_2018": 1951,
         "default": 28
       },
       "street_fits": {
@@ -26686,9 +27030,10 @@
       "heights": {
         "reported": 0,
         "floors": 4,
+        "cnbh_10m": 12896,
         "open_buildings_2023": 0,
-        "ghsl_2018": 15947,
-        "default": 151
+        "ghsl_2018": 3052,
+        "default": 150
       },
       "street_fits": {
         "large": 233,
@@ -26704,8 +27049,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 2,
         "open_buildings_2023": 0,
-        "ghsl_2018": 6,
+        "ghsl_2018": 4,
         "default": 0
       },
       "street_fits": {
@@ -26722,8 +27068,9 @@
       "heights": {
         "reported": 4,
         "floors": 0,
+        "cnbh_10m": 1425,
         "open_buildings_2023": 0,
-        "ghsl_2018": 2131,
+        "ghsl_2018": 706,
         "default": 163
       },
       "street_fits": {
@@ -26758,8 +27105,9 @@
       "heights": {
         "reported": 0,
         "floors": 12,
+        "cnbh_10m": 15858,
         "open_buildings_2023": 0,
-        "ghsl_2018": 17802,
+        "ghsl_2018": 1944,
         "default": 49
       },
       "street_fits": {
@@ -26776,9 +27124,10 @@
       "heights": {
         "reported": 37,
         "floors": 2,
+        "cnbh_10m": 4482,
         "open_buildings_2023": 0,
-        "ghsl_2018": 6207,
-        "default": 239
+        "ghsl_2018": 1728,
+        "default": 236
       },
       "street_fits": {
         "large": 63,
@@ -26794,8 +27143,9 @@
       "heights": {
         "reported": 0,
         "floors": 14,
+        "cnbh_10m": 32495,
         "open_buildings_2023": 0,
-        "ghsl_2018": 39466,
+        "ghsl_2018": 6971,
         "default": 633
       },
       "street_fits": {
@@ -26812,9 +27162,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 212,
         "open_buildings_2023": 0,
-        "ghsl_2018": 559,
-        "default": 160
+        "ghsl_2018": 350,
+        "default": 157
       },
       "street_fits": {
         "large": 4,
@@ -26830,8 +27181,9 @@
       "heights": {
         "reported": 2,
         "floors": 0,
+        "cnbh_10m": 6870,
         "open_buildings_2023": 0,
-        "ghsl_2018": 12357,
+        "ghsl_2018": 5487,
         "default": 408
       },
       "street_fits": {
@@ -26848,8 +27200,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 3156,
         "open_buildings_2023": 0,
-        "ghsl_2018": 4195,
+        "ghsl_2018": 1039,
         "default": 214
       },
       "street_fits": {
@@ -26866,8 +27219,9 @@
       "heights": {
         "reported": 15,
         "floors": 55,
+        "cnbh_10m": 13089,
         "open_buildings_2023": 0,
-        "ghsl_2018": 16189,
+        "ghsl_2018": 3100,
         "default": 71,
         "podium": 1,
         "part_floors": 1
@@ -26886,8 +27240,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 111,
         "open_buildings_2023": 0,
-        "ghsl_2018": 310,
+        "ghsl_2018": 199,
         "default": 271
       },
       "street_fits": {
@@ -26904,8 +27259,9 @@
       "heights": {
         "reported": 0,
         "floors": 5,
+        "cnbh_10m": 26079,
         "open_buildings_2023": 0,
-        "ghsl_2018": 28270,
+        "ghsl_2018": 2191,
         "default": 80
       },
       "street_fits": {
@@ -26922,9 +27278,10 @@
       "heights": {
         "reported": 0,
         "floors": 2,
+        "cnbh_10m": 1380,
         "open_buildings_2023": 0,
-        "ghsl_2018": 2752,
-        "default": 146
+        "ghsl_2018": 1373,
+        "default": 145
       },
       "street_fits": {
         "large": 0,
@@ -26940,8 +27297,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "open_buildings_2023": 398,
-        "ghsl_2018": 2,
+        "cnbh_10m": 269,
+        "open_buildings_2023": 130,
+        "ghsl_2018": 1,
         "default": 5
       },
       "street_fits": {
@@ -27232,8 +27590,9 @@
       "heights": {
         "reported": 3064,
         "floors": 89,
+        "plateau_lod1": 5760,
         "open_buildings_2023": 0,
-        "ghsl_2018": 81966,
+        "ghsl_2018": 76206,
         "default": 15,
         "part_height": 44
       },
@@ -27323,8 +27682,9 @@
       "heights": {
         "reported": 0,
         "floors": 40,
+        "plateau_lod1": 6250,
         "open_buildings_2023": 0,
-        "ghsl_2018": 8592,
+        "ghsl_2018": 2342,
         "default": 5
       },
       "street_fits": {
@@ -27341,8 +27701,9 @@
       "heights": {
         "reported": 199,
         "floors": 7037,
+        "plateau_lod1": 42138,
         "open_buildings_2023": 0,
-        "ghsl_2018": 77223,
+        "ghsl_2018": 35085,
         "default": 1,
         "podium": 66,
         "part_height": 5,
@@ -27381,8 +27742,9 @@
       "heights": {
         "reported": 23143,
         "floors": 3354,
+        "plateau_lod1": 65301,
         "open_buildings_2023": 0,
-        "ghsl_2018": 72015,
+        "ghsl_2018": 6714,
         "default": 0,
         "podium": 93,
         "part_height": 1382,
@@ -29802,9 +30164,10 @@
       "heights": {
         "reported": 15144,
         "floors": 1188,
+        "ign_bdtopo": 11917,
         "open_buildings_2023": 0,
-        "ghsl_2018": 12833,
-        "default": 60,
+        "ghsl_2018": 938,
+        "default": 38,
         "part_height": 51
       },
       "street_fits": {
@@ -29821,9 +30184,10 @@
       "heights": {
         "reported": 4024,
         "floors": 4095,
+        "ign_bdtopo": 40896,
         "open_buildings_2023": 0,
-        "ghsl_2018": 42737,
-        "default": 116,
+        "ghsl_2018": 1868,
+        "default": 89,
         "part_floors": 56,
         "podium": 11,
         "part_height": 64
@@ -29842,9 +30206,10 @@
       "heights": {
         "reported": 12947,
         "floors": 447,
+        "ign_bdtopo": 31561,
         "open_buildings_2023": 0,
-        "ghsl_2018": 32337,
-        "default": 39,
+        "ghsl_2018": 812,
+        "default": 3,
         "podium": 3,
         "part_height": 56,
         "part_floors": 6
@@ -29863,9 +30228,10 @@
       "heights": {
         "reported": 14698,
         "floors": 148,
+        "ign_bdtopo": 16288,
         "open_buildings_2023": 0,
-        "ghsl_2018": 17883,
-        "default": 67,
+        "ghsl_2018": 1642,
+        "default": 20,
         "part_height": 14,
         "part_floors": 9
       },
@@ -29883,9 +30249,10 @@
       "heights": {
         "reported": 19816,
         "floors": 5271,
+        "ign_bdtopo": 26306,
         "open_buildings_2023": 0,
-        "ghsl_2018": 29587,
-        "default": 9,
+        "ghsl_2018": 3287,
+        "default": 3,
         "podium": 131,
         "part_floors": 827,
         "part_height": 960
@@ -29904,9 +30271,10 @@
       "heights": {
         "reported": 546,
         "floors": 0,
+        "ign_bdtopo": 1765,
         "open_buildings_2023": 0,
-        "ghsl_2018": 1824,
-        "default": 16,
+        "ghsl_2018": 67,
+        "default": 8,
         "podium": 1,
         "part_height": 2
       },
@@ -29924,9 +30292,10 @@
       "heights": {
         "reported": 466,
         "floors": 20,
+        "ign_bdtopo": 3273,
         "open_buildings_2023": 0,
-        "ghsl_2018": 3458,
-        "default": 45
+        "ghsl_2018": 195,
+        "default": 35
       },
       "street_fits": {
         "large": 20,
@@ -29942,9 +30311,10 @@
       "heights": {
         "reported": 1334,
         "floors": 15,
+        "ign_bdtopo": 2101,
         "open_buildings_2023": 0,
-        "ghsl_2018": 2330,
-        "default": 2
+        "ghsl_2018": 231,
+        "default": 0
       },
       "street_fits": {
         "large": 7,
@@ -29960,9 +30330,10 @@
       "heights": {
         "reported": 799,
         "floors": 20,
+        "ign_bdtopo": 1301,
         "open_buildings_2023": 0,
-        "ghsl_2018": 1389,
-        "default": 98
+        "ghsl_2018": 147,
+        "default": 39
       },
       "street_fits": {
         "large": 1,
@@ -29978,9 +30349,10 @@
       "heights": {
         "reported": 25,
         "floors": 238,
+        "ign_bdtopo": 32101,
         "open_buildings_2023": 0,
-        "ghsl_2018": 32526,
-        "default": 23,
+        "ghsl_2018": 441,
+        "default": 7,
         "part_floors": 23,
         "podium": 1,
         "part_height": 89
@@ -29999,8 +30371,9 @@
       "heights": {
         "reported": 1151,
         "floors": 149,
+        "ign_bdtopo": 7780,
         "open_buildings_2023": 0,
-        "ghsl_2018": 8255,
+        "ghsl_2018": 475,
         "default": 17,
         "podium": 1,
         "part_floors": 1
@@ -30019,9 +30392,10 @@
       "heights": {
         "reported": 4769,
         "floors": 2228,
+        "ign_bdtopo": 42877,
         "open_buildings_2023": 0,
-        "ghsl_2018": 45391,
-        "default": 18,
+        "ghsl_2018": 2522,
+        "default": 10,
         "part_height": 713,
         "podium": 41,
         "part_floors": 111
@@ -30040,9 +30414,10 @@
       "heights": {
         "reported": 1122,
         "floors": 5,
+        "ign_bdtopo": 7054,
         "open_buildings_2023": 0,
-        "ghsl_2018": 7490,
-        "default": 24,
+        "ghsl_2018": 442,
+        "default": 18,
         "podium": 1,
         "part_floors": 1
       },
@@ -30060,9 +30435,10 @@
       "heights": {
         "reported": 450,
         "floors": 1973,
+        "ign_bdtopo": 34711,
         "open_buildings_2023": 0,
-        "ghsl_2018": 36472,
-        "default": 10,
+        "ghsl_2018": 1766,
+        "default": 5,
         "part_floors": 59,
         "podium": 3,
         "part_height": 29
@@ -30081,9 +30457,10 @@
       "heights": {
         "reported": 13979,
         "floors": 4893,
+        "ign_bdtopo": 53197,
         "open_buildings_2023": 0,
-        "ghsl_2018": 98332,
-        "default": 8,
+        "ghsl_2018": 45141,
+        "default": 2,
         "podium": 44,
         "part_floors": 220,
         "part_height": 223
@@ -30102,9 +30479,10 @@
       "heights": {
         "reported": 3659,
         "floors": 61,
+        "ign_bdtopo": 3857,
         "open_buildings_2023": 0,
-        "ghsl_2018": 4102,
-        "default": 10
+        "ghsl_2018": 249,
+        "default": 6
       },
       "street_fits": {
         "large": 19,
@@ -30120,9 +30498,10 @@
       "heights": {
         "reported": 725,
         "floors": 15,
+        "ign_bdtopo": 5462,
         "open_buildings_2023": 0,
-        "ghsl_2018": 5802,
-        "default": 18,
+        "ghsl_2018": 344,
+        "default": 14,
         "part_floors": 2
       },
       "street_fits": {
@@ -30139,9 +30518,10 @@
       "heights": {
         "reported": 394,
         "floors": 4,
+        "ign_bdtopo": 3247,
         "open_buildings_2023": 0,
-        "ghsl_2018": 3430,
-        "default": 40
+        "ghsl_2018": 207,
+        "default": 16
       },
       "street_fits": {
         "large": 4,
@@ -30155,20 +30535,21 @@
       "packs": 3,
       "buildings": 34570,
       "heights": {
-        "reported": 3251,
-        "floors": 116,
+        "reported": 3267,
+        "floors": 125,
+        "ign_bdtopo": 29386,
         "open_buildings_2023": 0,
-        "ghsl_2018": 31103,
-        "default": 147,
+        "ghsl_2018": 1787,
+        "default": 85,
         "part_height": 4,
         "part_floors": 4,
         "podium": 1
       },
       "street_fits": {
         "large": 129,
-        "conflicts": 23,
-        "fitted": 16,
-        "wings": 67
+        "conflicts": 34,
+        "fitted": 23,
+        "wings": 107
       }
     },
     "model-neuf-brisach-town": {
@@ -30178,9 +30559,10 @@
       "heights": {
         "reported": 4295,
         "floors": 70,
+        "ign_bdtopo": 2733,
         "open_buildings_2023": 0,
-        "ghsl_2018": 5633,
-        "default": 7
+        "ghsl_2018": 2905,
+        "default": 2
       },
       "street_fits": {
         "large": 51,
@@ -30196,9 +30578,10 @@
       "heights": {
         "reported": 296,
         "floors": 1,
+        "ign_bdtopo": 1172,
         "open_buildings_2023": 0,
-        "ghsl_2018": 1219,
-        "default": 24
+        "ghsl_2018": 51,
+        "default": 20
       },
       "street_fits": {
         "large": 1,
@@ -30214,9 +30597,10 @@
       "heights": {
         "reported": 0,
         "floors": 4,
+        "ign_bdtopo": 3192,
         "open_buildings_2023": 0,
-        "ghsl_2018": 3267,
-        "default": 76,
+        "ghsl_2018": 83,
+        "default": 68,
         "part_height": 4
       },
       "street_fits": {
@@ -30233,9 +30617,10 @@
       "heights": {
         "reported": 427,
         "floors": 3,
+        "ign_bdtopo": 3682,
         "open_buildings_2023": 0,
-        "ghsl_2018": 3960,
-        "default": 36,
+        "ghsl_2018": 291,
+        "default": 23,
         "part_height": 52
       },
       "street_fits": {
@@ -30270,9 +30655,10 @@
       "heights": {
         "reported": 12063,
         "floors": 482,
+        "ign_bdtopo": 43624,
         "open_buildings_2023": 0,
-        "ghsl_2018": 44764,
-        "default": 62,
+        "ghsl_2018": 1188,
+        "default": 14,
         "podium": 2,
         "part_height": 16,
         "part_floors": 11
@@ -30291,9 +30677,10 @@
       "heights": {
         "reported": 101,
         "floors": 1,
+        "ign_bdtopo": 477,
         "open_buildings_2023": 0,
-        "ghsl_2018": 512,
-        "default": 22
+        "ghsl_2018": 42,
+        "default": 15
       },
       "street_fits": {
         "large": 1,
@@ -30309,9 +30696,10 @@
       "heights": {
         "reported": 887,
         "floors": 23,
+        "ign_bdtopo": 3705,
         "open_buildings_2023": 0,
-        "ghsl_2018": 4495,
-        "default": 51
+        "ghsl_2018": 821,
+        "default": 20
       },
       "street_fits": {
         "large": 3,
@@ -30583,8 +30971,9 @@
       "heights": {
         "reported": 6,
         "floors": 680,
+        "cnbh_10m": 28851,
         "open_buildings_2023": 0,
-        "ghsl_2018": 32348,
+        "ghsl_2018": 3497,
         "default": 19,
         "podium": 36,
         "part_floors": 180,
@@ -30604,9 +30993,10 @@
       "heights": {
         "reported": 491,
         "floors": 226,
+        "cnbh_10m": 33277,
         "open_buildings_2023": 0,
-        "ghsl_2018": 36913,
-        "default": 30,
+        "ghsl_2018": 3637,
+        "default": 29,
         "podium": 7,
         "part_floors": 11
       },
@@ -30624,8 +31014,9 @@
       "heights": {
         "reported": 32,
         "floors": 170,
+        "cnbh_10m": 32985,
         "open_buildings_2023": 0,
-        "ghsl_2018": 41419,
+        "ghsl_2018": 8434,
         "default": 16,
         "part_floors": 8
       },
@@ -30643,8 +31034,9 @@
       "heights": {
         "reported": 22,
         "floors": 648,
+        "cnbh_10m": 65756,
         "open_buildings_2023": 0,
-        "ghsl_2018": 71419,
+        "ghsl_2018": 5663,
         "default": 19,
         "part_height": 4
       },
@@ -30662,8 +31054,9 @@
       "heights": {
         "reported": 496,
         "floors": 411,
+        "cnbh_10m": 24015,
         "open_buildings_2023": 0,
-        "ghsl_2018": 26755,
+        "ghsl_2018": 2740,
         "default": 114,
         "podium": 20,
         "part_height": 7,
@@ -30683,8 +31076,9 @@
       "heights": {
         "reported": 1182,
         "floors": 1805,
+        "cnbh_10m": 37672,
         "open_buildings_2023": 0,
-        "ghsl_2018": 43678,
+        "ghsl_2018": 6006,
         "default": 7,
         "podium": 23,
         "part_height": 116,
@@ -30704,8 +31098,9 @@
       "heights": {
         "reported": 102,
         "floors": 208,
+        "cnbh_10m": 32567,
         "open_buildings_2023": 0,
-        "ghsl_2018": 37486,
+        "ghsl_2018": 4919,
         "default": 33
       },
       "street_fits": {
@@ -30722,8 +31117,9 @@
       "heights": {
         "reported": 375,
         "floors": 639,
+        "cnbh_10m": 42183,
         "open_buildings_2023": 0,
-        "ghsl_2018": 45314,
+        "ghsl_2018": 3131,
         "default": 10,
         "part_floors": 58,
         "part_height": 19,
@@ -30743,8 +31139,9 @@
       "heights": {
         "reported": 393,
         "floors": 5060,
+        "cnbh_10m": 28694,
         "open_buildings_2023": 0,
-        "ghsl_2018": 30433,
+        "ghsl_2018": 1739,
         "default": 3,
         "part_floors": 4636,
         "part_height": 2305,
@@ -30764,9 +31161,10 @@
       "heights": {
         "reported": 0,
         "floors": 7,
+        "cnbh_10m": 27470,
         "open_buildings_2023": 0,
-        "ghsl_2018": 32570,
-        "default": 164
+        "ghsl_2018": 5108,
+        "default": 156
       },
       "street_fits": {
         "large": 490,
@@ -30782,8 +31180,9 @@
       "heights": {
         "reported": 96,
         "floors": 205,
+        "cnbh_10m": 35101,
         "open_buildings_2023": 0,
-        "ghsl_2018": 37703,
+        "ghsl_2018": 2602,
         "default": 13,
         "podium": 6,
         "part_height": 10
@@ -30802,9 +31201,10 @@
       "heights": {
         "reported": 4,
         "floors": 242,
+        "cnbh_10m": 44752,
         "open_buildings_2023": 0,
-        "ghsl_2018": 49683,
-        "default": 20,
+        "ghsl_2018": 4932,
+        "default": 19,
         "podium": 10,
         "part_floors": 16,
         "part_height": 1
@@ -31086,9 +31486,10 @@
       "heights": {
         "reported": 13382,
         "floors": 8807,
+        "ign_bdtopo": 42656,
         "open_buildings_2023": 0,
-        "ghsl_2018": 86826,
-        "default": 23,
+        "ghsl_2018": 44190,
+        "default": 3,
         "part_height": 292,
         "podium": 73,
         "part_floors": 394
@@ -31107,9 +31508,10 @@
       "heights": {
         "reported": 6580,
         "floors": 4325,
+        "bag3d_2025": 76652,
         "open_buildings_2023": 0,
-        "ghsl_2018": 78544,
-        "default": 58,
+        "ghsl_2018": 1921,
+        "default": 29,
         "part_height": 795,
         "podium": 42,
         "part_floors": 252
@@ -31274,8 +31676,9 @@
       "heights": {
         "reported": 96,
         "floors": 294,
+        "cnbh_10m": 41013,
         "open_buildings_2023": 0,
-        "ghsl_2018": 43289,
+        "ghsl_2018": 2276,
         "default": 7
       },
       "street_fits": {
@@ -31292,8 +31695,9 @@
       "heights": {
         "reported": 0,
         "floors": 484,
+        "cnbh_10m": 30123,
         "open_buildings_2023": 0,
-        "ghsl_2018": 43276,
+        "ghsl_2018": 13153,
         "default": 2
       },
       "street_fits": {
@@ -31310,8 +31714,9 @@
       "heights": {
         "reported": 163,
         "floors": 873,
+        "cnbh_10m": 33722,
         "open_buildings_2023": 0,
-        "ghsl_2018": 40557,
+        "ghsl_2018": 6835,
         "default": 4,
         "part_floors": 199,
         "podium": 9,
@@ -31331,8 +31736,9 @@
       "heights": {
         "reported": 6,
         "floors": 11,
+        "cnbh_10m": 40931,
         "open_buildings_2023": 0,
-        "ghsl_2018": 49895,
+        "ghsl_2018": 8964,
         "default": 19
       },
       "street_fits": {
@@ -31349,9 +31755,10 @@
       "heights": {
         "reported": 23,
         "floors": 241,
+        "cnbh_10m": 29473,
         "open_buildings_2023": 0,
-        "ghsl_2018": 31311,
-        "default": 4,
+        "ghsl_2018": 1839,
+        "default": 3,
         "part_floors": 15
       },
       "street_fits": {
@@ -31368,8 +31775,9 @@
       "heights": {
         "reported": 390,
         "floors": 13,
+        "cnbh_10m": 30428,
         "open_buildings_2023": 0,
-        "ghsl_2018": 32794,
+        "ghsl_2018": 2366,
         "default": 5
       },
       "street_fits": {
@@ -31386,8 +31794,9 @@
       "heights": {
         "reported": 73,
         "floors": 6,
+        "cnbh_10m": 29830,
         "open_buildings_2023": 0,
-        "ghsl_2018": 31453,
+        "ghsl_2018": 1623,
         "default": 1
       },
       "street_fits": {
@@ -31404,8 +31813,9 @@
       "heights": {
         "reported": 109,
         "floors": 90,
+        "cnbh_10m": 51609,
         "open_buildings_2023": 0,
-        "ghsl_2018": 55329,
+        "ghsl_2018": 3720,
         "default": 0,
         "podium": 25,
         "part_height": 59,
@@ -31425,8 +31835,9 @@
       "heights": {
         "reported": 5,
         "floors": 40,
+        "cnbh_10m": 23100,
         "open_buildings_2023": 0,
-        "ghsl_2018": 24985,
+        "ghsl_2018": 1885,
         "default": 51
       },
       "street_fits": {
@@ -31443,8 +31854,9 @@
       "heights": {
         "reported": 0,
         "floors": 3,
+        "cnbh_10m": 24410,
         "open_buildings_2023": 0,
-        "ghsl_2018": 26120,
+        "ghsl_2018": 1710,
         "default": 4
       },
       "street_fits": {
@@ -31461,8 +31873,9 @@
       "heights": {
         "reported": 2541,
         "floors": 335,
+        "cnbh_10m": 21769,
         "open_buildings_2023": 0,
-        "ghsl_2018": 24475,
+        "ghsl_2018": 2706,
         "default": 14
       },
       "street_fits": {
@@ -31801,9 +32214,10 @@
       "heights": {
         "reported": 1,
         "floors": 47,
+        "cnbh_10m": 4130,
         "open_buildings_2023": 0,
-        "ghsl_2018": 5201,
-        "default": 68
+        "ghsl_2018": 1072,
+        "default": 67
       },
       "street_fits": {
         "large": 127,
@@ -32131,9 +32545,10 @@
       "heights": {
         "reported": 3187,
         "floors": 114,
+        "bag3d_2025": 180,
         "open_buildings_2023": 0,
-        "ghsl_2018": 9204,
-        "default": 49
+        "ghsl_2018": 9029,
+        "default": 44
       },
       "street_fits": {
         "large": 154,
@@ -32170,9 +32585,10 @@
       "heights": {
         "reported": 4906,
         "floors": 274,
+        "bag3d_2025": 22666,
         "open_buildings_2023": 0,
-        "ghsl_2018": 23178,
-        "default": 62,
+        "ghsl_2018": 542,
+        "default": 32,
         "part_floors": 10,
         "part_height": 3
       },
@@ -32190,9 +32606,10 @@
       "heights": {
         "reported": 418,
         "floors": 372,
+        "bag3d_2025": 22739,
         "open_buildings_2023": 0,
-        "ghsl_2018": 23544,
-        "default": 150
+        "ghsl_2018": 892,
+        "default": 63
       },
       "street_fits": {
         "large": 87,
@@ -32208,9 +32625,10 @@
       "heights": {
         "reported": 0,
         "floors": 1,
+        "bag3d_2025": 2978,
         "open_buildings_2023": 0,
-        "ghsl_2018": 3220,
-        "default": 5
+        "ghsl_2018": 244,
+        "default": 3
       },
       "street_fits": {
         "large": 57,
@@ -32226,9 +32644,10 @@
       "heights": {
         "reported": 4702,
         "floors": 62,
+        "bag3d_2025": 5120,
         "open_buildings_2023": 0,
-        "ghsl_2018": 6065,
-        "default": 941,
+        "ghsl_2018": 1047,
+        "default": 839,
         "part_height": 50,
         "podium": 2
       },
@@ -32246,9 +32665,10 @@
       "heights": {
         "reported": 2,
         "floors": 55,
+        "bag3d_2025": 9854,
         "open_buildings_2023": 0,
-        "ghsl_2018": 10275,
-        "default": 28,
+        "ghsl_2018": 440,
+        "default": 9,
         "podium": 1,
         "part_height": 1
       },
@@ -32266,8 +32686,9 @@
       "heights": {
         "reported": 1338,
         "floors": 213,
+        "bag3d_2025": 1166,
         "open_buildings_2023": 0,
-        "ghsl_2018": 3225,
+        "ghsl_2018": 2059,
         "default": 17,
         "part_height": 2,
         "part_floors": 1
@@ -34658,8 +35079,9 @@
       "heights": {
         "reported": 0,
         "floors": 206,
+        "cnbh_10m": 161,
         "open_buildings_2023": 0,
-        "ghsl_2018": 471,
+        "ghsl_2018": 310,
         "default": 186
       },
       "street_fits": {
@@ -34676,9 +35098,10 @@
       "heights": {
         "reported": 0,
         "floors": 2,
+        "cnbh_10m": 271,
         "open_buildings_2023": 0,
-        "ghsl_2018": 547,
-        "default": 156
+        "ghsl_2018": 279,
+        "default": 153
       },
       "street_fits": {
         "large": 2,
@@ -34694,9 +35117,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 374,
         "open_buildings_2023": 0,
-        "ghsl_2018": 2273,
-        "default": 271
+        "ghsl_2018": 1901,
+        "default": 269
       },
       "street_fits": {
         "large": 42,
@@ -34712,9 +35136,10 @@
       "heights": {
         "reported": 0,
         "floors": 8,
+        "cnbh_10m": 5885,
         "open_buildings_2023": 0,
-        "ghsl_2018": 7533,
-        "default": 270
+        "ghsl_2018": 1650,
+        "default": 268
       },
       "street_fits": {
         "large": 43,
@@ -34730,9 +35155,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 406,
         "open_buildings_2023": 0,
-        "ghsl_2018": 576,
-        "default": 46
+        "ghsl_2018": 175,
+        "default": 41
       },
       "street_fits": {
         "large": 5,
@@ -34748,9 +35174,10 @@
       "heights": {
         "reported": 0,
         "floors": 1,
+        "cnbh_10m": 3767,
         "open_buildings_2023": 0,
-        "ghsl_2018": 5914,
-        "default": 167
+        "ghsl_2018": 2149,
+        "default": 165
       },
       "street_fits": {
         "large": 16,
@@ -34766,8 +35193,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 3005,
         "open_buildings_2023": 0,
-        "ghsl_2018": 4254,
+        "ghsl_2018": 1249,
         "default": 336
       },
       "street_fits": {
@@ -34784,9 +35212,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 1211,
         "open_buildings_2023": 0,
-        "ghsl_2018": 2158,
-        "default": 198
+        "ghsl_2018": 950,
+        "default": 195
       },
       "street_fits": {
         "large": 9,
@@ -34802,8 +35231,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 11,
         "open_buildings_2023": 0,
-        "ghsl_2018": 19,
+        "ghsl_2018": 8,
         "default": 15
       },
       "street_fits": {
@@ -34820,8 +35250,9 @@
       "heights": {
         "reported": 0,
         "floors": 1,
-        "open_buildings_2023": 1032,
-        "ghsl_2018": 4,
+        "cnbh_10m": 451,
+        "open_buildings_2023": 582,
+        "ghsl_2018": 3,
         "default": 0
       },
       "street_fits": {
@@ -34892,7 +35323,8 @@
       "heights": {
         "reported": 0,
         "floors": 0,
-        "open_buildings_2023": 3473,
+        "cnbh_10m": 75,
+        "open_buildings_2023": 3398,
         "ghsl_2018": 4,
         "default": 1
       },
@@ -35012,9 +35444,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 14,
         "open_buildings_2023": 0,
-        "ghsl_2018": 16,
-        "default": 26
+        "ghsl_2018": 7,
+        "default": 21
       },
       "street_fits": {
         "large": 0,
@@ -35264,8 +35697,9 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 5516,
         "open_buildings_2023": 0,
-        "ghsl_2018": 6983,
+        "ghsl_2018": 1467,
         "default": 258
       },
       "street_fits": {
@@ -36934,9 +37368,10 @@
       "heights": {
         "reported": 51,
         "floors": 0,
+        "plateau_lod1": 158,
         "open_buildings_2023": 0,
-        "ghsl_2018": 53,
-        "default": 146
+        "ghsl_2018": 9,
+        "default": 32
       },
       "street_fits": {
         "large": 0,
@@ -36970,8 +37405,9 @@
       "heights": {
         "reported": 9,
         "floors": 0,
+        "cnbh_10m": 5,
         "open_buildings_2023": 0,
-        "ghsl_2018": 15,
+        "ghsl_2018": 10,
         "default": 6
       },
       "street_fits": {
@@ -36988,9 +37424,10 @@
       "heights": {
         "reported": 0,
         "floors": 0,
+        "cnbh_10m": 10,
         "open_buildings_2023": 0,
-        "ghsl_2018": 17,
-        "default": 16
+        "ghsl_2018": 9,
+        "default": 14
       },
       "street_fits": {
         "large": 1,
@@ -43485,14 +43922,20 @@
     }
   },
   "buildings": 67481585,
-  "records": 68628074,
-  "bytes": 594127176,
+  "records": 68619332,
+  "bytes": 595998460,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 390032,
-    "conflicts": 137132,
-    "fitted": 104239,
-    "wings": 485849
+    "large": 390044,
+    "conflicts": 136269,
+    "fitted": 103643,
+    "wings": 483401
+  },
+  "national_heights": {
+    "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",
+    "bag3d_2025": "3DBAG v20250903 by 3D Geoinformation group (TU Delft) and 3DGI (CC BY 4.0)",
+    "ign_bdtopo": "IGN BD TOPO v3.4, 2025-03-15 (Etalab Licence Ouverte 2.0)",
+    "cnbh_10m": "CNBH-10m v1, Wu et al. 2023, ESSD (Zenodo 7923866, CC BY 4.0)"
   }
 }

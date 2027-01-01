@@ -542,4 +542,195 @@ mod tests {
         assert!(claims(glory, YearsBp::of_year(2025), 0.));
         assert!(claims(glory, YearsBp::of_year(2026), 0.));
     }
+
+    #[test]
+    fn expanded_global_tower_surveys_rise_and_fall_by_era() {
+        use crate::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_STONE};
+        assert_eq!(surveys().len(), 46);
+
+        // Pre-1958 iconic masonry towers stand with stone or brick facing.
+        for (name, lat, lon, height, year, expected_mat) in [
+            (
+                "Custom House Tower",
+                42.35905,
+                -71.05357,
+                151.,
+                1915,
+                MATERIAL_STONE,
+            ),
+            (
+                "Smith Tower",
+                47.60198,
+                -122.33173,
+                149.,
+                1914,
+                MATERIAL_STONE,
+            ),
+            (
+                "Marine Building",
+                49.28751,
+                -123.11710,
+                98.,
+                1930,
+                MATERIAL_BAKED_BRICK,
+            ),
+            (
+                "Barolo Palace",
+                -34.60966,
+                -58.38573,
+                100.,
+                1923,
+                MATERIAL_STONE,
+            ),
+            (
+                "Edificio A Noite",
+                -22.89727,
+                -43.18111,
+                102.,
+                1929,
+                MATERIAL_STONE,
+            ),
+            (
+                "Ansteys Building",
+                -26.20334,
+                28.04415,
+                74.,
+                1937,
+                MATERIAL_STONE,
+            ),
+            (
+                "Seattle Tower",
+                47.607688,
+                -122.335457,
+                107.,
+                1929,
+                MATERIAL_BAKED_BRICK,
+            ),
+        ] {
+            assert!(!nearby(lat, lon, year - 1, 75.).contains(&height), "{name}");
+            let match_b = nearby_buildings(lat, lon, year, 75.)
+                .into_iter()
+                .find(|b| b.height_m == height)
+                .unwrap_or_else(|| panic!("{name} missing in {year}"));
+            assert_eq!(match_b.material, expected_mat, "{name} material");
+        }
+
+        // Demolished towers stand during their lifetimes and vanish at until_year.
+        for (name, lat, lon, height, from_y, until_y) in [
+            ("One Meridian Plaza", 39.95139, -75.16472, 150., 1972, 1999),
+            (
+                "Empire Landmark Hotel",
+                49.28810,
+                -123.13100,
+                120.,
+                1973,
+                2018,
+            ),
+            ("AfE-Turm", 50.11610, 8.65083, 116., 1972, 2014),
+            ("Richfield Tower", 34.05070, -118.25520, 113., 1929, 1969),
+            ("Escom House", -26.20440, 28.04220, 72., 1937, 1983),
+        ] {
+            assert!(
+                !nearby(lat, lon, from_y - 1, 75.).contains(&height),
+                "{name} pre"
+            );
+            assert!(
+                nearby(lat, lon, from_y, 75.).contains(&height),
+                "{name} built"
+            );
+            assert!(
+                nearby(lat, lon, until_y - 1, 75.).contains(&height),
+                "{name} last"
+            );
+            assert!(
+                !nearby(lat, lon, until_y, 75.).contains(&height),
+                "{name} gone"
+            );
+        }
+
+        // Representative modern towers across the new global cities (until_year=2026 yields to modern packs; until_year=0 stays at 2026).
+        for (name, lat, lon, height, year, persists_2026) in [
+            ("Lotte World Tower", 37.51254, 127.10266, 555., 2017, false),
+            (
+                "Ciel Vignette Collection",
+                25.08738,
+                55.14470,
+                377.,
+                2025,
+                false,
+            ),
+            ("Guoco Tower", 1.27702, 103.84547, 290., 2016, false),
+            ("Affin Bank TRX", 3.14181, 101.71869, 233., 2021, false),
+            (
+                "Three Sixty West Tower B",
+                19.01098,
+                72.82264,
+                361.,
+                2023,
+                true,
+            ),
+            ("Swanston Central", -37.80613, 144.96195, 237., 2020, false),
+            ("Kollhoff-Tower", 52.50910, 13.37440, 103., 1999, true),
+            (
+                "Edge East Side Tower",
+                52.50602,
+                13.44856,
+                142.,
+                2023,
+                false,
+            ),
+            (
+                "King Power MahaNakhon",
+                13.72346,
+                100.52820,
+                314.,
+                2016,
+                false,
+            ),
+            ("Autograph Tower", -6.19898, 106.82235, 383., 2022, true),
+            ("Century Spire", 14.566339, 121.028159, 245., 2022, false),
+            ("Torre de Cristal", 40.47821, -3.68751, 249., 2008, false),
+            ("Unicredit Tower A", 45.48386, 9.18991, 218., 2012, false),
+            (
+                "JPMorgan Chase Tower",
+                29.76040,
+                -95.36401,
+                305.,
+                1982,
+                false,
+            ),
+            (
+                "Bank of America Plaza",
+                32.78001,
+                -96.80390,
+                281.,
+                1985,
+                false,
+            ),
+            ("Panorama Tower", 25.76304, -80.19036, 265., 2017, false),
+            ("Barolo Palace (u0)", -34.60966, -58.38573, 100., 1923, true),
+            (
+                "Ansteys Building (u0)",
+                -26.20334,
+                28.04415,
+                74.,
+                1937,
+                true,
+            ),
+        ] {
+            assert!(
+                !nearby(lat, lon, year - 1, 75.).contains(&height),
+                "{name} pre"
+            );
+            assert!(
+                nearby(lat, lon, year, 75.).contains(&height),
+                "{name} built"
+            );
+            assert_eq!(
+                nearby(lat, lon, 2026, 75.).contains(&height),
+                persists_2026,
+                "{name} 2026 persistence"
+            );
+        }
+    }
 }
