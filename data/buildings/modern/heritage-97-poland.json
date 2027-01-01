@@ -1,0 +1,11 @@
+[
+ {"id": "torun", "center": [53.0105, 18.6044], "half_width_m": 5000, "sheds": true, "models": ["torun-town-hall"]},
+ {"id": "zamosc", "center": [50.7175, 23.2525], "half_width_m": 5000, "sheds": true, "models": ["zamosc-town-hall"]},
+ {"id": "wroclaw-east", "center": [51.1069, 17.087], "half_width_m": 5000, "sheds": true, "models": ["wroclaw-centennial-hall"]},
+ {"id": "swidnica", "center": [50.8465, 16.4917], "half_width_m": 5000, "sheds": true, "models": ["swidnica-church-of-peace"]},
+ {"id": "kalwaria-zebrzydowska", "center": [49.8601, 19.6718], "half_width_m": 5000, "sheds": true, "models": ["kalwaria-zebrzydowska"]},
+ {"id": "birkenau", "center": [50.0347, 19.1693], "half_width_m": 5000, "sheds": true, "models": ["birkenau-memorial"]},
+ {"id": "tarnowskie-gory", "center": [50.4254, 18.8497], "half_width_m": 5000, "sheds": true, "models": ["tarnowskie-gory-silver-mine"]},
+ {"id": "krzemionki", "center": [50.9712, 21.4945], "half_width_m": 5000, "sheds": true, "models": ["krzemionki-flint-mines"]},
+ {"id": "gdynia", "center": [54.5198, 18.525], "half_width_m": 5000, "sheds": true, "models": ["gdynia-zus-building"]}
+]

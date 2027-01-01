@@ -1,0 +1,13 @@
+[
+ {"id": "debno", "center": [49.4665, 20.212], "half_width_m": 5000, "sheds": true, "models": ["debno-church"]},
+ {"id": "drohobych", "center": [49.3478, 23.4993], "half_width_m": 5000, "sheds": true, "models": ["drohobych-st-george"]},
+ {"id": "hronsek", "center": [48.649, 19.1548], "half_width_m": 5000, "sheds": true, "models": ["hronsek-church"]},
+ {"id": "surdesti", "center": [47.597, 23.7646], "half_width_m": 5000, "sheds": true, "models": ["surdesti-church"]},
+ {"id": "bardejov", "center": [49.2927, 21.2758], "half_width_m": 5000, "sheds": true, "models": ["bardejov-town-hall"]},
+ {"id": "spis-castle", "center": [48.9994, 20.7674], "half_width_m": 5000, "sheds": true, "models": ["spis-castle"]},
+ {"id": "banska-stiavnica", "center": [48.4558, 18.8962], "half_width_m": 5000, "sheds": true, "models": ["banska-stiavnica-new-castle"]},
+ {"id": "vlkolinec", "center": [49.0393, 19.2785], "half_width_m": 5000, "sheds": true, "models": ["vlkolinec-village"]},
+ {"id": "lviv", "center": [49.8421, 24.0345], "half_width_m": 5000, "sheds": true, "models": ["lviv-korniakt-tower"]},
+ {"id": "chernivtsi", "center": [48.2968, 25.9244], "half_width_m": 5000, "sheds": true, "models": ["chernivtsi-residence"]},
+ {"id": "kladruby", "center": [50.0578, 15.4852], "half_width_m": 5000, "sheds": true, "models": ["kladruby-stud-farm"]}
+]

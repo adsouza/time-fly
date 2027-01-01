@@ -1,0 +1,12 @@
+[
+ {"id": "cesky-krumlov", "center": [48.8128, 14.3155], "half_width_m": 5000, "sheds": true, "models": ["krumlov-castle-tower"]},
+ {"id": "telc", "center": [49.1842, 15.4527], "half_width_m": 5000, "sheds": true, "models": ["telc-square"]},
+ {"id": "zelena-hora", "center": [49.5801, 15.9419], "half_width_m": 5000, "sheds": true, "models": ["zelena-hora-church"]},
+ {"id": "olomouc", "center": [49.5938, 17.2505], "half_width_m": 5000, "sheds": true, "models": ["olomouc-trinity-column"]},
+ {"id": "kromeriz", "center": [49.2971, 17.3809], "half_width_m": 5000, "sheds": true, "models": ["kromeriz-flower-garden"]},
+ {"id": "holasovice", "center": [48.9696, 14.2726], "half_width_m": 5000, "sheds": true, "models": ["holasovice-village"]},
+ {"id": "litomysl", "center": [49.8735, 16.3137], "half_width_m": 5000, "sheds": true, "models": ["litomysl-castle"]},
+ {"id": "trebic", "center": [49.2168, 15.8735], "half_width_m": 5000, "sheds": true, "models": ["trebic-basilica"]},
+ {"id": "lednice", "center": [48.8142, 16.8127], "half_width_m": 5000, "sheds": true, "models": ["lednice-minaret"]},
+ {"id": "zatec", "center": [50.3246, 13.545], "half_width_m": 5000, "sheds": true, "models": ["zatec-hop-warehouse"]}
+]

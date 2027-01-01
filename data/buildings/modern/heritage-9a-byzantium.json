@@ -1,0 +1,12 @@
+[
+ {"id": "rila", "center": [42.1335, 23.3402], "half_width_m": 5000, "sheds": true, "models": ["rila-monastery"]},
+ {"id": "boyana", "center": [42.6446, 23.2662], "half_width_m": 5000, "sheds": true, "models": ["boyana-church"]},
+ {"id": "ivanovo", "center": [43.695, 25.988], "half_width_m": 5000, "sheds": true, "models": ["ivanovo-rock-church"]},
+ {"id": "nessebar", "center": [42.6587, 27.7333], "half_width_m": 5000, "sheds": true, "models": ["nessebar-pantocrator"]},
+ {"id": "athos", "center": [40.1903, 24.2466], "half_width_m": 5000, "sheds": true, "models": ["simonopetra-monastery"]},
+ {"id": "meteora", "center": [39.7133, 21.6357], "half_width_m": 5000, "sheds": true, "models": ["meteora-holy-trinity"]},
+ {"id": "mystras", "center": [37.0732, 22.3687], "half_width_m": 5000, "sheds": true, "models": ["mystras-pantanassa"]},
+ {"id": "hosios-loukas", "center": [38.3954, 22.7466], "half_width_m": 5000, "sheds": true, "models": ["hosios-loukas"]},
+ {"id": "patmos", "center": [37.3091, 26.5476], "half_width_m": 5000, "sheds": true, "models": ["patmos-monastery"]},
+ {"id": "asinou", "center": [35.0463, 32.9735], "half_width_m": 5000, "sheds": true, "models": ["asinou-church"]}
+]

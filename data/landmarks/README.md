@@ -1689,6 +1689,47 @@ Putorana, the tigers of Blagodatnoye, the Margerie Glacier, the biggest beaver d
 the Hall of Mosses in the Hoh forest, Cades Cove and Chesser Island. All nine are in one module. The models are in
 [`world/pines/`](../../crates/timefly_landmarks_southeast_asia/src/world/pines/mod.rs).
 
+**Southern Germany (ranks 1750 to 1757)** is the seventy-fifth group: the Würzburg Residence, the Old Town Hall of
+Bamberg, the Stone Bridge of Regensburg, the Margravial Opera House at Bayreuth, the Wieskirche, the water towers of
+Augsburg, the Hercules at Kassel and the Völklingen Ironworks. The models are in
+[`world/danube/`](../../crates/timefly_landmarks_frangistan/src/world/danube/mod.rs).
+
+**Austria and Switzerland (ranks 1758 to 1769)** is the seventy-sixth group: Hohensalzburg, Schönbrunn, the clock
+tower of Graz, Melk Abbey, the Kalte Rinne viaduct, Berne Minster, the Abbey of St Gall, Castelgrande at Bellinzona,
+the convent at Müstair, the Great Fountain of La Chaux-de-Fonds, the Marsens tower in the Lavaux and the pile
+dwellings of Unteruhldingen. The models are in
+[`world/alps/`](../../crates/timefly_landmarks_frangistan/src/world/alps/mod.rs).
+
+**Bohemia and Moravia (ranks 1770 to 1781)** is the seventy-seventh group: the castle tower of Český Krumlov, the
+square of Telč, the church at Zelená hora, St Barbara's at Kutná Hora, the Holy Trinity Column of Olomouc, the Flower
+Garden of Kroměříž, the village of Holašovice, Litomyšl Castle, the Villa Tugendhat, St Procopius's at Třebíč, the
+minaret of Lednice and a hop warehouse in Žatec. The models are in
+[`world/moravia/`](../../crates/timefly_landmarks_frangistan/src/world/moravia/mod.rs).
+
+**Poland's World Heritage towns (ranks 1782 to 1792)** is the seventy-eighth group: St Mary's in Kraków, the Royal
+Castle in Warsaw, the town halls of Toruń and Zamość, the Centennial Hall in Wrocław, the Church of Peace at Świdnica,
+Kalwaria Zebrzydowska, the memorial at Birkenau, the silver mine of Tarnowskie Góry, the flint mines of Krzemionki and
+the insurance building in Gdynia. The models are in
+[`world/vistula/`](../../crates/timefly_landmarks_frangistan/src/world/vistula/mod.rs).
+
+**The Carpathians (ranks 1793 to 1803)** is the seventy-ninth group: the wooden churches of Dębno, Drohobych, Hronsek
+and Șurdești, the town hall of Bardejov, Spiš Castle, the New Castle of Banská Štiavnica, the village of Vlkolínec,
+the Korniakt Tower in Lviv, the residence of the metropolitans in Chernivtsi and the stud farm of Kladruby. The models
+are in
+[`world/tatra/`](../../crates/timefly_landmarks_frangistan/src/world/tatra/mod.rs).
+
+**Hungary, Romania and Slovenia (ranks 1804 to 1815)** is the eightieth group: the village of Hollókő, Pannonhalma
+Archabbey, the cellar rows of Hercegkút, Eszterháza, the Nine-arched Bridge of Hortobágy, the fortified church of
+Biertan, the clock tower of Sighișoara, the monasteries of Voroneț and Hurezi, the Endless Column, the gold mine of
+Roșia Montană and the Triple Bridge of Ljubljana. The models are in
+[`world/pannonia/`](../../crates/timefly_landmarks_frangistan/src/world/pannonia/mod.rs).
+
+**Bulgaria, Greece and Cyprus (ranks 1816 to 1826)** is the eighty-first group: Rila Monastery, Boyana Church, a rock
+church of Ivanovo, Christ Pantocrator in Nessebar, Simonopetra on Mount Athos, Holy Trinity in Meteora, the Rotunda of
+Thessaloniki, the Pantanassa of Mystras, Hosios Loukas, the monastery of Patmos and the church of Asinou on Cyprus.
+The models are in
+[`world/athos/`](../../crates/timefly_landmarks_frangistan/src/world/athos/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

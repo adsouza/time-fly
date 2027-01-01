@@ -1,0 +1,13 @@
+[
+ {"id": "salzburg", "center": [47.7951, 13.0472], "half_width_m": 5000, "sheds": true, "models": ["hohensalzburg"]},
+ {"id": "graz", "center": [47.0735, 15.4377], "half_width_m": 5000, "sheds": true, "models": ["graz-clock-tower"]},
+ {"id": "melk", "center": [48.2281, 15.3336], "half_width_m": 5000, "sheds": true, "models": ["melk-abbey"]},
+ {"id": "semmering", "center": [47.6480, 15.8150], "half_width_m": 5000, "sheds": true, "models": ["kalte-rinne-viaduct"]},
+ {"id": "berne", "center": [46.9472, 7.4513], "half_width_m": 5000, "sheds": true, "models": ["berne-minster"]},
+ {"id": "st-gall", "center": [47.4233, 9.3765], "half_width_m": 5000, "sheds": true, "models": ["st-gall-abbey"]},
+ {"id": "bellinzona", "center": [46.1930, 9.0225], "half_width_m": 5000, "sheds": true, "models": ["bellinzona-castelgrande"]},
+ {"id": "muestair", "center": [46.6300, 10.4490], "half_width_m": 5000, "sheds": true, "models": ["muestair-convent"]},
+ {"id": "chaux-de-fonds", "center": [47.1029, 6.8306], "half_width_m": 5000, "sheds": true, "models": ["chaux-de-fonds-fountain"]},
+ {"id": "lavaux", "center": [46.4888, 6.7548], "half_width_m": 5000, "sheds": true, "models": ["lavaux-marsens-tower"]},
+ {"id": "unteruhldingen", "center": [47.7255, 9.2275], "half_width_m": 5000, "sheds": true, "models": ["unteruhldingen-pile-dwellings"]}
+]

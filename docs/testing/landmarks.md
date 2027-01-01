@@ -851,6 +851,83 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1747 | New Castle, Bad Muskau, 51.547656, 14.723061 | From 1655 a plain yellow castle on three sides of a court. From 1900 many carved gables. From 1950 bare walls. Today raspberry red. |
 | 1748 | Frohnau Hammer Mill, 50.581661, 12.995339 | From 1728 a mill with a water wheel, three hammers and a half-timbered house beside it. From 1929 a garden with trees. |
 | 1749 | Church Hall, Herrnhut, 51.016092, 14.74505 | From 1776 a big white hall with a small bell turret and two side wings. At 1950 bare walls. |
+| 1750 | Würzburg Residence, 49.792798, 9.938752 | At 1776 a wide sand-coloured palace with four courts and an iron fence across the front. From 1900 a fountain instead of the fence. At 1950 walls without roofs. From 1974 slate roofs again. |
+| 1751 | Old Town Hall, Bamberg, 49.891573, 10.88684 | From 1526 a hall and a gate tower on an island in the river, white with red timbers. From 1776 painted, with a timber house over the water in front. |
+| 1752 | Stone Bridge, Regensburg, 49.022631, 12.097133 | At 1200 a long bridge of many arches. At 1350 three towers. At 1655 a wooden part in it. At 1820 one tower. At 1950 planks over two gaps. From 1974 whole. |
+| 1753 | Margravial Opera House, Bayreuth, 49.944339, 11.578674 | From 1776 a stone front with four tall columns and eight figures on the roof, and a long slate roof behind. |
+| 1754 | Wieskirche, Steingaden, 47.680581, 10.900534 | From 1776 an oval white church with a red roof and a green-capped tower, alone in the meadows. |
+| 1755 | Water Towers, Augsburg, 48.359926, 10.903383 | At 1450 a wooden tower by a gate, with a trough on posts. At 1526 two towers. At 1655 three. From 1820 taller ones with rails round their tops, and a brick bridge of double arches. |
+| 1756 | Hercules, Kassel, 51.316103, 9.393207 | From 1728 a green giant on a pyramid on an eight-sided castle, and stairs of falling water down the hill. |
+| 1757 | Völklingen Ironworks, 49.24899, 6.843947 | At 1900 two small furnaces with smoke. From 1929 six in a row, with eighteen tall stoves and chimneys, all smoking. From 1991 no smoke. |
+| 1758 | Hohensalzburg Fortress, 47.7951, 13.0472 | At 1200 one tower and a hall inside a ring wall on a rock over the town. From 1526 a tall white block with four round towers in the middle. From 1728 green bastions on two sides. |
+| 1759 | Schönbrunn Palace, Vienna, 48.184911, 16.312281 | At 1728 a pale palace with flat roofs. At 1776 ochre with red-brown roofs, and a yard with two fountains. From 1820 yellow. |
+| 1760 | Clock Tower, Graz, 47.07354, 15.437731 | At 1600 and 1655 a white tower with a wooden gallery under the roof and a fortress wall behind; big clocks. From 1728 four of them. From 1820 no wall, but flowers and trees. |
+| 1761 | Melk Abbey, 48.2281, 15.3303 | At 1200 a castle with two church towers on a rock over the Danube. From 1776 a very long yellow abbey with a green dome and two green-capped towers over a curved terrace. |
+| 1762 | Kalte Rinne Viaduct, Semmering, 47.6571, 15.8057 | From 1857 a curved viaduct with ten arches above and five below, and a steam train on it. From 1974 wires and no train. |
+| 1763 | Berne Minster, 46.9472, 7.4513 | At 1526 and until 1857 a church with a short tower under a red lid. From 1900 a tall pointed spire. |
+| 1764 | Abbey of St Gall, 47.4233, 9.3765 | At 960 and 1026 a long low church with a round east end. From 1776 a pale church with two green-capped towers and a round middle, and long wings on one side. |
+| 1765 | Castelgrande, Bellinzona, 46.193, 9.0225 | At 1350 a ring wall on a rock with one slim tower. From 1526 two towers, and a double wall stepping down to the west. |
+| 1766 | Convent of St John, Müstair, 46.62995, 10.44896 | At 960 a church with three round ends, and a square tower with teeth beside it. From 1600 a steeper roof and a second tower on the south. |
+| 1767 | Great Fountain, La Chaux-de-Fonds, 47.102907, 6.830629 | From 1900 a green fountain with two bowls and six turtles in a round basin with water, in the middle of a street. |
+| 1768 | Marsens Tower, Lavaux, 46.48882, 6.75482 | At 1350 a tower with teeth among walled strips of vines, on a steep slope over the lake. From 1526 a red roof. From 1900 two turrets and a house beside it. |
+| 1769 | Pile Dwellings, Unteruhldingen, 47.7255, 9.2275 | From 1929 two reed-roofed houses on posts in the lake, reached by a footbridge. From 2026 twelve. |
+| 1770 | Castle Tower, Český Krumlov, 48.812328, 14.31593 | At 1350 to 1526 a plain round tower with teeth in a walled yard. From 1600 a tall pink and green tower with a pillared gallery and green caps, and red-roofed wings. |
+| 1771 | Zacharias of Hradec Square, Telč, 49.184362, 15.453085 | At 1526 a row of steep dark roofs, some with wooden fronts. From 1600 arches below and gables of many shapes. From 1728 coloured fronts, a column with a gold top and a fountain. |
+| 1772 | Church of St John of Nepomuk, Zelená hora, 49.580145, 15.941955 | From 1728 a church like a five-pointed star with a red-brown roof, on a hill, inside a ring of roofed walks with pointed caps. |
+| 1773 | St Barbara's Church, Kutná Hora, 49.944937, 15.2636 | At 1526 half a church under one pointed roof, among thin flying arches. At 1600 and 1655 three tent roofs. From 1728 one long red roof. From 1929 three tents again and a west front. |
+| 1774 | Holy Trinity Column, Olomouc, 49.593921, 17.250445 | From 1776 a tall grey stone column on three narrowing floors with many statues and a gold group on top. |
+| 1775 | Flower Garden, Kroměříž, 49.297116, 17.380856 | From 1728 a hedged square with a round red-domed house in the middle, flower beds, mazes, two stepped green hills, two ponds and a very long colonnade. |
+| 1776 | Holašovice Village, 48.9696, 14.2726 | At 1776 to 1857 log farms round a long green with a pond and a chapel. From 1900 white and pale fronts with curly gables. |
+| 1777 | Litomyšl Castle, 49.873442, 16.312989 | From 1600 a square castle with grey and cream checks on the walls, curly gables, red roofs and a yard with arches. |
+| 1778 | Villa Tugendhat, Brno, 49.207109, 16.616117 | From 1950 a white flat-roofed house over a sloping garden, one long wall of glass with a golden stone wall behind it. |
+| 1779 | St Procopius's Basilica, Třebíč, 49.216899, 15.8735 | At 1350 and 1450 a long stone church with two pointed towers. From 1526 to 1728 the towers are cut down and hay lies in front. From 1776 two towers with red caps. |
+| 1780 | Minaret, Lednice, 48.814206, 16.812701 | From 1820 a tall slim tower with three galleries over a square arcade, with small green onion caps, among trees. |
+| 1781 | Hop Warehouse, Žatec, 50.324627, 13.545039 | At 1900 to 1991 long red-brick stores with tall chimneys, two of them smoking. From 2026 a steel tower with a green cap in the yard and a small hop garden. |
+| 1782 | St Mary's, Kraków, 50.06166, 19.93945 | At 1526 and 1600 a brick church with two unequal towers, the taller one with a ring of small spires round a big one. At 1655 a green cap on the short one. From 1728 a gold crown. From 1776 a small pale porch. |
+| 1783 | Royal Castle, Warsaw, 52.24789, 21.01479 | From 1655 a red castle with five wings round a yard and a clock tower with a green spire. From 1776 three pale gabled parts on the river side. At 1950 and 1974 heaps of rubble and one piece of wall. From 1991 the castle again. |
+| 1784 | Old Town Hall, Toruń, 53.01052, 18.60437 | At 1450 to 1600 a dark brick square with low roofs and a tower with four turrets. At 1655 a third floor, gables, corner turrets and a tall green spire. From 1776 a low tiled roof on the tower. |
+| 1785 | Town Hall, Zamość, 50.717591, 23.252548 | At 1600 a low town hall with a red roof and a short tower. At 1655 to 1728 taller, with a row of curls for a crown and a tower with a green cap. From 1776 a double curved staircase in front. |
+| 1786 | Centennial Hall, Wrocław, 51.10688, 17.07731 | From 1929 a grey hall of five rings of windows, each smaller than the one below, with four round halls and four porches. |
+| 1787 | Church of Peace, Świdnica, 50.8465, 16.49168 | From 1728 a wide timber-framed church like a cross with brown roofs, among trees and gravestones. |
+| 1788 | Kalwaria Zebrzydowska, 49.86009, 19.67182 | At 1655 a small red-roofed church and a square monastery on a hill. From 1728 two green-capped towers and a walled yard in front. |
+| 1789 | Memorial at Birkenau, 50.03473, 19.1693 | From 1974 a low row of dark stones on grey paving, with a line of plates in front. |
+| 1790 | Silver Mine, Tarnowskie Góry, 50.42544, 18.84969 | At 1820 to 1974 a brick engine house with a smoking chimney and a beam over a shaft. From 1991 a pale house with a steel winding tower, three old engines and a small train on a ring. |
+| 1791 | Flint Mines, Krzemionki, 50.9712, 21.4945 | At the stops between 3900 and 1600 BCE white rings of chalk round dark pits, with reed roofs, two huts and small people. Later a wood with shallow dents and a hut. |
+| 1792 | Insurance Building, Gdynia, 54.519845, 18.534957 | From 1950 a pale office block with bands of windows, a dark ground floor, two round ends and a flagpole. |
+| 1793 | St Michael's, Dębno, 49.466481, 20.212004 | At 1526 and 1600 a brown wooden church with a steep roof and a tower with a tent for a top. From 1655 a wide bell room on the tower and a sharp spire on that. |
+| 1794 | St George's, Drohobych, 49.347767, 23.499338 | From 1728 a dark wooden church of three towers with onion domes, and a tall bell tower with a gallery beside it. |
+| 1795 | Wooden Church, Hronsek, 48.648967, 19.154834 | From 1728 a wooden church like a cross with windows in two rows and a gold cockerel on one gable, and a small bell tower beside it. |
+| 1796 | Wooden Church, Șurdești, 47.596992, 23.764635 | From 1728 a tiny wooden church with a very tall needle of a tower and four small spires at its foot. From 1857 a porch of two floors. |
+| 1797 | Town Hall, Bardejov, 49.292656, 21.275766 | From 1526 a pale house with a steep red roof between two stepped gables, a clock, and a knight on the top. |
+| 1798 | Spiš Castle, 48.999445, 20.767373 | At 1200 one fat round tower on a rock. At 1350 a slim tower, a palace and a wall round the top. At 1450 to 1776 two walled yards below, with huts. From 1820 a ruin of pale walls round a tower. |
+| 1799 | New Castle, Banská Štiavnica, 48.455766, 18.896161 | At 1600 and 1655 a tall white house with two round corners and a small bell turret. From 1728 four round corners. |
+| 1800 | Vlkolínec, 49.039296, 19.278497 | At 1776 to 1857 brown log houses round a wooden bell tower. From 1900 the same houses in pink, blue, yellow and white, with a well. |
+| 1801 | Korniakt Tower, Lviv, 49.842128, 24.034463 | At 1600 a grey tower of three floors with a green tent. At 1655 a church with three green domes beside it. From 1728 a fourth floor and a green cap with corner spikes. |
+| 1802 | Metropolitans' Residence, Chernivtsi, 48.296779, 25.924443 | From 1900 three red brick buildings round a garden, with striped roofs of many colours, a church with green domes and a clock tower. |
+| 1803 | Stud Farm, Kladruby nad Labem, 50.057802, 15.485216 | At 1776 and 1820 a long yellow house and a long stable with a ring of horses between. From 1857 stables round two yards, a green clock tower, and white horses with one black one. |
+| 1804 | Hollókő, 47.999091, 19.588142 | At 1820 and 1857 one street of white houses with wooden roofs. At 1900 a tiny church with a wooden bell turret at the fork of the street. From 1929 red tiles on all the houses. |
+| 1805 | Pannonhalma Archabbey, 47.552703, 17.760969 | At 1350 and 1450 a church with two towers inside a wall. From 1526 a square cloister beside it. From 1857 a tall pale tower with a ring of columns and a green dome, and long yellow wings. |
+| 1806 | Cellar Rows, Hercegkút, 48.329146, 21.535572 | At 1776 and 1820 one row of little stone doors in a green bank. From 1857 four rows, one above the other, with a small lookout chapel above. |
+| 1807 | Eszterháza, 47.621021, 16.871709 | At 1728 a small hunting lodge. At 1776 a wide yellow palace with a raised middle. From 1820 round wings that close the yard like a horseshoe, with a fountain. |
+| 1808 | Nine-arched Bridge, Hortobágy, 47.581794, 21.147654 | At 1728 to 1820 a long wooden bridge on piles. From 1857 a white bridge of nine arches whose walls spread at both ends. |
+| 1809 | Fortified Church, Biertan, 46.135189, 24.521467 | At 1526 a tall church inside two walls. At 1600 to 1776 three walls and a shooting gallery round the choir. From 1820 no gallery. |
+| 1810 | Clock Tower, Sighișoara, 46.219251, 24.793343 | At 1350 to 1526 a low gate tower. At 1600 and 1655 two more floors and a plain roof. From 1728 a very tall striped roof with four turrets, a balcony and a clock with small figures. |
+| 1811 | Voroneț Monastery, 47.517222, 25.864197 | At 1526 a white church with a wide brown roof like a hat. From 1600 blue walls with rows of painted people. |
+| 1812 | Hurezi Monastery, 45.16986, 24.007318 | From 1728 a white church with two small towers in a yard with arches on two floors all round. |
+| 1813 | Endless Column, Târgu Jiu, 45.037455, 23.285409 | From 1950 a thin golden column like a string of beads on a round lawn. |
+| 1814 | Gold Mine, Roșia Montană, 46.307071, 23.133732 | From 200 a dark hole in a bank, small huts and people with baskets. After the Romans left, one hole and trees. At 1776 to 1991 three wooden stamp mills under a water channel. At 2026 one mill and a white house. |
+| 1815 | Triple Bridge, Ljubljana, 46.051097, 14.506216 | At 1857 to 1929 one stone bridge with an iron rail. From 1950 three bridges side by side with white balusters and lamps. |
+| 1816 | Rila Monastery, 42.133462, 23.340155 | At 1350 to 1776 a tall square tower and a small church. At 1820 arches on every floor all round the yard. From 1857 a striped church with domes too. |
+| 1817 | Boyana Church, 42.644645, 23.266198 | At 1026 and 1200 one tiny church. From 1350 a taller one of two floors beside it. From 1857 a third part in front. |
+| 1818 | Rock Church of Ivanovo, 43.695, 25.988 | From 1350 a pale cliff with small dark windows high up and ladders. At 2026 a wooden balcony and steps. |
+| 1819 | Christ Pantocrator, Nessebar, 42.658706, 27.733333 | From 1350 a church in red and white stripes with rows of arches, a round drum and a belfry. From 1900 the belfry is broken off. |
+| 1820 | Simonopetra, Mount Athos, 40.190258, 24.246571 | At 1450 and 1526 a small walled house on top of a rock. From 1600 a tall building with balconies down one side. From 1900 more tall buildings and a row of arches. |
+| 1821 | Holy Trinity, Meteora, 39.713302, 21.635745 | At 1526 to 1900 a small monastery on top of a very tall pillar of rock, with a net on a rope. From 1929 steps cut in the rock. |
+| 1822 | Rotunda, Thessaloniki, 40.633322, 22.952864 | From 306 a huge round building. After 400 a lower ring round it. From 1600 no ring, and a thin minaret beside it. |
+| 1823 | Pantanassa, Mystras, 37.073152, 22.368749 | From 1450 a church with several small domes, pointed arches on its ends and a belfry with open arches. |
+| 1824 | Hosios Loukas, 38.395405, 22.746608 | At the stop after 955 one small church. From 1026 a much bigger one with a wide dome touching it, and rows of cells. |
+| 1825 | Monastery of St John, Patmos, 37.309074, 26.547637 | From 1200 a grey castle wall with small domes inside. From 1728 a wall of bells on top and white houses close by. |
+| 1826 | Asinou Church, 35.046273, 32.973459 | From 1200 a small church like a barn, with a steep roof and a lower porch in front. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |
