@@ -21,6 +21,7 @@ pub use timefly_landmarks_kit::world::{
 mod abu_qir;
 mod alexandria;
 mod amarna;
+mod bangombe;
 mod bushveld;
 mod cairo;
 mod callers;
@@ -100,6 +101,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| tazunu::build(s, id))
         .or_else(|| deffufa::build(s, id))
         .or_else(|| deriba::build(s, id))
+        .or_else(|| bangombe::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

@@ -1656,6 +1656,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2755 | Dinder, 12.5213, 35.035 | From 1935: a bent pond full of birds with elephants and giraffes. From 2018: the pond without them. |
 | 2756 | Al Radom, 9.8298, 24.8705 | From 1950: a river with hippos, buffalo, elephants and termite hills. From 2018: huts and cattle, and fewer animals. |
 | 2757 | Muxima, -9.52066, 13.95961 | From 1650: a white church by a wide river with a fort on the hill and huts. From 2018: a great crowd and houses. |
+| 2758 | Tchitundu-Hulu, -15.94064, 12.87931 | From 600 BCE: a great bald granite hill with engraved circles at its foot and a painted hollow near the top. From 2018: the same with cattle and visitors. |
+| 2759 | Cuito Cuanavale Memorial, -15.15955, 19.1628 | From 2017: a round paved court with a flame, curved buildings, a tall double pillar, a wall of names and three old fighter planes. |
+| 2760 | The First Big Fossils, Moulendé, -1.62806, 13.46472 | From 2008: a dug hillside of black slabs with golden fossils, people and crates. From 2018: the same with a sign and visitors. |
+| 2761 | Dimba Cave, -5.29039, 14.87052 | From 100 BCE: a wide cave mouth with a fire and pots. From 1973: square pits in the cave floor, huts outside. |
+| 2762 | Matupi Cave, 1.19333, 30.00846 | From 20000 BCE: a narrow cave in a cliff with grassland and antelopes outside. From 1974: a dig with tents, forest outside. From 2018: the cave in the forest. |
+| 2763 | The Bat Cave at Lastoursville, -0.81399, 12.75194 | From 1929: a wide cave with people hiding round a fire and a stream of bats. From 2018: the bats and a few visitors. |
+| 2764 | The Bangombé Reactor, -1.55278, 13.28472 | From 1972: a pit with a black lens of rock, two drills and trays of cores. From 2018: the pit with a fence round it. |
+| 2765 | The Batéké Sand Cliffs, -2.11995, 14.033 | From 1900: pale and red sand cliffs round a wooded hollow in grassland, with duikers. From 2018: the same with visitors. |
+| 2766 | The Upemba Lakes, -8.2425, 26.58 | From 1000: huts by a lake with floating papyrus, canoes and hippos. From 2018: brick houses among the huts. |
+| 2767 | Lomami, -1.545, 25.1595 | From 1950: a brown river in forest with bonobos, lesulas and elephants. From 2018: tents and canoes. |
+| 2768 | Moukalaba-Doudou, -2.592, 10.604 | From 1950: a river full of hippos, elephants and gorillas on grass below a wooded hill. From 2018: fewer hippos and elephants, and visitors. |
+| 2769 | The Birougou Hills, -1.95, 12.3 | From 1950: a waterfall between wooded hills with monkeys and apes. From 2018: the same with visitors. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

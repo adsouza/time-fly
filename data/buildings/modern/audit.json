@@ -46797,15 +46797,225 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-tchitundu-hulu": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5797,
+      "packs": 1,
+      "buildings": 31,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 31,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cuito-cuanavale": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5798,
+      "packs": 1,
+      "buildings": 2594,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 2581,
+        "ghsl_2018": 7,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-moulende": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5799,
+      "packs": 1,
+      "buildings": 501,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 488,
+        "ghsl_2018": 13,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-dimba-cave": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5800,
+      "packs": 1,
+      "buildings": 10270,
+      "heights": {
+        "reported": 18,
+        "floors": 46,
+        "open_buildings_2023": 10189,
+        "ghsl_2018": 14,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-matupi-cave": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5801,
+      "packs": 1,
+      "buildings": 989,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 989,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lastoursville-caves": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5802,
+      "packs": 1,
+      "buildings": 3176,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3172,
+        "ghsl_2018": 4,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bangombe-reactor": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5803,
+      "packs": 1,
+      "buildings": 362,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 359,
+        "ghsl_2018": 3,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bateke-plateau": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5804,
+      "packs": 1,
+      "buildings": 10,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 10,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-upemba": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5805,
+      "packs": 1,
+      "buildings": 47,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 47,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lomami": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5806,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-moukalaba-doudou": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5806,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-birougou": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5806,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 68791791,
-  "records": 69930891,
-  "bytes": 607283699,
+  "buildings": 68809771,
+  "records": 69948871,
+  "bytes": 607438027,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 391772,
+    "large": 391783,
     "conflicts": 136802,
     "fitted": 104036,
     "wings": 485110

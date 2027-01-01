@@ -6385,6 +6385,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1650, the year, and that it's been mended after the fire; at 2018, how many people, the letters, the fort's shape, and the houses.
 
+### Tchitundu-Hulu (rank 2758)
+
+* Guesses and notes: at 600 BCE, the year, how big the circles are and which one's where; at 2018, the cows, and what the people said.
+
+### Cuito Cuanavale Memorial (rank 2759)
+
+* Guesses and notes: at 2017, what the tall one looks like, how high it is, and which aeroplane's where.
+
+### The First Big Fossils, Moulendé (rank 2760)
+
+* Guesses and notes: at 2008, how the digging looks, and the fossils are smaller than that, really, and harder to see; at 2018, the sign, and the same guesses as before.
+
+### Dimba Cave (rank 2761)
+
+* Guesses and notes: at 100 BCE, the year, the door's shape, the trees, and how many pots; at 1973, the year, the holes' shape, and the huts.
+
+### Matupi Cave (rank 2762)
+
+* Guesses and notes: at 20000 BCE, the year, the cliff, the trees, and who's outside; at 1974, the tents, and the cliff; at 2018, the people, and the cliff.
+
+### The Bat Cave at Lastoursville (rank 2763)
+
+* Guesses and notes: at 1929, the year, this being the cave, the door's shape, and how many people; at 2018, the door's shape, and there's more bats than that, really, I ran out.
+
+### The Bangombé Reactor (rank 2764)
+
+* Guesses and notes: at 1972, the hole, how big the black bit is, and the drills; at 2018, the fence, and the hole.
+
+### The Batéké Sand Cliffs (rank 2765)
+
+* Guesses and notes: at 1900, the year, how deep it is, the pointy ones, and the little antelopes; at 2018, the people, and how deep it is.
+
+### The Upemba Lakes (rank 2766)
+
+* Guesses and notes: at 1000, the year, the copper and the ivory, how many huts, and the racks; at 2018, the houses, the boats, and how the papyrus gets about.
+
+### Lomami (rank 2767)
+
+* Guesses and notes: at 1950, the year, and how many of everybody; at 2018, the girl, the tents, and how many of everybody.
+
+### Moukalaba-Doudou (rank 2768)
+
+* Guesses and notes: at 1950, the year, this bit of river, and how many of everybody; at 2018, the people, and how many of everybody.
+
+### The Birougou Hills (rank 2769)
+
+* Guesses and notes: at 1950, the year, this waterfall, and how many of everybody; at 2018, the people, and the same guesses as before. I did mean it about the bumps.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -265466,6 +265466,729 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tchitundu-hulu",
+      "outside_city": true,
+      "rank": 2758,
+      "group": "tchitundu-hulu",
+      "name": "Tchitundu-Hulu",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -15.94064,
+        12.87931
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          354,
+          318
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tchitundu-hulu",
+            "phase": "new"
+          },
+          "caption": "somebody's gone all the way up there and done a hundred and eighty paintings in a hole. And then they came down and did circles on the floor. I did a circle once. It was by accident, I was in some jam",
+          "top_m": 43.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6251 (the big rock, the circles, the painted hollow at the top, who did them, and how old the paint is)",
+            "https://en.wikipedia.org/wiki/Tchitundu-Hulu (where it is, and more than a hundred and eighty paintings)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, how big the circles are and which one's where"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tchitundu-hulu",
+            "phase": "now"
+          },
+          "caption": "nobody knows what the circles are for. There's people who live near and they might know, and they've said it's a good rock. I think it's nice not to be told",
+          "top_m": 43.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6251 (the big rock, the circles, the painted hollow at the top, who did them, and how old the paint is)",
+            "https://en.wikipedia.org/wiki/Tchitundu-Hulu (where it is, and more than a hundred and eighty paintings)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the cows, and what the people said"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cuito-cuanavale",
+      "outside_city": true,
+      "rank": 2759,
+      "group": "cuito-cuanavale",
+      "name": "Cuito Cuanavale Memorial",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -15.15955,
+        19.1628
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cuito-cuanavale",
+            "phase": "now"
+          },
+          "caption": "there was a battle here and it went on for months. Lots of people didn't go home, and it was people from everywhere. So that fire stays on. Somebody checks it. I'd check it, if they wanted",
+          "top_m": 31.2,
+          "sources": [
+            "https://clubofmozambique.com/news/cuando-cubango-memorial-to-victory-of-cuito-cuanavale-battle-unveiled (the flame, the wall with the people on, the museum, and 23 March 1988)",
+            "https://aviationmuseum.eu/Blogvorm/?p=13656 (the aeroplanes)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: what the tall one looks like, how high it is, and which aeroplane's where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moulende",
+      "outside_city": true,
+      "rank": 2760,
+      "group": "moulende",
+      "name": "The First Big Fossils, Moulendé",
+      "category": "Natural landmarks",
+      "anchor": [
+        -1.62806,
+        13.46472
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "moulende",
+            "phase": "found"
+          },
+          "caption": "everybody said nothing was bigger than a dot for ages and ages. And then somebody split a stone in half and there was somebody in it, as big as a biscuit. He's two thousand one hundred million years old. He's the oldest anybody",
+          "top_m": 25.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6590 (the fossils, 2008, and 2.1 thousand million years)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how the digging looks, and the fossils are smaller than that, really, and harder to see"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moulende",
+            "phase": "now"
+          },
+          "caption": "there weren't any more like him for more than a thousand million years. I think he was early. You know when you get to a party and it's just you and the crisps",
+          "top_m": 25.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6590 (the fossils, 2008, and 2.1 thousand million years)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the sign, and the same guesses as before"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dimba-cave",
+      "outside_city": true,
+      "rank": 2761,
+      "group": "dimba-cave",
+      "name": "Dimba Cave",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -5.29039,
+        14.87052
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          186,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dimba-cave",
+            "phase": "old"
+          },
+          "caption": "they can do pots now. Before pots you had to carry your soup in your hands. And those are stone axes, and they've rubbed them till they're shiny, and a stone axe doesn't need to be shiny. They just liked it",
+          "top_m": 28.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/961 (the caves, the pots, the polished axes, and 3.2 metres of digging)",
+            "https://showcaves.com/english/other/caves/Dimba.html (where it is)",
+            "Builder's estimates: the year, the door's shape, the trees, and how many pots"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dimba-cave",
+            "phase": "now"
+          },
+          "caption": "they've dug down three metres and that's eighteen thousand years. So it's about a thousand years for every ruler. I hope they said excuse me",
+          "top_m": 27.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/961 (the caves, the pots, the polished axes, and 3.2 metres of digging)",
+            "https://showcaves.com/english/other/caves/Dimba.html (where it is)",
+            "Builder's estimates: the year, the holes' shape, and the huts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matupi-cave",
+      "outside_city": true,
+      "rank": 2762,
+      "group": "matupi-cave",
+      "name": "Matupi Cave",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        1.19333,
+        30.00846
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          198,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -20000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "matupi-cave",
+            "phase": "old"
+          },
+          "caption": "they're making tiny knives out of white stone. They're as big as a fingernail. Nearly nobody else in the whole world's thought of doing small ones, they're all still doing great big ones",
+          "top_m": 34.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/962 (how old the stone tools are)",
+            "https://en.wikipedia.org/wiki/Matupi_Cave (7 metres high, 8 deep and 5 wide, grass outside then and trees now, and 1973)",
+            "Builder's estimates: the year, the cliff, the trees, and who's outside"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "matupi-cave",
+            "phase": "dig"
+          },
+          "caption": "somebody's taking the floor up, five centimetres at a time, and they've found eight thousand bits in one square. I'd have said that's the floor. They've put them all in bags",
+          "top_m": 50.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Matupi_Cave (7 metres high, 8 deep and 5 wide, grass outside then and trees now, and 1973)",
+            "Builder's estimates: the tents, and the cliff"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "matupi-cave",
+            "phase": "now"
+          },
+          "caption": "it was all grass outside, and then the trees came while nobody was looking. So it's got curtains now",
+          "top_m": 50.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/962 (how old the stone tools are)",
+            "https://en.wikipedia.org/wiki/Matupi_Cave (7 metres high, 8 deep and 5 wide, grass outside then and trees now, and 1973)",
+            "Builder's estimates: the people, and the cliff"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lastoursville-caves",
+      "outside_city": true,
+      "rank": 2763,
+      "group": "lastoursville-caves",
+      "name": "The Bat Cave at Lastoursville",
+      "category": "Natural landmarks",
+      "anchor": [
+        -0.81399,
+        12.75194
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          214,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lastoursville-caves",
+            "phase": "refuge"
+          },
+          "caption": "there's people hiding in there. Somebody was being horrible to them, and a man called Wongo said no. And it's dark, and it's big, and the bats don't tell",
+          "top_m": 49.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6587 (the caves, the bats, the ceiling with steps, and who hid there)",
+            "Builder's estimates: the year, this being the cave, the door's shape, and how many people"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lastoursville-caves",
+            "phase": "now"
+          },
+          "caption": "there's a million bats. They all go out at tea time, and they all come back in the morning, and they've each got a place. I've got a lampshade. It isn't always free",
+          "top_m": 49.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6587 (the caves, the bats, the ceiling with steps, and who hid there)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the door's shape, and there's more bats than that, really, I ran out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bangombe-reactor",
+      "outside_city": true,
+      "rank": 2764,
+      "group": "bangombe-reactor",
+      "name": "The Bangombé Reactor",
+      "category": "Natural landmarks",
+      "anchor": [
+        -1.55278,
+        13.28472
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1972,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bangombe-reactor",
+            "phase": "found"
+          },
+          "caption": "that black bit's a nuclear reactor. Nobody made it. The ground did it by itself, and it went on and off for thousands and thousands of years, and it didn't have a manager. And everybody who came after had to go to university first",
+          "top_m": 24.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6590 (the reactor, when it ran, how long for, and the early 1970s)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the hole, how big the black bit is, and the drills"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bangombe-reactor",
+            "phase": "now"
+          },
+          "caption": "it's off. It ran out. It cleared up after itself as well, it's all still there in the same place. They've put a fence round it, in case it wants to tell anybody",
+          "top_m": 24.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6590 (the reactor, when it ran, how long for, and the early 1970s)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the fence, and the hole"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bateke-plateau",
+      "outside_city": true,
+      "rank": 2765,
+      "group": "bateke-plateau",
+      "name": "The Batéké Sand Cliffs",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.11995,
+        14.033
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bateke-plateau",
+            "phase": "wild"
+          },
+          "caption": "it's all sand with grass on top, like a cake. And here somebody's had a slice. It was the rain. And there's a wood at the bottom that's been waiting for somebody to move the cake",
+          "top_m": 42.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6592 (the plateau, the sand, the canyons and the trees)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, how deep it is, the pointy ones, and the little antelopes"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bateke-plateau",
+            "phase": "now"
+          },
+          "caption": "don't go near the edge. It's the sort of edge that's not sure. It's moved a bit since I said that",
+          "top_m": 42.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6592 (the plateau, the sand, the canyons and the trees)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the people, and how deep it is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upemba",
+      "outside_city": true,
+      "rank": 2766,
+      "group": "upemba",
+      "name": "The Upemba Lakes",
+      "category": "Natural landmarks",
+      "anchor": [
+        -8.2425,
+        26.58
+      ],
+      "yaw_deg": 300,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "upemba",
+            "phase": "old"
+          },
+          "caption": "there's fish, and there's so much fish that people stopped going anywhere else. And they got good at copper and ivory and pots, because you've got time for that if your tea's just there in the lake",
+          "top_m": 12.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/963 (how long people have lived here, and the pots)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the copper and the ivory, how many huts, and the racks"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "upemba",
+            "phase": "now"
+          },
+          "caption": "it's been a thousand years and it's still fish. Those green things are papyrus and they're not holding on to anything. You go to bed next to one and in the morning it's left",
+          "top_m": 12.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/963 (how long people have lived here, and the pots)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the houses, the boats, and how the papyrus gets about"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lomami",
+      "outside_city": true,
+      "rank": 2767,
+      "group": "lomami",
+      "name": "Lomami",
+      "category": "Natural landmarks",
+      "anchor": [
+        -1.545,
+        25.1595
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          250,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lomami",
+            "phase": "wild"
+          },
+          "caption": "those are bonobos, and when they've had an argument they have a cuddle. And those ones are lesulas, and they've got a face like somebody's uncle. Nobody who writes books knows about them yet. Don't tell",
+          "top_m": 30.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lomami_National_Park (2007, 2016, the lesula and the bonobos)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lomami",
+            "phase": "now"
+          },
+          "caption": "somebody told. It was 2007, and there was one in a girl's garden, she was looking after it. All the people who live round here knew, they said oh, him",
+          "top_m": 30.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lomami_National_Park (2007, 2016, the lesula and the bonobos)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the girl, the tents, and how many of everybody"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moukalaba-doudou",
+      "outside_city": true,
+      "rank": 2768,
+      "group": "moukalaba-doudou",
+      "name": "Moukalaba-Doudou",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.592,
+        10.604
+      ],
+      "yaw_deg": 330,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "moukalaba-doudou",
+            "phase": "wild"
+          },
+          "caption": "the gorillas come out of the wood to sit on the lawn. There's a big silver one and he's in charge, and being in charge is mostly sitting down",
+          "top_m": 54.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6586 (the hippos, the elephants, the gorillas, the papyrus and the mountains)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, this bit of river, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moukalaba-doudou",
+            "phase": "now"
+          },
+          "caption": "it's called Doudou and it's a mountain. I asked it and it didn't say anything, so I said it again a few times, because it's nice to say",
+          "top_m": 54.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6586 (the hippos, the elephants, the gorillas, the papyrus and the mountains)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the people, and how many of everybody"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "birougou",
+      "outside_city": true,
+      "rank": 2769,
+      "group": "birougou",
+      "name": "The Birougou Hills",
+      "category": "Natural landmarks",
+      "anchor": [
+        -1.95,
+        12.3
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "birougou",
+            "phase": "wild"
+          },
+          "caption": "this is where the rivers get filled up. And that monkey's got an orange end on his tail. He doesn't know. Somebody should tell him, he'd be so pleased",
+          "top_m": 59.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6591 (the hills, the streams and waterfalls, and the sun-tailed monkey)",
+            "Builder's estimates: the year, this waterfall, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "birougou",
+            "phase": "now"
+          },
+          "caption": "it's the bumpiest bit of the whole country, so nobody's ever got a tractor up here. Well done, bumps",
+          "top_m": 59.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6591 (the hills, the streams and waterfalls, and the sun-tailed monkey)",
+            "Builder's estimates: the people, and the same guesses as before. I did mean it about the bumps"
+          ]
+        }
+      ]
     }
   ]
 }

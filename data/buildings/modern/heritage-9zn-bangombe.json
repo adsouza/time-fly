@@ -1,0 +1,12 @@
+[{"id": "tchitundu-hulu", "center": [-15.9406, 12.8793], "half_width_m": 5000, "sheds": true, "models": ["tchitundu-hulu"]},
+ {"id": "cuito-cuanavale", "center": [-15.1595, 19.1628], "half_width_m": 5000, "sheds": true, "models": ["cuito-cuanavale"]},
+ {"id": "moulende", "center": [-1.6281, 13.4647], "half_width_m": 5000, "sheds": true, "models": ["moulende"]},
+ {"id": "dimba-cave", "center": [-5.2904, 14.8705], "half_width_m": 5000, "sheds": true, "models": ["dimba-cave"]},
+ {"id": "matupi-cave", "center": [1.1933, 30.0085], "half_width_m": 5000, "sheds": true, "models": ["matupi-cave"]},
+ {"id": "lastoursville-caves", "center": [-0.814, 12.7519], "half_width_m": 5000, "sheds": true, "models": ["lastoursville-caves"]},
+ {"id": "bangombe-reactor", "center": [-1.5528, 13.2847], "half_width_m": 5000, "sheds": true, "models": ["bangombe-reactor"]},
+ {"id": "bateke-plateau", "center": [-2.1199, 14.033], "half_width_m": 5000, "sheds": true, "models": ["bateke-plateau"]},
+ {"id": "upemba", "center": [-8.2425, 26.58], "half_width_m": 5000, "sheds": true, "models": ["upemba"]},
+ {"id": "lomami", "center": [-1.545, 25.1595], "half_width_m": 5000, "sheds": true, "models": ["lomami"], "bare": true},
+ {"id": "moukalaba-doudou", "center": [-2.592, 10.604], "half_width_m": 5000, "sheds": true, "models": ["moukalaba-doudou"], "bare": true},
+ {"id": "birougou", "center": [-1.95, 12.3], "half_width_m": 5000, "sheds": true, "models": ["birougou"], "bare": true}]
