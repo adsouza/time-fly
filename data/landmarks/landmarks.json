@@ -235603,6 +235603,681 @@
           ]
         }
       ]
+    },
+    {
+      "id": "trogir-cathedral",
+      "rank": 1827,
+      "group": "trogir-cathedral",
+      "name": "Cathedral of St Lawrence, Trogir",
+      "category": "Religious buildings",
+      "anchor": [
+        43.517054,
+        16.251434
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          58,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1251,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trogir-cathedral",
+            "phase": "first"
+          },
+          "caption": "Adam and Eve are standing on lions, with nothing on. Radovan's signed his name and says he's the best",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trogir_Cathedral (begun in 1213, mostly done by 1251; Radovan's door of 1240; the tower's first floor taken down in 1420 and put back; its last floor by Trifun Bokanić, 1575 to 1609, with four statues; 47 m; the baptistery of about 1467)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the walls and the roof; the flat tops of the aisles"
+          ]
+        },
+        {
+          "from": 1430,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trogir-cathedral",
+            "phase": "tower"
+          },
+          "caption": "one floor of a tower. The Venetians knocked it down once, and now it's back",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trogir_Cathedral (begun in 1213, mostly done by 1251; Radovan's door of 1240; the tower's first floor taken down in 1420 and put back; its last floor by Trifun Bokanić, 1575 to 1609, with four statues; 47 m; the baptistery of about 1467)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the first roof of the tower; the porch, which is of the same century"
+          ]
+        },
+        {
+          "from": 1605,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trogir-cathedral",
+            "phase": "now"
+          },
+          "caption": "three floors, and every one's a different fashion. It took so long that the fashion kept changing",
+          "top_m": 47.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trogir_Cathedral (begun in 1213, mostly done by 1251; Radovan's door of 1240; the tower's first floor taken down in 1420 and put back; its last floor by Trifun Bokanić, 1575 to 1609, with four statues; 47 m; the baptistery of about 1467)",
+            "https://whc.unesco.org/en/list/810",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights of the floors; the point on top"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sibenik-cathedral",
+      "rank": 1828,
+      "group": "sibenik-cathedral",
+      "name": "Cathedral of St James, Šibenik",
+      "category": "Religious buildings",
+      "anchor": [
+        43.735822,
+        15.889296
+      ],
+      "yaw_deg": 141,
+      "footprint": {
+        "rect": [
+          64,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1441,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sibenik-cathedral",
+            "phase": "begun"
+          },
+          "caption": "ten years, and it's as high as a door. They've got a new man in. He looks at the walls and says nothing",
+          "top_m": 12.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Šibenik_Cathedral (the first stone in 1431; Juraj Dalmatinac from 1441; the vaults and dome by 1499; finished in 1535 or 1536; 38 m to the top of the dome; stone slabs for a roof; the row of heads; Adam and Eve on the Lions' Door)",
+            "Builder's estimates: how high each wall stood; the crane and the poles"
+          ]
+        },
+        {
+          "from": 1536,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sibenik-cathedral",
+            "phase": "now"
+          },
+          "caption": "71 stone faces round the back, and one of them owed the builder money, people say. No bricks and no beams, just stone",
+          "top_m": 37.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Šibenik_Cathedral (the first stone in 1431; Juraj Dalmatinac from 1441; the vaults and dome by 1499; finished in 1535 or 1536; 38 m to the top of the dome; stone slabs for a roof; the row of heads; Adam and Eve on the Lions' Door)",
+            "https://whc.unesco.org/en/list/963",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the nave and the aisles; the number of heads, for which sources have 71 to 74; the statues on top; the story about the money"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "euphrasian-basilica",
+      "rank": 1829,
+      "group": "euphrasian-basilica",
+      "name": "Euphrasian Basilica, Poreč",
+      "category": "Religious buildings",
+      "anchor": [
+        45.228618,
+        13.592885
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          104,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 553,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "euphrasian-basilica",
+            "phase": "first"
+          },
+          "caption": "a bishop called Euphrasius has put himself on the ceiling, in gold, holding the church. It's quite a small church, the way he holds it",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Euphrasian_Basilica (begun in 553; the court with a walk on four sides; the eight-sided baptistery; the bell tower of the 16th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the bishop's house; which windows are open"
+          ]
+        },
+        {
+          "from": 1522,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "euphrasian-basilica",
+            "phase": "now"
+          },
+          "caption": "there's a bell tower now, on the wrong side of the bath. You go up, you go ding, you come down",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Euphrasian_Basilica (begun in 553; the court with a walk on four sides; the eight-sided baptistery; the bell tower of the 16th century)",
+            "https://whc.unesco.org/en/list/809",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the bishop's house, its colour and its three round ends"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stari-grad-plain",
+      "outside_city": true,
+      "rank": 1830,
+      "group": "stari-grad-plain",
+      "name": "Stari Grad Plain",
+      "category": "Vernacular architecture",
+      "anchor": [
+        43.1817,
+        16.63
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -384,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stari-grad-plain",
+            "phase": "first"
+          },
+          "caption": "people from Paros have come with a rope. They say this bit's yours, and that bit's his. Nobody's asked the grasshoppers",
+          "top_m": 3.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stari_Grad_Plain (384 BCE; about 75 fields of some 16 hectares; dry stone walls; the huts called trims; grapes and olives)",
+            "Builder's estimates: where the four fields meet; the young vines and trees; the rope and the poles"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "stari-grad-plain",
+            "phase": "now"
+          },
+          "caption": "it's the same walls, the same grapes and the same argument about the wall",
+          "top_m": 5.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stari_Grad_Plain (384 BCE; about 75 fields of some 16 hectares; dry stone walls; the huts called trims; grapes and olives)",
+            "https://whc.unesco.org/en/list/1240",
+            "Builder's estimates: the year from which the walls are thick and huts stand here; the crossing's place; the lavender, which is of the last century"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rhodes-grand-master",
+      "rank": 1831,
+      "group": "rhodes-grand-master",
+      "name": "Palace of the Grand Master, Rhodes",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        36.445798,
+        28.224081
+      ],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [
+          110,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1330,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rhodes-grand-master",
+            "phase": "knights"
+          },
+          "caption": "knights from everywhere live here, and they all shout in different languages. The one with the biggest hat has the biggest room",
+          "top_m": 27.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/palace-of-the-grand-master-of-the-knights-of-rhodes/ (the knights from 1309; the earthquake of 1481; the explosion of 1856 and what it left; built again from 1937 to 1940)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the windows; the towers' tops"
+          ]
+        },
+        {
+          "from": 1856,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "rhodes-grand-master",
+            "phase": "ruin"
+          },
+          "caption": "someone left gunpowder in a cellar and forgot it. Then came a thunderstorm",
+          "top_m": 15.9,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/palace-of-the-grand-master-of-the-knights-of-rhodes/ (the knights from 1309; the earthquake of 1481; the explosion of 1856 and what it left; built again from 1937 to 1940)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much is left of each wall"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "rhodes-grand-master",
+            "phase": "now"
+          },
+          "caption": "it's all new, but it's pretending. They built it for a king's holidays, and he didn't get one",
+          "top_m": 27.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/palace-of-the-grand-master-of-the-knights-of-rhodes/ (the knights from 1309; the earthquake of 1481; the explosion of 1856 and what it left; built again from 1937 to 1940)",
+            "https://whc.unesco.org/en/list/493",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows; the towers' tops; the stairs in the yard; the lids of the grain stores"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corfu-old-fortress",
+      "outside_city": true,
+      "rank": 1832,
+      "group": "corfu-old-fortress",
+      "name": "Old Fortress, Corfu",
+      "category": "Historic fortresses",
+      "anchor": [
+        39.623438,
+        19.928825
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          214,
+          254
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "corfu-old-fortress",
+            "phase": "first"
+          },
+          "caption": "everybody's moved onto the rock because of pirates. It's got two humps, like a camel. This is one of them",
+          "top_m": 53.0,
+          "sources": [
+            "https://castleroute.culture.gov.gr/en/old-fortress/ (two peaks with Byzantine towers; Venice from 1386; the new front of 1537 to 1571; the lighthouse on the Land Tower; St George's of 1849, like a Doric temple; the clock tower)",
+            "Builder's estimates: the year; the wall; the town; the rock's shape and height"
+          ]
+        },
+        {
+          "from": 1571,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "corfu-old-fortress",
+            "phase": "venice"
+          },
+          "caption": "the Venetians have dug a ditch and let the sea in, so now it's an island. The Turks came four times and went home four times",
+          "top_m": 53.0,
+          "sources": [
+            "https://castleroute.culture.gov.gr/en/old-fortress/ (two peaks with Byzantine towers; Venice from 1386; the new front of 1537 to 1571; the lighthouse on the Land Tower; St George's of 1849, like a Doric temple; the clock tower)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' heights; the houses; the rock's shape and height"
+          ]
+        },
+        {
+          "from": 1849,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "corfu-old-fortress",
+            "phase": "now"
+          },
+          "caption": "there's a Greek temple! Oh. No, it's a church, and it's English. I give up",
+          "top_m": 58.8,
+          "sources": [
+            "https://castleroute.culture.gov.gr/en/old-fortress/ (two peaks with Byzantine towers; Venice from 1386; the new front of 1537 to 1571; the lighthouse on the Land Tower; St George's of 1849, like a Doric temple; the clock tower)",
+            "https://whc.unesco.org/en/list/978",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the church's height; the houses' heights; the lighthouse; the rock's shape and height; the date of the church, for which other sources have 1840"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plakida-bridge",
+      "rank": 1833,
+      "group": "plakida-bridge",
+      "name": "Plakida Bridge, Zagori",
+      "category": "bridge",
+      "anchor": [
+        39.8617,
+        20.786333
+      ],
+      "yaw_deg": 157,
+      "footprint": {
+        "rect": [
+          58,
+          8
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "plakida-bridge",
+            "phase": "wood"
+          },
+          "caption": "planks on sticks. The miller goes over it with a sack on his back, and it says eek",
+          "top_m": 3.5,
+          "sources": [
+            "https://greekcitytimes.com/?p=299351 (1814, paid for by the abbot Serafeim; a wooden bridge before it; repaired by the Plakidas family in 1865; three arches, 56 m long, the tallest over 6.5 m high)",
+            "Builder's estimates: the year; the wooden bridge's length, width and height"
+          ]
+        },
+        {
+          "from": 1814,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "plakida-bridge",
+            "phase": "now"
+          },
+          "caption": "it goes up, down, up, down, up, down. It's a stone caterpillar and it's going to the mill",
+          "top_m": 8.1,
+          "sources": [
+            "https://greekcitytimes.com/?p=299351 (1814, paid for by the abbot Serafeim; a wooden bridge before it; repaired by the Plakidas family in 1865; three arches, 56 m long, the tallest over 6.5 m high)",
+            "https://whc.unesco.org/en/list/1695",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: each arch's width; the edge stones; the wedges at the piers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hal-saflieni",
+      "rank": 1834,
+      "group": "hal-saflieni",
+      "name": "Ħal Saflieni Hypogeum",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.869547,
+        14.506933
+      ],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [
+          46,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hal-saflieni",
+            "phase": "shrine"
+          },
+          "caption": "there's a house under the ground, with no windows and three floors, and everybody in it's asleep. Shh",
+          "top_m": 5.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ħal_Saflieni_Hypogeum (from about 4000 to 2500 BCE; three levels; 500 m²; some 7,000 people; found in 1902; the lost shrine above; the museum of 2017)",
+            "Builder's estimates: the year; the whole ring of stones, since only traces of a building above were found; the stairs; the bowls"
+          ]
+        },
+        {
+          "from": -2500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hal-saflieni",
+            "phase": "lost"
+          },
+          "caption": "nobody comes any more. A stone's fallen down, then another one. I think people have forgotten there's a downstairs",
+          "top_m": 2.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ħal_Saflieni_Hypogeum (from about 4000 to 2500 BCE; three levels; 500 m²; some 7,000 people; found in 1902; the lost shrine above; the museum of 2017)",
+            "Builder's estimates: what was left above the ground, and for how long"
+          ]
+        },
+        {
+          "from": 1908,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hal-saflieni",
+            "phase": "now"
+          },
+          "caption": "a man was digging a hole for water and fell into the Stone Age. Only 80 people a day can go in. And me",
+          "top_m": 10.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ħal_Saflieni_Hypogeum (from about 4000 to 2500 BCE; three levels; 500 m²; some 7,000 people; found in 1902; the lost shrine above; the museum of 2017)",
+            "https://whc.unesco.org/en/list/130",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the museum's look, which is of today, though it stands here from 1908; the spiral on the wall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ggantija-temples",
+      "outside_city": true,
+      "rank": 1835,
+      "group": "ggantija-temples",
+      "name": "Ġgantija, Gozo",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.047291,
+        14.269067
+      ],
+      "yaw_deg": 305,
+      "footprint": {
+        "rect": [
+          94,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ggantija-temples",
+            "phase": "built"
+          },
+          "caption": "a giant built it with a baby on one arm, they say. The stones are bigger than an elephant, and she ate only beans",
+          "top_m": 9.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ġgantija (about 3600 BCE; the south temple with five round rooms and walls 6 m high; the third temple, never finished; cleared in 1827; the stone balls)",
+            "Builder's estimates: the two temples' plans, drawn from the number of rooms; the red walls; the lintels; the front's height; the stone balls; the story of the giant, which is an old one"
+          ]
+        },
+        {
+          "from": -2500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ggantija-temples",
+            "phase": "now"
+          },
+          "caption": "the roof's gone, if it ever had one. It's older than the pyramids, and there's a lizard in every hole",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ġgantija (about 3600 BCE; the south temple with five round rooms and walls 6 m high; the third temple, never finished; cleared in 1827; the stone balls)",
+            "https://whc.unesco.org/en/list/132",
+            "Builder's estimates: the walls' heights now; the two temples' plans; the planks to walk on, which are of today"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-marino-guaita",
+      "outside_city": true,
+      "rank": 1836,
+      "group": "san-marino-guaita",
+      "name": "Guaita Tower, San Marino",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        43.93523,
+        12.449274
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          78,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1050,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-marino-guaita",
+            "phase": "first"
+          },
+          "caption": "a tower with five corners on the edge of a cliff. The door's half way up. They really don't like visitors",
+          "top_m": 25.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/guaita/ (the 11th century; five sides, on the bare rock with no foundations; two rings of walls; the works from 1475 to 1549; the sloping roof of the 16th century; a prison until 1970; the chapel of 1960)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the tower's height; the fence; the rock's shape"
+          ]
+        },
+        {
+          "from": 1481,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-marino-guaita",
+            "phase": "walls"
+          },
+          "caption": "two walls now, a bell and a lid. It's the smallest army I've ever seen, and nobody's beaten it",
+          "top_m": 37.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/guaita/ (the 11th century; five sides, on the bare rock with no foundations; two rings of walls; the works from 1475 to 1549; the sloping roof of the 16th century; a prison until 1970; the chapel of 1960)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' and towers' heights; the lid, which came in the next century; the guards' rooms"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-marino-guaita",
+            "phase": "now"
+          },
+          "caption": "it was a prison until last week. Eight people were in it, at most. Now it's a very good view",
+          "top_m": 37.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/guaita/ (the 11th century; five sides, on the bare rock with no foundations; two rings of walls; the works from 1475 to 1549; the sloping roof of the 16th century; a prison until 1970; the chapel of 1960)",
+            "https://whc.unesco.org/en/list/1245",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' and towers' heights; the chapel's look; the cannons; how many prisoners there were"
+          ]
+        }
+      ]
     }
   ]
 }

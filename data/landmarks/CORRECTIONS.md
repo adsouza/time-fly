@@ -3534,6 +3534,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for the ten painted churches of the Troodos. The heights and the date of the steep roof are guesses. The paintings inside aren't modelled.
 
+### Cathedral of St Lawrence, Trogir (rank 1827)
+
+* The heights of the walls, the floors of the tower, its first roof and its point are guesses. Radovan's door is only hinted at.
+
+### Cathedral of St James, Šibenik (rank 1828)
+
+* Sources count 71 to 74 heads round the back. How high each wall stood in 1441, the crane, and the heights of the nave and the aisles are guesses.
+
+### Euphrasian Basilica, Poreč (rank 1829)
+
+* The heights, the bishop's house and its colour are guesses. The mosaics inside aren't modelled.
+
+### Stari Grad Plain (rank 1830)
+
+* Four fields meet at a crossing that stands for the whole plain. The place of the crossing, the vines and olives, the round huts and the year 500 for the thick walls are guesses. The lavender belongs to the last century.
+
+### Palace of the Grand Master, Rhodes (rank 1831)
+
+* It stands for the whole walled town. The heights, the windows, the tops of the towers and how much was left after 1856 are guesses.
+
+### Old Fortress, Corfu (rank 1832)
+
+* The shape and height of the two rocks, the walls of 1150, the houses and the lighthouse are guesses. St George's church is dated 1849 here; other sources say 1840. The canal isn't cut into the ground.
+
+### Plakida Bridge, Zagori (rank 1833)
+
+* It stands for all the stone bridges and villages of Zagori. The wooden bridge, the width of each arch and the edge stones are guesses.
+
+### Ħal Saflieni Hypogeum (rank 1834)
+
+* The rooms lie under the ground, and the fly can't go in. Only traces of a building above were found, so the ring of great stones, its stairs and how long its ruins lasted are guesses. The museum looks as it does today from 1908 on.
+
+### Ġgantija, Gozo (rank 1835)
+
+* The plans of the two temples are drawn from the number of their rooms, not from a survey. The front's height, the lintels, the red walls and the stone balls' places are guesses. Nobody knows if there was a roof, so none is drawn.
+
+### Guaita Tower, San Marino (rank 1836)
+
+* It stands for all three towers and the old town. The heights, the fence, the shape of the rock, the guards' rooms and the chapel are guesses. The sloping lid came a century later than it is drawn.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

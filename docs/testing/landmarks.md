@@ -928,6 +928,16 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1824 | Hosios Loukas, 38.395405, 22.746608 | At the stop after 955 one small church. From 1026 a much bigger one with a wide dome touching it, and rows of cells. |
 | 1825 | Monastery of St John, Patmos, 37.309074, 26.547637 | From 1200 a grey castle wall with small domes inside. From 1728 a wall of bells on top and white houses close by. |
 | 1826 | Asinou Church, 35.046273, 32.973459 | From 1200 a small church like a barn, with a steep roof and a lower porch in front. |
+| 1827 | Cathedral of St Lawrence, Trogir, 43.517054, 16.251434 | At 1350 a church with three round ends and no tower. At 1450 to 1600 one floor of a tower. From 1655 a tall tower whose three floors all look different. |
+| 1828 | Cathedral of St James, Šibenik, 43.735822, 15.889296 | At 1450 half-built walls with a wooden crane. From 1600 a white church with round stone roofs, a dome, and a row of heads round the back. |
+| 1829 | Euphrasian Basilica, Poreč, 45.228618, 13.592885 | At 960 a church, a court with columns and an eight-sided bath in a row. From 1526 a square bell tower behind the bath. |
+| 1830 | Stari Grad Plain, 43.1817, 16.63 | At 200 four fields with low walls, small vines and people with a rope. From 960 thick white walls, big olive trees and round stone huts. |
+| 1831 | Palace of the Grand Master, Rhodes, 36.445798, 28.224081 | At 1350 to 1776 a castle with two round towers at the gate and a big yard. At 1857 to 1929 broken walls and heaps of stone. From 1950 it is whole again. |
+| 1832 | Old Fortress, Corfu, 39.623438, 19.928825 | At 1200 a wall round the top of a rock. From 1600 great sloping walls and houses. From 1857 a church like a Greek temple and a lighthouse. |
+| 1833 | Plakida Bridge, Zagori, 39.8617, 20.786333 | At 1728 and 1776 planks on posts. From 1820 three stone arches that go up and down like a caterpillar. |
+| 1834 | Ħal Saflieni Hypogeum, 35.869547, 14.506933 | At the stop after 3600 BC a ring of tall stones with a gate and stairs. After 2500 BC a few stumps. From 1929 a pale house with a red spiral on it. |
+| 1835 | Ġgantija, Gozo, 36.047291, 14.269067 | At the stop after 3600 BC two temples with round rooms inside one very high wall. After 2500 BC no lintels and lower walls. At 2026 planks to walk on. |
+| 1836 | Guaita Tower, San Marino, 43.93523, 12.449274 | At 1200 to 1450 one tower with five corners on a rock. From 1526 two rings of walls and a sloping lid. From 1974 a small chapel and cannons. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

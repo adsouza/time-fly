@@ -38786,17 +38786,190 @@
         "fitted": 2,
         "wings": 7
       }
+    },
+    "model-trogir": {
+      "first_pack": 5269,
+      "packs": 1,
+      "buildings": 10162,
+      "heights": {
+        "reported": 2,
+        "floors": 124,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10024,
+        "default": 25,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 76,
+        "conflicts": 10,
+        "fitted": 8,
+        "wings": 22
+      }
+    },
+    "model-sibenik": {
+      "first_pack": 5270,
+      "packs": 1,
+      "buildings": 9987,
+      "heights": {
+        "reported": 6,
+        "floors": 46,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9939,
+        "default": 51,
+        "part_height": 6
+      },
+      "street_fits": {
+        "large": 53,
+        "conflicts": 15,
+        "fitted": 12,
+        "wings": 68
+      }
+    },
+    "model-porec": {
+      "first_pack": 5271,
+      "packs": 1,
+      "buildings": 7112,
+      "heights": {
+        "reported": 4,
+        "floors": 330,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6813,
+        "default": 33
+      },
+      "street_fits": {
+        "large": 49,
+        "conflicts": 27,
+        "fitted": 16,
+        "wings": 84
+      }
+    },
+    "model-stari-grad": {
+      "first_pack": 5272,
+      "packs": 1,
+      "buildings": 3246,
+      "heights": {
+        "reported": 1,
+        "floors": 39,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3175,
+        "default": 31
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-corfu": {
+      "first_pack": 5273,
+      "packs": 1,
+      "buildings": 13944,
+      "heights": {
+        "reported": 3,
+        "floors": 124,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13816,
+        "default": 31,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 26,
+        "conflicts": 12,
+        "fitted": 10,
+        "wings": 42
+      }
+    },
+    "model-zagori": {
+      "first_pack": 5274,
+      "packs": 1,
+      "buildings": 1261,
+      "heights": {
+        "reported": 0,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1193,
+        "default": 62
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-saflieni": {
+      "first_pack": 5275,
+      "packs": 2,
+      "buildings": 25442,
+      "heights": {
+        "reported": 41,
+        "floors": 1037,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 24272,
+        "default": 16,
+        "podium": 1119,
+        "part_floors": 1802,
+        "part_height": 130
+      },
+      "street_fits": {
+        "large": 636,
+        "conflicts": 434,
+        "fitted": 362,
+        "wings": 1576
+      }
+    },
+    "model-ggantija": {
+      "first_pack": 5277,
+      "packs": 2,
+      "buildings": 13889,
+      "heights": {
+        "reported": 7,
+        "floors": 2284,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8077,
+        "default": 24,
+        "part_floors": 4969,
+        "podium": 2947,
+        "part_height": 19
+      },
+      "street_fits": {
+        "large": 48,
+        "conflicts": 28,
+        "fitted": 24,
+        "wings": 120
+      }
+    },
+    "model-san-marino": {
+      "first_pack": 5279,
+      "packs": 1,
+      "buildings": 8919,
+      "heights": {
+        "reported": 5726,
+        "floors": 37,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3211,
+        "default": 42,
+        "part_floors": 6,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 84,
+        "conflicts": 41,
+        "fitted": 35,
+        "wings": 134
+      }
     }
   },
-  "buildings": 65066387,
-  "records": 66148445,
-  "bytes": 572289349,
+  "buildings": 65160349,
+  "records": 66250100,
+  "bytes": 573182371,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 373790,
-    "conflicts": 131852,
-    "fitted": 100267,
-    "wings": 468135
+    "large": 374763,
+    "conflicts": 132419,
+    "fitted": 100734,
+    "wings": 470181
   }
 }

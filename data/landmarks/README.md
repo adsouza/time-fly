@@ -1730,6 +1730,12 @@ Thessaloniki, the Pantanassa of Mystras, Hosios Loukas, the monastery of Patmos 
 The models are in
 [`world/athos/`](../../crates/timefly_landmarks_frangistan/src/world/athos/mod.rs).
 
+**The Adriatic and Malta (ranks 1827 to 1836)** is the eighty-second group: the cathedrals of Trogir and Šibenik, the
+Euphrasian Basilica of Poreč, the fields of Stari Grad on Hvar, the Grand Master's palace on Rhodes, the Old Fortress
+of Corfu, the Plakida Bridge in Zagori, Ħal Saflieni and Ġgantija on Malta and Gozo, and the Guaita of San Marino. The
+models are in
+[`world/adria/`](../../crates/timefly_landmarks_frangistan/src/world/adria/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
