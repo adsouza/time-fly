@@ -5437,6 +5437,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1908, the box; the place he was caught isn't known here; at 1927, that it was on this meadow; at 1999, the greats; the mountain is drawn much smaller than it is.
 
+### The Herons' Wood, Tana Delta (rank 2521)
+
+* Guesses and notes: at 3000 BCE, the trees, the pools and the animals; the year; at 1700, where the houses and fields are; the year; at 2012, the wood's place, the ladder and how many birds there are.
+
+### Noomotio Hill, Amboseli (rank 2522)
+
+* Guesses and notes: at 3000 BCE, the swamp's outline and the elephants' places; the year; at 1850, the cows, the people and the year; at 1974, the roof and the steps; when they were built; which one is Echo.
+
+### Sheldrick Falls, Shimba Hills (rank 2523)
+
+* Guesses and notes: at 3000 BCE, the cliff's shape, the trees and the animals; the year; at 1968, the plane; the year, which is the reserve's; at 1990, the people and the year.
+
+### Ngangao Forest, Taita Hills (rank 2524)
+
+* Guesses and notes: at 3000 BCE, the hill's shape and the trees; the year; at 1850, the fields, the huts and the year; at 1995, the houses, the people and the year.
+
+### Fischer's Tower, Hell's Gate (rank 2525)
+
+* Guesses and notes: at 3000 BCE, the rock's shape and the trees; the year; at 1700, the people, and when the story was first told; at 1883, the tents' places; at 1984, the track, the bicycles and the climber.
+
+### Mama Mutere, Kakamega Forest (rank 2526)
+
+* Guesses and notes: at 1714, the year, from the age people gave her: about 300; at 1900, her height and shape, the people and the year; at 2014, which way she fell, that it was at night, and the small trees.
+
+### Panga ya Saidi (rank 2527)
+
+* Guesses and notes: at 23974 BCE, the cave's shape, the people and the fire; that they walked round it; the year; at 1700, the pots and the flags; how you go out; the year; at 2013, the dig's place in the cave, and the table.
+
+### The Marakwet Furrows, Tot (rank 2528)
+
+* Guesses and notes: at 3000 BCE, the slope's shape and the trees; the year; at 1500, this furrow's line; how they set the slope; the year; at 1970, the houses; who has which turn; the year.
+
+### The Crossing, Mara River (rank 2529)
+
+* Guesses and notes: at 3000 BCE, the banks' shape; which crossing this is; how many animals there are; the year; at 1978, the balloons' places, and the eggs.
+
+### Elsa's Grave, Meru (rank 2530)
+
+* Guesses and notes: at 3000 BCE, the bank, the palms and the animals; the year; at 1959, the camp's look; only two of the cubs are drawn; the place, which is somewhere on this river; at 1961, the grave's exact place, which isn't on the map; its stones; the lion.
+
+### Mawanga, Mfangano Island (rank 2531)
+
+* Guesses and notes: at 3000 BCE, the rock's shape; the year; at 1000 BCE, each circle's place; how many of each there are; the year; at 2008, the sign and the rail; the year, which is the island museum's.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

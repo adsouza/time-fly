@@ -1837,6 +1837,12 @@ Gomera; Walking on the Wadden Sea; The Old Lighthouse, Sulina; The Pelicans of S
 Bison of Mount Fisht. All eleven are in one module. The models are in
 [`world/fern/`](../../crates/timefly_landmarks_frangistan/src/world/fern/mod.rs).
 
+**Forests, rivers and caves of Kenya (ranks 2521 to 2531)** is the one hundredth group: The Herons' Wood, Tana Delta;
+Noomotio Hill, Amboseli; Sheldrick Falls, Shimba Hills; Ngangao Forest, Taita Hills; Fischer's Tower, Hell's Gate;
+Mama Mutere, Kakamega Forest; Panga ya Saidi; The Marakwet Furrows, Tot; The Crossing, Mara River; Elsa's Grave, Meru;
+and Mawanga, Mfangano Island. All eleven are in one module. The models are in
+[`world/rift/`](../../crates/timefly_landmarks_africa/src/world/rift/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

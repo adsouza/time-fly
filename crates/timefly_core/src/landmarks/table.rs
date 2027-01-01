@@ -179,6 +179,7 @@ use std::sync::LazyLock;
 /// Cliffs, rocks and bogs from Ireland to Corsica: 2489–2498.
 /// Peaks, falls and caves from the Jungfrau to Lapland: 2499–2509.
 /// Old woods, dunes and wetlands of Europe: 2510–2520.
+/// Forests, rivers and caves of Kenya: 2521–2531.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

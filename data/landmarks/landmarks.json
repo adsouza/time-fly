@@ -249561,6 +249561,834 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tana-delta",
+      "outside_city": true,
+      "rank": 2521,
+      "group": "tana-delta",
+      "name": "The Herons' Wood, Tana Delta",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.49572,
+        40.32914
+      ],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [
+          362,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tana-delta",
+            "phase": "quiet"
+          },
+          "caption": "the river's got as far as this and it's forgotten what it came for. So it's lying down. There are hippos in it, and they've forgotten as well",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tana_Delta (the delta; the Pokomo, who farm, and the Orma, who keep cattle; the Ramsar site of 2012)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the trees, the pools and the animals; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tana-delta",
+            "phase": "rice"
+          },
+          "caption": "some people grow rice and some people have got cows. The cows would like some rice. They've been talking about it for three hundred years, and it's nearly settled",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tana_Delta (the delta; the Pokomo, who farm, and the Orma, who keep cattle; the Ramsar site of 2012)",
+            "Builder's estimates: where the houses and fields are; the year"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tana-delta",
+            "phase": "ramsar"
+          },
+          "caption": "there's one small wood, and every heron there is wants to be in it. They've all got their elbows out. A person's come up a ladder to count them, and they've lost count, and they've gone back to one",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tana_Delta (the delta; the Pokomo, who farm, and the Orma, who keep cattle; the Ramsar site of 2012)",
+            "https://whc.unesco.org/en/tentativelists/state=ke (Kenya's Tentative List)",
+            "Builder's estimates: the wood's place, the ladder and how many birds there are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amboseli-noomotio",
+      "outside_city": true,
+      "rank": 2522,
+      "group": "amboseli-noomotio",
+      "name": "Noomotio Hill, Amboseli",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.67236,
+        37.2383
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "amboseli-noomotio",
+            "phase": "quiet"
+          },
+          "caption": "the elephants are up to their tummies in a salad. It's the snow off that big mountain. It goes under the ground and comes up here, and nobody's told them, so they think it's just nice",
+          "top_m": 32.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amboseli_National_Park (the reserve of 1906, the park of 1974 and the elephants)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the swamp's outline and the elephants' places; the year"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amboseli-noomotio",
+            "phase": "dust"
+          },
+          "caption": "the cows have come for a drink. The elephants have moved up. Everyone's a bit pink, because of the dust, and nobody's mentioned it",
+          "top_m": 32.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amboseli_National_Park (the reserve of 1906, the park of 1974 and the elephants)",
+            "Builder's estimates: the cows, the people and the year"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amboseli-noomotio",
+            "phase": "names"
+          },
+          "caption": "they've all got names now. A lady called Cynthia looked at their ears until she knew who was who, and that one's Echo. People climb up here to look, because it's nearly the only place you're let out",
+          "top_m": 36.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amboseli_National_Park (the reserve of 1906, the park of 1974 and the elephants)",
+            "https://en.wikipedia.org/wiki/Echo_(elephant) (Cynthia Moss, who began in the early 1970s; Echo died in 2009)",
+            "Builder's estimates: the roof and the steps; when they were built; which one is Echo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheldrick-falls",
+      "outside_city": true,
+      "rank": 2523,
+      "group": "sheldrick-falls",
+      "name": "Sheldrick Falls, Shimba Hills",
+      "category": "Natural landmarks",
+      "anchor": [
+        -4.28523,
+        39.43129
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          210,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sheldrick-falls",
+            "phase": "quiet"
+          },
+          "caption": "there's a waterfall, and it's making a tremendous noise about it, and there isn't anybody here. I clapped",
+          "top_m": 52.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shimba_Hills_National_Reserve (the sable, the forest and the falls, 25 m high)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the cliff's shape, the trees and the animals; the year"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sheldrick-falls",
+            "phase": "found"
+          },
+          "caption": "a man called David's flown over and looked down and seen it. So it's his now. It's got his name on. The sable antelopes saw it first, but they didn't say",
+          "top_m": 63.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shimba_Hills_National_Reserve (the sable, the forest and the falls, 25 m high)",
+            "https://whc.unesco.org/en/tentativelists/state=ke (Kenya's Tentative List)",
+            "Builder's estimates: the plane; the year, which is the reserve's"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sheldrick-falls",
+            "phase": "swim"
+          },
+          "caption": "you walk down through the trees with a man who's got a gun, in case of elephants, and then you go in with your socks on. It's cold. You can't hear anybody say so",
+          "top_m": 52.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shimba_Hills_National_Reserve (the sable, the forest and the falls, 25 m high)",
+            "Builder's estimates: the people and the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ngangao-forest",
+      "outside_city": true,
+      "rank": 2524,
+      "group": "ngangao-forest",
+      "name": "Ngangao Forest, Taita Hills",
+      "category": "Natural landmarks",
+      "anchor": [
+        -3.3626,
+        38.34294
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          250,
+          330
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ngangao-forest",
+            "phase": "quiet"
+          },
+          "caption": "the hill's high enough to have its own cloud. It comes up in the morning and waters everything and goes home. There's a small brown bird who's never been down, and doesn't see why you would",
+          "top_m": 63.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taita_Hills (the forests left on the hilltops, and the birds that live nowhere else)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the hill's shape and the trees; the year"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ngangao-forest",
+            "phase": "farms"
+          },
+          "caption": "the fields have started coming up the hill. They stop for a rest, and then there's another one. The bird's moved up a bit",
+          "top_m": 63.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taita_Hills (the forests left on the hilltops, and the birds that live nowhere else)",
+            "Builder's estimates: the fields, the huts and the year"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ngangao-forest",
+            "phase": "small"
+          },
+          "caption": "this is all the wood that's left, and it's the only place for that bird and two of its friends. People have come up to plant some more trees. The bird's watching how they do it",
+          "top_m": 63.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taita_Hills (the forests left on the hilltops, and the birds that live nowhere else)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses, the people and the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischers-tower",
+      "outside_city": true,
+      "rank": 2525,
+      "group": "fischers-tower",
+      "name": "Fischer's Tower, Hell's Gate",
+      "category": "Natural landmarks",
+      "anchor": [
+        -0.85953,
+        36.36251
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          186,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "fischers-tower",
+            "phase": "quiet"
+          },
+          "caption": "it's the inside of a volcano. The outside's gone. It's standing in a field with some zebras, and it doesn't like to ask",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hell%27s_Gate_National_Park (Fischer's Tower, Gustav Fischer in 1883, the park of 1984, the bicycles)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the rock's shape and the trees; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fischers-tower",
+            "phase": "girl"
+          },
+          "caption": "they say it's a girl. She was off to get married, and they told her don't look back, and she only wanted one look at the house. Now she's a rock. I think that's a bit much",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hell%27s_Gate_National_Park (Fischer's Tower, Gustav Fischer in 1883, the park of 1984, the bicycles)",
+            "Builder's estimates: the people, and when the story was first told"
+          ]
+        },
+        {
+          "from": 1883,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fischers-tower",
+            "phase": "fischer"
+          },
+          "caption": "a man called Gustav's stopped here with his tents. It's been here for ever, and she's got a whole story, and they've called it after him",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hell%27s_Gate_National_Park (Fischer's Tower, Gustav Fischer in 1883, the park of 1984, the bicycles)",
+            "Builder's estimates: the tents' places"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fischers-tower",
+            "phase": "film"
+          },
+          "caption": "you can come in here on a bicycle. There are buffalo, and there isn't a fence, and the man at the gate said have a nice time. Somebody's halfway up her on a rope. She's being very good",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hell%27s_Gate_National_Park (Fischer's Tower, Gustav Fischer in 1883, the park of 1984, the bicycles)",
+            "Builder's estimates: the track, the bicycles and the climber"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mama-mutere",
+      "outside_city": true,
+      "rank": 2526,
+      "group": "mama-mutere",
+      "name": "Mama Mutere, Kakamega Forest",
+      "category": "Natural landmarks",
+      "anchor": [
+        0.24097,
+        34.86605
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1714,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mama-mutere",
+            "phase": "young"
+          },
+          "caption": "this tree's only small. All the others are leaning over it. It hasn't said anything, but it's got a look",
+          "top_m": 28.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakamega_Forest (the forest and its animals)",
+            "https://whc.unesco.org/en/tentativelists/state=ke (Kenya's Tentative List)",
+            "Builder's estimates: the year, from the age people gave her: about 300"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mama-mutere",
+            "phase": "holding"
+          },
+          "caption": "she's the biggest one now. They call her Mama, and it takes eight people to get all the way round for a hug. The monkeys think the people are stuck",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakamega_Forest (the forest and its animals)",
+            "Builder's estimates: her height and shape, the people and the year"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mama-mutere",
+            "phase": "fallen"
+          },
+          "caption": "she's fallen over. It was June, and it was night, and nobody saw. There's a big hole in the roof and the sun's come in, and about four hundred very small trees have all put their hands up",
+          "top_m": 28.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakamega_Forest (the forest and its animals)",
+            "Builder's estimates: which way she fell, that it was at night, and the small trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panga-ya-saidi",
+      "outside_city": true,
+      "rank": 2527,
+      "group": "panga-ya-saidi",
+      "name": "Panga ya Saidi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -3.68476,
+        39.74867
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          88,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -23974,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "panga-ya-saidi",
+            "phase": "child"
+          },
+          "caption": "there's a child asleep under the floor. Somebody tucked them in, on their side, with something soft under their head. It was fifty thousand years ago already, so everyone here walks round that bit without knowing why",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panga_ya_Saidi (the cave; the child of two or three, buried 78,000 years ago; the digs)",
+            "Builder's estimates: the cave's shape, the people and the fire; that they walked round it; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "panga-ya-saidi",
+            "phase": "kaya"
+          },
+          "caption": "you can come in if you've got something to say to somebody who isn't here any more. They bring a pot and some cloth. You go out backwards",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panga_ya_Saidi (the cave; the child of two or three, buried 78,000 years ago; the digs)",
+            "https://whc.unesco.org/en/tentativelists/state=ke (Kenya's Tentative List)",
+            "Builder's estimates: the pots and the flags; how you go out; the year"
+          ]
+        },
+        {
+          "from": 2013,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "panga-ya-saidi",
+            "phase": "dig"
+          },
+          "caption": "they've dug very slowly, with paintbrushes, and they've found the child. They wrapped the whole lot up in plaster and carried it out like a cake. They've called them Mtoto. It only means child. It's the right name, though",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panga_ya_Saidi (the cave; the child of two or three, buried 78,000 years ago; the digs)",
+            "Builder's estimates: the dig's place in the cave, and the table"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marakwet-furrows",
+      "outside_city": true,
+      "rank": 2528,
+      "group": "marakwet-furrows",
+      "name": "The Marakwet Furrows, Tot",
+      "category": "Engineering landmarks",
+      "anchor": [
+        1.19,
+        35.63
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          266,
+          206
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "marakwet-furrows",
+            "phase": "quiet"
+          },
+          "caption": "the water's all up there and the good ground's all down here. They can see each other. It's nobody's fault",
+          "top_m": 51.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Marakwet_people (the furrows)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the slope's shape and the trees; the year"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "marakwet-furrows",
+            "phase": "dug"
+          },
+          "caption": "they've made the water walk along the side of the mountain. It's just a ditch, with stones and leaves, and where there isn't any mountain it goes along a log. Nobody had a ruler. They let some water go and looked where it went",
+          "top_m": 51.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Marakwet_people (the furrows)",
+            "https://whc.unesco.org/en/tentativelists/state=ke (Kenya's Tentative List)",
+            "Builder's estimates: this furrow's line; how they set the slope; the year"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "marakwet-furrows",
+            "phase": "now"
+          },
+          "caption": "it still goes. Everybody gets a turn with the water, and some of the turns are in the middle of the night, and you have to go and stand there in your coat and turn a stone over",
+          "top_m": 51.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Marakwet_people (the furrows)",
+            "https://whc.unesco.org/en/tentativelists/state=ke (Kenya's Tentative List)",
+            "Builder's estimates: the houses; who has which turn; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mara-crossing",
+      "outside_city": true,
+      "rank": 2529,
+      "group": "mara-crossing",
+      "name": "The Crossing, Mara River",
+      "category": "Natural landmarks",
+      "anchor": [
+        -1.52548,
+        35.0325
+      ],
+      "yaw_deg": 9,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mara-crossing",
+            "phase": "quiet"
+          },
+          "caption": "there are a million of them and they all want to go over there. Then the one at the front stops, because of the crocodiles, and says after you. It can take all day. They only came for the grass, and it's the same grass",
+          "top_m": 14.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maasai_Mara (the sanctuary of 1961, and the crossing each year)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the banks' shape; which crossing this is; how many animals there are; the year"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mara-crossing",
+            "phase": "balloon"
+          },
+          "caption": "some people are watching out of a balloon. They got up at four in the morning, and they've each got a boiled egg. The one at the front's looked up, and now it's got to start deciding all over again",
+          "top_m": 86.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maasai_Mara (the sanctuary of 1961, and the crossing each year)",
+            "Builder's estimates: the balloons' places, and the eggs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elsas-grave",
+      "outside_city": true,
+      "rank": 2530,
+      "group": "elsas-grave",
+      "name": "Elsa's Grave, Meru",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        0.0455,
+        38.34678
+      ],
+      "yaw_deg": 216,
+      "footprint": {
+        "rect": [
+          170,
+          134
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "elsas-grave",
+            "phase": "quiet"
+          },
+          "caption": "it's hot, and there's a river, and some palm trees are standing by it listening. I sat down. I don't think it's waiting for anything",
+          "top_m": 13.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elsa_the_lioness (born in 1956, freed by Joy and George Adamson, died in January 1961)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the bank, the palms and the animals; the year"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elsas-grave",
+            "phase": "cub"
+          },
+          "caption": "there's a lion in the camp, and nobody's running. She's called Elsa. They taught her how to be a lion, out of a book I think, and she's gone off and had three of her own, and she's brought them round to show",
+          "top_m": 13.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elsa_the_lioness (born in 1956, freed by Joy and George Adamson, died in January 1961)",
+            "https://www.nation.co.ke/lifestyle/saturday/Tracing-Elsas-tracks/1216-2935856-t9s8odz/index.html (the grave near the bank of the Ura, and its hard stone)",
+            "Builder's estimates: the camp's look; only two of the cubs are drawn; the place, which is somewhere on this river"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elsas-grave",
+            "phase": "grave"
+          },
+          "caption": "Elsa's under these stones. She was only five. They fired their guns in the air for her, and then it was quiet. Joy's here too now, a bit of her. A lion comes by sometimes. It doesn't know. It just likes the shade",
+          "top_m": 13.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elsa_the_lioness (born in 1956, freed by Joy and George Adamson, died in January 1961)",
+            "https://www.nation.co.ke/lifestyle/saturday/Tracing-Elsas-tracks/1216-2935856-t9s8odz/index.html (the grave near the bank of the Ura, and its hard stone)",
+            "Builder's estimates: the grave's exact place, which isn't on the map; its stones; the lion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mfangano-mawanga",
+      "outside_city": true,
+      "rank": 2531,
+      "group": "mfangano-mawanga",
+      "name": "Mawanga, Mfangano Island",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -0.4597,
+        34.0079
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          72,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mfangano-mawanga",
+            "phase": "quiet"
+          },
+          "caption": "it's a rock that leans over, like somebody reading your letter. It's dry underneath. You can see the whole lake, and the lake can see you",
+          "top_m": 19.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6682 (the paintings of Mfangano)",
+            "Builder's estimates: the rock's shape; the year"
+          ]
+        },
+        {
+          "from": -1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mfangano-mawanga",
+            "phase": "rain"
+          },
+          "caption": "somebody's painted circles. The red ones are to ask for rain. The white ones are to ask for no rain, for people you don't like. I've counted, and it's about even",
+          "top_m": 19.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6682 (the paintings of Mfangano)",
+            "https://africanrockart.org/ (the Suba Gude booklet of 2018: red circles for rain, white ones to send a drought to enemies; the men's part and the women's; visitors help pay for a school)",
+            "Builder's estimates: each circle's place; how many of each there are; the year"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mfangano-mawanga",
+            "phase": "now"
+          },
+          "caption": "you can come and see it if you ask. One side's for the men and one side's for the ladies, and there's a small bit for an old lady who tells the other ones what to do. They've built a school with the ticket money",
+          "top_m": 19.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6682 (the paintings of Mfangano)",
+            "https://africanrockart.org/ (the Suba Gude booklet of 2018: red circles for rain, white ones to send a drought to enemies; the men's part and the women's; visitors help pay for a school)",
+            "Builder's estimates: the sign and the rail; the year, which is the island museum's"
+          ]
+        }
+      ]
     }
   ]
 }

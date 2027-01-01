@@ -47,7 +47,7 @@ pub(super) fn folk(s: &mut Site, all: &[(f32, f32)], lo: f32) {
     if s.near() {
         for (i, &(x, z)) in all.iter().enumerate() {
             s.figure(
-                COATS[i % 5],
+                COATS[(i + (7.3 * x + 300.) as usize + (3.1 * z + 300.) as usize) % 5],
                 Vec2::new(x, z),
                 lo,
                 1.6 + 0.05 * (i % 3) as f32,
