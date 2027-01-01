@@ -5013,6 +5013,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1700, the date, which is somewhere in the 17th century, and the garden; at 1906, the ducks and the beds; at 1946, the queue; what she asked is told in my own way.
 
+### Modena Cathedral (rank 2414)
+
+* Guesses and notes: at 1184, how high the tower had got; when the lions were found is a guess in the source too; at 1325, the bucket's party in front of the church; at 1622, the number of songs is a poem's twelve parts.
+
+### The Two Towers, Bologna (rank 2415)
+
+* Guesses and notes: at 1185, where the other towers stand and how they looked; at 1398, the wooden top of the tall one; the date is the fire's; at 2023, the red wall and the props.
+
+### The Lanterna, Genoa (rank 2416)
+
+* Guesses and notes: at 1128, how the first tower looked, and the heather; at 1543, the rock is drawn as it is now, after the harbour ate the rest.
+
+### The Este Castle, Ferrara (rank 2417)
+
+* Guesses and notes: at 1385, how the first castle looked; at 1580, the date; the prisoner had been let out by then, but I'm keeping him; at 1874, the date is the year the province bought it.
+
+### The Castle of St George, Mantua (rank 2418)
+
+* Guesses and notes: at 1406, the date, and the moat's size; at 1474, the palace's wings are drawn simply; at 1700, where the hippopotamus stood, and the saying; at 1783, the palace's wings are drawn simply.
+
+### La Rotonda, Vicenza (rank 2419)
+
+* Guesses and notes: at 1569, how far it had got; at 1605, the garden and the cypresses.
+
+### Stupinigi (rank 2420)
+
+* Guesses and notes: at 1733, the stag, who's later than this, and how far the wings had got; at 1827, where he stood, and the bath's shape; at 1919, the date is about when it became a museum; the stag was changed in 1992.
+
+### The Scrovegni Chapel, Padua (rank 2421)
+
+* Guesses and notes: at 1303, the poles, and the palace; at 1305, the palace; why it was built is still argued about; at 1827, the glass box is from about 2000.
+
+### The Botanical Garden, Padua (rank 2422)
+
+* Guesses and notes: at 1545, which beds held what; at 1552, the date; the gates are of 1704 and the glass round the palm is later still; at 2014, which end of it is which; the date.
+
+### Santa Maria delle Grazie, Milan (rank 2423)
+
+* Guesses and notes: at 1469, the dining room's shape; at 1498, the dome's builder isn't known for certain; how he worked was told by a boy who watched; at 1943, how the rubble lay; at 1999, the yard's fountain.
+
+### Crespi d'Adda (rank 2424)
+
+* Guesses and notes: at 1878, how many houses there were yet; at 1908, the number of houses; the castle and the church stand nearer than they do; at 2003, the beans.
+
+### Talponia, Ivrea (rank 2425)
+
+* Guesses and notes: at 1971, the date it was finished, the trees and the little domes.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

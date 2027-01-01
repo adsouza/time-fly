@@ -241686,6 +241686,865 @@
           ]
         }
       ]
+    },
+    {
+      "id": "modena-cathedral",
+      "rank": 2414,
+      "group": "modena-cathedral",
+      "name": "Modena Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        44.64629,
+        10.92554
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          90,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1184,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "modena-cathedral",
+            "phase": "new"
+          },
+          "caption": "when they were digging the hole for it they found two lions. They were Roman, and they were just lying there. So they've got them holding up the porch. They don't look pleased. They'd been asleep",
+          "top_m": 51.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Modena_Cathedral (1099, the Roman lions and the arches)",
+            "https://en.wikipedia.org/wiki/Torre_della_Ghirlandina (86 metres, the floors, the ball of 1319 and the bucket of 1325)",
+            "https://whc.unesco.org/en/list/827",
+            "Builder's estimates: how high the tower had got; when the lions were found is a guess in the source too"
+          ]
+        },
+        {
+          "from": 1325,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "modena-cathedral",
+            "phase": "bucket"
+          },
+          "caption": "there's been a war with Bologna, and they've come back with a bucket. It was on a well. It's a normal bucket. They've put it in the tower, and locked the door",
+          "top_m": 85.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torre_della_Ghirlandina (86 metres, the floors, the ball of 1319 and the bucket of 1325)",
+            "Builder's estimates: the bucket's party in front of the church"
+          ]
+        },
+        {
+          "from": 1622,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "modena-cathedral",
+            "phase": "now"
+          },
+          "caption": "somebody's written twelve songs about the bucket. It's still up there. They haven't given it back. It must be very old by now, for a bucket",
+          "top_m": 85.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torre_della_Ghirlandina (86 metres, the floors, the ball of 1319 and the bucket of 1325)",
+            "https://whc.unesco.org/en/list/827",
+            "Builder's estimates: the number of songs is a poem's twelve parts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bologna-two-towers",
+      "rank": 2415,
+      "group": "bologna-two-towers",
+      "name": "The Two Towers, Bologna",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        44.49428,
+        11.34677
+      ],
+      "yaw_deg": 108,
+      "footprint": {
+        "rect": [
+          126,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1185,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bologna-two-towers",
+            "phase": "many"
+          },
+          "caption": "there are about a hundred of these, and there's nothing in any of them. It's stairs. It's for being higher up than your neighbour. Two of them have got a bridge, right at the top, for being rude from",
+          "top_m": 71.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Asinelli_Tower (the heights, the leans, the bridge between them and October 2023)",
+            "https://en.wikipedia.org/wiki/Towers_of_Bologna (how many there were)",
+            "Builder's estimates: where the other towers stand and how they looked"
+          ]
+        },
+        {
+          "from": 1398,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bologna-two-towers",
+            "phase": "two"
+          },
+          "caption": "that one's sat down in the mud, so they've taken its top off. They won't knock it down, though. It'd be admitting it. The bridge was wood, and it caught fire",
+          "top_m": 100.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Asinelli_Tower (the heights, the leans, the bridge between them and October 2023)",
+            "Builder's estimates: the wooden top of the tall one; the date is the fire's"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bologna-two-towers",
+            "phase": "now"
+          },
+          "caption": "they've shut the little one. They're all standing about looking at it, with their heads on one side. It's going to take ten years to make it not fall over, and it's been not falling over for nine hundred",
+          "top_m": 100.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Asinelli_Tower (the heights, the leans, the bridge between them and October 2023)",
+            "https://whc.unesco.org/en/list/1650",
+            "Builder's estimates: the red wall and the props"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "genoa-lanterna",
+      "outside_city": true,
+      "rank": 2416,
+      "group": "genoa-lanterna",
+      "name": "The Lanterna, Genoa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        44.40456,
+        8.90465
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          108,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1128,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "genoa-lanterna",
+            "phase": "first"
+          },
+          "caption": "they light a fire on top, and it's made of heather, and you've got to carry it up yourself. In a bit there'll be a man called Antonio who does it. His nephew's called Christopher. He's always asking what's past the edge",
+          "top_m": 74.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lighthouse_of_Genoa (the heights, 1128, 1543, and the keeper of 1449)",
+            "Builder's estimates: how the first tower looked, and the heather"
+          ]
+        },
+        {
+          "from": 1543,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "genoa-lanterna",
+            "phase": "now"
+          },
+          "caption": "they've built it again. It's a tower standing on another tower's shoulders, trying to see. It was the tallest one in the world for three hundred years or so, and nobody'd told it, and then nobody told it when it wasn't",
+          "top_m": 109.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lighthouse_of_Genoa (the heights, 1128, 1543, and the keeper of 1449)",
+            "https://whc.unesco.org/en/list/1211",
+            "Builder's estimates: the rock is drawn as it is now, after the harbour ate the rest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "castello-estense",
+      "rank": 2417,
+      "group": "castello-estense",
+      "name": "The Este Castle, Ferrara",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        44.83768,
+        11.61965
+      ],
+      "yaw_deg": 122,
+      "footprint": {
+        "rect": [
+          122,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1385,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "castello-estense",
+            "phase": "new"
+          },
+          "caption": "there was a riot about tax, so the marquis gave them the tax man. Then he went home and thought about it, and built this. It's got water all the way round. He lives in the middle, looking out",
+          "top_m": 31.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castello_Estense (the riot of 1385, the fire of 1544, the moat and the boats)",
+            "Builder's estimates: how the first castle looked"
+          ]
+        },
+        {
+          "from": 1580,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "castello-estense",
+            "phase": "boats"
+          },
+          "caption": "it stopped having to be a castle, so they've given it balconies. They're having a boat race in the moat! It's ladies, from Comacchio, and they're really good at it. There's a man downstairs who's been locked in for years. You can hear him listening",
+          "top_m": 38.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castello_Estense (the riot of 1385, the fire of 1544, the moat and the boats)",
+            "https://whc.unesco.org/en/list/733",
+            "Builder's estimates: the date; the prisoner had been let out by then, but I'm keeping him"
+          ]
+        },
+        {
+          "from": 1874,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "castello-estense",
+            "phase": "now"
+          },
+          "caption": "there's a bus stop. There are fish in the moat. It's just offices, and one of them's got a dungeon under it",
+          "top_m": 38.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castello_Estense (the riot of 1385, the fire of 1544, the moat and the boats)",
+            "https://whc.unesco.org/en/list/733",
+            "Builder's estimates: the date is the year the province bought it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mantua-san-giorgio",
+      "rank": 2418,
+      "group": "mantua-san-giorgio",
+      "name": "The Castle of St George, Mantua",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        45.16072,
+        10.79995
+      ],
+      "yaw_deg": 342,
+      "footprint": {
+        "rect": [
+          118,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1406,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mantua-san-giorgio",
+            "phase": "new"
+          },
+          "caption": "it's got a lake on three sides, and the duke's put it on the fourth",
+          "top_m": 38.2,
+          "sources": [
+            "https://whc.unesco.org/en/list/1287",
+            "Builder's estimates: the date, and the moat's size"
+          ]
+        },
+        {
+          "from": 1474,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mantua-san-giorgio",
+            "phase": "palace"
+          },
+          "caption": "a man called Andrea took nine years to paint one room. There's a hole in the ceiling with people looking down through it, and laughing. It isn't a hole. I flew into it",
+          "top_m": 38.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ducal_Palace,_Mantua (Mantegna's room, the rooms and the hippopotamus)",
+            "https://whc.unesco.org/en/list/1287",
+            "Builder's estimates: the palace's wings are drawn simply"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mantua-san-giorgio",
+            "phase": "hippo"
+          },
+          "caption": "there's a stuffed hippopotamus in there, and they've put a dead duke on it. A real one, standing up. He's from before. Whoever moves him loses the palace, it's said, and then they moved him, and they lost the palace",
+          "top_m": 38.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ducal_Palace,_Mantua (Mantegna's room, the rooms and the hippopotamus)",
+            "Builder's estimates: where the hippopotamus stood, and the saying"
+          ]
+        },
+        {
+          "from": 1783,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mantua-san-giorgio",
+            "phase": "now"
+          },
+          "caption": "the hippopotamus went to live in a museum. There are five hundred rooms, or a thousand. People have counted, and they came out in a different place",
+          "top_m": 38.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ducal_Palace,_Mantua (Mantegna's room, the rooms and the hippopotamus)",
+            "https://whc.unesco.org/en/list/1287",
+            "Builder's estimates: the palace's wings are drawn simply"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "villa-la-rotonda",
+      "rank": 2419,
+      "group": "villa-la-rotonda",
+      "name": "La Rotonda, Vicenza",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        45.53151,
+        11.56032
+      ],
+      "yaw_deg": 44,
+      "footprint": {
+        "rect": [
+          78,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1569,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "villa-la-rotonda",
+            "phase": "building"
+          },
+          "caption": "it's for a man who used to work for the pope, and now he doesn't. It's got four fronts, so he can sit in the sun, and then get up and sit in the sun again",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Villa_La_Rotonda (the four fronts, the turned plan and the dome)",
+            "Builder's estimates: how far it had got"
+          ]
+        },
+        {
+          "from": 1605,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "villa-la-rotonda",
+            "phase": "now"
+          },
+          "caption": "every side's the front. I went out of the front door and in at the front door. The man who drew it wanted a big round top, and he died, and the next man did a flat one, and said it was like that in Rome. There's a copy in Louisiana, and that's a court",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Villa_La_Rotonda (the four fronts, the turned plan and the dome)",
+            "https://whc.unesco.org/en/list/712",
+            "Builder's estimates: the garden and the cypresses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stupinigi",
+      "rank": 2420,
+      "group": "stupinigi",
+      "name": "Stupinigi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        44.99527,
+        7.60453
+      ],
+      "yaw_deg": 309,
+      "footprint": {
+        "rect": [
+          192,
+          188
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1733,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stupinigi",
+            "phase": "new"
+          },
+          "caption": "it's a hut for hunting in. That's what they call it. It's got a stag on the roof, and he's very calm, because everybody's looking the other way",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palazzina_di_caccia_of_Stupinigi (the plan, 1729 to 1733 and the stag)",
+            "Builder's estimates: the stag, who's later than this, and how far the wings had got"
+          ]
+        },
+        {
+          "from": 1827,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "stupinigi",
+            "phase": "elephant"
+          },
+          "caption": "somebody's given the king an elephant! He's called Fritz. They've dug him a bath. He has bread, and sugar water, and wine, and he dances if there's music. I don't want to talk about what happens later",
+          "top_m": 33.0,
+          "sources": [
+            "https://www.piemonteitalia.eu/en/node/50948 (Fritz, from 1827)",
+            "https://en.wikipedia.org/wiki/Palazzina_di_caccia_of_Stupinigi (the plan, 1729 to 1733 and the stag)",
+            "Builder's estimates: where he stood, and the bath's shape"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "stupinigi",
+            "phase": "now"
+          },
+          "caption": "a hundred and thirty-seven rooms, and nobody's asleep in any of them. The stag on top's a copy. The real one's gone indoors. He'd been out for two hundred years",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palazzina_di_caccia_of_Stupinigi (the plan, 1729 to 1733 and the stag)",
+            "https://whc.unesco.org/en/list/823",
+            "Builder's estimates: the date is about when it became a museum; the stag was changed in 1992"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scrovegni-chapel",
+      "rank": 2421,
+      "group": "scrovegni-chapel",
+      "name": "The Scrovegni Chapel, Padua",
+      "category": "Religious buildings",
+      "anchor": [
+        45.41187,
+        11.87949
+      ],
+      "yaw_deg": 64,
+      "footprint": {
+        "rect": [
+          94,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1303,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "scrovegni-chapel",
+            "phase": "building"
+          },
+          "caption": "there's a man called Giotto in there, with forty people and a lot of blue. Everyone in his pictures has got a face like they've just been told something. Nobody'd done that. They used to all just look at you",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Scrovegni_Chapel (the sizes, the dates, the palace and the quarter of an hour)",
+            "Builder's estimates: the poles, and the palace"
+          ]
+        },
+        {
+          "from": 1305,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "scrovegni-chapel",
+            "phase": "new"
+          },
+          "caption": "six hundred and twenty-five days! It's got a sky on the ceiling. The man who paid for it's in it, handing it over, quite small. His dad lent people money, and it's thought that's what it's for",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Scrovegni_Chapel (the sizes, the dates, the palace and the quarter of an hour)",
+            "https://whc.unesco.org/en/list/1623",
+            "Builder's estimates: the palace; why it was built is still argued about"
+          ]
+        },
+        {
+          "from": 1827,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "scrovegni-chapel",
+            "phase": "now"
+          },
+          "caption": "they knocked the palace down for the bricks, and then nearly this. Now you've got to sit in a glass box for a quarter of an hour before they let you in, till you're dry. You get another quarter of an hour. It's all still going on in there",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Scrovegni_Chapel (the sizes, the dates, the palace and the quarter of an hour)",
+            "https://whc.unesco.org/en/list/1623",
+            "Builder's estimates: the glass box is from about 2000"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "padua-botanical-garden",
+      "rank": 2422,
+      "group": "padua-botanical-garden",
+      "name": "The Botanical Garden, Padua",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        45.39856,
+        11.88085
+      ],
+      "yaw_deg": 15,
+      "footprint": {
+        "rect": [
+          106,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1545,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "padua-botanical-garden",
+            "phase": "new"
+          },
+          "caption": "it's a school, and all the teachers are plants. That one's for coughs. That one's for stopping",
+          "top_m": 13.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Botanical_Garden_of_Padua (the circle, the thieves, the palm and the glasshouse)",
+            "Builder's estimates: which beds held what"
+          ]
+        },
+        {
+          "from": 1552,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "padua-botanical-garden",
+            "phase": "wall"
+          },
+          "caption": "people kept coming over at night with a bag. So they've put a wall round it. If you took a leaf you could get sent to prison, or to somewhere else altogether",
+          "top_m": 13.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Botanical_Garden_of_Padua (the circle, the thieves, the palm and the glasshouse)",
+            "Builder's estimates: the date; the gates are of 1704 and the glass round the palm is later still"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "padua-botanical-garden",
+            "phase": "now"
+          },
+          "caption": "that palm's been here since 1585. A man called Goethe looked at it for a long time and went away and had an idea, and it was quite a good one. They've got a new greenhouse, and it's four different weathers, and you just walk through",
+          "top_m": 13.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Botanical_Garden_of_Padua (the circle, the thieves, the palm and the glasshouse)",
+            "https://whc.unesco.org/en/list/824",
+            "Builder's estimates: which end of it is which; the date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "santa-maria-delle-grazie",
+      "rank": 2423,
+      "group": "santa-maria-delle-grazie",
+      "name": "Santa Maria delle Grazie, Milan",
+      "category": "Religious buildings",
+      "anchor": [
+        45.46594,
+        9.17122
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          106,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1469,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "santa-maria-delle-grazie",
+            "phase": "new"
+          },
+          "caption": "it's for some monks. It's quite plain. They like it",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Maria_delle_Grazie,_Milan (Solari, the dome, and 15 August 1943)",
+            "Builder's estimates: the dining room's shape"
+          ]
+        },
+        {
+          "from": 1498,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santa-maria-delle-grazie",
+            "phase": "dinner"
+          },
+          "caption": "the duke's changed his mind about the end, so it's got a big round one. There's a man called Leonardo doing the monks' dining room. Some days he comes in, looks at it, does one bit of a hand, and goes home",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Maria_delle_Grazie,_Milan (Solari, the dome, and 15 August 1943)",
+            "https://whc.unesco.org/en/list/93",
+            "Builder's estimates: the dome's builder isn't known for certain; how he worked was told by a boy who watched"
+          ]
+        },
+        {
+          "from": 1943,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "santa-maria-delle-grazie",
+            "phase": "bombed"
+          },
+          "caption": "a bomb fell on the dinner. The roof's gone, and that wall's gone. But somebody had put sandbags all the way up the other one. They've been standing there looking at the sandbags. Nobody wants to be the one to look behind",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Maria_delle_Grazie,_Milan (Solari, the dome, and 15 August 1943)",
+            "https://whc.unesco.org/en/list/93",
+            "Builder's estimates: how the rubble lay"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "santa-maria-delle-grazie",
+            "phase": "now"
+          },
+          "caption": "it's still there! It took twenty-one years to clean. You can go in for fifteen minutes. He'd started coming off the wall when he was twenty, so he's very faint, and everyone in it's still saying, is it me",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Maria_delle_Grazie,_Milan (Solari, the dome, and 15 August 1943)",
+            "https://whc.unesco.org/en/list/93",
+            "Builder's estimates: the yard's fountain"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crespi-dadda",
+      "rank": 2424,
+      "group": "crespi-dadda",
+      "name": "Crespi d'Adda",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        45.5958,
+        9.53533
+      ],
+      "yaw_deg": 352,
+      "footprint": {
+        "rect": [
+          208,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1878,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crespi-dadda",
+            "phase": "new"
+          },
+          "caption": "there wasn't anything here, just two rivers that hadn't met yet. Mr Crespi's put a mill in the corner",
+          "top_m": 53.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Crespi_d%27Adda (the mill, the houses, the church, the castle and the tomb)",
+            "Builder's estimates: how many houses there were yet"
+          ]
+        },
+        {
+          "from": 1908,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "crespi-dadda",
+            "phase": "town"
+          },
+          "caption": "everybody's got half a house and a garden, and there are electric lights in the street, and it's the first place in Italy that has. There's a school, a bath, and a church, and a graveyard. You needn't ever go anywhere else. I think that might be the idea",
+          "top_m": 53.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Crespi_d%27Adda (the mill, the houses, the church, the castle and the tomb)",
+            "https://whc.unesco.org/en/list/730",
+            "Builder's estimates: the number of houses; the castle and the church stand nearer than they do"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "crespi-dadda",
+            "phase": "now"
+          },
+          "caption": "it's shut. It's very quiet. It's mostly the children of the people who worked here, and they've still got the beans in",
+          "top_m": 53.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Crespi_d%27Adda (the mill, the houses, the church, the castle and the tomb)",
+            "https://whc.unesco.org/en/list/730",
+            "Builder's estimates: the beans"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ivrea-talponia",
+      "outside_city": true,
+      "rank": 2425,
+      "group": "ivrea-talponia",
+      "name": "Talponia, Ivrea",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        45.45905,
+        7.86742
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          186,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ivrea-talponia",
+            "phase": "now"
+          },
+          "caption": "they make typewriters here, and they asked for some flats, and somebody's hidden them. They're under there. That's the roof, what you're standing on. Everybody calls it Moletown. In the front it's all window, and it's just them and the trees",
+          "top_m": 13.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Western_Residential_Unit (seventy metres, two floors and the hill)",
+            "https://whc.unesco.org/en/list/1538",
+            "Builder's estimates: the date it was finished, the trees and the little domes"
+          ]
+        }
+      ]
     }
   ]
 }

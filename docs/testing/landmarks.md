@@ -1313,6 +1313,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2411 | Cromford Mill, 53.1089, -1.5559 | From 1772: one tall mill with a wheel. From 1790: several mills round a yard. From 1929: low walls where one mill stood, and two floors gone from another. |
 | 2412 | New Lanark, 55.66318, -3.78127 | From 1786: mills beside a river with a wheel. From 1817: a long row of mills with a school. From 1968: the same with no smoke. |
 | 2413 | Hill Top, Near Sawrey, 54.35175, -2.97056 | From 1700: a small grey farmhouse. From 1906: the house with a new wing, a garden and ducks. From 1946: the same with a queue. |
+| 2414 | Modena Cathedral, 44.64629, 10.92554 | From 1184: a white church with a low tower. From 1325: the same with a crowd round a bucket. From 1622: a tall white leaning tower with a spire. |
+| 2415 | The Two Towers, Bologna, 44.49428, 11.34677 | From 1185: two leaning towers among many others. From 1398: a tall leaning tower beside a short one. From 2023: the short one behind a fence of containers. |
+| 2416 | The Lanterna, Genoa, 44.40456, 8.90465 | From 1128: a low tower with a fire on top, on a rock. From 1543: a tall two-part lighthouse. |
+| 2417 | The Este Castle, Ferrara, 44.83768, 11.61965 | From 1385: a brick castle with four towers in a moat. From 1580: white balconies and small roofs on the towers, and boats. From 1874: the same with no boats. |
+| 2418 | The Castle of St George, Mantua, 45.16072, 10.79995 | From 1406: a square brick castle in a moat. From 1474: a palace beside it. From 1700: a skin of a hippopotamus on show. From 1783: the same without it. |
+| 2419 | La Rotonda, Vicenza, 45.53151, 11.56032 | From 1569: a house with four porches and no dome. From 1605: a pale house with a low dome and four porches. |
+| 2420 | Stupinigi, 44.99527, 7.60453 | From 1733: a wide hunting palace with a stag on its dome. From 1827: an elephant in the yard. From 1919: the palace with visitors. |
+| 2421 | The Scrovegni Chapel, Padua, 45.41187, 11.87949 | From 1303: a small brick chapel in scaffolding. From 1305: the chapel beside a palace. From 1827: the chapel alone among trees. |
+| 2422 | The Botanical Garden, Padua, 45.39856, 11.88085 | From 1545: a round garden in squares. From 1552: a round wall about it. From 2014: glass houses beside it. |
+| 2423 | Santa Maria delle Grazie, Milan, 45.46594, 9.17122 | From 1469: a brick church with a long low roof. From 1498: a big many-sided dome at its end. From 1943: the dining room's walls down and one held up by sandbags. From 1999: the whole church again. |
+| 2424 | Crespi d'Adda, 45.5958, 9.53533 | From 1878: a cotton mill with a chimney. From 1908: rows of small houses beside it. From 2003: the mill with no smoke. |
+| 2425 | Talponia, Ivrea, 45.45905, 7.86742 | From 1971: a half circle of glass fronts under grass. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

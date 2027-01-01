@@ -40242,17 +40242,214 @@
         "fitted": 3,
         "wings": 12
       }
+    },
+    "model-modena": {
+      "first_pack": 5365,
+      "packs": 2,
+      "buildings": 23397,
+      "heights": {
+        "reported": 6561,
+        "floors": 349,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16654,
+        "default": 7,
+        "podium": 2,
+        "part_height": 82,
+        "part_floors": 12
+      },
+      "street_fits": {
+        "large": 477,
+        "conflicts": 67,
+        "fitted": 51,
+        "wings": 235
+      }
+    },
+    "model-bologna": {
+      "first_pack": 5367,
+      "packs": 1,
+      "buildings": 5200,
+      "heights": {
+        "reported": 1910,
+        "floors": 444,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2872,
+        "default": 1,
+        "podium": 12,
+        "part_floors": 88
+      },
+      "street_fits": {
+        "large": 118,
+        "conflicts": 23,
+        "fitted": 17,
+        "wings": 71
+      }
+    },
+    "model-genoa": {
+      "first_pack": 5368,
+      "packs": 2,
+      "buildings": 17268,
+      "heights": {
+        "reported": 139,
+        "floors": 11235,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4793,
+        "default": 17,
+        "part_floors": 3816,
+        "part_height": 113,
+        "podium": 51
+      },
+      "street_fits": {
+        "large": 178,
+        "conflicts": 88,
+        "fitted": 64,
+        "wings": 283
+      }
+    },
+    "model-ferrara": {
+      "first_pack": 5370,
+      "packs": 2,
+      "buildings": 16809,
+      "heights": {
+        "reported": 8663,
+        "floors": 107,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8113,
+        "default": 14,
+        "part_height": 160,
+        "podium": 15,
+        "part_floors": 23
+      },
+      "street_fits": {
+        "large": 346,
+        "conflicts": 137,
+        "fitted": 31,
+        "wings": 158
+      }
+    },
+    "model-mantua": {
+      "first_pack": 5372,
+      "packs": 2,
+      "buildings": 18461,
+      "heights": {
+        "reported": 10660,
+        "floors": 74,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7814,
+        "default": 6,
+        "part_floors": 5,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 235,
+        "conflicts": 39,
+        "fitted": 33,
+        "wings": 128
+      }
+    },
+    "model-vicenza": {
+      "first_pack": 5374,
+      "packs": 3,
+      "buildings": 34292,
+      "heights": {
+        "reported": 9010,
+        "floors": 127,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 25252,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 239,
+        "conflicts": 43,
+        "fitted": 35,
+        "wings": 140
+      }
+    },
+    "model-stupinigi": {
+      "first_pack": 5377,
+      "packs": 2,
+      "buildings": 16892,
+      "heights": {
+        "reported": 11808,
+        "floors": 1177,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4182,
+        "default": 14,
+        "part_floors": 12,
+        "podium": 2,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 536,
+        "conflicts": 107,
+        "fitted": 83,
+        "wings": 376
+      }
+    },
+    "model-padua": {
+      "first_pack": 5379,
+      "packs": 1,
+      "buildings": 1989,
+      "heights": {
+        "reported": 469,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1522,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 7
+      }
+    },
+    "model-crespi-dadda": {
+      "first_pack": 5380,
+      "packs": 2,
+      "buildings": 19023,
+      "heights": {
+        "reported": 13713,
+        "floors": 455,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4950,
+        "default": 26,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 429,
+        "conflicts": 53,
+        "fitted": 42,
+        "wings": 164
+      }
+    },
+    "model-ivrea": {
+      "first_pack": 5382,
+      "packs": 1,
+      "buildings": 11751,
+      "heights": {
+        "reported": 7217,
+        "floors": 34,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4575,
+        "default": 43
+      },
+      "street_fits": {
+        "large": 116,
+        "conflicts": 49,
+        "fitted": 29,
+        "wings": 147
+      }
     }
   },
-  "buildings": 65839328,
-  "records": 66936617,
-  "bytes": 579234480,
+  "buildings": 66004410,
+  "records": 67106037,
+  "bytes": 580782317,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 379318,
-    "conflicts": 133942,
-    "fitted": 101844,
-    "wings": 475368
+    "large": 382000,
+    "conflicts": 134549,
+    "fitted": 102230,
+    "wings": 477077
   }
 }
