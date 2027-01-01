@@ -7,8 +7,8 @@
 //! (behind the loading screen), a tiny stand-in region is drawn through a camera built like the
 //! region camera:
 //!
-//! - **Without a graphics card.** WebGL's software driver gets stand-ins without triangles
-//!   ([`builds_shaders_slowly_at_first_draw`]).
+//! - **Without a graphics card.** Browser software drivers (WebGL and WebGPU) get stand-ins
+//!   without triangles ([`builds_shaders_slowly_at_first_draw`]).
 //! - **Same keys.** The terrain, sea and sky materials come from the same constructors as the
 //!   real ones; the meshes have the same vertex layout (positions only, and for the terrain also
 //!   the marked layout of a patch without holes, `crate::terrain::holes`) and topology; the camera
@@ -158,17 +158,25 @@ pub const CLEAN_FRAMES: u32 = 3;
 /// Frames between switching the warm-up's camera and shadows off and despawning it.
 pub const RETIRE_FRAMES: u32 = 3;
 
-/// Whether this adapter is OpenGL without a graphics card. Such a driver makes the machine code
-/// of a shader at its first draw, and every later call waits for it: the region's large shaders
-/// held Chrome's software WebGL for about 100 s behind the loading screen, for one pixel each.
-/// There the stand-ins have no triangles, so their pipelines are made and checked as everywhere
-/// else, and each shader's machine code waits for the region that first draws it.
+/// Whether this adapter is a browser software driver (OpenGL or WebGPU without a graphics card).
+/// Such a driver makes the machine code of a shader at its first draw, and every later call waits
+/// for it: the region's large shaders held Chrome's software WebGL for about 100 s behind the
+/// loading screen, and SwiftShader WebGPU for ~4.5 minutes in CI, for one pixel each. There the
+/// stand-ins have no triangles (and the ground's tile warm-up does not draw), so their pipelines
+/// are made and checked as everywhere else, and each shader's machine code waits for the region
+/// that first draws it.
 ///
-/// wgpu knows Chrome's and Mesa's software drivers, but not the one Windows has.
+/// wgpu knows Chrome's and Mesa's software drivers, and maps WebGPU's `isFallbackAdapter` to
+/// `DeviceType::Cpu`, but not the OpenGL one Windows has.
 pub fn builds_shaders_slowly_at_first_draw(adapter: &AdapterInfo) -> bool {
-    adapter.backend == Backend::Gl
-        && (adapter.device_type == DeviceType::Cpu
-            || adapter.name.contains("Microsoft Basic Render Driver"))
+    match adapter.backend {
+        Backend::Gl => {
+            adapter.device_type == DeviceType::Cpu
+                || adapter.name.contains("Microsoft Basic Render Driver")
+        }
+        Backend::BrowserWebGpu => adapter.device_type == DeviceType::Cpu,
+        _ => false,
+    }
 }
 
 /// Where a warm-up is.
@@ -1269,10 +1277,17 @@ mod tests {
             ..AdapterInfo::new(device_type, backend)
         };
         let chrome = adapter(Backend::Gl, DeviceType::Cpu, "ANGLE (Google, SwiftShader)");
+        let webgpu_cpu = adapter(Backend::BrowserWebGpu, DeviceType::Cpu, "");
         let windows = "ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0)";
         let slow = builds_shaders_slowly_at_first_draw;
         assert!(slow(&chrome));
+        assert!(slow(&webgpu_cpu));
         assert!(slow(&adapter(Backend::Gl, DeviceType::Other, windows)));
+        assert!(!slow(&adapter(
+            Backend::BrowserWebGpu,
+            DeviceType::Other,
+            ""
+        )));
         assert!(!slow(&adapter(
             Backend::Gl,
             DeviceType::Other,
@@ -1307,6 +1322,7 @@ mod tests {
         assert!(drawn.len() == 12 && !drawn.contains(&0), "{drawn:?}");
         assert!(ground, "the ground's tiles are drawn too");
         assert_eq!(triangles(Some(chrome)), (vec![0; 12], false));
+        assert_eq!(triangles(Some(webgpu_cpu)), (vec![0; 12], false));
     }
 
     /// Review Focus 5's rule for the warm-up: it leaves no entity and no asset behind.
