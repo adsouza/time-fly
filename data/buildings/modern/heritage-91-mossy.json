@@ -1,0 +1,10 @@
+[{"id": "jomon-sugi", "center": [30.3608, 130.5318], "half_width_m": 5000, "sheds": true, "models": ["jomon-sugi"]},
+ {"id": "kinsakubaru", "center": [28.3450, 129.4500], "half_width_m": 5000, "sheds": true, "models": ["kinsakubaru"]},
+ {"id": "minamijima", "center": [27.0400, 142.1760], "half_width_m": 5000, "sheds": true, "models": ["minamijima"]},
+ {"id": "anmon", "center": [40.5150, 140.1750], "half_width_m": 5000, "sheds": true, "models": ["anmon-falls"]},
+ {"id": "wuyipeng", "center": [30.9941, 103.1598], "half_width_m": 5000, "sheds": true, "models": ["wuyipeng-pandas"]},
+ {"id": "dalongtan", "center": [31.4900, 110.3000], "half_width_m": 5000, "sheds": true, "models": ["dalongtan-monkeys"]},
+ {"id": "green-mountains", "center": [-28.2312, 153.1354], "half_width_m": 5000, "sheds": true, "models": ["lamington-treetops"]},
+ {"id": "barron", "center": [-16.8380, 145.6430], "half_width_m": 5000, "sheds": true, "models": ["barron-falls"]},
+ {"id": "dove-lake", "center": [-41.6600, 145.9600], "half_width_m": 5000, "sheds": true, "models": ["dove-lake"]},
+ {"id": "ubirr", "center": [-12.4100, 132.9550], "half_width_m": 5000, "sheds": true, "models": ["ubirr"]}]

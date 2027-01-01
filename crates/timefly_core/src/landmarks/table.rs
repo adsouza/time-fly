@@ -150,6 +150,7 @@ use std::sync::LazyLock;
 /// Cold and lonely islands: 2323–2332.
 /// Amazon and Atlantic forest: 2333–2342.
 /// Central American and Caribbean forest: 2343–2352.
+/// Forests of East Asia and Oceania: 2363–2372.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

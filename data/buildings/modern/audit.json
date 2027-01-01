@@ -36890,17 +36890,197 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-jomon-sugi": {
+      "first_pack": 5139,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kinsakubaru": {
+      "first_pack": 5140,
+      "packs": 1,
+      "buildings": 504,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 498,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-minamijima": {
+      "first_pack": 5141,
+      "packs": 1,
+      "buildings": 250,
+      "heights": {
+        "reported": 51,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 53,
+        "default": 146
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-anmon": {
+      "first_pack": 5142,
+      "packs": 1,
+      "buildings": 21,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 20,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-wuyipeng": {
+      "first_pack": 5143,
+      "packs": 1,
+      "buildings": 30,
+      "heights": {
+        "reported": 9,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 15,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-dalongtan": {
+      "first_pack": 5144,
+      "packs": 1,
+      "buildings": 33,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17,
+        "default": 16
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-green-mountains": {
+      "first_pack": 5145,
+      "packs": 1,
+      "buildings": 120,
+      "heights": {
+        "reported": 74,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 38,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-barron": {
+      "first_pack": 5146,
+      "packs": 1,
+      "buildings": 5045,
+      "heights": {
+        "reported": 3125,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1917,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-dove-lake": {
+      "first_pack": 5147,
+      "packs": 1,
+      "buildings": 21,
+      "heights": {
+        "reported": 6,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ubirr": {
+      "first_pack": 5148,
+      "packs": 1,
+      "buildings": 36,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 30,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 64066974,
-  "records": 65134112,
-  "bytes": 563381603,
+  "buildings": 64073035,
+  "records": 65140175,
+  "bytes": 563437482,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 368136,
-    "conflicts": 129800,
-    "fitted": 98627,
-    "wings": 460743
+    "large": 368146,
+    "conflicts": 129802,
+    "fitted": 98628,
+    "wings": 460746
   }
 }
