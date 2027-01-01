@@ -227240,6 +227240,761 @@
           ]
         }
       ]
+    },
+    {
+      "id": "putorana-reindeer",
+      "outside_city": true,
+      "rank": 2385,
+      "group": "putorana-reindeer",
+      "name": "The Reindeer of Putorana",
+      "category": "Natural landmarks",
+      "anchor": [
+        69.0157,
+        94.305
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          562,
+          502
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "putorana-reindeer",
+            "phase": "quiet"
+          },
+          "caption": "all the mountains have been cut off flat, as if somebody needed the tops. That noise is reindeers' knees. They click. Half a million of them, all clicking, and going for a swim",
+          "top_m": 84.4,
+          "sources": [
+            "https://www.thesalmons.org/lynn/wh-wcmc/Russia%20-%20Putorana%20Plateau.pdf (the reindeer's road, the waterfalls, the Dolgan and Evenk, and the reserve of 1987)",
+            "Builder's estimates: the valley's shape, much smaller than the real one, and that they crossed just here; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "putorana-reindeer",
+            "phase": "hunters"
+          },
+          "caption": "these people know where the reindeer cross, so they've come the night before. They don't take many. The rest go by, and nobody even looks round",
+          "top_m": 84.4,
+          "sources": [
+            "https://www.thesalmons.org/lynn/wh-wcmc/Russia%20-%20Putorana%20Plateau.pdf (the reindeer's road, the waterfalls, the Dolgan and Evenk, and the reserve of 1987)",
+            "Builder's estimates: the tents, and the year"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "putorana-reindeer",
+            "phase": "reserve"
+          },
+          "caption": "nobody lives here. There's a man whose job is to make sure of it. He's got a hut, and a stove, and it doesn't get light for a month",
+          "top_m": 84.4,
+          "sources": [
+            "https://www.thesalmons.org/lynn/wh-wcmc/Russia%20-%20Putorana%20Plateau.pdf (the reindeer's road, the waterfalls, the Dolgan and Evenk, and the reserve of 1987)",
+            "https://whc.unesco.org/en/list/1234",
+            "Builder's estimates: the hut, and who's there"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blagodatnoye",
+      "outside_city": true,
+      "rank": 2386,
+      "group": "blagodatnoye",
+      "name": "Blagodatnoye, Sikhote-Alin",
+      "category": "Natural landmarks",
+      "anchor": [
+        44.9378,
+        136.547
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          442,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "blagodatnoye",
+            "phase": "quiet"
+          },
+          "caption": "I didn't know tigers went to the seaside. They've just walked along it, very slowly, to the end. The seals are all being rocks",
+          "top_m": 69.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/766",
+            "Builder's estimates: the cape's shape and the animals' places; the year"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "blagodatnoye",
+            "phase": "catchers"
+          },
+          "caption": "they're going to catch it with their hands. They've got dogs, and sticks, and a rope, and there are four of them. The tiger's sat down. I think it wants to see how they'll do it",
+          "top_m": 69.0,
+          "sources": [
+            "https://blog.wcs.org/photo/2016/12/05/the-tiger-hunters-russia-arsenyev-ussuri-kray/ (how tigers were caught in 1906, the 20 or 30 left in the 1940s, and the 500 now)",
+            "Builder's estimates: that it was here, and that this tiger hadn't noticed"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "blagodatnoye",
+            "phase": "sables"
+          },
+          "caption": "they've made it a safe place, but it's for the sables, those little brown ones, for hats. There are only about thirty tigers left anywhere. I've been up and down the beach, and there are no feet",
+          "top_m": 69.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sikhote-Alin_Nature_Reserve (the reserve of 10 February 1935, made for sables)",
+            "https://blog.wcs.org/photo/2016/12/05/the-tiger-hunters-russia-arsenyev-ussuri-kray/ (how tigers were caught in 1906, the 20 or 30 left in the 1940s, and the 500 now)",
+            "Builder's estimates: the hut and the year"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "blagodatnoye",
+            "phase": "counted"
+          },
+          "caption": "she's called Olga. She's got a wireless on her neck, and three cubs, and they can hear her from the hut. If it goes slowly she's asleep. If it goes quickly they stay in the hut",
+          "top_m": 69.0,
+          "sources": [
+            "https://www.nwf.org/Magazines/National-Wildlife/2004/One-Tough-Tiger (Olga, Tiger Number 1, her wireless collar and her cubs)",
+            "https://blog.wcs.org/photo/2016/12/05/the-tiger-hunters-russia-arsenyev-ussuri-kray/ (how tigers were caught in 1906, the 20 or 30 left in the 1940s, and the 500 now)",
+            "https://whc.unesco.org/en/list/766",
+            "Builder's estimates: that it's this beach, the hut, and how many cubs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "margerie-glacier",
+      "outside_city": true,
+      "rank": 2387,
+      "group": "margerie-glacier",
+      "name": "The Margerie Glacier, Glacier Bay",
+      "category": "Natural landmarks",
+      "anchor": [
+        59.0451,
+        -137.071
+      ],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [
+          662,
+          602
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "margerie-glacier",
+            "phase": "quiet"
+          },
+          "caption": "it's a river, but it's stopped. It hasn't really. If you sit still for a whole day, it's you that's moved",
+          "top_m": 166.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Margerie_Glacier (76 m above the water, and 1.8 m a day; the monument of 1925)",
+            "Builder's estimates: where the ice stood then, which nobody knows; the year"
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "margerie-glacier",
+            "phase": "ice"
+          },
+          "caption": "there's nothing here but ice, and it's going down the bay, to where people's houses are. They had to get in their canoes. A lady called Kaasteen stayed. They made a song for her, and they still sing it, so I'm not going to say any more",
+          "top_m": 166.6,
+          "sources": [
+            "https://www.nps.gov/articles/000/kaasteen.htm (Kaasteen, the villages, the song, and the visits to the glacier now)",
+            "https://home.nps.gov/glba/learn/nature/glacier-bay-s-glacial-history.htm (how far the ice came by 1750, and how far it has gone back)",
+            "Builder's estimates: how high the ice was; the year"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "margerie-glacier",
+            "phase": "steamer"
+          },
+          "caption": "it's gone all the way back up! A hundred kilometres. A boat's come to look for the end of it",
+          "top_m": 166.6,
+          "sources": [
+            "https://home.nps.gov/glba/learn/nature/glacier-bay-s-glacial-history.htm (how far the ice came by 1750, and how far it has gone back)",
+            "https://en.wikipedia.org/wiki/Margerie_Glacier (76 m above the water, and 1.8 m a day; the monument of 1925)",
+            "Builder's estimates: the boat; the ice may still have reached further than this"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "margerie-glacier",
+            "phase": "ship"
+          },
+          "caption": "that's not a hotel, it's a boat. They all go very quiet, and a piece falls off, and they clap. And some people come in a small boat, whose great-great-great-grandmothers lived here. They bring it some food, and they sing",
+          "top_m": 166.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Margerie_Glacier (76 m above the water, and 1.8 m a day; the monument of 1925)",
+            "https://www.nps.gov/articles/000/kaasteen.htm (Kaasteen, the villages, the song, and the visits to the glacier now)",
+            "https://whc.unesco.org/en/list/72",
+            "Builder's estimates: the ship; the people of Huna aren't shown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beaver-dam",
+      "outside_city": true,
+      "rank": 2388,
+      "group": "beaver-dam",
+      "name": "The Biggest Beaver Dam",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        58.2715,
+        -112.2523
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          662,
+          486
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "beaver-dam",
+            "phase": "quiet"
+          },
+          "caption": "somebody small has decided there should be a lake here. He's doing it with his teeth",
+          "top_m": 16.4,
+          "sources": [
+            "Builder's estimates: this first dam, the bison and the year"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beaver-dam",
+            "phase": "furs"
+          },
+          "caption": "there's no lake. There's nobody small. It's because of hats. Everybody in London had to have a hat, and this is what they're made of",
+          "top_m": 16.4,
+          "sources": [
+            "https://thetyee.ca/News/2024/01/16/Visiting-World-Largest-Beaver-Dam/ (found from space in 2007, reached in July 2014; the beavers nearly all gone for their fur)",
+            "Builder's estimates: the camp and the year"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beaver-dam",
+            "phase": "building"
+          },
+          "caption": "they came back! And they've started again, and nobody's told them how big to do it, so they haven't stopped. You go round one end and your brother goes round the other, and you don't see him till Tuesday",
+          "top_m": 16.4,
+          "sources": [
+            "https://thetyee.ca/News/2024/01/16/Visiting-World-Largest-Beaver-Dam/ (found from space in 2007, reached in July 2014; the beavers nearly all gone for their fur)",
+            "https://pc.gc.ca/pn-np/nt/woodbuffalo/nature/beaver_gallery (the dam, about 775 m long, and its pond)",
+            "Builder's estimates: the year it was begun; the dam is drawn a little over half as long as it is"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beaver-dam",
+            "phase": "seen"
+          },
+          "caption": "a man saw it from space, on a computer. Then another man walked here, through all that bog, and it took him days, and he stood on it. The beavers came out and slapped the water at him. He was thrilled",
+          "top_m": 16.4,
+          "sources": [
+            "https://thetyee.ca/News/2024/01/16/Visiting-World-Largest-Beaver-Dam/ (found from space in 2007, reached in July 2014; the beavers nearly all gone for their fur)",
+            "https://pc.gc.ca/pn-np/nt/woodbuffalo/nature/beaver_gallery (the dam, about 775 m long, and its pond)",
+            "https://whc.unesco.org/en/list/256",
+            "Builder's estimates: where he stood"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artery-lake",
+      "outside_city": true,
+      "rank": 2389,
+      "group": "artery-lake",
+      "name": "Artery Lake, Pimachiowin Aki",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        51.36,
+        -95.13
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          442,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "artery-lake",
+            "phase": "quiet"
+          },
+          "caption": "they go quiet when they get to that rock, and they put a bit of something on the ledge. There are pictures on it. They're red, and they're still talking to somebody. I've left them out. It isn't my conversation",
+          "top_m": 52.2,
+          "sources": [
+            "https://pimaki.ca/5-spectacular-pictographs-explained/ (what is painted, the offerings, and that not every place is to be told)",
+            "https://albinger.me/2014/08/24/anishinaabe-pictographs-on-the-bloodvein-the-artery-lake-site (the lake's east arm, the rock that faces north, and Selwyn Dewdney's visit in 1959)",
+            "Builder's estimates: the lake's shape, the place on it, and the year; the pictures are left out on purpose"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "artery-lake",
+            "phase": "sketcher"
+          },
+          "caption": "a man's come in a red canoe, to copy the pictures into a book. He does it sitting down, and it's rocking. He asked first",
+          "top_m": 52.2,
+          "sources": [
+            "https://albinger.me/2014/08/24/anishinaabe-pictographs-on-the-bloodvein-the-artery-lake-site (the lake's east arm, the rock that faces north, and Selwyn Dewdney's visit in 1959)",
+            "Builder's estimates: the canoe's colour, and that he asked"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "artery-lake",
+            "phase": "guardians"
+          },
+          "caption": "it's called the Land that Gives Life, and it's got a certificate now. The people who look after it are the same people as before. They've just got jackets",
+          "top_m": 52.2,
+          "sources": [
+            "https://pimaki.ca/5-spectacular-pictographs-explained/ (what is painted, the offerings, and that not every place is to be told)",
+            "https://whc.unesco.org/en/list/1415",
+            "Builder's estimates: the boat, and who's in it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tall-trees",
+      "outside_city": true,
+      "rank": 2390,
+      "group": "tall-trees",
+      "name": "The Tall Trees Grove, Redwood",
+      "category": "Natural landmarks",
+      "anchor": [
+        41.2095,
+        -124.0125
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          522,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tall-trees",
+            "phase": "quiet"
+          },
+          "caption": "I flew up it, and had a rest, and flew up it, and had a rest, and it was still going. The fog comes in at the top and they drink it",
+          "top_m": 116.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Redwood_National_Park (the Yurok, the logging, the tree of 112.1 m, and the park of 1968 and 1978)",
+            "Builder's estimates: each tree, and how tall they were then; the year"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tall-trees",
+            "phase": "yurok"
+          },
+          "caption": "they only use one if it's fallen over by itself. It does for a whole house. And one more for a boat, and they leave a lump in the boat, that's its heart",
+          "top_m": 116.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Redwood_National_Park (the Yurok, the logging, the tree of 112.1 m, and the park of 1968 and 1978)",
+            "Builder's estimates: the house, the canoe, its heart, and the year"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tall-trees",
+            "phase": "found"
+          },
+          "caption": "they've cut down all of that. All of it! And then somebody came to measure this one, and it's the tallest thing in the world that's alive. So they've stopped, about there",
+          "top_m": 116.5,
+          "sources": [
+            "https://www.nps.gov/places/tall-trees-walking-tour-stop-1.htm (the tree found in 1963, and the wood sown again after the logging)",
+            "https://en.wikipedia.org/wiki/Redwood_National_Park (the Yurok, the logging, the tree of 112.1 m, and the park of 1968 and 1978)",
+            "Builder's estimates: how near the stumps come, and who's measuring"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tall-trees",
+            "phase": "mended"
+          },
+          "caption": "they've sown the hill again. The new ones are quite big, for a tree. They look like grass. They've got two thousand years to do it in, and there isn't a rush",
+          "top_m": 116.5,
+          "sources": [
+            "https://www.nps.gov/places/tall-trees-walking-tour-stop-1.htm (the tree found in 1963, and the wood sown again after the logging)",
+            "https://en.wikipedia.org/wiki/Redwood_National_Park (the Yurok, the logging, the tree of 112.1 m, and the park of 1968 and 1978)",
+            "https://whc.unesco.org/en/list/134",
+            "Builder's estimates: the young trees, and who's here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hoh-mosses",
+      "outside_city": true,
+      "rank": 2391,
+      "group": "hoh-mosses",
+      "name": "The Hall of Mosses, Hoh",
+      "category": "Natural landmarks",
+      "anchor": [
+        47.86361,
+        -123.93377
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "hoh-mosses",
+            "phase": "quiet"
+          },
+          "caption": "everything's wearing something green, and it's all dripping. A tree fell over, and there are baby trees along it in a row, having it for breakfast. Nobody minds. It's how they do it",
+          "top_m": 77.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hoh_Rainforest (the rain, the maples and the elk)",
+            "Builder's estimates: each tree; the year"
+          ]
+        },
+        {
+          "from": 1890,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hoh-mosses",
+            "phase": "settler"
+          },
+          "caption": "that man's walking home from the shops with a stove on his back. It's forty kilometres. Somebody asked if it was heavy, and he said it was the flour in it that kept shifting",
+          "top_m": 77.3,
+          "sources": [
+            "https://blog.filson.com/blog/?p=32515 (John Huelsdonk, who came in 1890, and the stove)",
+            "Builder's estimates: the cabin, which stood further down the valley, and the year of the stove. What he said about the flour is how people tell it"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hoh-mosses",
+            "phase": "park"
+          },
+          "caption": "they've done a path, so that people don't stand on the moss. Everybody whispers. There's a stone somewhere, for the quietest place in the country, and people come a long way to listen to it",
+          "top_m": 77.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hoh_Rainforest (the rain, the maples and the elk)",
+            "https://whc.unesco.org/en/list/151",
+            "Builder's estimates: the path's line, and who's on it; the stone is from 2005 and isn't drawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cades-cove",
+      "outside_city": true,
+      "rank": 2392,
+      "group": "cades-cove",
+      "name": "Cades Cove, Great Smoky Mountains",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.6097,
+        -83.7951
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          522,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cades-cove",
+            "phase": "quiet"
+          },
+          "caption": "the hills are blue. I went to look, and they're green. I came back, and they're blue",
+          "top_m": 82.7,
+          "sources": [
+            "https://home.nps.gov/grsm/learn/historyculture/cades-cove-history.htm (the Cherokee hunters, the 685 people of 1850, and how it ended)",
+            "Builder's estimates: the animals and who's hunting them; the year"
+          ]
+        },
+        {
+          "from": 1822,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cades-cove",
+            "phase": "olivers"
+          },
+          "caption": "John, and Lucretia, and Polly, who's only small. They've made a house out of the trees that were in the way of it. You can see through the walls a bit, and they've put mud in",
+          "top_m": 82.7,
+          "sources": [
+            "https://www.nps.gov/places/john-oliver-place.htm (John, Lucretia and Polly, who came in 1818, and the cabin of the 1820s)",
+            "https://home.nps.gov/grsm/learn/historyculture/cades-cove-history.htm (the Cherokee hunters, the 685 people of 1850, and how it ended)",
+            "Builder's estimates: the fence, the corn and the cows"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cades-cove",
+            "phase": "park"
+          },
+          "caption": "there were six hundred people here once, and a school. They've all had to go, because it's a park. The house is just the same. The deer look in at the window, and there's nobody to tell them off",
+          "top_m": 82.7,
+          "sources": [
+            "https://home.nps.gov/grsm/learn/historyculture/cades-cove-history.htm (the Cherokee hunters, the 685 people of 1850, and how it ended)",
+            "https://www.nps.gov/places/john-oliver-place.htm (John, Lucretia and Polly, who came in 1818, and the cabin of the 1820s)",
+            "https://whc.unesco.org/en/list/259",
+            "Builder's estimates: the animals' places and who's visiting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chesser-island",
+      "outside_city": true,
+      "rank": 2393,
+      "group": "chesser-island",
+      "name": "Chesser Island, Okefenokee",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        30.71405,
+        -82.1558
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          482,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "chesser-island",
+            "phase": "quiet"
+          },
+          "caption": "the ground wobbles. If you jump on it, a tree over there nods. That's a log. That's a log. That one's not a log",
+          "top_m": 29.7,
+          "sources": [
+            "https://whc.unesco.org/en/list/1751",
+            "Builder's estimates: the island's shape, each tree and the animals' places; the year"
+          ]
+        },
+        {
+          "from": 1858,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chesser-island",
+            "phase": "settlers"
+          },
+          "caption": "somebody's come to live here on purpose. They've looked at all that swamp, and they've said this'll do",
+          "top_m": 29.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chesser_Island (the homestead of 1924, and Tom and Iva, the last to go)",
+            "https://fws.gov/story/explore-family-legacy-journey-through-chesser-island-okefenokee-swamp (the Chessers, the bare yard, the floor with gaps and the syrup)",
+            "Builder's estimates: the first house"
+          ]
+        },
+        {
+          "from": 1924,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chesser-island",
+            "phase": "homestead"
+          },
+          "caption": "they've swept the garden. All of it, down to the sand, so you can see if there's a snake. The floor's got gaps in, and you just sweep the crumbs through. And that pot's syrup. Fifty-five gallons",
+          "top_m": 29.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chesser_Island (the homestead of 1924, and Tom and Iva, the last to go)",
+            "https://fws.gov/story/explore-family-legacy-journey-through-chesser-island-okefenokee-swamp (the Chessers, the bare yard, the floor with gaps and the syrup)",
+            "Builder's estimates: the sheds and who's here"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chesser-island",
+            "phase": "refuge"
+          },
+          "caption": "they've gone to live somewhere with a road. The garden's still swept. There's a path on legs out over the water, and a tower, and from the top it goes on for ever and nobody's in it, except everybody",
+          "top_m": 29.7,
+          "sources": [
+            "https://fws.gov/story/explore-family-legacy-journey-through-chesser-island-okefenokee-swamp (the Chessers, the bare yard, the floor with gaps and the syrup)",
+            "https://en.wikipedia.org/wiki/Chesser_Island (the homestead of 1924, and Tom and Iva, the last to go)",
+            "https://whc.unesco.org/en/list/1751",
+            "Builder's estimates: the path is drawn shorter and nearer than it is; one source says they left in 1958"
+          ]
+        }
+      ]
     }
   ]
 }

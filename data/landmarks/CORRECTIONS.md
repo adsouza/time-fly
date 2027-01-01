@@ -4312,6 +4312,42 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The hill is the mapped watchpoint. The birds are drawn lower and closer together than they fly. The first tea of Chakva grew a few kilometres down the hill.
 
+### The Reindeer of Putorana (rank 2385)
+
+* The place beside the lake is a guess. The valley is drawn much smaller than it is. That the reindeer cross at this spot isn't known; the hunters' tents and the reserve's hut are guesses.
+
+### Blagodatnoye, Sikhote-Alin (rank 2386)
+
+* The beach's place is the mapped one. How tigers were caught in 1906 is recorded for these mountains, not for this beach. The hut and its people are guesses.
+
+### The Margerie Glacier, Glacier Bay (rank 2387)
+
+* The front's place is the mapped one. How high the ice stood in 1700 is a guess, and it may still have reached further than this at 1900. Kaasteen's story is told as the people of Huna tell it in public, and she isn't drawn.
+
+### The Biggest Beaver Dam (rank 2388)
+
+* The dam's place is the published one. It is about 775 m long and is drawn a little over half as long. The year it was begun, in the 1970s or so, is a guess, as is the small dam at the first stop.
+
+### Artery Lake, Pimachiowin Aki (rank 2389)
+
+* The place on the lake is a guess. The painted figures are left out on purpose: the people who look after them say that not every place is to be told. The offering on the ledge is described in public by them.
+
+### The Tall Trees Grove, Redwood (rank 2390)
+
+* The grove's place is the mapped one. Each tree is a guess, and so is how near the stumps come. The Yurok house and canoe stand here for ones that stood along the coast and the Klamath.
+
+### The Hall of Mosses, Hoh (rank 2391)
+
+* The trail's place is the mapped one. The settler's cabin stood further down the valley. The stone for the quietest place, put there in 2005, isn't drawn.
+
+### Cades Cove, Great Smoky Mountains (rank 2392)
+
+* The cabin's place is the mapped one. The fence, the corn and the cows are guesses.
+
+### Chesser Island, Okefenokee (rank 2393)
+
+* The homestead's place is the mapped one. The first house of the 1850s is a guess. The boardwalk is drawn shorter and nearer than it is. Sources give the last family's leaving as 1958 or 1971.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
