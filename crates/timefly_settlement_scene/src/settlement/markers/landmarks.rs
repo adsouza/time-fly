@@ -288,7 +288,17 @@ mod tests {
                 .unwrap();
             sites(age, None).iter().any(|s| s.anchor == entry.anchor)
         };
-        assert!(sites(YearsBp(50_000.), None).is_empty());
+        assert!(sites(YearsBp(400_000.), None).is_empty());
+        for id in [
+            "denisova-cave",
+            "liang-bua",
+            "shanidar-cave",
+            "gorhams-cave",
+            "carmel-caves",
+            "kaldar-cave",
+        ] {
+            assert!(marked(id, YearsBp(50_000.)), "{id}");
+        }
         for year in [1800, 1820, 2026] {
             assert!(marked("stonehenge", YearsBp::of_year(year)));
         }
