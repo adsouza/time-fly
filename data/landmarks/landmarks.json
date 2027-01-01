@@ -218419,6 +218419,2454 @@
           ]
         }
       ]
+    },
+    {
+      "id": "salonga-bonobos",
+      "outside_city": true,
+      "rank": 2271,
+      "group": "salonga-bonobos",
+      "name": "The Bonobos, Salonga",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.78357,
+        20.34929
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "salonga-bonobos",
+            "phase": "quiet"
+          },
+          "caption": "when two lots of them meet they don't have a fight, they have a cuddle, and then lunch. At night everybody makes a bed up a tree out of whatever's there. Nobody's ever told them to",
+          "top_m": 27.8,
+          "sources": [
+            "https://www.mpg.de/23786341/1129-ornr-world-bonobo-stronghold-987453-x (the park of 1970; 8,000 to 18,000 grown bonobos; the surveys from 2000 to 2018, some of them counts of nests)",
+            "Builder's estimates: where the beds and the bonobos are; the year"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "salonga-bonobos",
+            "phase": "count"
+          },
+          "caption": "people have come to find out how many there are. They can't find them, so they count the beds. There are lots of beds. The bonobos are counting the people",
+          "top_m": 27.8,
+          "sources": [
+            "https://www.mpg.de/23786341/1129-ornr-world-bonobo-stronghold-987453-x (the park of 1970; 8,000 to 18,000 grown bonobos; the surveys from 2000 to 2018, some of them counts of nests)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/280",
+            "Builder's estimates: the tents and who stands where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "epulu-okapis",
+      "outside_city": true,
+      "rank": 2272,
+      "group": "epulu-okapis",
+      "name": "The Okapis, Epulu",
+      "category": "Natural landmarks",
+      "anchor": [
+        1.40263,
+        28.57718
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "epulu-okapis",
+            "phase": "quiet"
+          },
+          "caption": "it's a giraffe that's been put away in the wrong box. It's got stripes, but only on its bottom, so that its children can see where it's gone",
+          "top_m": 29.0,
+          "sources": [
+            "https://a-z-animals.com/articles/okapi-congo-epulu-station-13-years-later/ (the station of the 1950s with about 30 okapis; the attack of June 2012; the pens empty for 13 years; the okapis since 2025; the leaves of 25 kinds of tree)",
+            "Builder's estimates: the two okapis' place; the year"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "epulu-okapis",
+            "phase": "pens"
+          },
+          "caption": "there are about thirty of them here now, with a room each. People bring them their leaves in the morning, tied up in bunches. There are twenty-five kinds, and they know if one's missing",
+          "top_m": 29.0,
+          "sources": [
+            "https://a-z-animals.com/articles/okapi-congo-epulu-station-13-years-later/ (the station of the 1950s with about 30 okapis; the attack of June 2012; the pens empty for 13 years; the okapis since 2025; the leaves of 25 kinds of tree)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the pens' number and look; how many okapis are out"
+          ]
+        },
+        {
+          "from": 2025,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "epulu-okapis",
+            "phase": "back"
+          },
+          "caption": "it was empty for thirteen years, because of something that I don't want to talk about. Then a lady called Tundana came. Then two gentlemen. Every morning there's a bunch of leaves outside each door again",
+          "top_m": 29.0,
+          "sources": [
+            "https://a-z-animals.com/articles/okapi-congo-epulu-station-13-years-later/ (the station of the 1950s with about 30 okapis; the attack of June 2012; the pens empty for 13 years; the okapis since 2025; the leaves of 25 kinds of tree)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/718",
+            "Builder's estimates: the pens' number and look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gangala-na-bodio",
+      "outside_city": true,
+      "rank": 2273,
+      "group": "gangala-na-bodio",
+      "name": "The Elephant School, Garamba",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        3.67974,
+        29.13625
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "gangala-na-bodio",
+            "phase": "quiet"
+          },
+          "caption": "there's a lot of grass here, and it's as tall as an elephant. You wouldn't know there were any elephants, but the grass keeps going crunch",
+          "top_m": 10.1,
+          "sources": [
+            "https://www.oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/gangala-na-bodio-e-a-domesticacao-de-elefantes-africanos.pdf (here from 1927; 110 elephants in 1932; four commands; the end in the early 1960s)",
+            "Builder's estimates: the elephants' places; the year"
+          ]
+        },
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gangala-na-bodio",
+            "phase": "school"
+          },
+          "caption": "it's a school. It's got a hundred and ten elephants in it. They learn four words, and then they pull trees about. They know a lot more than four, but nobody's asked",
+          "top_m": 10.1,
+          "sources": [
+            "https://www.oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/gangala-na-bodio-e-a-domesticacao-de-elefantes-africanos.pdf (here from 1927; 110 elephants in 1932; four commands; the end in the early 1960s)",
+            "https://en.wikipedia.org/wiki/Gangala-na-Bodio_Elephant_Domestication_Center (the place)",
+            "Builder's estimates: the hall, the huts, and who stands where"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gangala-na-bodio",
+            "phase": "after"
+          },
+          "caption": "the school's shut. They all left in a hurry, and I don't know how that went. There are two gateposts with no gate, and every so often an elephant comes and has a look through them",
+          "top_m": 10.1,
+          "sources": [
+            "https://www.oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/gangala-na-bodio-e-a-domesticacao-de-elefantes-africanos.pdf (here from 1927; 110 elephants in 1932; four commands; the end in the early 1960s)",
+            "https://en.wikipedia.org/wiki/Gangala-na-Bodio_Elephant_Domestication_Center (the place)",
+            "https://whc.unesco.org/en/list/136",
+            "Builder's estimates: the gateposts and what the hall looks like now"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kahuzi-casimir",
+      "outside_city": true,
+      "rank": 2274,
+      "group": "kahuzi-casimir",
+      "name": "Casimir's Bamboo, Kahuzi-Biega",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.3187,
+        28.755
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kahuzi-casimir",
+            "phase": "quiet"
+          },
+          "caption": "there's a very big person sitting in the bamboo, eating the bamboo. He's got a silver back. Everybody else has sat down where he can see them",
+          "top_m": 41.1,
+          "sources": [
+            "https://www.berggorilla.org/en/home/news-archive/article-view/the-story-of-two-pioneers-in-the-habituation-of-eastern-gorillas/ (how Adrien Deschryver met Casimir in the mid-1960s, with Pili Pili Purusi and Mishebere Patrice; Casimir's death in 1975)",
+            "Builder's estimates: the place, the bamboo and how many there are; the year"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kahuzi-casimir",
+            "phase": "asked"
+          },
+          "caption": "a man called Adrien's stood up in front of him, and beaten his chest, and eaten a leaf, and said come, come, Casimir. And Casimir thought, well, he's not very good at it, but he's trying",
+          "top_m": 41.1,
+          "sources": [
+            "https://www.berggorilla.org/en/home/news-archive/article-view/the-story-of-two-pioneers-in-the-habituation-of-eastern-gorillas/ (how Adrien Deschryver met Casimir in the mid-1960s, with Pili Pili Purusi and Mishebere Patrice; Casimir's death in 1975)",
+            "Builder's estimates: the exact year and place"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kahuzi-casimir",
+            "phase": "visit"
+          },
+          "caption": "six people can come at a time now. They've got to be quiet and not point. The gorillas look at each other, and one of them does its impression of somebody with a camera",
+          "top_m": 41.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Adrien_Deschryver (the park of 1970)",
+            "https://whc.unesco.org/en/list/137",
+            "Builder's estimates: how many people come and the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odzala-bai",
+      "outside_city": true,
+      "rank": 2275,
+      "group": "odzala-bai",
+      "name": "The Gorillas' Clearing, Odzala",
+      "category": "Natural landmarks",
+      "anchor": [
+        0.7,
+        14.95
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "odzala-bai",
+            "phase": "quiet"
+          },
+          "caption": "there's a hole in the forest with a lawn in it, and nobody mows it, they eat it. Five families have come. The fathers are all looking in different directions, so that they don't have to say hello",
+          "top_m": 27.8,
+          "sources": [
+            "https://www.mpg.de/530935/pressRelease20061206 (Ebola in 2002 and 2003: 221 of 238 gorillas that people knew at Lossi, and on into Odzala)",
+            "Builder's estimates: the clearing is made up from several; the families; the year"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "odzala-bai",
+            "phase": "few"
+          },
+          "caption": "they got ill. It went from one family to the next, because they'd sat where the others sat. There's one family left on the lawn. The little one's running about. There's a lot of room",
+          "top_m": 27.8,
+          "sources": [
+            "https://www.mpg.de/530935/pressRelease20061206 (Ebola in 2002 and 2003: 221 of 238 gorillas that people knew at Lossi, and on into Odzala)",
+            "https://whc.unesco.org/en/list/692",
+            "Builder's estimates: how many are left in this clearing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dja-bouamir",
+      "outside_city": true,
+      "rank": 2276,
+      "group": "dja-bouamir",
+      "name": "Bouamir Rock, Dja",
+      "category": "Natural landmarks",
+      "anchor": [
+        3.19077,
+        12.81148
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "dja-bouamir",
+            "phase": "quiet"
+          },
+          "caption": "there are trees for a week in every direction, and then there's this rock, and you can see the sky. A bird goes over with a banana for a nose. You can hear its wings, like someone shaking out a sheet",
+          "top_m": 27.6,
+          "sources": [
+            "https://www.ioes.ucla.edu/news/visiting-bouamir-photo-essay/ (the rock with its view, and the station open again in about 2017)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the rock's height and exact shape, and that it's this near the camp; the year"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dja-bouamir",
+            "phase": "camp"
+          },
+          "caption": "some people have put up floors with roofs on. No walls. It's to keep them off the ants, not to keep the ants off them. They want to know where the birds go. The birds go over there",
+          "top_m": 27.6,
+          "sources": [
+            "https://www.ioes.ucla.edu/news/visiting-bouamir-photo-essay/ (the rock with its view, and the station open again in about 2017)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/407",
+            "Builder's estimates: what the platforms look like"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dzanga-bai",
+      "outside_city": true,
+      "rank": 2277,
+      "group": "dzanga-bai",
+      "name": "Dzanga Bai, Sangha",
+      "category": "Natural landmarks",
+      "anchor": [
+        2.956,
+        16.3655
+      ],
+      "yaw_deg": 50,
+      "footprint": {
+        "rect": [
+          422,
+          258
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "dzanga-bai",
+            "phase": "quiet"
+          },
+          "caption": "it's where all the elephants go to see all the other elephants. They put their noses down holes and blow, and drink what's at the bottom, because it's salty. It's like a pub, only everybody's grandmother's there",
+          "top_m": 27.8,
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC3873458 (the clearing's size and stream, the platform 7 m up at the west side, the study from 1990, 3,128 elephants known, 40 to 100 at a time)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where each elephant and the bits of grass are; the year"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dzanga-bai",
+            "phase": "platform"
+          },
+          "caption": "somebody's sat on that platform every afternoon for twenty years. She can tell three thousand of them apart by their ears. They can tell her by her hat, I expect",
+          "top_m": 27.8,
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC3873458 (the clearing's size and stream, the platform 7 m up at the west side, the study from 1990, 3,128 elephants known, 40 to 100 at a time)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1380",
+            "Builder's estimates: the platform's look; the hat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lope-mandrills",
+      "outside_city": true,
+      "rank": 2278,
+      "group": "lope-mandrills",
+      "name": "Mont Brazza, Lopé",
+      "category": "Natural landmarks",
+      "anchor": [
+        -0.11537,
+        11.58777
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lope-mandrills",
+            "phase": "quiet"
+          },
+          "caption": "there are hundreds of monkeys coming along, all talking. They've got red and blue noses, and they've got the same on the other end, in case you missed it",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lope_National_Park (1,600 rock carvings from about when iron came; the reserve of 1946)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the hill's shape and height, which is nearer 405 m; the trees; the year"
+          ]
+        },
+        {
+          "from": -100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lope-mandrills",
+            "phase": "carve"
+          },
+          "caption": "somebody's got iron. The first thing they've done with it is draw rings on all the rocks. Then they did a lizard. I think that's the right order",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lope_National_Park (1,600 rock carvings from about when iron came; the reserve of 1946)",
+            "Builder's estimates: the rocks are moved here from along the river; the huts; the year"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lope-mandrills",
+            "phase": "study"
+          },
+          "caption": "some people have come to study the gorillas, and they've never seen so many monkeys. They tried to count them. They got to about six hundred, and then one ran back to the start",
+          "top_m": 37.7,
+          "sources": [
+            "https://pages.ucsd.edu/~jmoore/apesites/Lope/Lope.html (the research station from 1984)",
+            "https://whc.unesco.org/en/list/1147",
+            "Builder's estimates: the station is moved here from the forest to the south; the count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ivindo-kongou-falls",
+      "outside_city": true,
+      "rank": 2279,
+      "group": "ivindo-kongou-falls",
+      "name": "The Camp at Kongou Falls, Ivindo",
+      "category": "Natural landmarks",
+      "anchor": [
+        0.29,
+        12.57
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          142,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ivindo-kongou-falls",
+            "phase": "quiet"
+          },
+          "caption": "you can hear the falls from here. It's the river, going down every way at once because it couldn't decide. The pigs have heard it. They're orange and they've got whiskers on their ears, and they've decided about everything",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ivindo_National_Park (the park and its falls)",
+            "Copernicus Sentinel-2 pictures (the forest beside the falls)",
+            "Builder's estimates: the clearing's place, about 460 m from the falls; the elephants' path and the hogs; the year"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ivindo-kongou-falls",
+            "phase": "camp"
+          },
+          "caption": "it's a park now, and you can stay. It's very loud, because of the falls. Everyone at breakfast says did you sleep, and everyone says what",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ivindo_National_Park (the park and its falls)",
+            "https://whc.unesco.org/en/list/1653",
+            "Builder's estimates: the camp's place and its look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tai-nut-crackers",
+      "outside_city": true,
+      "rank": 2280,
+      "group": "tai-nut-crackers",
+      "name": "The Nut Crackers, Taï",
+      "category": "Natural landmarks",
+      "anchor": [
+        5.87,
+        -7.33
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2300,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tai-nut-crackers",
+            "phase": "quiet"
+          },
+          "caption": "they've got a hammer. It weighs as much as a cat. You put the nut on the root, and you hit it, but not too hard, or it's paste. It takes seven years to learn. That little one's hit her thumb",
+          "top_m": 27.7,
+          "sources": [
+            "https://www.nationalgeographic.com/science/article/the-chimpanzee-stone-age (stone hammers 4,300 years old, from 1 to 9 kg)",
+            "Builder's estimates: the place in the forest; how many there are; the root anvils and the seven years are well known, but this page doesn't say them"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tai-nut-crackers",
+            "phase": "dig"
+          },
+          "caption": "people have put string round their old kitchen and they're digging it up with a spoon. They've found the hammers from four thousand years ago. The new ones are going bang, bang, just over there, and nobody's asked them",
+          "top_m": 27.7,
+          "sources": [
+            "https://www.eurekalert.org/news-releases/598367 (the dig of September 2001)",
+            "https://www.nationalgeographic.com/science/article/the-chimpanzee-stone-age (stone hammers 4,300 years old, from 1 to 9 kg)",
+            "https://whc.unesco.org/en/list/195",
+            "Builder's estimates: the string and the hole; the two digs are put together here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mount-nimba",
+      "outside_city": true,
+      "rank": 2281,
+      "group": "mount-nimba",
+      "name": "Mount Nimba",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.62259,
+        -8.40806
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          462,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mount-nimba",
+            "phase": "quiet"
+          },
+          "caption": "the whole mountain's made of iron, with grass on top. There's a toad up here that doesn't bother with tadpoles. She just has very small toads. It takes her nine months. She doesn't live anywhere else",
+          "top_m": 67.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mont_Nimba_National_Park (the height; the toad that has live young; the reserve of 1943 and 1944; in danger since 1992 because of the iron ore)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the ridge's shape; its height above the ground here; the nine months; the year"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mount-nimba",
+            "phase": "holes"
+          },
+          "caption": "someone's noticed about the iron. They've come with drills to see how far down it goes. It goes all the way down. The toads have moved along a bit, and that's as far along as there is",
+          "top_m": 67.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mont_Nimba_National_Park (the height; the toad that has live young; the reserve of 1943 and 1944; in danger since 1992 because of the iron ore)",
+            "https://whc.unesco.org/en/list/155",
+            "Builder's estimates: the cut and the drills here; the digging on a large scale was on the Liberian end"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiwai-island",
+      "outside_city": true,
+      "rank": 2282,
+      "group": "tiwai-island",
+      "name": "Tiwai Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.54995,
+        -11.35255
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tiwai-island",
+            "phase": "quiet"
+          },
+          "caption": "it's an island with eleven sorts of monkey on it. There's a hippo too, but it's a very small one, and it only comes out at night, because it thinks people are going to say something",
+          "top_m": 30.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiwai_Island (the reserve of 1987; eleven kinds of primate; the pygmy hippos; the war from 1991, and the rebuilding after it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the island is shown much smaller than it is; the year"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tiwai-island",
+            "phase": "station"
+          },
+          "caption": "people come over in a boat and write down what the monkeys are eating. Some of the monkeys have started writing down what the people are eating. It's rice",
+          "top_m": 30.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiwai_Island (the reserve of 1987; eleven kinds of primate; the pygmy hippos; the war from 1991, and the rebuilding after it)",
+            "Builder's estimates: the station's look and place"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tiwai-island",
+            "phase": "again"
+          },
+          "caption": "there was a war, and nobody could come for years, and the monkeys had the place to themselves. Now there are tents with roofs over them. The monkeys sit on the roofs. They'd got used to it being quiet",
+          "top_m": 30.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiwai_Island (the reserve of 1987; eleven kinds of primate; the pygmy hippos; the war from 1991, and the rebuilding after it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1746",
+            "Builder's estimates: the tents' number; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "okavango-mokoro",
+      "outside_city": true,
+      "rank": 2283,
+      "group": "okavango-mokoro",
+      "name": "The Delta, Okavango",
+      "category": "Natural landmarks",
+      "anchor": [
+        -19.364,
+        22.85
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          254
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "okavango-mokoro",
+            "phase": "quiet"
+          },
+          "caption": "a river's come a thousand miles to find the sea, and it's gone the wrong way, and it's stopped here and spread out. It hasn't told anyone. Each of these islands was an ants' nest once. That one still is",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Okavango_Delta (seven in ten of the islands began as termite mounds; the salt in the middle; the peoples of the delta)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the islands' shapes, and where the animals stand; the year"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "okavango-mokoro",
+            "phase": "mokoro"
+          },
+          "caption": "people have come with boats made out of one tree. You stand up at the back and push. The hippos tip them over sometimes. I don't think there's a reason, but they look pleased",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Okavango_Delta (seven in ten of the islands began as termite mounds; the salt in the middle; the peoples of the delta)",
+            "https://en.wikipedia.org/wiki/Mokoro (the dugouts, the fibreglass ones, and the hippos)",
+            "Builder's estimates: the year, the huts and the boats' places"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "okavango-mokoro",
+            "phase": "reserve"
+          },
+          "caption": "Mrs Moremi's in charge here, and she noticed the animals were running out. So she said that this bit was theirs. The boats are plastic now, because the trees asked",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moremi_Game_Reserve (the reserve of 1963 and Elizabeth Pulane Moremi)",
+            "https://en.wikipedia.org/wiki/Mokoro (the dugouts, the fibreglass ones, and the hippos)",
+            "https://whc.unesco.org/en/list/1432",
+            "Builder's estimates: the tents and where the boats go; plastic boats came later than this year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mana-winterthorns",
+      "outside_city": true,
+      "rank": 2284,
+      "group": "mana-winterthorns",
+      "name": "Boswell's Tree, Mana Pools",
+      "category": "Natural landmarks",
+      "anchor": [
+        -15.7208,
+        29.3745
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mana-winterthorns",
+            "phase": "quiet"
+          },
+          "caption": "these trees have their leaves on in the winter and take them off in the summer. The elephants know. That one's standing on his back legs to get the top ones. He weighs as much as three hippos and he's on tiptoe",
+          "top_m": 23.5,
+          "sources": [
+            "https://yellowzebrasafaris.com/inspiration/wildlife/meet-boswell-the-elephant-who-stands-on-his-hind-legs/ (Boswell and the winterthorns)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the trees' places; that an elephant did this so early; the year"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mana-winterthorns",
+            "phase": "dam"
+          },
+          "caption": "they've put poles up to show how deep the lake's going to be. It's going to come over his head, even like that. Nobody's asked him. He's still trying to reach that bit",
+          "top_m": 23.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mana_Pools_National_Park (the hippos; the hydro scheme of the early 1980s, which was averted)",
+            "Builder's estimates: the year, the poles and the tents"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mana-winterthorns",
+            "phase": "now"
+          },
+          "caption": "they didn't make the lake. He's called Boswell, and people come and sit on the ground and look at him, and nobody says anything. It's the best kind of party",
+          "top_m": 23.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mana_Pools_National_Park (the hippos; the hydro scheme of the early 1980s, which was averted)",
+            "https://yellowzebrasafaris.com/inspiration/wildlife/meet-boswell-the-elephant-who-stands-on-his-hind-legs/ (Boswell and the winterthorns)",
+            "https://whc.unesco.org/en/list/302",
+            "Builder's estimates: the people and the canoes; Boswell himself is younger than this"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kosi-fish-traps",
+      "outside_city": true,
+      "rank": 2285,
+      "group": "kosi-fish-traps",
+      "name": "The Fish Traps, Kosi Bay",
+      "category": "Engineering landmarks",
+      "anchor": [
+        -26.8992,
+        32.8724
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kosi-fish-traps",
+            "phase": "quiet"
+          },
+          "caption": "there are four lakes in a row, and this is the one that's nearest the sea, so it goes in and out. The hippos have got the deep end",
+          "top_m": 33.5,
+          "sources": [
+            "https://news.mongabay.com/2026/03/displaced-for-conservation-south-africas-thonga-try-to-keep-unique-fishing-traditions-alive/ (how a trap is made; more than four centuries on paper and seven by what people say; the reserve of 1988 and the families who had to go)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the sandbank, the dune and the birds; the year"
+          ]
+        },
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kosi-fish-traps",
+            "phase": "traps"
+          },
+          "caption": "it's a fence that goes for a walk and then curls up. The fish follow it round, very politely, and when they get to the middle they can't think how they came. There's a gap at the bottom for the small ones. That's fair",
+          "top_m": 33.5,
+          "sources": [
+            "https://news.mongabay.com/2026/03/displaced-for-conservation-south-africas-thonga-try-to-keep-unique-fishing-traditions-alive/ (how a trap is made; more than four centuries on paper and seven by what people say; the reserve of 1988 and the families who had to go)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: each trap's place and size; the year, which is from what people say"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kosi-fish-traps",
+            "phase": "park"
+          },
+          "caption": "it's a park now. They told the families that they'd got to go and live somewhere else, and they said the traps could stay. A trap wants mending every week. So the families walk back and do it",
+          "top_m": 33.5,
+          "sources": [
+            "https://news.mongabay.com/2026/03/displaced-for-conservation-south-africas-thonga-try-to-keep-unique-fishing-traditions-alive/ (how a trap is made; more than four centuries on paper and seven by what people say; the reserve of 1988 and the families who had to go)",
+            "https://whc.unesco.org/en/list/914",
+            "Builder's estimates: each trap's place; how often they're mended; the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cape-maclear",
+      "outside_city": true,
+      "rank": 2286,
+      "group": "cape-maclear",
+      "name": "Otter Point, Cape Maclear",
+      "category": "Natural landmarks",
+      "anchor": [
+        -14.0392,
+        34.8235
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 474.5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cape-maclear",
+            "phase": "quiet"
+          },
+          "caption": "the fish here started off all the same, and then one of them went blue. Now there are hundreds of kinds, and each kind's got its own rock. They're not speaking",
+          "top_m": 52.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Malawi_National_Park (more than 350 kinds of cichlid in the park, nearly all found nowhere else)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: each rock and tree; the year"
+          ]
+        },
+        {
+          "from": 1882,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cape-maclear",
+            "phase": "graves"
+          },
+          "caption": "some people came a very long way to be helpful, and they'd brought a steamer in bits. It wasn't the place for them, and they've gone up the lake. These are the ones who stayed. They've got a good view of it",
+          "top_m": 52.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cape_Maclear (Livingstone in 1859, the mission from 1875 to 1882, the graves, the park of 1980)",
+            "Builder's estimates: the graves are moved here from nearer the village; how many there are, and the ruins"
+          ]
+        },
+        {
+          "from": 1949,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cape-maclear",
+            "phase": "boat"
+          },
+          "caption": "there's an aeroplane that's a boat. It comes up from England in days, and everybody gets out and has lunch. The fish eagle's watched it land every time. It still thinks it's going to catch something",
+          "top_m": 52.0,
+          "sources": [
+            "https://www.pooleflyingboats.com/wp-content/uploads/2022/09/06-Towards-the-End-of-an-Era.pdf (the Solent flying boats at Cape Maclear in 1949)",
+            "https://en.wikipedia.org/wiki/Cape_Maclear (Livingstone in 1859, the mission from 1875 to 1882, the graves, the park of 1980)",
+            "Builder's estimates: the jetty, the hotel and the mooring"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cape-maclear",
+            "phase": "park"
+          },
+          "caption": "they've made a park for the fish. It's the first one anybody's done. People lie on top of the water with a pipe in their mouths and look down, and the fish look up, and nobody blinks, because fish can't",
+          "top_m": 52.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Malawi_National_Park (more than 350 kinds of cichlid in the park, nearly all found nowhere else)",
+            "https://en.wikipedia.org/wiki/Cape_Maclear (Livingstone in 1859, the mission from 1875 to 1882, the graves, the park of 1980)",
+            "https://whc.unesco.org/en/list/289",
+            "Builder's estimates: the huts and the swimmers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mulanje-chambe",
+      "outside_city": true,
+      "rank": 2287,
+      "group": "mulanje-chambe",
+      "name": "Chambe, Mount Mulanje",
+      "category": "Natural landmarks",
+      "anchor": [
+        -15.90817,
+        35.54337
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mulanje-chambe",
+            "phase": "quiet"
+          },
+          "caption": "it's an island, only it's up in the sky and there's no sea. These trees don't live on any other mountain. They smell like the inside of a pencil case",
+          "top_m": 59.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulanje_Massif (the cedar, the timber of the 1940s, the end of the sawing season in 2007)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the big rock's shape, which is much smaller here; each tree; the year"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mulanje-chambe",
+            "phase": "saws"
+          },
+          "caption": "there's one man on top of the log and one underneath, and they've got one saw. Then somebody carries the plank down the mountain on his head, and it's longer than he is, and he can't look round",
+          "top_m": 59.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulanje_Massif (the cedar, the timber of the 1940s, the end of the sawing season in 2007)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the hut's year and look, the saw-pit and the carriers"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mulanje-chambe",
+            "phase": "race"
+          },
+          "caption": "they've stopped cutting them down, because there were hardly any left. There are lots of small ones, in rows. The men who used to carry the planks have a race over the top now, and they've got nothing on their heads, and they're ever so fast",
+          "top_m": 59.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulanje_Massif (the cedar, the timber of the 1940s, the end of the sawing season in 2007)",
+            "https://mountmulanje.org.mw/wp-content/uploads/2022/02/Race-Booklet-small-size.pdf (the porters' race: 22 km by way of Chambe, since the mid-1990s)",
+            "https://whc.unesco.org/en/list/1201",
+            "Builder's estimates: the rows of young trees at this place, and the runners"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bwindi-buhoma",
+      "outside_city": true,
+      "rank": 2288,
+      "group": "bwindi-buhoma",
+      "name": "The Gorillas, Bwindi",
+      "category": "Natural landmarks",
+      "anchor": [
+        -0.9955,
+        29.6225
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bwindi-buhoma",
+            "phase": "quiet"
+          },
+          "caption": "it's so steep that the trees are holding on to each other. There's a family having breakfast. They had breakfast yesterday and it went well, so they're doing it again",
+          "top_m": 89.6,
+          "sources": [
+            "https://www.berggorilla.org/en/home/news-archive/article-view/history-of-habituated-gorillas-in-bwindi/ (the Mubare group, visits from 1993, and Ruhondeza, who led it for more than 20 years)",
+            "Builder's estimates: the slope, the trees and where everybody sits; the year"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bwindi-buhoma",
+            "phase": "visit"
+          },
+          "caption": "people can come and look now, for one hour, with a stick each. His name's Ruhondeza and he doesn't mind. There were people who'd always lived in this forest, and they've been told to live outside it. I think somebody should've asked him about that. He'd have said there was room",
+          "top_m": 89.6,
+          "sources": [
+            "https://www.berggorilla.org/en/home/news-archive/article-view/history-of-habituated-gorillas-in-bwindi/ (the Mubare group, visits from 1993, and Ruhondeza, who led it for more than 20 years)",
+            "https://www.npr.org/2012/10/12/161885322/forest-people-return-to-their-land-as-tour-guides (the Batwa, who were made to leave in 1991)",
+            "https://whc.unesco.org/en/list/682",
+            "Builder's estimates: how many come at once, and the sticks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyungwe-canopy-walk",
+      "outside_city": true,
+      "rank": 2289,
+      "group": "nyungwe-canopy-walk",
+      "name": "The Canopy Walk, Nyungwe",
+      "category": "Engineering landmarks",
+      "anchor": [
+        -2.47525,
+        29.19532
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          354,
+          274
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "nyungwe-canopy-walk",
+            "phase": "quiet"
+          },
+          "caption": "the monkeys here go about in one big crowd, in black and white, like people coming out of a concert. The elephants are underneath, and they've got their own concert",
+          "top_m": 88.4,
+          "sources": [
+            "https://www.antioch.edu/centers-institutes/center-tropical-ecology-conservation/nyungwe-forest/history-of-the-nyungwe-national-park/ (the reserve of 1903, hundreds of elephants in 1969, the last buffalo in 1974)",
+            "Builder's estimates: the valley's shape; the monkeys and elephants; the year"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nyungwe-canopy-walk",
+            "phase": "few"
+          },
+          "caption": "somebody shot the last buffalo. There's still a very wide path where they used to walk. The elephants use it. There aren't many of them either",
+          "top_m": 88.4,
+          "sources": [
+            "https://www.antioch.edu/centers-institutes/center-tropical-ecology-conservation/nyungwe-forest/history-of-the-nyungwe-national-park/ (the reserve of 1903, hundreds of elephants in 1969, the last buffalo in 1974)",
+            "Builder's estimates: where the elephants are, and how many"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nyungwe-canopy-walk",
+            "phase": "walk"
+          },
+          "caption": "they've put up a bridge that doesn't go over anything except trees. It's for being as high as a monkey. The monkeys have come to look at who's on it. It wobbles, and then everybody says it's fine",
+          "top_m": 88.4,
+          "sources": [
+            "https://www.visitrwanda.com/interests/canopy-walkway/ (160 m long and 70 m up)",
+            "https://www.newtimes.co.rw/article/45784/News/visits-to-nyungwe-to-triple-after-canopy-launch/amp (newly opened in October 2010)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1697",
+            "Builder's estimates: the towers' places and shape, and how the ropes hang"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ranomafana-lemurs",
+      "outside_city": true,
+      "rank": 2290,
+      "group": "ranomafana-lemurs",
+      "name": "The Golden Bamboo Lemurs, Ranomafana",
+      "category": "Natural landmarks",
+      "anchor": [
+        -21.2541,
+        47.4218
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ranomafana-lemurs",
+            "phase": "quiet"
+          },
+          "caption": "there's a small gold person halfway up the bamboo. It's poison, that bamboo. It eats enough to finish off twelve of itself, every day, and then it has a nap",
+          "top_m": 69.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Golden_bamboo_lemur (seen in 1985 and named in 1987; about twelve times the deadly amount of cyanide a day)",
+            "Builder's estimates: the river's steps, the bamboo and the lemurs' places; the year"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ranomafana-lemurs",
+            "phase": "found"
+          },
+          "caption": "some people came to look for a different one, and they'd got the wrong one, and nobody in the world had ever seen it. It went on eating. It'd seen itself before",
+          "top_m": 69.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Golden_bamboo_lemur (seen in 1985 and named in 1987; about twelve times the deadly amount of cyanide a day)",
+            "Builder's estimates: the camp and its place"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ranomafana-lemurs",
+            "phase": "station"
+          },
+          "caption": "they've built a house for finding things out in. It's got grass on the roof, so that the hill doesn't notice. They still don't know how it eats that stuff. It won't say",
+          "top_m": 69.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ranomafana_National_Park (the park of 1991 and the research centre of 2003)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1257",
+            "Builder's estimates: the building's look and floors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "half-moon-caye",
+      "outside_city": true,
+      "rank": 2291,
+      "group": "half-moon-caye",
+      "name": "Half Moon Caye",
+      "category": "Engineering landmarks",
+      "anchor": [
+        17.20545,
+        -87.53409
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1466,
+          536
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "half-moon-caye",
+            "phase": "quiet"
+          },
+          "caption": "it's an island that some very small animals have made by mistake. There's a bird in every tree. They've got red feet, and they keep looking at them",
+          "top_m": 41.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Half_Moon_Caye_Light (the station of 1820, the tower of 1848, the steel frame of 1931, the metal tower of 1998, and the storm of September 2010)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: each tree and each bird; the year"
+          ]
+        },
+        {
+          "from": 1848,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "half-moon-caye",
+            "phase": "tower"
+          },
+          "caption": "they've put a light on it, because the ships kept finding the reef with their feet. The birds think it's a very thin moon",
+          "top_m": 41.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Half_Moon_Caye_Light (the station of 1820, the tower of 1848, the steel frame of 1931, the metal tower of 1998, and the storm of September 2010)",
+            "Builder's estimates: the tower's height and colour, and the keeper's house"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "half-moon-caye",
+            "phase": "steel"
+          },
+          "caption": "somebody's stood a metal one on top of the old one. It's got twice as tall and half as fat. I think that's what happens",
+          "top_m": 41.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Half_Moon_Caye_Light (the station of 1820, the tower of 1848, the steel frame of 1931, the metal tower of 1998, and the storm of September 2010)",
+            "Builder's estimates: how the frame is braced"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "half-moon-caye",
+            "phase": "fallen"
+          },
+          "caption": "the old light sat down in the sea in a storm. It'd had a good long go. There's another one behind it that's all holes, so the wind can't get hold of it. The birds haven't moved",
+          "top_m": 41.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Half_Moon_Caye_Light (the station of 1820, the tower of 1848, the steel frame of 1931, the metal tower of 1998, and the storm of September 2010)",
+            "https://whc.unesco.org/en/list/764",
+            "Builder's estimates: how the pieces lie, the deck in the trees and the tents"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xlapak-canal",
+      "outside_city": true,
+      "rank": 2292,
+      "group": "xlapak-canal",
+      "name": "The Canal, Sian Ka'an",
+      "category": "Engineering landmarks",
+      "anchor": [
+        20.0658,
+        -87.5595
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "xlapak-canal",
+            "phase": "quiet"
+          },
+          "caption": "this is where the sky comes down to have a drink. That's what they call it. It's nearly all grass with its feet wet",
+          "top_m": 9.4,
+          "sources": [
+            "https://lugares.inah.gob.mx/en/zonas-arqueologicas/1800-muyil.html (Muyil's years, and its trade by way of the lagoons and the sea)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the stream and the grass; the year"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xlapak-canal",
+            "phase": "trade"
+          },
+          "caption": "they've made the stream wider, so you can get to the sea in a boat, with honey. You stop at the little house on the way, and somebody asks what you've got. You've got honey",
+          "top_m": 9.4,
+          "sources": [
+            "https://www.themayanruinswebsite.com/muyil.html (Xlapak, on its island by the water: \"old walls\")",
+            "https://lugares.inah.gob.mx/en/zonas-arqueologicas/1800-muyil.html (Muyil's years, and its trade by way of the lagoons and the sea)",
+            "Builder's estimates: the canal's year and width, the temple's look when it was new, and what's in the boats"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "xlapak-canal",
+            "phase": "left"
+          },
+          "caption": "nobody's come down it for a bit, so the trees have got in. They're not doing anything, they're only standing in it. That's how they do it",
+          "top_m": 9.4,
+          "sources": [
+            "https://www.themayanruinswebsite.com/muyil.html (Xlapak, on its island by the water: \"old walls\")",
+            "https://lugares.inah.gob.mx/en/zonas-arqueologicas/1800-muyil.html (Muyil's years, and its trade by way of the lagoons and the sea)",
+            "Builder's estimates: how far it's grown over"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "xlapak-canal",
+            "phase": "float"
+          },
+          "caption": "you put your life jacket on upside down, so it's trousers, and then you sit in the canal and it takes you. You don't have to do anything at all. I'd be very good at it",
+          "top_m": 9.4,
+          "sources": [
+            "https://en.wikivoyage.org/wiki/Sian_Ka%27an_Biosphere_Reserve (floating down the canal)",
+            "https://whc.unesco.org/en/list/410",
+            "Builder's estimates: the boardwalk and the boats; how long people have floated down it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "everglades-flamingo",
+      "outside_city": true,
+      "rank": 2293,
+      "group": "everglades-flamingo",
+      "name": "Flamingo, the Everglades",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        25.141,
+        -80.9252
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "everglades-flamingo",
+            "phase": "quiet"
+          },
+          "caption": "it's a river that's fifty miles wide and up to your knees. There are pink ones here, standing in it, on one leg, so as to have a spare",
+          "top_m": 10.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flamingo,_Florida (settled in about 1892; Guy Bradley, the warden; the pink visitor centre; the lodge of 1959, the storms of 2005 and 2017, and the new lodge)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the birds and the trees; the year"
+          ]
+        },
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "everglades-flamingo",
+            "phase": "village"
+          },
+          "caption": "they've got to have a name so that they can have letters, and somebody'd seen a flamingo. Then the birds all went on ladies' hats. Mr Bradley said they mustn't, and he was right, and he was very brave",
+          "top_m": 10.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flamingo,_Florida (settled in about 1892; Guy Bradley, the warden; the pink visitor centre; the lodge of 1959, the storms of 2005 and 2017, and the new lodge)",
+            "Builder's estimates: each house; how many flamingos there were. Guy Bradley was warden from 1902 and was killed in 1905"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "everglades-flamingo",
+            "phase": "pink"
+          },
+          "caption": "there still aren't any flamingos, so they've painted a building. It's for looking at the sea out of. The crocodile's very pleased with the car park",
+          "top_m": 10.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flamingo,_Florida (settled in about 1892; Guy Bradley, the warden; the pink visitor centre; the lodge of 1959, the storms of 2005 and 2017, and the new lodge)",
+            "Builder's estimates: the building's and the lodge's details"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "everglades-flamingo",
+            "phase": "lodge"
+          },
+          "caption": "two storms came in at the front door and took the hotel away. The new one's up on legs. And some of the pink ones have come back, just to see whether it was true",
+          "top_m": 11.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flamingo,_Florida (settled in about 1892; Guy Bradley, the warden; the pink visitor centre; the lodge of 1959, the storms of 2005 and 2017, and the new lodge)",
+            "https://whc.unesco.org/en/list/76",
+            "Builder's estimates: the new rooms' look, and how many flamingos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway-albatrosses",
+      "outside_city": true,
+      "rank": 2294,
+      "group": "midway-albatrosses",
+      "name": "The Albatrosses, Midway",
+      "category": "Natural landmarks",
+      "anchor": [
+        28.211,
+        -177.377
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 3.0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "midway-albatrosses",
+            "phase": "quiet"
+          },
+          "caption": "it's the middle of everything, and there's only sand, and somebody sitting on every bit of it. They go away for months, and then they come back to exactly the same person, and do a dance about it",
+          "top_m": 2.0,
+          "sources": [
+            "https://www.fws.gov/story/midway-atoll-you-might-not-know (the cable station, June 1942, three million birds, and Wisdom)",
+            "Builder's estimates: where each bird sits; the year"
+          ]
+        },
+        {
+          "from": 1903,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "midway-albatrosses",
+            "phase": "cable"
+          },
+          "caption": "there's a string under the sea that you can talk down. It comes up here for a rest. They've brought some earth, and some trees, and some canaries, and they sit on the balcony and listen to it",
+          "top_m": 17.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Midway_Atoll (the cable company of 1903, its soil, trees and canaries; the flying boats; the airfields)",
+            "https://www.fws.gov/story/midway-atoll-you-might-not-know (the cable station, June 1942, three million birds, and Wisdom)",
+            "Builder's estimates: the four houses' place in this piece of the island, and their size"
+          ]
+        },
+        {
+          "from": 1941,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "midway-albatrosses",
+            "phase": "base"
+          },
+          "caption": "there was a battle, and it was over their heads, and they stayed on their eggs. Aeroplanes land here now. The birds land here too, and they're worse at it",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Midway_Atoll (the cable company of 1903, its soil, trees and canaries; the flying boats; the airfields)",
+            "https://www.fws.gov/story/midway-atoll-you-might-not-know (the cable station, June 1942, three million birds, and Wisdom)",
+            "https://www.fws.gov/refuge/midway-atoll/about-us (the refuge of 1988 and 1996)",
+            "Builder's estimates: the hangar, the tower and the strip's place"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "midway-albatrosses",
+            "phase": "birds"
+          },
+          "caption": "everybody's gone home and it's theirs again. There's one called Wisdom. She's more than seventy, and she's got a new baby, and she's walked past all the aeroplane sheds to show it",
+          "top_m": 17.7,
+          "sources": [
+            "https://www.fws.gov/refuge/midway-atoll/about-us (the refuge of 1988 and 1996)",
+            "https://www.fws.gov/story/midway-atoll-you-might-not-know (the cable station, June 1942, three million birds, and Wisdom)",
+            "https://whc.unesco.org/en/list/1326",
+            "Builder's estimates: which of the birds she is, and which buildings are left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isla-rasa",
+      "outside_city": true,
+      "rank": 2295,
+      "group": "isla-rasa",
+      "name": "The Terns, Isla Rasa",
+      "category": "Natural landmarks",
+      "anchor": [
+        28.8232,
+        -112.982
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1050,
+          536
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "isla-rasa",
+            "phase": "quiet"
+          },
+          "caption": "there's nearly every elegant tern in the world on this, and it's only as big as a park. They've each got exactly as much room as they can't peck across",
+          "top_m": 45.0,
+          "sources": [
+            "https://www.sdnhm.org/oceanoasis/conservation/study3.html (a million birds in 1940, the eggs, the protection of 1964, the stone house of 1965, about 5,000 terns in 1973, and no rats from 1995)",
+            "https://www.sdnhm.org/oceanoasis/fieldguide/islarasa.html (150 acres and 35 m high)",
+            "Builder's estimates: the hills' places, and where the birds sit; the year"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "isla-rasa",
+            "phase": "eggs"
+          },
+          "caption": "people come over in boats with baskets, for the eggs. There are a million birds, so nobody thinks it'll show. There've been mice, too, and they don't bring a basket",
+          "top_m": 44.6,
+          "sources": [
+            "https://www.sdnhm.org/oceanoasis/conservation/study3.html (a million birds in 1940, the eggs, the protection of 1964, the stone house of 1965, about 5,000 terns in 1973, and no rats from 1995)",
+            "Builder's estimates: the boats and baskets"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "isla-rasa",
+            "phase": "house"
+          },
+          "caption": "somebody's built a very small stone house, and sits in it, and says no. There aren't many birds left to say it for. They say it anyway",
+          "top_m": 38.1,
+          "sources": [
+            "https://www.sdnhm.org/oceanoasis/conservation/study3.html (a million birds in 1940, the eggs, the protection of 1964, the stone house of 1965, about 5,000 terns in 1973, and no rats from 1995)",
+            "Builder's estimates: the house's place and look, and who's at the door"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "isla-rasa",
+            "phase": "back"
+          },
+          "caption": "there isn't a single mouse. The birds have all come back at once and they're all telling each other about it. You can't hear anything. It's lovely",
+          "top_m": 46.0,
+          "sources": [
+            "https://www.sdnhm.org/oceanoasis/conservation/study3.html (a million birds in 1940, the eggs, the protection of 1964, the stone house of 1965, about 5,000 terns in 1973, and no rats from 1995)",
+            "https://whc.unesco.org/en/list/1182",
+            "Builder's estimates: the tents, and how many birds are drawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-ignacio-whales",
+      "outside_city": true,
+      "rank": 2296,
+      "group": "san-ignacio-whales",
+      "name": "The Whales, San Ignacio",
+      "category": "Natural landmarks",
+      "anchor": [
+        26.8235,
+        -113.183
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "san-ignacio-whales",
+            "phase": "quiet"
+          },
+          "caption": "they've swum all the way from the ice to have their babies, because it's warm and there's nothing in here that's bigger than they are. One's standing up to see what I am",
+          "top_m": 8.5,
+          "sources": [
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: where each whale is; the year"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-ignacio-whales",
+            "phase": "ship"
+          },
+          "caption": "a man's found out where they go. He wasn't asked. He's written it down, and there'll be more ships",
+          "top_m": 26.6,
+          "sources": [
+            "https://www.wildlifenomads.com/blog/ecotourism-gray-whales-mexico/ (Scammon in the winter of 1857, Pachico Mayoral, who touched a whale in 1972, and the listing of 1993)",
+            "Builder's estimates: the ship, and how many whales; the ships went to the next lagoon first, and came to this one a little later than 1857"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-ignacio-whales",
+            "phase": "few"
+          },
+          "caption": "there's one",
+          "top_m": 8.5,
+          "sources": [
+            "https://www.wildlifenomads.com/blog/ecotourism-gray-whales-mexico/ (Scammon in the winter of 1857, Pachico Mayoral, who touched a whale in 1972, and the listing of 1993)",
+            "Builder's estimates: the year and the number"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-ignacio-whales",
+            "phase": "touch"
+          },
+          "caption": "she's come up right beside the boat, and he's very frightened, and he's put his hand out. That's all that happened. Everything's different now",
+          "top_m": 8.5,
+          "sources": [
+            "https://www.wildlifenomads.com/blog/ecotourism-gray-whales-mexico/ (Scammon in the winter of 1857, Pachico Mayoral, who touched a whale in 1972, and the listing of 1993)",
+            "Builder's estimates: the boat, and where it was"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-ignacio-whales",
+            "phase": "now"
+          },
+          "caption": "they bring their babies over to the boats, to be stroked. They needn't. I'd have thought they'd remember. Perhaps they do, and they've decided",
+          "top_m": 8.5,
+          "sources": [
+            "https://www.wildlifenomads.com/blog/ecotourism-gray-whales-mexico/ (Scammon in the winter of 1857, Pachico Mayoral, who touched a whale in 1972, and the listing of 1993)",
+            "https://whc.unesco.org/en/list/554",
+            "Builder's estimates: the camp and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barcena-volcano",
+      "outside_city": true,
+      "rank": 2297,
+      "group": "barcena-volcano",
+      "name": "Bárcena, San Benedicto",
+      "category": "Natural landmarks",
+      "anchor": [
+        19.30841,
+        -110.8068
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1360,
+          1662
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "barcena-volcano",
+            "phase": "quiet"
+          },
+          "caption": "it's an island with grass on. There's a small brown bird who doesn't live anywhere else. It's never had to think about it",
+          "top_m": 88.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Benedicto_Island (the eruption of 1 August 1952, the lava that reached the sea, and the rock wren)",
+            "Builder's estimates: the old island's shape at this end; the year"
+          ]
+        },
+        {
+          "from": 1952,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barcena-volcano",
+            "phase": "cone"
+          },
+          "caption": "there was a hill by lunchtime. By the end of the fortnight it was as high as a cathedral on top of a cathedral, and it was all ash. The small brown bird hasn't said anything. There isn't one",
+          "top_m": 150.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Benedicto_Island (the eruption of 1 August 1952, the lava that reached the sea, and the rock wren)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the steam, and the shapes of the gullies; everything here is drawn at half its size"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barcena-volcano",
+            "phase": "listed"
+          },
+          "caption": "it's still grey, and it's got pleats. Things have started to grow at the bottom. Everybody who comes looks at the fish, which are enormous, and nobody looks up and says it's younger than they are",
+          "top_m": 150.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Benedicto_Island (the eruption of 1 August 1952, the lava that reached the sea, and the rock wren)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "https://whc.unesco.org/en/list/1510",
+            "Builder's estimates: where the plants are, and the boat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "darwins-arch",
+      "outside_city": true,
+      "rank": 2298,
+      "group": "darwins-arch",
+      "name": "Darwin's Arch, the Galápagos",
+      "category": "Natural landmarks",
+      "anchor": [
+        1.672,
+        -91.99072
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          162,
+          180
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "darwins-arch",
+            "phase": "arch"
+          },
+          "caption": "it's a door, only there's sea in front of it and sea behind it. I went through, and it was the same. I went back, in case",
+          "top_m": 54.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Darwin%27s_Arch (43 m high, 70 m long and 23 m thick; it fell at 11:20 on 17 May 2021)",
+            "Builder's estimates: the stone's exact shape; the year"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "darwins-arch",
+            "phase": "divers"
+          },
+          "caption": "people come here to be underneath it. There's a shark down there as long as a bus, with spots on, and it only eats things you can't see",
+          "top_m": 54.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Darwin%27s_Arch (43 m high, 70 m long and 23 m thick; it fell at 11:20 on 17 May 2021)",
+            "https://whc.unesco.org/en/list/1",
+            "Builder's estimates: the boats, and the year"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "darwins-arch",
+            "phase": "fallen"
+          },
+          "caption": "the top's come off. It did it at twenty past eleven, and nobody'd touched it. Now it's two people who've just put something down",
+          "top_m": 54.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Darwin%27s_Arch (43 m high, 70 m long and 23 m thick; it fell at 11:20 on 17 May 2021)",
+            "Builder's estimates: how the pieces lie"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cocos-wafer-bay",
+      "outside_city": true,
+      "rank": 2299,
+      "group": "cocos-wafer-bay",
+      "name": "Wafer Bay, Cocos Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        5.544,
+        -87.0575
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          382,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cocos-wafer-bay",
+            "phase": "quiet"
+          },
+          "caption": "it rains here every day, and it's got two hundred waterfalls, and nobody's ever turned one off",
+          "top_m": 103.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cocos_Island (the treasure of 1820, the park of 1978, more than 200 waterfalls, and the rangers at Wafer Bay)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the hills' shape and the waterfalls' places; the year"
+          ]
+        },
+        {
+          "from": 1889,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cocos-wafer-bay",
+            "phase": "digging"
+          },
+          "caption": "there's treasure here. Mr Gissler's got a map. He's got two maps. He's dug here and here and here. So far he's got six coins and some very good cabbages",
+          "top_m": 103.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/August_Gissler (who lived there from 1889 to 1908, dug tunnels and found six coins)",
+            "https://en.wikipedia.org/wiki/Cocos_Island (the treasure of 1820, the park of 1978, more than 200 waterfalls, and the rangers at Wafer Bay)",
+            "Builder's estimates: the house, the garden and the holes, and that they were at this bay"
+          ]
+        },
+        {
+          "from": 1908,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "cocos-wafer-bay",
+            "phase": "empty"
+          },
+          "caption": "he's gone home, after nearly twenty years. He said it was definitely there. The holes are full of rain, and there's a tree in the kitchen",
+          "top_m": 103.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/August_Gissler (who lived there from 1889 to 1908, dug tunnels and found six coins)",
+            "Builder's estimates: how much was left"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cocos-wafer-bay",
+            "phase": "park"
+          },
+          "caption": "the people here look after sharks. They took all the nets away from the fishermen who shouldn't have had them, and they'd got such a lot of net that they made a bridge. Nobody's looking for the treasure. I think they've got it",
+          "top_m": 103.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cocos_Island (the treasure of 1820, the park of 1978, more than 200 waterfalls, and the rangers at Wafer Bay)",
+            "https://www.atlasobscura.com/places/genius-river-bridge (the bridge of nets and floats taken from poachers)",
+            "https://whc.unesco.org/en/list/820",
+            "Builder's estimates: the rangers' houses; the bridge is later than 1978, and its shape here is made up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "malpelo",
+      "outside_city": true,
+      "rank": 2300,
+      "group": "malpelo",
+      "name": "Malpelo",
+      "category": "Natural landmarks",
+      "anchor": [
+        4.0033,
+        -81.6076
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1460,
+          1282
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "malpelo",
+            "phase": "quiet"
+          },
+          "caption": "there's no beach and no tree and no grass and no water. There are a hundred thousand boobies, and they each came here on purpose",
+          "top_m": 307.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Malpelo_Island (its size, the soldiers' post, the boobies, the crabs and the lizards)",
+            "Builder's estimates: the ridges' shapes, the flat place and the birds; the year"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "malpelo",
+            "phase": "listed"
+          },
+          "caption": "five soldiers live here, with a flag, and a crab for every sock. You can't land. There's a ladder on the end of a pole, and you jump for it, and then you've arrived",
+          "top_m": 307.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Malpelo_Island (its size, the soldiers' post, the boobies, the crabs and the lizards)",
+            "https://whc.unesco.org/en/list/1216",
+            "Builder's estimates: the huts, how many soldiers, the pole and its ladder, and the year: there was a post before this"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coiba-prison",
+      "outside_city": true,
+      "rank": 2301,
+      "group": "coiba-prison",
+      "name": "The Main Camp, Coiba",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        7.5032,
+        -81.696
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 1.0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "coiba-prison",
+            "phase": "quiet"
+          },
+          "caption": "there's a red bird here with blue and yellow on, and it's got married, and they always fly next to each other. You could hear them from the mainland if they'd let you",
+          "top_m": 30.4,
+          "sources": [
+            "https://coibanationalpark.com/penal-colony-of-isla-coiba/ (the penal colony of 1919 to 2004, its central station, and what is left)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the trees and where the birds fly; the year"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "coiba-prison",
+            "phase": "prison"
+          },
+          "caption": "it's a prison, and the wall's made of sea. Some of the people in it hadn't done anything, except say so. The red birds go over every evening, and everybody looks up",
+          "top_m": 30.4,
+          "sources": [
+            "https://coibanationalpark.com/penal-colony-of-isla-coiba/ (the penal colony of 1919 to 2004, its central station, and what is left)",
+            "Builder's estimates: each building's place, size and look"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "coiba-prison",
+            "phase": "empty"
+          },
+          "caption": "they've let the last ones go, and shut it. The trees are in the rooms. Nobody dared come and cut the forest down, all that time, so it's all still here. The birds don't know they were a prison's birds",
+          "top_m": 30.4,
+          "sources": [
+            "https://coibanationalpark.com/penal-colony-of-isla-coiba/ (the penal colony of 1919 to 2004, its central station, and what is left)",
+            "https://whc.unesco.org/en/list/1138",
+            "Builder's estimates: how much has fallen in. Since June 2026 a few prisoners are held again at the naval station near by, which isn't shown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noronha-pico",
+      "outside_city": true,
+      "rank": 2302,
+      "group": "noronha-pico",
+      "name": "The Peak, Fernando de Noronha",
+      "category": "Natural landmarks",
+      "anchor": [
+        -3.84483,
+        -32.4215
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          522,
+          502
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "noronha-pico",
+            "phase": "quiet"
+          },
+          "caption": "it was the inside of a volcano, and then the volcano wore out, and here's the inside. It's leaning over to look at the beach. There are dolphins who go round and round, like a screw",
+          "top_m": 246.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fernando_de_Noronha (the French sent away in 1737, the prison until 1957, the trees cut in the 19th century, the park of 1988, and the peak, 323 m)",
+            "https://bahia.ws/en/historia-geografia-arquipelago-de-fernando-de-noronha/ (the ten forts from 1737, and the spinner dolphins)",
+            "Builder's estimates: the rock's shape and lean; each tree; the year"
+          ]
+        },
+        {
+          "from": 1737,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "noronha-pico",
+            "phase": "fort"
+          },
+          "caption": "the French came, and they've been asked to leave, and now there are ten forts in case they've left something behind",
+          "top_m": 246.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fernando_de_Noronha (the French sent away in 1737, the prison until 1957, the trees cut in the 19th century, the park of 1988, and the peak, 323 m)",
+            "https://bahia.ws/en/historia-geografia-arquipelago-de-fernando-de-noronha/ (the ten forts from 1737, and the spinner dolphins)",
+            "Builder's estimates: this fort, which is moved here from further along the shore"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "noronha-pico",
+            "phase": "bare"
+          },
+          "caption": "it's an island for prisoners, and they've cut all the trees down so that nobody can make a boat. It hadn't thought of being a boat. The rock's got nothing on it for birds to sit in",
+          "top_m": 246.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fernando_de_Noronha (the French sent away in 1737, the prison until 1957, the trees cut in the 19th century, the park of 1988, and the peak, 323 m)",
+            "Builder's estimates: the huts, and the year"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "noronha-pico",
+            "phase": "park"
+          },
+          "caption": "the trees have come back, and you've got to ask before you go on the beach. The dolphins haven't got to ask. The light on the top's for aeroplanes, and it's got a bird on it",
+          "top_m": 248.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fernando_de_Noronha (the French sent away in 1737, the prison until 1957, the trees cut in the 19th century, the park of 1988, and the peak, 323 m)",
+            "https://bahia.ws/en/historia-geografia-arquipelago-de-fernando-de-noronha/ (the ten forts from 1737, and the spinner dolphins)",
+            "https://whc.unesco.org/en/list/1000",
+            "Builder's estimates: the houses and the light"
+          ]
+        }
+      ]
     }
   ]
 }
