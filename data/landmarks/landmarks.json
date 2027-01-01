@@ -251360,6 +251360,812 @@
           ]
         }
       ]
+    },
+    {
+      "id": "el-gindi",
+      "outside_city": true,
+      "rank": 2545,
+      "group": "el-gindi",
+      "name": "El-Gindi Fortress",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.851,
+        33.13
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1187,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "el-gindi",
+            "phase": "new"
+          },
+          "caption": "a man called Saladin has had a castle put on top of this, so that people walking to Mecca don't get robbed. There isn't any water. Somebody has to go and get it from five kilometres away, and it has to be somebody, and it's always the same somebody",
+          "top_m": 51.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1828 (the two castles: sizes, dates, mosque, cisterns, and the island's baths, oven and pigeons)",
+            "https://www.megalithic.co.uk/article.php?sid=29833 (where the fort is, its hill, and what it guarded)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers, and where each room stands; the hill is drawn lower than it is"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "el-gindi",
+            "phase": "left"
+          },
+          "caption": "everyone's gone home. The writing over the door still says who built it. It's got his name on, and then underneath, quite a lot bigger, it's got his boss's",
+          "top_m": 49.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1828 (the two castles: sizes, dates, mosque, cisterns, and the island's baths, oven and pigeons)",
+            "https://www.megalithic.co.uk/article.php?sid=29833 (where the fort is, its hill, and what it guarded)",
+            "Builder's estimates: the year, and how much fell; which name is bigger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pharaohs-island",
+      "outside_city": true,
+      "rank": 2546,
+      "group": "pharaohs-island",
+      "name": "Pharaoh's Island",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.46293,
+        34.86008
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          446
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "lawn": true,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1200,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "pharaohs-island",
+            "phase": "copper"
+          },
+          "caption": "there's nobody called Pharaoh. It's some men with a boat and a lot of pots. They've found the only bit of sea for miles that holds still, and they've put the boat in front of it",
+          "top_m": 21.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pharaoh's_Island (the island's size, its harbour, its pots, the governor until about 1320, the digs and the mending)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the houses and the boat; the year"
+          ]
+        },
+        {
+          "from": 1171,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pharaohs-island",
+            "phase": "castle"
+          },
+          "caption": "they fought about this for ages. It's three hundred and fifty metres long. Saladin's got it now, and he's put in a bath, and a bread oven, and a tower for the pigeons, who do the post",
+          "top_m": 32.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1828 (the two castles: sizes, dates, mosque, cisterns, and the island's baths, oven and pigeons)",
+            "https://en.wikipedia.org/wiki/Pharaoh's_Island (the island's size, its harbour, its pots, the governor until about 1320, the digs and the mending)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' number and height; the pigeons' tower; who built here before him is argued about"
+          ]
+        },
+        {
+          "from": 1320,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pharaohs-island",
+            "phase": "left"
+          },
+          "caption": "the governor's moved to the town. He said it was for work. I think it was because every time he wanted an onion he had to get in a boat",
+          "top_m": 27.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pharaoh's_Island (the island's size, its harbour, its pots, the governor until about 1320, the digs and the mending)",
+            "Builder's estimates: how much fell; the onion"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "pharaohs-island",
+            "phase": "mended"
+          },
+          "caption": "they've mended it, and then they kept going. It's tidier than it ever was. There's a man who was here before, and he says it used to have more holes, and they were good holes",
+          "top_m": 32.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1828 (the two castles: sizes, dates, mosque, cisterns, and the island's baths, oven and pigeons)",
+            "https://en.wikipedia.org/wiki/Pharaoh's_Island (the island's size, its harbour, its pots, the governor until about 1320, the digs and the mending)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the man"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nuweiba-castle",
+      "outside_city": true,
+      "rank": 2547,
+      "group": "nuweiba-castle",
+      "name": "Nuweiba Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.0462,
+        34.6636
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          146
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nuweiba-castle",
+            "phase": "police"
+          },
+          "caption": "it's a police station, and the police are on camels. If you do something wrong they come after you at quite a slow speed, but they don't stop",
+          "top_m": 13.9,
+          "sources": [
+            "https://www.albawabhnews.com/2992707 (the camel police of 1893, the slits, the gate and the well)",
+            "https://www.worldheritagesite.org/tentative/id/199 (the year, the well and the police)",
+            "Builder's estimates: the fort's size, which is a guess; where the yard's rooms are; the palms"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nuweiba-castle",
+            "phase": "now"
+          },
+          "caption": "there's nobody in it. The well still works. It's got the sea on one side and the desert on the other three, and it's pointing its little slits at some people having lunch",
+          "top_m": 12.4,
+          "sources": [
+            "https://www.worldheritagesite.org/tentative/id/199 (the year, the well and the police)",
+            "https://www.albawabhnews.com/2992707 (the camel police of 1893, the slits, the gate and the well)",
+            "Builder's estimates: how worn it is; lunch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "raithu",
+      "outside_city": true,
+      "rank": 2548,
+      "group": "raithu",
+      "name": "Raithu Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        28.2778,
+        33.6386
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "raithu",
+            "phase": "monks"
+          },
+          "caption": "the emperor's had them built a wall. There were forty monks here before, and they didn't have one. So now there's a wall. Each of them's got one room and one window, and they say it's plenty",
+          "top_m": 11.9,
+          "sources": [
+            "https://www.worldheritagesite.org/tentative/id/194 (Justinian's monastery, and the martyrs)",
+            "https://sinaimonastery.com/index.php/en/description/shrines-dependencies/raitho-el-tur (the forty monks, the seventy palms, the end in the eleventh century, and the digs)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the plan, the number of rooms, and the church; the year"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "raithu",
+            "phase": "found"
+          },
+          "caption": "it was under the sand, and somebody's swept it. You can see how big the rooms were. You could lie down in one, or you could stand up, and I suppose that's all anybody does",
+          "top_m": 11.9,
+          "sources": [
+            "https://sinaimonastery.com/index.php/en/description/shrines-dependencies/raitho-el-tur (the forty monks, the seventy palms, the end in the eleventh century, and the digs)",
+            "https://www.worldheritagesite.org/tentative/id/194 (Justinian's monastery, and the martyrs)",
+            "Builder's estimates: which walls are left; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadi-feiran",
+      "outside_city": true,
+      "rank": 2549,
+      "group": "wadi-feiran",
+      "name": "Wadi Feiran",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.7049,
+        33.6352
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          246
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-feiran",
+            "phase": "bishop"
+          },
+          "caption": "it's the biggest town in the whole desert, and it's only the size of a big car park. It's got its own bishop and seven churches. If everybody went at once they'd get one each",
+          "top_m": 30.5,
+          "sources": [
+            "https://sinaimonastery.com/index.php/en/description/shrines-dependencies/pharan (the bishop's city, seven churches, the church on Mount Tahouna, and the convent's orchard)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses; only one of the churches is drawn; the year"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-feiran",
+            "phase": "quiet"
+          },
+          "caption": "the town's gone and the palm trees haven't noticed. They were here before. They hold their dates right up out of reach, the same as they always did",
+          "top_m": 30.5,
+          "sources": [
+            "https://sinaimonastery.com/index.php/en/description/shrines-dependencies/pharan (the bishop's city, seven churches, the church on Mount Tahouna, and the convent's orchard)",
+            "Builder's estimates: how much is left standing; the year"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-feiran",
+            "phase": "nuns"
+          },
+          "caption": "a few nuns live here now. They've got every kind of lemon. They used to send them up the mountain to the monks, and the monks sent back the basket",
+          "top_m": 30.5,
+          "sources": [
+            "https://sinaimonastery.com/index.php/en/description/shrines-dependencies/pharan (the bishop's city, seven churches, the church on Mount Tahouna, and the convent's orchard)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the convent's year and its walls; the basket"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sikait",
+      "outside_city": true,
+      "rank": 2550,
+      "group": "sikait",
+      "name": "Sikait",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        24.63085,
+        34.79704
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          250,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sikait",
+            "phase": "green"
+          },
+          "caption": "it's where all the emeralds come from. They aren't very good emeralds. Nobody in Rome knows that, because they've never seen any others",
+          "top_m": 32.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/sikait/ (the temple cut in the rock, its two columns, the houses on terraces, and the dates)",
+            "https://whc.unesco.org/en/tentativelists/1810 (Wadi Gemal)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many houses there are, and where; the year; what Rome knew"
+          ]
+        },
+        {
+          "from": 1817,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sikait",
+            "phase": "found"
+          },
+          "caption": "a Frenchman called Frédéric was looking for something else. He came round that corner and there was a whole town, with its walls up, and no one in it. He said hello. I would have as well",
+          "top_m": 32.8,
+          "sources": [
+            "https://www.gia.edu/gia-news-research/historical-reading-ancient-emerald-mines-egypt (Cailliaud in 1817, and what he wrote about the town)",
+            "https://www.ancient-history-sites.com/sites/sikait/ (the temple cut in the rock, its two columns, the houses on terraces, and the dates)",
+            "Builder's estimates: how much was standing; what he said"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dahab-lighthouse",
+      "outside_city": true,
+      "rank": 2551,
+      "group": "dahab-lighthouse",
+      "name": "Dahab",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.4928,
+        34.516
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          158,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dahab-lighthouse",
+            "phase": "light"
+          },
+          "caption": "it's a lighthouse with shops round it. The boats come in to the light, and then they've got to walk past all the shops to get out. I think it was the shops' idea",
+          "top_m": 20.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/197 (the light inside the fort, the rooms, the well, and the digs of 1990 to 1993)",
+            "https://egyptology.blogspot.com/2008/04/ministerial-decree-to-consider-tal-el.html (the Nabataean harbour of the first and second centuries, with its store rooms)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the tower's shape and height, and the number of rooms; the year"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "dahab-lighthouse",
+            "phase": "dug"
+          },
+          "caption": "they've dug it out. It's in the middle of a holiday now. You can hear somebody's music, and there's still a smell of pepper, but that's lunch",
+          "top_m": 10.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/197 (the light inside the fort, the rooms, the well, and the digs of 1990 to 1993)",
+            "Builder's estimates: which walls are left; lunch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beni-hasan",
+      "outside_city": true,
+      "rank": 2552,
+      "group": "beni-hasan",
+      "name": "Beni Hasan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        27.9317,
+        30.8757
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          250,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beni-hasan",
+            "phase": "painted"
+          },
+          "caption": "they're front doors for people who've died. Inside there's a wall with more than two hundred pairs of wrestlers on it, doing every single thing you can do. It's so he'll have something to watch",
+          "top_m": 42.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beni_Hasan (thirty-nine tombs, the dates, the wrestlers and the visitors)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of doors and which have columns; the colours; the year"
+          ]
+        },
+        {
+          "from": 1891,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beni-hasan",
+            "phase": "copying"
+          },
+          "caption": "that's Howard. He's seventeen and he's been sent to trace the walls, all of them, with a soft pencil. He's found a bird he likes. He doesn't know yet about the other thing he's going to find",
+          "top_m": 42.3,
+          "sources": [
+            "https://digital-epigraphy.com/readings/the-epigraphic-work-of-howard-carter (Carter at seventeen, and how they traced the walls)",
+            "https://en.wikipedia.org/wiki/Beni_Hasan (thirty-nine tombs, the dates, the wrestlers and the visitors)",
+            "Builder's estimates: where he sat; the tents; the bird"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-qasr-dakhla",
+      "outside_city": true,
+      "rank": 2553,
+      "group": "al-qasr-dakhla",
+      "name": "Al-Qasr, Dakhla Oasis",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        25.6975,
+        28.8832
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-qasr-dakhla",
+            "phase": "new"
+          },
+          "caption": "they've built it out of mud on top of a fort that the Romans left. They've done the tower first. It's twenty-one metres, and it's mud as well, and everyone walks round it a bit quickly",
+          "top_m": 25.2,
+          "sources": [
+            "https://www.travelwithjan.com/content/medieval-islamic-town (the town, its minaret, its covered streets, the beams, and the mending)",
+            "https://www.worldheritagesite.org/tentative/id/1808 (Dakhla among the oases on the list)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: each house; the year"
+          ]
+        },
+        {
+          "from": 1518,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-qasr-dakhla",
+            "phase": "streets"
+          },
+          "caption": "it's so hot they've put a roof on the street. At night they shut it, with a door. You say you're going out, and you're still indoors",
+          "top_m": 25.2,
+          "sources": [
+            "https://www.travelwithjan.com/content/medieval-islamic-town (the town, its minaret, its covered streets, the beams, and the mending)",
+            "Builder's estimates: where the roofed streets run; how tall the houses were"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-qasr-dakhla",
+            "phase": "quiet"
+          },
+          "caption": "most people have moved next door, where you can have a washing machine. If you move out you can't come back. They're mending it very carefully, with the same mud",
+          "top_m": 25.2,
+          "sources": [
+            "https://www.travelwithjan.com/content/medieval-islamic-town (the town, its minaret, its covered streets, the beams, and the mending)",
+            "Builder's estimates: which houses have fallen; the washing machine"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ras-mohammed",
+      "outside_city": true,
+      "rank": 2554,
+      "group": "ras-mohammed",
+      "name": "Ras Mohammed",
+      "category": "Natural landmarks",
+      "anchor": [
+        27.729,
+        34.247
+      ],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [
+          210,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ras-mohammed",
+            "phase": "quiet"
+          },
+          "caption": "these trees are standing in the sea and drinking it. They put the salt out through their leaves, and if you lick one, you'll know. They're the only trees for a very long way, so nobody's told them",
+          "top_m": 5.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ras_Muhammad_National_Park (the mangroves, and the crack's size)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: each tree's place; the channel, which is drawn shorter than it is; the year"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ras-mohammed",
+            "phase": "crack"
+          },
+          "caption": "the ground's come open. It's as long as four buses, and you could step over it, and at the bottom there's sea. It's fourteen metres down and there are shrimps in it. They were there already",
+          "top_m": 5.2,
+          "sources": [
+            "https://www.nature.com/articles/241043b0 (the crack, seen in October 1971)",
+            "https://en.wikipedia.org/wiki/Ras_Muhammad_National_Park (the mangroves, and the crack's size)",
+            "Builder's estimates: the crack's place, which is drawn nearer the trees; its year is when it was seen; the fox"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "widan-el-faras",
+      "outside_city": true,
+      "rank": 2555,
+      "group": "widan-el-faras",
+      "name": "Widan el-Faras",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.6522,
+        30.6268
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          250,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "widan-el-faras",
+            "phase": "work"
+          },
+          "caption": "it's the first road. There weren't any before. It's for the king's floor: he wants a black one. They've used flat stones, and when they ran out they used trees that had turned into stones, and nobody's remarked on it",
+          "top_m": 30.1,
+          "sources": [
+            "https://english.ahram.org.eg/News/94839.aspx (the quarry, and the eleven kilometres of road)",
+            "https://en.wikipedia.org/wiki/Widan_el_Faras_Basalt (the two black hills)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the road's line here, the huts and the sledge; the hills are drawn smaller than they are"
+          ]
+        },
+        {
+          "from": -2100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "widan-el-faras",
+            "phase": "left"
+          },
+          "caption": "nobody wants a black floor any more. So the road just goes down to where the lake was, and the lake's moved. You can still walk on it. It's very good. It's only the two ends that are missing",
+          "top_m": 30.1,
+          "sources": [
+            "https://english.ahram.org.eg/News/94839.aspx (the quarry, and the eleven kilometres of road)",
+            "Builder's estimates: how many stones have gone; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zaranik",
+      "outside_city": true,
+      "rank": 2556,
+      "group": "zaranik",
+      "name": "Zaranik, Lake Bardawil",
+      "category": "Natural landmarks",
+      "anchor": [
+        31.1265,
+        33.479
+      ],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [
+          250,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1200,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "zaranik",
+            "phase": "birds"
+          },
+          "caption": "those small brown ones are quail. They've come over the whole sea in one go, on those wings. You can walk right up to them. They know you're there. They just can't, for a minute",
+          "top_m": 3.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1809 (the lake and its birds)",
+            "https://doi.org/10.1017/S0959270915000180 (the quail on this coast in autumn)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: where each bird is; the year"
+          ]
+        },
+        {
+          "from": 1118,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zaranik",
+            "phase": "king"
+          },
+          "caption": "a king called Baldwin came past here with an army, and he'd had some fish, and it was a bad fish. They had to carry him home and he didn't get there. They've named the lake after him. I'd have named it after the fish",
+          "top_m": 6.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Bardawil (the king the lake is called after, and his fish)",
+            "Builder's estimates: that he stopped just here; the tents; he was taken ill in Egypt and died at El-Arish"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zaranik",
+            "phase": "hide"
+          },
+          "caption": "there's a shed now, for looking at birds out of. You aren't allowed to frighten them. The flamingos stand in a line on one leg and look at the shed",
+          "top_m": 5.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1809 (the lake and its birds)",
+            "https://doi.org/10.1017/S0959270915000180 (the quail on this coast in autumn)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the shed and the heaps of salt"
+          ]
+        }
+      ]
     }
   ]
 }

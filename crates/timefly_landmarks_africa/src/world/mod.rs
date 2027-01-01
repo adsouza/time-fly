@@ -28,6 +28,7 @@ mod classical_africa;
 mod coast;
 mod congo;
 mod grassland;
+mod gulfs;
 mod historic;
 mod horn;
 mod limpopo;
@@ -66,6 +67,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| sands::build(s, id))
         .or_else(|| grassland::build(s, id))
         .or_else(|| rift::build(s, id))
+        .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))
         .or_else(|| congo::build(s, id))
         .or_else(|| bushveld::build(s, id))

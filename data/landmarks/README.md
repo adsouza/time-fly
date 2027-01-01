@@ -1849,6 +1849,12 @@ Qasr Qarun; Serabit el-Khadim; The Bent Pyramid, Dahshur; Pelusium; and The Temp
 are in one module. The models are in
 [`world/stelae/`](../../crates/timefly_landmarks_africa/src/world/stelae/mod.rs).
 
+**Castles, tombs and birds of the deserts of Egypt (ranks 2545 to 2556)** is the one hundred and second group: El-
+Gindi Fortress; Pharaoh's Island; Nuweiba Castle; Raithu Monastery; Wadi Feiran; Sikait; Dahab; Beni Hasan; Al-Qasr,
+Dakhla Oasis; Ras Mohammed; Widan el-Faras; and Zaranik, Lake Bardawil. All twelve are in one module. The models are
+in
+[`world/gulfs/`](../../crates/timefly_landmarks_africa/src/world/gulfs/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

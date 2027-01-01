@@ -1443,6 +1443,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2542 | The Bent Pyramid, Dahshur, 29.79046, 31.20936 | From 2610 BCE: a pyramid half built, with a ramp. From 2600 BCE: a pale pyramid that bends halfway up, in a wall. From 2019: the same, browner, with a wooden stair and visitors. |
 | 2543 | Pelusium, 31.04251, 32.54614 | From 525 BCE: a mud fort, an army and a lot of cats. From 200 CE: a round white theatre with a red wall. From 1700: the theatre in ruins on salty ground. |
 | 2544 | The Temple of Hathor, Dendera, 26.14195, 32.67022 | From 34 CE: a temple with blue and gold faces on its columns. From 1799: the same buried to its chins in sand, with houses on the roof. From 1900: the sand gone, and visitors. |
+| 2545 | El-Gindi Fortress, 29.851, 33.13 | From 1187: a walled fort with towers on a flat-topped hill. From 1400: the same with gaps in it. |
+| 2546 | Pharaoh's Island, 29.46293, 34.86008 | From 1200 BCE: a red island with a pool, three huts and a boat. From 1171: a castle on the hill, and a wall round the harbour. From 1320: both of them broken. From 1986: both mended. |
+| 2547 | Nuweiba Castle, 29.0462, 34.6636 | From 1893: a square fort with corner towers, and a row of camels. From 2000: the same, empty. |
+| 2548 | Raithu Monastery, 28.2778, 33.6386 | From 550 CE: a long walled yard with rows of small rooms and a church. From 1995: the bottoms of the walls. |
+| 2549 | Wadi Feiran, 28.7049, 33.6352 | From 500 CE: palms between red hills, and a mud town round a church. From 1000: low walls where the town was. From 1979: a white church and a lemon orchard by the palms. |
+| 2550 | Sikait, 24.63085, 34.79704 | From 400 CE: a temple front cut into dark rock, and houses on terraces. From 1817: the houses without their roofs, a tent and a camel. |
+| 2551 | Dahab, 28.4928, 34.516 | From 100 CE: a stepped tower with a fire on it, inside a fort. From 1993: low walls and palms. |
+| 2552 | Beni Hasan, 27.9317, 30.8757 | From 1900 BCE: a row of doors with columns halfway up a cliff, painted inside. From 1891: the same, plain, with two tents. |
+| 2553 | Al-Qasr, Dakhla Oasis, 25.6975, 28.8832 | From 1200: a low mud town round a tall thin tower. From 1518: taller houses, with rooms over the streets. From 2006: the same with some houses fallen. |
+| 2554 | Ras Mohammed, 27.729, 34.247 | From 3000 BCE: a green creek with small trees standing in it. From 1971: a crack in the sand with water at the bottom. |
+| 2555 | Widan el-Faras, 29.6522, 30.6268 | From 2500 BCE: two black hills, and a stone road with a block on a sledge. From 2100 BCE: the road with stones missing. |
+| 2556 | Zaranik, Lake Bardawil, 31.1265, 33.479 | From 1200 BCE: pink birds in a lagoon and small brown ones on the sand. From 1118: striped tents and a table with fish. From 1985: a wooden shed and heaps of salt. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

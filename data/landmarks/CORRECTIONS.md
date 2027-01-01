@@ -5533,6 +5533,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 34 CE, the colours; the procession; the small houses' shapes; at 1799, how deep the sand was; the houses on the roof; at 1900, the year; the trees in the dry lake.
 
+### El-Gindi Fortress (rank 2545)
+
+* Guesses and notes: at 1187, the towers, and where each room stands; the hill is drawn lower than it is; at 1400, the year, and how much fell; which name is bigger.
+
+### Pharaoh's Island (rank 2546)
+
+* Guesses and notes: at 1200 BCE, the houses and the boat; the year; at 1171, the towers' number and height; the pigeons' tower; who built here before him is argued about; at 1320, how much fell; the onion; at 1986, the man.
+
+### Nuweiba Castle (rank 2547)
+
+* Guesses and notes: at 1893, the fort's size, which is a guess; where the yard's rooms are; the palms; at 2000, how worn it is; lunch.
+
+### Raithu Monastery (rank 2548)
+
+* Guesses and notes: at 550 CE, the plan, the number of rooms, and the church; the year; at 1995, which walls are left; the year.
+
+### Wadi Feiran (rank 2549)
+
+* Guesses and notes: at 500 CE, the houses; only one of the churches is drawn; the year; at 1000, how much is left standing; the year; at 1979, the convent's year and its walls; the basket.
+
+### Sikait (rank 2550)
+
+* Guesses and notes: at 400 CE, how many houses there are, and where; the year; what Rome knew; at 1817, how much was standing; what he said.
+
+### Dahab (rank 2551)
+
+* Guesses and notes: at 100 CE, the tower's shape and height, and the number of rooms; the year; at 1993, which walls are left; lunch.
+
+### Beni Hasan (rank 2552)
+
+* Guesses and notes: at 1900 BCE, the number of doors and which have columns; the colours; the year; at 1891, where he sat; the tents; the bird.
+
+### Al-Qasr, Dakhla Oasis (rank 2553)
+
+* Guesses and notes: at 1200, each house; the year; at 1518, where the roofed streets run; how tall the houses were; at 2006, which houses have fallen; the washing machine.
+
+### Ras Mohammed (rank 2554)
+
+* Guesses and notes: at 3000 BCE, each tree's place; the channel, which is drawn shorter than it is; the year; at 1971, the crack's place, which is drawn nearer the trees; its year is when it was seen; the fox.
+
+### Widan el-Faras (rank 2555)
+
+* Guesses and notes: at 2500 BCE, the road's line here, the huts and the sledge; the hills are drawn smaller than they are; at 2100 BCE, how many stones have gone; the year.
+
+### Zaranik, Lake Bardawil (rank 2556)
+
+* Guesses and notes: at 1200 BCE, where each bird is; the year; at 1118, that he stopped just here; the tents; he was taken ill in Egypt and died at El-Arish; at 1985, the shed and the heaps of salt.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
