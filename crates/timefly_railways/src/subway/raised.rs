@@ -24,6 +24,7 @@ use timefly_core::transport::subway::trains::FLOOR_M;
 use super::Era;
 use super::clocks::PlatformClocks;
 use super::street::SIDEWALK_M;
+use super::waiters::PlatformPeople;
 
 /// How far (m) under the rails the station house's floor lies: its ceiling clears the girders, and
 /// the street's traffic its floor.
@@ -256,6 +257,8 @@ pub struct RaisedModel {
     pub glow: Option<Mesh>,
     /// The advertisements on its screens, which are on the year's sheet of them.
     pub ads: Option<Mesh>,
+    /// Commuters waiting on the platforms' benches (when `near`).
+    pub people: Option<PlatformPeople>,
 }
 
 impl Raised {

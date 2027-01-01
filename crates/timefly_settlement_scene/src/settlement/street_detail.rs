@@ -21,19 +21,23 @@ use super::subway_stairs::Stairs;
 use super::survey::Paint;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::landmarks::surface::SurfaceMaterial;
-use crate::scene::PlantView;
-use crate::scene::TERRAIN_LAYER;
+use crate::people::{daylit, head_on};
+use crate::scene::{PlantView, PrintedPage, TERRAIN_LAYER};
 use crate::terrain::TerrainScene;
+use timefly_core::geo::render_to_geo;
 use timefly_core::settlement::city::sign_language::SignLanguage;
 use timefly_core::transport::buses::lights::Lights;
+use timefly_settlement::buses::Locals;
 use timefly_settlement::paving::Laid;
 use timefly_settlement::street_detail::bike_racks::{self, RackKind};
 use timefly_settlement::street_detail::{
     ALCOVE_DARK, BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, laid, model,
-    shopfront_signs_meshes, signals, transformer_logos,
+    shopfront_signs_meshes, signals, transformer_logos, waiters,
 };
 use timefly_settlement::street_signs::faces::{Lettering, sign_faces};
 use timefly_settlement::survey::CHUNK_M;
+use timefly_wording::books::Print;
+use timefly_wording::street_signs::spoken;
 
 type ChunkId = (Entity, i32, i32);
 type Queued<'a> = (f64, ChunkId, DVec2, DVec2, &'a [Piece]);
@@ -57,6 +61,7 @@ pub(super) struct Drawn {
     paint_materials: HashMap<[u8; 3], Paint>,
     lamp_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     sign_materials: HashMap<Texture, Handle<StandardMaterial>>,
+    print_materials: HashMap<Print, Handle<StandardMaterial>>,
     shops: Option<ShopPaint>,
     /// The meshes of the kinds of rack in view: none is kept once its last rack is gone.
     racks: HashMap<RackKind, AssetId<Mesh>>,
@@ -99,6 +104,9 @@ pub(super) fn draw(
     if drawn.built.is_empty() && drawn.sign_materials.len() > 2 {
         drawn.sign_materials.clear();
     }
+    if drawn.built.is_empty() && !drawn.print_materials.is_empty() {
+        drawn.print_materials.clear();
+    }
     let lights = buses.lights();
     drawn.change_lights(
         &mut commands,
@@ -132,6 +140,12 @@ pub(super) fn draw(
             &mut screens,
             (&mut meshes, &mut materials),
             (parent, middle.as_vec3(), &standing),
+        );
+        seat_waiters(
+            &mut commands,
+            (&mut meshes, &mut materials),
+            &mut drawn.print_materials,
+            (&view, parent, middle, &standing),
         );
         let lamps = drawn.lamps(
             &mut commands,
@@ -246,6 +260,77 @@ fn stand_horses(
     for (at, yaw) in horses(pieces) {
         let at = at.iter().map(|p| *p - centre);
         stand_at_trough(commands, assets, parent, at, yaw);
+    }
+}
+
+/// Seats waiting commuters on the benches of bus shelters among `pieces` under `parent`.
+fn seat_waiters(
+    commands: &mut Commands,
+    (meshes, materials): (&mut Assets<Mesh>, &mut Assets<StandardMaterial>),
+    print_materials: &mut HashMap<Print, Handle<StandardMaterial>>,
+    (view, parent, middle, pieces): (&PlantView, Entity, DVec3, &[Piece]),
+) {
+    let stops = pieces.iter().filter_map(|piece| match piece {
+        Piece::BusStop {
+            at,
+            facing,
+            shelter: true,
+            bench: true,
+        } => Some((*at, *facing)),
+        _ => None,
+    });
+    let mut stops = stops.peekable();
+    if stops.peek().is_none() {
+        return;
+    }
+    let geo = render_to_geo(view.grid.spec.frame().local_to_dir(middle.x, middle.z));
+    let year = view.grid.spec.snapshot.year();
+    let locals = Locals::at(geo, year);
+    let voice = spoken(geo, year.into());
+    let middle_vec = middle.as_vec3();
+    let shared = (
+        RenderLayers::layer(TERRAIN_LAYER),
+        NotShadowCaster,
+        VisibilityRange::abrupt(0.0, waiters::WAITERS_M),
+    );
+    for (at, facing) in stops {
+        let Some(waiters) = waiters::shelter(at, &locals, voice) else {
+            continue;
+        };
+        let body = commands
+            .spawn((
+                Mesh3d(meshes.add(waiters.bodies)),
+                daylit(),
+                Transform::from_translation(at - middle_vec)
+                    .with_rotation(Quat::from_rotation_y(facing)),
+                Visibility::Inherited,
+                shared.clone(),
+                ChildOf(parent),
+            ))
+            .id();
+        for head in waiters.heads {
+            commands.spawn((head_on(body, head), daylit(), shared.clone()));
+        }
+        for (print, mesh) in waiters.news.into_iter().chain(waiters.covers) {
+            let material = print_materials
+                .entry(print)
+                .or_insert_with(|| {
+                    materials.add(StandardMaterial {
+                        perceptual_roughness: 0.7,
+                        reflectance: 0.1,
+                        ..default()
+                    })
+                })
+                .clone();
+            commands.spawn((
+                Mesh3d(meshes.add(mesh)),
+                MeshMaterial3d(material),
+                PrintedPage(print),
+                Transform::default(),
+                shared.clone(),
+                ChildOf(body),
+            ));
+        }
     }
 }
 
@@ -829,5 +914,81 @@ mod tests {
             // The trough lies on the side they face, −z of them.
             assert!((t.rotation * Vec3::X).z < -0.999);
         }
+    }
+
+    #[test]
+    fn waiters_sit_only_at_benched_shelters_and_leave_with_the_chunk() {
+        use super::super::scene_tests::{region, scene_app};
+        use super::super::tiles::TileLayout;
+        use crate::people::Face;
+        use timefly_core::terrain::LodSettings;
+
+        let grid = region(40.7, -74.0, 2026, |_, _| 5.0);
+        let mut app = scene_app(&grid);
+        app.init_resource::<SettlementTiles>()
+            .init_resource::<Buses>()
+            .init_resource::<super::super::kiosks::KioskScreens>()
+            .add_systems(Update, draw);
+
+        let mut layout = TileLayout::default();
+        let chunks = std::sync::Arc::make_mut(&mut layout.survey.chunks);
+        let only_unbenched = vec![
+            Piece::BusStop {
+                at: Vec3::new(50.0, 5.38, 50.0),
+                facing: 0.0,
+                shelter: false,
+                bench: false,
+            },
+            Piece::BusStop {
+                at: Vec3::new(70.0, 5.38, 50.0),
+                facing: 0.0,
+                shelter: true,
+                bench: false,
+            },
+        ];
+        chunks.entry((0, 0)).or_default().street = only_unbenched;
+
+        let benched: Vec<Piece> = (0..12)
+            .map(|k| Piece::BusStop {
+                at: Vec3::new(2050.0 + k as f32 * 20.0, 5.38, 60.0),
+                facing: 0.0,
+                shelter: true,
+                bench: true,
+            })
+            .collect();
+        chunks.entry((5, 0)).or_default().street = benched;
+
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let tile = ShownTile::bare(app.world_mut(), key, layout);
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles.shown.insert(key, tile);
+
+        let faces_at = |app: &mut App, x: f64| {
+            app.insert_resource(PlantView {
+                grid: grid.clone(),
+                settings: LodSettings::region(),
+                camera_local_m: DVec3::new(x, 12.0, 50.0),
+                heading: DVec2::X,
+            });
+            for _ in 0..3 {
+                app.update();
+            }
+            let mut q = app.world_mut().query::<(&Face, &VisibilityRange)>();
+            q.iter(app.world())
+                .map(|(_, r)| r.clone())
+                .collect::<Vec<_>>()
+        };
+
+        // Chunk (0, 0) has only pole/unbenched stops: no waiters.
+        assert!(faces_at(&mut app, 60.0).is_empty());
+        // Chunk (5, 0) has benched shelters: waiters spawn with abrupt visibility range.
+        let near = faces_at(&mut app, 2150.0);
+        assert!(!near.is_empty(), "expected waiters on benched shelters");
+        for range in near {
+            assert!(range.is_abrupt());
+            assert_eq!(range.end_margin.end, waiters::WAITERS_M);
+        }
+        // Far past KEEP_M, chunk (5, 0) and its waiters are despawned.
+        assert!(faces_at(&mut app, 9_000.0).is_empty());
     }
 }

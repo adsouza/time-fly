@@ -15,6 +15,7 @@ use timefly_wording::ads;
 use super::letters::{self, Board};
 use super::paint::{ALL, Colour, Faces, Paint, STANDING, TILE_M, dim, rgb};
 use super::posters;
+use super::waiters::{self, Bench, PlatformPeople};
 use super::{
     BODY_HALF_M, BuiltHall, Era, Plan, Run, SIGNS_EVERY_M, TUNNEL_M, Use, Wall, city_hall, inside,
     joined, spaced, vault,
@@ -32,6 +33,8 @@ pub struct Interior {
     /// What shuts the tunnels off a little way past the halls' ends. A train that the fly rides
     /// goes on through there.
     pub ends: Mesh,
+    /// Commuters waiting on the platforms' benches.
+    pub people: Option<PlatformPeople>,
 }
 
 /// How bright the lamps leave each kind of face.
@@ -173,6 +176,7 @@ pub(super) struct Works<'a> {
     ads: Paint,
     /// How many of those hang so far.
     hung: usize,
+    benches: Vec<Bench>,
 }
 
 /// Everything under the street of `plan`, in the metres of its origin.
@@ -189,6 +193,7 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         ends: Paint::default(),
         ads: Paint::default(),
         hung: seed(station) as usize % ads::PLACES,
+        benches: Vec::new(),
     };
     for wall in plan.walls.iter().filter(|w| plan.is_plain(w.kind)) {
         w.wall(wall);
@@ -215,6 +220,7 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
     for clocks in plan.clocks() {
         clocks.cases(&mut w.plain);
     }
+    let people = seat_people(&w);
     Interior {
         tiled: w.tiled.mesh(),
         plain: w.plain.mesh(),
@@ -222,7 +228,36 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         woven: (!w.woven.is_empty()).then(|| w.woven.mesh()),
         ends: w.ends.mesh(),
         ads: w.ads.mesh(),
+        people,
     }
+}
+
+fn seat_people(w: &Works<'_>) -> Option<PlatformPeople> {
+    if w.station.design == Design::CityHall || w.benches.is_empty() {
+        return None;
+    }
+    let posts: Vec<Vec2> = w
+        .plan
+        .halls
+        .iter()
+        .flat_map(BuiltHall::columns)
+        .chain(w.plan.piers.iter().map(|p| p.at))
+        .collect();
+    waiters::seat(
+        &w.benches,
+        &w.station.stop,
+        w.plan.city,
+        w.era,
+        Light::WALL,
+        |at, face| {
+            let seat = Vec2::new(at.x, at.z);
+            let y = at.y;
+            let front = seat + face * 0.48;
+            let clear_stair = |p: Vec2| !w.in_a_stair(p, y, y + 2.0);
+            let clear_post = |p: Vec2| posts.iter().all(|c| c.distance(p) >= 0.80);
+            clear_stair(seat) && clear_stair(front) && clear_post(seat) && clear_post(front)
+        },
+    )
 }
 
 pub(super) fn up(p: Vec2, y: f32) -> Vec3 {
@@ -240,6 +275,28 @@ fn longer(line: &[Vec2], by: f32) -> Vec<Vec2> {
 
 fn midway(a: &[Vec2], b: &[Vec2]) -> Vec<Vec2> {
     a.iter().zip(b).map(|(a, b)| (a + b) / 2.0).collect()
+}
+
+/// Unit direction from `left` toward `right` across the platform at `p`.
+fn transverse(left: &[Vec2], right: &[Vec2], p: Vec2, fallback_along: Vec2) -> Vec2 {
+    let mut best = (f32::INFINITY, 0usize, 0.0f32);
+    for k in 0..left
+        .len()
+        .saturating_sub(1)
+        .min(right.len().saturating_sub(1))
+    {
+        let a = (left[k] + right[k]) * 0.5;
+        let b = (left[k + 1] + right[k + 1]) * 0.5;
+        let d = b - a;
+        let t = ((p - a).dot(d) / d.length_squared().max(1e-6)).clamp(0.0, 1.0);
+        let dist = (a + d * t).distance_squared(p);
+        if dist < best.0 {
+            best = (dist, k, t);
+        }
+    }
+    let (_, k, t) = best;
+    (right[k].lerp(right[k + 1], t) - left[k].lerp(left[k + 1], t))
+        .normalize_or(fallback_along.perp())
 }
 
 fn near_line(p: Vec2, line: &[Vec2]) -> bool {
@@ -635,6 +692,17 @@ impl Works<'_> {
                             STANDING,
                         );
                     }
+                    let face = match walled {
+                        [true, false] => Some(transverse(left, right, p, dir)),
+                        [false, true] => Some(-transverse(left, right, p, dir)),
+                        _ => None,
+                    };
+                    self.benches.push(Bench {
+                        at: up(p, y + 0.46),
+                        along: dir,
+                        half_len: 0.95,
+                        face,
+                    });
                 }
             }
         }

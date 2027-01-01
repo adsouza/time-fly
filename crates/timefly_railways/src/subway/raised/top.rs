@@ -5,8 +5,9 @@ use timefly_core::transport::elevated::Station;
 
 use super::super::clocks::{self, PlatformClocks};
 use super::super::letters;
-use super::super::paint::{ALL, dim};
+use super::super::paint::{ALL, STANDING, dim, rgb};
 use super::super::posters::facing;
+use super::super::waiters::Bench;
 use super::works::{Works, corners, strips};
 use super::{Level, Platform, Raised, TOP_M, left, up};
 
@@ -24,8 +25,15 @@ const BAY_M: f32 = 4.6;
 const COVERED: f32 = 0.58;
 
 /// The level number `index` of the station, with another over it if `roofed`.
-pub(super) fn level(works: &mut Works, level: &Level, station: &Station, roofed: bool) {
+/// Returns benches placed under its roofs (empty when `!works.near`).
+pub(super) fn level(
+    works: &mut Works,
+    level: &Level,
+    station: &Station,
+    roofed: bool,
+) -> Vec<Bench> {
     let covered = covered(level, roofed);
+    let mut benches = Vec::new();
     for platform in &level.platforms {
         let build = Build {
             level,
@@ -44,7 +52,9 @@ pub(super) fn level(works: &mut Works, level: &Level, station: &Station, roofed:
             build.open_lamps(works);
         }
         build.names(works, station);
+        build.benches(works, &mut benches);
     }
+    benches
 }
 
 /// How far along the level its platforms have a roof.
@@ -390,6 +400,85 @@ impl Build<'_> {
                 }
                 None => {}
             }
+        }
+    }
+
+    /// Wooden benches placed in spaced canopy bays, clear of stair openings and platform ends.
+    fn benches(&self, works: &mut Works, out: &mut Vec<Bench>) {
+        if !works.near {
+            return;
+        }
+        let axis = &self.level.axis;
+        let length = axis.length();
+        let [from, to] = self.covered;
+        let stops = axis.stops(from, to, BAY_M);
+        let bays = stops.len().saturating_sub(1);
+        let wood = rgb(0x7a5230);
+        for (i, &[a, b]) in stops.array_windows().enumerate() {
+            let pick = i % 3 == 1 || (bays < 3 && i == bays / 2);
+            if !pick || b - a < 2.6 {
+                continue;
+            }
+            let s = (a + b) / 2.0;
+            if s < 1.2 || s > length - 1.2 {
+                continue;
+            }
+            let dir = axis.dir(s);
+            let (t, face, backrest) = match self.platform.back() {
+                Some((edge, side)) => {
+                    let t = edge - side * 0.46;
+                    let track_edge = if side > 0.0 {
+                        self.platform.low
+                    } else {
+                        self.platform.high
+                    };
+                    if (t - track_edge).abs() < 1.80 {
+                        continue;
+                    }
+                    (t, Some(left(dir) * -side), Some(side))
+                }
+                None => {
+                    if self.platform.high - self.platform.low < 2.8 {
+                        continue;
+                    }
+                    (self.platform.middle(), None, None)
+                }
+            };
+            if self.in_well(s, t, 1.35) {
+                continue;
+            }
+            let along = up(dir, 0.0);
+            works.block(
+                self.at(s, t, 0.43),
+                along,
+                Vec3::new(0.95, 0.03, 0.24),
+                wood,
+                STANDING,
+            );
+            for e in [-0.8, 0.8] {
+                works.block(
+                    self.at(s + e, t, 0.2),
+                    along,
+                    Vec3::new(0.03, 0.2, 0.22),
+                    wood,
+                    STANDING,
+                );
+            }
+            if let Some(side) = backrest {
+                works.block(
+                    self.at(s, t + side * 0.20, 0.72),
+                    along,
+                    Vec3::new(0.95, 0.18, 0.03),
+                    wood,
+                    STANDING,
+                );
+            }
+            out.push(Bench {
+                at: self.at(s, t, 0.46),
+                along: dir,
+                half_len: 0.95,
+                face,
+            });
         }
     }
 }

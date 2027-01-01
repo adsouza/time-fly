@@ -7,6 +7,8 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
@@ -18,16 +20,17 @@ use timefly_core::transport::elevated::near_by;
 use timefly_core::transport::elevated::trips::{Moment, Run, runs};
 use timefly_core::transport::subway::trains::{Stage, Stock};
 use timefly_railways::elevated::Rails;
-use timefly_railways::subway::Era;
 use timefly_railways::subway::raised::{Raised, RaisedModel};
 use timefly_railways::subway::trains::{OpenWay, Pose, TrackEnd, slide_m};
+use timefly_railways::subway::{Era, PlatformPeople};
 
 use super::clocks::Clocks;
 use super::trains::{Consist, Frame, Heard, Running, nearest};
 use super::{Paints, finished, part};
+use crate::people::{daylit, head_on};
 use crate::railways::ElevatedLines;
 use crate::scatter::ScatterAnchor;
-use crate::scene::{REGION_SUN_DIRECTION, TERRAIN_LAYER};
+use crate::scene::{PrintedPage, REGION_SUN_DIRECTION, TERRAIN_LAYER};
 use crate::terrain::TerrainScene;
 
 /// How far (m) from the fly a station is drawn at all, and with its small parts; past those it
@@ -35,6 +38,8 @@ use crate::terrain::TerrainScene;
 const FAR_M: f64 = 3_000.0;
 const NEAR_M: f64 = 500.0;
 const KEEP_M: f64 = 80.0;
+/// How far (m) from the station's root the people on its platforms are drawn.
+const WAITERS_M: f32 = 260.0;
 /// How far (m) from the fly the trains are drawn, and heard.
 const TRAINS_M: f64 = 1_100.0;
 const HEARD_M: f64 = 450.0;
@@ -472,9 +477,12 @@ impl Elevated {
             if let Some(ads) = built.model.ads {
                 commands.spawn((
                     part(meshes.add(ads), &paints.ads),
-                    bevy::light::NotShadowCaster,
+                    NotShadowCaster,
                     ChildOf(root),
                 ));
+            }
+            if let Some(people) = built.model.people {
+                Self::spawn_waiters(commands, meshes, paints, root, people);
             }
             let clocks = if built.near {
                 let year = decks.year;
@@ -498,6 +506,51 @@ impl Elevated {
             changed = true;
         }
         changed
+    }
+
+    fn spawn_waiters(
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        paints: &Paints,
+        root: Entity,
+        people: PlatformPeople,
+    ) {
+        let shared = (
+            RenderLayers::layer(TERRAIN_LAYER),
+            NotShadowCaster,
+            VisibilityRange::abrupt(0.0, WAITERS_M),
+        );
+        let bodies = commands
+            .spawn((
+                Mesh3d(meshes.add(people.bodies)),
+                daylit(),
+                Transform::default(),
+                Visibility::Inherited,
+                shared.clone(),
+                ChildOf(root),
+            ))
+            .id();
+        for head in people.heads {
+            commands.spawn((head_on(bodies, head), daylit(), shared.clone()));
+        }
+        if let Some((print, mesh)) = people.news {
+            commands.spawn((
+                part(meshes.add(mesh), &paints.open_news),
+                PrintedPage(print),
+                NotShadowCaster,
+                VisibilityRange::abrupt(0.0, WAITERS_M),
+                ChildOf(root),
+            ));
+        }
+        if let Some((print, mesh)) = people.covers {
+            commands.spawn((
+                part(meshes.add(mesh), &paints.open_covers),
+                PrintedPage(print),
+                NotShadowCaster,
+                VisibilityRange::abrupt(0.0, WAITERS_M),
+                ChildOf(root),
+            ));
+        }
     }
 
     /// Moves the trains round the fly, which may be on one.

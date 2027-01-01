@@ -544,3 +544,116 @@ fn a_sign_shows_near_by_and_goes_at_the_top_step() {
     assert_eq!(shows(DVec3::new(60.0, 40.0, 0.0)), 1.0);
     assert_eq!(shows(DVec3::Y * 3.0), 0.0);
 }
+
+#[test]
+fn platform_waiters_sit_on_benches_across_cities_and_eras() {
+    use timefly_people::HEAD_M;
+    let (_, ch_plan) = city_hall_in(1929);
+    let ch_station = stations()
+        .iter()
+        .find(|s| s.design == Design::CityHall)
+        .unwrap();
+    assert!(interior(&ch_plan, ch_station, ch_plan.era).people.is_none());
+
+    for city in City::ALL {
+        let mut city_people = 0usize;
+        let mut checked = 0usize;
+        for (station, plan) in PLANS
+            .iter()
+            .filter(|(s, _)| s.division.city() == city && s.design != Design::CityHall)
+            .take(12)
+        {
+            let posts: Vec<Vec2> = plan
+                .halls
+                .iter()
+                .flat_map(BuiltHall::columns)
+                .chain(plan.piers.iter().map(|p| p.at))
+                .collect();
+            for year in [1929, 1974, 2026] {
+                let era = Era {
+                    year: CalendarYear(year),
+                };
+                let inside = interior(plan, station, era);
+                let Some(people) = inside.people else {
+                    continue;
+                };
+                checked += 1;
+                city_people += people.heads.len();
+                assert!(people.bodies.count_vertices() > 0);
+                for head in &people.heads {
+                    let at = Vec2::new(head.neck.x, head.neck.z);
+                    let hall = plan
+                        .halls
+                        .iter()
+                        .find(|h| head.neck.y > h.floor + 0.5 && head.neck.y < h.floor + h.height)
+                        .unwrap_or_else(|| {
+                            panic!("{} {year}: head y {}", station.name, head.neck.y)
+                        });
+                    assert!(head.neck.y + HEAD_M < hall.ceiling(at) + 0.05);
+                    assert!(
+                        !plan.in_a_stair(at, hall.floor, hall.floor + 2.0),
+                        "{} {year}: head in stair at {at}",
+                        station.name
+                    );
+                    assert!(
+                        posts.iter().all(|c| c.distance(at) >= 0.78),
+                        "{} {year}: head near post at {at}",
+                        station.name
+                    );
+                }
+            }
+        }
+        assert!(
+            checked > 0 && city_people > 0,
+            "{city:?}: {checked} {city_people}"
+        );
+    }
+
+    // Verify side-platform sitters face their track (away from the back wall).
+    let mut side_checked = 0usize;
+    for (station, plan) in PLANS.iter().filter(|(s, _)| s.design != Design::CityHall) {
+        let side_halls: Vec<_> = plan
+            .halls
+            .iter()
+            .filter(|h| h.platforms.len() == 2 && h.on_platform == [true, true])
+            .collect();
+        if side_halls.is_empty() {
+            continue;
+        }
+        let inside = interior(plan, station, NOW);
+        let Some(people) = inside.people else {
+            continue;
+        };
+        for hall in side_halls {
+            for (pi, [left, right]) in hall.platforms.iter().enumerate() {
+                let wall = if pi == 0 { left } else { right };
+                let track = if pi == 0 { right } else { left };
+                let (mid_w, mid_t) = (
+                    (wall[0] + wall[wall.len() - 1]) * 0.5,
+                    (track[0] + track[track.len() - 1]) * 0.5,
+                );
+                let out = (mid_t - mid_w).normalize_or_zero();
+                let mid = (mid_w + mid_t) * 0.5;
+                let half_len = wall[0].distance(wall[wall.len() - 1]) * 0.5;
+                let along = (wall[wall.len() - 1] - wall[0]).normalize_or_zero();
+                for head in &people.heads {
+                    let at = Vec2::new(head.neck.x, head.neck.z);
+                    let d = at - mid;
+                    if (head.neck.y - hall.floor).abs() < 2.2
+                        && d.dot(along).abs() < half_len
+                        && d.dot(out).abs() < mid_w.distance(mid_t) * 0.5
+                    {
+                        let look = bevy_math::Quat::from_rotation_y(head.yaw) * Vec3::X;
+                        let dot = Vec2::new(look.x, look.z).dot(out);
+                        assert!(dot > 0.7, "{} facing dot {dot}", station.name);
+                        side_checked += 1;
+                    }
+                }
+            }
+        }
+        if side_checked >= 20 {
+            break;
+        }
+    }
+    assert!(side_checked >= 10, "side_checked={side_checked}");
+}
