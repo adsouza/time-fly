@@ -1,5 +1,5 @@
 {
-  "comment": "Raw inputs of the globe and region-tile bakes, pinned by SHA-256 and size. Fetch with `cd tools/bake && uv run timefly-fetch --sources ../../data/sources.json --raw ../../data/raw`. Provenance, citations and terms: data/README.md. The PaleoDEM report PDF (data/raw/report/) is reference reading only and is not fetched. `range_read` lists a file that is never downloaded whole: `timefly-bake climate` reads only the chunks it needs by HTTP range requests (data/README.md, Past climate).",
+  "comment": "Raw inputs of the globe and region-tile bakes, pinned by SHA-256 and size. Fetch with `cd tools/bake && uv run timefly-fetch --sources ../../data/sources.json --raw ../../data/raw`. Provenance, citations and terms: data/README.md. The PaleoDEM report PDF (data/raw/report/) is reference reading only and is not fetched. `range_read` lists a file that is never downloaded whole: `timefly-bake climate` reads only the chunks it needs by HTTP range requests (data/README.md, Past climate). `tile_snapshots` pins third-party vector-tile snapshots (e.g. Macrostrat) baked into committed tables without triggering `timefly-fetch`.",
   "files": [
     {
       "path": "paleodem/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc.zip",
@@ -335,6 +335,525 @@
         }
       },
       "licence": "CC BY 4.0 (Beyer, Krapp & Manica 2020, doi:10.1038/s41597-020-0552-1)"
+    }
+  ],
+  "tile_snapshots": [
+    {
+      "name": "macrostrat-carto-z3",
+      "captured_utc": "2027-01-01T17:57:07Z",
+      "licence": "CC BY 4.0 (Macrostrat; cite both Macrostrat and each upstream source_id provider)",
+      "tile_url_template": "https://tiles.macrostrat.org/carto/3/{x}/{y}.mvt",
+      "sources_metadata": {
+        "url": "https://macrostrat.org/api/v2/defs/sources?source_id=2,7,11,147,154,190,1087&format=json",
+        "bytes": 4078,
+        "sha256": "4b15161ea77fcd046582041bf31f2759e34a53e7997653345276a9de4ea0e3e5"
+      },
+      "output": {
+        "path": "terrain/bedrock.bin",
+        "bytes": 90279,
+        "sha256": "c1d610a2bd0281ddea630c67cf9b0bbaa4a1bf38a0d950af2d4a7996f0551540"
+      },
+      "upstream_sources": [
+        {
+          "source_id": 2,
+          "name": "Geological map of the Arctic (GSC Map 2159A)",
+          "citation": "Harrison, J.C., St-Onge, M.R., Petrov, O.V., Strelnikov, S.I., Lopatin, B.G., Wilson, F.H., Tella, S., Paul, D., Lynds, T., Shokalsky, S.P., Hults, C.K., Bergman, S., Jepsen, H.F., & Solli, A. (2011). Geological map of the Arctic. Geological Survey of Canada, Map 2159A, scale 1:5,000,000.",
+          "doi": "https://doi.org/10.4095/287868",
+          "licence": "Open Government Licence - Canada (redistributed by Macrostrat under CC BY 4.0)"
+        },
+        {
+          "source_id": 7,
+          "name": "Database of the Geologic Map of North America (GMNA)",
+          "citation": "Garrity, C.P., & Soller, D.R. (2009). Database of the Geologic Map of North America; adapted from the map by J.C. Reed, Jr. and others (2005). U.S. Geological Survey Data Series 424.",
+          "url": "https://pubs.usgs.gov/ds/424/",
+          "licence": "U.S. Public Domain (redistributed by Macrostrat under CC BY 4.0)"
+        },
+        {
+          "source_id": 11,
+          "name": "Surface Geology of Australia, 1:2,500,000 scale",
+          "citation": "Raymond, O.L., Liu, S., Gallagher, R., Zhang, W., & Highet, L.M. (2012). Surface Geology of Australia 1:2.5 million scale dataset 2012 edition. Geoscience Australia, Canberra.",
+          "url": "https://pid.geoscience.gov.au/dataset/ga/73140",
+          "licence": "CC BY 4.0 (Geoscience Australia; redistributed by Macrostrat under CC BY 4.0)"
+        },
+        {
+          "source_id": 147,
+          "name": "International Geological Map of Europe and Adjacent Areas (IGME 5000)",
+          "citation": "Asch, K. (2003/2005). The 1:5 Million International Geological Map of Europe and Adjacent Areas (IGME 5000). Geologisches Jahrbuch, Sonderhefte SA 3, Bundesanstalt fuer Geowissenschaften und Rohstoffe (BGR), Hannover.",
+          "url": "https://services.bgr.de/geologie/igme5000",
+          "licence": "BGR IGME 5000 attribution terms (redistributed by Macrostrat under CC BY 4.0)"
+        },
+        {
+          "source_id": 154,
+          "name": "Generalized geology of the world (GSC Open File 5529)",
+          "citation": "Chorlton, L.B. (2007). Generalized geology of the world: bedrock domains and major faults in GIS format. Geological Survey of Canada, Open File 5529.",
+          "doi": "https://doi.org/10.4095/223767",
+          "licence": "Open Government Licence - Canada (redistributed by Macrostrat under CC BY 4.0)"
+        },
+        {
+          "source_id": 190,
+          "name": "New edition of the 1:10,000,000 geological map of Africa",
+          "citation": "Thieblemont, D. (ed.) (2016). Geological Map of Africa at 1:10M scale (3rd edition). Commission for the Geological Map of the World (CGMW) and BRGM.",
+          "url": "https://ccgm.org/",
+          "licence": "Distributed by Macrostrat under CC BY 4.0; upstream CGMW-BRGM WMS notes non-commercial use. Kept in separate table data/terrain/bedrock.bin."
+        },
+        {
+          "source_id": 1087,
+          "name": "Geological Map of South America 2018 (1:5,000,000)",
+          "citation": "Gomez, J., Schobbenhaus, C., & Montes, N.E. (compilers) (2019). Geological Map of South America 2019, scale 1:5,000,000. Commission for the Geological Map of the World (CGMW), Servicio Geologico Colombiano (SGC), and Geological Survey of Brazil (CPRM/SGB).",
+          "url": "https://doi.org/10.32685/10.143.2019.929",
+          "licence": "CC BY 4.0 (CGMW / SGC / SGB; redistributed by Macrostrat under CC BY 4.0)"
+        }
+      ],
+      "tiles": [
+        {
+          "z": 3,
+          "x": 0,
+          "y": 0,
+          "bytes": 8562,
+          "sha256": "4b076cae9873025fe941c106916799d417f8e4f295311276c54c4464ece81203"
+        },
+        {
+          "z": 3,
+          "x": 0,
+          "y": 1,
+          "bytes": 162157,
+          "sha256": "aec09f038e37f52848d59a92c800c3bf21e57c60ee3268d8fe43e4454ff3b2ff"
+        },
+        {
+          "z": 3,
+          "x": 0,
+          "y": 2,
+          "bytes": 424995,
+          "sha256": "e2bade7633f5c1171bc1379750f059ec847a674b5a54013a3b545bd4ca488556"
+        },
+        {
+          "z": 3,
+          "x": 0,
+          "y": 3,
+          "bytes": 21205,
+          "sha256": "c1b4d1514ea8a23e0d5cb51018dbe050455fac9a8478d395b31197122d5eba04"
+        },
+        {
+          "z": 3,
+          "x": 0,
+          "y": 4,
+          "bytes": 2984,
+          "sha256": "4db990b12cb5e434e6069ec7b0dcf48ee6d015edc8703cc0fe7c14fadafd30d4"
+        },
+        {
+          "z": 3,
+          "x": 0,
+          "y": 5,
+          "bytes": 1592,
+          "sha256": "14d2f731f870fca03e80203a9a9f4b9224aff53e10ce48a24a9107f2cf31b976"
+        },
+        {
+          "z": 3,
+          "x": 0,
+          "y": 6,
+          "bytes": 2226,
+          "sha256": "598d31f136cb2c48353d516bfc857995ebb087b842228fbe1034c3890596cd58"
+        },
+        {
+          "z": 3,
+          "x": 0,
+          "y": 7,
+          "bytes": 1184,
+          "sha256": "4b9474b90df63f3965e3a77edd1f97a4b4aae97f93172c95a006302dafd2a8ba"
+        },
+        {
+          "z": 3,
+          "x": 1,
+          "y": 0,
+          "bytes": 34322,
+          "sha256": "80b2046acd47c40c267c2bf7494789b4d3d6aab97bbb74560413fad815f6fe25"
+        },
+        {
+          "z": 3,
+          "x": 1,
+          "y": 1,
+          "bytes": 224393,
+          "sha256": "5a6fbe0a0894321ede95733131362bbb53ce1ca4f8e93085136b9444a209361b"
+        },
+        {
+          "z": 3,
+          "x": 1,
+          "y": 2,
+          "bytes": 964056,
+          "sha256": "a9e6c1cccc4e90e0f7c46d55264565a891b44560c2029bdeee65b087ba1397f6"
+        },
+        {
+          "z": 3,
+          "x": 1,
+          "y": 3,
+          "bytes": 611642,
+          "sha256": "d0e77ef9fe11ffd748d84cc930fe4c0c55293dfc445791c9c10bb1614db1ed74"
+        },
+        {
+          "z": 3,
+          "x": 1,
+          "y": 4,
+          "bytes": 1962,
+          "sha256": "40cbfab929f241b13e359beed54495e216372ca76579649ca55c99556121cbd6"
+        },
+        {
+          "z": 3,
+          "x": 1,
+          "y": 5,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "z": 3,
+          "x": 1,
+          "y": 6,
+          "bytes": 2857,
+          "sha256": "77e44106e97a096e1939967bc2a7e73f609efff0a8b946916f04be4bb1a0e795"
+        },
+        {
+          "z": 3,
+          "x": 1,
+          "y": 7,
+          "bytes": 980,
+          "sha256": "bf563c812ee4fcf38199571deeb07ba42a98009cd53d2efaf8d2d9400695d159"
+        },
+        {
+          "z": 3,
+          "x": 2,
+          "y": 0,
+          "bytes": 119202,
+          "sha256": "46a3e84886d828dd308f40df363b3b11dadcf9d5523cf5c7d63b7a1165f92769"
+        },
+        {
+          "z": 3,
+          "x": 2,
+          "y": 1,
+          "bytes": 263301,
+          "sha256": "87727d00bf79eed3ff828a80595d469173f1d0e2fb915dd39ff32047eaf3407e"
+        },
+        {
+          "z": 3,
+          "x": 2,
+          "y": 2,
+          "bytes": 535482,
+          "sha256": "d0c347dec6fc905a00606d569416b154463f661c4c3ffce4149674c12343fbf9"
+        },
+        {
+          "z": 3,
+          "x": 2,
+          "y": 3,
+          "bytes": 555042,
+          "sha256": "7cd06cee8638fdb4f9b9e1dde1bbbc616310f553e9e22e49296623e0cb6b89b1"
+        },
+        {
+          "z": 3,
+          "x": 2,
+          "y": 4,
+          "bytes": 586843,
+          "sha256": "c330eecd5862ef65a4d5ad5dd2f0d52a6ef1894232e9af0fb23a37bcb35ca6d0"
+        },
+        {
+          "z": 3,
+          "x": 2,
+          "y": 5,
+          "bytes": 145431,
+          "sha256": "a5961abc7e9fc465488c96d386e81b949a07aa001bee6482c4ca38fd61a9e1c5"
+        },
+        {
+          "z": 3,
+          "x": 2,
+          "y": 6,
+          "bytes": 4168,
+          "sha256": "e87321180c7aae4be6909e64ccc91a8523704943c8e219c1453948cf0857a30c"
+        },
+        {
+          "z": 3,
+          "x": 2,
+          "y": 7,
+          "bytes": 2512,
+          "sha256": "0be2c2965d3c60bd05eab7583d9703aaed85b36a3e983c6af9f343474892d5ec"
+        },
+        {
+          "z": 3,
+          "x": 3,
+          "y": 0,
+          "bytes": 48809,
+          "sha256": "616aa2a627df5194b990ae5490a0358cc7b7d0946bc5f9e93db7374303ab30b4"
+        },
+        {
+          "z": 3,
+          "x": 3,
+          "y": 1,
+          "bytes": 116071,
+          "sha256": "b53e7107d51cd3167b49c8d72244e5f1460d55361e671ea1f1daa55246d9ac37"
+        },
+        {
+          "z": 3,
+          "x": 3,
+          "y": 2,
+          "bytes": 404850,
+          "sha256": "c97001bd23bc30942ba276082d2afdbec4ee62dc771af1fd386f5aafa5296ad6"
+        },
+        {
+          "z": 3,
+          "x": 3,
+          "y": 3,
+          "bytes": 201448,
+          "sha256": "dcb34ef50bcee418687d71e789c71c74f5db290e702d454cf91c3435ff024a58"
+        },
+        {
+          "z": 3,
+          "x": 3,
+          "y": 4,
+          "bytes": 97345,
+          "sha256": "fd8b10123906e0f2f98708ccba6c1f0811c357859d18b0c0e27e24dd1572ecf5"
+        },
+        {
+          "z": 3,
+          "x": 3,
+          "y": 5,
+          "bytes": 2282,
+          "sha256": "635615501b65a596dd4ba9da4da6cf55ee22bad8bcedf4babd2f89959b462e55"
+        },
+        {
+          "z": 3,
+          "x": 3,
+          "y": 6,
+          "bytes": 3484,
+          "sha256": "63d3180b7206688f70a275d30f259acffd5b0eaa7b412ecb6b2768f93d6452b8"
+        },
+        {
+          "z": 3,
+          "x": 3,
+          "y": 7,
+          "bytes": 2115,
+          "sha256": "8308d073f5eb25c490573f2aa3b09bb59a76a840dda47c1701c1364186877010"
+        },
+        {
+          "z": 3,
+          "x": 4,
+          "y": 0,
+          "bytes": 32026,
+          "sha256": "e2f21ec2287e40f4a744eb2df55b45930f9c7438b92efc9eb22d63c1d50272f2"
+        },
+        {
+          "z": 3,
+          "x": 4,
+          "y": 1,
+          "bytes": 201757,
+          "sha256": "8f775af002c3fdfe49c389d0fd0e674e42ea3bbc7524b57fac6ca9e6587823c5"
+        },
+        {
+          "z": 3,
+          "x": 4,
+          "y": 2,
+          "bytes": 1242567,
+          "sha256": "7313e385e4cc5b25ae4c2faccf5f8093079b15ff6bca14ff5a1381ade6c8670a"
+        },
+        {
+          "z": 3,
+          "x": 4,
+          "y": 3,
+          "bytes": 582445,
+          "sha256": "5cc13fb4061c36f40debc3ac34f0abb37449d4cee059219bdcd555eadf40b50d"
+        },
+        {
+          "z": 3,
+          "x": 4,
+          "y": 4,
+          "bytes": 292872,
+          "sha256": "bdfb099760cc569a20a892da5d60195822c750c3bff38fd32d145bc91a08718b"
+        },
+        {
+          "z": 3,
+          "x": 4,
+          "y": 5,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "z": 3,
+          "x": 4,
+          "y": 6,
+          "bytes": 3172,
+          "sha256": "a3e71f2b892dd2f52221fd575874c60c55f321c90a55fac99541148611db4080"
+        },
+        {
+          "z": 3,
+          "x": 4,
+          "y": 7,
+          "bytes": 958,
+          "sha256": "3687a7479965968490faa2ed7203871db6d049593d48b8b1327d4c5c84dfadc9"
+        },
+        {
+          "z": 3,
+          "x": 5,
+          "y": 0,
+          "bytes": 27440,
+          "sha256": "8ed37a9febbe9d02c1d46f6f232696350317d18a8c0b95a6303738311e0219ff"
+        },
+        {
+          "z": 3,
+          "x": 5,
+          "y": 1,
+          "bytes": 130796,
+          "sha256": "c617b45f9e6a3bac6baeffeabc33f0a86e50f1562fc49d2b9bbb4cc0fb09ba8c"
+        },
+        {
+          "z": 3,
+          "x": 5,
+          "y": 2,
+          "bytes": 367548,
+          "sha256": "177a161fed2133ff07253a10ee6611a9783ffd6a50b974a537666f83c5e1fd4c"
+        },
+        {
+          "z": 3,
+          "x": 5,
+          "y": 3,
+          "bytes": 147215,
+          "sha256": "31f9e5a30fe3142fe0f1f13c519980c8358bc370c8d6d49eff6a10fc11380901"
+        },
+        {
+          "z": 3,
+          "x": 5,
+          "y": 4,
+          "bytes": 32775,
+          "sha256": "21893a34aee0d33afdcdb4ef8d0d19296aabd96506a1af7da25fb03cb01c77e9"
+        },
+        {
+          "z": 3,
+          "x": 5,
+          "y": 5,
+          "bytes": 2012,
+          "sha256": "7c33ea75d31455236ae55d0686596122497714f1254328e44e92c0ab91c9867a"
+        },
+        {
+          "z": 3,
+          "x": 5,
+          "y": 6,
+          "bytes": 3530,
+          "sha256": "ebb164d307a13c7830dbdf319641c22faa48c0fb1ee7fda9d4d5551df90b8c09"
+        },
+        {
+          "z": 3,
+          "x": 5,
+          "y": 7,
+          "bytes": 1165,
+          "sha256": "036f493c6616d62f4fb3d7ec2dfcbd9cb05a0ec3a188798217263ec807c16afc"
+        },
+        {
+          "z": 3,
+          "x": 6,
+          "y": 0,
+          "bytes": 20353,
+          "sha256": "10c191a4bcea2f0a1c1a40c50ab56b05fc4745a2a594fe09bbe1ab4968bb6c96"
+        },
+        {
+          "z": 3,
+          "x": 6,
+          "y": 1,
+          "bytes": 140243,
+          "sha256": "b3b4a6fa336133d1d5dfbc834a6d81f908156714008154a958e42a4efba63903"
+        },
+        {
+          "z": 3,
+          "x": 6,
+          "y": 2,
+          "bytes": 200017,
+          "sha256": "f986364e2daefb25b6cad74470ea9af79d79fd62d41dd24331b7fee7297656fd"
+        },
+        {
+          "z": 3,
+          "x": 6,
+          "y": 3,
+          "bytes": 83708,
+          "sha256": "1bcb37a332d14ddf460d55c8be4531f917d52f30da2b3f645417f37e75ed5411"
+        },
+        {
+          "z": 3,
+          "x": 6,
+          "y": 4,
+          "bytes": 366677,
+          "sha256": "c69bef19a7fbe38b008f9dc5de67cb96fc2eb0e2087d1db6cea90906a54adec5"
+        },
+        {
+          "z": 3,
+          "x": 6,
+          "y": 5,
+          "bytes": 2002,
+          "sha256": "c434a7ad68b8ead9babb28f6ec37b8a27dae22024593fdeccbd03c313c0d033f"
+        },
+        {
+          "z": 3,
+          "x": 6,
+          "y": 6,
+          "bytes": 2791,
+          "sha256": "ac3f57a599b97611e340015adf18f89b4dc583c5cf42eeaec289666054c9ca5e"
+        },
+        {
+          "z": 3,
+          "x": 6,
+          "y": 7,
+          "bytes": 1412,
+          "sha256": "ab9cfa814e4aa0c7685bc3f266f4ee45296218677c6bbc96cd77d31dcc19e449"
+        },
+        {
+          "z": 3,
+          "x": 7,
+          "y": 0,
+          "bytes": 8105,
+          "sha256": "4c315991a3ef1b2fd3289dc0c6a057117947546318eb591c175b5548c599954b"
+        },
+        {
+          "z": 3,
+          "x": 7,
+          "y": 1,
+          "bytes": 135536,
+          "sha256": "8b72e195e9075b72268b1946871596edd86ef9085df3ba0e712594b48e2b0316"
+        },
+        {
+          "z": 3,
+          "x": 7,
+          "y": 2,
+          "bytes": 312667,
+          "sha256": "ad02971695dc6a37348fafe5e1079ed26eefea01f347ff482b3ed72e4dba7157"
+        },
+        {
+          "z": 3,
+          "x": 7,
+          "y": 3,
+          "bytes": 7766,
+          "sha256": "98fc25942bf2f1520a839078031fb5a64333e5bce93bd36a7b09293986ccf378"
+        },
+        {
+          "z": 3,
+          "x": 7,
+          "y": 4,
+          "bytes": 255435,
+          "sha256": "7fbd93e004220c42d98f45174cd7dba6c9f5d7a8972648d7c051c6e816e89ffb"
+        },
+        {
+          "z": 3,
+          "x": 7,
+          "y": 5,
+          "bytes": 34650,
+          "sha256": "64e65d45d927a973e890b9bd6ef8a45e5684fed4f1fde3e736a7838a9133e352"
+        },
+        {
+          "z": 3,
+          "x": 7,
+          "y": 6,
+          "bytes": 5189,
+          "sha256": "b270a3d34456b4fa89481a51aeab9836b9fdc72c8e08f6569b5c0ad7f30fc9e1"
+        },
+        {
+          "z": 3,
+          "x": 7,
+          "y": 7,
+          "bytes": 2739,
+          "sha256": "03edfd93a891665e84158c8f3875cd31e15b518babf1d1c2d6cff56ceff51a36"
+        }
+      ]
     }
   ]
 }

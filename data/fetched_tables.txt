@@ -16,6 +16,7 @@ hydrology/historical_course_floors.bin
 hydrology/rivers_past.json
 hydrology/same_water.bin
 hydrology/gorges.json
+terrain/bedrock.bin
 terrain/fine_relief.bin
 terrain/glaciers.bin
 terrain/ice_shelves.bin

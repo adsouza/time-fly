@@ -78,9 +78,75 @@ fn the_grand_canyon_zone_is_laid_in_todays_eras_only() {
     let mut ice_age = grid(36.1, -112.1, 30_000.0, ground);
     lay(&mut ice_age);
     assert!(ice_age.inner.strata().is_empty());
-    let mut elsewhere = grid(48.0, 2.0, 0.0, ground);
-    lay(&mut elsewhere);
-    assert!(elsewhere.inner.strata().is_empty());
+    let mut ocean = grid(0.0, -140.0, 0.0, ground);
+    lay(&mut ocean);
+    assert!(ocean.inner.strata().is_empty());
+    let mut flat = grid(48.0, 2.0, 0.0, |_, _| 100.0);
+    lay(&mut flat);
+    assert!(flat.inner.strata().is_empty());
+}
+
+#[test]
+fn macrostrat_bedrock_lays_geology_zones_worldwide() {
+    let valley = |x: f64, z: f64| {
+        if x.abs() < 12_000.0 && z.abs() < 3_000.0 {
+            800.0
+        } else {
+            2_100.0
+        }
+    };
+    for (name, lat, lon, prefix) in [
+        ("Dolomites", 46.54, 11.83, "macrostrat-carbonate-"),
+        ("Iceland", 64.90, -18.50, "macrostrat-mafic-volcanic-"),
+        ("Yosemite", 37.74, -119.53, "macrostrat-granitic-"),
+    ] {
+        let mut g = grid(lat, lon, 0.0, valley);
+        lay(&mut g);
+        let zones = g.inner.strata();
+        assert_eq!(zones.len(), 1, "{name}: {zones:?}");
+        let z = &zones[0];
+        assert!(z.id.starts_with(prefix), "{name}: got {}", z.id);
+        let half = (REGION_SIZE_M / 2.0 - BLEND_APRON_TEXELS * g.apron.spacing_m()) as f32;
+        assert!(z.rect_m.iter().all(|v| v.abs() <= half), "{:?}", z.rect_m);
+        assert!(
+            (2..=22).contains(&z.datum_cols) && (2..=22).contains(&z.datum_rows),
+            "{name}: {}x{}",
+            z.datum_cols,
+            z.datum_rows
+        );
+        assert_eq!(z.datum_m.len(), (z.datum_cols * z.datum_rows) as usize);
+        let repeats = z.depth_m / z.period_m;
+        assert!(
+            repeats >= 1.0 && (repeats - repeats.round()).abs() < 1e-4,
+            "{name}: depth {} period {}",
+            z.depth_m,
+            z.period_m
+        );
+        for u in &z.units {
+            assert!(u.thickness_m > 0.0 && u.run > 0.0 && u.run < u.cliff && u.cliff < 1.0);
+            assert!(
+                u.cliff_rgb
+                    .iter()
+                    .chain(&u.slope_rgb)
+                    .all(|c| (0.0..=1.0).contains(c))
+            );
+        }
+        let encoded = g.to_bytes();
+        let decoded = RegionGrid::from_bytes(&encoded).expect("grid_codec round-trip");
+        assert_eq!(decoded.inner.strata(), g.inner.strata());
+    }
+}
+
+#[test]
+fn curated_canyon_takes_precedence_over_macrostrat() {
+    let valley = |_: f64, z: f64| if z.abs() < 3_000.0 { 800.0 } else { 2_100.0 };
+    for (lat, lon, want_id) in [(36.1, -112.1, "grand-canyon"), (43.78, 6.36, "verdon")] {
+        let mut g = grid(lat, lon, 0.0, valley);
+        lay(&mut g);
+        let zones = g.inner.strata();
+        assert_eq!(zones.len(), 1, "{want_id}: {zones:?}");
+        assert_eq!(zones[0].id, want_id);
+    }
 }
 
 #[test]

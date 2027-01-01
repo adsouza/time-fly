@@ -163,6 +163,40 @@ Volcanoes
   Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
   Changes: simplified to 30 m; heights and sea depths modelled by Time Fly.
 
+Bedrock geology and karst lithology
+  Macrostrat geologic map carto tiles (zoom 3) and source metadata.
+  Peters, S.E., Husson, J.M. & Czaplewski, J. (2018). Macrostrat: A platform for
+  geological data integration and deep-time Earth crust research. Geochemistry,
+  Geophysics, Geosystems 19(4), 1393-1409. https://doi.org/10.1029/2017GC007185
+  https://macrostrat.org/  https://tiles.macrostrat.org/
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+  Upstream geological map providers (by Macrostrat source_id):
+  - source_id 2: Harrison, J.C. et al. (2011). Geological map of the Arctic,
+    Geological Survey of Canada Map 2159A (1:5M). https://doi.org/10.4095/287868
+    Open Government Licence - Canada.
+  - source_id 7: Garrity, C.P. & Soller, D.R. (2009). Database of the Geologic Map
+    of North America (GMNA), USGS Data Series 424. https://pubs.usgs.gov/ds/424/
+    U.S. Public Domain.
+  - source_id 11: Raymond, O.L. et al. (2012). Surface Geology of Australia
+    (1:2.5M). Geoscience Australia. https://pid.geoscience.gov.au/dataset/ga/73140
+    CC BY 4.0.
+  - source_id 147: Asch, K. (2003/2005). International Geological Map of Europe
+    and Adjacent Areas (IGME 5000, 1:5M). Geologisches Jahrbuch SA 3, BGR Hannover.
+    https://services.bgr.de/geologie/igme5000
+  - source_id 154: Chorlton, L.B. (2007). Generalized geology of the world,
+    Geological Survey of Canada Open File 5529. https://doi.org/10.4095/223767
+    Open Government Licence - Canada.
+  - source_id 190: Thieblemont, D. (ed., 2016). Geological Map of Africa at 1:10M
+    scale (3rd edition). CGMW and BRGM. https://ccgm.org/
+    Distributed by Macrostrat under CC BY 4.0; upstream CGMW-BRGM WMS notes
+    non-commercial use. Kept in separate table data/terrain/bedrock.bin.
+  - source_id 1087: Gomez, J., Schobbenhaus, C. & Montes, N.E. (2019). Geological
+    Map of South America (1:5M). CGMW, SGC and CPRM/SGB.
+    https://doi.org/10.32685/10.143.2019.929  CC BY 4.0.
+  Changes: rasterized to a 0.25-degree global grid of lithology, carbonate flag
+  and stratigraphic age band in data/terrain/bedrock.bin (ice and water cleared).
+
 Topography and plate model, 540 million years ago to the present
   Scotese, C.R. & Wright, N. (2018). PALEOMAP Paleodigital Elevation Models
   (PaleoDEMS) for the Phanerozoic. PALEOMAP Project.

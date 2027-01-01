@@ -45,6 +45,7 @@ fn vegetation_pins_change_the_saved_world_but_survey_packs_do_not() {
         "vegetation/forests.bin",
         "vegetation/mangroves.bin",
         "vegetation/tree_heights.bin",
+        "terrain/bedrock.bin",
         "terrain/glaciers.bin",
         "terrain/ice_shelves.bin",
         "terrain/shore_ground.bin",
