@@ -1,0 +1,60 @@
+{
+  "comment": "Where a mapped course sits on the routing lattice, and what it carries, for the rivers the lattice alone gets wrong (2027-01-01, the owner: 'Fix them', of eight waterfalls whose rivers stopped short of them). The lattice's nodes lie 10 km apart, each with one receiver and one place on one course. `seats`: between the first `at` and the last, both on the course ([lat, lon], points of its line), the course runs through these nodes ([lat, lon] of each node's centre, nearest wins) in order and no others, each anchored at its `at`; `level_m`, where given, is the height of the water there. One seat alone only says where its node is anchored. `least`: the course carries at least `m3s` all along, as far back as `to_age_years`; `at` is a point of its line. Read by timefly_core::hydrology::course_seats.",
+  "courses": [
+    {
+      "id": "thjorsa",
+      "why": "The Thjorsa above the Tungnaa shared a node with it 8 km away and turned into it above Dynkur.",
+      "seats": [
+        {"node": [64.425, -19.108], "at": [64.41427, -19.07522]},
+        {"node": [64.293, -19.271], "at": [64.29618, -19.31484]},
+        {"node": [64.161, -19.433], "at": [64.18516, -19.49837], "level_m": 272.5}
+      ]
+    },
+    {
+      "id": "tungnaa",
+      "why": "It keeps south of the Thjorsa's node and meets the Thjorsa where it does, and at its level: the regions cut the Thjorsa down to 272.5 m in a hollow 8 km above, and the Tungnaa fell 13 m to it in its last step.",
+      "seats": [
+        {"node": [64.327, -19.021], "at": [64.31, -19.006]},
+        {"node": [64.195, -19.184], "at": [64.24, -19.177]},
+        {"node": [64.161, -19.433], "at": [64.18516, -19.49837], "level_m": 272.5}
+      ]
+    },
+    {
+      "id": "mohawk",
+      "why": "Its last node but one was the Hudson's, upstream of its mouth, so it turned off above Cohoes Falls.",
+      "seats": [
+        {"node": [42.775, -73.828], "at": [42.798, -73.833]},
+        {"node": [42.758, -73.710], "at": [42.784, -73.68]}
+      ]
+    },
+    {
+      "id": "hudson-at-the-mohawk",
+      "why": "The node that takes the Mohawk in lies at its mouth.",
+      "seats": [{"node": [42.758, -73.710], "at": [42.784, -73.68]}]
+    },
+    {
+      "id": "fond-du-lac",
+      "why": "Black Lake's outflow joined it 8 km below the lake, past Elizabeth Falls.",
+      "seats": [
+        {"node": [59.204, -105.461], "at": [59.14966, -105.54231]},
+        {"node": [59.179, -105.667], "at": [59.20628, -105.57754]},
+        {"node": [59.270, -105.725], "at": [59.242, -105.683]}
+      ]
+    },
+    {
+      "id": "doubs",
+      "why": "The climate gives it 6 to 19 m3/s above the Swiss border, too little to draw.",
+      "least": {"at": [47.0874, 6.71391], "m3s": 25, "to_age_years": 12000}
+    },
+    {
+      "id": "finlay",
+      "why": "The climate gives it 7 to 16 m3/s below Thutade Lake, too little to draw.",
+      "least": {"at": [57.09827, -126.90769], "m3s": 60, "to_age_years": 11000}
+    },
+    {
+      "id": "lockhart",
+      "why": "The climate gives it 4 to 13 m3/s, too little to draw; it drains Artillery Lake and the lakes above it.",
+      "least": {"at": [62.8854, -108.67603], "m3s": 120, "to_age_years": 9000}
+    }
+  ]
+}

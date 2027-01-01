@@ -15,6 +15,7 @@ mod codec;
 pub mod compare;
 pub mod course_floor;
 pub mod course_lines;
+mod course_seats;
 mod delta;
 mod floodplain;
 pub mod globe_paint;

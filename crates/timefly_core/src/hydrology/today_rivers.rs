@@ -28,8 +28,9 @@ use bevy_math::DVec3;
 use serde_json::Value;
 
 use super::course_floor::shipped_course_floors;
+use super::course_seats::{self, Seat};
 use super::gorges::Gorge;
-use super::params::{DEPRESSION_EPS_M, TODAY_RIVER_BURN_M};
+use super::params::{DEPRESSION_EPS_M, HYDRO_RECENT_N, TODAY_RIVER_BURN_M};
 use super::surveyed_reaches;
 use super::{CubeLattice, HydroGraph, MappedLake, NodeSource};
 use crate::deep_time::{CalendarYear, PRESENT_YEAR_CE, YearCe, YearsBp};
@@ -1305,6 +1306,8 @@ pub struct RiverNodes {
     anchors: HashMap<u32, (f64, DVec3, usize)>,
     /// The dams' canyons the course runs through.
     gorges: Vec<OnCourse>,
+    /// The stretches whose nodes are given ([`course_seats`]).
+    seats: Vec<Vec<Seat>>,
 }
 
 /// A dam's canyon on a course: the course's point `point` is the canyon's line's `gorge_point`,
@@ -1383,8 +1386,15 @@ fn reach_corner(lattice: &CubeLattice, v: u32) -> bool {
     surveyed_reaches::all().any(|r| r.near_line(lat, lon, reach_m))
 }
 
+/// Whether `v` is a seat, kept where the course turns in it.
+fn seated(seats: &[Vec<Seat>], v: u32) -> bool {
+    seats.iter().flatten().any(|s| s.node == v)
+}
+
 impl RiverNodes {
     pub fn new(lattice: &CubeLattice, river: &TodayRiver) -> Self {
+        let seats = course_seats::seats_on(lattice, &river.points);
+        let anchored = seats.iter().flatten();
         Self {
             dirs: river
                 .points
@@ -1397,17 +1407,32 @@ impl RiverNodes {
             k: 0,
             nodes: Vec::new(),
             at: HashMap::new(),
-            anchors: HashMap::new(),
+            // At no angle from the centre: no segment comes nearer.
+            anchors: anchored.map(|s| (s.node, (0.0, s.at, s.along.0))).collect(),
             gorges: gorges_on(&river.points),
+            seats,
         }
+    }
+
+    /// The node given to the course at `along` ([`course_seats`]): the nearer seat's of the two
+    /// either side.
+    fn seat(&self, along: f64) -> Option<u32> {
+        let at = |s: &Seat| s.along.0 as f64 + s.along.1;
+        let holds = |s: &&Vec<Seat>| {
+            s.len() > 1 && at(&s[0]) <= along && along <= at(&s[s.len() - 1]) + 1e-9
+        };
+        let near = |a: &&Seat, b: &&Seat| (at(a) - along).abs().total_cmp(&(at(b) - along).abs());
+        let seats = self.seats.iter().find(holds)?;
+        seats.iter().min_by(near).map(|s| s.node)
     }
 
     /// The level (m) in `year` of the water in the dams' canyons at the course's nodes on them,
     /// and at the nodes either side of where each canyon's river ends: the 1' ground there
     /// stands tens to hundreds of metres over the canyon, and a course seated on it flowed
     /// beside the dam's river and far above it. The course runs on from that level
-    /// ([`course_levels`]'s running minimum).
-    fn gorge_levels(&self, year: YearCe) -> HashMap<u32, f32> {
+    /// ([`course_levels`]'s running minimum). And the level a seat states at its node
+    /// ([`course_seats`]).
+    pub(super) fn stated_levels(&self, year: YearCe) -> HashMap<u32, f32> {
         let mut out: HashMap<u32, f32> = HashMap::new();
         let mut lower = |v: u32, level_m: f64| {
             let l = out.entry(v).or_insert(f32::INFINITY);
@@ -1432,6 +1457,11 @@ impl RiverNodes {
             let k = k.unwrap_or(self.nodes.len());
             for &v in self.nodes.iter().take(k + 1).skip(k.saturating_sub(1)) {
                 lower(v, level_m);
+            }
+        }
+        for s in self.seats.iter().flatten() {
+            if let Some(level_m) = s.level_m {
+                lower(s.node, f64::from(level_m));
             }
         }
         out
@@ -1469,7 +1499,7 @@ impl RiverNodes {
                 // Come back to later, it is anchored where the course comes back: the Qinhuai
                 // passes one node before and after its bend at Nanjing. Only on a surveyed
                 // reach: the mapped courses keep the anchors their tables were baked with.
-                if reach_corner(lattice, u) {
+                if reach_corner(lattice, u) && !seated(&self.seats, u) {
                     self.anchors.remove(&u);
                 }
             }
@@ -1482,7 +1512,7 @@ impl RiverNodes {
                 .iter()
                 .position(|&u| u == Some(v))
                 .is_some_and(|k| k % 2 == 1);
-            if !diagonal || reach_corner(lattice, corner) {
+            if !diagonal || seated(&self.seats, corner) || reach_corner(lattice, corner) {
                 break;
             }
             self.nodes.pop();
@@ -1503,7 +1533,9 @@ impl RiverNodes {
                 self.samples = (a.angle_between(b) / self.step).ceil().max(1.0) as u32;
             }
             let t = f64::from(self.k) / f64::from(self.samples);
-            let v = lattice.nearest(RenderDir(a.lerp(b, t).normalize()));
+            let v = self
+                .seat(self.seg as f64 + t)
+                .unwrap_or_else(|| lattice.nearest(RenderDir(a.lerp(b, t).normalize())));
             self.push(lattice, v);
             self.offer_anchor(lattice, v, a, b);
             used += 1;
@@ -1718,7 +1750,7 @@ pub fn course_beds<S: NodeSource>(
     for (k, river) in rivers.iter().enumerate() {
         let mut course = RiverNodes::new(lattice, river);
         while !course.step(lattice, u32::MAX).0 {}
-        let canyons = course.gorge_levels(YearsBp(0.0).date());
+        let canyons = course.stated_levels(YearsBp(0.0).date());
         let nodes = course.finish_with_anchors();
         let own: Vec<(f32, bool)> = nodes.iter().map(|&(v, _)| sampled(v)).collect();
         let routed = |v: u32, e: f32| strait.get(&v).map_or(e, |&l| e.min(l));
@@ -1935,6 +1967,8 @@ pub(crate) struct BurntNodes {
     at: HashMap<u32, u32>,
     /// The nodes that end a course (its last burnable node), which alone may meet the sea.
     ends: Vec<u32>,
+    /// The least some nodes carry (m³/s, [`course_seats::least_m3s`]).
+    least: Vec<(u32, f32)>,
     /// The nodes inside some course (any but its last).
     interior: Vec<u32>,
     /// Each course's interior nodes below the sea, in course order: `(node, own elevation)`.
@@ -1960,6 +1994,14 @@ impl BurntNodes {
     /// The anchor of `v`, if any course burnt it.
     pub(crate) fn anchor(&self, v: u32) -> Option<DVec3> {
         self.at.get(&v).map(|&k| self.beds[k as usize].1)
+    }
+
+    /// Raises `q` (m³/s, by node) to the least the courses carry.
+    pub(crate) fn carry_least(&self, q: &mut [f32]) {
+        for &(v, least) in &self.least {
+            let q = &mut q[v as usize];
+            *q = q.max(least);
+        }
     }
 
     /// Burnt nodes at 0 m with no successors (tests of what reads the burnt set).
@@ -2167,6 +2209,7 @@ impl BurntNodes {
             + 32 * self.beds.capacity()
             + 12 * self.at.capacity()
             + 4 * self.ends.capacity()
+            + 8 * self.least.capacity()
             + 4 * self.interior.capacity()
             + self
                 .corridor
@@ -2211,6 +2254,8 @@ pub(crate) struct TodayBurn {
     /// The course whose nodes are being found, and the surface of the mapped lake its first
     /// point lies in.
     course: Option<(RiverNodes, Option<f32>)>,
+    /// The least that course carries (m³/s, [`course_seats::least_m3s`]).
+    least_m3s: f32,
     burnt: BurntNodes,
     /// Every course is read; the land chain is being built.
     chaining: bool,
@@ -2351,6 +2396,7 @@ impl TodayBurn {
             small: (!uses_hybrid(age)).then(SmallReader::new),
             next: 0,
             course: None,
+            least_m3s: 0.0,
             burnt: BurntNodes::default(),
             chaining: false,
             applying: None,
@@ -2451,7 +2497,7 @@ impl TodayBurn {
                 }
                 let (course, start) = self.course.take().expect("a course");
                 let canyons = match table {
-                    TodayTable::Shipped => course.gorge_levels(self.age.date()),
+                    TodayTable::Shipped => course.stated_levels(self.age.date()),
                     TodayTable::Given(_) => HashMap::new(),
                 };
                 let nodes = course.finish_with_anchors();
@@ -2477,6 +2523,10 @@ impl TodayBurn {
                 let first = nodes.first().map(|&(v, _)| v);
                 let burnt = &mut self.burnt;
                 burnt.begin_course();
+                if self.least_m3s > 0.0 {
+                    let least = nodes.iter().map(|&(v, _)| (v, self.least_m3s));
+                    burnt.least.extend(least);
+                }
                 course_levels(
                     &nodes,
                     |v| {
@@ -2517,6 +2567,12 @@ impl TodayBurn {
                         .mapped(geo_to_render(latlon_to_geo(lat, lon)))
                         .map(|l| lake_surface(l, &self.table));
                     self.burnt.course_minor = river.scalerank >= 8;
+                    self.least_m3s = match table {
+                        TodayTable::Shipped if lattice.n == HYDRO_RECENT_N => {
+                            course_seats::least_m3s(&river.points, self.age)
+                        }
+                        _ => 0.0,
+                    };
                     self.course = Some((RiverNodes::new(lattice, &river), start));
                 }
                 None => {
@@ -3541,13 +3597,16 @@ mod tests {
                     river.name
                 );
             }
+            let seats = course_seats::seats_on(&lattice, &river.points);
             for w in nodes.windows(3) {
                 let k = lattice
                     .neighbours(w[0])
                     .iter()
                     .position(|&u| u == Some(w[2]));
                 assert!(
-                    k.is_none_or(|k| k % 2 == 0) || reach_corner(&lattice, w[1]),
+                    k.is_none_or(|k| k % 2 == 0)
+                        || seated(&seats, w[1])
+                        || reach_corner(&lattice, w[1]),
                     "{}: an L-shaped corner at {w:?}",
                     river.name
                 );
