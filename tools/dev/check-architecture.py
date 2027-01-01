@@ -496,7 +496,6 @@ KNOTS = {
     "timefly_core/region": 6,
     "timefly_core/settlement": 30,
     "timefly_core/vegetation": 11,
-    "timefly_homes": 15,
     "timefly_landmarks_kit": 7,
     "timefly_settlement": 27,
     "timefly_settlement_scene/settlement": 6,

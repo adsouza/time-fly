@@ -9,36 +9,13 @@ use timefly_core::settlement::world_parts::WorldPart;
 mod viewing;
 
 use crate::facade::pcg;
-use crate::flames::Flame;
 use crate::layout::Role;
+pub use crate::parts::{Furniture, Mirror};
+use crate::parts::{Glass, Piece, Spot};
 use crate::patch::{Lamp, Patch, Solid, Stand};
-use crate::people::Perch;
 use crate::plan::{Gap, Home, Room, Stair};
-use crate::stock::{Glass, Model, Piece, Plumbing, Spot, make, plumbing};
+use crate::stock::{Model, Plumbing, make, plumbing};
 use crate::style::{Dice, Flue, Style, Tradition as T};
-
-/// A looking glass in its room.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Mirror {
-    pub glass: Glass,
-    pub room: usize,
-}
-
-/// A home's furniture, in the building's axes.
-#[derive(Clone, Debug, Default)]
-pub struct Furniture {
-    /// Each piece's room, itself, and its patches.
-    pub pieces: Vec<(usize, Piece, Vec<Patch>)>,
-    pub solids: Vec<Solid>,
-    pub flames: Vec<Flame>,
-    /// Each lamp with its room.
-    pub lamps: Vec<(usize, Lamp)>,
-    pub mirrors: Vec<Mirror>,
-    /// Where each bathtub, toilet, towel rack, television and chimney's fire stands, and its room.
-    pub fittings: Vec<(usize, Piece, Stand)>,
-    /// Where people can be at each piece, which is that many in [`Furniture::pieces`].
-    pub(crate) perches: Vec<(usize, Stand, Perch)>,
-}
 
 /// A rectangle on the floor turned any way.
 #[derive(Copy, Clone, Debug)]

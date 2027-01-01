@@ -1,16 +1,16 @@
 //! A building's homes, made: everything the shell needs to draw them and fly about in them, in
 //! the building's own axes (x and z from its middle, y from its foot, in metres).
 
-use bevy_asset::RenderAssetUsages;
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
-use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
+use bevy_mesh::Mesh;
 
 use crate::cut::cut;
 use crate::facade::Rect;
-use crate::flames::Flame;
-use crate::furnish::{Furniture, Mirror, furnish};
+use crate::furnish::furnish;
 use crate::layout::Role;
 use crate::light::{self, light};
+pub(crate) use crate::parts::mesh;
+use crate::parts::{Flame, Furniture, Mirror, Piece, Spot};
 use crate::patch::{Lit, Patch, Solid, Surface, steady};
 use crate::people::{Person, Shape, household};
 use crate::plan::{Home, House, PARTITION_M, Room, Site, Way, house};
@@ -18,7 +18,7 @@ use crate::rooms::{outside, room};
 use crate::saloon::Leaf;
 use crate::shell::Plan;
 use crate::solids;
-use crate::stock::{Piece, Plumbing, Spot, plumbing};
+use crate::stock::{Plumbing, plumbing};
 use crate::style::{Place, Style, modern, style, tradition};
 
 /// The light the homes are made for.
@@ -151,34 +151,6 @@ fn sight(room: &Room, one: &Person) -> [Vec3; 2] {
         if better { b } else { a }
     });
     [within(&best.unwrap_or(to)), to]
-}
-
-/// The colour attribute's and the surfaces' patches as a mesh.
-pub(crate) fn mesh<'a>(patches: impl Iterator<Item = (&'a Patch, [Lit; 4])>) -> Mesh {
-    let (mut at, mut normal, mut uv, mut colour) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    let mut indices: Vec<u32> = Vec::new();
-    for (p, c) in patches {
-        let base = at.len() as u32;
-        at.extend(p.at.map(|v| v.to_array()));
-        normal.extend(p.normal.map(|v| v.to_array()));
-        uv.extend(p.uv.map(|v| v.to_array()));
-        colour.extend(c);
-        for [a, b, c] in [[0, 1, 2], [0, 2, 3]] {
-            let [x, y, z] = [a, b, c].map(|k: usize| p.at[k]);
-            if (y - x).cross(z - x).length_squared() > 1e-12 {
-                indices.extend([a, b, c].map(|k| base + k as u32));
-            }
-        }
-    }
-    Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::RENDER_WORLD,
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, at)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normal)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colour)
-    .with_inserted_indices(Indices::U32(indices))
 }
 
 /// The lit patches as a mesh to a surface.
