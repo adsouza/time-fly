@@ -8,7 +8,7 @@ use super::{BlocksCamera, FullScreenOverlay, PANEL_COLOR, TEXT_COLOR};
 use crate::scene::GlobeRenderStatus;
 use crate::settings::{Settings, SettingsStore};
 use crate::usage::Count;
-use crate::usage::native::{Choice, Counter};
+use crate::usage::native::{Choice, Counter, startup_count};
 
 const BUTTON: Color = Color::srgb(0.24, 0.24, 0.28);
 /// The answers, all alike: none is the one to press.
@@ -41,6 +41,7 @@ fn globe_is_up(status: Res<GlobeRenderStatus>) -> bool {
 fn notice_globe(mut counts: MessageWriter<Count>, mut noticed: Local<bool>) {
     if !std::mem::replace(&mut *noticed, true) {
         counts.write(Count::new("loaded", "The globe is up"));
+        counts.write_batch(startup_count());
     }
 }
 
@@ -48,8 +49,9 @@ fn notice_globe(mut counts: MessageWriter<Count>, mut noticed: Local<bool>) {
 pub fn question(player: &str) -> String {
     format!(
         "May Time Fly count how it is played?\n\n\
-         It would tell its maker, through GoatCounter, that the game was started, for how long it is \
-         played, and which years, landmarks, animals, vehicles and natural phenomena you come across. \
+         It would tell its maker, through GoatCounter, that the game was started, how long that \
+         took, for how long it is played, and which years, landmarks, animals, vehicles and natural \
+         phenomena you come across. \
          As every website does, GoatCounter sees your internet address, and works out your country \
          from it.\n\n\
          If you share your name, it also tells that {player} played: your username and this \

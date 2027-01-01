@@ -1,7 +1,7 @@
 // Counts how much the web game is played, in GoatCounter (owner, 2026-12-28): how many people open
 // the page, wait until the globe is up, start to play, dive into a region, fly in each of its
 // years, come across each kind of animal, vehicle and natural phenomenon and each landmark, and play
-// for so many minutes. The desktop packages count the same things themselves, once the player agrees
+// for so many minutes, and how long the globe takes to come up. The desktop packages count the same things themselves, once the player agrees
 // (`crates/timefly_shell/src/usage/native.rs`).
 //
 // GoatCounter keeps no cookies. Its own script sends the page's address along, which here can hold
@@ -25,6 +25,9 @@ const MODIFIERS = ["Alt", "Control", "Meta", "Shift"];
 // how long it was open: phones end one without a word.
 const PLAYED_MIN = [3, 5, 10, 15, 20, 30, 45];
 const LOOK_EVERY_MS = 10_000;
+// GoatCounter adds up names, not numbers, so a startup time is counted under the two of these seconds
+// that it lies between (owner, 2027-01-01).
+const STARTUP_S = [2, 5, 10, 15, 20, 30, 45, 60, 120, 300];
 // A tab in view that nobody has touched for this long has been left standing.
 const AWAY_AFTER_MS = 5 * 60_000;
 
@@ -50,6 +53,34 @@ function cameFrom({ document, location }) {
     }
 }
 
+function between(seconds) {
+    const at = STARTUP_S.findIndex(limit => seconds < limit);
+    if (at === 0) return `under ${STARTUP_S[0]} s`;
+    return at < 0 ? `over ${STARTUP_S.at(-1)} s` : `${STARTUP_S[at - 1]}-${STARTUP_S[at]} s`;
+}
+
+// How long this page took from its address to the globe, and how much of that came after the last
+// file it waited for, which is the computer's own work. Visits are told apart by what the browser
+// already had: nothing, the world's data but an older engine, or both.
+function startupTimes({ performance }) {
+    const files = performance.getEntriesByType("resource");
+    const engine = files.find(({ name }) => /_bg\.wasm(\?|$)/.test(name));
+    // Older browsers don't say what came from their cache.
+    if (!(engine?.transferSize >= 0)) return [];
+    const tables = files.filter(({ name }) => name.includes("/assets/tables/"));
+    const came = some => some.reduce((bytes, { transferSize }) => bytes + transferSize, 0) > 1e6;
+    const [visit, title] = came(tables) ? ["first-visit", "first visit"]
+        : came([engine]) ? ["new-version", "new version"] : ["return-visit", "return visit"];
+    const now = performance.now();
+    const arrived = Math.max(...[engine, ...tables].map(({ responseEnd }) => responseEnd));
+    const [all, own] = [now, now - arrived].map(ms => between(ms / 1000));
+    const named = text => text.replaceAll(" ", "-");
+    return [
+        [`startup/${visit}/${named(all)}`, `Globe up in ${all}, ${title}`],
+        [`startup/${visit}/after-downloads/${named(own)}`, `Globe up ${own} after downloads, ${title}`],
+    ];
+}
+
 // Counts the visit, once the page is looked at. Returns `count(name, title)`, which counts a thing
 // the first time it happens in this visit. After "loaded" it watches for the player: their first
 // key, click, tap or scroll counts as "playing", and the time they play from then on is counted.
@@ -57,6 +88,12 @@ export function countUsage(scope = globalThis) {
     const { document, location, navigator } = scope;
     if (!HOSTS.includes(location.hostname) || switchedOff(scope)) return () => {};
     const inView = () => document.visibilityState === "visible";
+
+    // A page out of view is held back by the browser, so its startup time says nothing.
+    let alwaysInView = inView();
+    document.addEventListener("visibilitychange", () => {
+        alwaysInView &&= inView();
+    });
 
     const waiting = [];
     let sending = false;
@@ -97,7 +134,9 @@ export function countUsage(scope = globalThis) {
         if (counted.has(name)) return;
         counted.add(name);
         send(name, title, { e: true });
-        if (name === "loaded") watchPlayer();
+        if (name !== "loaded") return;
+        if (alwaysInView) startupTimes(scope).forEach(time => count(...time));
+        watchPlayer();
     };
 
     const watchPlayer = () => {
