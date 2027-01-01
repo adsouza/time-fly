@@ -35700,17 +35700,155 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-chiefs-island": {
+      "first_pack": 5080,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mana-pools": {
+      "first_pack": 5080,
+      "packs": 1,
+      "buildings": 112,
+      "heights": {
+        "reported": 1,
+        "floors": 1,
+        "open_buildings_2023": 110,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kosi-mouth": {
+      "first_pack": 5081,
+      "packs": 1,
+      "buildings": 1194,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 1190,
+        "ghsl_2018": 2,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cape-maclear": {
+      "first_pack": 5082,
+      "packs": 1,
+      "buildings": 2290,
+      "heights": {
+        "reported": 0,
+        "floors": 46,
+        "open_buildings_2023": 2237,
+        "ghsl_2018": 0,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mulanje": {
+      "first_pack": 5083,
+      "packs": 1,
+      "buildings": 311,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 309,
+        "ghsl_2018": 1,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-buhoma": {
+      "first_pack": 5084,
+      "packs": 1,
+      "buildings": 3281,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 3276,
+        "ghsl_2018": 3,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-uwinka": {
+      "first_pack": 5085,
+      "packs": 1,
+      "buildings": 1201,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1201,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ranomafana": {
+      "first_pack": 5086,
+      "packs": 1,
+      "buildings": 825,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 826,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 5
+      }
     }
   },
-  "buildings": 63997486,
-  "records": 65064502,
-  "bytes": 562772700,
+  "buildings": 64006700,
+  "records": 65073720,
+  "bytes": 562852349,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 367961,
-    "conflicts": 129756,
-    "fitted": 98605,
-    "wings": 460600
+    "large": 367964,
+    "conflicts": 129759,
+    "fitted": 98606,
+    "wings": 460605
   }
 }

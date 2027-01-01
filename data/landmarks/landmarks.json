@@ -219002,7 +219002,7 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Ivindo_National_Park (the park and its falls)",
             "Copernicus Sentinel-2 pictures (the forest beside the falls)",
-            "Builder's estimates: the clearing's place, 360 m from the falls; the elephants' path and the hogs; the year"
+            "Builder's estimates: the clearing's place, about 460 m from the falls; the elephants' path and the hogs; the year"
           ]
         },
         {
@@ -219215,6 +219215,617 @@
             "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
             "https://whc.unesco.org/en/list/1746",
             "Builder's estimates: the tents' number; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "okavango-mokoro",
+      "outside_city": true,
+      "rank": 2283,
+      "group": "okavango-mokoro",
+      "name": "The Delta, Okavango",
+      "category": "Natural landmarks",
+      "anchor": [
+        -19.364,
+        22.85
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          254
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "okavango-mokoro",
+            "phase": "quiet"
+          },
+          "caption": "a river's come a thousand miles to find the sea, and it's gone the wrong way, and it's stopped here and spread out. It hasn't told anyone. Each of these islands was an ants' nest once. That one still is",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Okavango_Delta (seven in ten of the islands began as termite mounds; the salt in the middle; the peoples of the delta)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the islands' shapes, and where the animals stand; the year"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "okavango-mokoro",
+            "phase": "mokoro"
+          },
+          "caption": "people have come with boats made out of one tree. You stand up at the back and push. The hippos tip them over sometimes. I don't think there's a reason, but they look pleased",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Okavango_Delta (seven in ten of the islands began as termite mounds; the salt in the middle; the peoples of the delta)",
+            "https://en.wikipedia.org/wiki/Mokoro (the dugouts, the fibreglass ones, and the hippos)",
+            "Builder's estimates: the year, the huts and the boats' places"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "okavango-mokoro",
+            "phase": "reserve"
+          },
+          "caption": "Mrs Moremi's in charge here, and she noticed the animals were running out. So she said that this bit was theirs. The boats are plastic now, because the trees asked",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moremi_Game_Reserve (the reserve of 1963 and Elizabeth Pulane Moremi)",
+            "https://en.wikipedia.org/wiki/Mokoro (the dugouts, the fibreglass ones, and the hippos)",
+            "https://whc.unesco.org/en/list/1432",
+            "Builder's estimates: the tents and where the boats go; plastic boats came later than this year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mana-winterthorns",
+      "outside_city": true,
+      "rank": 2284,
+      "group": "mana-winterthorns",
+      "name": "Boswell's Tree, Mana Pools",
+      "category": "Natural landmarks",
+      "anchor": [
+        -15.7208,
+        29.3745
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mana-winterthorns",
+            "phase": "quiet"
+          },
+          "caption": "these trees have their leaves on in the winter and take them off in the summer. The elephants know. That one's standing on his back legs to get the top ones. He weighs as much as three hippos and he's on tiptoe",
+          "top_m": 23.5,
+          "sources": [
+            "https://yellowzebrasafaris.com/inspiration/wildlife/meet-boswell-the-elephant-who-stands-on-his-hind-legs/ (Boswell and the winterthorns)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the trees' places; that an elephant did this so early; the year"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mana-winterthorns",
+            "phase": "dam"
+          },
+          "caption": "they've put poles up to show how deep the lake's going to be. It's going to come over his head, even like that. Nobody's asked him. He's still trying to reach that bit",
+          "top_m": 23.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mana_Pools_National_Park (the hippos; the hydro scheme of the early 1980s, which was averted)",
+            "Builder's estimates: the year, the poles and the tents"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mana-winterthorns",
+            "phase": "now"
+          },
+          "caption": "they didn't make the lake. He's called Boswell, and people come and sit on the ground and look at him, and nobody says anything. It's the best kind of party",
+          "top_m": 23.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mana_Pools_National_Park (the hippos; the hydro scheme of the early 1980s, which was averted)",
+            "https://yellowzebrasafaris.com/inspiration/wildlife/meet-boswell-the-elephant-who-stands-on-his-hind-legs/ (Boswell and the winterthorns)",
+            "https://whc.unesco.org/en/list/302",
+            "Builder's estimates: the people and the canoes; Boswell himself is younger than this"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kosi-fish-traps",
+      "outside_city": true,
+      "rank": 2285,
+      "group": "kosi-fish-traps",
+      "name": "The Fish Traps, Kosi Bay",
+      "category": "Engineering landmarks",
+      "anchor": [
+        -26.8992,
+        32.8724
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kosi-fish-traps",
+            "phase": "quiet"
+          },
+          "caption": "there are four lakes in a row, and this is the one that's nearest the sea, so it goes in and out. The hippos have got the deep end",
+          "top_m": 33.5,
+          "sources": [
+            "https://news.mongabay.com/2026/03/displaced-for-conservation-south-africas-thonga-try-to-keep-unique-fishing-traditions-alive/ (how a trap is made; more than four centuries on paper and seven by what people say; the reserve of 1988 and the families who had to go)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the sandbank, the dune and the birds; the year"
+          ]
+        },
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kosi-fish-traps",
+            "phase": "traps"
+          },
+          "caption": "it's a fence that goes for a walk and then curls up. The fish follow it round, very politely, and when they get to the middle they can't think how they came. There's a gap at the bottom for the small ones. That's fair",
+          "top_m": 33.5,
+          "sources": [
+            "https://news.mongabay.com/2026/03/displaced-for-conservation-south-africas-thonga-try-to-keep-unique-fishing-traditions-alive/ (how a trap is made; more than four centuries on paper and seven by what people say; the reserve of 1988 and the families who had to go)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: each trap's place and size; the year, which is from what people say"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kosi-fish-traps",
+            "phase": "park"
+          },
+          "caption": "it's a park now. They told the families that they'd got to go and live somewhere else, and they said the traps could stay. A trap wants mending every week. So the families walk back and do it",
+          "top_m": 33.5,
+          "sources": [
+            "https://news.mongabay.com/2026/03/displaced-for-conservation-south-africas-thonga-try-to-keep-unique-fishing-traditions-alive/ (how a trap is made; more than four centuries on paper and seven by what people say; the reserve of 1988 and the families who had to go)",
+            "https://whc.unesco.org/en/list/914",
+            "Builder's estimates: each trap's place; how often they're mended; the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cape-maclear",
+      "outside_city": true,
+      "rank": 2286,
+      "group": "cape-maclear",
+      "name": "Otter Point, Cape Maclear",
+      "category": "Natural landmarks",
+      "anchor": [
+        -14.0392,
+        34.8235
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 474.5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cape-maclear",
+            "phase": "quiet"
+          },
+          "caption": "the fish here started off all the same, and then one of them went blue. Now there are hundreds of kinds, and each kind's got its own rock. They're not speaking",
+          "top_m": 52.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Malawi_National_Park (more than 350 kinds of cichlid in the park, nearly all found nowhere else)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: each rock and tree; the year"
+          ]
+        },
+        {
+          "from": 1882,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cape-maclear",
+            "phase": "graves"
+          },
+          "caption": "some people came a very long way to be helpful, and they'd brought a steamer in bits. It wasn't the place for them, and they've gone up the lake. These are the ones who stayed. They've got a good view of it",
+          "top_m": 52.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cape_Maclear (Livingstone in 1859, the mission from 1875 to 1882, the graves, the park of 1980)",
+            "Builder's estimates: the graves are moved here from nearer the village; how many there are, and the ruins"
+          ]
+        },
+        {
+          "from": 1949,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cape-maclear",
+            "phase": "boat"
+          },
+          "caption": "there's an aeroplane that's a boat. It comes up from England in days, and everybody gets out and has lunch. The fish eagle's watched it land every time. It still thinks it's going to catch something",
+          "top_m": 52.0,
+          "sources": [
+            "https://www.pooleflyingboats.com/wp-content/uploads/2022/09/06-Towards-the-End-of-an-Era.pdf (the Solent flying boats at Cape Maclear in 1949)",
+            "https://en.wikipedia.org/wiki/Cape_Maclear (Livingstone in 1859, the mission from 1875 to 1882, the graves, the park of 1980)",
+            "Builder's estimates: the jetty, the hotel and the mooring"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cape-maclear",
+            "phase": "park"
+          },
+          "caption": "they've made a park for the fish. It's the first one anybody's done. People lie on top of the water with a pipe in their mouths and look down, and the fish look up, and nobody blinks, because fish can't",
+          "top_m": 52.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Malawi_National_Park (more than 350 kinds of cichlid in the park, nearly all found nowhere else)",
+            "https://en.wikipedia.org/wiki/Cape_Maclear (Livingstone in 1859, the mission from 1875 to 1882, the graves, the park of 1980)",
+            "https://whc.unesco.org/en/list/289",
+            "Builder's estimates: the huts and the swimmers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mulanje-chambe",
+      "outside_city": true,
+      "rank": 2287,
+      "group": "mulanje-chambe",
+      "name": "Chambe, Mount Mulanje",
+      "category": "Natural landmarks",
+      "anchor": [
+        -15.90817,
+        35.54337
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mulanje-chambe",
+            "phase": "quiet"
+          },
+          "caption": "it's an island, only it's up in the sky and there's no sea. These trees don't live on any other mountain. They smell like the inside of a pencil case",
+          "top_m": 59.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulanje_Massif (the cedar, the timber of the 1940s, the end of the sawing season in 2007)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the big rock's shape, which is much smaller here; each tree; the year"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mulanje-chambe",
+            "phase": "saws"
+          },
+          "caption": "there's one man on top of the log and one underneath, and they've got one saw. Then somebody carries the plank down the mountain on his head, and it's longer than he is, and he can't look round",
+          "top_m": 59.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulanje_Massif (the cedar, the timber of the 1940s, the end of the sawing season in 2007)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the hut's year and look, the saw-pit and the carriers"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mulanje-chambe",
+            "phase": "race"
+          },
+          "caption": "they've stopped cutting them down, because there were hardly any left. There are lots of small ones, in rows. The men who used to carry the planks have a race over the top now, and they've got nothing on their heads, and they're ever so fast",
+          "top_m": 59.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulanje_Massif (the cedar, the timber of the 1940s, the end of the sawing season in 2007)",
+            "https://mountmulanje.org.mw/wp-content/uploads/2022/02/Race-Booklet-small-size.pdf (the porters' race: 22 km by way of Chambe, since the mid-1990s)",
+            "https://whc.unesco.org/en/list/1201",
+            "Builder's estimates: the rows of young trees at this place, and the runners"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bwindi-buhoma",
+      "outside_city": true,
+      "rank": 2288,
+      "group": "bwindi-buhoma",
+      "name": "The Gorillas, Bwindi",
+      "category": "Natural landmarks",
+      "anchor": [
+        -0.9955,
+        29.6225
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bwindi-buhoma",
+            "phase": "quiet"
+          },
+          "caption": "it's so steep that the trees are holding on to each other. There's a family having breakfast. They had breakfast yesterday and it went well, so they're doing it again",
+          "top_m": 89.6,
+          "sources": [
+            "https://www.berggorilla.org/en/home/news-archive/article-view/history-of-habituated-gorillas-in-bwindi/ (the Mubare group, visits from 1993, and Ruhondeza, who led it for more than 20 years)",
+            "Builder's estimates: the slope, the trees and where everybody sits; the year"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bwindi-buhoma",
+            "phase": "visit"
+          },
+          "caption": "people can come and look now, for one hour, with a stick each. His name's Ruhondeza and he doesn't mind. There were people who'd always lived in this forest, and they've been told to live outside it. I think somebody should've asked him about that. He'd have said there was room",
+          "top_m": 89.6,
+          "sources": [
+            "https://www.berggorilla.org/en/home/news-archive/article-view/history-of-habituated-gorillas-in-bwindi/ (the Mubare group, visits from 1993, and Ruhondeza, who led it for more than 20 years)",
+            "https://www.npr.org/2012/10/12/161885322/forest-people-return-to-their-land-as-tour-guides (the Batwa, who were made to leave in 1991)",
+            "https://whc.unesco.org/en/list/682",
+            "Builder's estimates: how many come at once, and the sticks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyungwe-canopy-walk",
+      "outside_city": true,
+      "rank": 2289,
+      "group": "nyungwe-canopy-walk",
+      "name": "The Canopy Walk, Nyungwe",
+      "category": "Engineering landmarks",
+      "anchor": [
+        -2.47525,
+        29.19532
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          354,
+          274
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "nyungwe-canopy-walk",
+            "phase": "quiet"
+          },
+          "caption": "the monkeys here go about in one big crowd, in black and white, like people coming out of a concert. The elephants are underneath, and they've got their own concert",
+          "top_m": 88.4,
+          "sources": [
+            "https://www.antioch.edu/centers-institutes/center-tropical-ecology-conservation/nyungwe-forest/history-of-the-nyungwe-national-park/ (the reserve of 1903, hundreds of elephants in 1969, the last buffalo in 1974)",
+            "Builder's estimates: the valley's shape; the monkeys and elephants; the year"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nyungwe-canopy-walk",
+            "phase": "few"
+          },
+          "caption": "somebody shot the last buffalo. There's still a very wide path where they used to walk. The elephants use it. There aren't many of them either",
+          "top_m": 88.4,
+          "sources": [
+            "https://www.antioch.edu/centers-institutes/center-tropical-ecology-conservation/nyungwe-forest/history-of-the-nyungwe-national-park/ (the reserve of 1903, hundreds of elephants in 1969, the last buffalo in 1974)",
+            "Builder's estimates: where the elephants are, and how many"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nyungwe-canopy-walk",
+            "phase": "walk"
+          },
+          "caption": "they've put up a bridge that doesn't go over anything except trees. It's for being as high as a monkey. The monkeys have come to look at who's on it. It wobbles, and then everybody says it's fine",
+          "top_m": 88.4,
+          "sources": [
+            "https://www.visitrwanda.com/interests/canopy-walkway/ (160 m long and 70 m up)",
+            "https://www.newtimes.co.rw/article/45784/News/visits-to-nyungwe-to-triple-after-canopy-launch/amp (newly opened in October 2010)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1697",
+            "Builder's estimates: the towers' places and shape, and how the ropes hang"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ranomafana-lemurs",
+      "outside_city": true,
+      "rank": 2290,
+      "group": "ranomafana-lemurs",
+      "name": "The Golden Bamboo Lemurs, Ranomafana",
+      "category": "Natural landmarks",
+      "anchor": [
+        -21.2541,
+        47.4218
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ranomafana-lemurs",
+            "phase": "quiet"
+          },
+          "caption": "there's a small gold person halfway up the bamboo. It's poison, that bamboo. It eats enough to finish off twelve of itself, every day, and then it has a nap",
+          "top_m": 69.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Golden_bamboo_lemur (seen in 1985 and named in 1987; about twelve times the deadly amount of cyanide a day)",
+            "Builder's estimates: the river's steps, the bamboo and the lemurs' places; the year"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ranomafana-lemurs",
+            "phase": "found"
+          },
+          "caption": "some people came to look for a different one, and they'd got the wrong one, and nobody in the world had ever seen it. It went on eating. It'd seen itself before",
+          "top_m": 69.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Golden_bamboo_lemur (seen in 1985 and named in 1987; about twelve times the deadly amount of cyanide a day)",
+            "Builder's estimates: the camp and its place"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ranomafana-lemurs",
+            "phase": "station"
+          },
+          "caption": "they've built a house for finding things out in. It's got grass on the roof, so that the hill doesn't notice. They still don't know how it eats that stuff. It won't say",
+          "top_m": 69.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ranomafana_National_Park (the park of 1991 and the research centre of 2003)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1257",
+            "Builder's estimates: the building's look and floors"
           ]
         }
       ]

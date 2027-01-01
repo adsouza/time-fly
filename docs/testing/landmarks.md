@@ -1044,10 +1044,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2276 | Bouamir Rock, Dja, 3.19077, 12.81148 | A big bare grey rock in the forest at every stop, with large birds over it. At 2026 roofs on platforms. |
 | 2277 | Dzanga Bai, Sangha, 2.956, 16.3655 | A long sandy clearing with a stream and many elephants at every stop. From 1991 a tall wooden platform. |
 | 2278 | Mont Brazza, Lopé, -0.11537, 11.58777 | A grassy hill and a crowd of monkeys at every stop. From 1026 carved rocks. From 1991 a small station. |
-| 2279 | Kongou Falls, Ivindo, 0.28787, 12.57312 | Many brown and white falls between wooded islands at every stop. At 2026 a camp. |
+| 2279 | The Camp at Kongou Falls, Ivindo, 0.29, 12.57 | A small camp in a clearing of the forest at 2026. The falls themselves are the game's own, about 460 m to the south-east. |
 | 2280 | The Nut Crackers, Taï, 5.87, -7.33 | Chimpanzees round big roots at every stop. At 2026 string, a square hole and people digging. |
 | 2281 | Mount Nimba, 7.62259, -8.40806 | A long steep green ridge at every stop. At 2026 a red cut and drills. |
 | 2282 | Tiwai Island, 7.54995, -11.35255 | A wooded island in a river with monkeys at every stop. At 1991 a small station. At 2026 tents under roofs. |
+| 2283 | The Delta, Okavango, -19.364, 22.85 | Round wooded islands in dark water and reeds at every stop. From 1776 huts and dugouts. From 1974 tents and white boats. |
+| 2284 | Boswell's Tree, Mana Pools, -15.7208, 29.3745 | Spreading trees by a river and an elephant on its back legs at every stop. From 1991 people sitting and canoes. (The poles of 1982 fall between two stops.) |
+| 2285 | The Fish Traps, Kosi Bay, -26.8992, 32.8724 | A pale blue-green lake mouth with a sandbank at every stop. From 1350 curling fences. At 2026 the same with boats. |
+| 2286 | Otter Point, Cape Maclear, -14.0392, 34.8235 | Big round rocks on a beach and small bright fish at every stop. From 1900 a few graves. At 1950 a white flying boat at a mooring. From 1991 huts and swimmers. |
+| 2287 | Chambe, Mount Mulanje, -15.90817, 35.54337 | A big striped grey rock behind dark cedars at every stop. At 1950 a hut and a saw-pit. At 2026 few trees, rows of small ones and runners. |
+| 2288 | The Gorillas, Bwindi, -0.9955, 29.6225 | Steep forest with a gorilla family at every stop. At 2026 a line of people with sticks. |
+| 2289 | The Canopy Walk, Nyungwe, -2.47525, 29.19532 | A deep wooded valley with black and white monkeys at every stop. Elephants up to 1950, few at 1974 and 1991. At 2026 a long hanging bridge. |
+| 2290 | The Golden Bamboo Lemurs, Ranomafana, -21.2541, 47.4218 | A stony river, forest and bamboo with small gold lemurs at every stop. At 1991 a small camp. At 2026 a long house with grass on its roof. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
