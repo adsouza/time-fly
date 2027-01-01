@@ -47007,11 +47007,227 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-loango-beach": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5806,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mercury-island": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5807,
+      "packs": 1,
+      "buildings": 2,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-brandberg-white-lady": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5808,
+      "packs": 1,
+      "buildings": 50,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 50,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-fish-river-canyon-view": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5809,
+      "packs": 1,
+      "buildings": 2,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1,
+        "ghsl_2018": 0,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-welwitschia-plains": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5810,
+      "packs": 1,
+      "buildings": 5,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 5,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-succulent-karoo": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5811,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-okaukuejo-waterhole": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5811,
+      "packs": 1,
+      "buildings": 277,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 277,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-deception-valley": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5812,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-linyanti": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5812,
+      "packs": 1,
+      "buildings": 34,
+      "heights": {
+        "reported": 0,
+        "floors": 11,
+        "open_buildings_2023": 23,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-nyae-nyae": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5813,
+      "packs": 1,
+      "buildings": 8,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 8,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-toutswemogala": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5814,
+      "packs": 1,
+      "buildings": 64,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 62,
+        "ghsl_2018": 2,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gcwihaba-caves": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5815,
+      "packs": 1,
+      "buildings": 9,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 9,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 68809771,
-  "records": 69948871,
-  "bytes": 607438027,
+  "buildings": 68810223,
+  "records": 69949323,
+  "bytes": 607442968,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,

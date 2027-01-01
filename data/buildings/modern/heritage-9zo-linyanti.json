@@ -1,0 +1,12 @@
+[{"id": "loango-beach", "center": [-2.25, 9.575], "half_width_m": 5000, "sheds": true, "models": ["loango-beach"]},
+ {"id": "mercury-island", "center": [-25.7195, 14.8328], "half_width_m": 5000, "sheds": true, "models": ["mercury-island"]},
+ {"id": "brandberg-white-lady", "center": [-21.1106, 14.6627], "half_width_m": 5000, "sheds": true, "models": ["brandberg-white-lady"]},
+ {"id": "fish-river-canyon-view", "center": [-27.5891, 17.6144], "half_width_m": 5000, "sheds": true, "models": ["fish-river-canyon-view"]},
+ {"id": "welwitschia-plains", "center": [-22.6694, 15.0281], "half_width_m": 5000, "sheds": true, "models": ["welwitschia-plains"]},
+ {"id": "succulent-karoo", "center": [-27.2859, 15.7537], "half_width_m": 5000, "sheds": true, "models": ["succulent-karoo"], "bare": true},
+ {"id": "okaukuejo-waterhole", "center": [-19.181, 15.9157], "half_width_m": 5000, "sheds": true, "models": ["okaukuejo-waterhole"]},
+ {"id": "deception-valley", "center": [-21.428, 23.798], "half_width_m": 5000, "sheds": true, "models": ["deception-valley"], "bare": true},
+ {"id": "linyanti", "center": [-18.2955, 23.9087], "half_width_m": 5000, "sheds": true, "models": ["linyanti"]},
+ {"id": "nyae-nyae", "center": [-19.66, 20.52], "half_width_m": 5000, "sheds": true, "models": ["nyae-nyae"]},
+ {"id": "toutswemogala", "center": [-22.2324, 27.199], "half_width_m": 5000, "sheds": true, "models": ["toutswemogala"]},
+ {"id": "gcwihaba-caves", "center": [-20.0243, 21.3543], "half_width_m": 5000, "sheds": true, "models": ["gcwihaba-caves"]}]

@@ -38,6 +38,7 @@ mod gulfs;
 mod historic;
 mod horn;
 mod limpopo;
+mod linyanti;
 mod lofty;
 mod maghreb;
 mod mares;
@@ -102,6 +103,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| deffufa::build(s, id))
         .or_else(|| deriba::build(s, id))
         .or_else(|| bangombe::build(s, id))
+        .or_else(|| linyanti::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

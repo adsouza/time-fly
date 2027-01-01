@@ -1668,6 +1668,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2767 | Lomami, -1.545, 25.1595 | From 1950: a brown river in forest with bonobos, lesulas and elephants. From 2018: tents and canoes. |
 | 2768 | Moukalaba-Doudou, -2.592, 10.604 | From 1950: a river full of hippos, elephants and gorillas on grass below a wooded hill. From 2018: fewer hippos and elephants, and visitors. |
 | 2769 | The Birougou Hills, -1.95, 12.3 | From 1950: a waterfall between wooded hills with monkeys and apes. From 2018: the same with visitors. |
+| 2770 | Loango Beach, -2.25, 9.575 | From 1950: a beach with hippos in the surf, elephants, red buffalo, turtles and a whale. From 2018: the same with visitors. |
+| 2771 | Mercury Island, -25.7195, 14.8328 | From 1830: a humped white island full of penguins and gannets. From 1905: people digging, heaps and three sailing ships. From 2018: huts and a wooden landing stage. |
+| 2772 | The White Lady of the Brandberg, -21.11063, 14.66266 | From 100 BCE: a painted rock shelter among boulders, with people round a fire. From 2018: a railing and visitors. |
+| 2773 | The Fish River Canyon Lookout, -27.58914, 17.61442 | From 2018: a low stone shelter with a wall and benches, and quiver trees. |
+| 2774 | The Welwitschia Plains, -22.66935, 15.02814 | From 1000: small welwitschias on gravel with springbok and oryx. From 2018: big ones, and a ring of stones round the biggest. |
+| 2775 | The Succulent Karoo, -27.28592, 15.75373 | From 1700: stony hills with small round plants, quiver trees and oryx. From 2018: the same covered in flowers. |
+| 2776 | The Okaukuejo Waterhole, Etosha, -19.181, 15.91567 | From 1850: a pool with elephants, zebras, giraffes and antelopes. From 2018: a wall with benches, thatched huts and a round tower. |
+| 2777 | Deception Valley, -21.428, 23.798 | From 1900: a pale dry pan with oryx, springbok and lions, and grass houses. From 2018: tents instead. |
+| 2778 | The Linyanti Swamp, -18.29548, 23.90867 | From 1900: a swamp with islands and papyrus, elephants, hippos and zebras. From 2018: more elephants. |
+| 2779 | Nyae Nyae, -19.66, 20.52 | From 1950: a ring of grass houses round fires, a baobab and giraffes. From 2018: some square houses, and cattle. |
+| 2780 | Toutswemogala Hill, -22.2324, 27.199 | From 1000: a flat-topped hill with a round cattle yard, huts and a wall. From 2018: a pale disc, round floors and a broken wall. |
+| 2781 | The Gcwihaba Caves, -20.02427, 21.3543 | From 1932: a cave full of dripstone with roots from the roof and people. From 2018: a sign and visitors. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

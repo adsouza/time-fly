@@ -1962,6 +1962,12 @@ Cave at Lastoursville; The Bangombé Reactor; The Batéké Sand Cliffs; The Upem
 The Birougou Hills. All twelve are in one module. The models are in
 [`world/bangombe/`](../../crates/timefly_landmarks_africa/src/world/bangombe/mod.rs).
 
+**Beaches, deserts and waterholes of Gabon, Namibia and Botswana (ranks 2770 to 2781)** is the one hundred and twenty-
+first group: Loango Beach; Mercury Island; The White Lady of the Brandberg; The Fish River Canyon Lookout; The
+Welwitschia Plains; The Succulent Karoo; The Okaukuejo Waterhole, Etosha; Deception Valley; The Linyanti Swamp; Nyae
+Nyae; Toutswemogala Hill; and The Gcwihaba Caves. All twelve are in one module. The models are in
+[`world/linyanti/`](../../crates/timefly_landmarks_africa/src/world/linyanti/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

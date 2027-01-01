@@ -6433,6 +6433,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1950, the year, this waterfall, and how many of everybody; at 2018, the people, and the same guesses as before. I did mean it about the bumps.
 
+### Loango Beach (rank 2770)
+
+* Guesses and notes: at 1950, the year, and how many of everybody; at 2018, the people, how many eggs, and how many of everybody.
+
+### Mercury Island (rank 2771)
+
+* Guesses and notes: at 1830, the year, and how white it was; at 1905, the year, the ships, and how many people; at 2018, the huts, the landing stage, and I haven't done all the penguins.
+
+### The White Lady of the Brandberg (rank 2772)
+
+* Guesses and notes: at 100 BCE, the year, the stone's shape, who's who, and there's more of them than that; at 2018, the railing, and the same guesses as before.
+
+### The Fish River Canyon Lookout (rank 2773)
+
+* Guesses and notes: at 2018, the shelter's shape, the wall, the benches, and the trees.
+
+### The Welwitschia Plains (rank 2774)
+
+* Guesses and notes: at 1000, the year, how big they were, how it drinks, and which one's where; at 2018, the stones round it, how old this one is, and the little hill.
+
+### The Succulent Karoo (rank 2775)
+
+* Guesses and notes: at 1700, the year, the hills' shape, and who's grazing; at 2018, which colour's where, and the same guesses as before.
+
+### The Okaukuejo Waterhole, Etosha (rank 2776)
+
+* Guesses and notes: at 1850, the year, the pond's shape, and how many of everybody; at 2018, the tower's shape, the huts, the benches, and how many of everybody.
+
+### Deception Valley (rank 2777)
+
+* Guesses and notes: at 1900, the year, the melon, the huts, and how many of everybody; at 2018, the tents, where the lions are, and how many of everybody.
+
+### The Linyanti Swamp (rank 2778)
+
+* Guesses and notes: at 1900, the year, and how many of everybody; at 2018, how many of everybody, and who did that tree.
+
+### Nyae Nyae (rank 2779)
+
+* Guesses and notes: at 1950, the year, this being the place, the nuts, how many houses, and the big tree; at 2018, the cows, the headache, how many houses, and the same guesses as before.
+
+### Toutswemogala Hill (rank 2780)
+
+* Guesses and notes: at 1000, the year, the yard being in the middle, how many cows, and which house is where; at 2018, how the wall looks now, and the floors being so round.
+
+### The Gcwihaba Caves (rank 2781)
+
+* Guesses and notes: at 1932, the year, and I've taken the front off so you can see in; at 2018, the sign, the people, which cave the roots are in, and the front's still off.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

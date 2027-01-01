@@ -266189,6 +266189,728 @@
           ]
         }
       ]
+    },
+    {
+      "id": "loango-beach",
+      "outside_city": true,
+      "rank": 2770,
+      "group": "loango-beach",
+      "name": "Loango Beach",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.25,
+        9.575
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          322,
+          286
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "loango-beach",
+            "phase": "wild"
+          },
+          "caption": "there's hippos in the sea. I know. They've got a river, it's just there, and they've gone in the sea. I think they saw everybody else's holiday pictures",
+          "top_m": 30.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6593 (the hippos in the sea, the elephants and buffalo on the beach, the turtles, the whales and 2002)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "loango-beach",
+            "phase": "now"
+          },
+          "caption": "that turtle's as big as a door and she's come out to dig a hole and put a hundred eggs in it. And then she goes home and she doesn't leave a note",
+          "top_m": 30.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6593 (the hippos in the sea, the elephants and buffalo on the beach, the turtles, the whales and 2002)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the people, how many eggs, and how many of everybody"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mercury-island",
+      "outside_city": true,
+      "rank": 2771,
+      "group": "mercury-island",
+      "name": "Mercury Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        -25.7195,
+        14.8328
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          682
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1830,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mercury-island",
+            "phase": "heaps"
+          },
+          "caption": "it's not snow. I thought it was snow. Everybody's been going on the floor for thousands of years and nobody's said anything, and it's ever so deep now",
+          "top_m": 38.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6094 (Mercury Island, three hectares, sixteen thousand penguins, the gannets, the ships and the digging)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, and how white it was"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mercury-island",
+            "phase": "diggers"
+          },
+          "caption": "they've come all this way in a ship to get the poo. It's for putting on turnips. The penguins used to dig their beds in it, so now they've got no bed. It's all right for the turnips",
+          "top_m": 38.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6094 (Mercury Island, three hectares, sixteen thousand penguins, the gannets, the ships and the digging)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the ships, and how many people"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mercury-island",
+            "phase": "now"
+          },
+          "caption": "there's sixteen thousand penguins, and the whole place is only four football pitches. And they've all got the same coat on. And they still know which one's theirs",
+          "top_m": 38.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6094 (Mercury Island, three hectares, sixteen thousand penguins, the gannets, the ships and the digging)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the huts, the landing stage, and I haven't done all the penguins"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brandberg-white-lady",
+      "outside_city": true,
+      "rank": 2772,
+      "group": "brandberg-white-lady",
+      "name": "The White Lady of the Brandberg",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -21.11063,
+        14.66266
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          222,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "brandberg-white-lady",
+            "phase": "painted"
+          },
+          "caption": "they're doing each other on the wall. Everybody's going somewhere. That one's got a gemsbok's legs, and nobody's told him he can't",
+          "top_m": 34.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1744 (the paintings, the White Lady, how many there are, and how long people have been here)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the stone's shape, who's who, and there's more of them than that"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "brandberg-white-lady",
+            "phase": "now"
+          },
+          "caption": "somebody came and looked and said that's a white lady. And it isn't a lady, and it's only the arms and legs that are white. But he'd told everybody by then, so it's got to be her name",
+          "top_m": 34.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1744 (the paintings, the White Lady, how many there are, and how long people have been here)",
+            "OpenStreetMap (where it is)",
+            "https://en.wikipedia.org/wiki/The_White_Lady_(Namibia) (1917, who called it that, the arms and legs, and two thousand years)",
+            "Builder's estimates: the railing, and the same guesses as before"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fish-river-canyon-view",
+      "outside_city": true,
+      "rank": 2773,
+      "group": "fish-river-canyon-view",
+      "name": "The Fish River Canyon Lookout",
+      "category": "Natural landmarks",
+      "anchor": [
+        -27.58914,
+        17.61442
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          90,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fish-river-canyon-view",
+            "phase": "now"
+          },
+          "caption": "there's a hole and it's half a kilometre down. A river did it, and the river's only little, and most of the year it isn't even in. I've never finished anything that big",
+          "top_m": 7.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1745 (how deep it is, how wide, and how long)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the shelter's shape, the wall, the benches, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "welwitschia-plains",
+      "outside_city": true,
+      "rank": 2774,
+      "group": "welwitschia-plains",
+      "name": "The Welwitschia Plains",
+      "category": "Natural landmarks",
+      "anchor": [
+        -22.66935,
+        15.02814
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "welwitschia-plains",
+            "phase": "small"
+          },
+          "caption": "that plant's only got two leaves. That's all it's having. It doesn't rain here, so it waits for the fog and has a lick of that",
+          "top_m": 6.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1747 (the plants, how old they get, the fog, and who chews them)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, how big they were, how it drinks, and which one's where"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "welwitschia-plains",
+            "phase": "now"
+          },
+          "caption": "it's the same two leaves. It's had them since before there were forks. They've gone all raggedy at the end, and you would, wouldn't you, a thousand years in the same trousers",
+          "top_m": 6.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1747 (the plants, how old they get, the fog, and who chews them)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the stones round it, how old this one is, and the little hill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "succulent-karoo",
+      "outside_city": true,
+      "rank": 2775,
+      "group": "succulent-karoo",
+      "name": "The Succulent Karoo",
+      "category": "Natural landmarks",
+      "anchor": [
+        -27.28592,
+        15.75373
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "succulent-karoo",
+            "phase": "dry"
+          },
+          "caption": "it looks like stones. Some of them are stones. Some of them are plants pretending to be stones, so nobody eats them. I said hello to all of them, to be safe",
+          "top_m": 28.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6097 (the plants, and how many there are)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the hills' shape, and who's grazing"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "succulent-karoo",
+            "phase": "bloom"
+          },
+          "caption": "it rained! It rained a bit, and everybody's come out at once, and there's six thousand sorts. I don't know where to land. It's like when they open the biscuits and there's a second layer",
+          "top_m": 28.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6097 (the plants, and how many there are)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which colour's where, and the same guesses as before"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "okaukuejo-waterhole",
+      "outside_city": true,
+      "rank": 2776,
+      "group": "okaukuejo-waterhole",
+      "name": "The Okaukuejo Waterhole, Etosha",
+      "category": "Natural landmarks",
+      "anchor": [
+        -19.181,
+        15.91567
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "okaukuejo-waterhole",
+            "phase": "wild"
+          },
+          "caption": "everybody's thirsty so everybody's being polite. The elephants go first. Nobody decided it. You just look at an elephant and you think, after you",
+          "top_m": 9.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6095 (the pan, its name, and who lives round it)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the pond's shape, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "okaukuejo-waterhole",
+            "phase": "now"
+          },
+          "caption": "the people sit behind a wall and they have to be quiet, and the animals walk about and do what they like. So it's a zoo, but it's for the zebras",
+          "top_m": 19.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6095 (the pan, its name, and who lives round it)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the tower's shape, the huts, the benches, and how many of everybody"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deception-valley",
+      "outside_city": true,
+      "rank": 2777,
+      "group": "deception-valley",
+      "name": "Deception Valley",
+      "category": "Natural landmarks",
+      "anchor": [
+        -21.428,
+        23.798
+      ],
+      "yaw_deg": 340,
+      "footprint": {
+        "rect": [
+          282,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "deception-valley",
+            "phase": "wild"
+          },
+          "caption": "you think it's a lake and you go all the way there and it's dust. It was a river once, and it's still doing the shape. And there's people who live here, and they know where the water is, and it's in a melon",
+          "top_m": 14.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5555 (the dry valley, the lions, the antelopes, and who lives here)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the melon, the huts, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "deception-valley",
+            "phase": "now"
+          },
+          "caption": "that lion's got black hair. I think he does it himself. He's been asleep the whole time, and the gemsboks have still gone round the long way",
+          "top_m": 14.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5555 (the dry valley, the lions, the antelopes, and who lives here)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the tents, where the lions are, and how many of everybody"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linyanti",
+      "outside_city": true,
+      "rank": 2778,
+      "group": "linyanti",
+      "name": "The Linyanti Swamp",
+      "category": "Natural landmarks",
+      "anchor": [
+        -18.29548,
+        23.90867
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "linyanti",
+            "phase": "wild"
+          },
+          "caption": "there's a line, and on that side it's all wet and on this side it's all dry. And the elephants have their tea on one side and their drink on the other. It's like having a kitchen",
+          "top_m": 15.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5556 (the swamp, and fifty thousand elephants)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "linyanti",
+            "phase": "now"
+          },
+          "caption": "there's more elephants now. There's ever so many. Somebody's leaned on all the trees. I've stopped sitting on trees, I sit on the elephants, they've got no reason to lean on those",
+          "top_m": 15.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5556 (the swamp, and fifty thousand elephants)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many of everybody, and who did that tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyae-nyae",
+      "outside_city": true,
+      "rank": 2779,
+      "group": "nyae-nyae",
+      "name": "Nyae Nyae",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -19.66,
+        20.52
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          234,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nyae-nyae",
+            "phase": "old"
+          },
+          "caption": "you can make one of those houses before lunch. And when the nuts have run out you just go, and you make another one where there's more nuts. Nobody's ever had to find a key",
+          "top_m": 19.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6096 (the people, their names, and the food they find)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, this being the place, the nuts, how many houses, and the big tree"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nyae-nyae",
+            "phase": "now"
+          },
+          "caption": "they look after the whole place themselves now. They've got cows as well, and they still know all the plants. They told me which one's for a headache. I've forgotten. It was a green one",
+          "top_m": 19.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6096 (the people, their names, and the food they find)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the cows, the headache, how many houses, and the same guesses as before"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toutswemogala",
+      "outside_city": true,
+      "rank": 2780,
+      "group": "toutswemogala",
+      "name": "Toutswemogala Hill",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -22.2324,
+        27.199
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          742,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toutswemogala",
+            "phase": "busy"
+          },
+          "caption": "they've got all their cows up on top of the hill. So you're important if you've got cows, and you're more important if everybody can smell them",
+          "top_m": 52.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1340 (the hill, the wall, the floors, the cows' yard and when)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the yard being in the middle, how many cows, and which house is where"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "toutswemogala",
+            "phase": "now"
+          },
+          "caption": "that grey bit's where the cows were. It was so deep and it got so hot that it went like glass. And there's a grass that only grows where there's been a cow yard, so the hill's still telling everybody",
+          "top_m": 52.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1340 (the hill, the wall, the floors, the cows' yard and when)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how the wall looks now, and the floors being so round"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcwihaba-caves",
+      "outside_city": true,
+      "rank": 2781,
+      "group": "gcwihaba-caves",
+      "name": "The Gcwihaba Caves",
+      "category": "Natural landmarks",
+      "anchor": [
+        -20.02427,
+        21.3543
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "gcwihaba-caves",
+            "phase": "shown"
+          },
+          "caption": "somebody who lives here's showing somebody who doesn't. It drips, and the drips leave a bit behind, and it takes them ages. Some of them started at the top and some started at the bottom and they've met. I had a little cry",
+          "top_m": 24.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5558 (the caves, the two doors, the roots, and 1974 and 2001)",
+            "Builder's estimates: the year, and I've taken the front off so you can see in"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gcwihaba-caves",
+            "phase": "now"
+          },
+          "caption": "there's a tree on the roof and its feet have come all the way down through the ceiling for a drink. And the bats haven't said anything. I'd have said something",
+          "top_m": 24.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5558 (the caves, the two doors, the roots, and 1974 and 2001)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the sign, the people, which cave the roots are in, and the front's still off"
+          ]
+        }
+      ]
     }
   ]
 }
