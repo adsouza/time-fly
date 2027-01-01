@@ -308,6 +308,13 @@
       "sha256": "6f37526e6b5871d1a24fac5aa868835735359af902e1f555d1d7dfd1c8075e01",
       "bytes": 106362537,
       "licence": "CC0 1.0 (Faurby et al. 2018, doi:10.1002/ecy.2443, Dryad doi:10.5061/dryad.bp26v20; v1.2.1 update Faurby et al. 2020, doi:10.5281/zenodo.3690867; underlying distributions IUCN 2016-3 & Faurby & Svenning 2015a)"
+    },
+    {
+      "path": "castles/castles.csv",
+      "url": "https://raw.githubusercontent.com/Flightmussy/castlemap-dataset/b066dcd88fb1b4aa922c71a200864f39cc71e9a8/castles.csv",
+      "sha256": "0cdcef08ceabf360bcc9b09b59a4e3e23f6de42e9ba56da24bd7c805d584abb9",
+      "bytes": 3259894,
+      "licence": "CC0 1.0 (Castles of the World v2.5.0, Flightmussy/castlemap-dataset, doi:10.5281/zenodo.21322359; factual records only, linked Commons photos and Wikipedia texts excluded)"
     }
   ],
   "range_read": [

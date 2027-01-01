@@ -7,6 +7,7 @@
 pub mod armory;
 pub mod basilica;
 pub mod bridges;
+pub mod castle;
 pub mod colosseum;
 pub mod gaudi;
 pub mod khmer;
@@ -47,6 +48,8 @@ pub enum Params {
     CantileverBridge(bridges::CantileverBridge),
     #[serde(rename = "carthage")]
     Carthage(sites::SitePhase),
+    #[serde(rename = "castle_fort")]
+    CastleFort(castle::CastleFort),
     #[serde(rename = "causeway")]
     Causeway(bridges::Causeway),
     #[serde(rename = "channel_terminal")]
@@ -236,6 +239,7 @@ impl Params {
             | P::BasculeBridge(_)
             | P::CantileverBridge(_)
             | P::Carthage(_)
+            | P::CastleFort(_)
             | P::Causeway(_)
             | P::ChannelTerminal(_)
             | P::Chrysler(_)
@@ -334,6 +338,7 @@ impl Params {
             Params::BasculeBridge(_) => "bascule_bridge",
             Params::CantileverBridge(_) => "cantilever_bridge",
             Params::Carthage(_) => "carthage",
+            Params::CastleFort(_) => "castle_fort",
             Params::Causeway(_) => "causeway",
             Params::ChannelTerminal(_) => "channel_terminal",
             Params::Chrysler(_) => "chrysler",

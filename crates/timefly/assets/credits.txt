@@ -40,6 +40,18 @@ Power plants
   Changes include joining the three, leaving out small plants, and fitting a rectangle for the
   works into each outline. The buildings on it are Time Fly's own.
 
+Castles of the World
+  Castles of the World v2.5.0 (Flightmussy/castlemap-dataset, commit
+  b066dcd88fb1b4aa922c71a200864f39cc71e9a8), https://github.com/Flightmussy/castlemap-dataset
+  DOI: https://doi.org/10.5281/zenodo.21322359
+  Curated from Wikidata (CC0).
+  Licence: CC0 1.0 Universal Public Domain Dedication,
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Factual records only (identifiers, names, categories, coordinates, founding dates and rank);
+  referenced Wikimedia Commons photos and Wikipedia articles are excluded and keep their own
+  licences. Deduplicated against Time Fly's landmarks and OpenHistoricalMap buildings.
+  Schematic castle, fortress, palace and ruin models are Time Fly's own.
+
 Medieval monasteries
   Boranbay, S. and Guerriero, C. (2019). A novel dataset on a culture of cooperation and
   inclusive political institutions in 90 European historical regions observed between
