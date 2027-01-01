@@ -1596,6 +1596,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2695 | The Giraffes of Kouré, 13.318, 2.585 | From 1996: a few giraffes, and cut wood. From 2016: many giraffes near green bean rows. |
 | 2696 | Termit, 16.056, 11.257 | From 1960: white antelope in front of a black cliff. From 2012: a few antelope, tents and camels. |
 | 2697 | Gadabedji, 15.05, 7.3 | From 1955: giraffes, oryx and ostriches by a pond. From 1990: cattle and tree stumps. From 2018: giraffes walking out of a wooden pen. |
+| 2698 | The Doum Palms of Tamazalak, 17.7428, 8.0408 | From 1900: branching palms along a dry sandy river bed, and camels. From 2006: fewer palms, stumps, green gardens, and little ring walls round young trees. |
+| 2699 | Ounsolo Pond, 14.0585, 0.5723 | From 1950: lions and antelope at a green pond with flat trees round it. From 2006: a smaller pond with canoes, huts and smoking racks. |
+| 2700 | Lake Chad at N'Guigmi, 14.245, 13.1156 | From 1960: a mud town by a wide lake with reed boats. From 1984: dry pale ground with boats lying on it and camels. From 2006: green bushes all over the dry lake. |
+| 2701 | The Islands of Ayorou, 14.7315, 0.911 | From 1950: canoes and swimming cattle by an island of painted mud houses. From 2006: the painted houses, with hippos and egrets. |
+| 2702 | The Banks of the Mékrou, 12.3964, 2.8089 | From 23974 BCE: people chipping stones below a striped river bank, and elephants. From 1600: dye pits, blue cloth on poles and huts. From 2006: ladders against the striped bank, and tents. |
+| 2703 | Tagalagal, 17.84, 8.77 | From 7300 BCE: round pots, a fire and people grinding under a huge boulder. From 1980: a dig with strings under the boulder, tents and camels. |
+| 2704 | The Dinosaur of Tiguidi, 16.3901, 7.5007 | From 1950: a few big bones in the sand under a red cliff, with people looking. From 1997: a whole long skeleton in a pit, with tents and white lumps. |
+| 2705 | The Tombs of Madarounfa, 13.3042, 7.1512 | From 1890: a light over a low stone tomb, and people round it at a lake. From 2006: nine low stone tombs, some in the water. |
+| 2706 | The Burial Grounds of Bourzanga, 13.668, -1.5421 | From 1300: clay jars in the ground by a village. From 1700: people round a shaft among standing stones on a hill. From 1996: the hill covered with standing stones. |
+| 2707 | The Pictures of Pobé-Mengao, 13.887, -1.745 | From 1100: dark rocks with pale animals and figures, and people on ladders. From 2012: the same rocks, goats, and people at the ringing stones. |
+| 2708 | The Marked Cliffs of Dramandougou, 10.84689, -4.55931 | From 1000: layered cliffs with zigzags and ladders, and people carving. From 2026: people looking at the cliffs across a field. |
+| 2709 | Hippopotamus Pond, 11.568, -4.1641 | From 1900: a lake full of hippos and lilies, with elephants. From 1987: huts on the shore, and boats among the hippos. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

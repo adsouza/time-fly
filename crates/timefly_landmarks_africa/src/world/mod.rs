@@ -37,6 +37,7 @@ mod horn;
 mod limpopo;
 mod lofty;
 mod maghreb;
+mod mares;
 mod medieval;
 mod mesas;
 mod mirages;
@@ -90,6 +91,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| mudworks::build(s, id))
         .or_else(|| griots::build(s, id))
         .or_else(|| saltroad::build(s, id))
+        .or_else(|| mares::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

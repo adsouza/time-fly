@@ -1927,6 +1927,12 @@ Kalala, Bilma; Djado; Bura; Lougou, the Sarraounia's Village; The Giraffes of Ko
 are in one module. The models are in
 [`world/saltroad/`](../../crates/timefly_landmarks_africa/src/world/saltroad/mod.rs).
 
+**Ponds, tombs and a dinosaur of Niger and Burkina Faso (ranks 2698 to 2709)** is the one hundred and fifteenth group:
+The Doum Palms of Tamazalak; Ounsolo Pond; Lake Chad at N'Guigmi; The Islands of Ayorou; The Banks of the Mékrou;
+Tagalagal; The Dinosaur of Tiguidi; The Tombs of Madarounfa; The Burial Grounds of Bourzanga; The Pictures of Pobé-
+Mengao; The Marked Cliffs of Dramandougou; and Hippopotamus Pond. All twelve are in one module. The models are in
+[`world/mares/`](../../crates/timefly_landmarks_africa/src/world/mares/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

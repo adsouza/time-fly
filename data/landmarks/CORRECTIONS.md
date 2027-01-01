@@ -6145,6 +6145,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1955, how many there were, the pond's shape, and the unicorns; at 1990, the cows, the stumps and the year; at 2018, the pen, and how far they'd got.
 
+### The Doum Palms of Tamazalak (rank 2698)
+
+* Guesses and notes: at 1900, the year, the river bed's shape and who's about; at 2006, the gardens, and the little walls.
+
+### Ounsolo Pond (rank 2699)
+
+* Guesses and notes: at 1950, the year, and who'd be there at once; at 2006, where the huts and the smoke are.
+
+### Lake Chad at N'Guigmi (rank 2700)
+
+* Guesses and notes: at 1960, the houses, the boats, and just where the edge was; at 1984, the boats left behind, and the camels; the year; at 2006, how many bushes, and how big.
+
+### The Islands of Ayorou (rank 2701)
+
+* Guesses and notes: at 1950, the year, the cows' swim, the houses and the patterns; at 2006, the patterns and their colours, and that they're there so you don't get lost.
+
+### The Banks of the Mékrou (rank 2702)
+
+* Guesses and notes: at 23974 BCE, the year, which is as far back as I can go and not when it started, and the bank's stripes; at 1600, the year, the pits, and the huts; the real ones are somewhere else in the park; at 2006, the straight bank and its stripes, because I haven't found a picture, and the ladders.
+
+### Tagalagal (rank 2703)
+
+* Guesses and notes: at 7300 BCE, the big stone, the shelter and the grinding stones, and that nobody had told them; at 1980, the camp, the strings and the camels; the year.
+
+### The Dinosaur of Tiguidi (rank 2704)
+
+* Guesses and notes: at 1950, the year, which bones showed, and just where along the cliff; at 1997, how it was lying, the hole, the white lumps and the tents, and just where along the cliff.
+
+### The Tombs of Madarounfa (rank 2705)
+
+* Guesses and notes: at 1890, the year, who came to look, and what the light's like; at 2006, which tomb's where, and the walls.
+
+### The Burial Grounds of Bourzanga (rank 2706)
+
+* Guesses and notes: at 1300, the year, the huts, and how near the jars are to the hill; at 1700, the year, who came, and the shaft, which is under a stone really; at 1996, which stone's which, and the houses.
+
+### The Pictures of Pobé-Mengao (rank 2707)
+
+* Guesses and notes: at 1100, the year, which is before the twelfth century, the ladders, the huts, and which picture's where; at 2012, which stones have got the holes, and the goats.
+
+### The Marked Cliffs of Dramandougou (rank 2708)
+
+* Guesses and notes: at 1000, the year, because nobody knows it, the lines, and the huts; at 2026, the cliffs' shape, the lines, and the field.
+
+### Hippopotamus Pond (rank 2709)
+
+* Guesses and notes: at 1900, the year, how many hippos show, and the elephants; at 1987, the boats, the huts and the lilies, and the stick.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

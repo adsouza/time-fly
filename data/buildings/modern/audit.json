@@ -45715,15 +45715,225 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-tamazalak": {
+      "first_pack": 5719,
+      "packs": 1,
+      "buildings": 42,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 42,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ounsolo": {
+      "first_pack": 5720,
+      "packs": 1,
+      "buildings": 458,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 458,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-nguigmi": {
+      "first_pack": 5721,
+      "packs": 1,
+      "buildings": 4619,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4400,
+        "default": 219
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ayorou": {
+      "first_pack": 5722,
+      "packs": 1,
+      "buildings": 3862,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3859,
+        "ghsl_2018": 3,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mekrou": {
+      "first_pack": 5723,
+      "packs": 1,
+      "buildings": 726,
+      "heights": {
+        "reported": 5,
+        "floors": 0,
+        "open_buildings_2023": 719,
+        "ghsl_2018": 0,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tagalagal": {
+      "first_pack": 5724,
+      "packs": 1,
+      "buildings": 90,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 89,
+        "ghsl_2018": 0,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tiguidi": {
+      "first_pack": 5725,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-madarounfa": {
+      "first_pack": 5725,
+      "packs": 1,
+      "buildings": 2854,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2853,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bourzanga": {
+      "first_pack": 5726,
+      "packs": 1,
+      "buildings": 2654,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2654,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-pobe-mengao": {
+      "first_pack": 5727,
+      "packs": 1,
+      "buildings": 596,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 595,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-dramandougou": {
+      "first_pack": 5728,
+      "packs": 1,
+      "buildings": 554,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 553,
+        "ghsl_2018": 0,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mare-aux-hippopotames": {
+      "first_pack": 5729,
+      "packs": 1,
+      "buildings": 79,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 79,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 68273810,
-  "records": 69412611,
-  "bytes": 602893680,
+  "buildings": 68290344,
+  "records": 69429145,
+  "bytes": 603032725,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 391451,
+    "large": 391453,
     "conflicts": 136710,
     "fitted": 103961,
     "wings": 484739
