@@ -3,23 +3,12 @@
 //!
 //! Every one is shown in fruit: the game has no seasons.
 
-use super::kinds::{PlantKind, SizeClass};
+use super::kinds::PlantKind;
 use super::mix::MixEntry;
-use super::place::{PLANT_EMBED, Plant, PlantField, ploughed, town_factor};
 use crate::deep_time::YearsBp;
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
-use crate::landuse::crops::SEED_CROP;
-use crate::landuse::orchards::{self, FRUIT, FruitTree, Scattered, Spot};
-use crate::landuse::parcels::unit_hash;
+use crate::landuse::orchards::{FRUIT, FruitTree, Scattered};
 use crate::ranges::any;
-use crate::region::biome::{BiomeClass, VegetationEra, vegetation_era};
-use crate::region::noise::hash3;
-use crate::spatial::{pick_texel, seed_unit};
-use crate::terrain::drawn_ground_m;
-
-const SEED_SPOT: u32 = 0x0f41_7a11;
-const STREAM_HEIGHT: u32 = 41;
-const STREAM_YAW: u32 = 42;
 
 /// The plant a fruit tree is.
 pub fn kind(tree: FruitTree) -> PlantKind {
@@ -116,60 +105,6 @@ pub fn scattered(entry: MixEntry, age: YearsBp, dir: RenderDir, town: bool, roll
         from += s.share;
     }
     entry
-}
-
-/// The tree at a `spot` of the parcels' rows, where its parcel is an orchard and the ground there
-/// is farmed.
-pub(super) fn in_orchard(field: &PlantField, spot: &Spot) -> Option<Plant> {
-    let grid = field.grid;
-    let roll = unit_hash(spot.key, SEED_CROP);
-    let (x, z) = (spot.at.x, spot.at.y);
-    let dir = field.basis.local_to_dir(x, z);
-    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    let orchard = orchards::at(field.age, lat, lon).filter(|o| roll < o.share)?;
-    let built = |s: &crate::settlement::SettlementField| {
-        s.reserved(x, z) || s.cultivated(x, z) || s.in_crown_reach(x, z)
-    };
-    if field.settlements.is_some_and(built)
-        || grid.surveyed_land().at(x, z).is_some()
-        || town_factor(grid, x, z) < 1.0
-        || !ploughed(grid, x, z)
-    {
-        return None;
-    }
-    let tree = orchard.tree(spot.key);
-    let salt = SEED_SPOT ^ hash3([spot.key[0], spot.key[1], 0], SEED_SPOT);
-    let seed = hash3([spot.ij[0], spot.ij[1], 1], salt);
-    let (texels, i) = pick_texel(grid, x, z, seed);
-    let [lo, hi] = height_m(tree);
-    let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
-    let seat = drawn_ground_m(grid, &field.settings, x, z, 0);
-    Some(Plant {
-        kind: kind(tree),
-        local_m: bevy_math::DVec3::new(x, f64::from(seat) - f64::from(PLANT_EMBED * height_m), z),
-        height_m,
-        yaw: (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32,
-        seed,
-        biome: BiomeClass::from_u8(texels.surface()[i][0])?,
-        era: vegetation_era(field.age),
-    })
-}
-
-/// The places in the rows of the parcels of a tile of trees, where `field`'s region plants
-/// orchards at all.
-pub(super) fn rows(
-    field: &PlantField,
-    class: SizeClass,
-    min_m: [f64; 2],
-    size_m: f64,
-) -> Box<dyn Iterator<Item = Spot> + Send + Sync> {
-    if !field.orchards
-        || class != SizeClass::Tree
-        || vegetation_era(field.age) != VegetationEra::Modern
-    {
-        return Box::new(std::iter::empty());
-    }
-    Box::new(orchards::spots(min_m.into(), size_m))
 }
 
 #[cfg(test)]

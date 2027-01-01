@@ -754,7 +754,7 @@ pub fn realm(
     view: &Land<'_>,
     p: &timefly_core::vegetation::place::Plant,
 ) -> timefly_core::fauna::ancient::Realm {
-    let continent = timefly_core::vegetation::continent::at_plant(view.grid, p);
+    let continent = timefly_core::vegetation::place::continent_at_plant(view.grid, p);
     timefly_core::fauna::ancient::Realm::at(continent, latlon_of(view, p).0)
 }
 
@@ -766,11 +766,11 @@ pub fn encounter(
     first: &timefly_core::vegetation::place::Plant,
 ) -> (Option<usize>, bool) {
     use timefly_core::fauna::Site;
-    use timefly_core::vegetation::continent::at_plant;
+    use timefly_core::vegetation::place::continent_at_plant;
     let (lat, lon) = latlon_of(view, first);
     let e = timefly_core::fauna::encounter(Site {
         age: view.grid.spec.snapshot,
-        continent: at_plant(view.grid, first),
+        continent: continent_at_plant(view.grid, first),
         lat,
         lon,
         biome: first.biome,

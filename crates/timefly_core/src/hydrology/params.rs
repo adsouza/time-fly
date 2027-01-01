@@ -277,3 +277,10 @@ pub const FLOODPLAIN_MAX_SLOPE: f64 = 0.0005;
 
 /// Maximum aridity increase in gross evaporation on channels and their floodplains.
 pub const CHANNEL_ARIDITY_GAIN: f64 = 0.25;
+
+/// Whether `age` is the present-day snapshot, where the present-only rules apply: the lake map
+/// decides every lake, today's courses burn at their present levels, and the regulated offtakes
+/// (Farakka) divert. Every other era, however recent, is past (M5 Task 5).
+pub(crate) fn is_present_day(age: crate::deep_time::YearsBp) -> bool {
+    age.0 <= 0.0
+}

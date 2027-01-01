@@ -2554,7 +2554,7 @@ impl TodayBurn {
                 Some(mut river) => {
                     used += course_read_units(&river);
                     // Retain the Bhagirathi downstream of the feeder junction.
-                    if !super::pass::is_present_day(self.age)
+                    if !super::params::is_present_day(self.age)
                         && river.name == "Ganges"
                         && river.points.first() == Some(&(24.806, 87.938))
                         && let Some(junction) =
