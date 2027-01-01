@@ -27,6 +27,7 @@ mod pyu;
 mod rain_forest;
 mod siam_viet;
 mod summits;
+mod windy;
 
 timefly_landmarks_kit::own_site!();
 
@@ -54,6 +55,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| atolls::build(s, id))
         .or_else(|| chill::build(s, id))
         .or_else(|| mossy::build(s, id))
+        .or_else(|| windy::build(s, id))
         .or_else(|| summits::build(s, id))
         .or_else(|| crags::build(s, id))
         .or_else(|| rain_forest::build(s, id))
