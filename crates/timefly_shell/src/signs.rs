@@ -48,7 +48,15 @@ pub fn with_smaller_copies(texels: Vec<u8>, size: [u32; 2]) -> Image {
         mag_filter: ImageFilterMode::Linear,
         min_filter: ImageFilterMode::Linear,
         mipmap_filter: ImageFilterMode::Linear,
-        anisotropy_clamp: 8,
+        anisotropy_clamp: if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
+            if crate::region::worker::on_mobile() {
+                2
+            } else {
+                4
+            }
+        } else {
+            8
+        },
         ..default()
     });
     image

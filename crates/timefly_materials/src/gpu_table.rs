@@ -13,7 +13,11 @@ use bevy_math::UVec2;
 use bevy_render::storage::ShaderBuffer;
 
 #[cfg(feature = "webgl")]
-pub use textures::{Table, TablePlugin, TableStack, write_part};
+pub use textures::{
+    Table, TablePlugin, TableStack, encode_uniform, prepare_sampler, prepare_table_texture,
+    prepare_texture, prepare_uniform_buffer, sampler_layout_entry, texture_layout_entry,
+    uniform_buffer_layout_entry, write_part,
+};
 
 /// A table as a material binds it.
 #[cfg(not(feature = "webgl"))]
@@ -29,6 +33,32 @@ pub fn table(buffer: &Handle<ShaderBuffer>) -> Table {
 #[cfg(feature = "webgl")]
 pub fn table(buffer: &Handle<ShaderBuffer>) -> Table {
     Table::of(buffer)
+}
+
+/// Bytes of the terrain patch buffer header (`TerrainParams`) mirrored into a native uniform
+/// buffer on WebGL2 so shaders read it from registers instead of 9 `textureLoad` calls.
+pub const HEADER_UNIFORM_BYTES: usize = 144;
+
+/// How a `ShaderBuffer` is uploaded on WebGL2 based on its `BufferUsages`.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(not(feature = "webgl"), allow(dead_code, reason = "WebGL2 only"))]
+enum BufferUpload {
+    TableOnly,
+    UniformOnly,
+    TableAndHeaderUniform,
+}
+
+#[cfg_attr(not(feature = "webgl"), allow(dead_code, reason = "WebGL2 only"))]
+fn classify_buffer_usage(usage: bevy_render::render_resource::BufferUsages) -> BufferUpload {
+    use bevy_render::render_resource::BufferUsages;
+    match (
+        usage.contains(BufferUsages::STORAGE),
+        usage.contains(BufferUsages::UNIFORM),
+    ) {
+        (true, true) => BufferUpload::TableAndHeaderUniform,
+        (false, true) => BufferUpload::UniformOnly,
+        _ => BufferUpload::TableOnly,
+    }
 }
 
 /// The shaders' def for tables in textures.
@@ -97,13 +127,15 @@ mod textures {
     use bevy_render::render_asset::{ExtractedAssets, RenderAssets, prepare_assets};
     use bevy_render::render_resource::*;
     use bevy_render::renderer::{RenderDevice, RenderQueue};
-    use bevy_render::storage::{GpuShaderBuffer, ShaderBuffer, ShaderBufferData};
+    use bevy_render::storage::{
+        GpuShaderBuffer, RenderChangedShaderBuffers, ShaderBuffer, ShaderBufferData,
+    };
     use bevy_render::texture::{DefaultImageSampler, GpuImage};
     use bevy_render::{Render, RenderApp, RenderSystems};
     use bevy_shader::Shader;
     use bevy_utils::default;
 
-    use super::{TABLE_TEXTURES, stretches, table_size, table_texels};
+    use super::{HEADER_UNIFORM_BYTES, TABLE_TEXTURES, stretches, table_size, table_texels};
 
     const TABLE_SHADER: Handle<Shader> = uuid_handle!("b0a3c1de-52f7-4c0b-9b9c-6e1f6a7d2c01");
 
@@ -120,6 +152,10 @@ mod textures {
                 buffer: buffer.clone(),
                 texture: Handle::Uuid(texture_uuid(buffer.id()), default()),
             }
+        }
+
+        pub fn buffer(&self) -> &Handle<ShaderBuffer> {
+            &self.buffer
         }
     }
 
@@ -295,36 +331,209 @@ mod textures {
         );
     }
 
-    /// Writes `bytes` over a table's, from `at` on, both whole rows of 16. False while the table has
-    /// no texture yet.
+    /// Layout entry for a uniform buffer bound in a manual WebGL2 `AsBindGroup` impl.
+    pub fn uniform_buffer_layout_entry(
+        binding: u32,
+        visibility: ShaderStages,
+    ) -> BindGroupLayoutEntry {
+        BindGroupLayoutEntry {
+            binding,
+            visibility,
+            ty: BindingType::Buffer {
+                ty: BufferBindingType::Uniform,
+                has_dynamic_offset: false,
+                min_binding_size: None,
+            },
+            count: None,
+        }
+    }
+
+    /// Binds a prepared uniform `ShaderBuffer`. Retries next frame until `keep_textures` has
+    /// created the real uniform buffer, avoiding Bevy's 1-byte `FallbackBuffer`.
+    pub fn prepare_uniform_buffer(
+        buffers: &RenderAssets<GpuShaderBuffer>,
+        handle: &Handle<ShaderBuffer>,
+    ) -> Result<UnpreparedBindingResource, AsBindGroupError> {
+        buffers
+            .get(handle.id())
+            .ok_or(AsBindGroupError::RetryNextUpdate)?;
+        Ok(UnpreparedBindingResource::ShaderBuffer(handle.clone()))
+    }
+
+    /// Encodes an inline `ShaderType` uniform into a GPU buffer binding resource.
+    pub fn encode_uniform<T: ShaderType + encase::internal::WriteInto>(
+        device: &RenderDevice,
+        value: &T,
+    ) -> UnpreparedBindingResource {
+        let mut buffer = encase::UniformBuffer::new(Vec::new());
+        buffer.write(value).unwrap();
+        UnpreparedBindingResource::Buffer(device.create_buffer_with_data(&BufferInitDescriptor {
+            label: None,
+            usage: BufferUsages::UNIFORM,
+            contents: buffer.as_ref(),
+        }))
+    }
+
+    /// Layout entry for a texture bound in a manual WebGL2 `AsBindGroup` impl.
+    pub fn texture_layout_entry(
+        binding: u32,
+        visibility: ShaderStages,
+        sample_type: TextureSampleType,
+        view_dimension: TextureViewDimension,
+    ) -> BindGroupLayoutEntry {
+        BindGroupLayoutEntry {
+            binding,
+            visibility,
+            ty: BindingType::Texture {
+                sample_type,
+                view_dimension,
+                multisampled: false,
+            },
+            count: None,
+        }
+    }
+
+    /// Binds a prepared `GpuImage` view, retrying next frame if it is not yet uploaded.
+    pub fn prepare_texture(
+        images: &RenderAssets<GpuImage>,
+        handle: &Handle<Image>,
+        view_dimension: TextureViewDimension,
+    ) -> Result<UnpreparedBindingResource, AsBindGroupError> {
+        let image = images
+            .get(handle.id())
+            .ok_or(AsBindGroupError::RetryNextUpdate)?;
+        Ok(UnpreparedBindingResource::TextureView(
+            view_dimension,
+            image.texture_view.clone(),
+        ))
+    }
+
+    /// Binds a `Table`'s backing `Rgba32Uint` 2D texture, retrying next frame if not yet uploaded.
+    pub fn prepare_table_texture(
+        images: &RenderAssets<GpuImage>,
+        table: &Table,
+    ) -> Result<UnpreparedBindingResource, AsBindGroupError> {
+        prepare_texture(images, &table.texture, TextureViewDimension::D2)
+    }
+
+    /// Layout entry for a sampler bound in a manual WebGL2 `AsBindGroup` impl.
+    pub fn sampler_layout_entry(
+        binding: u32,
+        visibility: ShaderStages,
+        sampler_type: SamplerBindingType,
+    ) -> BindGroupLayoutEntry {
+        BindGroupLayoutEntry {
+            binding,
+            visibility,
+            ty: BindingType::Sampler(sampler_type),
+            count: None,
+        }
+    }
+
+    /// Binds a prepared `GpuImage` sampler, retrying next frame if it is not yet uploaded.
+    pub fn prepare_sampler(
+        images: &RenderAssets<GpuImage>,
+        handle: &Handle<Image>,
+        sampler_type: SamplerBindingType,
+    ) -> Result<UnpreparedBindingResource, AsBindGroupError> {
+        let image = images
+            .get(handle.id())
+            .ok_or(AsBindGroupError::RetryNextUpdate)?;
+        Ok(UnpreparedBindingResource::Sampler(
+            sampler_type,
+            image.sampler.clone(),
+        ))
+    }
+
+    /// Writes `bytes` over a table's, from `at` on, both whole rows of 16. On WebGL2, bytes within
+    /// [`HEADER_UNIFORM_BYTES`] go straight to the header uniform buffer (skipping
+    /// `texSubImage2D`). False while the target buffer or texture does not exist yet.
     pub fn write_part(
         queue: &RenderQueue,
         images: &RenderAssets<GpuImage>,
+        buffers: &RenderAssets<GpuShaderBuffer>,
         table: AssetId<ShaderBuffer>,
         at: usize,
         bytes: &[u8],
     ) -> bool {
+        let mut tex_at = at;
+        let mut tex_bytes = bytes;
+        if at < HEADER_UNIFORM_BYTES {
+            let Some(gpu_buf) = buffers.get(table) else {
+                return false;
+            };
+            let take = (HEADER_UNIFORM_BYTES - at).min(bytes.len());
+            queue.write_buffer(&gpu_buf.buffer, at as u64, &bytes[..take]);
+            if take == bytes.len() {
+                return true;
+            }
+            tex_at += take;
+            tex_bytes = &bytes[take..];
+        }
         let texture = AssetId::Uuid {
             uuid: texture_uuid(table),
         };
         let Some(image) = images.get(texture) else {
             return false;
         };
-        debug_assert!(at.is_multiple_of(16) && bytes.len().is_multiple_of(16));
-        let first = (at / 16) as u32;
-        for (place, size) in stretches(first, (bytes.len() / 16) as u32) {
+        debug_assert!(tex_at.is_multiple_of(16) && tex_bytes.len().is_multiple_of(16));
+        let first = (tex_at / 16) as u32;
+        for (place, size) in stretches(first, (tex_bytes.len() / 16) as u32) {
             let from = (place.y * super::TABLE_WIDTH + place.x - first) as usize * 16;
-            let texels = &bytes[from..from + (size.x * size.y) as usize * 16];
+            let texels = &tex_bytes[from..from + (size.x * size.y) as usize * 16];
             write_texels(queue, image, 0, place, size, texels);
         }
         true
     }
 
-    /// Puts the tables that changed in their textures, in the place of storage buffers.
+    fn upsert_uniform_buffer(
+        device: &RenderDevice,
+        queue: &RenderQueue,
+        gpu_buffers: &mut RenderAssets<GpuShaderBuffer>,
+        changed_buffers: &mut RenderChangedShaderBuffers,
+        id: AssetId<ShaderBuffer>,
+        label: std::borrow::Cow<'static, str>,
+        bytes: &[u8],
+    ) {
+        let usage = BufferUsages::UNIFORM | BufferUsages::COPY_DST;
+        if let Some(prev) = gpu_buffers.get(id)
+            && prev.buffer.size() == bytes.len() as u64
+            && prev.buffer_usage == usage
+        {
+            queue.write_buffer(&prev.buffer, 0, bytes);
+            return;
+        }
+        let buffer = device.create_buffer(&BufferDescriptor {
+            label: Some(&*label),
+            size: bytes.len() as u64,
+            usage,
+            mapped_at_creation: true,
+        });
+        buffer
+            .get_mapped_range_mut(..bytes.len() as u64)
+            .unwrap()
+            .copy_from_slice(bytes);
+        buffer.unmap();
+        gpu_buffers.insert(
+            id,
+            GpuShaderBuffer {
+                buffer,
+                label,
+                buffer_usage: usage,
+                had_data: true,
+            },
+        );
+        changed_buffers.insert(id);
+    }
+
+    /// Puts the tables that changed in their textures (and uniform buffers where marked
+    /// `BufferUsages::UNIFORM`), in the place of storage buffers.
     fn keep_textures(
         mut tables: ResMut<ExtractedAssets<GpuShaderBuffer>>,
         stack: Option<Res<TableStack>>,
         mut stacked: ResMut<StackBytes>,
+        mut gpu_buffers: ResMut<RenderAssets<GpuShaderBuffer>>,
+        mut changed_buffers: ResMut<RenderChangedShaderBuffers>,
         mut gpu: Gpu,
     ) {
         let texture = |table: AssetId<ShaderBuffer>| AssetId::Uuid {
@@ -332,6 +541,7 @@ mod textures {
         };
         for id in tables.removed.drain() {
             gpu.images.remove(texture(id));
+            gpu_buffers.remove(id);
             stacked.0.remove(&id);
         }
         let mut changed = Vec::new();
@@ -343,7 +553,37 @@ mod textures {
             else {
                 continue;
             };
+            let usage = table.buffer_usage;
+            let upload = super::classify_buffer_usage(usage);
+            if upload == super::BufferUpload::UniformOnly {
+                let target = (buffer_size as usize).max(16).next_multiple_of(16);
+                data.resize(target, 0);
+                upsert_uniform_buffer(
+                    &gpu.device,
+                    &gpu.queue,
+                    &mut gpu_buffers,
+                    &mut changed_buffers,
+                    id,
+                    table.label,
+                    &data,
+                );
+                continue;
+            }
             data.resize((buffer_size as usize).next_multiple_of(16), 0);
+            if upload == super::BufferUpload::TableAndHeaderUniform {
+                let mut header = [0u8; HEADER_UNIFORM_BYTES];
+                let copy = data.len().min(HEADER_UNIFORM_BYTES);
+                header[..copy].copy_from_slice(&data[..copy]);
+                upsert_uniform_buffer(
+                    &gpu.device,
+                    &gpu.queue,
+                    &mut gpu_buffers,
+                    &mut changed_buffers,
+                    id,
+                    table.label,
+                    &header,
+                );
+            }
             if stack
                 .as_ref()
                 .is_some_and(|stack| stack.0.iter().any(|table| table.id() == id))
@@ -471,5 +711,30 @@ mod tests {
         let wesl = include_str!("../../timefly/assets/shaders/table.wesl");
         let width = format!("const TABLE_WIDTH_LOG2: u32 = {}u;", TABLE_WIDTH.ilog2());
         assert!(wesl.contains(&width));
+    }
+
+    #[test]
+    fn header_uniform_bytes_matches_terrain_params_size() {
+        assert_eq!(HEADER_UNIFORM_BYTES, 144);
+        assert!(HEADER_UNIFORM_BYTES.is_multiple_of(16));
+    }
+
+    #[test]
+    fn buffer_usage_classifies_table_uniform_and_dual_mode() {
+        use bevy_render::render_resource::BufferUsages;
+        assert_eq!(
+            classify_buffer_usage(BufferUsages::STORAGE | BufferUsages::COPY_DST),
+            BufferUpload::TableOnly
+        );
+        assert_eq!(
+            classify_buffer_usage(BufferUsages::UNIFORM | BufferUsages::COPY_DST),
+            BufferUpload::UniformOnly
+        );
+        assert_eq!(
+            classify_buffer_usage(
+                BufferUsages::STORAGE | BufferUsages::UNIFORM | BufferUsages::COPY_DST
+            ),
+            BufferUpload::TableAndHeaderUniform
+        );
     }
 }

@@ -164,96 +164,321 @@ pub struct TerrainLook {
 pub type TerrainMaterial = ExtendedMaterial<PlainMaterial, TerrainExtension>;
 
 /// What the ground's paint reads: the tiles of `ground_tiles` are drawn with it.
-#[derive(AsBindGroup, Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(not(feature = "webgl"), derive(AsBindGroup))]
 pub struct GroundPaint {
     #[cfg_attr(not(feature = "webgl"), storage(100, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(100, sample_type = "u_int", visibility(fragment))
-    )]
     pub patches: Table,
-    #[texture(101, sample_type = "float", filterable = false, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(101, sample_type = "float", filterable = false, visibility(fragment))
+    )]
     pub inner_height: Handle<Image>,
-    #[texture(102, sample_type = "float", filterable = false, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(102, sample_type = "float", filterable = false, visibility(fragment))
+    )]
     pub apron_height: Handle<Image>,
-    #[texture(103, sample_type = "float", filterable = false, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(103, sample_type = "float", filterable = false, visibility(fragment))
+    )]
     pub inner_surface: Handle<Image>,
-    #[texture(104, sample_type = "float", filterable = false, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(104, sample_type = "float", filterable = false, visibility(fragment))
+    )]
     pub apron_surface: Handle<Image>,
-    #[texture(105, sample_type = "float", filterable = false, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(105, sample_type = "float", filterable = false, visibility(fragment))
+    )]
     pub palette: Handle<Image>,
-    #[uniform(106, visibility(fragment))]
+    #[cfg_attr(not(feature = "webgl"), uniform(106, visibility(fragment)))]
     pub look: TerrainLook,
-    #[texture(107, sample_type = "float", filterable = false, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(107, sample_type = "float", filterable = false, visibility(fragment))
+    )]
     pub inner_ecology: Handle<Image>,
-    #[texture(108, sample_type = "float", filterable = false, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(108, sample_type = "float", filterable = false, visibility(fragment))
+    )]
     pub apron_ecology: Handle<Image>,
     #[cfg_attr(not(feature = "webgl"), storage(109, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(109, sample_type = "u_int", visibility(fragment))
-    )]
     pub coarse_paint_noise: Table,
     /// Both fields' land use.
-    #[texture(112, sample_type = "float", filterable = false, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(112, sample_type = "float", filterable = false, visibility(fragment))
+    )]
     pub landuse: Handle<Image>,
     /// The inner field's water, for the wet bank.
-    #[texture(113, sample_type = "u_int", visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(113, sample_type = "u_int", visibility(fragment))
+    )]
     pub inner_water: Handle<Image>,
     #[cfg_attr(not(feature = "webgl"), storage(115, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(115, sample_type = "u_int", visibility(fragment))
-    )]
     pub volcanic_features: Table,
     /// The exposed rail cuttings. The paint doesn't read them: the drawn ground does.
     pub rail_cuts: Handle<ShaderBuffer>,
 }
 
+#[cfg(feature = "webgl")]
+impl bevy_render::render_resource::AsBindGroup for GroundPaint {
+    type Data = ();
+    type Param = (
+        bevy_ecs::system::lifetimeless::SRes<
+            bevy_render::render_asset::RenderAssets<bevy_render::texture::GpuImage>,
+        >,
+        bevy_ecs::system::lifetimeless::SRes<
+            bevy_render::render_asset::RenderAssets<bevy_render::storage::GpuShaderBuffer>,
+        >,
+    );
+
+    fn label() -> &'static str {
+        "ground_paint"
+    }
+
+    fn bind_group_data(&self) -> Self::Data {}
+
+    fn build_bind_group(
+        &self,
+        _layout: &bevy_render::render_resource::BindGroupLayout,
+        render_device: &bevy_render::renderer::RenderDevice,
+        (images, buffers): &mut bevy_ecs::system::SystemParamItem<'_, '_, Self::Param>,
+        _force_no_bindless: bool,
+        output: &mut bevy_render::render_resource::BindGroupBuilder,
+    ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
+        use bevy_render::render_resource::TextureViewDimension;
+        use crate::gpu_table::{
+            encode_uniform, prepare_table_texture, prepare_texture, prepare_uniform_buffer,
+        };
+        let d2 = TextureViewDimension::D2;
+        output.push((100, prepare_table_texture(images, &self.patches)?));
+        output.push((101, prepare_texture(images, &self.inner_height, d2)?));
+        output.push((102, prepare_texture(images, &self.apron_height, d2)?));
+        output.push((103, prepare_texture(images, &self.inner_surface, d2)?));
+        output.push((104, prepare_texture(images, &self.apron_surface, d2)?));
+        output.push((105, prepare_texture(images, &self.palette, d2)?));
+        output.push((106, encode_uniform(render_device, &self.look)));
+        output.push((107, prepare_texture(images, &self.inner_ecology, d2)?));
+        output.push((108, prepare_texture(images, &self.apron_ecology, d2)?));
+        output.push((
+            109,
+            prepare_table_texture(images, &self.coarse_paint_noise)?,
+        ));
+        output.push((112, prepare_texture(images, &self.landuse, d2)?));
+        output.push((113, prepare_texture(images, &self.inner_water, d2)?));
+        output.push((
+            115,
+            prepare_table_texture(images, &self.volcanic_features)?,
+        ));
+        output.push((
+            121,
+            prepare_uniform_buffer(buffers, self.patches.buffer())?,
+        ));
+        Ok(())
+    }
+
+    fn bind_group_layout_entries(
+        _render_device: &bevy_render::renderer::RenderDevice,
+        _force_no_bindless: bool,
+    ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
+        use bevy_render::render_resource::{
+            ShaderStages, TextureSampleType, TextureViewDimension,
+        };
+        use crate::gpu_table::{texture_layout_entry, uniform_buffer_layout_entry};
+        let f = ShaderStages::FRAGMENT;
+        let d2 = TextureViewDimension::D2;
+        let f_nf = TextureSampleType::Float { filterable: false };
+        let u = TextureSampleType::Uint;
+        vec![
+            texture_layout_entry(100, f, u, d2),
+            texture_layout_entry(101, f, f_nf, d2),
+            texture_layout_entry(102, f, f_nf, d2),
+            texture_layout_entry(103, f, f_nf, d2),
+            texture_layout_entry(104, f, f_nf, d2),
+            texture_layout_entry(105, f, f_nf, d2),
+            uniform_buffer_layout_entry(106, f),
+            texture_layout_entry(107, f, f_nf, d2),
+            texture_layout_entry(108, f, f_nf, d2),
+            texture_layout_entry(109, f, u, d2),
+            texture_layout_entry(112, f, f_nf, d2),
+            texture_layout_entry(113, f, u, d2),
+            texture_layout_entry(115, f, u, d2),
+            uniform_buffer_layout_entry(121, f),
+        ]
+    }
+}
+
 /// The CDLOD extension of the terrain's `StandardMaterial`.
 ///
 /// WebGL2 promises 16 textures to both shader stages together, tables included
-/// ([`crate::gpu_table`]), and Bevy's view takes 5: these 11 fill it, which is why the base material
-/// binds none ([`PlainMaterial`]).
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+/// ([`crate::gpu_table`]), and Bevy's view takes 5: binding 100 is vertex-only on WebGL2 because
+/// `ground.wesl`'s fragment reads `TerrainParams` from uniform binding 121.
+#[derive(Asset, Reflect, Debug, Clone)]
+#[cfg_attr(not(feature = "webgl"), derive(AsBindGroup))]
 pub struct TerrainExtension {
     #[cfg_attr(not(feature = "webgl"), storage(100, read_only))]
-    #[cfg_attr(feature = "webgl", texture(100, sample_type = "u_int"))]
     pub patches: Table,
-    #[texture(101, sample_type = "float", filterable = false, visibility(vertex))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(101, sample_type = "float", filterable = false, visibility(vertex))
+    )]
     pub inner_height: Handle<Image>,
-    #[texture(102, sample_type = "float", filterable = false, visibility(vertex))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(102, sample_type = "float", filterable = false, visibility(vertex))
+    )]
     pub apron_height: Handle<Image>,
-    #[uniform(106)]
+    #[cfg_attr(not(feature = "webgl"), uniform(106))]
     pub look: TerrainLook,
-    #[texture(107, sample_type = "float", filterable = false, visibility(vertex))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(107, sample_type = "float", filterable = false, visibility(vertex))
+    )]
     pub inner_ecology: Handle<Image>,
-    #[texture(108, sample_type = "float", filterable = false, visibility(vertex))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(108, sample_type = "float", filterable = false, visibility(vertex))
+    )]
     pub apron_ecology: Handle<Image>,
     /// The natural surfaces' generated textures.
-    #[texture(110, dimension = "2d_array", visibility(fragment))]
-    #[sampler(111, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(110, dimension = "2d_array", visibility(fragment))
+    )]
+    #[cfg_attr(not(feature = "webgl"), sampler(111, visibility(fragment)))]
     pub natural: Handle<Image>,
     #[cfg_attr(not(feature = "webgl"), storage(114, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(114, sample_type = "u_int", visibility(fragment))
-    )]
     pub rail_cuts: Table,
     #[cfg_attr(not(feature = "webgl"), storage(115, read_only))]
-    #[cfg_attr(feature = "webgl", texture(115, sample_type = "u_int"))]
     pub volcanic_features: Table,
     /// The ground's saved paint and the table of its tiles.
-    #[texture(116, dimension = "2d_array", visibility(fragment))]
-    #[sampler(119, visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(116, dimension = "2d_array", visibility(fragment))
+    )]
+    #[cfg_attr(not(feature = "webgl"), sampler(119, visibility(fragment)))]
     pub saved_albedo: Handle<Image>,
-    #[texture(117, dimension = "2d_array", visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(117, dimension = "2d_array", visibility(fragment))
+    )]
     pub saved_shape: Handle<Image>,
-    #[texture(118, dimension = "2d_array", visibility(fragment))]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(118, dimension = "2d_array", visibility(fragment))
+    )]
     pub saved_kinds: Handle<Image>,
     /// WebGL2 has it in the last layer of [`Self::saved_kinds`].
     #[cfg_attr(not(feature = "webgl"), storage(120, read_only, visibility(fragment)))]
     pub saved_table: Handle<ShaderBuffer>,
+}
+
+#[cfg(feature = "webgl")]
+impl bevy_render::render_resource::AsBindGroup for TerrainExtension {
+    type Data = ();
+    type Param = (
+        bevy_ecs::system::lifetimeless::SRes<
+            bevy_render::render_asset::RenderAssets<bevy_render::texture::GpuImage>,
+        >,
+        bevy_ecs::system::lifetimeless::SRes<
+            bevy_render::render_asset::RenderAssets<bevy_render::storage::GpuShaderBuffer>,
+        >,
+    );
+
+    fn label() -> &'static str {
+        "terrain_extension"
+    }
+
+    fn bind_group_data(&self) -> Self::Data {}
+
+    fn build_bind_group(
+        &self,
+        _layout: &bevy_render::render_resource::BindGroupLayout,
+        render_device: &bevy_render::renderer::RenderDevice,
+        (images, buffers): &mut bevy_ecs::system::SystemParamItem<'_, '_, Self::Param>,
+        _force_no_bindless: bool,
+        output: &mut bevy_render::render_resource::BindGroupBuilder,
+    ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
+        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
+        use crate::gpu_table::{
+            encode_uniform, prepare_sampler, prepare_table_texture, prepare_texture,
+            prepare_uniform_buffer,
+        };
+        let d2 = TextureViewDimension::D2;
+        let arr = TextureViewDimension::D2Array;
+        output.push((100, prepare_table_texture(images, &self.patches)?));
+        output.push((101, prepare_texture(images, &self.inner_height, d2)?));
+        output.push((102, prepare_texture(images, &self.apron_height, d2)?));
+        output.push((106, encode_uniform(render_device, &self.look)));
+        output.push((107, prepare_texture(images, &self.inner_ecology, d2)?));
+        output.push((108, prepare_texture(images, &self.apron_ecology, d2)?));
+        output.push((110, prepare_texture(images, &self.natural, arr)?));
+        output.push((
+            111,
+            prepare_sampler(images, &self.natural, SamplerBindingType::Filtering)?,
+        ));
+        output.push((114, prepare_table_texture(images, &self.rail_cuts)?));
+        output.push((
+            115,
+            prepare_table_texture(images, &self.volcanic_features)?,
+        ));
+        output.push((116, prepare_texture(images, &self.saved_albedo, arr)?));
+        output.push((117, prepare_texture(images, &self.saved_shape, arr)?));
+        output.push((118, prepare_texture(images, &self.saved_kinds, arr)?));
+        output.push((
+            119,
+            prepare_sampler(images, &self.saved_albedo, SamplerBindingType::Filtering)?,
+        ));
+        output.push((
+            121,
+            prepare_uniform_buffer(buffers, self.patches.buffer())?,
+        ));
+        Ok(())
+    }
+
+    fn bind_group_layout_entries(
+        _render_device: &bevy_render::renderer::RenderDevice,
+        _force_no_bindless: bool,
+    ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
+        use bevy_render::render_resource::{
+            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
+        };
+        use crate::gpu_table::{
+            sampler_layout_entry, texture_layout_entry, uniform_buffer_layout_entry,
+        };
+        let v = ShaderStages::VERTEX;
+        let f = ShaderStages::FRAGMENT;
+        let vf = ShaderStages::VERTEX_FRAGMENT;
+        let d2 = TextureViewDimension::D2;
+        let arr = TextureViewDimension::D2Array;
+        let f_nf = TextureSampleType::Float { filterable: false };
+        let f_lin = TextureSampleType::Float { filterable: true };
+        let u = TextureSampleType::Uint;
+        vec![
+            // Vertex-only on WebGL2: `ground.wesl` fragment reads `TerrainParams` from binding 121.
+            texture_layout_entry(100, v, u, d2),
+            texture_layout_entry(101, v, f_nf, d2),
+            texture_layout_entry(102, v, f_nf, d2),
+            uniform_buffer_layout_entry(106, vf),
+            texture_layout_entry(107, v, f_nf, d2),
+            texture_layout_entry(108, v, f_nf, d2),
+            texture_layout_entry(110, f, f_lin, arr),
+            sampler_layout_entry(111, f, SamplerBindingType::Filtering),
+            texture_layout_entry(114, f, u, d2),
+            texture_layout_entry(115, vf, u, d2),
+            texture_layout_entry(116, f, f_lin, arr),
+            texture_layout_entry(117, f, f_lin, arr),
+            texture_layout_entry(118, f, f_lin, arr),
+            sampler_layout_entry(119, f, SamplerBindingType::Filtering),
+            uniform_buffer_layout_entry(121, vf),
+        ]
+    }
 }
 
 impl MaterialExtension for TerrainExtension {

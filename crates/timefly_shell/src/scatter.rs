@@ -415,7 +415,11 @@ impl ScatterWater {
             terrain_buffer_bytes(&TerrainParams::default(), &[], 1),
             RenderAssetUsages::default(),
         );
-        buffer.buffer_usage = BufferUsages::STORAGE | BufferUsages::COPY_DST;
+        buffer.buffer_usage = if cfg!(feature = "webgl") {
+            BufferUsages::STORAGE | BufferUsages::UNIFORM | BufferUsages::COPY_DST
+        } else {
+            BufferUsages::STORAGE | BufferUsages::COPY_DST
+        };
         ScatterWater {
             patches: buffers.map(|b| table(&b.add(buffer))).unwrap_or_default(),
             inner_water: images.add(water_image(&dry)),

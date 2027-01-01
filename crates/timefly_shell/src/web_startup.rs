@@ -34,4 +34,8 @@ extern "C" {
     ) -> js_sys::Promise;
     #[wasm_bindgen::prelude::wasm_bindgen(js_name = smoothsEdgesAfter)]
     pub fn smooths_edges_after(webgl: bool) -> bool;
+    #[wasm_bindgen::prelude::wasm_bindgen(js_name = capMobileWebGlDpr)]
+    pub fn cap_mobile_webgl_dpr(max_dpr: f32) -> bool;
+    #[wasm_bindgen::prelude::wasm_bindgen(js_name = installOpaqueWebGlContext)]
+    pub fn install_opaque_webgl_context() -> bool;
 }

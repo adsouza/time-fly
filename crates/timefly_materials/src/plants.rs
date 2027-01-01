@@ -12,8 +12,10 @@ use bevy_pbr::{
     MaterialPlugin, StandardMaterial,
 };
 use bevy_reflect::Reflect;
+#[cfg(not(feature = "webgl"))]
+use bevy_render::render_resource::AsBindGroup;
 use bevy_render::render_resource::{
-    AsBindGroup, CompareFunction, FragmentState, RenderPipelineDescriptor, ShaderType,
+    CompareFunction, FragmentState, RenderPipelineDescriptor, ShaderType,
     SpecializedMeshPipelineError, VertexAttribute, VertexStepMode,
 };
 use bevy_shader::{Shader, ShaderDefVal, ShaderRef};
@@ -116,29 +118,112 @@ impl From<&PlantExtension> for PlantPipelineKey {
 }
 
 /// The plants' extension of `StandardMaterial`: the terrain palette, the look, and its surface.
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
-#[bind_group_data(PlantPipelineKey)]
+#[derive(Asset, Reflect, Debug, Clone)]
+#[cfg_attr(not(feature = "webgl"), derive(AsBindGroup))]
+#[cfg_attr(not(feature = "webgl"), bind_group_data(PlantPipelineKey))]
 pub struct PlantExtension {
     /// `palette_image()` (`Rgba8UnormSrgb`, read with `textureLoad`).
-    #[texture(100, sample_type = "float", filterable = false)]
+    #[cfg_attr(
+        not(feature = "webgl"),
+        texture(100, sample_type = "float", filterable = false)
+    )]
     pub palette: Handle<Image>,
-    #[uniform(101)]
+    #[cfg_attr(not(feature = "webgl"), uniform(101))]
     pub look: PlantLook,
     /// The natural surfaces' generated textures: bark and leaf detail.
-    #[texture(102, dimension = "2d_array")]
-    #[sampler(103)]
+    #[cfg_attr(not(feature = "webgl"), texture(102, dimension = "2d_array"))]
+    #[cfg_attr(not(feature = "webgl"), sampler(103))]
     pub natural: Handle<Image>,
-    /// The view capsule buffer.
+    /// The view capsule buffer (native uniform buffer on WebGL2).
     #[cfg_attr(not(feature = "webgl"), storage(104, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(104, sample_type = "u_int", visibility(fragment))
-    )]
     pub view: Table,
     /// Its surface (not bound: the material's key).
     pub surface: PlantSurface,
     /// Whether it draws crowds (not bound either).
     pub crowd: bool,
+}
+
+#[cfg(feature = "webgl")]
+impl bevy_render::render_resource::AsBindGroup for PlantExtension {
+    type Data = PlantPipelineKey;
+    type Param = (
+        bevy_ecs::system::lifetimeless::SRes<
+            bevy_render::render_asset::RenderAssets<bevy_render::texture::GpuImage>,
+        >,
+        bevy_ecs::system::lifetimeless::SRes<
+            bevy_render::render_asset::RenderAssets<bevy_render::storage::GpuShaderBuffer>,
+        >,
+    );
+
+    fn label() -> &'static str {
+        "plant_extension"
+    }
+
+    fn bind_group_data(&self) -> Self::Data {
+        Self::Data::from(self)
+    }
+
+    fn build_bind_group(
+        &self,
+        _layout: &bevy_render::render_resource::BindGroupLayout,
+        render_device: &bevy_render::renderer::RenderDevice,
+        (images, buffers): &mut bevy_ecs::system::SystemParamItem<'_, '_, Self::Param>,
+        _force_no_bindless: bool,
+        output: &mut bevy_render::render_resource::BindGroupBuilder,
+    ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
+        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
+        use crate::gpu_table::{
+            encode_uniform, prepare_sampler, prepare_texture, prepare_uniform_buffer,
+        };
+        output.push((
+            100,
+            prepare_texture(images, &self.palette, TextureViewDimension::D2)?,
+        ));
+        output.push((101, encode_uniform(render_device, &self.look)));
+        output.push((
+            102,
+            prepare_texture(images, &self.natural, TextureViewDimension::D2Array)?,
+        ));
+        output.push((
+            103,
+            prepare_sampler(images, &self.natural, SamplerBindingType::Filtering)?,
+        ));
+        output.push((104, prepare_uniform_buffer(buffers, self.view.buffer())?));
+        Ok(())
+    }
+
+    fn bind_group_layout_entries(
+        _render_device: &bevy_render::renderer::RenderDevice,
+        _force_no_bindless: bool,
+    ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
+        use bevy_render::render_resource::{
+            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
+        };
+        use crate::gpu_table::{
+            sampler_layout_entry, texture_layout_entry, uniform_buffer_layout_entry,
+        };
+        vec![
+            texture_layout_entry(
+                100,
+                ShaderStages::VERTEX_FRAGMENT,
+                TextureSampleType::Float { filterable: false },
+                TextureViewDimension::D2,
+            ),
+            uniform_buffer_layout_entry(101, ShaderStages::VERTEX_FRAGMENT),
+            texture_layout_entry(
+                102,
+                ShaderStages::VERTEX_FRAGMENT,
+                TextureSampleType::Float { filterable: true },
+                TextureViewDimension::D2Array,
+            ),
+            sampler_layout_entry(
+                103,
+                ShaderStages::VERTEX_FRAGMENT,
+                SamplerBindingType::Filtering,
+            ),
+            uniform_buffer_layout_entry(104, ShaderStages::FRAGMENT),
+        ]
+    }
 }
 
 impl MaterialExtension for PlantExtension {

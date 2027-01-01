@@ -340,6 +340,13 @@ pub fn app(
             app.register_asset_source(name, AssetSourceBuilder::platform_default(&root, None));
         }
     }
+    #[cfg(all(feature = "webgl", target_arch = "wasm32"))]
+    {
+        web_startup::install_opaque_webgl_context();
+        if region::worker::on_mobile() {
+            web_startup::cap_mobile_webgl_dpr(2.0);
+        }
+    }
     let plugins = DefaultPlugins
         .set(diagnostics::log_plugin())
         .set(WindowPlugin {

@@ -245,15 +245,18 @@ pub(super) fn region_camera() -> Camera {
     }
 }
 
+/// Whether the region camera uses the plants' depth prepass. Disabled on default WebGL2
+/// (single-sample edges) to avoid TBDR depth store/reload and double plant vertex work.
+pub fn region_uses_depth_prepass() -> bool {
+    !crate::scene::webgl_single_sample_edges()
+}
+
 /// Everything on the region camera but its `Camera`, marker and layers: what decides its
 /// render pipelines' keys (with the window it draws to), so the pipeline warm-up
 /// (`crate::warmup`) builds its camera from the same parts.
 pub fn region_camera_parts(grid: &RegionGrid) -> impl Bundle {
     (
         Camera3d::default(),
-        // The plants' depth prepass (M4 Task 13c): only plants draw in it, so the canopy's depth is
-        // down before the main pass and the ground under it fails the depth test unshaded.
-        DepthPrepass,
         edges(),
         // No clustered lights in a region (one directional sun); on WebGPU Bevy 0.20 re-creates
         // the cluster buffers every frame and they are never destroyed (ruling R28).
@@ -373,15 +376,17 @@ pub(super) fn sync_region_cloud_cover(
 
 /// Spawns the region camera (inactive) and the region's sun; returns `(camera, sun)`.
 pub(super) fn spawn_region_view(commands: &mut Commands, grid: &RegionGrid) -> (Entity, Entity) {
-    let camera = commands
-        .spawn((
-            Name::new("Region camera"),
-            RegionCamera,
-            region_camera(),
-            region_camera_parts(grid),
-            region_view_layers(),
-        ))
-        .id();
+    let mut camera_commands = commands.spawn((
+        Name::new("Region camera"),
+        RegionCamera,
+        region_camera(),
+        region_camera_parts(grid),
+        region_view_layers(),
+    ));
+    if region_uses_depth_prepass() {
+        camera_commands.insert(DepthPrepass);
+    }
+    let camera = camera_commands.id();
     let sun = commands
         .spawn((
             Name::new("Region sun"),

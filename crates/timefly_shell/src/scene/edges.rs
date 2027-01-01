@@ -13,9 +13,21 @@ impl Plugin for EdgesPlugin {
     fn build(&self, _app: &mut App) {}
 }
 
+/// Whether WebGL2 draws with a single sample and no depth prepass (the default unless `?edges=4x`).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn webgl_single_sample_edges() -> bool {
+    false
+}
+
 /// What a camera draws its edges with. The region's pipeline warm-up needs the same as the region.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn edges() -> impl Bundle {
+    Msaa::default()
+}
+
+/// What an offscreen camera draws its edges with.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn offscreen_edges() -> impl Bundle {
     Msaa::default()
 }
 
@@ -28,18 +40,31 @@ impl Plugin for EdgesPlugin {
     }
 }
 
+/// Whether WebGL2 draws with a single sample and no depth prepass (the default unless `?edges=4x`).
+#[cfg(target_arch = "wasm32")]
+pub fn webgl_single_sample_edges() -> bool {
+    cfg!(feature = "webgl") && smooths_after()
+}
+
 /// What a camera draws its edges with. The region's pipeline warm-up needs the same as the region.
 #[cfg(target_arch = "wasm32")]
 pub fn edges() -> impl Bundle {
     let after = smooths_after();
-    // In WebGL the page takes the samples away, from the same pipelines.
-    let msaa = if after && cfg!(feature = "webgpu") {
-        Msaa::Off
-    } else {
-        Msaa::default()
-    };
+    let msaa = if after { Msaa::Off } else { Msaa::default() };
     let fxaa = bevy_anti_alias::fxaa::Fxaa {
-        enabled: after,
+        enabled: after && !(cfg!(feature = "webgl") && crate::region::worker::on_mobile()),
+        ..default()
+    };
+    (msaa, fxaa)
+}
+
+/// What an offscreen camera draws its edges with: skips FXAA on WebGL2 bridge cameras.
+#[cfg(target_arch = "wasm32")]
+pub fn offscreen_edges() -> impl Bundle {
+    let after = smooths_after();
+    let msaa = if after { Msaa::Off } else { Msaa::default() };
+    let fxaa = bevy_anti_alias::fxaa::Fxaa {
+        enabled: after && !cfg!(feature = "webgl"),
         ..default()
     };
     (msaa, fxaa)
