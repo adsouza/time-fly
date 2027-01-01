@@ -247904,6 +247904,711 @@
           ]
         }
       ]
+    },
+    {
+      "id": "jungfraujoch-sphinx",
+      "rank": 2499,
+      "group": "jungfraujoch-sphinx",
+      "name": "The Sphinx, Jungfraujoch",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        46.54766,
+        7.98541
+      ],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [
+          112,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1908,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "jungfraujoch-sphinx",
+            "phase": "digging"
+          },
+          "caption": "they've been digging for twelve years, up the inside of a mountain. There was thirty tons of dynamite in a hut, and it went off on its own. Nobody'd asked it",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jungfraujoch (1896 to 1912, the seven-kilometre tunnel and the thirty tons of dynamite)",
+            "Builder's estimates: the hut, and where the spoil came out"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jungfraujoch-sphinx",
+            "phase": "now"
+          },
+          "caption": "it's a house on a spike. You go in a train inside one mountain and you come out on another one, and you say isn't it cold, and you go home. The people upstairs are looking at the sun",
+          "top_m": 51.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jungfraujoch (1896 to 1912, the seven-kilometre tunnel and the thirty tons of dynamite)",
+            "https://en.wikipedia.org/wiki/Sphinx_Observatory (1937, the lift in the rock and the telescope)",
+            "https://whc.unesco.org/en/list/1037",
+            "Builder's estimates: the house's exact shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tre-cime-di-lavaredo",
+      "rank": 2500,
+      "group": "tre-cime-di-lavaredo",
+      "name": "The Three Peaks of Lavaredo",
+      "category": "Natural wonders",
+      "anchor": [
+        46.6187,
+        12.3028
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          192,
+          112
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1916,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tre-cime-di-lavaredo",
+            "phase": "war"
+          },
+          "caption": "Italy's on that side and Austria's on this side, and they've got a mountain in the middle. So they've put ladders up it. It's minus thirty and they're shooting at each other over the top",
+          "top_m": 124.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tre_Cime_di_Lavaredo (the heights, 1869, the front of 1915 to 1917 and Comici)",
+            "Builder's estimates: the cold, and which holes"
+          ]
+        },
+        {
+          "from": 1933,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tre-cime-di-lavaredo",
+            "phase": "comici"
+          },
+          "caption": "there's three men on that wall. They were on it last night as well. They slept on it, sitting down, tied on, with their feet hanging over. He wants to go up the way a drop of water comes down",
+          "top_m": 124.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tre_Cime_di_Lavaredo (the heights, 1869, the front of 1915 to 1917 and Comici)",
+            "https://en.wikipedia.org/wiki/Emilio_Comici (13 and 14 August 1933, and the drop of water)",
+            "Builder's estimates: how they slept; one source says two days and the other three"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tre-cime-di-lavaredo",
+            "phase": "now"
+          },
+          "caption": "it's two thousand nine hundred and ninety-nine metres. I'd put a hat on it",
+          "top_m": 124.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tre_Cime_di_Lavaredo (the heights, 1869, the front of 1915 to 1917 and Comici)",
+            "https://whc.unesco.org/en/list/1237"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gavarnie-falls",
+      "rank": 2501,
+      "group": "gavarnie-falls",
+      "name": "The Great Falls of Gavarnie",
+      "category": "Natural wonders",
+      "anchor": [
+        42.69332,
+        -0.00445
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          238,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1843,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gavarnie-falls",
+            "phase": "hugo"
+          },
+          "caption": "that's Victor Hugo, he's a writer. He says it's nature's Colosseum. He's written it down. He's come all this way on a horse and it reminds him of Rome",
+          "top_m": 109.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cirque_de_Gavarnie (the walls, the fall, Roland's sword and Victor Hugo)",
+            "Builder's estimates: the year and the horse"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gavarnie-falls",
+            "phase": "now"
+          },
+          "caption": "Roland had a sword, and he was dying, and he didn't want anyone to have it, so he hit the mountain with it. The mountain broke. That's the gap, up there. The sword was all right",
+          "top_m": 109.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cirque_de_Gavarnie (the walls, the fall, Roland's sword and Victor Hugo)",
+            "https://whc.unesco.org/en/list/773",
+            "Builder's estimates: the walls and the fall are drawn much smaller than they are; the gap itself isn't drawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "martinsloch",
+      "rank": 2502,
+      "group": "martinsloch",
+      "name": "Martin's Hole, Elm",
+      "category": "Natural wonders",
+      "anchor": [
+        46.89963,
+        9.22242
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          152,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "martinsloch",
+            "phase": "spear"
+          },
+          "caption": "Martin had some sheep, and somebody was pinching one. So he threw his spear, and missed, and it went through the mountain. He said sorry",
+          "top_m": 77.4,
+          "sources": [
+            "https://www.swissinfo.ch/eng/science/out-about-in-switzerland-worshipping-the-sun-in-mountain-village/1669492 (Martin, the sheep thief and the two and a half minutes)",
+            "Builder's estimates: sorry; the story has no date"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "martinsloch",
+            "phase": "now"
+          },
+          "caption": "the sun looks through it, for two and a half minutes, and it lands on the church. It does it in March and it does it in October. And the top of that mountain's older than the bottom. It came from somewhere else, and it's lying on it",
+          "top_m": 77.4,
+          "sources": [
+            "https://unesco-sardona.ch/en/erlebnis/martins-hole-and-tschingelhoerner (the size, the days and the line in the rock)",
+            "https://www.swissinfo.ch/eng/science/out-about-in-switzerland-worshipping-the-sun-in-mountain-village/1669492 (Martin, the sheep thief and the two and a half minutes)",
+            "https://whc.unesco.org/en/list/1179",
+            "Builder's estimates: the beam as you see it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manpupuner",
+      "rank": 2503,
+      "group": "manpupuner",
+      "name": "Manpupuner",
+      "category": "Natural wonders",
+      "anchor": [
+        62.25778,
+        59.29806
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          192,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "manpupuner",
+            "phase": "drum"
+          },
+          "caption": "there were six giants, and they were going to squash everybody. There was a man with a drum, and he turned them to stone. He'd turned himself as well. He's the one over there, he couldn't stop it",
+          "top_m": 42.0,
+          "sources": [
+            "https://www.amusingplanet.com/2015/09/the-manpupuner-rock-formations.html (the giants and the shaman)",
+            "https://en.wikipedia.org/wiki/Manpupuner_rock_formations (seven, 30 to 42 metres)",
+            "Builder's estimates: the drum and the reindeer; the story has no date"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "manpupuner",
+            "phase": "now"
+          },
+          "caption": "there used to be a mountain here, and that's what was left in it. You can't get to it. It's about a week. There's always somebody who's just been",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manpupuner_rock_formations (seven, 30 to 42 metres)",
+            "https://whc.unesco.org/en/list/719",
+            "Builder's estimates: the week"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skocjan-cerkvenik-bridge",
+      "rank": 2504,
+      "group": "skocjan-cerkvenik-bridge",
+      "name": "The Cerkvenik Bridge, Škocjan Caves",
+      "category": "Natural wonders",
+      "anchor": [
+        45.666,
+        13.994
+      ],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [
+          94,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skocjan-cerkvenik-bridge",
+            "phase": "ledge"
+          },
+          "caption": "they've got a hammer each, and a candle. They cut a bit to stand on, and then they stand on it and cut the next bit. They're going to see where the river goes. They never found out",
+          "top_m": 71.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Škocjan_Caves (the channel, 140 metres high, the floods of 100 metres and 1819)",
+            "https://www.park-skocjanske-jame.si/en/read/the-skocjan-caves/technical-heritage (the paths cut in the walls)",
+            "Builder's estimates: the candles, and the ledge being just here"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skocjan-cerkvenik-bridge",
+            "phase": "flood"
+          },
+          "caption": "it's been raining. There's too much river for the hole at the end, so it's filling up, like a bath. It can come up a hundred metres. There were lamps down there",
+          "top_m": 71.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Škocjan_Caves (the channel, 140 metres high, the floods of 100 metres and 1819)",
+            "Builder's estimates: how high it stood here"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skocjan-cerkvenik-bridge",
+            "phase": "now"
+          },
+          "caption": "it's as high as a church on top of a church. They turn the lights on in front of you and off behind you, so it's just you, and it's got a bridge in",
+          "top_m": 71.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Škocjan_Caves (the channel, 140 metres high, the floods of 100 metres and 1819)",
+            "https://www.park-skocjanske-jame.si/en/read/the-skocjan-caves/technical-heritage (the paths cut in the walls)",
+            "https://whc.unesco.org/en/list/390",
+            "Builder's estimates: the lights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baradla-cave",
+      "rank": 2505,
+      "group": "baradla-cave",
+      "name": "The Baradla Cave, Aggtelek",
+      "category": "Natural wonders",
+      "anchor": [
+        48.4716,
+        20.4953
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baradla-cave",
+            "phase": "stone"
+          },
+          "caption": "people live in the front room. They've got pots with a pattern on. They don't go down the back",
+          "top_m": 33.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baradla_Cave (the hall for a thousand, the first people, Imre Vass in 1825)",
+            "Builder's estimates: the pots, and where they sat"
+          ]
+        },
+        {
+          "from": 1825,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baradla-cave",
+            "phase": "vass"
+          },
+          "caption": "he's called Mr Vass, and he's an engineer. He found another five kilometres, because the water was low, and he crawled. He drew a map of it, lying down",
+          "top_m": 33.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baradla_Cave (the hall for a thousand, the first people, Imre Vass in 1825)",
+            "Builder's estimates: the crawling and the lying down"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baradla-cave",
+            "phase": "now"
+          },
+          "caption": "there's a thousand people in there, and it's a concert. It's the right shape for it. It drips, but it's in time",
+          "top_m": 33.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baradla_Cave (the hall for a thousand, the first people, Imre Vass in 1825)",
+            "https://whc.unesco.org/en/list/725",
+            "Builder's estimates: the concert"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vjetrenica-cave",
+      "rank": 2506,
+      "group": "vjetrenica-cave",
+      "name": "Vjetrenica Cave",
+      "category": "Natural wonders",
+      "anchor": [
+        42.8458,
+        17.9839
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          68,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 77,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vjetrenica-cave",
+            "phase": "roman"
+          },
+          "caption": "there's a man in Rome writing about everything there is, and he's put this in. He'd not been. He says there's a hole with a wind in it",
+          "top_m": 11.5,
+          "sources": [
+            "https://vjetrenica.ba/en/cave/history-of-vjetrenica (Pliny)",
+            "https://en.wikipedia.org/wiki/Vjetrenica (the wind, seven kilometres and two hundred sorts of animal)",
+            "Builder's estimates: the sheep, and what he said; that it's this cave he meant is likely, not certain"
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vjetrenica-cave",
+            "phase": "now"
+          },
+          "caption": "it comes out freezing, all summer. There's two hundred sorts of animals in it, and most of them haven't got eyes, there'd be no point. They've got ever such long arms",
+          "top_m": 11.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vjetrenica (the wind, seven kilometres and two hundred sorts of animal)",
+            "https://whc.unesco.org/en/list/1673",
+            "Builder's estimates: most, and the arms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tana-del-re-tiberio",
+      "rank": 2507,
+      "group": "tana-del-re-tiberio",
+      "name": "The Cave of King Tiberius",
+      "category": "Natural wonders",
+      "anchor": [
+        44.25658,
+        11.66455
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          78,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tana-del-re-tiberio",
+            "phase": "cult"
+          },
+          "caption": "the water makes you better, so they bring it presents. It's got lots of tiny cups. You couldn't get a drink out of one. That's not what it's about",
+          "top_m": 30.0,
+          "sources": [
+            "https://showcaves.com/english/it/showcaves/ReTiberio.html (the families of 1944 to 1945, the healing water and the sixty metres)",
+            "Builder's estimates: the cups are from memory of what was dug up, and need a source"
+          ]
+        },
+        {
+          "from": 1944,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tana-del-re-tiberio",
+            "phase": "front"
+          },
+          "caption": "there's a war, and it's got as far as that river and stopped. So everybody's moved in here. It's twelve degrees. They've brought the cow",
+          "top_m": 30.0,
+          "sources": [
+            "https://showcaves.com/english/it/showcaves/ReTiberio.html (the families of 1944 to 1945, the healing water and the sixty metres)",
+            "Builder's estimates: the cow and the washing"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tana-del-re-tiberio",
+            "phase": "now"
+          },
+          "caption": "the hill's made of what they put on your leg when it's broken. It's where the sea dried up. It came back, and dried up again, and it did it over and over, and then it stopped coming",
+          "top_m": 30.0,
+          "sources": [
+            "https://showcaves.com/english/it/showcaves/ReTiberio.html (the families of 1944 to 1945, the healing water and the sixty metres)",
+            "https://whc.unesco.org/en/list/1692",
+            "Builder's estimates: the leg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "madriu-orri",
+      "rank": 2508,
+      "group": "madriu-orri",
+      "name": "A Shepherd's Hut, Madriu Valley",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        42.49746,
+        1.57251
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1776,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madriu-orri",
+            "phase": "cheese"
+          },
+          "caption": "he lives in that all summer, and it's mostly cheese. It's stones, and a lawn on top. If it leaks he moves the lawn",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Madriu-Perafita-Claror_Valley (the huts with turf roofs, the cheese, the forge and no road)",
+            "Builder's estimates: moving the lawn, and that this hut stood just here"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "madriu-orri",
+            "phase": "now"
+          },
+          "caption": "it's nearly a tenth of Andorra, and there's no road in it. Everybody owns it. You'd think somebody'd say, shall we have a road, and they did, and everybody said no",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Madriu-Perafita-Claror_Valley (the huts with turf roofs, the cheese, the forge and no road)",
+            "https://whc.unesco.org/en/list/1160",
+            "Builder's estimates: the asking"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laponia-reindeer",
+      "rank": 2509,
+      "group": "laponia-reindeer",
+      "name": "A Reindeer Fence, Laponia",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        67.1345,
+        18.236
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          98,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "laponia-reindeer",
+            "phase": "winter"
+          },
+          "caption": "they're going down to the woods, because there's food under the snow there, and they can smell it. So the people are going too. They've got the house on a sledge",
+          "top_m": 6.2,
+          "sources": [
+            "https://www.arcticsweden.com/stories/world-heritage-laponia/ (nine Sami communities, and the reindeer finding their own way)",
+            "Builder's estimates: the sledge and the huts"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "laponia-reindeer",
+            "phase": "now"
+          },
+          "caption": "they've come back on their own. They go round and round, and you've got to spot your ears. They've all got a bit cut out, and it's a different bit for everybody, and it's like reading, but it's running",
+          "top_m": 6.2,
+          "sources": [
+            "https://www.arcticsweden.com/stories/world-heritage-laponia/ (nine Sami communities, and the reindeer finding their own way)",
+            "https://laponia.nu/en/det-saami-culture-within-the-world-heritage-site/reindeer/ (the marks cut in the calves' ears in summer)",
+            "https://whc.unesco.org/en/list/774",
+            "Builder's estimates: the fence is a made-up one"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -5353,6 +5353,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1985, the singers; the source only says tax breaks; at 2017, the tower's shape and height.
 
+### The Sphinx, Jungfraujoch (rank 2499)
+
+* Guesses and notes: at 1908, the hut, and where the spoil came out; at 1937, the house's exact shape.
+
+### The Three Peaks of Lavaredo (rank 2500)
+
+* Guesses and notes: at 1916, the cold, and which holes; at 1933, how they slept; one source says two days and the other three.
+
+### The Great Falls of Gavarnie (rank 2501)
+
+* Guesses and notes: at 1843, the year and the horse; at 1997, the walls and the fall are drawn much smaller than they are; the gap itself isn't drawn.
+
+### Martin's Hole, Elm (rank 2502)
+
+* Guesses and notes: at 1450, sorry; the story has no date; at 2008, the beam as you see it.
+
+### Manpupuner (rank 2503)
+
+* Guesses and notes: at 1450, the drum and the reindeer; the story has no date; at 1995, the week.
+
+### The Cerkvenik Bridge, Škocjan Caves (rank 2504)
+
+* Guesses and notes: at 1890, the candles, and the ledge being just here; at 1963, how high it stood here; at 1986, the lights.
+
+### The Baradla Cave, Aggtelek (rank 2505)
+
+* Guesses and notes: at 5000 BCE, the pots, and where they sat; at 1825, the crawling and the lying down; at 1995, the concert.
+
+### Vjetrenica Cave (rank 2506)
+
+* Guesses and notes: at 77 CE, the sheep, and what he said; that it's this cave he meant is likely, not certain; at 2024, most, and the arms.
+
+### The Cave of King Tiberius (rank 2507)
+
+* Guesses and notes: at 400 BCE, the cups are from memory of what was dug up, and need a source; at 1944, the cow and the washing; at 2023, the leg.
+
+### A Shepherd's Hut, Madriu Valley (rank 2508)
+
+* Guesses and notes: at 1776, moving the lawn, and that this hut stood just here; at 2004, the asking.
+
+### A Reindeer Fence, Laponia (rank 2509)
+
+* Guesses and notes: at 1600, the sledge and the huts; at 1996, the fence is a made-up one.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

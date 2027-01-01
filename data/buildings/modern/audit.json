@@ -41817,17 +41817,219 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-jungfraujoch-sphinx": {
+      "first_pack": 5470,
+      "packs": 1,
+      "buildings": 150,
+      "heights": {
+        "reported": 66,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 60,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tre-cime-di-lavaredo": {
+      "first_pack": 5471,
+      "packs": 1,
+      "buildings": 122,
+      "heights": {
+        "reported": 0,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 106,
+        "default": 8,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gavarnie-falls": {
+      "first_pack": 5472,
+      "packs": 1,
+      "buildings": 158,
+      "heights": {
+        "reported": 69,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 65,
+        "default": 18
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-martinsloch": {
+      "first_pack": 5473,
+      "packs": 1,
+      "buildings": 749,
+      "heights": {
+        "reported": 433,
+        "floors": 33,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 220,
+        "default": 66
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-manpupuner": {
+      "first_pack": 5474,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-skocjan-cerkvenik-bridge": {
+      "first_pack": 5475,
+      "packs": 1,
+      "buildings": 2975,
+      "heights": {
+        "reported": 3,
+        "floors": 62,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2860,
+        "default": 50,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-baradla-cave": {
+      "first_pack": 5476,
+      "packs": 1,
+      "buildings": 1566,
+      "heights": {
+        "reported": 0,
+        "floors": 18,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1527,
+        "default": 21
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-vjetrenica-cave": {
+      "first_pack": 5477,
+      "packs": 1,
+      "buildings": 735,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 726,
+        "default": 9
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tana-del-re-tiberio": {
+      "first_pack": 5478,
+      "packs": 1,
+      "buildings": 3877,
+      "heights": {
+        "reported": 2145,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1679,
+        "default": 58
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 6,
+        "fitted": 3,
+        "wings": 13
+      }
+    },
+    "model-madriu-orri": {
+      "first_pack": 5479,
+      "packs": 1,
+      "buildings": 3429,
+      "heights": {
+        "reported": 1783,
+        "floors": 263,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1440,
+        "default": 53,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 52,
+        "conflicts": 42,
+        "fitted": 29,
+        "wings": 140
+      }
+    },
+    "model-laponia-reindeer": {
+      "first_pack": 5480,
+      "packs": 1,
+      "buildings": 9,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 66657393,
-  "records": 67803212,
-  "bytes": 586922826,
+  "buildings": 66671164,
+  "records": 67817111,
+  "bytes": 587047980,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 388635,
-    "conflicts": 136896,
-    "fitted": 104054,
-    "wings": 485002
+    "large": 388716,
+    "conflicts": 136946,
+    "fitted": 104088,
+    "wings": 485161
   }
 }

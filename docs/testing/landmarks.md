@@ -1398,6 +1398,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2496 | Skageflå, Geirangerfjord, 62.11049, 7.12108 | From 1855: a farm on a ledge over a deep fjord. From 2005: the same with visitors. |
 | 2497 | Skuleberget, the High Coast, 63.07374, 18.35079 | From 8000 BCE: a small island in an icy sea. From 1650: a cliff with a cave and robbers. From 2000: climbers on iron rungs. |
 | 2498 | The Flow Country, Forsinard, 58.357, -3.91 | From 1985: dark pools in a bog with rows of planted trees. From 2017: the trees gone and a wooden lookout. |
+| 2499 | The Sphinx, Jungfraujoch, 46.54766, 7.98541 | From 1908: a snowy pass with men digging a tunnel. From 1937: a steel and glass house with a dome on a rock. |
+| 2500 | The Three Peaks of Lavaredo, 46.6187, 12.3028 | From 1916: three huge rock towers with trenches and soldiers. From 1933: a climber on the middle one. From 1991: visitors. |
+| 2501 | The Great Falls of Gavarnie, 42.69332, -0.00445 | From 1843: a ring of cliffs in steps with a tall waterfall, and a man on a mule. From 1997: the same with visitors. |
+| 2502 | Martin's Hole, Elm, 46.89963, 9.22242 | From 1450: a wall of rock with a hole through it, and a shepherd. From 2008: a beam of sun through the hole. |
+| 2503 | Manpupuner, 62.25778, 59.29806 | From 1450: seven tall stones on a flat hill with people and a drum. From 1995: the same with a helicopter or visitors. |
+| 2504 | The Cerkvenik Bridge, Škocjan Caves, 45.666, 13.994 | From 1890: a deep gorge in a cave with a path on a ledge. From 1963: brown water half way up it. From 1986: a thin bridge high over the river. |
+| 2505 | The Baradla Cave, Aggtelek, 48.4716, 20.4953 | From 5000 BCE: a cave with a fire and stone pillars. From 1825: a man with a torch and a notebook. From 1995: rows of seats for a concert. |
+| 2506 | Vjetrenica Cave, 42.8458, 17.9839 | From 77 CE: a low cave mouth blowing a man's cloak. From 2024: a gate and visitors. |
+| 2507 | The Cave of King Tiberius, 44.25658, 11.66455 | From 400 BCE: a cave in a white cliff with people and pots. From 1944: soldiers in it. From 2023: visitors. |
+| 2508 | A Shepherd's Hut, Madriu Valley, 42.49746, 1.57251 | From 1776: a round stone hut with turf on it and sheep in a pen. From 2004: the hut with horses and walkers. |
+| 2509 | A Reindeer Fence, Laponia, 67.1345, 18.236 | From 1600: tents and reindeer in snow. From 1996: a long fence with reindeer and snow scooters. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

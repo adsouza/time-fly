@@ -176,6 +176,7 @@ use std::sync::LazyLock;
 /// Caves, painted rocks and island towns of Spain and Gibraltar: 2470–2477.
 /// Monasteries, castles and vineyards of Portugal: 2478–2488.
 /// Cliffs, rocks and bogs from Ireland to Corsica: 2489–2498.
+/// Peaks, falls and caves from the Jungfrau to Lapland: 2499–2509.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

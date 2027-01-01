@@ -44,6 +44,7 @@ mod rhine;
 mod romans;
 mod rumelia;
 mod rus;
+mod scree;
 mod sund;
 mod svea;
 mod tatra;
@@ -85,6 +86,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| cueva::build(s, id))
         .or_else(|| azulejo::build(s, id))
         .or_else(|| klint::build(s, id))
+        .or_else(|| scree::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

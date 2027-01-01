@@ -1825,6 +1825,12 @@ Giorgio, Meride; Knudeklint, Fur; Skageflå, Geirangerfjord; Skuleberget, the Hi
 Forsinard. All ten are in one module. The models are in
 [`world/klint/`](../../crates/timefly_landmarks_frangistan/src/world/klint/mod.rs).
 
+**Peaks, falls and caves from the Jungfrau to Lapland (ranks 2499 to 2509)** is the ninety-eighth group: The Sphinx,
+Jungfraujoch; The Three Peaks of Lavaredo; The Great Falls of Gavarnie; Martin's Hole, Elm; Manpupuner; The Cerkvenik
+Bridge, Škocjan Caves; The Baradla Cave, Aggtelek; Vjetrenica Cave; The Cave of King Tiberius; A Shepherd's Hut,
+Madriu Valley; and A Reindeer Fence, Laponia. All eleven are in one module. The models are in
+[`world/scree/`](../../crates/timefly_landmarks_frangistan/src/world/scree/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
