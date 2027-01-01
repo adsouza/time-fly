@@ -106,6 +106,7 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
         | P::KansaiTerminal(_)
         | P::OilRig(_)
         | P::Armory(_)
+        | P::CastleFort(_)
         | P::PowerPlant(_)
         | P::Stadium(_)
         | P::Colosseum(_)
