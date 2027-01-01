@@ -223487,6 +223487,891 @@
           ]
         }
       ]
+    },
+    {
+      "id": "velho-airao",
+      "outside_city": true,
+      "rank": 2333,
+      "group": "velho-airao",
+      "name": "Velho Airão, Rio Negro",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -1.92818,
+        -61.37923
+      ],
+      "yaw_deg": 259,
+      "footprint": {
+        "rect": [
+          362,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "velho-airao",
+            "phase": "quiet"
+          },
+          "caption": "the river's the colour of tea, because of leaves. It comes up into the trees every year, a long way up, and the fish swim about in the branches eating fruit. The dolphins are pink. I don't know if they know",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Velho_Air%C3%A3o (founded in 1694, the rubber years, bankrupt after 1945, and the last person gone in 1985)",
+            "Builder's estimates: the shore's shape, each tree and dolphin; the year"
+          ]
+        },
+        {
+          "from": 1694,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "velho-airao",
+            "phase": "village"
+          },
+          "caption": "there are some priests, and they've made a village, and asked everybody to come and be in it. It's very hot for a coat that long",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Velho_Air%C3%A3o (founded in 1694, the rubber years, bankrupt after 1945, and the last person gone in 1985)",
+            "Builder's estimates: the houses and the priests' house"
+          ]
+        },
+        {
+          "from": 1879,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "velho-airao",
+            "phase": "rubber"
+          },
+          "caption": "there's a tree that bleeds, and everybody wants it, for tyres. So there are big houses all of a sudden, with bricks that came from Portugal in a boat. The people who find the trees don't live in those ones",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Velho_Air%C3%A3o (founded in 1694, the rubber years, bankrupt after 1945, and the last person gone in 1985)",
+            "Builder's estimates: the houses' look, the pier and the steamer"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "velho-airao",
+            "phase": "going"
+          },
+          "caption": "nobody wants it now. It grows somewhere else, in rows. Everybody's moving down the river, a boat at a time. They say it was ants",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Velho_Air%C3%A3o (founded in 1694, the rubber years, bankrupt after 1945, and the last person gone in 1985)",
+            "https://portalamazonia.com/estados/amazonas/conheca-a-historia-de-airao-velho-e-a-lenda-das-formigas-de-fogo-no-amazonas (the story about the ants)",
+            "Builder's estimates: how the houses looked by then"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "velho-airao",
+            "phase": "ruins"
+          },
+          "caption": "the last one's gone. The trees have come in to see. They've sat down on the walls, and put their feet over",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Velho_Air%C3%A3o (founded in 1694, the rubber years, bankrupt after 1945, and the last person gone in 1985)",
+            "Builder's estimates: which walls are left"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "velho-airao",
+            "phase": "kept"
+          },
+          "caption": "there's somebody here who sweeps. It's a whole town, and he does it with a broom, every morning, and in the afternoon the leaves come down again. He says that's all right",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Velho_Air%C3%A3o (founded in 1694, the rubber years, bankrupt after 1945, and the last person gone in 1985)",
+            "https://whc.unesco.org/en/list/998",
+            "Builder's estimates: his house, and who's visiting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voltzberg",
+      "outside_city": true,
+      "rank": 2334,
+      "group": "voltzberg",
+      "name": "The Voltzberg, Suriname",
+      "category": "Natural landmarks",
+      "anchor": [
+        4.6775,
+        -56.18417
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          862,
+          762
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "voltzberg",
+            "phase": "quiet"
+          },
+          "caption": "it's one stone. It came up from underneath, and it's still warm at bedtime. There are orange birds at the bottom with half a plate on their heads, and they do a dance, and nobody's allowed to laugh",
+          "top_m": 239.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Voltzberg (240 m, in the paper in 1933, and on the money)",
+            "https://whc.unesco.org/en/list/1017",
+            "Builder's estimates: its exact shape, each tree and bird; the year"
+          ]
+        },
+        {
+          "from": 1933,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "voltzberg",
+            "phase": "paper"
+          },
+          "caption": "it's been in the newspaper. I don't think it reads them",
+          "top_m": 239.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Voltzberg (240 m, in the paper in 1933, and on the money)",
+            "Builder's estimates: the people on the top and their tent; I don't know who was first"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "voltzberg",
+            "phase": "walk"
+          },
+          "caption": "you walk through the woods for three hours, and then you walk up it, on your hands a bit. At the top you can see the whole of the forest, right to the edge, and there's nothing in it. I mean there's everything in it",
+          "top_m": 239.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Voltzberg (240 m, in the paper in 1933, and on the money)",
+            "https://whc.unesco.org/en/list/1017",
+            "Builder's estimates: how long it takes, and who's gone up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chiribiquete",
+      "outside_city": true,
+      "rank": 2335,
+      "group": "chiribiquete",
+      "name": "The Painted Rocks, Chiribiquete",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        0.52014,
+        -72.8274
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          662,
+          562
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "chiribiquete",
+            "phase": "painters"
+          },
+          "caption": "they're doing jaguars. There's a ladder. They've got red, and they've got the rain off, and they've got as long as they like. There are seventy-five thousand pictures, and somebody's just thought of another one",
+          "top_m": 95.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chiribiquete_National_Park (more than 75,000 pictures under 60 overhangs, painted until the sixteenth century, first photographed in 1986, and people who live there and aren't to be met)",
+            "Builder's estimates: this rock, each picture and ladder, and who's painting; how old the first ones are isn't agreed; the year"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chiribiquete",
+            "phase": "empty"
+          },
+          "caption": "they've put the ladders away. The jaguars are still going the same way, very slowly",
+          "top_m": 95.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chiribiquete_National_Park (more than 75,000 pictures under 60 overhangs, painted until the sixteenth century, first photographed in 1986, and people who live there and aren't to be met)",
+            "Builder's estimates: the year. Some may have been painted since"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chiribiquete",
+            "phase": "seen"
+          },
+          "caption": "there was a storm, and an aeroplane went round it the long way, and somebody looked out, and there were tables. Great big ones, all through the forest, that weren't on the map",
+          "top_m": 95.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chiribiquete_National_Park (more than 75,000 pictures under 60 overhangs, painted until the sixteenth century, first photographed in 1986, and people who live there and aren't to be met)",
+            "https://whc.unesco.org/en/list/1174",
+            "Builder's estimates: the aeroplane"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chiribiquete",
+            "phase": "left"
+          },
+          "caption": "you're not allowed to go. There are people living in there who haven't said hello to anybody, and they'd like not to. So I didn't look. I just told you about the rock",
+          "top_m": 95.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chiribiquete_National_Park (more than 75,000 pictures under 60 overhangs, painted until the sixteenth century, first photographed in 1986, and people who live there and aren't to be met)",
+            "https://whc.unesco.org/en/list/1174"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcoiris-falls",
+      "outside_city": true,
+      "rank": 2336,
+      "group": "arcoiris-falls",
+      "name": "The Arcoíris Falls, Huanchaca",
+      "category": "Natural landmarks",
+      "anchor": [
+        -13.7802,
+        -60.9457
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          562,
+          502
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "arcoiris-falls",
+            "phase": "quiet"
+          },
+          "caption": "it goes over the edge without looking. There's a rainbow at the bottom that comes out when the sun does. It's got all of them in, and they always line up the same. I sat on the yellow",
+          "top_m": 113.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Noel_Kempff_Mercado_National_Park (88 m, Fawcett in 1908, The Lost World, and the park of 1979)",
+            "https://wondermondo.com/arcoiris-falls (the place, the height and the width)",
+            "Builder's estimates: the cliff's bend, the pool and each tree; the year"
+          ]
+        },
+        {
+          "from": 1908,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "arcoiris-falls",
+            "phase": "map"
+          },
+          "caption": "that's Colonel Fawcett. He's meant to be drawing a line for Bolivia. He's looking up at the top and wondering what's still up there. He's going to tell a friend, and the friend's going to put dinosaurs",
+          "top_m": 113.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Noel_Kempff_Mercado_National_Park (88 m, Fawcett in 1908, The Lost World, and the park of 1979)",
+            "Builder's estimates: that he came to this fall; he was at the foot of the same cliffs. The boat and the tent"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "arcoiris-falls",
+            "phase": "park"
+          },
+          "caption": "it's a park now, and hardly anybody can get to it. You have to come in a small aeroplane and then a boat. It's ever so loud when you're there, and then you go home, and it still is, and you're not there",
+          "top_m": 113.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Noel_Kempff_Mercado_National_Park (88 m, Fawcett in 1908, The Lost World, and the park of 1979)",
+            "https://whc.unesco.org/en/list/967",
+            "Builder's estimates: the lookout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pantanal-jabiru",
+      "outside_city": true,
+      "rank": 2337,
+      "group": "pantanal-jabiru",
+      "name": "The Jabiru's Nest, Pantanal",
+      "category": "Natural landmarks",
+      "anchor": [
+        -17.8313,
+        -57.55378
+      ],
+      "yaw_deg": 243,
+      "footprint": {
+        "rect": [
+          442,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "pantanal-jabiru",
+            "phase": "quiet"
+          },
+          "caption": "it's a field, and then it rains somewhere else, and in a few weeks it's a lake. So everybody here can do both. That bird's as high as a person, and its nest's as big as a bed, and it can't sing. It claps",
+          "top_m": 19.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pantanal_Matogrossense_National_Park (the park of 1981 and its animals)",
+            "https://whc.unesco.org/en/list/999",
+            "Builder's estimates: each pool, tree and animal; the year"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pantanal-jabiru",
+            "phase": "cows"
+          },
+          "caption": "there are more cows than anything, and they're up to their tummies, eating the lake. The caimans lie with their mouths open. They're not being rude, they're too hot",
+          "top_m": 19.9,
+          "sources": [
+            "https://whc.unesco.org/en/list/999",
+            "Builder's estimates: the farmhouse, how many cows, and the year"
+          ]
+        },
+        {
+          "from": 1981,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pantanal-jabiru",
+            "phase": "park"
+          },
+          "caption": "the cows have gone home and it's a park. There's a jaguar, there. No, there. It's the same colour as the light. It swims, too. It isn't like other cats, it hasn't been told",
+          "top_m": 19.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pantanal_Matogrossense_National_Park (the park of 1981 and its animals)",
+            "https://whc.unesco.org/en/list/999",
+            "Builder's estimates: where it's sitting, and who's in the boat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "emas-mounds",
+      "outside_city": true,
+      "rank": 2338,
+      "group": "emas-mounds",
+      "name": "The Lit-Up Hills, Emas",
+      "category": "Natural landmarks",
+      "anchor": [
+        -18.1229,
+        -52.9089
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          462,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "emas-mounds",
+            "phase": "quiet"
+          },
+          "caption": "every one of those is a house, and there are a million people in it, all the size of rice. And somebody else has moved into the outside wall, with a green light on, and leaves the door open. It's a beetle, when it's little. The flies come to see, and that's supper",
+          "top_m": 7.2,
+          "sources": [
+            "https://www.atlasobscura.com/places/glowing-termite-mounds-of-emas-national-park (the mounds and their lights)",
+            "https://agencia.fapesp.br/50536 (the beetles at Emas, and fewer of them)",
+            "Builder's estimates: each hill; the lights only come on at night, early in the rains, and are drawn by day; the year"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "emas-mounds",
+            "phase": "park"
+          },
+          "caption": "it's beans now, right up to the edge, and then it isn't. The anteater's got a nose like a straw and a tail like a broom. It does a bit of a house, and then it goes on to the next, so there's always some left",
+          "top_m": 7.2,
+          "sources": [
+            "https://agencia.fapesp.br/50536 (the beetles at Emas, and fewer of them)",
+            "https://whc.unesco.org/en/list/1035",
+            "Builder's estimates: where the beans begin, and that they'd come so far by then; the biggest hill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barra-velha",
+      "outside_city": true,
+      "rank": 2339,
+      "group": "barra-velha",
+      "name": "Barra Velha, the Discovery Coast",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -16.86483,
+        -39.1428
+      ],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "barra-velha",
+            "phase": "quiet"
+          },
+          "caption": "there's a beach, and there's a hill a long way behind it, like a hat somebody's put down. Nobody's discovered it. I mean, they live here",
+          "top_m": 22.1,
+          "sources": [
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the shore's shape, each tree and person; the year"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barra-velha",
+            "phase": "ships"
+          },
+          "caption": "there are some ships. They saw the hill first, from right out there. They've given somebody a red hat, and somebody's given them a hat with feathers. That's the best bit. I'd have stopped there",
+          "top_m": 22.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monte_Pascoal (seen from the ships on 22 April 1500)",
+            "Builder's estimates: that it was on this beach: they came in a little way up the coast. The hats are in a letter one of them sent home"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barra-velha",
+            "phase": "after"
+          },
+          "caption": "they've gone up the coast to make a town. The people here are keeping back from the beach a bit",
+          "top_m": 22.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monte_Pascoal (seen from the ships on 22 April 1500)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1861,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barra-velha",
+            "phase": "village"
+          },
+          "caption": "all the people who lived in the woods have been told to come and live in one place, whether they were friends or not. They've made it a nice one",
+          "top_m": 22.1,
+          "sources": [
+            "https://pib.socioambiental.org/en/Povo:Patax%C3%B3 (Barra Velha, 1767 or 1861, what was done to it in 1951, the four houses of 1957, and the park taken back in 1999)",
+            "Builder's estimates: the houses and where they stood; there may have been a village since 1767"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barra-velha",
+            "phase": "few"
+          },
+          "caption": "some policemen came and burned it all down. It was somebody else they were cross with. Everybody ran off into the woods. Then one family came back, and they've made four houses, right in the same place",
+          "top_m": 22.1,
+          "sources": [
+            "https://pib.socioambiental.org/en/Povo:Patax%C3%B3 (Barra Velha, 1767 or 1861, what was done to it in 1951, the four houses of 1957, and the park taken back in 1999)",
+            "Builder's estimates: where the four stood; the fire was in 1951"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barra-velha",
+            "phase": "now"
+          },
+          "caption": "they've got their hill back. They went up and told everybody it was theirs, and it was. There's a round house with a roof like a hat, and it's for school, and it's in their own language",
+          "top_m": 22.1,
+          "sources": [
+            "https://pib.socioambiental.org/en/Povo:Patax%C3%B3 (Barra Velha, 1767 or 1861, what was done to it in 1951, the four houses of 1957, and the park taken back in 1999)",
+            "https://whc.unesco.org/en/list/892",
+            "Builder's estimates: the houses and the round ones, and what they're for"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "superagui",
+      "outside_city": true,
+      "rank": 2340,
+      "group": "superagui",
+      "name": "Superagüi, the Gold Monkeys",
+      "category": "Natural landmarks",
+      "anchor": [
+        -25.45744,
+        -48.24711
+      ],
+      "yaw_deg": 141,
+      "footprint": {
+        "rect": [
+          342,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "superagui",
+            "phase": "quiet"
+          },
+          "caption": "the trees are standing on tiptoe in the mud. There's somebody small and gold in that one, with a black face, eating a flower",
+          "top_m": 27.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Superag%C3%BCi_National_Park (the Swiss colony of 1852 and the villages)",
+            "https://en.wikipedia.org/wiki/Superagui_lion_tamarin (nobody had written it down until 1990)",
+            "Builder's estimates: the shore's shape, each tree and parrot; the year"
+          ]
+        },
+        {
+          "from": 1852,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "superagui",
+            "phase": "colony"
+          },
+          "caption": "some people have come from Switzerland. There aren't any hills. One of them's painting it, so as to send it home, and they won't believe him about the parrots",
+          "top_m": 27.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Superag%C3%BCi_National_Park (the Swiss colony of 1852 and the villages)",
+            "https://en.wikipedia.org/wiki/William_Michaud (who lived here and painted it)",
+            "Builder's estimates: the houses, and where he's standing"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "superagui",
+            "phase": "fishing"
+          },
+          "caption": "they've all learnt to fish. They dance on Saturdays in wooden shoes, so the floor's one of the instruments. The gold ones come to the edge of the trees and listen",
+          "top_m": 27.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Superag%C3%BCi_National_Park (the Swiss colony of 1852 and the villages)",
+            "Builder's estimates: the houses, the nets and the year; the dance is called fandango"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "superagui",
+            "phase": "gold"
+          },
+          "caption": "somebody's just noticed them. There are only a few hundred, and they've been in that tree the whole time. The people here said, oh, yes, those",
+          "top_m": 27.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Superagui_lion_tamarin (nobody had written it down until 1990)",
+            "https://whc.unesco.org/en/list/893",
+            "Builder's estimates: the houses, and that you'd see them so near"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alerce-abuelo",
+      "outside_city": true,
+      "rank": 2341,
+      "group": "alerce-abuelo",
+      "name": "El Abuelo, Los Alerces",
+      "category": "Natural landmarks",
+      "anchor": [
+        -42.61047,
+        -71.89044
+      ],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "alerce-abuelo",
+            "phase": "seedling"
+          },
+          "caption": "it's that one. No, down. It's as high as your knee, and it's thirty. It doesn't do things quickly",
+          "top_m": 63.9,
+          "sources": [
+            "https://www.rionegro.com.ar/?p=3863362 (57 m, 2,620 years, the notch the loggers cut, and the way there)",
+            "Builder's estimates: how high it was; its age is about 2,620 years"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alerce-abuelo",
+            "phase": "young"
+          },
+          "caption": "it's a thousand, and it's hardly started. I came to see how it was, and it hadn't noticed I'd been away",
+          "top_m": 63.9,
+          "sources": [
+            "https://www.rionegro.com.ar/?p=3863362 (57 m, 2,620 years, the notch the loggers cut, and the way there)",
+            "Builder's estimates: how high it was by then; the year"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alerce-abuelo",
+            "phase": "tall"
+          },
+          "caption": "it's as high as nineteen people and they'd all have to be good at it. The top bit's in tomorrow",
+          "top_m": 63.9,
+          "sources": [
+            "https://www.rionegro.com.ar/?p=3863362 (57 m, 2,620 years, the notch the loggers cut, and the way there)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1920,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alerce-abuelo",
+            "phase": "notch"
+          },
+          "caption": "some men have come to cut down trees for roofs. They took a piece out of it to see, and looked at it, and it was twisty inside. So they said it was no good. It's still no good. It's wonderful",
+          "top_m": 63.9,
+          "sources": [
+            "https://www.rionegro.com.ar/?p=3863362 (57 m, 2,620 years, the notch the loggers cut, and the way there)",
+            "Builder's estimates: the year, the logs and the boat"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alerce-abuelo",
+            "phase": "walk"
+          },
+          "caption": "you come on a boat, and then you walk, and everybody goes quiet without being asked. It's called Grandfather. You can put your hand on the bit where they had a look",
+          "top_m": 63.9,
+          "sources": [
+            "https://www.rionegro.com.ar/?p=3863362 (57 m, 2,620 years, the notch the loggers cut, and the way there)",
+            "https://en.wikipedia.org/wiki/Los_Alerces_National_Park (the park of 1937 and the boats on Lake Menéndez)",
+            "https://whc.unesco.org/en/list/1526",
+            "Builder's estimates: the path's way and the boat; nobody may touch it now, there's a rail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casa-del-arbol",
+      "outside_city": true,
+      "rank": 2342,
+      "group": "casa-del-arbol",
+      "name": "The Swing, Sangay",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -1.418696,
+        -78.426419
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "casa-del-arbol",
+            "phase": "quiet"
+          },
+          "caption": "there's a tree on the edge, and then there's the edge. And over there's a volcano, having a lie in",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tungurahua (awake again in 1999)",
+            "Builder's estimates: the hill's shape and each tree; the year"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "casa-del-arbol",
+            "phase": "cows"
+          },
+          "caption": "the cows here are all a bit longer on one side",
+          "top_m": 45.0,
+          "sources": [
+            "Builder's estimates: the cows, and the year"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "casa-del-arbol",
+            "phase": "swing"
+          },
+          "caption": "it woke up. So Mr Sánchez built a house in the tree, to sit and watch it, and tell everybody if it did anything. Then he put a swing on, for when it wasn't. You go right out over nothing, and it's a long nothing, and then you come back",
+          "top_m": 45.0,
+          "sources": [
+            "https://happygringo.com/blog/swing-at-the-end-of-the-world/ (Carlos Sánchez, who built it to watch the volcano)",
+            "https://en.wikipedia.org/wiki/Tungurahua (awake again in 1999)",
+            "https://whc.unesco.org/en/list/260",
+            "Builder's estimates: the year; the house was first and the swing later. It's just outside the park. There's a rail and a strap that aren't drawn"
+          ]
+        }
+      ]
     }
   ]
 }

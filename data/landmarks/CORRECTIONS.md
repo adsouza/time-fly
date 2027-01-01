@@ -4144,6 +4144,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Only the first lake is drawn. The farm's place, its years and the exact way of the raised path are guesses.
 
+### Velho Airão, Rio Negro (rank 2333)
+
+* The town is put at a clearing on the river bank beside the hamlet the map calls Velho Airão; which of its walls stand is a guess, and so are the houses, the pier and the steamer. The story of the ants is a story.
+
+### The Voltzberg, Suriname (rank 2334)
+
+* The dome is drawn from its height and its shape in descriptions; its exact outline is a guess. The path and who is on it are guesses.
+
+### The Painted Rocks, Chiribiquete (rank 2335)
+
+* No painted shelter is shown at its real place, on purpose: this rock is one of the mapped bare ones, with an overhang made up for it. The pictures copy none of the real ones. Peoples who don't want to be met live here, so nobody is drawn after 1600.
+
+### The Arcoíris Falls, Huanchaca (rank 2336)
+
+* Fawcett was at the foot of these cliffs in 1908, but nobody says he came to this fall. The lookout, the tent and the boat are guesses.
+
+### The Jabiru's Nest, Pantanal (rank 2337)
+
+* The nest, the pools and the farmhouse are guesses. The place is the airfield and the few houses at Acurizal, beside the national park. Fires burned much of it in 2020, which is not shown.
+
+### The Lit-Up Hills, Emas (rank 2338)
+
+* The lights come on only at night at the start of the rains, and are drawn at every hour. The biggest hill is larger than most real ones. Where the fields begin is a guess.
+
+### Barra Velha, the Discovery Coast (rank 2339)
+
+* The ships of 1500 anchored a little further north. The year of the village is given as 1767 or 1861. The houses and the round roofs are guesses.
+
+### Superagüi, the Gold Monkeys (rank 2340)
+
+* The monkeys live in the forest behind and are not seen from the village. The Swiss colony stood on another shore of the same peninsula, so its houses are not at their real place.
+
+### El Abuelo, Los Alerces (rank 2341)
+
+* The age is a count from a core, about 2,620 years. How tall the tree was at each date is a guess. The rail round it is not drawn.
+
+### The Swing, Sangay (rank 2342)
+
+* The house stands just outside the national park. The year it was built is a guess, and the rail and the strap of the swing are not drawn.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

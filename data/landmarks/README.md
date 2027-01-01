@@ -1660,6 +1660,12 @@ Island, Ball's Pyramid by Lord Howe Island, the north beach of Henderson, Ushako
 Pirámides on Península Valdés and the Five Lakes of Shiretoko. All ten are in one module. The models are in
 [`world/chill/`](../../crates/timefly_landmarks_southeast_asia/src/world/chill/mod.rs).
 
+**Amazon and Atlantic forest (ranks 2333 to 2342)** is the seventieth group: The ruined town of Velho Airão on the Rio
+Negro, the Voltzberg in Suriname, the painted rocks of Chiribiquete, the Arcoíris falls in Noel Kempff Mercado, a
+jabiru's nest in the Pantanal, the termite hills of Emas, Barra Velha on the Discovery Coast, Superagüi and its gold
+monkeys, the old alerce of Lake Menéndez and the swing above Baños. All ten are in one module. The models are in
+[`world/selva/`](../../crates/timefly_landmarks_americas/src/world/selva/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
