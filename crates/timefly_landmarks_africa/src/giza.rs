@@ -219,9 +219,8 @@ fn khufu(p: &Pyramid, interior: KhufuInterior, lod: Lod) -> Model {
             true,
         );
     }
-    cap(m.part(CORE), 0.0, Vec2::splat(half), false);
-
     if lod == Lod::Mid {
+        cap(m.part(CORE), 0.0, Vec2::splat(half), false);
         // Dark portal markers on the north (+x) face so entrances read from mid distance.
         let b = m.finished_part(Finish::Matte, [28, 22, 18]);
         for &[z0, z1, y0, y1] in &openings {

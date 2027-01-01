@@ -219,3 +219,100 @@ fn dive_onto_khufu_exterior_never_enters_the_interior() {
         }
     }
 }
+
+#[test]
+fn fly_loops_subterranean_chamber_and_well_shaft() {
+    for (year, x_out) in [(26, 118.0), (2026, 116.0)] {
+        let mut visit = Visit::new(year, Vec3::new(x_out, 18.2, Z_MAIN));
+        let way = [
+            Vec3::new(92.0, 18.2, Z_MAIN),
+            Vec3::new(72.5, 8.45, Z_MAIN),
+            Vec3::new(70.2, 8.45, Z_MAIN),
+            Vec3::new(70.2, 4.8, Z_MAIN),
+            Vec3::new(68.0, 4.8, Z_MAIN),
+            Vec3::new(39.5, -9.45, Z_MAIN),
+            Vec3::new(38.0, -9.45, Z_MAIN),
+            Vec3::new(36.5, -9.45, Z_MAIN),
+            Vec3::new(7.0, -24.2, Z_MAIN),
+            Vec3::new(4.2, -24.2, Z_MAIN),
+            Vec3::new(0.0, -23.6, 5.0),
+            Vec3::new(-4.0, -24.2, 4.0),
+            Vec3::new(-16.5, -24.2, 4.0),
+        ];
+        for &to in &way {
+            visit.fly(to);
+        }
+        assert!(visit.underground(), "{year} subterranean");
+        assert!(
+            visit.at().y < visit.base_m - 20.0,
+            "{year}: y={} base={}",
+            visit.at().y,
+            visit.base_m
+        );
+        // Return via Well Shaft -> Grotto -> Grand Gallery landing -> King's Chamber -> exit.
+        let up_well = [
+            Vec3::new(-4.0, -24.2, 4.0),
+            Vec3::new(0.0, -23.6, 5.0),
+            Vec3::new(4.2, -24.2, Z_MAIN),
+            Vec3::new(7.0, -24.2, Z_MAIN),
+            Vec3::new(36.5, -9.45, Z_MAIN),
+            Vec3::new(38.0, -9.45, Z_MAIN),
+            Vec3::new(38.0, -9.45, 2.0),
+            Vec3::new(38.0, 4.0, 2.0),
+            Vec3::new(38.0, 4.0, 0.0),
+            Vec3::new(38.0, 4.0, 2.0),
+            Vec3::new(38.0, 22.45, 2.0),
+            Vec3::new(38.0, 22.45, Z_MAIN),
+            Vec3::new(38.0, 25.4, Z_MAIN),
+            Vec3::new(36.0, 25.4, Z_MAIN),
+            Vec3::new(-2.0, 44.4, Z_MAIN),
+            Vec3::new(-3.2, 44.4, Z_MAIN),
+            Vec3::new(-8.2, 44.4, Z_MAIN),
+            Vec3::new(-15.1, 44.6, Z_MAIN),
+            Vec3::new(-15.1, 44.6, 3.0),
+        ];
+        for &to in &up_well {
+            visit.fly(to);
+        }
+        assert!(visit.underground(), "{year} King's Chamber");
+        let exit = [
+            Vec3::new(-15.1, 44.6, Z_MAIN),
+            Vec3::new(-8.2, 44.4, Z_MAIN),
+            Vec3::new(-3.2, 44.4, Z_MAIN),
+            Vec3::new(-2.0, 44.4, Z_MAIN),
+            Vec3::new(36.0, 25.4, Z_MAIN),
+            Vec3::new(38.0, 25.4, Z_MAIN),
+            Vec3::new(38.0, 22.45, Z_MAIN),
+            Vec3::new(40.0, 22.45, Z_MAIN),
+            Vec3::new(68.0, 8.45, Z_MAIN),
+            Vec3::new(72.5, 8.45, Z_MAIN),
+            Vec3::new(92.0, 18.2, Z_MAIN),
+            Vec3::new(x_out, 18.2, Z_MAIN),
+        ];
+        for &to in &exit {
+            visit.fly(to);
+        }
+        assert!(!visit.underground(), "{year} exited");
+    }
+}
+
+#[test]
+fn giza_terrain_look_cuts_both_subterranean_mouths() {
+    for year in [26, 1026, 2026] {
+        let grid = plateau(year);
+        let look = crate::terrain::look_for(&grid, Default::default());
+        assert!(look.mouths[0].w > 0.0, "{year}: desc_mid mouth inactive");
+        assert!(look.mouths[2].w > 0.0, "{year}: well_shaft mouth inactive");
+        let khufu = timefly_core::landmarks::for_region(&grid.spec)
+            .into_iter()
+            .find(|p| p.entry.id == "giza-khufu")
+            .unwrap();
+        for pair in [look.mouths[0], look.mouths[1], look.mouths[2], look.mouths[3]] {
+            let d = DVec2::new(f64::from(pair.x), f64::from(pair.z)) - khufu.centre;
+            assert!(
+                d.x.abs() < khufu.half.x && d.y.abs() < khufu.half.y,
+                "{year}: mouth point {pair:?} outside Khufu footprint"
+            );
+        }
+    }
+}

@@ -35,6 +35,10 @@ const SLOPE: f32 = 0.50;
 /// Key floor elevations (m above `base_m`).
 const Y_ORIG: f32 = 17.0;
 const Y_JUNC: f32 = 7.25;
+const Y_JUNC_LOW: f32 = 3.6;
+const Y_GROTTO: f32 = 2.0;
+const Y_WELL_BOT: f32 = -10.65;
+const Y_SUB_FLOOR: f32 = -25.4;
 const Y_QUEEN: f32 = 21.25;
 const Y_QUEEN_FLOOR: f32 = 20.75;
 const Y_GG_START: f32 = 24.0;
@@ -52,6 +56,10 @@ const LIMESTONE_FLOOR: [u8; 3] = [156, 138, 108];
 const LIMESTONE_ROOF: [u8; 3] = [168, 150, 118];
 const MAMUN_STONE: [u8; 3] = [142, 126, 100];
 const MAMUN_FLOOR: [u8; 3] = [122, 106, 84];
+const BEDROCK_WALL: [u8; 3] = [118, 108, 92];
+const BEDROCK_ROOF: [u8; 3] = [104, 96, 82];
+const BEDROCK_FLOOR: [u8; 3] = [96, 88, 76];
+const PIT_DARK: [u8; 3] = [58, 52, 46];
 const GRANITE: [u8; 3] = [138, 86, 74];
 const GRANITE_DARK: [u8; 3] = [108, 66, 58];
 const GRANITE_FLOOR: [u8; 3] = [118, 74, 64];
@@ -73,6 +81,30 @@ pub(crate) fn openings(interior: KhufuInterior) -> Vec<Opening> {
         out.push(MAMUN_OPEN);
     }
     out
+}
+
+/// Terrain cutouts where the Lower Descending Passage and Well Shaft cross the desert pad.
+pub fn mouths() -> [crate::Mouth; 2] {
+    [
+        // Lower Descending Passage piercing the desert pad around x = 55.6..61.4.
+        crate::Mouth {
+            ends: [
+                bevy_math::DVec3::new(54.5, -1.0, f64::from(Z_MAIN)),
+                bevy_math::DVec3::new(63.0, -1.0, f64::from(Z_MAIN)),
+            ],
+            half_width_m: 1.8,
+            height_m: 3.0,
+        },
+        // Well Shaft piercing the desert pad at (x = 36.4..39.6, z = 0.4..3.6).
+        crate::Mouth {
+            ends: [
+                bevy_math::DVec3::new(36.0, -1.0, 2.0),
+                bevy_math::DVec3::new(40.0, -1.0, 2.0),
+            ],
+            half_width_m: 2.2,
+            height_m: 3.0,
+        },
+    ]
 }
 
 fn has_mamun(interior: KhufuInterior) -> bool {
@@ -117,10 +149,57 @@ pub(crate) fn build(
             SLOPE_COL_H,
         )
     };
-    let junction = Hall::level([68.0, 72.5], [6.1, 8.5], Y_JUNC, 2.6);
+    let junction = Hall::level([68.0, 72.5], [6.1, 8.5], Y_JUNC_LOW, (Y_JUNC + 2.6) - Y_JUNC_LOW);
     let mamun_ns = Hall::level([69.2, x_mamun_door + 0.2], [-HALF_W, HALF_W], Y_JUNC, PASS_H);
     let mamun_ew = Hall::level([69.2, 71.2], [0.0, 6.3], Y_JUNC, PASS_H);
     let mamun_porch = Hall::level([x_mamun_door, x_mamun_door + 2.5], [-HALF_W, HALF_W], Y_JUNC, PASS_H);
+
+    // Lower Descending Passage split by a level landing at the Well Shaft mouth.
+    let desc_mid = Hall {
+        fall: -SLOPE,
+        ..Hall::level(
+            [39.3, 68.4],
+            [Z_MAIN - HALF_W, Z_MAIN + HALF_W],
+            Y_WELL_BOT - 0.1,
+            SLOPE_COL_H,
+        )
+    };
+    let well_landing = Hall::level(
+        [36.5, 39.5],
+        [Z_MAIN - HALF_W, Z_MAIN + HALF_W],
+        Y_WELL_BOT,
+        SLOPE_DRAW_H,
+    );
+    let desc_deep = Hall {
+        fall: -SLOPE,
+        ..Hall::level(
+            [6.8, 36.7],
+            [Z_MAIN - HALF_W, Z_MAIN + HALF_W],
+            Y_SUB_FLOOR - 0.1,
+            SLOPE_COL_H,
+        )
+    };
+    let sub_entry = Hall::level(
+        [4.1, 7.2],
+        [Z_MAIN - HALF_W, Z_MAIN + HALF_W],
+        Y_SUB_FLOOR,
+        PASS_H,
+    );
+    let sub_niche = Hall::level([4.8, 6.2], [5.0, 6.5], Y_SUB_FLOOR, PASS_H);
+    let sub_chamber = Hall::level([-4.1, 4.2], [-5.7, 8.3], Y_SUB_FLOOR, 4.0);
+    let sub_pit = Hall::level([-1.7, 0.8], [0.8, 3.3], Y_SUB_FLOOR - 3.2, 3.4);
+    let sub_south = Hall::level([-18.0, -4.0], [3.0, 5.0], Y_SUB_FLOOR, 2.2);
+
+    // Well Shaft & Grotto connecting the Grand Gallery landing down to the Lower Descending Passage.
+    let well_top_conn = Hall::level([37.0, 39.0], [2.0, 6.2], Y_QUEEN, PASS_H);
+    let well_shaft = Hall::level(
+        [36.4, 39.6],
+        [0.4, 3.6],
+        Y_WELL_BOT,
+        (Y_QUEEN + PASS_H) - Y_WELL_BOT,
+    );
+    let grotto = Hall::level([35.0, 41.0], [-1.0, 4.5], Y_GROTTO, 4.0);
+    let well_bottom_conn = Hall::level([37.0, 39.0], [2.0, 6.5], Y_WELL_BOT, PASS_H);
 
     // Ascending going south (-x): lower at north (hi.x), higher at south (lo.x) -> positive fall.
     let ascending = Hall {
@@ -181,6 +260,18 @@ pub(crate) fn build(
         orig_vestibule,
         desc_upper,
         junction,
+        desc_mid,
+        well_landing,
+        desc_deep,
+        sub_entry,
+        sub_niche,
+        sub_chamber,
+        sub_pit,
+        sub_south,
+        well_top_conn,
+        well_shaft,
+        grotto,
+        well_bottom_conn,
         ascending,
         gg_landing,
         queen_passage,
@@ -216,6 +307,16 @@ pub(crate) fn build(
         });
         col_model.rooms.push(mamun_porch.to_room());
     }
+    compact_sloped_side_walls(
+        &mut col_model,
+        &[
+            (&desc_upper, &[[72.5, 92.0]]),
+            (&ascending, &[[40.0, 68.0]]),
+            (&desc_mid, &[[39.5, 68.0]]),
+            (&desc_deep, &[[7.0, 36.5]]),
+            (&grand_gallery, &[[-2.0, 17.0], [17.0, 36.0]]),
+        ],
+    );
     m.colliders.extend(col_model.colliders);
     m.rooms.extend(col_model.rooms);
 
@@ -243,13 +344,16 @@ pub(crate) fn build(
     );
 
     // Junction room (exact boundaries at x = 68.0 and x = 72.5; optional south-west stub to z = 5.5).
-    let mut junc_rooms = vec![[Vec3::new(68.0, Y_JUNC, 6.1), Vec3::new(72.5, Y_JUNC + 2.6, 8.5)]];
+    let mut junc_rooms = vec![[
+        Vec3::new(68.0, Y_JUNC_LOW, 6.1),
+        Vec3::new(72.5, Y_JUNC + 2.6, 8.5),
+    ]];
     if mamun {
         junc_rooms.push([Vec3::new(69.2, Y_JUNC, 5.5), Vec3::new(71.2, Y_JUNC + PASS_H, 6.3)]);
     }
     carve_visual(
         m,
-        Vec3::new(68.0, Y_JUNC - 0.5, 5.5),
+        Vec3::new(68.0, Y_JUNC_LOW - 0.5, 5.5),
         Vec3::new(72.5, Y_JUNC + 2.6 + 0.5, 9.1),
         &junc_rooms,
         &|_, out| {
@@ -262,18 +366,26 @@ pub(crate) fn build(
             }
         },
     );
-    // Frame the narrower passage openings on junction's +x and -x walls.
-    for (x, out) in [(72.5_f32, Vec3::NEG_X), (68.0_f32, Vec3::X)] {
-        wall_with_hole(
-            m,
-            LIMESTONE_WALL,
-            x,
-            [6.1, 8.5],
-            [Y_JUNC, Y_JUNC + 2.6],
-            [Z_MAIN - HALF_W, Z_MAIN + HALF_W, Y_JUNC, Y_JUNC + 2.6],
-            out,
-        );
-    }
+    // Frame the passage openings on junction's +x (desc_upper) and -x (desc_mid + ascending) walls.
+    wall_with_hole(
+        m,
+        LIMESTONE_WALL,
+        72.5,
+        [6.1, 8.5],
+        [Y_JUNC_LOW, Y_JUNC + 2.6],
+        [Z_MAIN - HALF_W, Z_MAIN + HALF_W, Y_JUNC, Y_JUNC + 2.6],
+        Vec3::NEG_X,
+    );
+    wall_with_two_holes(
+        m,
+        LIMESTONE_WALL,
+        68.0,
+        [6.1, 8.5],
+        [Y_JUNC_LOW, Y_JUNC + 2.6],
+        [Z_MAIN - HALF_W, Z_MAIN + HALF_W, Y_JUNC_LOW, Y_JUNC_LOW + SLOPE_DRAW_H],
+        [Z_MAIN - HALF_W, Z_MAIN + HALF_W, Y_JUNC, Y_JUNC + 2.6],
+        Vec3::X,
+    );
 
     if mamun {
         carve_visual(
@@ -300,6 +412,126 @@ pub(crate) fn build(
         &[(92.0, PASS_H, Vec3::NEG_X), (72.5, 2.6, Vec3::X)],
     );
 
+    // Lower descending passage, upper leg (x: 39.5..68.0, floor: -10.65..3.60, crosses y = 0.3).
+    sloped_passage(
+        m,
+        [39.5, 68.0],
+        [Z_MAIN - HALF_W, Z_MAIN + HALF_W],
+        Y_WELL_BOT,
+        -SLOPE,
+        SLOPE_DRAW_H,
+        [LIMESTONE_WALL, LIMESTONE_ROOF, LIMESTONE_FLOOR],
+        &[],
+    );
+
+    // Level landing connecting desc_mid, desc_deep, and the Well Shaft bottom connector.
+    carve_visual(
+        m,
+        Vec3::new(36.5, Y_WELL_BOT - 0.5, 5.2),
+        Vec3::new(39.5, Y_WELL_BOT + SLOPE_DRAW_H + 0.5, 8.9),
+        &[
+            [
+                Vec3::new(36.5, Y_WELL_BOT, Z_MAIN - HALF_W),
+                Vec3::new(39.5, Y_WELL_BOT + SLOPE_DRAW_H, Z_MAIN + HALF_W),
+            ],
+            [
+                Vec3::new(37.0, Y_WELL_BOT, 5.2),
+                Vec3::new(39.0, Y_WELL_BOT + PASS_H, 6.4),
+            ],
+        ],
+        &|_, out| {
+            if out.y > 0.5 {
+                BEDROCK_FLOOR
+            } else if out.y < -0.5 {
+                BEDROCK_ROOF
+            } else {
+                BEDROCK_WALL
+            }
+        },
+    );
+
+    // Well Shaft, Grotto, and top/bottom connectors (exact z = 5.2 joins to gg_landing and well_landing).
+    carve_visual(
+        m,
+        Vec3::new(34.4, Y_WELL_BOT - 0.5, -1.6),
+        Vec3::new(41.6, Y_QUEEN + PASS_H + 0.5, 5.2),
+        &[
+            [Vec3::new(37.0, Y_WELL_BOT, 2.0), Vec3::new(39.0, Y_WELL_BOT + PASS_H, 5.2)],
+            [Vec3::new(36.4, Y_WELL_BOT, 0.4), Vec3::new(39.6, Y_QUEEN + PASS_H, 3.6)],
+            [Vec3::new(35.0, Y_GROTTO, -1.0), Vec3::new(41.0, Y_GROTTO + 4.0, 4.5)],
+            [Vec3::new(37.0, Y_QUEEN, 2.0), Vec3::new(39.0, Y_QUEEN + PASS_H, 5.2)],
+        ],
+        &|at, out| {
+            if at.y < 6.0 {
+                if out.y > 0.5 {
+                    BEDROCK_FLOOR
+                } else if out.y < -0.5 {
+                    BEDROCK_ROOF
+                } else {
+                    BEDROCK_WALL
+                }
+            } else if out.y > 0.5 {
+                LIMESTONE_FLOOR
+            } else if out.y < -0.5 {
+                LIMESTONE_ROOF
+            } else {
+                LIMESTONE_WALL
+            }
+        },
+    );
+
+    // Lower descending passage, bedrock leg (x: 7.0..36.5, floor: -25.4..-10.65).
+    sloped_passage(
+        m,
+        [7.0, 36.5],
+        [Z_MAIN - HALF_W, Z_MAIN + HALF_W],
+        Y_SUB_FLOOR,
+        -SLOPE,
+        SLOPE_DRAW_H,
+        [BEDROCK_WALL, BEDROCK_ROOF, BEDROCK_FLOOR],
+        &[(7.0, PASS_H, Vec3::X)],
+    );
+
+    // Subterranean entrance passage, west guard niche, main chamber, pit, and dead-end south passage.
+    carve_visual(
+        m,
+        Vec3::new(-18.6, Y_SUB_FLOOR - 3.7, -6.3),
+        Vec3::new(7.0, Y_SUB_FLOOR + 4.5, 8.9),
+        &[
+            [
+                Vec3::new(4.1, Y_SUB_FLOOR, Z_MAIN - HALF_W),
+                Vec3::new(7.0, Y_SUB_FLOOR + PASS_H, Z_MAIN + HALF_W),
+            ],
+            [
+                Vec3::new(4.8, Y_SUB_FLOOR, 5.0),
+                Vec3::new(6.2, Y_SUB_FLOOR + PASS_H, 6.4),
+            ],
+            [
+                Vec3::new(-4.1, Y_SUB_FLOOR, -5.7),
+                Vec3::new(4.2, Y_SUB_FLOOR + 4.0, 8.3),
+            ],
+            [
+                Vec3::new(-1.7, Y_SUB_FLOOR - 3.2, 0.8),
+                Vec3::new(0.8, Y_SUB_FLOOR + 0.1, 3.3),
+            ],
+            [
+                Vec3::new(-18.0, Y_SUB_FLOOR, 3.0),
+                Vec3::new(-4.0, Y_SUB_FLOOR + 2.2, 5.0),
+            ],
+        ],
+        &|at, out| {
+            if at.y < Y_SUB_FLOOR - 0.1 {
+                PIT_DARK
+            } else if out.y > 0.5 {
+                BEDROCK_FLOOR
+            } else if out.y < -0.5 {
+                BEDROCK_ROOF
+            } else {
+                BEDROCK_WALL
+            }
+        },
+    );
+
     // Ascending passage (x: 40.0..68.0, floor: 21.25..7.25).
     sloped_passage(
         m,
@@ -312,12 +544,15 @@ pub(crate) fn build(
         &[(68.0, 2.6, Vec3::NEG_X)],
     );
 
-    // Grand Gallery landing (exact boundaries at x = 36.0 and x = 40.0).
+    // Grand Gallery landing (exact boundaries at x = 36.0, x = 40.0, and west well stub at z = 5.2).
     carve_visual(
         m,
         Vec3::new(36.0, Y_QUEEN - 0.5, 5.2),
         Vec3::new(40.0, 33.1, 9.4),
-        &[[Vec3::new(36.0, Y_QUEEN, 5.8), Vec3::new(40.0, 32.6, 8.8)]],
+        &[
+            [Vec3::new(36.0, Y_QUEEN, 5.8), Vec3::new(40.0, 32.6, 8.8)],
+            [Vec3::new(37.0, Y_QUEEN, 5.2), Vec3::new(39.0, Y_QUEEN + PASS_H, 6.0)],
+        ],
         &|_, out| {
             if out.y > 0.5 {
                 LIMESTONE_FLOOR
@@ -412,6 +647,7 @@ pub(crate) fn build(
     );
     antechamber_details(m);
     kings_chamber_details(m, interior);
+    subterranean_details(m);
     if mamun {
         plugging_blocks(m);
     }
@@ -435,6 +671,13 @@ pub(crate) fn build(
         &desc_upper,
         &junction,
         mamun.then_some((&mamun_ns, &mamun_ew)),
+        &desc_mid,
+        &well_landing,
+        &desc_deep,
+        &sub_chamber,
+        &sub_south,
+        &well_shaft,
+        &grotto,
         &ascending,
         &gg_landing,
         &queen_passage,
@@ -444,6 +687,34 @@ pub(crate) fn build(
         &antechamber,
         &kings_chamber,
     );
+}
+
+/// Replaces the stepped `±z` wall slices emitted by `Mine::collide` along sloped passages with
+/// 1–2 solid bounding wall boxes per side across each passage's interior `x` spans.
+fn compact_sloped_side_walls(col_model: &mut Model, passages: &[(&Hall, &[[f32; 2]])]) {
+    col_model.colliders.retain(|c| {
+        if (c.half.z - 0.5).abs() >= 0.02 || c.half.x > 3.0 {
+            return true;
+        }
+        !passages.iter().any(|(h, _)| {
+            let z_match = (c.centre.z - (h.lo.z - 0.5)).abs() < 0.02
+                || (c.centre.z - (h.hi.z + 0.5)).abs() < 0.02;
+            let x_match = c.centre.x >= h.lo.x - 0.01 && c.centre.x <= h.hi.x + 0.01;
+            let fy = h.floor(c.centre.x);
+            let y_match = c.centre.y >= fy - 0.5 && c.centre.y <= fy + (h.hi.y - h.lo.y) + 0.5;
+            z_match && x_match && y_match
+        })
+    });
+    for (h, spans) in passages {
+        for &[xa, xb] in *spans {
+            let y_min = h.floor(xa).min(h.floor(xb));
+            let y_max = h.floor(xa).max(h.floor(xb)) + (h.hi.y - h.lo.y);
+            let (xm, dx) = (0.5 * (xa + xb), xb - xa);
+            let (ym, dy) = (0.5 * (y_min + y_max), y_max - y_min);
+            col_model.collide(Vec3::new(xm, ym, h.lo.z - 0.5), Vec3::new(dx, dy, 1.0));
+            col_model.collide(Vec3::new(xm, ym, h.hi.z + 0.5), Vec3::new(dx, dy, 1.0));
+        }
+    }
 }
 
 trait ToRoom {
@@ -875,6 +1146,43 @@ fn kings_chamber_details(m: &mut Model, interior: KhufuInterior) {
     }
 }
 
+/// Unfinished rock-cut benches, ceiling ribs, and low pit curb in the Subterranean Chamber.
+fn subterranean_details(m: &mut Model) {
+    let wall = m.part(BEDROCK_WALL);
+    // Stepped unfinished rock benches on the west half (z <= -2.0; flight aisle z > -1.5 clear).
+    block(
+        wall,
+        Vec3::new(-4.08, Y_SUB_FLOOR, -5.68),
+        Vec3::new(4.18, Y_SUB_FLOOR + 0.85, -3.5),
+    );
+    block(
+        wall,
+        Vec3::new(-2.4, Y_SUB_FLOOR, -3.5),
+        Vec3::new(2.8, Y_SUB_FLOOR + 0.45, -2.0),
+    );
+    // Rough bedrock ceiling ribs near the top of the chamber (y = -21.7..-21.4).
+    let roof = m.part(BEDROCK_ROOF);
+    for x in [-3.1_f32, -0.8, 1.6, 3.3] {
+        block(
+            roof,
+            Vec3::new(x - 0.35, Y_SUB_FLOOR + 3.72, -5.68),
+            Vec3::new(x + 0.35, Y_SUB_FLOOR + 3.98, 2.2),
+        );
+    }
+    // Low bedrock curb rim along the north (+x) and west (-z) edges of the pit.
+    let curb = m.part(BEDROCK_FLOOR);
+    block(
+        curb,
+        Vec3::new(0.8, Y_SUB_FLOOR, 0.8),
+        Vec3::new(1.05, Y_SUB_FLOOR + 0.18, 3.3),
+    );
+    block(
+        curb,
+        Vec3::new(-1.7, Y_SUB_FLOOR, 0.55),
+        Vec3::new(1.05, Y_SUB_FLOOR + 0.18, 0.8),
+    );
+}
+
 /// Visible granite plugging blocks beside Al-Ma'mun's turn into the Junction.
 fn plugging_blocks(m: &mut Model) {
     let g = m.part(GRANITE);
@@ -890,6 +1198,13 @@ fn add_lamps(
     desc_upper: &Hall,
     junction: &Hall,
     mamun: Option<(&Hall, &Hall)>,
+    desc_mid: &Hall,
+    well_landing: &Hall,
+    desc_deep: &Hall,
+    sub_chamber: &Hall,
+    sub_south: &Hall,
+    well_shaft: &Hall,
+    grotto: &Hall,
     ascending: &Hall,
     gg_landing: &Hall,
     queen_passage: &Hall,
@@ -921,6 +1236,7 @@ fn add_lamps(
         light_hall(m, desc_upper, Vec3::new(x, desc_upper.floor(x) + 1.8, Z_MAIN), 8.0);
     }
     light_hall(m, junction, Vec3::new(70.2, Y_JUNC + 2.0, Z_MAIN), 8.0);
+    light_hall(m, junction, Vec3::new(70.2, Y_JUNC_LOW + 2.0, Z_MAIN), 8.0);
 
     if let Some((ns, ew)) = mamun {
         for x in [100.0_f32, 91.0, 82.0, 73.5] {
@@ -928,6 +1244,23 @@ fn add_lamps(
         }
         light_hall(m, ew, Vec3::new(70.2, Y_JUNC + 1.8, 3.2), 7.5);
     }
+
+    // Lower descending passage, well landing, subterranean chamber, and south dead-end passage.
+    for x in [61.0_f32, 52.0, 43.0] {
+        light_hall(m, desc_mid, Vec3::new(x, desc_mid.floor(x) + 1.6, Z_MAIN), 10.0);
+    }
+    light_hall(m, well_landing, Vec3::new(38.0, Y_WELL_BOT + 1.8, Z_MAIN), 7.0);
+    for x in [30.0_f32, 21.0, 12.0] {
+        light_hall(m, desc_deep, Vec3::new(x, desc_deep.floor(x) + 1.6, Z_MAIN), 10.0);
+    }
+    light_hall(m, sub_chamber, Vec3::new(-1.5, Y_SUB_FLOOR + 2.6, -1.5), 10.0);
+    light_hall(m, sub_chamber, Vec3::new(1.5, Y_SUB_FLOOR + 2.6, 5.0), 10.0);
+    light_hall(m, sub_south, Vec3::new(-11.0, Y_SUB_FLOOR + 1.6, 4.0), 9.0);
+
+    // Well Shaft & Grotto.
+    light_hall(m, well_shaft, Vec3::new(38.0, 14.0, 2.0), 12.0);
+    light_hall(m, well_shaft, Vec3::new(38.0, -4.0, 2.0), 12.0);
+    light_hall(m, grotto, Vec3::new(38.0, Y_GROTTO + 2.5, 1.8), 8.5);
 
     // Ascending passage.
     for x in [64.0_f32, 57.0, 50.0, 43.0] {

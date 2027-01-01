@@ -180,19 +180,33 @@ pub fn replaces_track(a: [f64; 2], b: [f64; 2], year: CalendarYear) -> bool {
     channel_terminals::replaces_track(a, b, year) || world::replaces_track(a, b)
 }
 
-/// The mouth of `p`'s mine or tomb in region metres, if it has one.
-pub fn mouth(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> Option<Mouth> {
-    let Params::WorldSite(site) = &p.stage.params else {
-        return None;
+/// The mouths of `p`'s mine, tomb, or subterranean pyramid shafts in region metres.
+pub fn mouths(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> Vec<Mouth> {
+    let local: Vec<Mouth> = match &p.stage.params {
+        Params::WorldSite(site) => world::mouth(&site.site).into_iter().collect(),
+        Params::Pyramid(pyr) if pyr.interior.is_some() => {
+            timefly_landmarks_africa::giza_interior::mouths().to_vec()
+        }
+        _ => return Vec::new(),
     };
-    let m = world::mouth(&site.site)?;
+    if local.is_empty() {
+        return local;
+    }
     let (base_m, _) = seat(grid, settings, p);
     let turn = DQuat::from_rotation_y(f64::from(yaw_of(p)));
     let by = DVec3::new(p.centre.x, base_m, p.centre.y);
-    Some(Mouth {
-        ends: m.ends.map(|e| turn * e + by),
-        ..m
-    })
+    local
+        .into_iter()
+        .map(|m| Mouth {
+            ends: m.ends.map(|e| turn * e + by),
+            ..m
+        })
+        .collect()
+}
+
+/// The mouth of `p`'s mine or tomb in region metres, if it has one.
+pub fn mouth(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> Option<Mouth> {
+    mouths(grid, settings, p).into_iter().next()
 }
 
 /// The model of `p` at `lod`, seated on `seat`: an observation wheel's standing frame only
@@ -337,8 +351,32 @@ mod tests {
             .into_iter()
             .find(|p| p.entry.id == "giza-khufu")
             .unwrap();
+        let mid = model_of(&khufu, Lod::Mid, &Seat::default()).unwrap();
+        let mid_lowest = obstacles(&khufu, 60.0, &mid.colliders)
+            .iter()
+            .map(|o| match o {
+                Obstacle::OrientedBox {
+                    centre_m, half_m, ..
+                } => centre_m.y - f64::from(half_m.y),
+                _ => unreachable!(),
+            })
+            .fold(f64::INFINITY, f64::min);
+        assert!((mid_lowest - 60.0).abs() < 1e-3);
+
         let m = model_of(&khufu, Lod::Full, &Seat::default()).unwrap();
         let boxes = obstacles(&khufu, 60.0, &m.colliders);
+        let shell_lowest = boxes
+            .iter()
+            .filter_map(|o| match o {
+                Obstacle::OrientedBox {
+                    centre_m, half_m, ..
+                } if centre_m.y - f64::from(half_m.y) >= 60.0 - 1e-3 => {
+                    Some(centre_m.y - f64::from(half_m.y))
+                }
+                _ => None,
+            })
+            .fold(f64::INFINITY, f64::min);
+        assert!((shell_lowest - 60.0).abs() < 1e-3);
         let lowest = boxes
             .iter()
             .map(|o| match o {
@@ -348,7 +386,7 @@ mod tests {
                 _ => unreachable!(),
             })
             .fold(f64::INFINITY, f64::min);
-        assert!((lowest - 60.0).abs() < 1e-3);
+        assert!(lowest < 40.0, "subterranean chamber lowest={lowest}");
         // The lower shell (model y = 20, world y = 80) is hollow inside and solid at the faces;
         // the upper pyramid (model y = 60, world y = 120) is solid through its middle.
         let hollow = DVec3::new(khufu.centre.x, 80.0, khufu.centre.y);
