@@ -4224,6 +4224,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The butterflies are there only from November to March, and are drawn at every hour. The colony moves a little every year; its place is a guess above El Rosario. The first people from outside found it on 2 January 1975.
 
+### The Jōmon Sugi, Yakushima (rank 2363)
+
+* The tree's place, height and girth are real. Its age is given as anything from 2,170 to 7,200 years, so in 3000 BCE it may not have been there. The branches, the stumps and the balcony's shape are guesses.
+
+### The Kinsakubaru Forest, Amami (rank 2364)
+
+* The place is on the mapped forest road. The ferns, the oak's place and the animals are guesses; the black rabbits really come out at night and are drawn a little too big.
+
+### Minamijima, Ogasawara (rank 2365)
+
+* The island's length, the pond and its way out to the west follow a satellite picture, but the outline is simpler. Where the goats stood and when they came is a guess; they were worst in the 1960s and 1970s.
+
+### The Anmon Falls, Shirakami (rank 2366)
+
+* The falls' exact place isn't mapped, so they stand about two kilometres up the stream from the visitors' village, as a guess. Two of the three are drawn. The matagi are named by the source as hunters with their own rules; their camp is a guess.
+
+### Wuyipeng, Wolong (rank 2367)
+
+* The station's place is a birdwatcher's measured one. The huts are guesses. Pandas are hardly ever seen there. The earthquake of 2008 is only spoken of.
+
+### Dalongtan, Shennongjia (rank 2368)
+
+* The place is the mapped one. The camp of 1977 was all over the mountains; nobody has proved that there is a wild man, and the one behind the tree is a joke. The monkeys are said to have been about 500 in 1990.
+
+### The Tree Top Walk, Lamington (rank 2369)
+
+* The walk's place is the mapped one. Its bridges are drawn as three long ones instead of nine. The farm and guest house are guesses. The aeroplane of 1937 is only spoken of.
+
+### The Barron Falls, Kuranda (rank 2370)
+
+* The falls' place is the mapped one, and they are drawn as in the wet months up to 1935. Their height is given as 125 m, or 250 m with the rapids below. The railway and the cableway are drawn nearer than they are.
+
+### Dove Lake and Cradle Mountain (rank 2371)
+
+* The boatshed's place is the mapped one. The lake is shorter and the mountain much nearer than they are. Waldheim really stands three kilometres down the valley.
+
+### Ubirr, Kakadu (rank 2372)
+
+* The rock's place is the mapped one and its shape is a guess. The paintings are left out on purpose; a few are only spoken of. The country belongs to the Bininj people.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

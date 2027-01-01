@@ -225302,6 +225302,848 @@
           ]
         }
       ]
+    },
+    {
+      "id": "jomon-sugi",
+      "outside_city": true,
+      "rank": 2363,
+      "group": "jomon-sugi",
+      "name": "The Jōmon Sugi, Yakushima",
+      "category": "Natural landmarks",
+      "anchor": [
+        30.3608,
+        130.5319
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "jomon-sugi",
+            "phase": "quiet"
+          },
+          "caption": "this is a tree. It's not very old yet, for a tree. It's got a plan, though",
+          "top_m": 74.7,
+          "sources": [
+            "https://wondermondo.com/jomon-sugi (25.3 m high and 16.4 m round; found by Teiji Iwakawa in 1966; somewhere between 2,170 and 7,200 years old; the deck of 1996)",
+            "Builder's estimates: each tree and the slope. Nobody knows how old it is, so it may not have been here at all; the year"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jomon-sugi",
+            "phase": "cut"
+          },
+          "caption": "they're cutting down all the straight ones, to make roofs. They came and looked at this one, and it's got lumps in, and it won't make a roof. So they've gone away again. I think it did it on purpose",
+          "top_m": 74.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yakushima (the cedars cut for roof shingles from the 17th century, and the deer and macaques)",
+            "https://wondermondo.com/jomon-sugi (25.3 m high and 16.4 m round; found by Teiji Iwakawa in 1966; somewhere between 2,170 and 7,200 years old; the deck of 1996)",
+            "Builder's estimates: the stumps, the woodcutters and the year"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jomon-sugi",
+            "phase": "left"
+          },
+          "caption": "it's got moss on its moss",
+          "top_m": 74.7,
+          "sources": [
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jomon-sugi",
+            "phase": "found"
+          },
+          "caption": "somebody's walked up here and found it. He's just standing there. It was here the whole time, so I don't know who was lost",
+          "top_m": 74.7,
+          "sources": [
+            "https://wondermondo.com/jomon-sugi (25.3 m high and 16.4 m round; found by Teiji Iwakawa in 1966; somewhere between 2,170 and 7,200 years old; the deck of 1996)",
+            "Builder's estimates: where he stood"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jomon-sugi",
+            "phase": "deck"
+          },
+          "caption": "they've built it a balcony, so nobody stands on its feet. It takes five hours to walk here. Everybody gets to the top step, and stops talking",
+          "top_m": 74.7,
+          "sources": [
+            "https://wondermondo.com/jomon-sugi (25.3 m high and 16.4 m round; found by Teiji Iwakawa in 1966; somewhere between 2,170 and 7,200 years old; the deck of 1996)",
+            "https://whc.unesco.org/en/list/662",
+            "Builder's estimates: the balcony's shape, and who's on it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kinsakubaru",
+      "outside_city": true,
+      "rank": 2364,
+      "group": "kinsakubaru",
+      "name": "The Kinsakubaru Forest, Amami",
+      "category": "Natural landmarks",
+      "anchor": [
+        28.3358,
+        129.4515
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kinsakubaru",
+            "phase": "quiet"
+          },
+          "caption": "that's a rabbit. It's a really old make, from before they did long ears. Nobody's ever chased it, so it's not very good at running, and it says it's never come up",
+          "top_m": 46.1,
+          "sources": [
+            "https://www.env.go.jp/en/press/press_03205.html (about 30 mongooses let go in 1979, some 10,000 by 2000, none left by 3 September 2024)",
+            "Builder's estimates: the ground and each fern; the rabbits are drawn big, and out by day; the year"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kinsakubaru",
+            "phase": "mongoose"
+          },
+          "caption": "somebody's brought some mongooses, to eat the snakes. The snakes come out at night, and the mongooses go to bed at night. So they've never met. It's the rabbits they've met",
+          "top_m": 46.1,
+          "sources": [
+            "https://www.env.go.jp/en/press/press_03205.html (about 30 mongooses let go in 1979, some 10,000 by 2000, none left by 3 September 2024)",
+            "Builder's estimates: the animals' places"
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kinsakubaru",
+            "phase": "mended"
+          },
+          "caption": "it took twenty-four years, and thirty thousand traps, and they've got every single mongoose. The rabbits have come out, and they still haven't learned running",
+          "top_m": 46.1,
+          "sources": [
+            "https://www.env.go.jp/en/press/press_03205.html (about 30 mongooses let go in 1979, some 10,000 by 2000, none left by 3 September 2024)",
+            "https://www.mlit.go.jp/tagengo-db/common/001654291.pdf (the tree ferns, the path of a kilometre, and the oak with walls for roots)",
+            "https://whc.unesco.org/en/list/1574",
+            "Builder's estimates: who's walking here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minamijima",
+      "outside_city": true,
+      "rank": 2365,
+      "group": "minamijima",
+      "name": "Minamijima, Ogasawara",
+      "category": "Natural landmarks",
+      "anchor": [
+        27.03832,
+        142.17591
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          1122,
+          428
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "minamijima",
+            "phase": "quiet"
+          },
+          "caption": "there's a pond in the middle, and the sea comes in through a hole in the wall to visit it. The turtles use the same door. The sand's got snail shells all over it, and nobody's in",
+          "top_m": 58.1,
+          "sources": [
+            "https://www.soumu.metro.tokyo.lg.jp/documents/d/soumu/6220_panphlet_minamijima_e (the goats of the 1960s and 1970s, the turtles, the boobies and the empty snail shells)",
+            "Builder's estimates: the island's shape, a little simpler than the real one; the year"
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "minamijima",
+            "phase": "whalers"
+          },
+          "caption": "a ship's stopped, to look for water and dinner. The turtles thought it was only visiting",
+          "top_m": 58.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bonin_Islands (the settlers of 1830, the whaling ships and their turtles; given back in 1968)",
+            "Builder's estimates: this ship, here"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "minamijima",
+            "phase": "goats"
+          },
+          "caption": "somebody left some goats, and the goats have eaten it. All of it. They're looking at the sea now",
+          "top_m": 58.1,
+          "sources": [
+            "https://www.soumu.metro.tokyo.lg.jp/documents/d/soumu/6220_panphlet_minamijima_e (the goats of the 1960s and 1970s, the turtles, the boobies and the empty snail shells)",
+            "Builder's estimates: how many goats; they were worst in the 1960s and 1970s"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "minamijima",
+            "phase": "visit"
+          },
+          "caption": "it's green again! You can come and look, if somebody who knows brings you, and you wash your shoes first, and you don't take a snail",
+          "top_m": 58.1,
+          "sources": [
+            "https://www.soumu.metro.tokyo.lg.jp/documents/d/soumu/6220_panphlet_minamijima_e (the goats of the 1960s and 1970s, the turtles, the boobies and the empty snail shells)",
+            "https://whc.unesco.org/en/list/1362",
+            "Builder's estimates: the year, the boat and who's in it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anmon-falls",
+      "outside_city": true,
+      "rank": 2366,
+      "group": "anmon-falls",
+      "name": "The Anmon Falls, Shirakami",
+      "category": "Natural landmarks",
+      "anchor": [
+        40.506,
+        140.181
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          382,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "anmon-falls",
+            "phase": "quiet"
+          },
+          "caption": "it falls down, and goes round a corner, and falls down again, where you can't see it. The trees are all beech, and in the morning they're all dripping, even if it hasn't rained",
+          "top_m": 126.1,
+          "sources": [
+            "https://aomori-tourism.com/en/spot/detail_77.html (the falls: 42, 37 and 26 m)",
+            "https://en.wikipedia.org/wiki/Shirakami-Sanchi (the beech forest and the matagi)",
+            "Builder's estimates: the rocks and each tree; two of the three falls are drawn; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "anmon-falls",
+            "phase": "hunters"
+          },
+          "caption": "these ones ask the mountain for a bear. There's five of them, and they all have a job, and they've got special words, that they only say up here. They say thank you to the bear after. I don't know what the bear says",
+          "top_m": 126.1,
+          "sources": [
+            "https://japantimes.co.jp/news/2013/11/13/national/ex-hunter-working-to-preserve-unspoiled-forest (how a bear hunt went, and the hunter who stopped the road)",
+            "https://en.wikipedia.org/wiki/Shirakami-Sanchi (the beech forest and the matagi)",
+            "Builder's estimates: the camp and the year"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "anmon-falls",
+            "phase": "saved"
+          },
+          "caption": "there was going to be a road through all this. One of the bear hunters went round to everybody's house and said please don't. And they didn't",
+          "top_m": 126.1,
+          "sources": [
+            "https://japantimes.co.jp/news/2013/11/13/national/ex-hunter-working-to-preserve-unspoiled-forest (how a bear hunt went, and the hunter who stopped the road)",
+            "https://whc.unesco.org/en/list/663",
+            "Builder's estimates: the walkway, and who's visiting; the falls are only open from summer to autumn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuyipeng-pandas",
+      "outside_city": true,
+      "rank": 2367,
+      "group": "wuyipeng-pandas",
+      "name": "Wuyipeng, Wolong",
+      "category": "Natural landmarks",
+      "anchor": [
+        30.994128,
+        103.159845
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          322,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "wuyipeng-pandas",
+            "phase": "quiet"
+          },
+          "caption": "it's sitting down having its dinner. It's bamboo. It's got to eat it all day, because there's nothing in it. It's really a bear, and it used to have proper dinners, and I don't know what happened",
+          "top_m": 88.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wolong_National_Nature_Reserve (the reserve and its pandas)",
+            "Builder's estimates: the slope and each plant; the pandas' places, which are really much harder to see; the year"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wuyipeng-pandas",
+            "phase": "station"
+          },
+          "caption": "some people have come to live up here and find out about pandas. They've been here for months, and they've seen lots of poo. They're thrilled about it, they weigh it. That one's got a radio round its neck, and it's asleep on it",
+          "top_m": 88.4,
+          "sources": [
+            "https://wwf.panda.org (the history of the giant panda: the first field study at Wolong)",
+            "https://www.shanghaibirding.com/wuyipeng/ (the station at 2,570 m, and its ruins since the earthquake of 12 May 2008)",
+            "Builder's estimates: the huts and the aerial"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "wuyipeng-pandas",
+            "phase": "left"
+          },
+          "caption": "the ground shook, and shook, and a lot of people died down in the valley. The houses up here fell in, and everybody went down to help. The pandas have got the garden now",
+          "top_m": 88.4,
+          "sources": [
+            "https://www.shanghaibirding.com/wuyipeng/ (the station at 2,570 m, and its ruins since the earthquake of 12 May 2008)",
+            "https://whc.unesco.org/en/list/1213",
+            "Builder's estimates: the ruins' look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dalongtan-monkeys",
+      "outside_city": true,
+      "rank": 2368,
+      "group": "dalongtan-monkeys",
+      "name": "Dalongtan, Shennongjia",
+      "category": "Natural landmarks",
+      "anchor": [
+        31.4944,
+        110.30192
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "dalongtan-monkeys",
+            "phase": "quiet"
+          },
+          "caption": "they're gold. They've got blue faces, and their noses go the wrong way up, so they sit with their heads down when it rains. One of them's a baby, and everybody's having a go of it",
+          "top_m": 85.5,
+          "sources": [
+            "https://www.chinadaily.com.cn/a/202507/11/WS687105b6a31000e9a573b923.html (the base of 2006; 1,618 monkeys in 11 groups)",
+            "Builder's estimates: the stream, each tree and the monkeys' places; the year"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dalongtan-monkeys",
+            "phase": "wild"
+          },
+          "caption": "a hundred people have come to look for a big hairy wild man. They've got soldiers, and a professor. They've found a footprint. I've seen him. I said I wouldn't say",
+          "top_m": 85.5,
+          "sources": [
+            "https://www.sixthtone.com/news/1192/in-search-of-chinas-bigfoot (1977: more than a hundred people for four months; footprints and fur, and nothing proved)",
+            "Builder's estimates: the camp, and its being just here. Nobody has ever proved there is one"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dalongtan-monkeys",
+            "phase": "base"
+          },
+          "caption": "they've stopped looking for him, and they're looking after the monkeys. There were five hundred, and now there's more than three times that. He's pleased, I think. He didn't say",
+          "top_m": 85.5,
+          "sources": [
+            "https://www.chinadaily.com.cn/a/202507/11/WS687105b6a31000e9a573b923.html (the base of 2006; 1,618 monkeys in 11 groups)",
+            "https://whc.unesco.org/en/list/1509",
+            "Builder's estimates: the houses, and who's here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lamington-treetops",
+      "outside_city": true,
+      "rank": 2369,
+      "group": "lamington-treetops",
+      "name": "The Tree Top Walk, Lamington",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -28.23273,
+        153.13749
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lamington-treetops",
+            "phase": "quiet"
+          },
+          "caption": "that tree's got another tree on. It started right at the top, out of a bird, and grew down. The one inside isn't there any more. It's just the shape of it",
+          "top_m": 51.9,
+          "sources": [
+            "https://whc.unesco.org/en/list/368",
+            "Builder's estimates: each tree; the year"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lamington-treetops",
+            "phase": "farm"
+          },
+          "caption": "some brothers have cut down a piece of it, for cows. It takes them two days to get the milk anywhere, and by then it's something else",
+          "top_m": 51.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/O%27Reilly%27s_Rainforest_Retreat (the brothers' farm of 1912, the guests from Easter 1926, the lost aeroplane of 1937 and the Tree Top Walk of 1987)",
+            "Builder's estimates: the house, the cows and how long the milk took"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lamington-treetops",
+            "phase": "guests"
+          },
+          "caption": "so they've stopped doing cows, and started doing people. An aeroplane got lost in all this, and everybody looked in the wrong place. One of the brothers went for a walk with a loaf of bread and some onions, and he found it, and two men who were still waiting",
+          "top_m": 51.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/O%27Reilly%27s_Rainforest_Retreat (the brothers' farm of 1912, the guests from Easter 1926, the lost aeroplane of 1937 and the Tree Top Walk of 1987)",
+            "Builder's estimates: the houses. The aeroplane was lost in February 1937, eight kilometres from here; what he took to eat"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lamington-treetops",
+            "phase": "walk"
+          },
+          "caption": "the path's gone up into the trees. It wobbles. It's where everybody up here lives, so it's a bit like walking through somebody's kitchen",
+          "top_m": 51.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/O%27Reilly%27s_Rainforest_Retreat (the brothers' farm of 1912, the guests from Easter 1926, the lost aeroplane of 1937 and the Tree Top Walk of 1987)",
+            "https://whc.unesco.org/en/list/368",
+            "Builder's estimates: the bridges' line, shorter than the real one, and who's on it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barron-falls",
+      "outside_city": true,
+      "rank": 2370,
+      "group": "barron-falls",
+      "name": "The Barron Falls, Kuranda",
+      "category": "Natural landmarks",
+      "anchor": [
+        -16.83387,
+        145.64369
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          502,
+          442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "barron-falls",
+            "phase": "quiet"
+          },
+          "caption": "it's raining somewhere, and it's all coming here. It isn't blue, it's brown, with white on, and you can't hear yourself",
+          "top_m": 164.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Barron_Falls (the falls and their height)",
+            "https://parks.qld.gov.au/parks/barron-gorge/about/culture (the railway of 1886 to 1891 and its 1,500 men; the power station of 1935; the Djabuganydji)",
+            "Builder's estimates: the rocks' shape; the falls are drawn as in the wet months; the year"
+          ]
+        },
+        {
+          "from": 1891,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barron-falls",
+            "phase": "rail"
+          },
+          "caption": "they've put a railway on the edge of the cliff. They had to hang the people who dug it off a rope. It stops here, so you can get out and be frightened, and then you get back in",
+          "top_m": 164.5,
+          "sources": [
+            "https://parks.qld.gov.au/parks/barron-gorge/about/culture (the railway of 1886 to 1891 and its 1,500 men; the power station of 1935; the Djabuganydji)",
+            "https://en.wikipedia.org/wiki/Barron_Falls (the falls and their height)",
+            "Builder's estimates: the train, and where the line runs, nearer than it is"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barron-falls",
+            "phase": "pipe"
+          },
+          "caption": "somebody's put most of the river down a pipe, and at the bottom of the pipe there's a wheel, and that's what's making the lights go on. It's gone quiet. The train still stops",
+          "top_m": 164.5,
+          "sources": [
+            "https://parks.qld.gov.au/parks/barron-gorge/about/culture (the railway of 1886 to 1891 and its 1,500 men; the power station of 1935; the Djabuganydji)",
+            "Builder's estimates: the weir's look and how much water is left"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barron-falls",
+            "phase": "wire"
+          },
+          "caption": "now there's a wire, with little boxes on, that goes over the top. You sit in it and nobody drives. When it rains enough the river forgets about the pipe and does the whole thing again",
+          "top_m": 172.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skyrail_Rainforest_Cableway (opened in 1995)",
+            "https://parks.qld.gov.au/parks/barron-gorge/about/culture (the railway of 1886 to 1891 and its 1,500 men; the power station of 1935; the Djabuganydji)",
+            "https://whc.unesco.org/en/list/486",
+            "Builder's estimates: the pylons and the cars; the real wire is longer and passes further off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dove-lake",
+      "outside_city": true,
+      "rank": 2371,
+      "group": "dove-lake",
+      "name": "Dove Lake and Cradle Mountain",
+      "category": "Natural landmarks",
+      "anchor": [
+        -41.6548,
+        145.95966
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          582,
+          562
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "dove-lake",
+            "phase": "quiet"
+          },
+          "caption": "there's something stripy here that isn't a tiger and isn't a dog. It's got a pocket. It yawned at me, and it went on, and on, and I could see right down it",
+          "top_m": 180.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Thylacine (the last one in a zoo died in 1936)",
+            "Builder's estimates: the lake and mountain, much closer together than they are; the animals; the year"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dove-lake",
+            "phase": "waldheim"
+          },
+          "caption": "there's a man who's built a house out of the forest, with his own hands. He comes out in the morning and says it's got to be a park, for everybody, for always. He's only got a wombat to say it to, and it agreed",
+          "top_m": 180.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gustav_Weindorfer (the forest home of 1912, where he lived alone from 1917)",
+            "https://en.wikipedia.org/wiki/Thylacine (the last one in a zoo died in 1936)",
+            "Builder's estimates: the house stands further down the valley, and the wombat"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dove-lake",
+            "phase": "shed"
+          },
+          "caption": "it's a shed, for a boat. It isn't trying to be anything. There's nobody stripy any more. I've looked, and I keep looking",
+          "top_m": 180.7,
+          "sources": [
+            "https://mountainhuts.net/cradle-mtn-lake-st-clair-national-park/dove-lake-boatshed (the boatshed, built in 1940 by the first ranger, Lionel Connell)",
+            "https://en.wikipedia.org/wiki/Thylacine (the last one in a zoo died in 1936)",
+            "Builder's estimates: the boat"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dove-lake",
+            "phase": "now"
+          },
+          "caption": "everybody walks round the lake, and stops here, and takes a picture of the shed. It's just a shed! But it does look like it's thinking",
+          "top_m": 180.7,
+          "sources": [
+            "https://mountainhuts.net/cradle-mtn-lake-st-clair-national-park/dove-lake-boatshed (the boatshed, built in 1940 by the first ranger, Lionel Connell)",
+            "https://whc.unesco.org/en/list/181",
+            "Builder's estimates: the path, and who's here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ubirr",
+      "outside_city": true,
+      "rank": 2372,
+      "group": "ubirr",
+      "name": "Ubirr, Kakadu",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -12.4083,
+        132.9549
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          462,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ubirr",
+            "phase": "quiet"
+          },
+          "caption": "there's a rock with a good roof, and a family under it. They've drawn a fish on the ceiling, and you can see its bones. It's so you know which bits to eat. There are more pictures, but some of them are private",
+          "top_m": 29.5,
+          "sources": [
+            "https://www.agriculture.gov.au/sites/default/files/documents/ubirr.pdf (the galleries, and the painting of a man in boots)",
+            "Builder's estimates: the rock's shape and who's here; the pictures are left out on purpose; the year"
+          ]
+        },
+        {
+          "from": 1885,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ubirr",
+            "phase": "hides"
+          },
+          "caption": "somebody brought some buffaloes over the sea, and lost them, and now there are thousands. And now there are men here shooting them for the skins. The family's helping. They've put one of the men on the ceiling. He's got his hands in his pockets",
+          "top_m": 29.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakadu_National_Park (the buffalo let go in the 19th century, hunted from the 1880s; the park of 1979)",
+            "https://www.agriculture.gov.au/sites/default/files/documents/ubirr.pdf (the galleries, and the painting of a man in boots)",
+            "Builder's estimates: the camp and the buffaloes' places"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ubirr",
+            "phase": "park"
+          },
+          "caption": "it's a park, and it belongs to the family, and they let you in. You go up and sit on the top and watch the sun go down over all that green. Then everybody claps. I don't know who for. It didn't come back",
+          "top_m": 30.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kakadu_National_Park (the buffalo let go in the 19th century, hunted from the 1880s; the park of 1979)",
+            "https://www.agriculture.gov.au/sites/default/files/documents/ubirr.pdf (the galleries, and the painting of a man in boots)",
+            "https://whc.unesco.org/en/list/147",
+            "Builder's estimates: who's sitting where"
+          ]
+        }
+      ]
     }
   ]
 }

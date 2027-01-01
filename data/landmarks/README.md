@@ -1672,6 +1672,12 @@ the painted snails of Taco Bay, the lighthouse of Cabo Cruz, the Boiling Lake of
 Mountains and the butterfly firs of El Rosario. All ten are in one module. The models are in
 [`world/liana/`](../../crates/timefly_landmarks_americas/src/world/liana/mod.rs).
 
+**Forests of East Asia and Oceania (ranks 2363 to 2372)** is the seventy-second group: The Jōmon Sugi of Yakushima,
+the Kinsakubaru forest of Amami, Minamijima in the Ogasawara Islands, the Anmon falls of Shirakami, the panda station
+of Wuyipeng, the golden monkeys of Dalongtan, the Tree Top Walk of Lamington, the Barron Falls, Dove Lake under Cradle
+Mountain and Ubirr in Kakadu. All ten are in one module. The models are in
+[`world/mossy/`](../../crates/timefly_landmarks_southeast_asia/src/world/mossy/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
