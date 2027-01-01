@@ -6,7 +6,7 @@ use bevy_math::DVec2;
 use timefly_core::cell_map::CellMap;
 use timefly_wording::street_signs::{PAIRS, name_cell};
 
-use crate::street_detail::Street;
+use crate::street_kit::Street;
 
 /// How many of the pairs one tile's streets use; its neighbours use the others.
 const TILE_PAIRS: usize = PAIRS / 2;

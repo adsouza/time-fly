@@ -20,6 +20,7 @@ pub mod credits;
 pub mod crosshair;
 pub mod fps;
 mod hints_tab;
+mod hud_layout;
 mod hud_rows;
 pub mod hud_scale;
 pub mod key_strip;

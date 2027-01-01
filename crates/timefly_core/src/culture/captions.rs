@@ -317,9 +317,7 @@ pub(super) fn beijing_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'stat
     if !(39.4..=41.1).contains(&lat) || !(115.4..=117.5).contains(&lon) {
         return None;
     }
-    if (super::territories::date(1937, 7, 29)..super::territories::date(1945, 8, 15))
-        .contains(&year)
-    {
+    if (super::rings::date(1937, 7, 29)..super::rings::date(1945, 8, 15)).contains(&year) {
         return Some("Japanese occupation · Beiping");
     }
     match year.0 {
@@ -341,15 +339,13 @@ pub(super) fn beijing_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'stat
 }
 
 /// Year `n` BCE as [`YearCe`] counts it (0 is 1 BCE).
-pub(super) const fn bce(n: i32) -> f64 {
-    (1 - n) as f64
-}
+pub(super) use super::rings::bce;
 
 pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static str> {
     if !(20.4..=21.6).contains(&lat) || !(105.2..=106.5).contains(&lon) {
         return None;
     }
-    let d = |y, m, day| super::territories::date(y, m, day).0;
+    let d = |y, m, day| super::rings::date(y, m, day).0;
     let eras: &[(f64, f64, &str)] = &[
         (bce(257), bce(179), "Âu Lạc · Cổ Loa"),
         (bce(179), bce(111), "Nanyue · Cổ Loa"),
@@ -467,7 +463,7 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
         } else {
             YearCe(1860.0 + 297.0 / 366.0)
         };
-        if year >= cession && year < super::territories::date(1997, 7, 1) {
+        if year >= cession && year < super::rings::date(1997, 7, 1) {
             let text = if (YearCe(1941.0 + 358.0 / 365.0)..YearCe(1945.0 + 241.0 / 365.0))
                 .contains(&year)
             {
@@ -521,7 +517,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         geo,
         age,
         next_older: stops.next(age),
-        nunaat: territory == Some(super::territories::Area::Nunaat),
+        nunaat: territory == Some(super::rings::Area::Nunaat),
         has_regional_arrival: regional.is_some() || !communities.is_empty(),
         local: local_arrival(geo, age),
     };
@@ -558,7 +554,7 @@ fn regional_arrival(
     lon: f64,
     lat: f64,
     year: crate::deep_time::YearCe,
-    territory: Option<super::territories::Area>,
+    territory: Option<super::rings::Area>,
     in_region: impl Fn(&str) -> bool,
 ) -> Option<&'static str> {
     let regional = super::regional::arrival(lon, lat, year).filter(|_| {

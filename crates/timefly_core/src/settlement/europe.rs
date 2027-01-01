@@ -27,135 +27,23 @@
 //! follows the block's own, so that the block's distant form ([`Layout::masses`]) keeps the
 //! colour and the roof of the houses it stands in for.
 
-use super::architecture::Design;
 use super::city::Grain;
-use super::layout::{
+use super::model::Design;
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_HOUSE, FORM_SHELTER, FormId, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT,
     MATERIAL_MUD_BRICK, MATERIAL_REED, MATERIAL_STONE, MaterialId,
 };
-use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin, Style, Tier};
 use crate::deep_time::{YearCe, YearsBp};
-use crate::geo::{GeoDir, geo_to_latlon, render_to_geo};
+use crate::geo::{geo_to_latlon, render_to_geo};
 
-/// Brick terraces: stock brick, red brick and stucco under slate and tile, and dressed stone.
-pub const GEORGIAN_FAMILY: &str = "georgian-brick";
-/// The Low Countries' and the Baltic's brick under pantiles.
-pub const CANAL_FAMILY: &str = "canal-brick";
-/// The continent's stone, render and timber frame under zinc, slate and red tile.
-pub const TOWN_FAMILY: &str = "european-town";
-
-/// From this year the towns here build these houses; the medieval tradition's timber frame
-/// (`architecture::medieval_europe`) before it.
-pub const TOWN_HOUSES_FROM: YearCe = YearCe(1501.0);
-/// London's Rebuilding Act, after which its houses are brick, and Britain's towns follow.
-pub const BRICK_FROM: YearCe = YearCe(1667.0);
-
-/// The kind of house a town builds (module docs).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum TownHouses {
-    Jettied,
-    Georgian,
-    Canal,
-    Boulevard,
-    Rendered,
-    Southern,
-}
-
+use super::families::europe::settlers;
+pub use super::families::europe::{
+    BRICK_FROM, CANAL_FAMILY, GEORGIAN_FAMILY, TOWN_FAMILY, TOWN_HOUSES_FROM, TownHouses,
+    family_for, kept_at, kind_at,
+};
 use TownHouses::*;
-
-/// Whether (`lat`, `lon`) in degrees lies within `[south, north]` and `[west, east]`.
-fn within(lat: f64, lon: f64, la: [f64; 2], lo: [f64; 2]) -> bool {
-    (la[0]..=la[1]).contains(&lat) && (lo[0]..=lo[1]).contains(&lon)
-}
-
-/// Britain and Ireland.
-fn british(lat: f64, lon: f64) -> bool {
-    within(lat, lon, [49.9, 61.0], [-11.0, 1.0]) || within(lat, lon, [51.0, 61.0], [1.0, 1.8])
-}
-
-/// The settlers' North America, east of the Rockies, and Australia and New Zealand.
-fn settlers(lat: f64, lon: f64) -> bool {
-    within(lat, lon, [28.0, 50.0], [-100.0, -52.0])
-        || within(lat, lon, [-48.0, -25.0], [113.0, 179.0])
-}
-
-/// The kind of house towns built at (`lat`, `lon`) in degrees and `year`, or `None` outside
-/// Europe and its settlers' lands, before [`TOWN_HOUSES_FROM`] and in the present-day towns.
-pub fn kind_at(lat: f64, lon: f64, year: YearCe) -> Option<TownHouses> {
-    let metro = super::styles::METRO_FROM.date();
-    if year < TOWN_HOUSES_FROM || year >= metro {
-        return None;
-    }
-    if british(lat, lon) {
-        return Some(if year < BRICK_FROM { Jettied } else { Georgian });
-    }
-    if settlers(lat, lon) {
-        return Some(Georgian);
-    }
-    // North Africa, Istanbul and Anatolia, and the lands past the Dnieper keep their own
-    // families.
-    let africa = (lat < 36.0 && lon < -2.0) || (lat < 37.4 && (-2.0..11.5).contains(&lon));
-    if !within(lat, lon, [34.5, 66.0], [-10.0, 31.0]) || africa || (lat < 42.2 && lon > 26.0) {
-        return None;
-    }
-    let southern = (lat < 43.8 && lon < 3.3)
-        || (lat < 44.6 && lon < 7.6)
-        || (lat < 46.3 && (7.6..14.5).contains(&lon))
-        || (lat < 44.0 && (14.5..18.0).contains(&lon))
-        || lat < 42.2;
-    if southern {
-        return Some(Southern);
-    }
-    // The Low Countries, and the Hanse's ports on the North Sea and the Baltic.
-    if within(lat, lon, [50.75, 53.7], [2.5, 7.1]) || within(lat, lon, [53.0, 54.8], [7.1, 21.0]) {
-        return Some(Canal);
-    }
-    let (from, kind) = if lat < 51.1 && lon < 6.4 {
-        (YearCe(1600.0), Boulevard)
-    } else {
-        (YearCe(1680.0), Rendered)
-    };
-    Some(if year < from { Jettied } else { kind })
-}
-
-/// The kind of house that still fills the old streets of a city at (`lat`, `lon`) in degrees
-/// after [`kind_at`] ends in 1970: Europe rebuilt and kept its towns house by house, where the
-/// settlers' cities cleared theirs. The new blocks among them are [`TownHouses::look`]'s.
-/// Tony, 2026-12-23: "Berlin has a similar problem with all the buildings looking the same."
-pub fn kept_at(lat: f64, lon: f64, year: YearCe) -> Option<TownHouses> {
-    let metro = super::styles::METRO_FROM.date();
-    if year < metro {
-        return kind_at(lat, lon, year);
-    }
-    if settlers(lat, lon) && !british(lat, lon) {
-        return None;
-    }
-    kind_at(lat, lon, LAST_OLD_YEAR)
-}
-
-/// A year whose towns are the ones [`kept_at`] keeps.
-const LAST_OLD_YEAR: YearCe = YearCe(1950.0);
-
-/// The families [`family_for`] takes over in a town: the village's timber and thatch, the
-/// south's stone, and the modern blocks.
-const REPLACED: [&str; 3] = ["european-timber", "mediterranean-stone", "modern"];
-
-/// Whether `style` lays out towns of these houses.
-fn builds(style: Style) -> bool {
-    matches!(style, Style::Medieval | Style::Colonial | Style::Modern)
-}
-
-/// The family of a town whose family would be `row` at `geo` and `age` in `style`.
-pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp, style: Style) -> &'static str {
-    let (lat, lon) = geo_to_latlon(geo);
-    // The colonies' stone towns are Spain's: their own houses stand round their own plazas.
-    let kept = !REPLACED.contains(&row) || (style == Style::Colonial && row != REPLACED[0]);
-    if kept || !builds(style) {
-        return row;
-    }
-    kind_at(lat, lon, age.date()).map_or(row, TownHouses::family)
-}
 
 /// Whether `family` is one of the town-house kits.
 pub fn town_family(family: &str) -> bool {
@@ -495,6 +383,7 @@ mod tests {
     use super::*;
     use crate::geo::{geo_to_render, latlon_to_geo};
     use crate::settlement::city::{self, FabricDistrict as District, Surface};
+    use crate::settlement::families::europe::LAST_OLD_YEAR;
     use crate::settlement::{KitId, Setting};
     use std::collections::BTreeMap;
 

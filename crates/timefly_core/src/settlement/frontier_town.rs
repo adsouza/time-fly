@@ -18,12 +18,12 @@
 //! Half doors were rarer than films have it, and the saloons that hung them had full doors too,
 //! for the night (Legends of America, "Saloons of the American West"). Here every saloon has them.
 
-use super::architecture::Design;
-use super::layout::{
+use super::model::Design;
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK,
     MATERIAL_REED, MATERIAL_STONE, MaterialId, OrientedRect, Path,
 };
-use super::sites::seed_unit_at;
 use super::{Site, Tier};
 use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{GeoDir, geo_to_latlon};
@@ -31,7 +31,7 @@ use crate::geo::{GeoDir, geo_to_latlon};
 /// The culture that marks a real frontier town in the site tables.
 pub const CULTURE: &str = "Old West";
 /// The kit family its buildings are drawn in.
-pub const FAMILY: &str = "frontier-timber";
+pub use super::families::frontier_town::FAMILY;
 /// The year by which a town's burnt timber fronts had mostly been rebuilt in brick.
 pub const UNTIL: YearCe = YearCe(1915.0);
 

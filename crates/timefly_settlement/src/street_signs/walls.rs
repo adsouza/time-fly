@@ -7,7 +7,7 @@ use timefly_core::lookup::examined;
 use timefly_core::settlement::architecture::Design;
 
 use crate::survey::Chunk;
-use crate::tiles::{BUILDING_EMBED_M, Band, PlacedBuilding, city_landmark};
+use crate::tile_types::{BUILDING_EMBED_M, Band, PlacedBuilding, city_landmark};
 
 /// One building's outline at the ground, its ground's height and its own (m).
 pub struct Outline<'a> {

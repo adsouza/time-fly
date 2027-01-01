@@ -16,7 +16,7 @@ use timefly_core::terrain::drawn_ground_m;
 use crate::reach::SITE_REACH_M;
 use crate::street_detail::Piece;
 use crate::survey::Survey;
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 /// How far (m) past a course's mown ground and hazards trees and crops keep off.
 pub const PLANTS_CLEAR_M: f64 = 7.0;

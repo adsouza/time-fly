@@ -916,16 +916,29 @@ fn tiers(design: Design) -> (usize, f32, f32) {
 
 pub fn mesh(design: Design) -> Mesh {
     use Design::*;
-    let mut b = Builder::default();
     match design {
         Brownstone | MarbleRowhouse => return super::brownstone(design, false),
         TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
         | ParishChurch | BayHouse | BayPair => return super::town_house(design, false),
+        _ => {}
+    }
+    let mut b = Builder::default();
+    let _ = mesh_part_1(design, &mut b)
+        || mesh_part_2(design, &mut b)
+        || mesh_part_3(design, &mut b)
+        || mesh_part_4(design, &mut b);
+
+    b.mesh()
+}
+
+fn mesh_part_1(design: Design, b: &mut Builder) -> bool {
+    use Design::*;
+    match design {
         StripMall | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
         | WardHospital | Friary | Greyfriars | Mosque | Synagogue | FireStation | PoliceStation
         | WaterTower | RoofWaterTower | RoofBadgir | SlabFlats | School | BoardSchool
         | WoodenSchool | SchoolFront | SchoolWing | ChurchWall | ChurchHall | ChurchTower
-        | ChurchSpire | ChurchDome => civic(design, &mut b),
+        | ChurchSpire | ChurchDome => civic(design, b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.
@@ -1027,6 +1040,14 @@ pub fn mesh(design: Design) -> Mesh {
                 }
             }
         }
+        _ => return false,
+    }
+    true
+}
+
+fn mesh_part_2(design: Design, b: &mut Builder) -> bool {
+    use Design::*;
+    match design {
         Torii => {
             for x in [-0.31, 0.31] {
                 b.block([x, 0., 0.], [0.15, 0.91, 0.29], Wall);
@@ -1127,11 +1148,26 @@ pub fn mesh(design: Design) -> Mesh {
                 );
             }
         }
-        MayaHouse => maya_house(&mut b),
-        MayaRange => maya_range(&mut b),
-        EarthHouse | ShopHouse => small_town_house(design, &mut b),
+        MayaHouse => maya_house(b),
+        _ => return false,
+    }
+    true
+}
+
+fn mesh_part_3(design: Design, b: &mut Builder) -> bool {
+    if mesh_part_3_classical(design, b) {
+        return true;
+    }
+    mesh_part_3_domed(design, b)
+}
+
+fn mesh_part_3_classical(design: Design, b: &mut Builder) -> bool {
+    use Design::*;
+    match design {
+        MayaRange => maya_range(b),
+        EarthHouse | ShopHouse => small_town_house(design, b),
         FalseFront | FrontierHotel | Saloon | Livery | HitchingRail => {
-            super::frontier::build(&mut b, design);
+            super::frontier::build(b, design);
         }
         BallCourt | Kancha | Enclosure => {
             b.wings(if design == Enclosure { 0.12 } else { 0.24 }, 1.);
@@ -1139,7 +1175,7 @@ pub fn mesh(design: Design) -> Mesh {
                 b.block([0., 0., -0.38], [0.83, 0.92, 0.24], Wall);
             }
         }
-        Pueblo | Terrace | Mound => stepped(&mut b, design),
+        Pueblo | Terrace | Mound => stepped(b, design),
         GreekTemple | Basilica => {
             b.block([0.; 3], [1., 0.1, 1.], Wall);
             b.hall(0.55, 0.73, 0.63);
@@ -1191,6 +1227,14 @@ pub fn mesh(design: Design) -> Mesh {
                 b.append(segment, 0., 0.);
             }
         }
+        _ => return false,
+    }
+    true
+}
+
+fn mesh_part_3_domed(design: Design, b: &mut Builder) -> bool {
+    use Design::*;
+    match design {
         Pantheon | Byzantine | Ottoman | Mughal | Iwan => {
             b.hall(0.71, 0.5, 0.69);
             if design == Mughal {
@@ -1231,6 +1275,70 @@ pub fn mesh(design: Design) -> Mesh {
             b.block([0.22, 0.93, 0.22], [0.40, 0.07, 0.40], Roof);
             b.drum(-0.18, -0.16, 0.42, 0.56, 0.24, 0.08, Roof);
         }
+        _ => return false,
+    }
+    true
+}
+
+fn european_hall(design: Design, b: &mut Builder) {
+    use Design::*;
+    let h = match design {
+        Gothic | Stave => 0.38,
+        Romanesque => 0.46,
+        TimberFrame => 0.64,
+        _ => 0.41,
+    };
+    b.hall(0.76, h, 0.92);
+    b.hip(
+        [0.98, 1.],
+        [0.045, 0.94],
+        h - 0.015,
+        if matches!(design, Gothic | Romanesque | Stave) {
+            0.72
+        } else {
+            1.
+        },
+        Roof,
+    );
+    match design {
+        Gothic => {
+            for x in [-0.4, 0.4] {
+                b.spire(x, 0.38, 1.);
+                b.block([x, 0., 0.38], [0.18, 0.76, 0.2], Wall);
+            }
+            for x in [-0.404, 0.404] {
+                for z in [-0.33, 0.13] {
+                    b.block([x, 0., z], [0.13, 0.39, 0.1], Wall);
+                }
+            }
+        }
+        Romanesque => {
+            b.block([0., 0., 0.34], [0.36, 0.81, 0.32], Wall);
+            let mut cap = Builder::default();
+            cap.hip([0.4, 0.32], [0.035, 0.035], 0.8, 1., Roof);
+            b.append(cap, 0., 0.34);
+        }
+        Stave => {
+            b.block([0.; 3], [0.42, 0.81, 0.49], Wall);
+            b.hip([0.63; 2], [0.05, 0.41], 0.76, 1., Roof);
+        }
+        TimberFrame => {
+            for x in [-0.35, 0., 0.35] {
+                b.block([x, 0., 0.46], [0.047, 0.63, 0.04], Roof);
+            }
+            // A brick chimney stack through the roof beside the ridge: the hearth
+            // moved from the open hall to a chimney in the 1500s and 1600s.
+            b.block([0.24, 0.5, -0.1], [0.1, 0.5, 0.11], Wall);
+        }
+        Turf => b.wings(0.15, 0.43),
+        WoodlandHouse => b.block([0., 0.55, 0.], [0.46, 0.23, 0.97], Roof),
+        _ => {}
+    }
+}
+
+fn mesh_part_4(design: Design, b: &mut Builder) -> bool {
+    use Design::*;
+    match design {
         SahelHouse | Banco => {
             b.hip([1.; 2], [0.9; 2], 0., 0.58, Wall);
             for x in [-0.36, 0., 0.36] {
@@ -1247,58 +1355,7 @@ pub fn mesh(design: Design) -> Mesh {
             }
         }
         Gothic | Romanesque | Stave | TimberFrame | Turf | Longhouse | WoodlandHouse => {
-            let h = match design {
-                Gothic | Stave => 0.38,
-                Romanesque => 0.46,
-                TimberFrame => 0.64,
-                _ => 0.41,
-            };
-            b.hall(0.76, h, 0.92);
-            b.hip(
-                [0.98, 1.],
-                [0.045, 0.94],
-                h - 0.015,
-                if matches!(design, Gothic | Romanesque | Stave) {
-                    0.72
-                } else {
-                    1.
-                },
-                Roof,
-            );
-            match design {
-                Gothic => {
-                    for x in [-0.4, 0.4] {
-                        b.spire(x, 0.38, 1.);
-                        b.block([x, 0., 0.38], [0.18, 0.76, 0.2], Wall);
-                    }
-                    for x in [-0.404, 0.404] {
-                        for z in [-0.33, 0.13] {
-                            b.block([x, 0., z], [0.13, 0.39, 0.1], Wall);
-                        }
-                    }
-                }
-                Romanesque => {
-                    b.block([0., 0., 0.34], [0.36, 0.81, 0.32], Wall);
-                    let mut cap = Builder::default();
-                    cap.hip([0.4, 0.32], [0.035, 0.035], 0.8, 1., Roof);
-                    b.append(cap, 0., 0.34);
-                }
-                Stave => {
-                    b.block([0.; 3], [0.42, 0.81, 0.49], Wall);
-                    b.hip([0.63; 2], [0.05, 0.41], 0.76, 1., Roof);
-                }
-                TimberFrame => {
-                    for x in [-0.35, 0., 0.35] {
-                        b.block([x, 0., 0.46], [0.047, 0.63, 0.04], Roof);
-                    }
-                    // A brick chimney stack through the roof beside the ridge: the hearth
-                    // moved from the open hall to a chimney in the 1500s and 1600s.
-                    b.block([0.24, 0.5, -0.1], [0.1, 0.5, 0.11], Wall);
-                }
-                Turf => b.wings(0.15, 0.43),
-                WoodlandHouse => b.block([0., 0.55, 0.], [0.46, 0.23, 0.97], Roof),
-                _ => {}
-            }
+            european_hall(design, b);
         }
         Castle => {
             b.hall(0.82, 0.64, 0.82);
@@ -1344,6 +1401,7 @@ pub fn mesh(design: Design) -> Mesh {
             b.block([0.; 3], [1., 1., 0.38], Wall);
             b.block([0.; 3], [0.39, 0.99, 1.], Wall);
         }
+        _ => return false,
     }
-    b.mesh()
+    true
 }

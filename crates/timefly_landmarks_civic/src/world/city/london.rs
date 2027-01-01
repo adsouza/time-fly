@@ -1,5 +1,12 @@
 use super::*;
 pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
+    build_part_1(s, name)
+        .or_else(|| build_part_2(s, name))
+        .or_else(|| build_part_3(s, name))
+        .or_else(|| build_part_4(s, name))
+}
+
+fn build_part_1(s: &mut Site, name: &str) -> Option<()> {
     match name {
         "110-the-queens-walk" => {
             s.drum(GLASS, [0., 0., 45., 39.], 0., 19.);
@@ -59,6 +66,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.drum(SAND, [0., 25., 32., 16.], 0., 16.);
             s.block(RED, [0., 33., 32., 3.], 5., 7.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_2(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "kensington-palace" => {
             s.pitched(BRICK, [36., 0., 18., 76.], 22.);
             s.pitched(BRICK, [-36., 0., 18., 76.], 22.);
@@ -126,6 +140,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.curtain(METAL, [0., 0., 53., 53.], 0., 205.);
             s.shard(METAL, [0., 0., 53., 53.], 205., 235.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_3(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "piccadilly-circus" => {
             s.pool(WATER, [0., 0., 11., 11.], 0., 1.1);
             s.column(DARK, [0., 0., 6., 6.], 0., 8.);
@@ -189,6 +210,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.statue(DARK, [38., -18., 4., 6.], 0., 9.);
             s.statue(DARK, [-38., -18., 4., 6.], 0., 9.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_4(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "wellington-arch" => {
             s.gate(SAND, [0., 0., 18., 9.], 0., 22.);
             s.portico(PALE, [0., 5., 15., 3.], 0., 18.);

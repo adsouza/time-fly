@@ -935,7 +935,7 @@ pub(super) fn advance_hydro_job(
     server: Res<AssetServer>,
     mut grids: ResMut<Assets<CpuGrid>>,
     mut frame_cache: ResMut<FrameCache>,
-    mut tile_cache: ResMut<TileCache>,
+    tile_cache: Res<TileCache>,
     index: Res<TileIndex>,
     climate_index: Res<ClimateIndex>,
     mut climate_grids: ResMut<ClimateGridCache>,
@@ -1012,7 +1012,7 @@ pub(super) fn advance_hydro_job(
             now_s,
         );
     };
-    let tiles = tile_cache.tile_set(&[]);
+    let tiles = tile_cache.peek_set(&[]);
     // Only the oldest eras sample the globe's reference surface instead of present-day terrain.
     missing.overview = !tiles.has_overview()
         && hydro_lattice_for(&globe.timeline, age.myr(), settings.sizes).1 != SourceMode::Reference;

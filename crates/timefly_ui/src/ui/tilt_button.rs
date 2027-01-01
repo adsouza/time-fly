@@ -8,18 +8,18 @@
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use super::altitude::HudColumn;
-use super::bug_shot::ShotToast;
-use super::climb_buttons::{PILL_HEIGHT_PX, REACH_PX, TouchControls, set_display};
-use super::hud_rows::{HudRow, PLACE_WIDTH_PX, laid_rect};
-use super::key_strip::KeyStrip;
-use super::sound_panel::{self, TOP_PX};
+use super::bug_shot::ToastWriter;
+use super::climb_buttons::TouchControls;
+use super::hud_layout::{
+    HudColumn, HudRow, KeyStrip, PILL_HEIGHT_PX, PLACE_WIDTH_PX, REACH_PX, SOUND_BUTTON_WIDTH_PX,
+    SOUND_GAP_PX, SOUND_TOP_PX as TOP_PX, laid_rect, set_display,
+};
+pub(super) use super::hud_layout::{TILT_WIDTH_PX as WIDTH_PX, TiltButton};
 use super::{BlocksCamera, HUD_READOUT_COLOR, TEXT_COLOR};
 use crate::device_tilt::{Tilt, TiltSensor, is_sideways};
 use crate::scene::fonts::FontRole;
 
 /// As wide as either of its texts needs.
-pub(super) const WIDTH_PX: f32 = 150.0;
 const FONT_PX: f32 = 13.0;
 /// The least there is between the button and the HUD's column.
 const GAP_PX: f32 = 4.0;
@@ -34,9 +34,6 @@ const DENIED_TEXT: &str =
 pub(super) const MISSING_TEXT: &str = "Your device does not say how it is held";
 /// Everything the button and its toasts can read.
 pub const WORDS: [&str; 4] = [ENABLE, DISABLE, DENIED_TEXT, MISSING_TEXT];
-
-#[derive(Component)]
-pub(super) struct TiltButton;
 
 #[derive(Component)]
 pub(super) struct TiltWord;
@@ -114,7 +111,7 @@ fn spawn_button(mut commands: Commands) {
 /// Switches off, and says why, once it is clear that nothing will come.
 fn give_up(
     mut sensor: ResMut<TiltSensor>,
-    mut toast: ResMut<ShotToast>,
+    mut toast: ToastWriter,
     mut silent_since: Local<Option<f64>>,
     time: Res<Time<Real>>,
 ) {
@@ -170,7 +167,7 @@ fn place_button(
     };
     let width = window.width() / super::hud_scale::ui_scale_factor(scale.as_deref());
     let ends = TOP_PX + PILL_HEIGHT_PX;
-    let sound = ends + sound_panel::GAP_PX;
+    let sound = ends + SOUND_GAP_PX;
     let sound = sound..sound + PILL_HEIGHT_PX;
     // The lines as last laid out.
     let least = column
@@ -190,7 +187,7 @@ fn place_button(
             if line.min.y < ends {
                 line.max.x + GAP_PX
             } else if line.min.y < sound.end && line.max.y > sound.start {
-                line.max.x + GAP_PX - (WIDTH_PX - sound_panel::BUTTON_WIDTH_PX) * 0.5
+                line.max.x + GAP_PX - (WIDTH_PX - SOUND_BUTTON_WIDTH_PX) * 0.5
             } else {
                 0.0
             }

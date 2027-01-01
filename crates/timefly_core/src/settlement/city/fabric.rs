@@ -333,47 +333,7 @@ pub struct District {
     pub town: Option<TownHouses>,
 }
 
-/// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
-/// terrain paint under the district's houses near the camera.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[repr(u8)]
-pub enum Surface {
-    /// Packed earth: most streets of most cities before the 1800s, and every hutong and medina
-    /// lane.
-    Earth = 0,
-    /// Rounded cobbles: Europe's main streets from the Middle Ages.
-    Cobbles = 1,
-    /// Squared setts: London's Westminster Paving Act of 1762 and the European cities after it.
-    Setts = 2,
-    /// Fitted stone slabs: the Roman street.
-    Stone = 3,
-    /// Macadam and then asphalt, from the late 1800s.
-    Macadam = 4,
-    /// Lime plaster: the Mesoamerican plaza and causeway.
-    Plaster = 5,
-    /// Ground between detached houses. Street strips have their own geometry.
-    Garden = 6,
-    /// A green street: pale paving with planting beds where the cars have gone (Barcelona's
-    /// superblocks and green axes, [`super::skyline`]).
-    Greenway = 7,
-    /// A park's mown lawn, a pale path along its edge ([`super::playgrounds`]).
-    Lawn = 8,
-    /// A playground's sand and gravel, before painted steel.
-    Sand = 9,
-    /// A playground's rubber safety surface, poured or in tiles.
-    Rubber = 10,
-    /// A car park's asphalt, its bays marked ([`super::civic`]).
-    Asphalt = 11,
-    /// A school's playing field: mown turf, a white line round it.
-    Pitch = 12,
-    /// Poured concrete: a filling station's forecourt, a school's playground.
-    Concrete = 13,
-    /// A cemetery's lawn in rows of headstones ([`super::mapped_grounds`]).
-    Graves = 14,
-    /// A city core's plaza where a car park was ([`super::mapped_grounds`]): stone slabs in a
-    /// warm mid grey, a few planting beds.
-    Plaza = 15,
-}
+pub use crate::settlement::model::Surface;
 
 /// The year cobbled main streets give way to setts in Europe and its colonies (London's
 /// Westminster Paving Act), and setts to macadam.
@@ -2750,16 +2710,7 @@ pub fn corner_signal(
     ))
 }
 
-/// A paved city district's block with houses standing in it, and the width (m) of the pavement
-/// along each of its sides outside it (in [`OrientedRect::corners`] order: side `k` runs from
-/// corner `k` to the next), 0 for none: wider on the main streets along the district's edges
-/// than on its lanes ([`super::street_detail::gap_sidewalk_m`]). The shell lays them from
-/// [`super::street_detail::SIDEWALKS_FROM_CE`] (Tony, 2026-12-18: older years by era).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StreetBlock {
-    pub rect: OrientedRect,
-    pub sidewalk_m: [f32; 4],
-}
+pub use crate::settlement::model::StreetBlock;
 
 /// Whether a street laid with `surface` has kerbed pavements beside it once they are built:
 /// setts and macadam on a main street, cobbles too on a lane off one.

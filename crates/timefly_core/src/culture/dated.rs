@@ -2,7 +2,7 @@
 //! an area at a place and date gives the caption ([`first`]). The rows stand in for a match on
 //! the area with guards, read the same way: the first arm that matches decides.
 
-use super::territories::Area;
+use super::rings::Area;
 use crate::deep_time::YearCe;
 
 /// What a row is asked about.

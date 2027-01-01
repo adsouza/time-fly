@@ -35,221 +35,20 @@
 //! which that family draws as a thatched house's steep gable); plastered brick; and mud under
 //! thatch ([`MATERIAL_REED`] on [`FORM_SHELTER`]).
 
-use super::layout::{
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK,
     MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED,
 };
-use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin, Tier};
 use crate::deep_time::YearsBp;
-use crate::geo::{GeoDir, geo_to_latlon, render_to_geo};
+use crate::geo::{geo_to_latlon, render_to_geo};
 
-/// The kit family South Asia's villages and towns build with from [`RAJ_FROM`] in the arid
-/// north-west ([`Zone::Arid`]), where the kutcha house keeps its flat mud roof.
-pub const FAMILY: &str = "south-asian-brick";
-/// The same from [`RAJ_FROM`] wherever the rains thatch the kutcha house ([`Zone::wet`]): its
-/// mud walls go under a thatched gable, as they did before the Raj, so a Bengal or Kerala
-/// village doesn't swap its thatch for flat roofs in 1858.
-pub const WET_FAMILY: &str = "south-asian-brick-wet";
-/// The family South Asia's villages and towns build with from [`VILLAGES_FROM`] to
-/// [`RAJ_FROM`].
-pub const VILLAGE_FAMILY: &str = "south-asian-village";
-/// The family the coverage table names for South Asia (the Indus rows).
-pub const BEFORE: &str = "indus";
-/// From about 1300 BCE (game years before present), after the last Harappan towns, with the plan of
-/// `styles::REGION_DEFAULT_STYLES`: until 2026-12-28 the kit stayed Harappan to 1000 BCE, and
-/// towns from Sindh to Assam and Ceylon were courtyard houses of it. The villages of the
-/// Mahajanapadas, the Mauryas, the Guptas, the Cholas, the Sultanates and the Mughals. Thatch
-/// over mud on the Ganga plain is as old as its first farmers, and fired roof tiles are common
-/// at its early historic towns from the third century BCE (Allchin 1995; Erdosy 1988).
-pub const VILLAGES_FROM: YearsBp = YearsBp(3_300.0);
-/// From 1858 (game years before present): Crown rule, the railways and the PWD.
-pub const RAJ_FROM: YearsBp = YearsBp(168.0);
-/// From 1960 the shares after independence ([`Shares::LATER`]).
-pub const LATER_FROM: YearsBp = YearsBp(66.0);
-
-/// The share of a site's houses built each way (the rest kutcha, mud under a flat roof).
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Shares {
-    /// Under a tiled gable: brick under the Raj, mud under country tile before.
-    pub tile: f64,
-    /// Brick under lime plaster, a flat roof terrace.
-    pub plastered: f64,
-    /// The family's reed material on a gable: corrugated iron under the Raj, thatch before.
-    pub reed: f64,
-}
-
-impl Shares {
-    /// A village or hamlet under the Raj: most houses still kutcha.
-    pub const RAJ_VILLAGE: Shares = Shares {
-        tile: 0.22,
-        plastered: 0.06,
-        reed: 0.12,
-    };
-    /// A town under the Raj: brick and lime round the bazaar.
-    pub const RAJ_TOWN: Shares = Shares {
-        tile: 0.2,
-        plastered: 0.35,
-        reed: 0.1,
-    };
-    /// A village from 1960: pucca houses of brick and concrete the most.
-    pub const LATER_VILLAGE: Shares = Shares {
-        tile: 0.2,
-        plastered: 0.35,
-        reed: 0.15,
-    };
-    /// A town from 1960.
-    pub const LATER_TOWN: Shares = Shares {
-        tile: 0.2,
-        plastered: 0.55,
-        reed: 0.1,
-    };
-
-    /// A village before the Raj, by the rains: most of the arid north-west's houses mud under
-    /// flat roofs, most of the rest's mud under thatch.
-    pub const fn village(zone: Zone) -> Shares {
-        match zone {
-            Zone::Arid => Shares {
-                tile: 0.0,
-                plastered: 0.04,
-                reed: 0.1,
-            },
-            Zone::Plains => Shares {
-                tile: 0.15,
-                plastered: 0.05,
-                reed: 0.55,
-            },
-            Zone::East => Shares {
-                tile: 0.05,
-                plastered: 0.05,
-                reed: 0.9,
-            },
-            Zone::WestCoast => Shares {
-                tile: 0.35,
-                plastered: 0.05,
-                reed: 0.6,
-            },
-        }
-    }
-
-    /// A market town or town before the Raj: brick and lime round the bazaar.
-    pub const fn town(zone: Zone) -> Shares {
-        match zone {
-            Zone::Arid => Shares {
-                tile: 0.0,
-                plastered: 0.35,
-                reed: 0.05,
-            },
-            Zone::Plains => Shares {
-                tile: 0.2,
-                plastered: 0.3,
-                reed: 0.3,
-            },
-            Zone::East => Shares {
-                tile: 0.1,
-                plastered: 0.25,
-                reed: 0.65,
-            },
-            Zone::WestCoast => Shares {
-                tile: 0.45,
-                plastered: 0.15,
-                reed: 0.4,
-            },
-        }
-    }
-
-    /// The shares for a site of `tier` under the Raj or after, at `age`.
-    pub fn at(tier: Tier, age: YearsBp) -> Shares {
-        let town = tier >= Tier::MarketTown;
-        match (age <= LATER_FROM, town) {
-            (false, false) => Shares::RAJ_VILLAGE,
-            (false, true) => Shares::RAJ_TOWN,
-            (true, false) => Shares::LATER_VILLAGE,
-            (true, true) => Shares::LATER_TOWN,
-        }
-    }
-}
-
-/// How the rains shape South Asia's roofs before the Raj. These are bounded art directions by
-/// the monsoon's reach, not borders.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum Zone {
-    /// The arid north-west (Sindh, Balochistan, the Punjab, Rajasthan, Kutch): flat roofs of
-    /// beams, reed and mud.
-    Arid,
-    /// The Ganga plain, central India, the Deccan and the Tamil country: thatch over mud, the
-    /// better houses under country tile.
-    Plains,
-    /// Bengal, Assam and the east: thatch over mud and bamboo.
-    East,
-    /// The wet coast west of the Ghats (Konkan, Goa, Kanara, Malabar): steep tile or thatch.
-    WestCoast,
-}
-
-impl Zone {
-    /// Whether its kutcha houses are thatched (all but the arid north-west).
-    pub fn wet(self) -> bool {
-        self != Zone::Arid
-    }
-
-    /// The share of a small town's lots built round a court. The haveli stood along the bazaars
-    /// of the dry north-west; elsewhere the court was a landlord's or a Brahmin's, and the
-    /// town lived under thatch and tile (its lots were nearly all courts until 2026-12-28).
-    pub fn courts(self) -> f64 {
-        if self.wet() { 0.12 } else { 0.35 }
-    }
-
-    /// The zone at (`lat`, `lon`) in degrees.
-    pub fn at(lat: f64, lon: f64) -> Zone {
-        let patch = |south: f64, north: f64, west: f64, east: f64| {
-            (south..=north).contains(&lat) && (west..=east).contains(&lon)
-        };
-        // West of the Ghats' crest, which nears the sea northward.
-        if patch(6.0, 10.0, 70.0, 77.2)
-            || patch(10.0, 12.5, 70.0, 76.0)
-            || patch(12.5, 15.0, 70.0, 75.0)
-            || patch(15.0, 17.0, 70.0, 74.0)
-            || patch(17.0, 21.0, 70.0, 73.4)
-        {
-            return Zone::WestCoast;
-        }
-        if patch(23.5, 32.5, 55.0, 76.5) || patch(22.6, 24.8, 55.0, 71.3) {
-            return Zone::Arid;
-        }
-        if patch(20.0, 30.0, 86.0, 98.0) {
-            return Zone::East;
-        }
-        Zone::Plains
-    }
-}
-
-const STREAM_HOUSE: u32 = 61;
-const STREAM_COURT: u32 = 62;
-/// The golden ratio's fractional part.
-const GOLDEN: f64 = 0.618_033_988_749_894_9;
-/// The step of a second even sequence, which never keeps time with [`GOLDEN`]'s: √2's
-/// fractional part.
-const SILVER: f64 = std::f64::consts::SQRT_2 - 1.0;
-
-/// The family the coverage row `row` gives a site at `geo` and `age`: for the Indus rows
-/// [`VILLAGE_FAMILY`] from [`VILLAGES_FROM`] and from [`RAJ_FROM`] [`FAMILY`] (or
-/// [`WET_FAMILY`] where the [`Zone`] is wet), else the row's.
-pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str {
-    if row != BEFORE {
-        row
-    } else if age <= RAJ_FROM {
-        let (lat, lon) = geo_to_latlon(geo);
-        if Zone::at(lat, lon).wet() {
-            WET_FAMILY
-        } else {
-            FAMILY
-        }
-    } else if age <= VILLAGES_FROM {
-        VILLAGE_FAMILY
-    } else {
-        row
-    }
-}
+pub use super::families::south_asia::{
+    BEFORE, FAMILY, LATER_FROM, RAJ_FROM, Shares, VILLAGE_FAMILY, VILLAGES_FROM, WET_FAMILY, Zone,
+    family_for,
+};
+use super::families::south_asia::{GOLDEN, SILVER, STREAM_COURT, STREAM_HOUSE};
 
 /// Gives each house of a lattice or documented site that builds with [`FAMILY`] its material
 /// and form by [`Shares::at`], or with [`VILLAGE_FAMILY`] by the [`Zone`]'s shares: a
@@ -330,6 +129,7 @@ fn house(b: &mut Building, roll: f64, s: Shares, thatched: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::geo::GeoDir;
     use crate::geo::latlon_to_geo;
 
     fn sindh() -> GeoDir {

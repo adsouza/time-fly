@@ -246,8 +246,15 @@ impl Cue {
 
     /// The cue's files under `assets/sounds/`.
     pub fn files(self) -> &'static [&'static str] {
+        self.files_part_1()
+            .or_else(|| self.files_part_2())
+            .or_else(|| self.files_part_3())
+            .expect("every Cue variant has audio files")
+    }
+
+    fn files_part_1(self) -> Option<&'static [&'static str]> {
         use Cue::*;
-        match self {
+        Some(match self {
             Songbird => &[
                 "animals/songbird_1.ogg",
                 "animals/songbird_2.ogg",
@@ -270,6 +277,13 @@ impl Cue {
             Snort => &["animals/snort_1.ogg", "animals/snort_2.ogg"],
             Deer => &["animals/deer_1.ogg", "animals/deer_2.ogg"],
             Grunt => &["animals/grunt_1.ogg", "animals/grunt_2.ogg"],
+            _ => return None,
+        })
+    }
+
+    fn files_part_2(self) -> Option<&'static [&'static str]> {
+        use Cue::*;
+        Some(match self {
             Moo => &["animals/moo_1.ogg", "animals/moo_2.ogg"],
             Bleat => &["animals/bleat_1.ogg", "animals/bleat_2.ogg"],
             LlamaHum => &["animals/llama_hum_1.ogg"],
@@ -289,6 +303,13 @@ impl Cue {
             PenguinColony => &["animals/penguin_colony.ogg"],
             GeyserErupt => &["earth/geyser_1.ogg", "earth/geyser_2.ogg"],
             HotSpring => &["earth/hot_spring.ogg"],
+            _ => return None,
+        })
+    }
+
+    fn files_part_3(self) -> Option<&'static [&'static str]> {
+        use Cue::*;
+        Some(match self {
             PoolCrowd => &["people/pool_crowd.ogg"],
             VolcanoRumble => &["earth/volcano_rumble.ogg"],
             VolcanoBlast => &["earth/volcano_blast_1.ogg", "earth/volcano_blast_2.ogg"],
@@ -296,7 +317,7 @@ impl Cue {
             Fumarole => &["earth/fumarole.ogg"],
             Waterfall => &["earth/waterfall.ogg"],
             _ => self.vehicle_files(),
-        }
+        })
     }
 
     /// [`Cue::files`] of what carries people and goods. None for any other cue.

@@ -33,6 +33,7 @@ mod parts;
 pub mod political;
 mod regional;
 pub mod regions;
+mod rings;
 mod settler;
 mod since;
 mod territories;

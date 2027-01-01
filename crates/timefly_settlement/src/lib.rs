@@ -52,6 +52,7 @@ pub mod solar;
 pub mod solar_flock;
 pub mod street_detail;
 pub mod street_fronts;
+pub mod street_kit;
 pub mod street_signs;
 pub mod street_trees;
 pub mod suburbs;
@@ -62,6 +63,7 @@ pub mod tennis;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod textures;
+pub mod tile_types;
 pub mod tiles;
 pub mod troughs;
 pub mod trucks;

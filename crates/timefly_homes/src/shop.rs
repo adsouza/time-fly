@@ -9,15 +9,15 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_wording::shopfronts::ShopProp;
 
-use crate::build::{Hour, mesh};
+use crate::build::Hour;
 use crate::crafts;
 use crate::facade::{Rect, pcg};
-use crate::flames::Flame;
-use crate::furnish::Furniture;
 use crate::goods::{self, Cooking, Ware};
 use crate::jokes::{Joke, Spot};
 use crate::layout::Role;
 use crate::light::{self, light};
+pub use crate::parts::Trade;
+use crate::parts::{Flame, Furniture, mesh};
 use crate::pastimes;
 use crate::patch::{Lit, Patch, Solid, Stand, Surface as S, Tint, mix, shade, tint};
 use crate::people::{Person, Shape, staff};
@@ -42,66 +42,6 @@ const LEAST_WINDOW_M: f32 = 0.8;
 
 pub(crate) const FLOOR_Y: f32 = 0.12;
 const CEILING_Y: f32 = 2.95;
-
-/// What a shop sells, as far as its room goes.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
-pub enum Trade {
-    Baker,
-    Butcher,
-    Fishmonger,
-    Grocer,
-    Cafe,
-    /// A soda fountain or an ice cream parlour.
-    Fountain,
-    Tavern,
-    Noodles,
-    Pizza,
-    Grill,
-    Curry,
-    Sushi,
-    /// A restaurant with cloths on its tables.
-    Dining,
-    Burgers,
-    Sandwiches,
-    Bookshop,
-    Toyshop,
-    Cobbler,
-    Draper,
-    Hatter,
-    /// Clothes ready to wear.
-    Boutique,
-    Chemist,
-    Perfumer,
-    Optician,
-    Ironmonger,
-    Stationer,
-    Florist,
-    /// Wireless sets, televisions, computers and telephones.
-    Electronics,
-    Photographer,
-    Music,
-    Videos,
-    Telegraph,
-    Travel,
-    Cycles,
-    Bank,
-    Barber,
-    /// A doctor or a dentist.
-    Surgery,
-    Laundry,
-    Smith,
-    /// Casks, carts and carpentry.
-    Cooper,
-    Chandler,
-    Printer,
-    Potter,
-    Coppersmith,
-    /// Letters written for those who can't, and scrolls.
-    Scribe,
-    Spicer,
-    /// Hot food from jars sunk in the counter.
-    Cookshop,
-}
 
 /// What hangs or stands before the shops of each trade.
 const SIGNS: &[(ShopProp, Trade)] = {

@@ -3,7 +3,7 @@
 //! the name here, and another line says who did hold the town where one knows. The cultures' regions
 //! overreach alike, and [`super::attribution::culture_at`] asks the same table.
 
-use super::empires::{IRAN, inside, rect};
+use super::rings::{IRAN, inside, rect};
 use crate::deep_time::YearCe;
 
 /// Lands an empire did not hold, as (the start of its name, outline, from, until).

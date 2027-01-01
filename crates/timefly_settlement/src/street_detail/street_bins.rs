@@ -30,7 +30,7 @@ use crate::street_signs::Stand;
 use crate::street_signs::corners::{Corner, Crossing};
 use crate::street_signs::seat::{BlockEdge, by_square, corner_houses, stands};
 use crate::survey::{Chunk, Survey};
-use crate::tiles::{PlacedBuilding, SettlementSource};
+use crate::tile_types::{PlacedBuilding, SettlementSource};
 use crate::troughs::HORSE_REACH_M;
 
 /// How far (m) from the corner of the kerbs a bin may stand, tried in turn: past the signs and

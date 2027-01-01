@@ -64,22 +64,7 @@ const SEED: u32 = 0x9A7_6A0D;
 const STREAM_HOSTS: u32 = 1;
 const STREAM_TONE: u32 = 2;
 
-/// How a playground is built ([`era`]).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum Era {
-    /// Timber posts and beams, plank seats on ropes or chains, a sand pit, a picket fence, on
-    /// sand and gravel.
-    Timber,
-    /// Painted steel tube and moulded plastic: a play tower with a slide, swings, a roundabout,
-    /// spring riders, a climbing dome, a railing, on a rubber safety surface.
-    Painted,
-    /// No play equipment: a city core's plaza where a mapped car park was (Tony, 2026-12-18:
-    /// "use plazas over parking lots in city cores", "adding benches to them would be a nice
-    /// touch"), its whole park paved ([`super::mapped_grounds`] paints it), the shell's trees in
-    /// rows with benches beside them; also a 20th-century town's square
-    /// ([`super::fabric::SQUARES_FROM_CE`]). [`era`] never returns it.
-    Plaza,
-}
+pub use crate::settlement::model::Era;
 
 impl Era {
     /// The play area's length and width (m).
@@ -138,17 +123,7 @@ pub fn hosts(style: Style, year: YearCe, seed: u32) -> Option<Era> {
     (seed_unit_at(seed ^ SEED, STREAM_HOSTS, 0) < share(style, year)).then_some(era)
 }
 
-/// A playground (module docs), in its site's frame.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Playground {
-    /// The whole park: the play area and the lawn round it.
-    pub park: OrientedRect,
-    /// The lawn's width (m) round the play area.
-    pub lawn_m: f64,
-    pub era: Era,
-    /// For the shell's equipment.
-    pub seed: u32,
-}
+pub use crate::settlement::model::Playground;
 
 impl Playground {
     /// The play area: the park less its lawn, on the same centre and axes.

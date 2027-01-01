@@ -15,7 +15,7 @@ use std::time::Duration;
 use bevy::math::Rot2;
 use bevy::prelude::*;
 
-use super::hud_rows::HudRow;
+use super::hud_layout::HudRow;
 use super::measured_speed::{MeasuredSpeeds, STOPPED_BELOW_MPS};
 use super::position::FlyPlace;
 use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};

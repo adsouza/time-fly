@@ -1,207 +1,13 @@
 //! Regional forms occupy existing plots. Decide in the site's frame before water fitting,
 //! so losing a plot cannot promote a different house in an overlapping region.
-use super::layout::*;
+use super::dispatch::layout;
+use super::model::*;
 use super::{Site, Style, Tier};
 use crate::culture::Regions;
 use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::geo::{geo_to_latlon, render_to_geo};
 
-macro_rules! designs {
-    ($($name:ident),+ $(,)?) => {
-        #[derive(
-            Debug, Copy, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
-        )]
-        #[repr(u16)]
-        pub enum Design { $($name),+ }
-        impl Design {
-            pub const ALL: &[Self] = &[$(Self::$name),+];
-            pub const fn name(self) -> &'static str {
-                match self { $(Self::$name => stringify!($name)),+ }
-            }
-        }
-    };
-}
-designs!(
-    Minka,
-    Pagoda,
-    TempleHall,
-    Shrine,
-    Torii,
-    CastleKeep,
-    ChineseHouse,
-    Pavilion,
-    Palace,
-    Gatehouse,
-    Hanok,
-    StonePagoda,
-    PalaceGate,
-    Stupa,
-    Shikhara,
-    Gopuram,
-    Mughal,
-    Khmer,
-    Bagan,
-    SplitGate,
-    Meru,
-    Borobudur,
-    Pyramid,
-    Pylon,
-    Obelisk,
-    Maya,
-    Aztec,
-    BallCourt,
-    Kancha,
-    Terrace,
-    GreekTemple,
-    Theatre,
-    Basilica,
-    Arena,
-    Aqueduct,
-    Pantheon,
-    Iwan,
-    WindTower,
-    Byzantine,
-    Ottoman,
-    Banco,
-    SahelHouse,
-    Gothic,
-    Romanesque,
-    Castle,
-    TimberFrame,
-    Stave,
-    Longhouse,
-    Turf,
-    Pueblo,
-    EarthLodge,
-    Mound,
-    WoodlandHouse,
-    RockChurch,
-    RoundChurch,
-    Stele,
-    Enclosure,
-    ConicalTower,
-    Granary,
-    Barn,
-    Silo,
-    Hayrick,
-    Stockyard,
-    Vimana,
-    Factory,
-    Brownstone,
-    StripMall,
-    School,
-    Chapel,
-    FuelStation,
-    Mausoleum,
-    ParkHouse,
-    Helipad,
-    Hospital,
-    WardHospital,
-    Mosque,
-    Synagogue,
-    FireStation,
-    PoliceStation,
-    WaterTower,
-    RoofWaterTower,
-    RoofBadgir,
-    Friary,
-    Greyfriars,
-    TerraceHouse,
-    ParapetHouse,
-    GableHouse,
-    JettyHouse,
-    MansardHouse,
-    TileHouse,
-    ParishChurch,
-    MarbleRowhouse,
-    MayaHouse,
-    MayaRange,
-    EarthHouse,
-    ShopHouse,
-    FalseFront,
-    FrontierHotel,
-    Saloon,
-    Livery,
-    HitchingRail,
-    BayHouse,
-    BayPair,
-    SlabFlats,
-    BoardSchool,
-    WoodenSchool,
-    SchoolFront,
-    SchoolWing,
-    ChurchWall,
-    ChurchHall,
-    ChurchTower,
-    ChurchSpire,
-    ChurchDome,
-);
-
-impl Design {
-    /// Whether it is a church of today's cities or one part of it (`city::building_uses`).
-    pub fn is_church(self) -> bool {
-        matches!(
-            self,
-            Self::Chapel
-                | Self::ParishChurch
-                | Self::ChurchWall
-                | Self::ChurchHall
-                | Self::ChurchTower
-                | Self::ChurchSpire
-                | Self::ChurchDome
-        )
-    }
-
-    // Reserve the low ids for the shared layout roles.
-    const FIRST: u16 = 64;
-    pub fn form(self) -> FormId {
-        FormId(Self::FIRST + self as u16)
-    }
-    pub fn from_form(form: FormId) -> Option<Self> {
-        Self::ALL
-            .get(usize::from(form.0.checked_sub(Self::FIRST)?))
-            .copied()
-    }
-    /// Whether this design is a house of a row whose steps come down to the street
-    /// ([`brownstone_share`]).
-    pub fn is_rowhouse(self) -> bool {
-        matches!(self, Self::Brownstone | Self::MarbleRowhouse)
-    }
-    /// Whether this design is a bay-and-gable house of Toronto, or a pair of them under one roof.
-    pub fn is_bay_and_gable(self) -> bool {
-        matches!(self, Self::BayHouse | Self::BayPair)
-    }
-    /// Whether this design is a standing civic or religious landmark (never thinned out or
-    /// replaced by a street-block box).
-    pub fn is_civic_landmark(self) -> bool {
-        matches!(
-            self,
-            Self::Chapel
-                | Self::ParishChurch
-                | Self::Mosque
-                | Self::Synagogue
-                | Self::TempleHall
-                | Self::Shikhara
-                | Self::Vimana
-                | Self::FireStation
-                | Self::PoliceStation
-                | Self::WaterTower
-                | Self::Hospital
-                | Self::WardHospital
-                | Self::Friary
-                | Self::Greyfriars
-                | Self::BoardSchool
-                | Self::WoodenSchool
-                | Self::SchoolFront
-                | Self::SchoolWing
-                | Self::ChurchWall
-                | Self::ChurchHall
-                | Self::ChurchTower
-                | Self::ChurchSpire
-                | Self::ChurchDome
-        )
-    }
-}
+pub use super::model::Design;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Tradition {
@@ -697,7 +503,7 @@ fn traditional_layout(site: &Site, age: YearsBp) -> Layout {
 /// Give roughly a third of districts a hall and gate, on neighbouring plots
 /// in a seeded row. Keep the order of the houses intact for water fitting.
 fn chinese_hall_plot(seed: u32, buildings: &[Building]) -> Option<usize> {
-    use super::sites::seed_unit_at;
+    use super::model::seed_unit_at;
     if buildings.len() < 2 || seed_unit_at(seed, 76, 0) >= 1. / 3. {
         return None;
     }
@@ -737,7 +543,7 @@ fn place_town_worship(
     let wants_worship = site.tier >= Tier::MarketTown
         || (site.tier == Tier::Village
             && site.buildings >= 25
-            && super::sites::seed_unit_at(site.seed, 71, 0) < 0.35);
+            && super::model::seed_unit_at(site.seed, 71, 0) < 0.35);
     if !wants_worship {
         return;
     }
@@ -751,7 +557,7 @@ fn place_town_worship(
         b.footprint.half.swap(0, 1);
         b.footprint.yaw += std::f64::consts::FRAC_PI_2;
     }
-    let draw = super::sites::seed_unit_at(site.seed, 71, 1) as f32;
+    let draw = super::model::seed_unit_at(site.seed, 71, 1) as f32;
     b.height_m = if site.tier >= Tier::MarketTown {
         16.0 + 8.0 * draw
     } else {
@@ -781,7 +587,7 @@ fn place_town_stations(site: &Site, year: YearCe, out: &mut Layout, used: &mut V
             b.footprint.half.swap(0, 1);
             b.footprint.yaw += std::f64::consts::FRAC_PI_2;
         }
-        let draw = super::sites::seed_unit_at(site.seed, 71, 2) as f32;
+        let draw = super::model::seed_unit_at(site.seed, 71, 2) as f32;
         b.height_m = 17.0 + 3.0 * draw;
         b.form = Design::FireStation.form();
         b.material = MATERIAL_BAKED_BRICK;
@@ -792,7 +598,7 @@ fn place_town_stations(site: &Site, year: YearCe, out: &mut Layout, used: &mut V
         && let Some(idx) = pick_civic_slot(&out.buildings, len / 2, used)
     {
         let b = &mut out.buildings[idx];
-        let draw = super::sites::seed_unit_at(site.seed, 71, 3) as f32;
+        let draw = super::model::seed_unit_at(site.seed, 71, 3) as f32;
         b.height_m = 10.0 + 3.0 * draw;
         b.form = Design::PoliceStation.form();
         b.material = MATERIAL_STONE;
@@ -816,14 +622,14 @@ fn place_town_water_tower(
         )
         || site.tier < Tier::MarketTown
         || !super::city::water_tower_region(lat, lon, year)
-        || super::sites::seed_unit_at(site.seed, 72, 0) >= 0.4
+        || super::model::seed_unit_at(site.seed, 72, 0) >= 0.4
     {
         return;
     }
     let len = out.buildings.len();
     if let Some(idx) = pick_civic_slot(&out.buildings, (3 * len) / 4, used) {
         let b = &mut out.buildings[idx];
-        let draw = super::sites::seed_unit_at(site.seed, 72, 1) as f32;
+        let draw = super::model::seed_unit_at(site.seed, 72, 1) as f32;
         b.footprint.half = [5.5, 5.5];
         b.height_m = 30.0 + 8.0 * draw;
         b.form = Design::WaterTower.form();

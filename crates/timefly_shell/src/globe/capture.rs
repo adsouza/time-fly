@@ -289,8 +289,8 @@ impl CaptureSession {
         let frames = read_frames(&root, data, stop)?;
         let (beyer, climate_today) = read_climate(&root, stop)?;
         let tiles = world
-            .get_resource_mut::<TileCache>()
-            .map_or_else(TileSet::new, |mut cache| cache.tile_set(&[]));
+            .get_resource::<TileCache>()
+            .map_or_else(TileSet::new, |cache| cache.peek_set(&[]));
         let inputs = HydroInputs {
             age: stop,
             sizes: LatticeSizes::default(),
@@ -570,32 +570,13 @@ fn preload_clip_tiles(world: &mut World, assets: &AssetFolder, eye: Vec3, target
         return;
     };
     let keys = Clipmap::new().tiles_wanted(lat, lon, CLIP_TILE_RADIUS_M, CLIP_MAX_TILES);
-    let mut cache = world.resource_mut::<TileCache>();
-    for &key in &keys {
-        preload_tile(&mut cache, assets, &manifest, key, &keys);
-    }
-}
-
-/// Reads tile `key` into `cache` unless it is there already (`keys` are the shot's tiles, which
-/// the cache keeps).
-#[tracing::instrument(level = "debug", skip(cache, assets, manifest, keys))]
-fn preload_tile(
-    cache: &mut TileCache,
-    assets: &AssetFolder,
-    manifest: &TileManifest,
-    key: (u8, u8),
-    keys: &[(u8, u8)],
-) {
-    if cache.contains(key) {
-        return;
-    }
-    let grid = assets
-        .read(&manifest.payload_path(&tile_path(key.0, key.1)))
-        .ok()
-        .and_then(|bytes| read_tfgrid(&bytes).ok());
-    if let Some(grid) = grid {
-        let _ = cache.insert(key, Arc::new(grid), keys);
-    }
+    crate::region::tiles::preload_into_world(world, &keys, |key| {
+        assets
+            .read(&manifest.payload_path(&tile_path(key.0, key.1)))
+            .ok()
+            .and_then(|bytes| read_tfgrid(&bytes).ok())
+            .map(Arc::new)
+    });
 }
 
 #[tracing::instrument(level = "debug", skip_all)]

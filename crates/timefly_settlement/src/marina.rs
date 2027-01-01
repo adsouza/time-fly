@@ -20,7 +20,7 @@ use timefly_geom::Builder;
 
 use crate::prelude::*;
 use crate::survey::{CHUNK_M, Inputs, Survey};
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 /// Boats are drawn in full within this distance (m) of a chunk's middle, and plainly out to the
 /// survey's own range.

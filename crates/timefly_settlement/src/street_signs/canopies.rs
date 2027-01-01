@@ -12,7 +12,8 @@ use timefly_wording::street_signs::has_canvas_canopies;
 
 use super::dice;
 use super::walls::{Outline, Wall};
-use crate::street_detail::{Ground, Piece, turn, yaw};
+use crate::street_detail::Piece;
+use crate::street_kit::{Ground, turn, yaw};
 
 /// The least height (m) of a building with one: some seven floors.
 const TALL_M: f32 = 22.0;
