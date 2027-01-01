@@ -1,0 +1,11 @@
+[{"id": "lut", "center": [30.62, 57.95], "half_width_m": 5000, "sheds": true, "models": ["shahdad-kaluts"], "bare": true},
+ {"id": "deadvlei", "center": [-24.7628, 15.295], "half_width_m": 5000, "sheds": true, "models": ["deadvlei"]},
+ {"id": "lencois", "center": [-2.55, -43.05], "half_width_m": 5000, "sheds": true, "models": ["lencois-lagoons"]},
+ {"id": "badain-jaran", "center": [39.77, 102.45], "half_width_m": 5000, "sheds": true, "models": ["badain-jaran-temple"]},
+ {"id": "uruq", "center": [19.3639, 45.5983], "half_width_m": 5000, "sheds": true, "models": ["uruq-dunes"], "bare": true},
+ {"id": "tenere", "center": [17.7442, 10.0828], "half_width_m": 5000, "sheds": true, "models": ["tree-of-tenere"]},
+ {"id": "ounianga", "center": [18.93, 20.87], "half_width_m": 5000, "sheds": true, "models": ["ounianga-lakes"]},
+ {"id": "wadi-hitan", "center": [29.27, 30.04], "half_width_m": 5000, "sheds": true, "models": ["wadi-al-hitan"]},
+ {"id": "pinacate", "center": [31.915, -113.3], "half_width_m": 5000, "sheds": true, "models": ["cerro-colorado-crater"]},
+ {"id": "altyn-emel", "center": [43.8577, 78.5724], "half_width_m": 5000, "sheds": true, "models": ["singing-dune"], "bare": true},
+ {"id": "maheno", "center": [-25.267, 153.2382], "half_width_m": 5000, "sheds": true, "models": ["maheno-wreck"]}]
