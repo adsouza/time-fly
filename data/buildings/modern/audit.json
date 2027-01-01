@@ -41633,17 +41633,201 @@
         "fitted": 1,
         "wings": 2
       }
+    },
+    "model-giants-causeway": {
+      "first_pack": 5459,
+      "packs": 1,
+      "buildings": 2766,
+      "heights": {
+        "reported": 946,
+        "floors": 112,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1696,
+        "default": 16
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 5
+      }
+    },
+    "model-durdle-door": {
+      "first_pack": 5460,
+      "packs": 1,
+      "buildings": 1283,
+      "heights": {
+        "reported": 437,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 845,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 11
+      }
+    },
+    "model-hojerup-old-church": {
+      "first_pack": 5461,
+      "packs": 1,
+      "buildings": 3649,
+      "heights": {
+        "reported": 2330,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1335,
+        "default": 20
+      },
+      "street_fits": {
+        "large": 18,
+        "conflicts": 11,
+        "fitted": 8,
+        "wings": 45
+      }
+    },
+    "model-mons-klint": {
+      "first_pack": 5462,
+      "packs": 1,
+      "buildings": 651,
+      "heights": {
+        "reported": 184,
+        "floors": 18,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 426,
+        "default": 23
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-calanche-dogs-head": {
+      "first_pack": 5463,
+      "packs": 1,
+      "buildings": 865,
+      "heights": {
+        "reported": 370,
+        "floors": 14,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 457,
+        "default": 23,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-meride-monte-san-giorgio": {
+      "first_pack": 5464,
+      "packs": 2,
+      "buildings": 19421,
+      "heights": {
+        "reported": 11477,
+        "floors": 100,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7804,
+        "default": 81,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 63,
+        "conflicts": 16,
+        "fitted": 12,
+        "wings": 54
+      }
+    },
+    "model-knudeklint-fur": {
+      "first_pack": 5466,
+      "packs": 1,
+      "buildings": 1438,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1331,
+        "default": 107
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-skagefla-farm": {
+      "first_pack": 5467,
+      "packs": 1,
+      "buildings": 328,
+      "heights": {
+        "reported": 0,
+        "floors": 62,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 143,
+        "default": 129
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 7
+      }
+    },
+    "model-skuleberget": {
+      "first_pack": 5468,
+      "packs": 1,
+      "buildings": 1409,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 943,
+        "default": 463
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-forsinard-flows": {
+      "first_pack": 5469,
+      "packs": 1,
+      "buildings": 23,
+      "heights": {
+        "reported": 8,
+        "floors": 8,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 66625560,
-  "records": 67771279,
-  "bytes": 586636741,
+  "buildings": 66657393,
+  "records": 67803212,
+  "bytes": 586922826,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 388530,
-    "conflicts": 136864,
-    "fitted": 104030,
-    "wings": 484880
+    "large": 388635,
+    "conflicts": 136896,
+    "fitted": 104054,
+    "wings": 485002
   }
 }

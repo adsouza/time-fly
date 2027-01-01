@@ -247239,6 +247239,671 @@
           ]
         }
       ]
+    },
+    {
+      "id": "giants-causeway",
+      "rank": 2489,
+      "group": "giants-causeway",
+      "name": "The Giant's Causeway",
+      "category": "Natural wonders",
+      "anchor": [
+        55.24083,
+        -6.51167
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          112,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0.0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1739,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "giants-causeway",
+            "phase": "painter"
+          },
+          "caption": "Finn built it so he could go and have a fight in Scotland. Then he saw the other one, and he was enormous, so he went home. His wife put him in a cot. The other one came in and said, if that's the baby I'm not stopping for the dad",
+          "top_m": 27.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Giant's_Causeway (40,000 columns, Finn and Benandonner, the boot, the organ, 1739 and the Emperor of Brazil)",
+            "Builder's estimates: where the painter sat"
+          ]
+        },
+        {
+          "from": 1877,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "giants-causeway",
+            "phase": "emperor"
+          },
+          "caption": "the Emperor of Brazil's come to see it. He's got a hat on. He's counting",
+          "top_m": 27.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Giant's_Causeway (40,000 columns, Finn and Benandonner, the boot, the organ, 1739 and the Emperor of Brazil)",
+            "Builder's estimates: the hat and the counting"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "giants-causeway",
+            "phase": "now"
+          },
+          "caption": "it's lava. It got cold, and it cracked, like mud does, only tidy. There's forty thousand of them and nearly all of them have got six sides, and somebody's checked",
+          "top_m": 27.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Giant's_Causeway (40,000 columns, Finn and Benandonner, the boot, the organ, 1739 and the Emperor of Brazil)",
+            "https://whc.unesco.org/en/list/369"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "durdle-door",
+      "rank": 2490,
+      "group": "durdle-door",
+      "name": "Durdle Door",
+      "category": "Natural wonders",
+      "anchor": [
+        50.62119,
+        -2.27692
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          112,
+          112
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0.0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1833,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "durdle-door",
+            "phase": "mary"
+          },
+          "caption": "there's a lady called Mary, along that way. When she was a baby she was hit by lightning. She found a sea monster when she was twelve. The men said thank you, and wrote it down, and they didn't write her down",
+          "top_m": 52.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Durdle_Door (the size, the name and the rock)",
+            "https://en.wikipedia.org/wiki/Mary_Anning (the lightning, the skull, the dog and the names left off)",
+            "Builder's estimates: she worked at Lyme Regis, 45 km west; that she came here is a guess"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "durdle-door",
+            "phase": "now"
+          },
+          "caption": "durdle means it's got a hole in it. So it's called Hole Door. The sea made it, and it hasn't finished",
+          "top_m": 52.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Durdle_Door (the size, the name and the rock)",
+            "https://whc.unesco.org/en/list/1029"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hojerup-old-church",
+      "rank": 2491,
+      "group": "hojerup-old-church",
+      "name": "Højerup Old Church, Stevns Klint",
+      "category": "Religious buildings",
+      "anchor": [
+        55.2791,
+        12.44577
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          106,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0.0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hojerup-old-church",
+            "phase": "new"
+          },
+          "caption": "he was in a boat, and it was going down, and he said if I get home I'll build a church. So he did, on the cliff, so God could see it was him",
+          "top_m": 50.8,
+          "sources": [
+            "https://www.visitdenmark.com/denmark/plan-your-trip/hoejerup-old-church-gdk1058636 (the skipper's promise)",
+            "https://travelfeed.com/@koenau/the-old-church-on-the-cliff-where-god-laughs-every-day (fifty metres from the edge, the step at Christmas, the coffins, 1910 and 1928)",
+            "Builder's estimates: the skipper is a legend"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hojerup-old-church",
+            "phase": "coffins"
+          },
+          "caption": "the edge used to be over there. It's coming. People are finding their great-granddads on the beach",
+          "top_m": 50.8,
+          "sources": [
+            "https://travelfeed.com/@koenau/the-old-church-on-the-cliff-where-god-laughs-every-day (fifty metres from the edge, the step at Christmas, the coffins, 1910 and 1928)",
+            "Builder's estimates: how near it was"
+          ]
+        },
+        {
+          "from": 1928,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hojerup-old-church",
+            "phase": "fell"
+          },
+          "caption": "they say it takes one step back every Christmas Eve, so it's safe. It was five in the morning and it was March. It'd have been all right at Christmas",
+          "top_m": 50.8,
+          "sources": [
+            "https://travelfeed.com/@koenau/the-old-church-on-the-cliff-where-god-laughs-every-day (fifty metres from the edge, the step at Christmas, the coffins, 1910 and 1928)",
+            "https://en.wikipedia.org/wiki/Stevns_Klint (the height, the thin dark layer and the choir of 1928)",
+            "Builder's estimates: the month; the step is a legend"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hojerup-old-church",
+            "phase": "now"
+          },
+          "caption": "there's a balcony where the altar was. And that black line in the cliff, as thick as a slice of bread, that's when a rock hit the world, and it was the end of the dinosaurs. You can put your finger on it",
+          "top_m": 50.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stevns_Klint (the height, the thin dark layer and the choir of 1928)",
+            "https://whc.unesco.org/en/list/1416",
+            "Builder's estimates: the slice"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mons-klint",
+      "rank": 2492,
+      "group": "mons-klint",
+      "name": "Møns Klint",
+      "category": "Natural wonders",
+      "anchor": [
+        54.96417,
+        12.55222
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          192,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0.0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1991,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mons-klint",
+            "phase": "spire"
+          },
+          "caption": "that one's called the Summer Spire. It's the best one. Everybody has their picture took with it",
+          "top_m": 143.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Møns_Klint (128 metres, the Sommerspiret and the slide of 2007)",
+            "Builder's estimates: its shape"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mons-klint",
+            "phase": "now"
+          },
+          "caption": "it's gone. It went in one night, and then another bit went, and made a new bit of Denmark, three hundred metres long, with the trees still standing up on it. Then the sea ate it",
+          "top_m": 143.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Møns_Klint (128 metres, the Sommerspiret and the slide of 2007)",
+            "https://whc.unesco.org/en/list/1728",
+            "Builder's estimates: the trees standing up, and that it's gone again"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calanche-dogs-head",
+      "rank": 2493,
+      "group": "calanche-dogs-head",
+      "name": "The Dog's Head, Calanche de Piana",
+      "category": "Natural wonders",
+      "anchor": [
+        42.25281,
+        8.6572
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          80,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1776,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "calanche-dogs-head",
+            "phase": "goats"
+          },
+          "caption": "he was the Devil's, and he liked a shepherd girl, and she said no. So he turned everybody into rocks. The dog hadn't done anything",
+          "top_m": 27.4,
+          "sources": [
+            "https://www.simpsontravel.com/our-blog/what-to-do/unesco-world-heritage-corsica (300 metres and the Dog's Head)",
+            "Builder's estimates: the legend is told there, but isn't in the source; the flock"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "calanche-dogs-head",
+            "phase": "now"
+          },
+          "caption": "the salt gets in and makes little holes, and the wind makes them big ones. It's been doing that dog for ages, and it's got the ears right",
+          "top_m": 27.4,
+          "sources": [
+            "https://www.simpsontravel.com/our-blog/what-to-do/unesco-world-heritage-corsica (300 metres and the Dog's Head)",
+            "https://whc.unesco.org/en/list/258",
+            "Builder's estimates: the salt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meride-monte-san-giorgio",
+      "rank": 2494,
+      "group": "meride-monte-san-giorgio",
+      "name": "Monte San Giorgio, Meride",
+      "category": "Natural wonders",
+      "anchor": [
+        45.895,
+        8.948
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          78,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1908,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "meride-monte-san-giorgio",
+            "phase": "oil"
+          },
+          "caption": "you can burn those stones. They were going to light up Milan with it, and it stank. Now they squeeze them, and it's a cream, for spots",
+          "top_m": 23.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monte_San_Giorgio (the lamp oil, the ointment and the museum)",
+            "Builder's estimates: the smell, the spots, and the works being here"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "meride-monte-san-giorgio",
+            "phase": "dig"
+          },
+          "caption": "it's a lizard. It's as long as a car park, and it's all neck. Somebody bit it, there, right through, when it was looking the other way. It was always looking the other way. It took so long to look back",
+          "top_m": 16.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monte_San_Giorgio (the lamp oil, the ointment and the museum)",
+            "https://www.livescience.com/animals/extinct-species/enormous-240-million-year-old-sea-monster-had-its-head-torn-off-in-one-clean-bite (six metres, the neck and the bite)",
+            "Builder's estimates: where they dug"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "meride-monte-san-giorgio",
+            "phase": "museum"
+          },
+          "caption": "it used to be the sea, up here, a warm one. Then Italy pushed. They've got the fish in the museum, and they still look cross about it",
+          "top_m": 16.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monte_San_Giorgio (the lamp oil, the ointment and the museum)",
+            "https://whc.unesco.org/en/list/1090",
+            "Builder's estimates: the museum's look, and the fish"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knudeklint-fur",
+      "rank": 2495,
+      "group": "knudeklint-fur",
+      "name": "Knudeklint, Fur",
+      "category": "Natural wonders",
+      "anchor": [
+        56.83778,
+        8.96194
+      ],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [
+          106,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0.0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "knudeklint-fur",
+            "phase": "digging"
+          },
+          "caption": "they dig it up for bricks, and if you drop one in the water it floats. There's a stripe every time a volcano went off. There's a hundred and seventy-nine, and they've all got a number",
+          "top_m": 25.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fur_Formation (the numbered ash layers, the birds, and the turtle with its skin)",
+            "Builder's estimates: the bricks and the digging here"
+          ]
+        },
+        {
+          "from": 2026,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "knudeklint-fur",
+            "phase": "now"
+          },
+          "caption": "they found a baby turtle in it. It's as long as your hand. It's fifty-five million years old, and it was its first week",
+          "top_m": 25.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fur_Formation (the numbered ash layers, the birds, and the turtle with its skin)",
+            "https://whc.unesco.org/en/decisions/9161/ (listed in 2026, and what was found)",
+            "Builder's estimates: its first week, and that it lies here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skagefla-farm",
+      "rank": 2496,
+      "group": "skagefla-farm",
+      "name": "Skageflå, Geirangerfjord",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        62.11049,
+        7.12108
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          80,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1855,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "skagefla-farm",
+            "phase": "farm"
+          },
+          "caption": "there's a ladder, and when the tax man comes they take it in. The children are on strings. There's seven waterfalls over there, that's the Seven Sisters, and he's on this side, the one waterfall, asking. They've all said no. He's been asking since the ice melted",
+          "top_m": 26.3,
+          "sources": [
+            "https://www.fjords.com/en/western-norwegian-fjords/fjord-guide/geirangerfjord/skagefla (250 metres up, farmed since the Middle Ages, the path of 1855)",
+            "https://en.wikipedia.org/wiki/Geirangerfjord (the Seven Sisters, the Suitor and the empty farms)",
+            "Builder's estimates: the ladder and the strings are stories told there, not in the sources read"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skagefla-farm",
+            "phase": "now"
+          },
+          "caption": "nobody lives here. They've mended the roof, and people come up to look at nobody living here. The goats would have had that roof by now",
+          "top_m": 26.3,
+          "sources": [
+            "https://www.fjords.com/en/western-norwegian-fjords/fjord-guide/geirangerfjord/skagefla (250 metres up, farmed since the Middle Ages, the path of 1855)",
+            "https://en.wikipedia.org/wiki/Geirangerfjord (the Seven Sisters, the Suitor and the empty farms)",
+            "https://whc.unesco.org/en/list/1195"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skuleberget",
+      "rank": 2497,
+      "group": "skuleberget",
+      "name": "Skuleberget, the High Coast",
+      "category": "Natural wonders",
+      "anchor": [
+        63.07374,
+        18.35079
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          86,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "skuleberget",
+            "phase": "island"
+          },
+          "caption": "that's the top of it. The rest is under the sea. There was ice on it two miles thick, and it squashed Sweden, and now it's coming back up. It's got a seal on, and nobody else",
+          "top_m": 8.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skuleberget (the nine-metre island, the cave, the robbers and the chairlift)",
+            "https://en.wikipedia.org/wiki/High_Coast (eight millimetres a year)",
+            "Builder's estimates: two miles, the seal, and the year"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skuleberget",
+            "phase": "robbers"
+          },
+          "caption": "there's robbers in that hole. They come out when there's a cart, and they've got a rope. The hole's got pebbles in the bottom, and that's because it was a beach. It's as high as a church and it was a beach",
+          "top_m": 46.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skuleberget (the nine-metre island, the cave, the robbers and the chairlift)",
+            "Builder's estimates: the rope, the cart and the pebbles"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skuleberget",
+            "phase": "now"
+          },
+          "caption": "it's still going up. It does eight millimetres a year. My wing's that long. There's a chair, but that's for going up quicker",
+          "top_m": 49.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skuleberget (the nine-metre island, the cave, the robbers and the chairlift)",
+            "https://en.wikipedia.org/wiki/High_Coast (eight millimetres a year)",
+            "https://whc.unesco.org/en/list/898"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forsinard-flows",
+      "rank": 2498,
+      "group": "forsinard-flows",
+      "name": "The Flow Country, Forsinard",
+      "category": "Natural wonders",
+      "anchor": [
+        58.357,
+        -3.91
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          100,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "forsinard-flows",
+            "phase": "trees"
+          },
+          "caption": "somebody said you needn't pay your tax if you've got a wood. So people who sing on the telly have bought a bog, and they've had it planted. They haven't been. The trees don't like it. They've got wet feet",
+          "top_m": 5.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flow_Country (the bog, the plants that eat flies and the trees planted for tax)",
+            "Builder's estimates: the singers; the source only says tax breaks"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "forsinard-flows",
+            "phase": "now"
+          },
+          "caption": "they've pulled the trees up and put the wet back. It doesn't look like anything. It's thousands of years of moss, and nothing's rotted, it's all still in there, every bit. There's a plant that eats flies. I'm not coming down",
+          "top_m": 10.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flow_Country (the bog, the plants that eat flies and the trees planted for tax)",
+            "https://urbanrealm.com/buildings/1110/Forsinard_Lookout_Tower.html (2016, and where it is)",
+            "https://whc.unesco.org/en/list/1722",
+            "Builder's estimates: the tower's shape and height"
+          ]
+        }
+      ]
     }
   ]
 }

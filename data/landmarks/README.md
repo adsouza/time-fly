@@ -1819,6 +1819,12 @@ Roman Temple, Évora; Guimarães Castle; The Amoreira Aqueduct, Elvas; A Rabelo 
 and The Vineyards of Pico. All eleven are in one module. The models are in
 [`world/azulejo/`](../../crates/timefly_landmarks_frangistan/src/world/azulejo/mod.rs).
 
+**Cliffs, rocks and bogs from Ireland to Corsica (ranks 2489 to 2498)** is the ninety-seventh group: The Giant's
+Causeway; Durdle Door; Højerup Old Church, Stevns Klint; Møns Klint; The Dog's Head, Calanche de Piana; Monte San
+Giorgio, Meride; Knudeklint, Fur; Skageflå, Geirangerfjord; Skuleberget, the High Coast; and The Flow Country,
+Forsinard. All ten are in one module. The models are in
+[`world/klint/`](../../crates/timefly_landmarks_frangistan/src/world/klint/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

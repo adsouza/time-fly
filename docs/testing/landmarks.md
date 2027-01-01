@@ -1388,6 +1388,16 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2486 | A Rabelo on the Douro, 41.1887, -7.546 | From 1861: a boat with a square sail and barrels among rocks. From 1929: a boat pulled by oxen. From 1991: four boats in a race. |
 | 2487 | The Cathedral of Angra, 38.65528, -27.22096 | From 1650: a white church with two striped spires. From 1983: its roof and one tower fallen after the earthquake. From 1991: whole again. |
 | 2488 | The Vineyards of Pico, 38.51425, -28.5341 | From 1776: black stone walls round hundreds of small vines, and a red windmill. From 1857: the vines dead. From 2004: the vines back. |
+| 2489 | The Giant's Causeway, 55.24083, -6.51167 | From 1739: thousands of six-sided stones running into the sea, and a woman painting. From 1877: a man in a fine coat. From 1986: visitors. |
+| 2490 | Durdle Door, 50.62119, -2.27692 | From 1833: a stone arch in the sea with a woman looking for fossils. From 2001: bathers on the beach. |
+| 2491 | Højerup Old Church, Stevns Klint, 55.2791, 12.44577 | From 1300: a small church back from a white cliff. From 1600: coffins sticking out of the cliff. From 1928: half the church gone. From 2014: a railing at the edge. |
+| 2492 | Møns Klint, 54.96417, 12.55222 | From 1991: a white cliff with a tall chalk needle. From 2007: the needle fallen in pieces. |
+| 2493 | The Dog's Head, Calanche de Piana, 42.25281, 8.6572 | From 1776: red rock needles, one like a dog's head, with goats. From 1983: a road and visitors. |
+| 2494 | Monte San Giorgio, Meride, 45.895, 8.948 | From 1908: a striped hill with an oil works. From 1929: people digging up a long-necked lizard. From 2012: a museum. |
+| 2495 | Knudeklint, Fur, 56.83778, 8.96194 | From 1929: a cliff with black stripes and men digging. From 2026: the same with steps and visitors. |
+| 2496 | Skageflå, Geirangerfjord, 62.11049, 7.12108 | From 1855: a farm on a ledge over a deep fjord. From 2005: the same with visitors. |
+| 2497 | Skuleberget, the High Coast, 63.07374, 18.35079 | From 8000 BCE: a small island in an icy sea. From 1650: a cliff with a cave and robbers. From 2000: climbers on iron rungs. |
+| 2498 | The Flow Country, Forsinard, 58.357, -3.91 | From 1985: dark pools in a bog with rows of planted trees. From 2017: the trees gone and a wooden lookout. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

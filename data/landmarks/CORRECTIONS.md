@@ -5313,6 +5313,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1776, the Tsar's hearing, and the year; at 1857, the year the pictures shows; the louse came later; at 2004, that it's so you can find it.
 
+### The Giant's Causeway (rank 2489)
+
+* Guesses and notes: at 1739, where the painter sat; at 1877, the hat and the counting.
+
+### Durdle Door (rank 2490)
+
+* Guesses and notes: at 1833, she worked at Lyme Regis, 45 km west; that she came here is a guess.
+
+### Højerup Old Church, Stevns Klint (rank 2491)
+
+* Guesses and notes: at 1300, the skipper is a legend; at 1600, how near it was; at 1928, the month; the step is a legend; at 2014, the slice.
+
+### Møns Klint (rank 2492)
+
+* Guesses and notes: at 1991, its shape; at 2007, the trees standing up, and that it's gone again.
+
+### The Dog's Head, Calanche de Piana (rank 2493)
+
+* Guesses and notes: at 1776, the legend is told there, but isn't in the source; the flock; at 1983, the salt.
+
+### Monte San Giorgio, Meride (rank 2494)
+
+* Guesses and notes: at 1908, the smell, the spots, and the works being here; at 1929, where they dug; at 2012, the museum's look, and the fish.
+
+### Knudeklint, Fur (rank 2495)
+
+* Guesses and notes: at 1929, the bricks and the digging here; at 2026, its first week, and that it lies here.
+
+### Skageflå, Geirangerfjord (rank 2496)
+
+* Guesses and notes: at 1855, the ladder and the strings are stories told there, not in the sources read.
+
+### Skuleberget, the High Coast (rank 2497)
+
+* Guesses and notes: at 8000 BCE, two miles, the seal, and the year; at 1650, the rope, the cart and the pebbles.
+
+### The Flow Country, Forsinard (rank 2498)
+
+* Guesses and notes: at 1985, the singers; the source only says tax breaks; at 2017, the tower's shape and height.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

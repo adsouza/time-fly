@@ -28,6 +28,7 @@ mod france;
 mod greek;
 mod hansa;
 mod italy;
+mod klint;
 mod knossos;
 mod lowlands;
 mod mezzo;
@@ -83,6 +84,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| olive::build(s, id))
         .or_else(|| cueva::build(s, id))
         .or_else(|| azulejo::build(s, id))
+        .or_else(|| klint::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))
