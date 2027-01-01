@@ -4844,7 +4844,9 @@ fn rivers_through_raised_survey_land_keep_their_water() {
 /// course (2026-12-04, the owner's Fens shot near King's Lynn at 100 years ago): on flat ground
 /// both had followed the same drain and run side by side, crossing twice, before the node.
 /// Counts the smaller sibling's drawn sub-points (all but its last) within 200 m of the larger
-/// one's drawn course, over lowland regions where 1 in 7 sibling pairs did this; none may.
+/// one's drawn course, over lowland regions where 1 in 7 sibling pairs did this; none may. Nor
+/// does a river cross the one it runs into, as the Allegheny did at Pittsburgh on its way to a
+/// node 1.5 km up the Monongahela (2027-01-01).
 #[test]
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn sibling_streams_do_not_run_side_by_side() {
@@ -4874,6 +4876,7 @@ fn sibling_streams_do_not_run_side_by_side() {
         ),
         ("Po valley", geo_to_render(latlon_to_geo(45.0, 10.5))),
         ("Bengal delta", geo_to_render(latlon_to_geo(23.8, 90.3))),
+        ("Pittsburgh", geo_to_render(latlon_to_geo(40.44, -80.01))),
         (
             "Great Hungarian Plain",
             geo_to_render(latlon_to_geo(47.0, 20.0)),
@@ -4962,8 +4965,29 @@ fn sibling_streams_do_not_run_side_by_side() {
                 }
             }
         }
-        println!("{name}: {pairs} sibling pairs, {close} sub-points side by side");
-        if close > 0 {
+        let side = |a: (f64, f64), b: (f64, f64), p: (f64, f64)| {
+            (b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0)
+        };
+        let cross = |p: &[(f64, f64)], q: &[(f64, f64)]| {
+            side(p[0], p[1], q[0]) * side(p[0], p[1], q[1]) < 0.0
+                && side(q[0], q[1], p[0]) * side(q[0], q[1], p[1]) < 0.0
+        };
+        let mut crossed = 0;
+        for (down, sibs) in &by_down {
+            let Some(onto) = course.get(down) else {
+                continue;
+            };
+            for own in sibs.iter().map(|s| &course[s]) {
+                crossed += own[..own.len() - 1]
+                    .windows(2)
+                    .filter(|p| onto.windows(2).skip(1).any(|q| cross(p, q)))
+                    .count();
+            }
+        }
+        println!(
+            "{name}: {pairs} sibling pairs, {close} sub-points side by side, {crossed} crossed"
+        );
+        if close + crossed > 0 {
             failed.push(name);
         }
     }

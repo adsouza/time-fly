@@ -227,6 +227,11 @@
 //!   are unchanged; only which sub-segments reach the texel test. Two streams meeting at one
 //!   lattice node often run side by side for kilometres before it, and drew two channels and
 //!   a loop where they crossed (the Fens near King's Lynn, 2026-12-04).
+//! Loops (2027-01-01): the pass joins rivers at a lattice node, up to some kilometres from where
+//!   they meet, and a river ran over the one it joins and on beside it to reach that node (the
+//!   Allegheny past Pittsburgh's Point, 1.5 km up the Monongahela). It ends where it first
+//!   crosses that river, which starts there if nothing else comes to it above
+//!   ([`joins::cut_loops`]).
 //! Meetings (2027-01-01): a texel shows one river alone, so where two meet the cells list both
 //!   courses, and a tributary that stops early is led on to its river ([`joins`]).
 //! Texel: candidates are the sub-segments within their valley half-width V = max(4w,
@@ -1916,6 +1921,9 @@ struct RiverSeg {
     /// How many of its sub-segments are drawn (module docs, Early join): all of them unless it
     /// meets a larger sibling's course first.
     drawn: u32,
+    /// The first of its sub-segments that is drawn: past the loop its tributaries cut off
+    /// ([`joins::cut_loops`]).
+    from: u32,
     /// It stops being drawn short of a larger sibling ([`joins`] leads it there).
     early: bool,
     /// The closing pair reaches one of the mouths of a multi-way junction.
@@ -1933,7 +1941,7 @@ impl RiverSeg {
     /// Its sub-segments that draw water, by their first sub-point.
     fn drawn_pairs(&self) -> impl Iterator<Item = u32> + use<> {
         let channel = self.channel.clone();
-        (0..self.drawn).filter(move |j| !channel.contains(j))
+        (self.from..self.drawn).filter(move |j| !channel.contains(j))
     }
 }
 
@@ -3221,6 +3229,7 @@ impl<'a> RiverBuilder<'a> {
                     count,
                     next: Some(head),
                     drawn: count,
+                    from: 0,
                     channel: 0..0,
                     early: false,
                     multi_join: false,
@@ -3335,6 +3344,7 @@ impl<'a> RiverBuilder<'a> {
             count,
             next,
             drawn,
+            from: 0,
             early: drawn + u32::from(seg.down_seg.is_none()) < count,
             multi_join: junction.is_some() && drawn == count,
             channel: 0..0,
@@ -3616,6 +3626,7 @@ impl RegionRivers {
         mut subpoints: Vec<SubPoint>,
         mut segs: Vec<RiverSeg>,
     ) -> RegionRivers {
+        joins::cut_loops(&mut subpoints, &mut segs);
         let own_points = subpoints.len();
         joins::lead_on(&mut subpoints, &mut segs, subpoint_m);
         let mut rivers = RegionRivers {
@@ -3634,7 +3645,7 @@ impl RegionRivers {
         };
         let texel_bound = 2.0 * subpoint_m;
         for (si, seg) in rivers.segs.iter().enumerate() {
-            for j in 0..seg.drawn {
+            for j in seg.from..seg.drawn {
                 let (a, b) = rivers.pair(si, j);
                 let (Some(la), Some(lb)) = (
                     basis.dir_to_local(RenderDir(a.dir)),
