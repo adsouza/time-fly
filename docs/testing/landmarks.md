@@ -1502,6 +1502,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2601 | El Gour, 33.85085, -5.30948 | From 300 BCE: a round stepped mound with people round it. From 1000: the same, lower, with grass on top. |
 | 2602 | The Cave of Pigeons, Taforalt, 34.81383, -2.40375 | From 13000 BCE: a dark cave with fires and snail shells. From 1951: the floor in squares, a tent and boxes. |
 | 2603 | God's Bridge, Akchour, 35.22838, -5.17559 | From 3000 BCE: a rock arch high over a narrow river, with monkeys on it. From 2004: people on the path underneath. |
+| 2604 | Dragon Trees, Jbel Imzi, 29.765, -9.275 | From 1000 BCE: trees like umbrellas on red cliffs, and a rock with red goats. From 1996: a person on a rope, and a yellow tent. |
+| 2605 | Khnifiss Lagoon, 28.045, -12.222 | From 1478: a small square tower between dunes and water, and a ship. From 1524: a stump in the sand. From 2006: crowds of flamingos, and an island with nests. |
+| 2606 | Monk Seals, Cabo Blanco, 21.033, -17.0645 | From 1300: a beach covered in seals. From 1700: seals only by three caves. From 1997: a few seals, and two people and a tent on top. |
+| 2607 | The Stone Minaret, Figuig, 32.11515, -1.23477 | From 1147: a low square stone tower among mud houses. From 1283: a tall one with eight sides. |
+| 2608 | The Clock Tower, Casablanca, 33.5903, -7.61905 | From 1937: a white building with green roofs, a clock tower and a fountain. |
+| 2609 | Tighmert Oasis, 28.94126, -9.95879 | From 1850: a mud castle with four towers, palms, and a line of camels. From 2003: no line, one camel and a blue sign. |
+| 2610 | Our Lady of Victories, Tetouan, 35.56998, -5.37478 | From 1927: a yellow church with a bell tower by a round garden. |
+| 2611 | Aghem n'Draa, 29.53477, 0.18347 | From 1000: a round stone fort with a ditch, and camels with brown sacks. From 1900: half of it fallen, with sand inside. |
+| 2612 | Augustine's Olive Tree, Souk Ahras, 36.287, 7.953 | From 370 CE: a small olive tree on a hill with a person reading. From 1843: a bigger one inside a low wall, with houses all round. |
+| 2613 | The Old Town of Boussemghoun, 32.86275, 0.0203 | From 1781: a heap of mud houses with a white tower, a gate and a big jar. From 1982: some of the houses without roofs. |
+| 2614 | The Medracen, 35.7071, 6.4346 | From 300 BCE: a big round stepped tomb with columns, and a line of people. From 1850: the same, browner, with fallen stones. |
+| 2615 | The Balconies of Ghoufi, 35.0526, 6.1673 | From 1400: three rows of houses on shelves in a gorge, with palms. From 1975: half of them fallen, and people on the other edge. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

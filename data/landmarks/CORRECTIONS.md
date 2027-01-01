@@ -5769,6 +5769,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 3000 BCE, the gorge's shape, the bridge's length; the year; at 2004, the path, the people and the sign; the year is the park's.
 
+### Dragon Trees, Jbel Imzi (rank 2604)
+
+* Guesses and notes: at 1000 BCE, what's painted, and where; the year; at 1996, this cliff, and where each tree is; that nobody asked.
+
+### Khnifiss Lagoon (rank 2605)
+
+* Guesses and notes: at 1478, the tower's height and look, the ship and the camels; at 1524, how much stood; the dune; at 2006, the island's shape and place, the boats; what the flamingos thought.
+
+### Monk Seals, Cabo Blanco (rank 2606)
+
+* Guesses and notes: at 1300, this beach and how many; the year; at 1700, the caves' shape; the year; at 1997, the tent and where they're counting from.
+
+### The Stone Minaret, Figuig (rank 2607)
+
+* Guesses and notes: at 1147, the mosque and the houses; the year is one of two; at 1283, the houses and the palms; the year is worked out from the two dates given; who looks at the clock.
+
+### The Clock Tower, Casablanca (rank 2608)
+
+* Guesses and notes: at 1937, the tower's height and its corner, the third garden, which isn't drawn, the fountain and the pigeons.
+
+### Tighmert Oasis (rank 2609)
+
+* Guesses and notes: at 1850, the house's plan and its age, the tents, what's on which camel; at 2003, the sign; the year.
+
+### Our Lady of Victories, Tetouan (rank 2610)
+
+* Guesses and notes: at 1927, the colours, the bell tower's look and the round garden; what the architect liked; another page says 1919.
+
+### Aghem n'Draa (rank 2611)
+
+* Guesses and notes: at 1000, the rooms, the towers and the wall's height; the year; at 1900, how much stands; the year.
+
+### Augustine's Olive Tree, Souk Ahras (rank 2612)
+
+* Guesses and notes: at 370 CE, the tree's size and the houses; the pears are from his own book, which isn't on these pages; whether he sat here at all; at 1843, the small domed building, the wall and the houses, which are of a later date; the hill's exact place.
+
+### The Old Town of Boussemghoun (rank 2613)
+
+* Guesses and notes: at 1781, each house, the tower and the gate; where the jar was; at 1982, which houses fell; the year is about right.
+
+### The Medracen (rank 2614)
+
+* Guesses and notes: at 300 BCE, how the top was finished, the platform and the people; the year; at 1850, the fallen stones and the sheep; the year; the mending was in 2006.
+
+### The Balconies of Ghoufi (rank 2615)
+
+* Guesses and notes: at 1400, each house and the shelves of rock; the lock; the year; at 1975, how much has fallen, the white house; who leans on the wall.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

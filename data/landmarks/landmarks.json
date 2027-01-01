@@ -255326,6 +255326,730 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ajgal-dragon-trees",
+      "outside_city": true,
+      "rank": 2604,
+      "group": "ajgal-dragon-trees",
+      "name": "Dragon Trees, Jbel Imzi",
+      "category": "Natural landmarks",
+      "anchor": [
+        29.765,
+        -9.275
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ajgal-dragon-trees",
+            "phase": "blood"
+          },
+          "caption": "if you cut one it bleeds. They've done some goats on a rock with it. It's only sap, and the tree doesn't mind, but it does look at you",
+          "top_m": 52.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/1180/ (the paintings made with the tree's own sap)",
+            "https://amazigh-immersion.com/dragonnier-ajgal-maroc/ (Jbel Imzi, and several thousand trees)",
+            "Builder's estimates: what's painted, and where; the year"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ajgal-dragon-trees",
+            "phase": "found"
+          },
+          "caption": "somebody's come round the corner and found thousands of them. Everybody thought they only lived on islands. The people here had a word for them already. It's ajgal. Nobody'd asked",
+          "top_m": 52.0,
+          "sources": [
+            "https://llifle.com/Encyclopedia/TREES/Family/Dracaenaceae/22872/Dracaena_draco_subs._ajgal (found in 1996, the cliffs, the red resin and the violins)",
+            "https://amazigh-immersion.com/dragonnier-ajgal-maroc/ (Jbel Imzi, and several thousand trees)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: this cliff, and where each tree is; that nobody asked"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khnifiss",
+      "outside_city": true,
+      "rank": 2605,
+      "group": "khnifiss",
+      "name": "Khnifiss Lagoon",
+      "category": "Natural landmarks",
+      "anchor": [
+        28.045,
+        -12.222
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          234,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1478,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khnifiss",
+            "phase": "tower"
+          },
+          "caption": "it's a very small castle, eight steps across. It's come from the Canary Islands. They've put it on the sand, and the sand's having a think",
+          "top_m": 17.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Cruz_de_la_Mar_Peque%C3%B1a (1478, the tower's size and where it is, 1524, and the sand)",
+            "Builder's estimates: the tower's height and look, the ship and the camels"
+          ]
+        },
+        {
+          "from": 1524,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khnifiss",
+            "phase": "sand"
+          },
+          "caption": "they've gone. Afterwards people needed to know where it was, and there was a committee, and the committee said it was a hundred and fifty miles away. It was under here",
+          "top_m": 9.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Cruz_de_la_Mar_Peque%C3%B1a (1478, the tower's size and where it is, 1524, and the sand)",
+            "Builder's estimates: how much stood; the dune"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khnifiss",
+            "phase": "pink"
+          },
+          "caption": "there are a thousand flamingos and they all live here. Somebody's built them an island with nests on, already made. They walked round it for a bit, and then they said they'd do it themselves",
+          "top_m": 9.6,
+          "sources": [
+            "https://medias24.com/2022/07/22/reportage-parc-national-de-khenifiss-ou-la-vie-en-rose/ (how many flamingos, and the island made for them)",
+            "https://en.wikipedia.org/wiki/Khenifiss_National_Park (the park of 2006)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the island's shape and place, the boats; what the flamingos thought"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cabo-blanco-seals",
+      "outside_city": true,
+      "rank": 2606,
+      "group": "cabo-blanco-seals",
+      "name": "Monk Seals, Cabo Blanco",
+      "category": "Natural landmarks",
+      "anchor": [
+        21.033,
+        -17.0645
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cabo-blanco-seals",
+            "phase": "beach"
+          },
+          "caption": "they're all on the beach. They've eaten, and there's sun on them, and nobody's ever been horrid to them yet. That one's snoring",
+          "top_m": 19.3,
+          "sources": [
+            "https://cami.cms.int/sites/default/files/document/ScC13_Inf_03_MonkSeal_ActionPlan_E_0.pdf (the open beaches of before, the hunting, the caves, the fallen roofs, and 1997)",
+            "Builder's estimates: this beach and how many; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cabo-blanco-seals",
+            "phase": "caves"
+          },
+          "caption": "people came for the oil. So now they live in a cave, with the door under the water, and they have the babies in there, in the dark. They come out to look at the beach",
+          "top_m": 19.8,
+          "sources": [
+            "https://cami.cms.int/sites/default/files/document/ScC13_Inf_03_MonkSeal_ActionPlan_E_0.pdf (the open beaches of before, the hunting, the caves, the fallen roofs, and 1997)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the caves' shape; the year"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cabo-blanco-seals",
+            "phase": "few"
+          },
+          "caption": "it was something in the water, or a germ. Two out of three of them died, in two months. There are people up there, counting, very quietly. There's nearly the right number again now",
+          "top_m": 21.3,
+          "sources": [
+            "https://cami.cms.int/sites/default/files/document/ScC13_Inf_03_MonkSeal_ActionPlan_E_0.pdf (the open beaches of before, the hunting, the caves, the fallen roofs, and 1997)",
+            "https://en.wikipedia.org/wiki/Ras_Nouadhibou (how many there are now)",
+            "Builder's estimates: the tent and where they're counting from"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "figuig-minaret",
+      "outside_city": true,
+      "rank": 2607,
+      "group": "figuig-minaret",
+      "name": "The Stone Minaret, Figuig",
+      "category": "Religious buildings",
+      "anchor": [
+        32.11515,
+        -1.23477
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          166,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1147,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "figuig-minaret",
+            "phase": "square"
+          },
+          "caption": "it's five metres tall and they've stopped. It's good stone. They're having a rest, and it's going to last seventy years",
+          "top_m": 11.8,
+          "sources": [
+            "https://fr.allafrica.com/stories/202501060451.html (the two lots of building, the heights, the shape, and the watching)",
+            "Builder's estimates: the mosque and the houses; the year is one of two"
+          ]
+        },
+        {
+          "from": 1283,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "figuig-minaret",
+            "phase": "whole"
+          },
+          "caption": "they've started again, and this time it's got eight sides. You can stand at the top and shout that it's time to pray, or that somebody's coming. They share the water out by the clock here, so you'd want to be up there anyway",
+          "top_m": 21.1,
+          "sources": [
+            "https://fr.allafrica.com/stories/202501060451.html (the two lots of building, the heights, the shape, and the watching)",
+            "https://www.fao.org/giahs/giahs-around-the-world/morocco-ksour-figuig-oasis/en (water counted in time)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the houses and the palms; the year is worked out from the two dates given; who looks at the clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casablanca-wilaya",
+      "outside_city": true,
+      "rank": 2608,
+      "group": "casablanca-wilaya",
+      "name": "The Clock Tower, Casablanca",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.5903,
+        -7.61905
+      ],
+      "yaw_deg": 290,
+      "footprint": {
+        "rect": [
+          212,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "casablanca-wilaya",
+            "phase": "built"
+          },
+          "caption": "it's for the people who run things. It's got three gardens inside, where you can't see them, and a clock outside, where you can. The pigeons have got the square. It was designed for somebody else",
+          "top_m": 48.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wilaya_Building (Boyer, 1928 to 1937, the three courtyards)",
+            "https://fr.le360.ma/societe/architecture-a-la-decouverte-des-tresors-caches-de-la-place-mohammed-v-a-casablanca_B3AUSRX6YVFIZGYL6CQRGFEAGM/ (the clock tower and the square)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the tower's height and its corner, the third garden, which isn't drawn, the fountain and the pigeons"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tighmert",
+      "outside_city": true,
+      "rank": 2609,
+      "group": "tighmert",
+      "name": "Tighmert Oasis",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.94126,
+        -9.95879
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          214,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tighmert",
+            "phase": "caravan"
+          },
+          "caption": "here's everybody back from Timbuktu. They've got salt, and some of them have got gold, and they've all got sand in. People are singing. The camels have heard it before",
+          "top_m": 12.1,
+          "sources": [
+            "https://carlosperezmarin.squarespace.com/caravane-tighmert-tighmert (the caravans, and the songs when one came in)",
+            "https://www.moroccoworldnews.com/2024/02/21329/guelmim-oued-noun-moroccos-breathtaking-gateway-to-the-sahara/ (the gold, the salt and Timbuktu)",
+            "Builder's estimates: the house's plan and its age, the tents, what's on which camel"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tighmert",
+            "phase": "museum"
+          },
+          "caption": "the caravans have stopped, and the man who lives here has kept everything. There are funnels and bones and photographs. He'll tell you about each one. You should have a drink of water first",
+          "top_m": 12.1,
+          "sources": [
+            "https://medias24.com/2023/09/25/tourisme-durable-loasis-de-tighmert-un-site-naturel-et-culturel-a-preserver/ (the kasbah, its museum and what's in it)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the sign; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tetouan-church",
+      "outside_city": true,
+      "rank": 2610,
+      "group": "tetouan-church",
+      "name": "Our Lady of Victories, Tetouan",
+      "category": "Religious buildings",
+      "anchor": [
+        35.56998,
+        -5.37478
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          166,
+          136
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tetouan-church",
+            "phase": "built"
+          },
+          "caption": "the king of Spain's come to open it. It's yellow, like pudding. It's a church, but the doors have got the same shape as the mosque's, because the man who drew it liked them. They still sing in it, in two languages",
+          "top_m": 26.2,
+          "sources": [
+            "https://www.vanupied.com/maroc/guide-tetouan/eglise-notre-dame-des-victoires-a-tetouan-symbole-chretien-et-colonial-espagnol.html (October 1927, the architect, the arches, and who uses it now)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the colours, the bell tower's look and the round garden; what the architect liked; another page says 1919"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aghem-draa",
+      "outside_city": true,
+      "rank": 2611,
+      "group": "aghem-draa",
+      "name": "Aghem n'Draa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.53477,
+        0.18347
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          166,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aghem-draa",
+            "phase": "full"
+          },
+          "caption": "it's a cupboard. Everybody's put their dates in it, and there's one door, and a ditch, and a man on the roof. If some robbers come then everybody gets in with the dates",
+          "top_m": 12.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6829/ (what an aghem is, where this one is, the ditch, the dates, and from when)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the rooms, the towers and the wall's height; the year"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aghem-draa",
+            "phase": "quiet"
+          },
+          "caption": "there aren't any dates in it. There's some sand, and it's very well guarded",
+          "top_m": 12.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6829/ (what an aghem is, where this one is, the ditch, the dates, and from when)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how much stands; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "augustine-olive",
+      "outside_city": true,
+      "rank": 2612,
+      "group": "augustine-olive",
+      "name": "Augustine's Olive Tree, Souk Ahras",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.287,
+        7.953
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          146,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 370,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "augustine-olive",
+            "phase": "shade"
+          },
+          "caption": "that's Augustine, with a book. He pinched some pears once, when he was sixteen, and he wasn't even hungry. He's going to be a saint, and he'll still be going on about it",
+          "top_m": 10.5,
+          "sources": [
+            "https://www.algerie360.com/archeologie-lolivier-de-saint-augustin-la-vigie-verdoyante-de-souk-ahras/ (the hill, 1843, and that nobody has counted the rings)",
+            "https://www.ewtnnews.com/world/africa/after-1700-years-an-ancient-olive-tree-marks-the-vanished-hometown-of-st-augustine?redirectedfrom=cna (the legend, and what a historian says of it)",
+            "Builder's estimates: the tree's size and the houses; the pears are from his own book, which isn't on these pages; whether he sat here at all"
+          ]
+        },
+        {
+          "from": 1843,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "augustine-olive",
+            "phase": "old"
+          },
+          "caption": "people say it's the same tree. A professor says that's improbable, but charming. Nobody's counted the rings, because you'd have to ask the tree",
+          "top_m": 13.7,
+          "sources": [
+            "https://www.algerie360.com/archeologie-lolivier-de-saint-augustin-la-vigie-verdoyante-de-souk-ahras/ (the hill, 1843, and that nobody has counted the rings)",
+            "https://www.ewtnnews.com/world/africa/after-1700-years-an-ancient-olive-tree-marks-the-vanished-hometown-of-st-augustine?redirectedfrom=cna (the legend, and what a historian says of it)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the small domed building, the wall and the houses, which are of a later date; the hill's exact place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boussemghoun",
+      "outside_city": true,
+      "rank": 2613,
+      "group": "boussemghoun",
+      "name": "The Old Town of Boussemghoun",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.86275,
+        0.0203
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          186,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1781,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boussemghoun",
+            "phase": "jar"
+          },
+          "caption": "a very holy man's moved in. They've brought him the first butter of the year, in a jar. He prays all night with a string round his neck, tied to the ceiling, so that if he nods off he'll know. He stayed for eighteen years",
+          "top_m": 21.2,
+          "sources": [
+            "https://tidjaniya.com/en/?p=4289 (1781, the eighteen years, the butter and its jar, the cord, and the 1980s)",
+            "https://whc.unesco.org/en/tentativelists/6831/ (the palm grove and the way it's built)",
+            "Builder's estimates: each house, the tower and the gate; where the jar was"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "boussemghoun",
+            "phase": "empty"
+          },
+          "caption": "it was going to fall down, so they've all moved over there, where it's straight. They've mended his room. The jar's still here. The butter isn't",
+          "top_m": 21.2,
+          "sources": [
+            "https://tidjaniya.com/en/?p=4289 (1781, the eighteen years, the butter and its jar, the cord, and the 1980s)",
+            "https://whc.unesco.org/en/tentativelists/6831/ (the palm grove and the way it's built)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which houses fell; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medracen",
+      "outside_city": true,
+      "rank": 2614,
+      "group": "medracen",
+      "name": "The Medracen",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.7071,
+        6.4346
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "medracen",
+            "phase": "king"
+          },
+          "caption": "there's a king in there, right in the middle, and nobody's written down which. It's got sixty columns, and steps all the way up, and when you get to the top there's nothing to do but come down",
+          "top_m": 19.6,
+          "sources": [
+            "https://livius.org/articles/place/madghacen (the size, the sixty columns, the date)",
+            "https://en.wikipedia.org/wiki/Madghacen (the steps, and the repairs of 2006)",
+            "Builder's estimates: how the top was finished, the platform and the people; the year"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "medracen",
+            "phase": "worn"
+          },
+          "caption": "it's so well made that it's hardly noticed. Somebody mended it once, and other people were very cross about the mending. The king hasn't said",
+          "top_m": 19.6,
+          "sources": [
+            "https://livius.org/articles/place/madghacen (the size, the sixty columns, the date)",
+            "https://en.wikipedia.org/wiki/Madghacen (the steps, and the repairs of 2006)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the fallen stones and the sheep; the year; the mending was in 2006"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghoufi",
+      "outside_city": true,
+      "rank": 2615,
+      "group": "ghoufi",
+      "name": "The Balconies of Ghoufi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.0526,
+        6.1673
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ghoufi",
+            "phase": "home"
+          },
+          "caption": "your roof's next door's balcony. If you drop your dinner somebody else gets it. The tall one's where they keep the food, for everybody, and it's the only one with a lock",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ghoufi (the villages, the tall storehouse, the fourteenth century and the 1970s)",
+            "https://www.ancient-history-sites.com/sites/ghoufi/ (how they're built)",
+            "Builder's estimates: each house and the shelves of rock; the lock; the year"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ghoufi",
+            "phase": "left"
+          },
+          "caption": "everybody's moved up to the top, where there's a road. It's much easier. They come and lean on the wall in the evenings and look at it",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ghoufi (the villages, the tall storehouse, the fourteenth century and the 1970s)",
+            "https://www.ancient-history-sites.com/sites/ghoufi/ (how they're built)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how much has fallen, the white house; who leans on the wall"
+          ]
+        }
+      ]
     }
   ]
 }

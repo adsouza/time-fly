@@ -1,0 +1,10 @@
+[{"id": "jbel-imzi", "center": [29.765, -9.275], "half_width_m": 5000, "sheds": true, "models": ["ajgal-dragon-trees"]},
+ {"id": "khnifiss", "center": [28.045, -12.222], "half_width_m": 5000, "sheds": true, "models": ["khnifiss"]},
+ {"id": "cabo-blanco", "center": [21.033, -17.0645], "half_width_m": 5000, "sheds": true, "models": ["cabo-blanco-seals"]},
+ {"id": "figuig", "center": [32.1151, -1.2348], "half_width_m": 5000, "sheds": true, "models": ["figuig-minaret"]},
+ {"id": "tighmert", "center": [28.9413, -9.9588], "half_width_m": 5000, "sheds": true, "models": ["tighmert"]},
+ {"id": "aghem-draa", "center": [29.5348, 0.1835], "half_width_m": 5000, "sheds": true, "models": ["aghem-draa"]},
+ {"id": "souk-ahras", "center": [36.287, 7.953], "half_width_m": 5000, "sheds": true, "models": ["augustine-olive"]},
+ {"id": "boussemghoun", "center": [32.8627, 0.0203], "half_width_m": 5000, "sheds": true, "models": ["boussemghoun"]},
+ {"id": "medracen", "center": [35.7071, 6.4346], "half_width_m": 5000, "sheds": true, "models": ["medracen"]},
+ {"id": "ghoufi", "center": [35.0526, 6.1673], "half_width_m": 5000, "sheds": true, "models": ["ghoufi"]}]

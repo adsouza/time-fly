@@ -1879,6 +1879,12 @@ Tinmal; Lixus; El Gour; The Cave of Pigeons, Taforalt; and God's Bridge, Akchour
 models are in
 [`world/stopovers/`](../../crates/timefly_landmarks_africa/src/world/stopovers/mod.rs).
 
+**Oases, towers and tombs of Morocco and Algeria (ranks 2604 to 2615)** is the one hundred and seventh group: Dragon
+Trees, Jbel Imzi; Khnifiss Lagoon; Monk Seals, Cabo Blanco; The Stone Minaret, Figuig; The Clock Tower, Casablanca;
+Tighmert Oasis; Our Lady of Victories, Tetouan; Aghem n'Draa; Augustine's Olive Tree, Souk Ahras; The Old Town of
+Boussemghoun; The Medracen; and The Balconies of Ghoufi. All twelve are in one module. The models are in
+[`world/oases/`](../../crates/timefly_landmarks_africa/src/world/oases/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
