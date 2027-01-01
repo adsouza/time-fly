@@ -171,6 +171,7 @@ use std::sync::LazyLock;
 /// Towns, villas and factories of northern Italy: 2414–2425.
 /// Hill towns, villas and theatres of central Italy: 2426–2437.
 /// Palaces, temples and caves of southern Italy: 2438–2445.
+/// Castile, the Way of St James and the north of Spain: 2446–2457.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

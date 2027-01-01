@@ -40793,17 +40793,256 @@
         "fitted": 1,
         "wings": 6
       }
+    },
+    "model-el-escorial": {
+      "first_pack": 5405,
+      "packs": 1,
+      "buildings": 7165,
+      "heights": {
+        "reported": 2980,
+        "floors": 2073,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 778,
+        "default": 34,
+        "part_floors": 3562,
+        "podium": 342,
+        "part_height": 550
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 36
+      }
+    },
+    "model-burgos-cathedral": {
+      "first_pack": 5406,
+      "packs": 2,
+      "buildings": 14247,
+      "heights": {
+        "reported": 3390,
+        "floors": 5580,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5397,
+        "default": 9,
+        "part_height": 922,
+        "part_floors": 1311,
+        "podium": 190
+      },
+      "street_fits": {
+        "large": 523,
+        "conflicts": 258,
+        "fitted": 207,
+        "wings": 866
+      }
+    },
+    "model-casa-de-las-conchas": {
+      "first_pack": 5408,
+      "packs": 2,
+      "buildings": 22990,
+      "heights": {
+        "reported": 2024,
+        "floors": 16459,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1936,
+        "default": 9,
+        "podium": 1723,
+        "part_floors": 5537,
+        "part_height": 243
+      },
+      "street_fits": {
+        "large": 259,
+        "conflicts": 99,
+        "fitted": 75,
+        "wings": 340
+      }
+    },
+    "model-cuenca-hanging-houses": {
+      "first_pack": 5410,
+      "packs": 1,
+      "buildings": 5303,
+      "heights": {
+        "reported": 1675,
+        "floors": 364,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3387,
+        "default": 25
+      },
+      "street_fits": {
+        "large": 133,
+        "conflicts": 47,
+        "fitted": 40,
+        "wings": 188
+      }
+    },
+    "model-alcala-san-ildefonso": {
+      "first_pack": 5411,
+      "packs": 1,
+      "buildings": 14531,
+      "heights": {
+        "reported": 3074,
+        "floors": 3694,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7656,
+        "default": 25,
+        "podium": 305,
+        "part_floors": 623,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 402,
+        "conflicts": 93,
+        "fitted": 75,
+        "wings": 316
+      }
+    },
+    "model-aranjuez-palace": {
+      "first_pack": 5412,
+      "packs": 1,
+      "buildings": 10436,
+      "heights": {
+        "reported": 4677,
+        "floors": 2836,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2988,
+        "default": 28,
+        "podium": 12,
+        "part_floors": 14
+      },
+      "street_fits": {
+        "large": 107,
+        "conflicts": 36,
+        "fitted": 30,
+        "wings": 135
+      }
+    },
+    "model-santiago-cathedral": {
+      "first_pack": 5413,
+      "packs": 2,
+      "buildings": 22314,
+      "heights": {
+        "reported": 1964,
+        "floors": 11576,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8308,
+        "default": 22,
+        "part_floors": 1252,
+        "podium": 245,
+        "part_height": 51
+      },
+      "street_fits": {
+        "large": 195,
+        "conflicts": 75,
+        "fitted": 56,
+        "wings": 271
+      }
+    },
+    "model-puente-la-reina": {
+      "first_pack": 5415,
+      "packs": 1,
+      "buildings": 3438,
+      "heights": {
+        "reported": 952,
+        "floors": 525,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1954,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 15,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 16
+      }
+    },
+    "model-santa-maria-del-naranco": {
+      "first_pack": 5416,
+      "packs": 2,
+      "buildings": 15892,
+      "heights": {
+        "reported": 4922,
+        "floors": 1557,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9404,
+        "default": 93,
+        "part_floors": 433,
+        "podium": 25,
+        "part_height": 158
+      },
+      "street_fits": {
+        "large": 221,
+        "conflicts": 79,
+        "fitted": 65,
+        "wings": 315
+      }
+    },
+    "model-tower-of-hercules": {
+      "first_pack": 5418,
+      "packs": 2,
+      "buildings": 14628,
+      "heights": {
+        "reported": 2248,
+        "floors": 3944,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1319,
+        "default": 14,
+        "part_floors": 18774,
+        "podium": 3024,
+        "part_height": 51
+      },
+      "street_fits": {
+        "large": 203,
+        "conflicts": 72,
+        "fitted": 60,
+        "wings": 283
+      }
+    },
+    "model-san-millan-suso": {
+      "first_pack": 5420,
+      "packs": 1,
+      "buildings": 1595,
+      "heights": {
+        "reported": 0,
+        "floors": 1289,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 275,
+        "default": 43
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 14
+      }
+    },
+    "model-sant-climent-de-taull": {
+      "first_pack": 5421,
+      "packs": 1,
+      "buildings": 630,
+      "heights": {
+        "reported": 0,
+        "floors": 137,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 482,
+        "default": 11
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 66179975,
-  "records": 67282929,
-  "bytes": 582385128,
+  "buildings": 66313144,
+  "records": 67444433,
+  "bytes": 583805110,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 383684,
-    "conflicts": 134968,
-    "fitted": 102504,
-    "wings": 478311
+    "large": 385757,
+    "conflicts": 135741,
+    "fitted": 103124,
+    "wings": 481091
   }
 }

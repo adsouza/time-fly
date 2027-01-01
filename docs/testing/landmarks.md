@@ -1345,6 +1345,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2443 | The Sassi of Matera, 40.6642, 16.6118 | From 900 CE: caves in a slope. From 1948: the slope full of cave houses and people. From 1960: empty and broken. From 2019: mended, with lights. |
 | 2444 | Castel del Monte, 41.08475, 16.27112 | From 1240: an eight-sided castle half built. From 1249: a pale castle with eight towers, and a man with a falcon. From 1800: weeds and sheep. From 1996: clean again. |
 | 2445 | The Trulli of Alberobello, 40.78739, 17.23532 | From 1620: a few round huts with stone cones. From 1750: some huts pulled down. From 1925: streets of white huts with grey cones. |
+| 2446 | El Escorial, 40.58902, -4.14768 | From 1575: a huge grey building half built with cranes. From 1584: a square grey palace with a dome and corner towers. From 1991: the same with visitors. |
+| 2447 | Burgos Cathedral, 42.34074, -3.70441 | From 1300: a pale church with short towers. From 1458: two lace spires on its front. From 1991: the same with visitors. |
+| 2448 | The House of Shells, Salamanca, 40.96296, -5.66582 | From 1517: a golden house covered in stone shells with a tall tower. From 1700: the tower cut lower. From 1993: the same with visitors. |
+| 2449 | The Hanging Houses of Cuenca, 40.07784, -2.12834 | From 1500: houses with wooden balconies over a cliff. From 1700: a stone bridge beside them. From 1991: the balconies mended. |
+| 2450 | The University of Alcalá, 40.48268, -3.36297 | From 1617: a carved pale front with students. From 1850: the building empty. From 1991: students again. |
+| 2451 | The Royal Palace of Aranjuez, 40.03636, -3.60851 | From 1750: a red and white palace. From 1808: two long wings more, and a crowd. From 1857: a steam train at its door. From 1991: the palace with visitors. |
+| 2452 | Santiago de Compostela Cathedral, 42.88057, -8.54464 | From 1211: a plain church with a carved door. From 1776: a golden front with two tall towers. From 1991: the same with pilgrims. |
+| 2453 | Puente la Reina, 42.67112, -1.8188 | From 1200: a six-arched bridge with towers on it. From 1840: a bird washing a statue on the bridge. From 1991: the bridge with no towers. |
+| 2454 | Santa María del Naranco, 43.37905, -5.86599 | From 850 CE: a small tall stone hall on a hill. From 1700: the same with a bell. From 1991: the hall with visitors. |
+| 2455 | The Tower of Hercules, 43.38594, -8.40652 | From 120 CE: a square lighthouse with a ramp round it and a fire. From 1600: a bare broken tower. From 1791: a grey tower with straight sides and a lamp. |
+| 2456 | San Millán de Suso, 42.32929, -2.87272 | From 550 CE: a hole in a cliff with a hermit. From 1000: a small church against the cliff. From 1991: the same with visitors. |
+| 2457 | Sant Climent de Taüll, 42.51745, 0.84867 | From 1123: a church with a tall thin tower. From 1922: people carrying its paintings off. From 2014: lights that show the paintings. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

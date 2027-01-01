@@ -5141,6 +5141,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1620, where the first ones stood; at 1750, it's a story people tell; nobody has proved it; at 1925, the signs drawn here.
 
+### El Escorial (rank 2446)
+
+* Guesses and notes: at 1575, how far each side had got, and the man; at 1584, the garden as it is now; at 1991, who was in there in which year.
+
+### Burgos Cathedral (rank 2447)
+
+* Guesses and notes: at 1300, how high they stood; at 1458, the rain; the lantern in the middle is drawn as the later one.
+
+### The House of Shells, Salamanca (rank 2448)
+
+* Guesses and notes: at 1517, why he did it is only guessed at; the tall tower; at 1700, the coin is a story, and so is the tapping; the tower's year is a guess.
+
+### The Hanging Houses of Cuenca (rank 2449)
+
+* Guesses and notes: at 1500, how many there were, and how high; at 1700, how it looked, and how people walked.
+
+### The University of Alcalá (rank 2450)
+
+* Guesses and notes: at 1617, the storks aren't there yet, and nobody wrote down why; at 1850, the weeds; at 1991, where the nests are.
+
+### The Royal Palace of Aranjuez (rank 2451)
+
+* Guesses and notes: at 1750, the mosquitoes, and the flower beds as they are now; at 1857, who went first; the platform is moved nearer the palace.
+
+### Santiago de Compostela Cathedral (rank 2452)
+
+* Guesses and notes: at 1211, the old front, and how deep the dent was by then; at 1776, the lamps and the houses.
+
+### Puente la Reina (rank 2453)
+
+* Guesses and notes: at 1200, the shape of the three towers; at 1840, where the people stood; at 1991, the dusting; the first arch is under the bank.
+
+### Santa María del Naranco (rank 2454)
+
+* Guesses and notes: at 1700, the priest's house and the bees.
+
+### The Tower of Hercules (rank 2455)
+
+* Guesses and notes: at 120 CE, the ramp's shape, the ox and the fire; at 1600, how much was still standing; at 1791, the head is a story.
+
+### San Millán de Suso (rank 2456)
+
+* Guesses and notes: at 550 CE, where each cave was; at 1000, that he sat outdoors; when he wrote is argued about.
+
+### Sant Climent de Taüll (rank 2457)
+
+* Guesses and notes: at 1123, the crowd; at 1922, the year, the mule and the cart.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

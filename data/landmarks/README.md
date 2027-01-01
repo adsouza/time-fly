@@ -1794,6 +1794,12 @@ Caserta; Noto Cathedral; Amalfi Cathedral; The Temple of Hera, Paestum; St John 
 Matera; Castel del Monte; and The Trulli of Alberobello. All eight are in one module. The models are in
 [`world/mezzo/`](../../crates/timefly_landmarks_frangistan/src/world/mezzo/mod.rs).
 
+**Castile, the Way of St James and the north of Spain (ranks 2446 to 2457)** is the ninety-third group: El Escorial;
+Burgos Cathedral; The House of Shells, Salamanca; The Hanging Houses of Cuenca; The University of Alcalá; The Royal
+Palace of Aranjuez; Santiago de Compostela Cathedral; Puente la Reina; Santa María del Naranco; The Tower of Hercules;
+San Millán de Suso; and Sant Climent de Taüll. All twelve are in one module. The models are in
+[`world/castile/`](../../crates/timefly_landmarks_frangistan/src/world/castile/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

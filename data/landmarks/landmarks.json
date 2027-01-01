@@ -244054,6 +244054,904 @@
           ]
         }
       ]
+    },
+    {
+      "id": "el-escorial",
+      "rank": 2446,
+      "group": "el-escorial",
+      "name": "El Escorial",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.58902,
+        -4.14768
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          266,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1575,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "el-escorial",
+            "phase": "building"
+          },
+          "caption": "in Spain, if somebody's taking ages in the bathroom, they say it's like the works at the Escorial. This is them. That man's been walking in that wheel for nine years",
+          "top_m": 40.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El_Escorial (the sizes, the relics, the bedroom window, the waiting room for dead kings and the saying)",
+            "Builder's estimates: how far each side had got, and the man"
+          ]
+        },
+        {
+          "from": 1584,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "el-escorial",
+            "phase": "new"
+          },
+          "caption": "the king's got most of the world, and he does it from a small room, with a bad foot. There's a hole in the wall by his bed, so he can go to church and not get up",
+          "top_m": 92.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El_Escorial (the sizes, the relics, the bedroom window, the waiting room for dead kings and the saying)",
+            "https://whc.unesco.org/en/list/318",
+            "Builder's estimates: the garden as it is now"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "el-escorial",
+            "phase": "now"
+          },
+          "caption": "there's a room where dead kings wait, for about fifty years, until they fit in the box. Only the monks are allowed in. There are two in there now. They're next",
+          "top_m": 92.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El_Escorial (the sizes, the relics, the bedroom window, the waiting room for dead kings and the saying)",
+            "Builder's estimates: who was in there in which year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "burgos-cathedral",
+      "rank": 2447,
+      "group": "burgos-cathedral",
+      "name": "Burgos Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        42.34074,
+        -3.70441
+      ],
+      "yaw_deg": 42,
+      "footprint": {
+        "rect": [
+          138,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "burgos-cathedral",
+            "phase": "new"
+          },
+          "caption": "it's got two towers, and they've stopped. They're flat. They'll be flat for about two hundred years. Nobody's said anything",
+          "top_m": 50.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Burgos_Cathedral (1221, the spires of 1442 to 1458, the size and the lantern that fell)",
+            "Builder's estimates: how high they stood"
+          ]
+        },
+        {
+          "from": 1458,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "burgos-cathedral",
+            "phase": "spires"
+          },
+          "caption": "a man came from Cologne, where they'd got a drawing of some pointy tops and hadn't done them. So he did them here. You can see through. The rain goes straight down the middle",
+          "top_m": 87.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Burgos_Cathedral (1221, the spires of 1442 to 1458, the size and the lantern that fell)",
+            "Builder's estimates: the rain; the lantern in the middle is drawn as the later one"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "burgos-cathedral",
+            "phase": "now"
+          },
+          "caption": "there's a man up on the wall inside, and when it's o'clock he opens his mouth. They call him the fly-catcher. I don't go in at twelve",
+          "top_m": 87.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Burgos_Cathedral (1221, the spires of 1442 to 1458, the size and the lantern that fell)",
+            "https://www.atlasobscura.com/places/el-papamoscas (the man who catches flies)",
+            "https://whc.unesco.org/en/list/316"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casa-de-las-conchas",
+      "rank": 2448,
+      "group": "casa-de-las-conchas",
+      "name": "The House of Shells, Salamanca",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.96296,
+        -5.66582
+      ],
+      "yaw_deg": 152,
+      "footprint": {
+        "rect": [
+          64,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1517,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "casa-de-las-conchas",
+            "phase": "new"
+          },
+          "caption": "he'd been on the big walk, and you get a shell for that. One. He's put up more than three hundred",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casa_de_las_Conchas (the shells, the owner and the library)",
+            "https://whc.unesco.org/en/list/381",
+            "Builder's estimates: why he did it is only guessed at; the tall tower"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "casa-de-las-conchas",
+            "phase": "lower"
+          },
+          "caption": "they've taken the top off the tower. And they say there's a gold coin under one of the shells. They haven't said which one, and all of them have been tapped",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casa_de_las_Conchas (the shells, the owner and the library)",
+            "Builder's estimates: the coin is a story, and so is the tapping; the tower's year is a guess"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "casa-de-las-conchas",
+            "phase": "now"
+          },
+          "caption": "it's a library. You can borrow a book for nothing, out of a house with shells on. No two windows are the same, and that's been checked",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casa_de_las_Conchas (the shells, the owner and the library)",
+            "https://whc.unesco.org/en/list/381"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cuenca-hanging-houses",
+      "rank": 2449,
+      "group": "cuenca-hanging-houses",
+      "name": "The Hanging Houses of Cuenca",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.07784,
+        -2.12834
+      ],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [
+          202,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cuenca-hanging-houses",
+            "phase": "new"
+          },
+          "caption": "they ran out of town, and there was only air left, so they built on that",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanging_Houses_of_Cuenca (the age, the mending and the museum)",
+            "Builder's estimates: how many there were, and how high"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cuenca-hanging-houses",
+            "phase": "stone"
+          },
+          "caption": "there's a bridge now, made of stone, to get to the monks. It isn't well. It's been leaning since it was finished, and everybody walks over it in the middle, quickly",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanging_Houses_of_Cuenca (the age, the mending and the museum)",
+            "https://blogs.upm.es/puma/2015/05/25/bridge-of-san-pablo/ (the stone bridge of 1589 and the iron one of 1902)",
+            "Builder's estimates: how it looked, and how people walked"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "cuenca-hanging-houses",
+            "phase": "now"
+          },
+          "caption": "the stone one fell in, so this one's iron, with planks, and you can see through the gaps. They've put paintings in the houses. They're only shapes. Then you look out of the window, and that's worse",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanging_Houses_of_Cuenca (the age, the mending and the museum)",
+            "https://blogs.upm.es/puma/2015/05/25/bridge-of-san-pablo/ (the stone bridge of 1589 and the iron one of 1902)",
+            "https://whc.unesco.org/en/list/781"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alcala-san-ildefonso",
+      "rank": 2450,
+      "group": "alcala-san-ildefonso",
+      "name": "The University of Alcalá",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.48268,
+        -3.36297
+      ],
+      "yaw_deg": 246,
+      "footprint": {
+        "rect": [
+          86,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1617,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "alcala-san-ildefonso",
+            "phase": "new"
+          },
+          "caption": "there's a stone rope all round the front, with a knot in it, because the man who paid for it used to be a friar. They did a Bible in all its languages at once, side by side, so it could see itself",
+          "top_m": 19.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colegio_Mayor_de_San_Ildefonso (1499, the front of 1537 and the yard of 1617)",
+            "https://whc.unesco.org/en/list/876",
+            "Builder's estimates: the storks aren't there yet, and nobody wrote down why"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alcala-san-ildefonso",
+            "phase": "sold"
+          },
+          "caption": "the students have gone to Madrid, and it's been sold, and the new man wants it for the stones. So everybody in the town's bought a bit. They've each got a piece of paper. Nobody's allowed to sell their bit, ever",
+          "top_m": 19.6,
+          "sources": [
+            "https://whc.unesco.org/en/list/876",
+            "https://smarthistory.org/university-of-alcala-de-henares/ (how the townspeople bought it)",
+            "Builder's estimates: the weeds"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "alcala-san-ildefonso",
+            "phase": "now"
+          },
+          "caption": "it's got storks. They come in the spring and they put about half a tree up there. The man who wrote Don Quixote was born round the corner, and he couldn't afford to go",
+          "top_m": 19.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colegio_Mayor_de_San_Ildefonso (1499, the front of 1537 and the yard of 1617)",
+            "https://whc.unesco.org/en/list/876",
+            "Builder's estimates: where the nests are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aranjuez-palace",
+      "rank": 2451,
+      "group": "aranjuez-palace",
+      "name": "The Royal Palace of Aranjuez",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.03636,
+        -3.60851
+      ],
+      "yaw_deg": 184,
+      "footprint": {
+        "rect": [
+          192,
+          176
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aranjuez-palace",
+            "phase": "new"
+          },
+          "caption": "the king comes in the spring, with everybody, and then they all go again before the mosquitoes",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palace_of_Aranjuez (the wings and the gardens)",
+            "Builder's estimates: the mosquitoes, and the flower beds as they are now"
+          ]
+        },
+        {
+          "from": 1808,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aranjuez-palace",
+            "phase": "wings"
+          },
+          "caption": "there's a crowd, and they're after the prime minister. He's in a roll of carpet in the attic. He's been in there a day and a half, and he's going to have to come down, because he wants a drink",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palace_of_Aranjuez (the wings and the gardens)",
+            "https://en.wikipedia.org/wiki/Tumult_of_Aranjuez (the minister in the carpet)",
+            "https://whc.unesco.org/en/list/1044"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aranjuez-palace",
+            "phase": "train"
+          },
+          "caption": "the second railway they ever had in Spain, and it's for strawberries. And the king, if he's going. The strawberries go first",
+          "top_m": 28.6,
+          "sources": [
+            "https://www.trendelafresa.es/ (the strawberry train)",
+            "https://whc.unesco.org/en/list/1044",
+            "Builder's estimates: who went first; the platform is moved nearer the palace"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aranjuez-palace",
+            "phase": "now"
+          },
+          "caption": "somebody wrote a tune about the garden, with a guitar. He couldn't see it. He'd just been told, and he'd smelt it",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palace_of_Aranjuez (the wings and the gardens)",
+            "https://en.wikipedia.org/wiki/Concierto_de_Aranjuez (Joaquín Rodrigo, who was blind from the age of three)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "santiago-cathedral",
+      "rank": 2452,
+      "group": "santiago-cathedral",
+      "name": "Santiago de Compostela Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        42.88057,
+        -8.54464
+      ],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [
+          184,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1211,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "santiago-cathedral",
+            "phase": "new"
+          },
+          "caption": "there's a saint in there, and people walk to him. From France. They've been doing it for so long there's a dent in the pillar in the shape of a hand",
+          "top_m": 41.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Cathedral_of_Compostela (the size, the hidden bones, the head-banging and the big censer)",
+            "https://whc.unesco.org/en/list/347",
+            "Builder's estimates: the old front, and how deep the dent was by then"
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santiago-cathedral",
+            "phase": "gold"
+          },
+          "caption": "they've put a new front on it, over the old one, so the old one doesn't get wet. But they'd hidden the saint, from the English, two hundred years ago. And now nobody knows where",
+          "top_m": 75.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Cathedral_of_Compostela (the size, the hidden bones, the head-banging and the big censer)",
+            "Builder's estimates: the lamps and the houses"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santiago-cathedral",
+            "phase": "now"
+          },
+          "caption": "they found him. He was under the floor. When you've got here you bang your head on a stone man, three times, for brains. Then there's a big smoky thing on a rope, and it takes eight men, and it goes over your head at eighty kilometres an hour",
+          "top_m": 75.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Cathedral_of_Compostela (the size, the hidden bones, the head-banging and the big censer)",
+            "https://whc.unesco.org/en/list/347"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "puente-la-reina",
+      "rank": 2453,
+      "group": "puente-la-reina",
+      "name": "Puente la Reina",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        42.67112,
+        -1.8188
+      ],
+      "yaw_deg": 59,
+      "footprint": {
+        "rect": [
+          164,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "puente-la-reina",
+            "phase": "tower"
+          },
+          "caption": "two roads have come over the mountains, and they join up here, and there's only one of them after that. A queen bought them a bridge. Nobody's sure which queen. It just says the queen",
+          "top_m": 19.6,
+          "sources": [
+            "https://vivecamino.com/en/dictionary/txori/ (the bird, the general and the tower that went)",
+            "https://en.wikipedia.org/wiki/Puente_la_Reina (the roads that join and the bridge)",
+            "https://whc.unesco.org/en/list/669",
+            "Builder's estimates: the shape of the three towers"
+          ]
+        },
+        {
+          "from": 1840,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puente-la-reina",
+            "phase": "bird"
+          },
+          "caption": "there's a statue of Mary in the middle tower, and a bird comes and washes her face. It does the cobwebs with its wings and then it goes and gets some water. The whole town's come out, and they're ringing the bells. A general said it was only a bird",
+          "top_m": 19.6,
+          "sources": [
+            "https://vivecamino.com/en/dictionary/txori/ (the bird, the general and the tower that went)",
+            "Builder's estimates: where the people stood"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "puente-la-reina",
+            "phase": "now"
+          },
+          "caption": "they took the tower down, and she's in the church now, and the bird didn't come any more. She gets dusted",
+          "top_m": 17.9,
+          "sources": [
+            "https://vivecamino.com/en/dictionary/txori/ (the bird, the general and the tower that went)",
+            "https://whc.unesco.org/en/list/669",
+            "Builder's estimates: the dusting; the first arch is under the bank"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "santa-maria-del-naranco",
+      "rank": 2454,
+      "group": "santa-maria-del-naranco",
+      "name": "Santa María del Naranco",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        43.37905,
+        -5.86599
+      ],
+      "yaw_deg": 274,
+      "footprint": {
+        "rect": [
+          66,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "santa-maria-del-naranco",
+            "phase": "palace"
+          },
+          "caption": "it's a king's front room. It's got a balcony at both ends, so wherever the weather is, there's one that isn't. There's no wood in it at all, and that was in a book, they were so surprised",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_María_del_Naranco (the size, the year 842, the church and the medallions)",
+            "https://whc.unesco.org/en/list/312"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santa-maria-del-naranco",
+            "phase": "church"
+          },
+          "caption": "the church next door fell half down, so God's moved in with the king. The priest's bricked up the good balcony, for a kitchen, and he's keeping bees",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_María_del_Naranco (the size, the year 842, the church and the medallions)",
+            "Builder's estimates: the priest's house and the bees"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "santa-maria-del-naranco",
+            "phase": "now"
+          },
+          "caption": "they've put it back how it was. The stairs go up both sides to the same door. If you're with somebody you have to pick",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_María_del_Naranco (the size, the year 842, the church and the medallions)",
+            "https://whc.unesco.org/en/list/312"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tower-of-hercules",
+      "rank": 2455,
+      "group": "tower-of-hercules",
+      "name": "The Tower of Hercules",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        43.38594,
+        -8.40652
+      ],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [
+          240,
+          240
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 120,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tower-of-hercules",
+            "phase": "roman"
+          },
+          "caption": "it's so the Romans don't bump into Spain. There's a road round the outside of it, going up, and an ox takes the wood. Then it's got to come down, and it can't turn round",
+          "top_m": 57.8,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Tower_of_Hercules (the height, the Romans, the coat of 1791 and the giant's head)",
+            "Builder's estimates: the ramp's shape, the ox and the fire"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tower-of-hercules",
+            "phase": "shell"
+          },
+          "caption": "everybody's had the ramp off, for houses. There's just the middle. You can see the line going round where it was",
+          "top_m": 46.7,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Tower_of_Hercules (the height, the Romans, the coat of 1791 and the giant's head)",
+            "Builder's estimates: how much was still standing"
+          ]
+        },
+        {
+          "from": 1791,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tower-of-hercules",
+            "phase": "now"
+          },
+          "caption": "they gave it a coat. The Romans' one is still inside, with the coat on. It's got a light, and it still works, and there isn't an older one in the world that does. There's a giant's head under it. Hercules put it there",
+          "top_m": 66.2,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Tower_of_Hercules (the height, the Romans, the coat of 1791 and the giant's head)",
+            "https://whc.unesco.org/en/list/1312",
+            "Builder's estimates: the head is a story"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-millan-suso",
+      "rank": 2456,
+      "group": "san-millan-suso",
+      "name": "San Millán de Suso",
+      "category": "Religious buildings",
+      "anchor": [
+        42.32929,
+        -2.87272
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          74,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-millan-suso",
+            "phase": "hermit"
+          },
+          "caption": "he wanted to be on his own, so he got in a hole. It went really well. People came from miles around to be on their own with him",
+          "top_m": 17.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Suso_Monastery (the hermit, the two houses and the words in the margin)",
+            "https://en.wikipedia.org/wiki/Emilian_of_Cogolla (the hermit)",
+            "Builder's estimates: where each cave was"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-millan-suso",
+            "phase": "words"
+          },
+          "caption": "a monk's reading a book in Latin, and there are bits he doesn't get, so he's writing what they mean, very small, down the side. That's the oldest Spanish there is. It's what the hard words meant",
+          "top_m": 17.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Suso_Monastery (the hermit, the two houses and the words in the margin)",
+            "https://whc.unesco.org/en/list/805",
+            "Builder's estimates: that he sat outdoors; when he wrote is argued about"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-millan-suso",
+            "phase": "now"
+          },
+          "caption": "there are seven princes in the porch, in stone boxes, and they haven't got their heads. The heads are in Salas. Both villages say theirs is the proper lot",
+          "top_m": 17.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Suso_Monastery (the hermit, the two houses and the words in the margin)",
+            "https://whc.unesco.org/en/list/805",
+            "https://www.wikiwand.com/en/articles/San_Mill%C3%A1n_de_la_Cogolla,_La_Rioja (the princes of Lara)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sant-climent-de-taull",
+      "rank": 2457,
+      "group": "sant-climent-de-taull",
+      "name": "Sant Climent de Taüll",
+      "category": "Religious buildings",
+      "anchor": [
+        42.51745,
+        0.84867
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          64,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1123,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sant-climent-de-taull",
+            "phase": "new"
+          },
+          "caption": "it's the tenth of December, and it's cold, and there's a bishop. He's doing this church today and the other one up the road tomorrow. He's brought his own stick",
+          "top_m": 27.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sant_Climent,_Taüll (10 December 1123, the tower and the paintings that were peeled off)",
+            "https://whc.unesco.org/en/list/988",
+            "Builder's estimates: the crowd"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sant-climent-de-taull",
+            "phase": "peeled"
+          },
+          "caption": "there was a big God painted on the wall inside, with his eyes looking at you. They've glued a cloth on him and pulled, and he's come off in one go. He's on a mule. He's going to Barcelona",
+          "top_m": 27.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sant_Climent,_Taüll (10 December 1123, the tower and the paintings that were peeled off)",
+            "Builder's estimates: the year, the mule and the cart"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sant-climent-de-taull",
+            "phase": "now"
+          },
+          "caption": "he's not here. But there's a machine now, and it does him on the wall in lights, a bit at a time, and then it switches off, and there's just the wall. It's been a wall for longer than you'd think",
+          "top_m": 27.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sant_Climent,_Taüll (10 December 1123, the tower and the paintings that were peeled off)",
+            "https://whc.unesco.org/en/list/988"
+          ]
+        }
+      ]
     }
   ]
 }
