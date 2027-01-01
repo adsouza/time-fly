@@ -53,9 +53,12 @@ function fakePage({ allowed = false, status = 200, settings = null } = {}) {
         addEventListener(_, listener) {
             this.changed = listener;
         }
+        removeEventListener(_, listener) {
+            if (this.changed === listener) this.changed = undefined;
+        }
         async resume() {
             this.state = "running";
-            this.changed();
+            this.changed?.();
         }
         async close() {
             this.state = "closed";
@@ -109,6 +112,7 @@ test("waits for a gesture, plays, and makes way for the game", async () => {
     assert.deepEqual(context.gain.ramps.at(-1), [0, 6.2]);
     source.onended();
     assert.equal(context.state, "closed");
+    assert.equal(context.changed, undefined);
     assert.equal(page.listeners.size, 0);
 });
 
@@ -131,7 +135,27 @@ test("never starts once the game is up, or after N or M", async () => {
     for (const { fetched, contexts } of [page, other]) {
         assert.deepEqual(fetched, []);
         assert.equal(contexts[0].state, "closed");
+        assert.equal(contexts[0].changed, undefined);
     }
+});
+
+test("loaded() during an in-flight fetch stops playback before start", async () => {
+    const page = fakePage();
+    let releaseFetch;
+    page.fetch = url => {
+        page.fetched.push(url);
+        return new Promise(resolve => {
+            releaseFetch = () => resolve({ ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(8) });
+        });
+    };
+    const { music } = offer(page);
+    await page.gesture("pointerdown");
+    music.loaded();
+    releaseFetch();
+    await settled();
+    assert.equal(page.contexts[0].sources.length, 0);
+    assert.equal(page.contexts[0].state, "closed");
+    assert.equal(page.contexts[0].changed, undefined);
 });
 
 test("N stops it while it plays", async () => {

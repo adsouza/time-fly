@@ -91,11 +91,13 @@ def land_rows_for(box_id, release, w, s, e, n, cache, kind="land"):
     tag = "island" if kind == "land" else f"island-{kind}"
     path = cache and os.path.join(cache, f"{tag}-{box_id}-{release}-{w:.5f}-{s:.5f}-{e:.5f}-{n:.5f}.pkl")
     if path and os.path.exists(path):
-        return pickle.load(open(path, "rb"))
+        with open(path, "rb") as fh:
+            return pickle.load(fh)
     rows = fetch(release, kind, w, s, e, n)
     if path:
         os.makedirs(cache, exist_ok=True)
-        pickle.dump(rows, open(path, "wb"))
+        with open(path, "wb") as fh:
+            pickle.dump(rows, fh)
     return rows
 
 

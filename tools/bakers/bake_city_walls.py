@@ -94,7 +94,8 @@ def rows_for(entry, release, cache):
     dlon = hx / (M_PER_DEG * math.cos(math.radians(lat)))
     path = cache and os.path.join(cache, f"{entry['id']}.pkl")
     if path and os.path.exists(path):
-        return pickle.load(open(path, "rb"))
+        with open(path, "rb") as fh:
+            return pickle.load(fh)
     if "roads" in entry:
         rows = road_rows(
             entry["roads"], (lon - dlon, lat - dlat, lon + dlon, lat + dlat)
@@ -114,7 +115,8 @@ def rows_for(entry, release, cache):
         ]
     if path:
         os.makedirs(cache, exist_ok=True)
-        pickle.dump(rows, open(path, "wb"))
+        with open(path, "wb") as fh:
+            pickle.dump(rows, fh)
     return rows
 
 

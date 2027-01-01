@@ -447,6 +447,12 @@ impl Engine {
     fn deliver(&mut self, id: u32, to: Delivery, run: Box<RegionRun>, ms: f64) -> Vec<Vec<u8>> {
         let done = FromWorker::Done { id, run, ms };
         let bytes = done.to_bytes();
+        // Release the rest of `RegionRun` before writing to disk or queuing replies so peak
+        // memory does not hold the full unpacked run alongside its serialized bytes.
+        let grid = match (to.send, done) {
+            (true, FromWorker::Done { run, .. }) => Some(run.grid),
+            _ => None,
+        };
         let mut replies = Vec::new();
         if to.keep && self.shelf.put(id, &bytes) {
             replies.push(FromWorker::Kept { id, ms }.to_bytes());
@@ -454,11 +460,9 @@ impl Engine {
             let error = "no room to keep it on disk".to_owned();
             replies.push(FromWorker::Failed { id, error }.to_bytes());
         }
-        if to.send {
+        if let Some(grid) = grid {
             replies.push(bytes);
-            if let FromWorker::Done { run, .. } = done {
-                self.settlements.keep(id, run.grid);
-            }
+            self.settlements.keep(id, grid);
         }
         replies
     }

@@ -1301,7 +1301,16 @@ fn advance_replace(
         }
         Staged::Heights(pending) => {
             #[cfg(not(target_arch = "wasm32"))]
-            let packed = pending.map(bevy::tasks::block_on).map(|b| *b);
+            let packed = match pending {
+                Some(mut task) => match bevy::tasks::block_on(bevy::tasks::poll_once(&mut task)) {
+                    Some(b) => Some(*b),
+                    None => {
+                        scene.staged = Staged::Heights(Some(task));
+                        return false;
+                    }
+                },
+                None => None,
+            };
             #[cfg(target_arch = "wasm32")]
             let packed = pending.map(|f| {
                 let [h_in, h_ap, s_in, s_ap] = *f;

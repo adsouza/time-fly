@@ -78,82 +78,18 @@ pub struct ScatterExtension {
 }
 
 #[cfg(feature = "webgl")]
-impl bevy_render::render_resource::AsBindGroup for ScatterExtension {
-    type Data = ();
-    type Param = (
-        bevy_ecs::system::lifetimeless::SRes<
-            bevy_render::render_asset::RenderAssets<bevy_render::texture::GpuImage>,
-        >,
-        bevy_ecs::system::lifetimeless::SRes<
-            bevy_render::render_asset::RenderAssets<bevy_render::storage::GpuShaderBuffer>,
-        >,
-    );
-
-    fn label() -> &'static str {
-        "scatter_extension"
-    }
-
-    fn bind_group_data(&self) -> Self::Data {}
-
-    fn build_bind_group(
-        &self,
-        _layout: &bevy_render::render_resource::BindGroupLayout,
-        render_device: &bevy_render::renderer::RenderDevice,
-        (images, buffers): &mut bevy_ecs::system::SystemParamItem<'_, '_, Self::Param>,
-        _force_no_bindless: bool,
-        output: &mut bevy_render::render_resource::BindGroupBuilder,
-    ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
-        use crate::gpu_table::{
-            encode_uniform, prepare_sampler, prepare_table_texture, prepare_texture,
-            prepare_uniform_buffer,
-        };
-        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
-        let d2 = TextureViewDimension::D2;
-        output.push((100, prepare_table_texture(images, &self.patches)?));
-        output.push((101, encode_uniform(render_device, &self.look)));
-        output.push((102, prepare_texture(images, &self.palette, d2)?));
-        output.push((103, prepare_texture(images, &self.inner_water, d2)?));
-        output.push((104, prepare_texture(images, &self.apron_water, d2)?));
-        output.push((
-            105,
-            prepare_texture(images, &self.natural, TextureViewDimension::D2Array)?,
-        ));
-        output.push((
-            106,
-            prepare_sampler(images, &self.natural, SamplerBindingType::Filtering)?,
-        ));
-        output.push((121, prepare_uniform_buffer(buffers, self.patches.buffer())?));
-        Ok(())
-    }
-
-    fn bind_group_layout_entries(
-        _render_device: &bevy_render::renderer::RenderDevice,
-        _force_no_bindless: bool,
-    ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
-        use crate::gpu_table::{
-            sampler_layout_entry, texture_layout_entry, uniform_buffer_layout_entry,
-        };
-        use bevy_render::render_resource::{
-            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
-        };
-        let vf = ShaderStages::VERTEX_FRAGMENT;
-        let d2 = TextureViewDimension::D2;
-        let arr = TextureViewDimension::D2Array;
-        let f_nf = TextureSampleType::Float { filterable: false };
-        let f_lin = TextureSampleType::Float { filterable: true };
-        let u = TextureSampleType::Uint;
-        vec![
-            texture_layout_entry(100, vf, u, d2),
-            uniform_buffer_layout_entry(101, vf),
-            texture_layout_entry(102, vf, f_nf, d2),
-            texture_layout_entry(103, vf, u, d2),
-            texture_layout_entry(104, vf, u, d2),
-            texture_layout_entry(105, vf, f_lin, arr),
-            sampler_layout_entry(106, vf, SamplerBindingType::Filtering),
-            uniform_buffer_layout_entry(121, vf),
-        ]
-    }
-}
+crate::gpu_table::webgl_bind_group!(
+    ScatterExtension,
+    label = "scatter_extension",
+    (table_tex 100, patches, vf),
+    (uniform 101, look, vf),
+    (tex 102, palette, vf, f_nf, d2),
+    (tex 103, inner_water, vf, u, d2),
+    (tex 104, apron_water, vf, u, d2),
+    (tex 105, natural, vf, f_lin, arr),
+    (sampler 106, natural, vf, filtering),
+    (table_ubo 121, patches, vf),
+);
 
 impl MaterialExtension for ScatterExtension {
     fn vertex_shader() -> ShaderRef {
