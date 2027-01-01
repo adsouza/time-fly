@@ -86,94 +86,125 @@ fn read_f64(bytes: &[u8], pos: &mut usize) -> Result<f64, Fault> {
     Ok(f64::from_le_bytes(chunk.try_into().unwrap()))
 }
 
-impl Atlas {
-    fn parse(bytes: &[u8]) -> Result<Self, Fault> {
-        if bytes.len() < HEADER_BYTES || &bytes[..4] != MAGIC {
-            return Err(Fault::Header("TFP1"));
-        }
-        let mut pos = 4;
-        let rows = usize::from(read_u16(bytes, &mut pos)?);
-        let cols = usize::from(read_u16(bytes, &mut pos)?);
-        let origin_x = read_f64(bytes, &mut pos)?;
-        let origin_y = read_f64(bytes, &mut pos)?;
-        let step_x = read_f64(bytes, &mut pos)?;
-        let step_y = read_f64(bytes, &mut pos)?;
-        let count = usize::from(read_u16(bytes, &mut pos)?);
-        let raw_len = read_u32(bytes, &mut pos)? as usize;
+struct Header {
+    rows: usize,
+    cols: usize,
+    origin_x: f64,
+    origin_y: f64,
+    step_x: f64,
+    step_y: f64,
+    count: usize,
+    raw_len: usize,
+    plane_bytes: usize,
+    plane_count: usize,
+}
 
-        if rows == 0 || cols == 0 || step_x <= 0.0 || step_y >= 0.0 {
-            return Err(Fault::rule("invalid TFP1 grid dimensions"));
-        }
-        let plane_bytes = (rows * cols).div_ceil(8);
-        if plane_bytes == 0 || !raw_len.is_multiple_of(plane_bytes) {
-            return Err(Fault::rule("TFP1 payload length not aligned to plane size"));
-        }
-        let plane_count = raw_len / plane_bytes;
+fn read_header(bytes: &[u8]) -> Result<(Header, usize), Fault> {
+    if bytes.len() < HEADER_BYTES || &bytes[..4] != MAGIC {
+        return Err(Fault::Header("TFP1"));
+    }
+    let mut pos = 4;
+    let rows = usize::from(read_u16(bytes, &mut pos)?);
+    let cols = usize::from(read_u16(bytes, &mut pos)?);
+    let origin_x = read_f64(bytes, &mut pos)?;
+    let origin_y = read_f64(bytes, &mut pos)?;
+    let step_x = read_f64(bytes, &mut pos)?;
+    let step_y = read_f64(bytes, &mut pos)?;
+    let count = usize::from(read_u16(bytes, &mut pos)?);
+    let raw_len = read_u32(bytes, &mut pos)? as usize;
 
-        let mut entries = HashMap::with_capacity(count);
-        for _ in 0..count {
-            let klen = usize::from(
-                *bytes
-                    .get(pos)
-                    .ok_or_else(|| Fault::rule("truncated key length"))?,
-            );
-            pos += 1;
-            let key_bytes = bytes
-                .get(pos..pos + klen)
-                .ok_or_else(|| Fault::rule("truncated key"))?;
-            let key = std::str::from_utf8(key_bytes)
-                .map_err(|e| Fault::rule(format!("invalid UTF-8 key: {e}")))?
-                .to_owned();
-            pos += klen;
-            let flags = *bytes
-                .get(pos)
-                .ok_or_else(|| Fault::rule("truncated flags"))?;
-            pos += 1;
-            let nat = read_u16(bytes, &mut pos)?;
-            let cur = read_u16(bytes, &mut pos)?;
-
-            let natural = if flags & FLAG_NATURAL != 0 {
-                let idx = usize::from(nat);
-                if nat == ABSENT_PLANE || idx >= plane_count {
-                    return Err(Fault::rule(format!("{key}: invalid natural plane {nat}")));
-                }
-                Some(idx)
-            } else {
-                None
-            };
-            let current = if flags & FLAG_CURRENT != 0 {
-                let idx = usize::from(cur);
-                if cur == ABSENT_PLANE || idx >= plane_count {
-                    return Err(Fault::rule(format!("{key}: invalid current plane {cur}")));
-                }
-                Some(idx)
-            } else {
-                None
-            };
-            if entries
-                .insert(key.clone(), Entry { natural, current })
-                .is_some()
-            {
-                return Err(Fault::rule(format!("duplicate TFP1 key {key}")));
-            }
-        }
-
-        let planes = inflated(&bytes[pos..])?;
-        if planes.len() != raw_len {
-            return Err(Fault::Length {
-                found: planes.len(),
-                expected: raw_len,
-            });
-        }
-
-        Ok(Self {
+    if rows == 0 || cols == 0 || step_x <= 0.0 || step_y >= 0.0 {
+        return Err(Fault::rule("invalid TFP1 grid dimensions"));
+    }
+    let plane_bytes = (rows * cols).div_ceil(8);
+    if plane_bytes == 0 || !raw_len.is_multiple_of(plane_bytes) {
+        return Err(Fault::rule("TFP1 payload length not aligned to plane size"));
+    }
+    let plane_count = raw_len / plane_bytes;
+    Ok((
+        Header {
             rows,
             cols,
             origin_x,
             origin_y,
             step_x,
             step_y,
+            count,
+            raw_len,
             plane_bytes,
+            plane_count,
+        },
+        pos,
+    ))
+}
+
+fn read_plane_index(
+    key: &str,
+    kind: &str,
+    present: bool,
+    raw: u16,
+    plane_count: usize,
+) -> Result<Option<usize>, Fault> {
+    if !present {
+        return Ok(None);
+    }
+    let idx = usize::from(raw);
+    if raw == ABSENT_PLANE || idx >= plane_count {
+        return Err(Fault::rule(format!("{key}: invalid {kind} plane {raw}")));
+    }
+    Ok(Some(idx))
+}
+
+fn read_entry(bytes: &[u8], pos: &mut usize, plane_count: usize) -> Result<(String, Entry), Fault> {
+    let klen = usize::from(
+        *bytes
+            .get(*pos)
+            .ok_or_else(|| Fault::rule("truncated key length"))?,
+    );
+    *pos += 1;
+    let key_bytes = bytes
+        .get(*pos..*pos + klen)
+        .ok_or_else(|| Fault::rule("truncated key"))?;
+    let key = std::str::from_utf8(key_bytes)
+        .map_err(|e| Fault::rule(format!("invalid UTF-8 key: {e}")))?
+        .to_owned();
+    *pos += klen;
+    let flags = *bytes
+        .get(*pos)
+        .ok_or_else(|| Fault::rule("truncated flags"))?;
+    *pos += 1;
+    let nat = read_u16(bytes, pos)?;
+    let cur = read_u16(bytes, pos)?;
+    let natural = read_plane_index(&key, "natural", flags & FLAG_NATURAL != 0, nat, plane_count)?;
+    let current = read_plane_index(&key, "current", flags & FLAG_CURRENT != 0, cur, plane_count)?;
+    Ok((key, Entry { natural, current }))
+}
+
+impl Atlas {
+    fn parse(bytes: &[u8]) -> Result<Self, Fault> {
+        let (header, mut pos) = read_header(bytes)?;
+        let mut entries = HashMap::with_capacity(header.count);
+        for _ in 0..header.count {
+            let (key, entry) = read_entry(bytes, &mut pos, header.plane_count)?;
+            if entries.insert(key.clone(), entry).is_some() {
+                return Err(Fault::rule(format!("duplicate TFP1 key {key}")));
+            }
+        }
+        let planes = inflated(&bytes[pos..])?;
+        if planes.len() != header.raw_len {
+            return Err(Fault::Length {
+                found: planes.len(),
+                expected: header.raw_len,
+            });
+        }
+        Ok(Self {
+            rows: header.rows,
+            cols: header.cols,
+            origin_x: header.origin_x,
+            origin_y: header.origin_y,
+            step_x: header.step_x,
+            step_y: header.step_y,
+            plane_bytes: header.plane_bytes,
             entries,
             planes,
         })
