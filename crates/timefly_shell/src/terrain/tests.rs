@@ -1279,8 +1279,20 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
             "swap + {k}: the old heights' stand-in"
         );
     }
-    // The fourth: the new heights, surfaces and ecology; the old ones go.
-    app.update();
+    // The fourth (or once the background height pack finishes): the new heights, surfaces and
+    // ecology; the old ones go.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    loop {
+        app.update();
+        if !app.world().resource::<TerrainScene>().fields_pending() {
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "the staged replace never finished"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
     let world = app.world();
     let s = world.resource::<TerrainScene>();
     assert_eq!(
