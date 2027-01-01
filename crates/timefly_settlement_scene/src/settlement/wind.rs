@@ -222,7 +222,7 @@ impl Look {
 
 /// The boxes about the sails of a `mill` that reach so far (m), or its wheel.
 fn mill_sweep(mill: Mill, reach: f32) -> Body {
-    let half = match mill {
+    let (arms, half): (usize, fn(f32) -> Vec3) = match mill {
         // The walls about the upright vanes keep the fly out.
         Mill::Panemone => return Body::boxes([]),
         // A close wheel is a disc, whichever way it is turned.
@@ -231,12 +231,10 @@ fn mill_sweep(mill: Mill, reach: f32) -> Body {
                 Vec3::new(LEAST_HALF_M, 0., (0.4 * out).max(LEAST_HALF_M))
             });
         }
-        Mill::Cloth | Mill::SailPump => |out: f32| Vec3::new(0.2, 0., 0.2 * out),
-        _ => |out: f32| Vec3::new(0.25, 0., if out < 2. { 0.2 } else { 1. }),
-    };
-    let arms = match mill {
-        Mill::Cloth | Mill::SailPump => 8,
-        _ => 4,
+        Mill::Cloth | Mill::SailPump => (8, |out| Vec3::new(0.2, 0., 0.2 * out)),
+        _ => (4, |out| {
+            Vec3::new(0.25, 0., if out < 2. { 0.2 } else { 1. })
+        }),
     };
     arm_boxes(arms, 6, [0., reach], half)
 }
@@ -304,6 +302,26 @@ pub(super) fn draw(
     wind.sound(&mut commands, view.camera_local_m);
 }
 
+fn near_wind(tiles: &SettlementTiles, eye: DVec2) -> Vec<(f64, Id, Placed)> {
+    let mut near: Vec<(f64, Id, Placed)> = Vec::new();
+    for (key, tile) in tiles.shown() {
+        let away = key.distance_m(eye);
+        for (k, placed) in tile.layout.survey.wind.iter().enumerate() {
+            let whole = reach_m(placed) * KEPT;
+            if away > whole {
+                continue;
+            }
+            let at = DVec2::new(placed.at.x.into(), placed.at.z.into());
+            let share = at.distance(eye) / whole;
+            if share < 1. {
+                near.push((share, (tile.entity, k), *placed));
+            }
+        }
+    }
+    near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    near
+}
+
 impl WindDrawn {
     /// Everything that is drawn.
     pub fn standing(&self) -> impl Iterator<Item = &Placed> {
@@ -315,37 +333,27 @@ impl WindDrawn {
         !self.waiting.is_empty()
     }
 
-    fn look_through(&mut self, commands: &mut Commands, tiles: &SettlementTiles, eye: DVec2) {
-        let mut near: Vec<(f64, Id, Placed)> = Vec::new();
-        for (key, tile) in tiles.shown() {
-            let away = key.distance_m(eye);
-            for (k, placed) in tile.layout.survey.wind.iter().enumerate() {
-                let whole = reach_m(placed) * KEPT;
-                if away > whole {
-                    continue;
-                }
-                let at = DVec2::new(placed.at.x.into(), placed.at.z.into());
-                let share = at.distance(eye) / whole;
-                if share < 1. {
-                    near.push((share, (tile.entity, k), *placed));
-                }
+    fn apply_reach(&mut self, commands: &mut Commands, reach: f64) {
+        if reach == self.reach {
+            return;
+        }
+        self.reach = reach;
+        for d in self.drawn.values() {
+            let range = drawn_to(reach_m(&d.placed) * reach);
+            for part in &d.parts {
+                commands.entity(*part).try_insert(range.clone());
             }
         }
-        near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    }
+
+    fn look_through(&mut self, commands: &mut Commands, tiles: &SettlementTiles, eye: DVec2) {
+        let mut near = near_wind(tiles, eye);
         let reach = match near.get(MOST) {
             Some((share, ..)) => ((share / STEP).floor() * STEP).max(STEP),
             None => 1.,
         };
         near.retain(|(share, ..)| *share < reach);
-        if reach != self.reach {
-            self.reach = reach;
-            for d in self.drawn.values() {
-                let range = drawn_to(reach_m(&d.placed) * reach);
-                for part in &d.parts {
-                    commands.entity(*part).try_insert(range.clone());
-                }
-            }
-        }
+        self.apply_reach(commands, reach);
         let wanted: HashSet<Id> = near.iter().map(|(_, id, _)| *id).collect();
         self.drawn.retain(|id, d| {
             let keep = wanted.contains(id);

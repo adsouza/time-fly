@@ -78,6 +78,79 @@ fn round(at: IVec2) -> Vec<IVec2> {
     all.into_iter().map(|d| at + d).collect()
 }
 
+impl Squares {
+    fn prune(&mut self, commands: &mut Commands, grid: &Arc<RegionGrid>, at: IVec2, here: bool) {
+        let same = std::ptr::eq(self.grid.as_ptr(), Arc::as_ptr(grid));
+        self.grid = Arc::downgrade(grid);
+        let stay_grid = here && same;
+        self.seen.retain(|cell, there| {
+            let near = (*cell - at).abs().max_element() <= REACH_CELLS + 1;
+            let stays = stay_grid && near;
+            if let (false, Some(entity)) = (stays, *there) {
+                commands.entity(entity).try_despawn();
+            }
+            stays
+        });
+    }
+}
+
+fn spawn_party(
+    commands: &mut Commands,
+    grid: &RegionGrid,
+    origin: &RenderOrigin,
+    cloth: &Cloth,
+    meshes: &mut Assets<Mesh>,
+    party: &shore::Party,
+) -> Option<Entity> {
+    if party.bathers.is_empty() {
+        return None;
+    }
+    let mut beach = commands.spawn((
+        Beach(party.at),
+        Transform::from_translation(origin.to_render(party.at)),
+        Visibility::Inherited,
+        Bathers::at(grid, party.at.xz(), &party.bathers),
+    ));
+    if let Some(mesh) = things::mesh(&party.props) {
+        beach.insert((
+            Mesh3d(meshes.add(mesh)),
+            MeshMaterial3d(cloth.0.clone()),
+            RenderLayers::layer(TERRAIN_LAYER),
+            VisibilityRange {
+                start_margin: 0.0..0.0,
+                end_margin: DRAWN_M,
+                use_aabb: false,
+            },
+        ));
+    }
+    Some(beach.id())
+}
+
+fn populate_shore(
+    commands: &mut Commands,
+    squares: &mut Squares,
+    shore: &Shore<'_>,
+    origin: &RenderOrigin,
+    cloth: &Cloth,
+    meshes: &mut Assets<Mesh>,
+    at: IVec2,
+) {
+    let mut new = round(at);
+    new.retain(|cell| !squares.seen.contains_key(cell));
+    let mut peopled = 0;
+    for cell in new.into_iter().take(LOOKED_AT_A_FRAME) {
+        if peopled == NEW_A_FRAME {
+            break;
+        }
+        let Some(party) = shore.people(cell) else {
+            continue;
+        };
+        let entity = spawn_party(commands, shore.grid, origin, cloth, meshes, &party);
+        peopled += usize::from(entity.is_some());
+        squares.seen.insert(cell, entity);
+    }
+}
+
 #[expect(clippy::too_many_arguments, reason = "a system's parameters")]
 fn people(
     mut commands: Commands,
@@ -99,56 +172,22 @@ fn people(
     let year = v.grid.spec.snapshot.year();
     let at = (v.camera_local_m.xz() / CELL_M).floor().as_ivec2();
     let here = year >= SINCE && v.camera_local_m.y.abs() < ACTIVE_HEIGHT_M;
-    let same = std::ptr::eq(squares.grid.as_ptr(), Arc::as_ptr(&v.grid));
-    squares.grid = Arc::downgrade(&v.grid);
-    squares.seen.retain(|cell, there| {
-        let near = (*cell - at).abs().max_element() <= REACH_CELLS + 1;
-        let stays = here && same && near;
-        if let (false, Some(entity)) = (stays, *there) {
-            commands.entity(entity).try_despawn();
-        }
-        stays
-    });
+    squares.prune(&mut commands, &v.grid, at, here);
     if !here {
         return;
     }
     let Some(shore) = Shore::of(&v, &settlements, plants.as_deref()) else {
         return;
     };
-    let mut new = round(at);
-    new.retain(|cell| !squares.seen.contains_key(cell));
-    let mut peopled = 0;
-    for cell in new.into_iter().take(LOOKED_AT_A_FRAME) {
-        if peopled == NEW_A_FRAME {
-            break;
-        }
-        let Some(party) = shore.people(cell) else {
-            continue;
-        };
-        peopled += usize::from(!party.bathers.is_empty());
-        let entity = (!party.bathers.is_empty()).then(|| {
-            let mut beach = commands.spawn((
-                Beach(party.at),
-                Transform::from_translation(origin.to_render(party.at)),
-                Visibility::Inherited,
-                Bathers::at(&v.grid, party.at.xz(), &party.bathers),
-            ));
-            if let Some(mesh) = things::mesh(&party.props) {
-                beach.insert((
-                    Mesh3d(meshes.add(mesh)),
-                    MeshMaterial3d(cloth.0.clone()),
-                    RenderLayers::layer(TERRAIN_LAYER),
-                    VisibilityRange {
-                        start_margin: 0.0..0.0,
-                        end_margin: DRAWN_M,
-                        use_aabb: false,
-                    },
-                ));
-            }
-            beach.id()
-        });
-        squares.seen.insert(cell, entity);
-    }
+    populate_shore(
+        &mut commands,
+        &mut squares,
+        &shore,
+        &origin,
+        &cloth,
+        &mut meshes,
+        at,
+    );
 }
 
 #[cfg(test)]

@@ -74,6 +74,42 @@ fn build<'a>(signs: impl Iterator<Item = &'a Billboard>, origin: Vec2) -> [Optio
     built
 }
 
+fn spawn_tile_signs(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    tile: Entity,
+    key: timefly_settlement::tiles::SettlementTileKey,
+    signs: &[Billboard],
+    (case, printed, screens): (
+        &Handle<StandardMaterial>,
+        &Handle<StandardMaterial>,
+        &[Handle<StandardMaterial>],
+    ),
+) -> Vec<Entity> {
+    let [x, z] = key.rect().min_m.map(|v| v as f32);
+    let mut parts = Vec::new();
+    for (i, mesh) in build(signs.iter(), Vec2::new(x, z)).into_iter().enumerate() {
+        let Some(mesh) = mesh else {
+            continue;
+        };
+        let material = match i {
+            0 => case,
+            1 => printed,
+            _ => &screens[i - 2],
+        };
+        let part = commands.spawn((
+            Mesh3d(meshes.add(mesh)),
+            MeshMaterial3d(material.clone()),
+            Transform::default(),
+            RenderLayers::layer(TERRAIN_LAYER),
+            NotShadowCaster,
+            ChildOf(tile),
+        ));
+        parts.push(part.id());
+    }
+    parts
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(in crate::settlement) fn draw(
     mut commands: Commands,
@@ -126,27 +162,14 @@ pub(in crate::settlement) fn draw(
         if drawn.signs.contains_key(&tile) {
             continue;
         }
-        let [x, z] = key.rect().min_m.map(|v| v as f32);
-        let mut parts = Vec::new();
-        for (i, mesh) in build(signs.iter(), Vec2::new(x, z)).into_iter().enumerate() {
-            let Some(mesh) = mesh else {
-                continue;
-            };
-            let material = match i {
-                0 => &case,
-                1 => &printed,
-                _ => &drawn.screens[i - 2],
-            };
-            let part = commands.spawn((
-                Mesh3d(meshes.add(mesh)),
-                MeshMaterial3d(material.clone()),
-                Transform::default(),
-                RenderLayers::layer(TERRAIN_LAYER),
-                NotShadowCaster,
-                ChildOf(tile),
-            ));
-            parts.push(part.id());
-        }
+        let parts = spawn_tile_signs(
+            &mut commands,
+            &mut meshes,
+            tile,
+            *key,
+            signs,
+            (&case, &printed, &drawn.screens),
+        );
         drawn.signs.insert(tile, parts);
     }
 }
@@ -229,5 +252,79 @@ mod tests {
         seen.sort_unstable();
         seen.dedup();
         assert_eq!(seen.len(), ads::PLACES);
+    }
+
+    #[test]
+    fn draw_spawns_updates_and_despawns_billboards() {
+        use crate::settlement::scene_tests::{region, scene_app, shown_tile};
+        use bevy::time::TimeUpdateStrategy;
+        use std::time::Duration;
+        use timefly_settlement::tiles::{SettlementTileKey, TileLayout};
+
+        let grid = region(40.76, -73.99, 2026, |_, _| 10.0);
+        let mut app = scene_app(&grid);
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs(1)))
+            .init_resource::<SettlementTiles>()
+            .add_systems(Update, draw);
+
+        // Missing AdSheet -> early return.
+        app.update();
+
+        // Empty SettlementTiles -> hung.is_empty() return.
+        app.insert_resource(AdSheet::default());
+        app.update();
+        assert!(app.world().resource::<AdSheet>().wanted().is_none());
+
+        let key = SettlementTileKey::containing(DVec2::ZERO);
+        let layout = TileLayout {
+            billboards: vec![
+                Billboard {
+                    at: DVec3::new(10.0, 15.0, 10.0),
+                    out: DVec2::X,
+                    wide_m: 8.0,
+                    place: 0,
+                    screen: false,
+                },
+                Billboard {
+                    at: DVec3::new(20.0, 15.0, 10.0),
+                    out: DVec2::Y,
+                    wide_m: 10.0,
+                    place: 1,
+                    screen: true,
+                },
+            ],
+            ..Default::default()
+        };
+        let tile = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<SettlementTiles>()
+            .shown
+            .insert(key, shown_tile(key, tile, layout));
+        app.update();
+        assert_eq!(
+            app.world().resource::<AdSheet>().wanted(),
+            Some((timefly_core::deep_time::CalendarYear(2026), City::NewYork))
+        );
+        let spawned_before = app.world().get::<Children>(tile).unwrap().len();
+        assert!(spawned_before >= 2);
+
+        // Repeat tick hits contains_key skip and steps screens.
+        app.update();
+        assert_eq!(
+            app.world().get::<Children>(tile).unwrap().len(),
+            spawned_before
+        );
+
+        // Removing tile despawns its billboard parts.
+        app.world_mut()
+            .resource_mut::<SettlementTiles>()
+            .shown
+            .remove(&key);
+        app.update();
+        assert!(
+            app.world()
+                .get::<Children>(tile)
+                .is_none_or(|c| c.is_empty())
+        );
     }
 }

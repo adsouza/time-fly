@@ -234,4 +234,85 @@ mod tests {
         let (stars, lines) = quads(66.0e6);
         assert!(stars > 2_800 && lines == 0, "{stars} {lines}");
     }
+
+    #[test]
+    fn sync_stars_builds_toggles_and_replaces_stars() {
+        use crate::terrain::testkit;
+        use bevy::asset::AssetPlugin;
+        let grid_a = testkit::region(40.0, -74.0, 2026, |_, _| 0.0);
+        let grid_b = testkit::region(51.5, -0.1, 2026, |_, _| 0.0);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Image>()
+            .init_asset::<Mesh>()
+            .init_asset::<bevy::render::storage::ShaderBuffer>()
+            .init_asset::<crate::terrain::material::TerrainMaterial>()
+            .init_asset::<StandardMaterial>()
+            .init_asset::<StarMaterial>()
+            .init_resource::<Night>();
+        crate::terrain::add_terrain_systems(&mut app);
+        app.add_systems(Update, sync_stars);
+
+        // No TerrainScene -> no RegionStars.
+        app.update();
+        assert!(app.world().get_resource::<RegionStars>().is_none());
+
+        // Enter grid_a during daytime -> still no RegionStars.
+        testkit::enter(&mut app, &grid_a);
+        app.update();
+        assert!(app.world().get_resource::<RegionStars>().is_none());
+
+        // Night -> spawns RegionStars.
+        app.insert_resource(Night(0.5));
+        app.update();
+        let ent_a = app.world().resource::<RegionStars>().entity;
+        let mat_a = app.world().resource::<RegionStars>().material.clone();
+        assert_eq!(
+            app.world()
+                .resource::<Assets<StarMaterial>>()
+                .get(&mat_a)
+                .unwrap()
+                .params
+                .state
+                .x,
+            0.5
+        );
+
+        // Brighter night -> updates material and stays visible.
+        app.world_mut()
+            .entity_mut(ent_a)
+            .insert(Visibility::Inherited);
+        app.insert_resource(Night(1.0));
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(ent_a).copied(),
+            Some(Visibility::Inherited)
+        );
+        assert_eq!(
+            app.world()
+                .resource::<Assets<StarMaterial>>()
+                .get(&mat_a)
+                .unwrap()
+                .params
+                .state
+                .x,
+            1.0
+        );
+
+        // Dawn -> hides existing entity.
+        app.insert_resource(Night(0.0));
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(ent_a).copied(),
+            Some(Visibility::Hidden)
+        );
+
+        // Entering grid_b at night despawns old stars and builds new ones.
+        app.insert_resource(Night(1.0));
+        testkit::enter(&mut app, &grid_b);
+        app.update();
+        let ent_b = app.world().resource::<RegionStars>().entity;
+        assert_ne!(ent_a, ent_b);
+        assert!(app.world().get_entity(ent_a).is_err());
+    }
 }

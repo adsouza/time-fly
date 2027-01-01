@@ -529,4 +529,56 @@ mod tests {
         let few: Vec<Plant> = forest().into_iter().step_by(37).collect();
         assert!(bands(&few, &[Monkey::Guereza]).is_empty());
     }
+
+    #[test]
+    fn draw_spawns_poses_calls_and_despawns_troops() {
+        use bevy::time::TimeUpdateStrategy;
+        use std::time::Duration;
+        let forest = forest();
+        let sample = bands(&forest, &[Monkey::Spider]);
+        assert!(!sample.is_empty());
+        let foot = sample[0].foot;
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                100,
+            )))
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<RenderOrigin>()
+            .add_message::<SoundAt>()
+            .add_systems(Startup, setup)
+            .add_systems(Update, draw);
+
+        app.world_mut().spawn(Bands(sample));
+        // Missing PlantView -> early return.
+        app.update();
+        let count_parts = |w: &mut World| {
+            w.query_filtered::<Entity, With<MonkeyPart>>()
+                .iter(w)
+                .count()
+        };
+        assert_eq!(count_parts(app.world_mut()), 0);
+
+        let view = PlantView {
+            camera_local_m: foot + DVec3::new(1.0, 2.0, 1.0),
+            ..super::super::bank(0.0, 0.08, false)
+        };
+        app.insert_resource(view);
+        for t in 0..8 {
+            app.insert_resource(HoldMonkeys(t as f32 * 0.4));
+            app.update();
+        }
+        assert!(count_parts(app.world_mut()) > 0);
+
+        // Move past KEEP_M -> despawns troops.
+        app.insert_resource(PlantView {
+            camera_local_m: foot + DVec3::new(10_000.0, 0.0, 0.0),
+            ..super::super::bank(0.0, 0.08, false)
+        });
+        app.update();
+        assert_eq!(count_parts(app.world_mut()), 0);
+    }
 }

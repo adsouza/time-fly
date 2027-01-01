@@ -338,10 +338,8 @@ fn crop_colours(crop: Crop, ripe: bool, colour: usize) -> [[u8; 3]; 4] {
     [stalk, leaf, grain, petals]
 }
 
-/// A run of `crop`, young or grown (`ripe`); of tulips, in one `colour`.
-pub fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
-    let [mut stalk, mut leaf, mut grain, mut petal] = std::array::from_fn(|_| Builder::default());
-    let (count, height, width) = match crop {
+fn crop_layout(crop: Crop) -> (usize, f32, f32) {
+    match crop {
         Corn => (9, 1.92, 0.021),
         Wheat | Poppy => (32, 0.89, 0.007),
         Rice => (22, 0.84, 0.008),
@@ -351,7 +349,60 @@ pub fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
         Rapeseed => (18, 1.2, 0.009),
         Lavender => (6, 0.62, 0.006),
         Orchard => unreachable!("no rows are sown in an orchard"),
-    };
+    }
+}
+
+fn wheat([leaf, grain]: [&mut Builder; 2], root: Vec3, top: Vec3, dir: Vec3) {
+    for j in 0..3 {
+        blade(
+            leaf,
+            root.lerp(top, 0.2 + j as f32 * 0.22),
+            if j == 1 { dir } else { -dir },
+            0.21,
+            0.21,
+            0.022,
+        );
+    }
+    let end = top + Vec3::Y * 0.17 + dir * 0.036;
+    ear(grain, top, end, 0.032);
+    for s in [-1., 1.] {
+        let start = top.lerp(end, 0.45);
+        grain.add(
+            &[
+                start,
+                start + dir * s * 0.026,
+                end + dir * s * 0.044 + Vec3::Y * 0.055,
+            ],
+            &[[0, 1, 2]],
+        );
+    }
+}
+
+fn rice([stalk, leaf, grain]: [&mut Builder; 3], root: Vec3, top: Vec3, h: f32, t: f32, dir: Vec3) {
+    for j in 0..5 {
+        let a = t + j as f32 * 2.4;
+        blade(
+            leaf,
+            root,
+            Vec3::new(a.cos(), 0., a.sin()),
+            0.34,
+            h * (0.53 + j as f32 * 0.088),
+            0.027,
+        );
+    }
+    let bend = top + dir * 0.12 + Vec3::Y * 0.065;
+    stem(stalk, top, bend, 0.006);
+    for j in -1..=1 {
+        let tip = bend + dir * 0.14 + dir.cross(Vec3::Y) * (j as f32 * 0.06)
+            - Vec3::Y * (0.12 + 0.045 * j as f32);
+        ear(grain, bend, tip, 0.019);
+    }
+}
+
+/// A run of `crop`, young or grown (`ripe`); of tulips, in one `colour`.
+pub fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
+    let [mut stalk, mut leaf, mut grain, mut petal] = std::array::from_fn(|_| Builder::default());
+    let (count, height, width) = crop_layout(crop);
     for i in 0..count {
         let t = i as f32;
         let root = Vec3::new(
@@ -366,57 +417,14 @@ pub fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
         match crop {
             Corn => corn([&mut leaf, &mut grain], root, top, (t, dir), ripe),
             Poppy if ripe && i % 4 == 1 => poppy([&mut leaf, &mut petal], top, dir),
-            Wheat | Poppy => {
-                for j in 0..3 {
-                    blade(
-                        &mut leaf,
-                        root.lerp(top, 0.2 + j as f32 * 0.22),
-                        if j == 1 { dir } else { -dir },
-                        0.21,
-                        0.21,
-                        0.022,
-                    );
-                }
-                let end = top + Vec3::Y * 0.17 + dir * 0.036;
-                ear(&mut grain, top, end, 0.032);
-                for s in [-1., 1.] {
-                    let start = top.lerp(end, 0.45);
-                    grain.add(
-                        &[
-                            start,
-                            start + dir * s * 0.026,
-                            end + dir * s * 0.044 + Vec3::Y * 0.055,
-                        ],
-                        &[[0, 1, 2]],
-                    );
-                }
-            }
+            Wheat | Poppy => wheat([&mut leaf, &mut grain], root, top, dir),
             Sunflower => sunflower([&mut leaf, &mut grain, &mut petal], root, top, t, ripe),
             Tulip => tulip([&mut leaf, &mut petal], root, top, t, ripe),
             Rose => rose([&mut leaf, &mut petal], root, top, t, ripe),
             Lavender => lavender([&mut leaf, &mut petal], root, h, t, ripe),
             Rapeseed => rapeseed([&mut leaf, &mut petal], root, top, t, ripe),
             Orchard => {}
-            Rice => {
-                for j in 0..5 {
-                    let a = t + j as f32 * 2.4;
-                    blade(
-                        &mut leaf,
-                        root,
-                        Vec3::new(a.cos(), 0., a.sin()),
-                        0.34,
-                        h * (0.53 + j as f32 * 0.088),
-                        0.027,
-                    );
-                }
-                let bend = top + dir * 0.12 + Vec3::Y * 0.065;
-                stem(&mut stalk, top, bend, 0.006);
-                for j in -1..=1 {
-                    let tip = bend + dir * 0.14 + dir.cross(Vec3::Y) * (j as f32 * 0.06)
-                        - Vec3::Y * (0.12 + 0.045 * j as f32);
-                    ear(&mut grain, bend, tip, 0.019);
-                }
-            }
+            Rice => rice([&mut stalk, &mut leaf, &mut grain], root, top, h, t, dir),
         }
     }
     let mut parts = [stalk, leaf, grain, petal]
@@ -452,4 +460,28 @@ pub fn row(crop: Crop, ripe: bool, colour: usize) -> Mesh {
         mesh.merge(&part).unwrap();
     }
     mesh
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn row_builds_every_sown_crop_young_and_ripe() {
+        for crop in Crop::ALL {
+            for ripe in [false, true] {
+                let mesh = row(crop, ripe, 0);
+                assert!(mesh.count_vertices() > 0, "{crop:?} ripe={ripe}");
+            }
+        }
+        for colour in 0..TULIP_COLOURS {
+            assert!(row(Crop::Tulip, true, colour).count_vertices() > 0);
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "no rows are sown in an orchard")]
+    fn orchard_has_no_sown_rows() {
+        let _ = row(Crop::Orchard, true, 0);
+    }
 }

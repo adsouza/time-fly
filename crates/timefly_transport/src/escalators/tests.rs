@@ -174,3 +174,77 @@ fn uneven_dry_ground_is_no_water() {
     wet.inner.water_level_m_mut().fill(250.);
     assert!(spots().all(|q| footing(&grid, &settings, q) == f32::INFINITY));
 }
+
+#[test]
+fn sync_spawns_reuses_and_clears_escalators() {
+    use timefly_core::deep_time::CalendarYear;
+    use timefly_shell::application::flight::FlyState;
+
+    let grid_2026 = testkit::region(43.46, -3.8, 2026, |x, _| (60. + x * 0.25) as f32);
+    let basis = grid_2026.spec.frame().basis();
+    let sample = escalator::running(CalendarYear(2026), in_building_window)
+        .find_map(|e| {
+            let flights = e.flights(&basis, DVec2::ZERO, 5_000.)?;
+            let [foot, _] = flights.first()?;
+            Some((e.id, *foot))
+        })
+        .expect("a Santander escalator");
+    let (_, foot) = sample;
+    let dir = escalator::running(CalendarYear(2026), in_building_window)
+        .find(|e| e.id == sample.0)
+        .and_then(|e| {
+            let [f, t] = e
+                .flights(&basis, foot, escalator::RANGE)?
+                .into_iter()
+                .next()?;
+            (t - f).try_normalize()
+        })
+        .unwrap_or(DVec2::X);
+    let grid_2026 = testkit::region(43.46, -3.8, 2026, move |x, z| {
+        let p = DVec2::new(x, z) - foot;
+        (60. + p.dot(dir) * 0.25) as f32
+    });
+    let grid_1980 = testkit::region(43.46, -3.8, 1980, |x, _| (60. + x * 0.25) as f32);
+
+    let mut app = testkit::scene_app(&grid_1980);
+    app.init_asset::<Mesh>()
+        .init_asset::<StandardMaterial>()
+        .add_systems(Update, (sync, move_steps).chain());
+
+    let fly = FlyState {
+        pos_m: DVec3::new(foot.x, 70., foot.y),
+        ..Default::default()
+    };
+    app.insert_resource(fly);
+
+    // 1980 (< FIRST_YEAR): spawns nothing.
+    app.update();
+    let count_moving = |w: &mut World| w.query::<&Moving>().iter(w).count();
+    assert_eq!(count_moving(app.world_mut()), 0);
+
+    // 2026 near foot: spawns at least one flight.
+    testkit::enter(&mut app, &grid_2026);
+    app.update();
+    let spawned = count_moving(app.world_mut());
+    assert!(spawned > 0);
+
+    // Move 50 m (< 300 m): early return keeps entities.
+    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(foot.x + 50., 70., foot.y);
+    app.update();
+    assert_eq!(count_moving(app.world_mut()), spawned);
+
+    // Move 400 m (within RANGE): rescans and reuses existing flights.
+    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(foot.x + 400., 70., foot.y);
+    app.update();
+    assert_eq!(count_moving(app.world_mut()), spawned);
+
+    // Move 2500 m (beyond RANGE): despawns flights.
+    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(foot.x + 2_500., 70., foot.y);
+    app.update();
+    assert_eq!(count_moving(app.world_mut()), 0);
+
+    // Remove TerrainScene: clears cleanly.
+    app.world_mut().remove_resource::<TerrainScene>();
+    app.update();
+    assert_eq!(count_moving(app.world_mut()), 0);
+}

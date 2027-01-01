@@ -181,3 +181,83 @@ fn only_a_crash_or_an_error_is_a_bad_end() {
     crash();
     assert_eq!(bad_ends(), 2);
 }
+
+fn serve_once(status: &str, body: &str) -> String {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let status = status.to_owned();
+    let body = body.to_owned();
+    std::thread::spawn(move || {
+        use std::io::{Read, Write};
+        if let Ok((mut stream, _)) = listener.accept() {
+            let mut req = [0u8; 1024];
+            let _ = stream.read(&mut req);
+            let resp = format!(
+                "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let _ = stream.write_all(resp.as_bytes());
+        }
+    });
+    format!("http://{addr}")
+}
+
+#[test]
+fn published_from_handles_200_404_500_bad_json_and_refused() {
+    let [_, agent] = downloads::release_agents(false);
+    let (_, newer, _, _) = lists();
+    let ok_json = serde_json::to_string(&newer).unwrap();
+
+    let url = serve_once("200 OK", &ok_json);
+    assert_eq!(
+        published_from(&url, &agent, "pkg")
+            .unwrap()
+            .map(|l| l.commit),
+        Some(newer.commit.clone())
+    );
+
+    let url = serve_once("404 Not Found", "");
+    assert!(published_from(&url, &agent, "pkg").unwrap().is_none());
+
+    let url = serve_once("500 Internal Server Error", "oops");
+    assert!(matches!(
+        published_from(&url, &agent, "pkg"),
+        Err(DataError::Download(msg)) if msg == "HTTP 500"
+    ));
+
+    let url = serve_once("200 OK", "{not json");
+    assert!(matches!(
+        published_from(&url, &agent, "pkg"),
+        Err(DataError::Download(_))
+    ));
+
+    // Bind then drop to get a guaranteed refused port.
+    let dead_addr = {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.local_addr().unwrap()
+    };
+    assert!(matches!(
+        published_from(&format!("http://{dead_addr}"), &agent, "pkg"),
+        Err(DataError::Download(_))
+    ));
+}
+
+#[test]
+fn map_data_plugin_and_register_map_data_handle_built_and_newer() {
+    let mut app = App::new();
+    app.add_plugins(MapDataPlugin);
+
+    let tmp = tempfile::tempdir().unwrap();
+    let store = Store(tmp.path().into());
+    store
+        .change(|state| state.refused.push("deadbeef".to_owned()))
+        .unwrap();
+
+    register_map_data(&mut app, MapData::built(), &store);
+    assert!(app.world().get_resource::<MapDataDate>().is_none());
+
+    let (_, newer, _, pins) = lists();
+    let listed = downloads::map_data::tests::data(&newer, &pins);
+    register_map_data(&mut app, listed, &store);
+    assert_eq!(app.world().resource::<MapDataDate>().0, newer.date);
+}

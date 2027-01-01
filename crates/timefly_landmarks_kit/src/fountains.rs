@@ -35,13 +35,7 @@ impl Nozzle {
 
     /// How many Bellagio has.
     pub const fn count(self) -> usize {
-        match self {
-            Nozzle::Fan => 0,
-            Nozzle::Oarsman => 208,
-            Nozzle::MiniShooter => 798,
-            Nozzle::SuperShooter => 192,
-            Nozzle::ExtremeShooter => 16,
-        }
+        [208, 798, 192, 16, 0][self as usize]
     }
 
     /// The highest its water goes (m).
@@ -158,6 +152,13 @@ mod tests {
             assert_eq!(kind as usize, i, "the shader's table goes by this number");
         }
         assert_eq!(Nozzle::Fan as usize, 4);
+        let counts: Vec<usize> = Nozzle::BELLAGIO
+            .into_iter()
+            .map(|k| std::hint::black_box(k).count())
+            .collect();
+        assert_eq!(counts, [208, 798, 192, 16]);
+        assert_eq!(counts.into_iter().sum::<usize>(), 1214);
+        assert_eq!(std::hint::black_box(Nozzle::Fan).count(), 0);
         assert_eq!((jets[0].order, jets[2].order), (0.0, 1.0));
         assert_eq!(jets[1].sways, Vec2::X);
     }

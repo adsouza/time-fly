@@ -1080,4 +1080,65 @@ mod tests {
         app.update();
         assert!(shown(&mut app).is_empty());
     }
+
+    #[test]
+    fn request_map_loads_tile_and_globe_as_needed() {
+        use bevy::asset::AssetPlugin;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Tile>()
+            .init_asset::<Borders>()
+            .init_resource::<PoliticalMap>()
+            .init_resource::<FlyPlace>()
+            .add_systems(Update, request_map);
+
+        // FlyPlace(None) clears tile.
+        app.update();
+        assert!(app.world().resource::<PoliticalMap>().tile.is_none());
+
+        // Past-frame era clears tile.
+        app.insert_resource(FlyPlace(Some(Place {
+            era_years: 100e6,
+            ..leipzig(ShotWorld::Region, 500.0)
+        })));
+        app.update();
+        assert!(app.world().resource::<PoliticalMap>().tile.is_none());
+
+        // Mid-ocean (!tile_available) clears tile and leaves globe unset.
+        app.insert_resource(FlyPlace(Some(Place {
+            lon_deg: -150.0,
+            lat_deg: -40.0,
+            era_years: 0.0,
+            ..leipzig(ShotWorld::Region, 500.0)
+        })));
+        app.update();
+        assert!(app.world().resource::<PoliticalMap>().tile.is_none());
+        assert!(app.world().resource::<PoliticalMap>().globe.is_none());
+
+        // Leipzig in Region loads tile; second tick keeps same handle.
+        app.insert_resource(FlyPlace(Some(leipzig(ShotWorld::Region, 500.0))));
+        app.update();
+        assert!(app.world().resource::<PoliticalMap>().tile.is_some());
+        assert!(app.world().resource::<PoliticalMap>().globe.is_none());
+        app.update();
+        assert!(app.world().resource::<PoliticalMap>().tile.is_some());
+
+        // Minimap in Region requests globe.opg.
+        use crate::ui_bridge::Minimap;
+        let node = ComputedNode {
+            size: Vec2::splat(200.0),
+            inverse_scale_factor: 1.0,
+            ..Default::default()
+        };
+        app.world_mut()
+            .spawn((Minimap, node, UiGlobalTransform::default()));
+        app.update();
+        assert!(app.world().resource::<PoliticalMap>().globe.is_some());
+
+        // Reset and verify ShotWorld::Globe also loads globe.opg.
+        app.world_mut().resource_mut::<PoliticalMap>().globe = None;
+        app.insert_resource(FlyPlace(Some(leipzig(ShotWorld::Globe, 1_400_000.0))));
+        app.update();
+        assert!(app.world().resource::<PoliticalMap>().globe.is_some());
+    }
 }

@@ -188,22 +188,7 @@ fn seek(
             elevation: ground_m(p),
         }
     };
-    let water = |p: DVec2| {
-        let column = waters.living(p)?;
-        let water = waters.kind(p);
-        if matches!(water, Water::River { .. }) && brisk(p) {
-            return None;
-        }
-        let pool = canals.as_ref().and_then(|c| c.channels.pool(p));
-        let pond = pool.and_then(|pool| ponds.get(pool.landmark()));
-        Some(Wet {
-            water,
-            level_m: pond.map_or(column.level_m, |pond| pond.level_m(p)),
-            depth_m: column.depth_m(),
-            park: pond.is_some(),
-            quay: pool.is_some_and(Pool::has_quay),
-        })
-    };
+    let water = |p: DVec2| wet_at(&waters, canals.as_deref(), ponds, p, &brisk);
     let land = Shores {
         spot: &spot,
         water: &water,
@@ -408,6 +393,171 @@ fn hulls(
     near.collect()
 }
 
+fn wet_at(
+    waters: &Waters<'_>,
+    canals: Option<&Canals>,
+    ponds: &HashMap<&'static str, Ponds>,
+    p: DVec2,
+    brisk: &impl Fn(DVec2) -> bool,
+) -> Option<Wet> {
+    let column = waters.living(p)?;
+    let water = waters.kind(p);
+    if matches!(water, Water::River { .. }) && brisk(p) {
+        return None;
+    }
+    let pool = canals.and_then(|c| c.channels.pool(p));
+    let pond = pool.and_then(|pool| ponds.get(pool.landmark()));
+    Some(Wet {
+        water,
+        level_m: pond.map_or(column.level_m, |pond| pond.level_m(p)),
+        depth_m: column.depth_m(),
+        park: pond.is_some(),
+        quay: pool.is_some_and(Pool::has_quay),
+    })
+}
+
+fn scale_over_water(poses: &mut [Transform; 2], at: Vec3, camera: Vec3, length_m: f32) {
+    let (_, k) = over_water(at, camera, length_m);
+    for part in poses {
+        part.translation = camera + (part.translation - camera) * k;
+        part.scale = Vec3::splat(k);
+    }
+}
+
+fn sync_swimming(
+    commands: &mut Commands,
+    ducks: &Ducks,
+    looks: &mut Looks,
+    meshes: &mut Assets<Mesh>,
+    swimming: &mut HashMap<DuckId, Swimming>,
+    eye: DVec3,
+    t: f64,
+) {
+    let away = |party: &Party| party.home.distance(eye);
+    swimming.retain(|(tile, i), duck| {
+        let party = ducks.tiles.get(tile).and_then(Option::as_ref);
+        let keep = party.is_some_and(|p| *i < p.members.len() && away(p) <= REACH.keep_m);
+        if !keep {
+            duck.despawn(commands);
+        }
+        keep
+    });
+    for (tile, party) in &ducks.tiles {
+        let Some(party) = party.as_ref().filter(|p| away(p) <= REACH.spawn_m) else {
+            continue;
+        };
+        for (i, member) in party.members.iter().enumerate() {
+            swimming.entry((*tile, i)).or_insert_with(|| {
+                let Looks { of, paint } = &mut *looks;
+                let plumage = Plumage::of(party.kind, member.role);
+                let plumed = of
+                    .entry(plumage)
+                    .or_insert_with(|| Plumed::new(plumage, meshes));
+                let look = &plumed.looks[usize::from(member.rests.is_some())];
+                let sight = Spottable::new(Find::duck(party.kind), plumed.length_m);
+                let at = party.pose(i, t).at;
+                let drawn = look.spawn(commands, DuckPart, paint, at, FADE_M, sight);
+                let place = if member.rests.is_some() {
+                    "ashore"
+                } else {
+                    "afloat"
+                };
+                let name = Name::new(format!("{:?} {place}", party.kind));
+                commands.entity(drawn.parts[0]).insert(name);
+                Swimming {
+                    drawn,
+                    aside: DVec2::ZERO,
+                    legs: None,
+                    // No two in time.
+                    strokes: 7.0 * member.own as f32,
+                }
+            });
+        }
+    }
+}
+
+impl Swimming {
+    fn dodge(
+        &mut self,
+        pose: &mut Pose,
+        wet: &Wet,
+        eye: DVec3,
+        hulls: &[([DVec2; 2], f64)],
+        under: Option<WaterHere>,
+        gives: f64,
+    ) {
+        pose.at.y = floats_at_m(wet, pose.at.y, under);
+        let here = pose.at.xz();
+        let mut wants: DVec2 = (hulls.iter())
+            .map(|(hull, half)| gives_way(here, *hull, half + CLEAR_OF_BOAT_M))
+            .sum();
+        if (eye.y - pose.at.y).abs() < 1.0 {
+            wants += gives_way(here, [eye.xz(); 2], CLEAR_OF_FLY_M);
+        }
+        self.aside += (wants - self.aside) * gives;
+        pose.at += DVec3::new(self.aside.x, 0.0, self.aside.y);
+    }
+}
+
+type DuckAvoidance<'a> = (&'a [([DVec2; 2], f64)], Option<WaterHere>, f64);
+
+#[expect(clippy::too_many_arguments, reason = "helper for a Bevy system")]
+fn update_duck(
+    commands: &mut Commands,
+    parts: &mut Query<&mut Transform, With<DuckPart>>,
+    duck: &mut Swimming,
+    party: &Party,
+    i: usize,
+    looks: &Looks,
+    (t, now): (f64, (f32, f32)),
+    (eye, camera, origin): (DVec3, Vec3, &RenderOrigin),
+    (hulls, under, gives): DuckAvoidance<'_>,
+) -> Option<SoundAt> {
+    let member = &party.members[i];
+    let afloat = member.rests.is_none();
+    let mut pose = party.pose(i, t);
+    let was_aside = duck.aside;
+    if afloat {
+        duck.dodge(&mut pose, &party.wet, eye, hulls, under, gives);
+    }
+    let plumed = &looks.of[&Plumage::of(party.kind, member.role)];
+    let neck = plumed.necks[usize::from(!afloat)];
+    let at = dropped(origin.to_render(pose.at), camera);
+    let (mut poses, noticed) = stand(
+        &pose,
+        (neck, afloat),
+        (at, camera),
+        now,
+        &mut duck.drawn.response,
+    );
+    // Other water than a park's is drawn nearer to the eye than it is.
+    if afloat && !party.wet.park {
+        scale_over_water(&mut poses, at, camera, plumed.length_m);
+    }
+    for (part, to) in duck.drawn.parts.into_iter().zip(poses) {
+        put(commands, parts, part, to);
+    }
+    let near = afloat && pose.at.distance(eye) < FEET_M;
+    duck.show_legs(near, commands, plumed, &looks.paint);
+    if near {
+        // Over the next moment, so that one that is held still for a picture paddles too.
+        const SOON_S: f64 = 0.1;
+        let swims = party.pose(i, t + SOON_S).at.distance(party.pose(i, t).at) / SOON_S;
+        let dodges = duck.aside.distance(was_aside) / f64::from(now.1).max(1e-3);
+        let speed = (swims + dodges) as f32;
+        for (part, to) in duck.paddle(plumed, poses[0], &pose, speed, now.1) {
+            put(commands, parts, part, to);
+        }
+    }
+    // One quacks for them all.
+    (noticed && i == 0).then_some(()).and_then(|()| {
+        Some(SoundAt {
+            voice: voices::of_duck(party.kind)?,
+            at_m: pose.at,
+        })
+    })
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn draw(
     mut commands: Commands,
@@ -433,47 +583,15 @@ fn draw(
     };
     let eye = view.camera_local_m;
     let t = held.map_or(time.elapsed_secs_f64(), |held| held.0);
-    let away = |party: &Party| party.home.distance(eye);
-    swimming.retain(|(tile, i), duck| {
-        let party = ducks.tiles.get(tile).and_then(Option::as_ref);
-        let keep = party.is_some_and(|p| *i < p.members.len() && away(p) <= REACH.keep_m);
-        if !keep {
-            duck.despawn(&mut commands);
-        }
-        keep
-    });
-    for (tile, party) in &ducks.tiles {
-        let Some(party) = party.as_ref().filter(|p| away(p) <= REACH.spawn_m) else {
-            continue;
-        };
-        for (i, member) in party.members.iter().enumerate() {
-            swimming.entry((*tile, i)).or_insert_with(|| {
-                let Looks { of, paint } = &mut *looks;
-                let plumage = Plumage::of(party.kind, member.role);
-                let plumed = of
-                    .entry(plumage)
-                    .or_insert_with(|| Plumed::new(plumage, &mut meshes));
-                let look = &plumed.looks[usize::from(member.rests.is_some())];
-                let sight = Spottable::new(Find::duck(party.kind), plumed.length_m);
-                let at = party.pose(i, t).at;
-                let drawn = look.spawn(&mut commands, DuckPart, paint, at, FADE_M, sight);
-                let place = if member.rests.is_some() {
-                    "ashore"
-                } else {
-                    "afloat"
-                };
-                let name = Name::new(format!("{:?} {place}", party.kind));
-                commands.entity(drawn.parts[0]).insert(name);
-                Swimming {
-                    drawn,
-                    aside: DVec2::ZERO,
-                    legs: None,
-                    // No two in time.
-                    strokes: 7.0 * member.own as f32,
-                }
-            });
-        }
-    }
+    sync_swimming(
+        &mut commands,
+        &ducks,
+        &mut looks,
+        &mut meshes,
+        &mut swimming,
+        eye,
+        t,
+    );
     if swimming.is_empty() {
         return;
     }
@@ -486,64 +604,18 @@ fn draw(
         let Some(party) = ducks.tiles.get(tile).and_then(Option::as_ref) else {
             continue;
         };
-        let member = &party.members[*i];
-        let afloat = member.rests.is_none();
-        let mut pose = party.pose(*i, t);
-        let was_aside = duck.aside;
-        if afloat {
-            pose.at.y = floats_at_m(&party.wet, pose.at.y, under);
-            let here = pose.at.xz();
-            let mut wants: DVec2 = (hulls.iter())
-                .map(|(hull, half)| gives_way(here, *hull, half + CLEAR_OF_BOAT_M))
-                .sum();
-            if (eye.y - pose.at.y).abs() < 1.0 {
-                wants += gives_way(here, [eye.xz(); 2], CLEAR_OF_FLY_M);
-            }
-            duck.aside += (wants - duck.aside) * gives;
-            pose.at += DVec3::new(duck.aside.x, 0.0, duck.aside.y);
-        }
-        let plumed = &looks.of[&Plumage::of(party.kind, member.role)];
-        let neck = plumed.necks[usize::from(!afloat)];
-        let at = dropped(origin.to_render(pose.at), camera);
-        let (mut poses, noticed) = stand(
-            &pose,
-            (neck, afloat),
-            (at, camera),
-            now,
-            &mut duck.drawn.response,
-        );
-        // Other water than a park's is drawn nearer to the eye than it is.
-        if afloat && !party.wet.park {
-            let (_, k) = over_water(at, camera, plumed.length_m);
-            for part in &mut poses {
-                part.translation = camera + (part.translation - camera) * k;
-                part.scale = Vec3::splat(k);
-            }
-        }
-        for (part, to) in duck.drawn.parts.into_iter().zip(poses) {
-            put(&mut commands, &mut parts, part, to);
-        }
-        let near = afloat && pose.at.distance(eye) < FEET_M;
-        duck.show_legs(near, &mut commands, plumed, &looks.paint);
-        if near {
-            // Over the next moment, so that one that is held still for a picture paddles too.
-            const SOON_S: f64 = 0.1;
-            let swims = party.pose(*i, t + SOON_S).at.distance(party.pose(*i, t).at) / SOON_S;
-            let dodges = duck.aside.distance(was_aside) / f64::from(now.1).max(1e-3);
-            let speed = (swims + dodges) as f32;
-            for (part, to) in duck.paddle(plumed, poses[0], &pose, speed, now.1) {
-                put(&mut commands, &mut parts, part, to);
-            }
-        }
-        // One quacks for them all.
-        if noticed
-            && *i == 0
-            && let Some(voice) = voices::of_duck(party.kind)
-        {
-            calls.write(SoundAt {
-                voice,
-                at_m: pose.at,
-            });
+        if let Some(call) = update_duck(
+            &mut commands,
+            &mut parts,
+            duck,
+            party,
+            *i,
+            &looks,
+            (t, now),
+            (eye, camera, &origin),
+            (&hulls, under, gives),
+        ) {
+            calls.write(call);
         }
     }
 }
@@ -680,5 +752,154 @@ mod tests {
         );
         let (awake, _) = bill(sleeps, Vec3::new(3.0, 0.8, 0.0));
         assert!(awake.x > 0.2, "{awake}");
+    }
+
+    fn sky_for(
+        grid: &Arc<RegionGrid>,
+        biome: timefly_core::region::biome::BiomeClass,
+    ) -> RegionSky {
+        RegionSky {
+            grid: grid.clone(),
+            night: 0.0,
+            dome: Entity::PLACEHOLDER,
+            material: Handle::default(),
+            era: timefly_core::region::biome::VegetationEra::Modern,
+            biome,
+        }
+    }
+
+    #[test]
+    fn wet_at_skips_brisk_rivers_and_seek_discovers_and_resets() {
+        let view = super::super::bank(10.0, 0.08, true);
+        let waters = Waters::new(&view.grid, None, DVec2::new(10.0, 0.0));
+        let ponds = HashMap::new();
+        // Brisk river -> None; calm river -> Some(Wet).
+        let brisk_pt = DVec2::new(10.0, 0.0);
+        if matches!(waters.kind(brisk_pt), Water::River { .. }) {
+            assert!(wet_at(&waters, None, &ponds, brisk_pt, &|_| true).is_none());
+            assert!(wet_at(&waters, None, &ponds, brisk_pt, &|_| false).is_some());
+        }
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Ducks>()
+            .add_systems(Update, seek);
+        app.insert_resource(PlantView {
+            camera_local_m: DVec3::new(10.0, 20.0, 0.0),
+            ..view.clone()
+        });
+        app.insert_resource(sky_for(
+            &view.grid,
+            timefly_core::region::biome::BiomeClass::TemperateBroadleaf,
+        ));
+        for _ in 0..20 {
+            app.update();
+            if app.world().resource::<Ducks>().sought {
+                break;
+            }
+        }
+        assert!(app.world().resource::<Ducks>().grid.is_some());
+
+        // High altitude returns early without dropping tiles.
+        app.insert_resource(PlantView {
+            camera_local_m: DVec3::new(10.0, REACH.keep_m + 500.0, 0.0),
+            ..view.clone()
+        });
+        app.update();
+
+        // Removing RegionSky resets Ducks.
+        app.world_mut().remove_resource::<RegionSky>();
+        app.update();
+        assert!(app.world().resource::<Ducks>().grid.is_none());
+    }
+
+    #[test]
+    fn draw_spawns_poses_paddles_quacks_and_despawns_ducks() {
+        use bevy::time::TimeUpdateStrategy;
+        use std::time::Duration;
+        let spot = Spot {
+            age: timefly_core::deep_time::YearsBp(0.0),
+            continent: timefly_core::vegetation::continent::Continent::Eurasia,
+            lat: 51.5,
+            lon: -0.1,
+            biome: timefly_core::region::biome::BiomeClass::TemperateBroadleaf,
+            elevation: 10.0,
+        };
+        let wet = Wet {
+            water: Water::Lake,
+            level_m: 10.0,
+            depth_m: 2.0,
+            park: true,
+            quay: false,
+        };
+        let land = Shores {
+            spot: &|_| spot,
+            water: &|_| Some(wet),
+            ground_m: &|_| 10.5,
+        };
+        let found = (-5..=5)
+            .flat_map(|z| (-5..=5).map(move |x| IVec2::new(x, z)))
+            .find_map(|tile| party(tile, &land).map(|p| (tile, p)))
+            .expect("a duck party");
+        let (tile, mut party) = found;
+        let eye = party.pose(0, 0.0).at;
+        let mut ducks = Ducks::default();
+        if party.members.len() > 1 {
+            party.members[1].rests = Some(timefly_core::fauna::ducks::Rest {
+                at: DVec3::new(eye.x + 1.0, 10.6, eye.z),
+                yaw: 0.0,
+                asleep: false,
+            });
+        }
+        ducks.tiles.insert(tile, Some(party));
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                100,
+            )))
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<RenderOrigin>()
+            .insert_resource(ducks)
+            .add_message::<SoundAt>()
+            .add_systems(Startup, setup)
+            .add_systems(Update, draw);
+
+        let count_parts =
+            |w: &mut World| w.query_filtered::<Entity, With<DuckPart>>().iter(w).count();
+        // Missing PlantView -> early return.
+        app.update();
+        assert_eq!(count_parts(app.world_mut()), 0);
+
+        let view = super::super::bank(10.0, 0.08, true);
+        app.insert_resource(PlantView {
+            camera_local_m: eye + DVec3::new(1.5, 0.5, 0.0),
+            ..view.clone()
+        });
+        for _ in 0..15 {
+            app.update();
+        }
+        assert!(count_parts(app.world_mut()) > 0);
+
+        // Move past REACH.keep_m -> retain despawns.
+        app.insert_resource(PlantView {
+            camera_local_m: eye + DVec3::new(REACH.keep_m + 50.0, 0.0, 0.0),
+            ..view.clone()
+        });
+        app.update();
+        assert_eq!(count_parts(app.world_mut()), 0);
+
+        // Respawn then remove PlantView -> drain despawns.
+        app.insert_resource(PlantView {
+            camera_local_m: eye + DVec3::new(1.5, 0.5, 0.0),
+            ..view
+        });
+        app.update();
+        assert!(count_parts(app.world_mut()) > 0);
+        app.world_mut().remove_resource::<PlantView>();
+        app.update();
+        assert_eq!(count_parts(app.world_mut()), 0);
     }
 }

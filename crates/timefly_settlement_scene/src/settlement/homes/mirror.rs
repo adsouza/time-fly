@@ -7,6 +7,8 @@
 //! One glass at a time does this, the nearest before the eye; the others are dull. The camera
 //! and its picture are gone when no glass is near.
 
+use std::collections::BTreeMap;
+
 use bevy::camera::visibility::RenderLayers;
 use bevy::camera::{
     CameraProjection, ClearColorConfig, Exposure, Hdr, RenderTarget, SubCameraView,
@@ -212,6 +214,32 @@ fn behind(eye: Vec3, middle: Vec3, front: Vec3, size: Vec2) -> Option<(Transform
     Some((at, Through { sides, near }))
 }
 
+fn nearest_glass<'a>(
+    open: &'a BTreeMap<super::Key, super::Open>,
+    origin: &RenderOrigin,
+    eye: Vec3,
+) -> Option<(f32, &'a Hung, (Transform, Through))> {
+    let glasses = open.values().flat_map(|h| {
+        let own = h.stand.own(origin.to_local(eye));
+        h.glasses.iter().map(move |g| (g, own))
+    });
+    let mut best: Option<(f32, &Hung, (Transform, Through))> = None;
+    for (g, own) in glasses {
+        let middle = origin.to_render(g.middle);
+        // A glass in another room is seen only through a doorway: those here come first.
+        let [lo, hi] = g.room;
+        let here = own.cmpge(lo - 0.2).all() && own.cmple(hi + 0.2).all();
+        let away = eye.distance(middle) + if here { 0.0 } else { REACH_M / 2.0 };
+        if away < REACH_M
+            && best.as_ref().is_none_or(|(d, ..)| away < *d)
+            && let Some(view) = behind(eye, middle, g.front, g.size)
+        {
+            best = Some((away, g, view));
+        }
+    }
+    best
+}
+
 /// Has the glass nearest before the eye show its room.
 pub(super) fn reflect(
     mut commands: Commands,
@@ -226,27 +254,7 @@ pub(super) fn reflect(
         .find(|(_, c)| c.is_active)
         .map(|(t, _)| t.translation);
     let homes = &mut *homes;
-    let seen = eye.and_then(|eye| {
-        let glasses = homes.open.values().flat_map(|h| {
-            let own = h.stand.own(origin.to_local(eye));
-            h.glasses.iter().map(move |g| (g, own))
-        });
-        let mut best: Option<(f32, &Hung, (Transform, Through))> = None;
-        for (g, own) in glasses {
-            let middle = origin.to_render(g.middle);
-            // A glass in another room is seen only through a doorway: those here come first.
-            let [lo, hi] = g.room;
-            let here = own.cmpge(lo - 0.2).all() && own.cmple(hi + 0.2).all();
-            let away = eye.distance(middle) + if here { 0.0 } else { REACH_M / 2.0 };
-            if away < REACH_M
-                && best.as_ref().is_none_or(|(d, ..)| away < *d)
-                && let Some(view) = behind(eye, middle, g.front, g.size)
-            {
-                best = Some((away, g, view));
-            }
-        }
-        best
-    });
+    let seen = eye.and_then(|eye| nearest_glass(&homes.open, &origin, eye));
     let mirror = &mut homes.mirror;
     let Some((_, glass, (at, view))) = seen else {
         mirror.dim(&mut commands);
@@ -402,5 +410,110 @@ mod tests {
             size: UVec2::new(64, 32),
         });
         assert!(whole.abs_diff_eq(view.get_clip_from_view(), 1e-6));
+    }
+
+    #[test]
+    fn reflect_lights_switches_and_dims_looking_glasses() {
+        use bevy::asset::AssetPlugin;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Image>()
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>()
+            .init_asset::<super::super::FirelightMaterial>()
+            .init_asset::<super::super::PersonMaterial>()
+            .init_resource::<super::super::Patterns>()
+            .insert_resource(RenderOrigin::default())
+            .insert_resource(Night(0.5))
+            .add_systems(Update, reflect);
+
+        let dull: Handle<StandardMaterial> = Handle::default();
+        let pane_a = app.world_mut().spawn(MeshMaterial3d(dull.clone())).id();
+        let pane_b = app.world_mut().spawn(MeshMaterial3d(dull.clone())).id();
+        let glass_a = Hung {
+            pane: pane_a,
+            middle: DVec3::new(0.0, 1.5, -2.0),
+            front: Vec3::Z,
+            size: Vec2::new(0.8, 1.2),
+            room: [Vec3::splat(-5.0), Vec3::splat(5.0)],
+        };
+        let glass_b = Hung {
+            pane: pane_b,
+            middle: DVec3::new(3.0, 1.5, -2.0),
+            front: Vec3::Z,
+            size: Vec2::new(0.8, 1.2),
+            room: [Vec3::new(2.0, -5.0, -5.0), Vec3::new(5.0, 5.0, 5.0)],
+        };
+        let root = app.world_mut().spawn_empty().id();
+        let open = super::super::Open {
+            stand: super::super::Stand {
+                foot: DVec3::ZERO,
+                yaw: 0.0,
+            },
+            half: bevy::math::DVec2::splat(5.0),
+            height_m: 4.0,
+            tile: root,
+            drawn: super::super::Drawn::Built {
+                cut: Handle::default(),
+                whole: Handle::default(),
+            },
+            root,
+            rooms: Vec::new(),
+            own: Vec::new(),
+            outer: Vec::new(),
+            inner: Vec::new(),
+            glasses: vec![glass_a, glass_b],
+            night: 0.0,
+            opens_m: 20.0,
+            shops: Vec::new(),
+        };
+        let mut homes = Homes::default();
+        homes.mirror.dull = Some(dull);
+        homes.open.insert(
+            (
+                timefly_settlement::tiles::SettlementTileKey::containing(bevy::math::DVec2::ZERO),
+                super::super::Slot::Built(0),
+            ),
+            open,
+        );
+        app.insert_resource(homes);
+        let eye = app
+            .world_mut()
+            .spawn((
+                RegionCamera,
+                Camera::default(),
+                Transform::from_xyz(0.0, 1.5, 0.0),
+            ))
+            .id();
+
+        // Light glass A and step through FRAMES + 1 so live.material swaps onto pane_a.
+        for _ in 0..=FRAMES + 1 {
+            app.update();
+        }
+        assert!(app.world().resource::<Homes>().mirror.live.is_some());
+
+        // Move in front of glass B -> dims A and lights B.
+        app.world_mut()
+            .entity_mut(eye)
+            .insert(Transform::from_xyz(3.0, 1.5, 0.0));
+        app.update();
+        assert!(app.world().resource::<Homes>().mirror.live.is_some());
+        assert_eq!(
+            app.world()
+                .resource::<Homes>()
+                .mirror
+                .live
+                .as_ref()
+                .unwrap()
+                .pane,
+            pane_b
+        );
+
+        // Move far behind all glasses -> dims B.
+        app.world_mut()
+            .entity_mut(eye)
+            .insert(Transform::from_xyz(0.0, 1.5, -50.0));
+        app.update();
+        assert!(app.world().resource::<Homes>().mirror.live.is_none());
     }
 }

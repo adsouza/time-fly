@@ -68,6 +68,77 @@ pub(super) struct Look {
     steel: Colour,
 }
 
+fn band_colours(station: &Station, pick: impl Fn(&[u32], u32) -> Colour) -> (Colour, Colour) {
+    match station.division {
+        _ if station.design == Design::CityHall => (rgb(0x2d5c38), rgb(0xd9b983)),
+        _ if station.design == Design::GrandCentral => (rgb(0xb7a052), rgb(0x40597f)),
+        _ if station.design == Design::TimesSquare => (rgb(0x23508c), rgb(0xd39a86)),
+        // The first subway's mosaics: deep blues, greens and reds in buff frames.
+        Division::Irt => (
+            pick(&[0x1f4f7a, 0x2c6b4f, 0x7a2f2c, 0x5b4a86, 0x8a6a24], 1),
+            rgb(0xc9b27a),
+        ),
+        Division::Bmt => (
+            pick(&[0x2a6a8c, 0x8c4a2a, 0x3f7a4a, 0x7b3f5a, 0x4a5aa0], 1),
+            rgb(0x9fb4b0),
+        ),
+        // The city's own lines had one plain colour to a station, with a darker edge.
+        Division::Ind => {
+            let c = pick(&[0x7a3f8f, 0x2f6fb3, 0x2f8a55, 0xd9a22b, 0xb8342f], 1);
+            (c, dim(c, 0.45))
+        }
+        // Paris's posters and names have frames of glazed tile: honey-brown, and the second
+        // company's its brown, or green where lines meet.
+        Division::Paris => {
+            let second = station.routes.iter().any(|r| r.starts_with("PA12"));
+            let glaze = if second {
+                pick(&[0x7a4a2c, 0x7a4a2c, 0x2f6b4a], 1)
+            } else {
+                pick(&[0xb98a4c, 0xa8773e, 0xe6dfcb], 1)
+            };
+            (glaze, dim(glaze, 0.8))
+        }
+        // Asia's stations have their line's.
+        Division::Beijing | Division::Shanghai | Division::Seoul => {
+            let line = rgb(letters::route(&station.routes[0])[0]);
+            (line, dim(line, 0.45))
+        }
+    }
+}
+
+fn tablet_colours(station: &Station, band: Colour) -> [Colour; 2] {
+    match station.division {
+        _ if station.design == Design::GrandCentral => [rgb(0x54463a), rgb(0xe6d6a4)],
+        Division::Ind => [dim(band, 0.55), rgb(0xf4f4ee)],
+        Division::Beijing | Division::Seoul => [rgb(0xf4f3ec), rgb(0x17181a)],
+        Division::Shanghai => letters::route(&station.routes[0]).map(rgb),
+        Division::Paris => [rgb(0x17387f), rgb(0xf6f6f0)],
+        _ => [dim(band, 0.8), rgb(0xf0ead6)],
+    }
+}
+
+fn tile_and_steel(
+    station: &Station,
+    band: Colour,
+    default_steel: Colour,
+    pick: impl Fn(&[u32], u32) -> Colour,
+) -> (Colour, Colour) {
+    // Slabs of marble, not white tiles, and its columns are clad in it.
+    match station.division {
+        Division::Beijing => (rgb(0xd9d4c6), rgb(0xe4e0d4)),
+        // Panels of white enamel.
+        Division::Shanghai => (rgb(0xe9ecec), rgb(0xf0f1f0)),
+        // Glazed tiles, cream or pale green, and granite.
+        Division::Seoul => (
+            pick(&[0xe6dfca, 0xdfe3d6, 0xe9e4d8, 0xd8dfe0], 3),
+            rgb(0xc4c1ba),
+        ),
+        // Milky white, and what frames the posters.
+        Division::Paris => (rgb(0xf6f4ec), band),
+        _ => (rgb(0xf1efe6), default_steel),
+    }
+}
+
 impl Look {
     fn of(station: &Station) -> Self {
         let seed = seed(station);
@@ -76,63 +147,9 @@ impl Look {
             &[0x2f5d46, 0x27466e, 0x6b2a2a, 0x57605f, 0x8a7a3e, 0x35606b],
             5,
         );
-        let (band, edge) = match station.division {
-            _ if station.design == Design::CityHall => (rgb(0x2d5c38), rgb(0xd9b983)),
-            _ if station.design == Design::GrandCentral => (rgb(0xb7a052), rgb(0x40597f)),
-            _ if station.design == Design::TimesSquare => (rgb(0x23508c), rgb(0xd39a86)),
-            // The first subway's mosaics: deep blues, greens and reds in buff frames.
-            Division::Irt => (
-                pick(&[0x1f4f7a, 0x2c6b4f, 0x7a2f2c, 0x5b4a86, 0x8a6a24], 1),
-                rgb(0xc9b27a),
-            ),
-            Division::Bmt => (
-                pick(&[0x2a6a8c, 0x8c4a2a, 0x3f7a4a, 0x7b3f5a, 0x4a5aa0], 1),
-                rgb(0x9fb4b0),
-            ),
-            // The city's own lines had one plain colour to a station, with a darker edge.
-            Division::Ind => {
-                let c = pick(&[0x7a3f8f, 0x2f6fb3, 0x2f8a55, 0xd9a22b, 0xb8342f], 1);
-                (c, dim(c, 0.45))
-            }
-            // Paris's posters and names have frames of glazed tile: honey-brown, and the second
-            // company's its brown, or green where lines meet.
-            Division::Paris => {
-                let second = station.routes.iter().any(|r| r.starts_with("PA12"));
-                let glaze = if second {
-                    pick(&[0x7a4a2c, 0x7a4a2c, 0x2f6b4a], 1)
-                } else {
-                    pick(&[0xb98a4c, 0xa8773e, 0xe6dfcb], 1)
-                };
-                (glaze, dim(glaze, 0.8))
-            }
-            // Asia's stations have their line's.
-            Division::Beijing | Division::Shanghai | Division::Seoul => {
-                let line = rgb(letters::route(&station.routes[0])[0]);
-                (line, dim(line, 0.45))
-            }
-        };
-        let tablet = match station.division {
-            _ if station.design == Design::GrandCentral => [rgb(0x54463a), rgb(0xe6d6a4)],
-            Division::Ind => [dim(band, 0.55), rgb(0xf4f4ee)],
-            Division::Beijing | Division::Seoul => [rgb(0xf4f3ec), rgb(0x17181a)],
-            Division::Shanghai => letters::route(&station.routes[0]).map(rgb),
-            Division::Paris => [rgb(0x17387f), rgb(0xf6f6f0)],
-            _ => [dim(band, 0.8), rgb(0xf0ead6)],
-        };
-        // Slabs of marble, not white tiles, and its columns are clad in it.
-        let (tile, steel) = match station.division {
-            Division::Beijing => (rgb(0xd9d4c6), rgb(0xe4e0d4)),
-            // Panels of white enamel.
-            Division::Shanghai => (rgb(0xe9ecec), rgb(0xf0f1f0)),
-            // Glazed tiles, cream or pale green, and granite.
-            Division::Seoul => (
-                pick(&[0xe6dfca, 0xdfe3d6, 0xe9e4d8, 0xd8dfe0], 3),
-                rgb(0xc4c1ba),
-            ),
-            // Milky white, and what frames the posters.
-            Division::Paris => (rgb(0xf6f4ec), band),
-            _ => (rgb(0xf1efe6), steel),
-        };
+        let (band, edge) = band_colours(station, pick);
+        let tablet = tablet_colours(station, band);
+        let (tile, steel) = tile_and_steel(station, band, steel, pick);
         Self {
             tile,
             band,

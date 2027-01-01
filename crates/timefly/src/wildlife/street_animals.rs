@@ -8,7 +8,9 @@ use bevy::asset::RenderAssetUsages;
 use bevy::mesh::VertexAttributeValues;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use std::collections::{HashMap, HashSet};
+use timefly_core::cell_map::CellMap;
 use timefly_settlement::survey::{CHUNK_M, Chunk};
+use timefly_settlement::tiles::SettlementTileKey;
 
 /// A street chunk, by its tile's entity and its cell.
 pub(super) type ChunkId = (Entity, i32, i32);
@@ -55,6 +57,32 @@ impl<T: Copy> Crowd<T> {
         }
     }
 
+    pub fn follow_tiles<'a>(
+        &mut self,
+        tiles: impl IntoIterator<Item = (SettlementTileKey, Entity, &'a CellMap<(i32, i32), Chunk>)>,
+        eye: DVec2,
+        seat: impl Fn(&Chunk, DVec2) -> Vec<T>,
+    ) {
+        let mut near = HashSet::new();
+        for (key, entity, chunks) in tiles {
+            if key.distance_m(eye) > self.reach.keep_m + CHUNK_M {
+                continue;
+            }
+            for (&(x, z), chunk) in chunks.iter() {
+                let corner = DVec2::new(f64::from(x), f64::from(z)) * CHUNK_M;
+                let nearest = eye.clamp(corner, corner + CHUNK_M);
+                if chunk.street.is_empty() || nearest.distance(eye) > self.reach.keep_m {
+                    continue;
+                }
+                let id = (entity, x, z);
+                near.insert(id);
+                let seated = self.chunks.entry(id);
+                seated.or_insert_with(|| seat(chunk, corner + CHUNK_M / 2.0));
+            }
+        }
+        self.chunks.retain(|id, _| near.contains(id));
+    }
+
     /// Seats the animals of the chunks that came near, as `seat` does by the chunk and its
     /// middle, and forgets those of the rest.
     pub fn follow(
@@ -63,24 +91,13 @@ impl<T: Copy> Crowd<T> {
         eye: DVec2,
         seat: impl Fn(&Chunk, DVec2) -> Vec<T>,
     ) {
-        let mut near = HashSet::new();
-        for (key, tile) in tiles.shown() {
-            if key.distance_m(eye) > self.reach.keep_m + CHUNK_M {
-                continue;
-            }
-            for (&(x, z), chunk) in &*tile.layout.survey.chunks {
-                let corner = DVec2::new(f64::from(x), f64::from(z)) * CHUNK_M;
-                let nearest = eye.clamp(corner, corner + CHUNK_M);
-                if chunk.street.is_empty() || nearest.distance(eye) > self.reach.keep_m {
-                    continue;
-                }
-                let id = (tile.entity, x, z);
-                near.insert(id);
-                let seated = self.chunks.entry(id);
-                seated.or_insert_with(|| seat(chunk, corner + CHUNK_M / 2.0));
-            }
-        }
-        self.chunks.retain(|id, _| near.contains(id));
+        self.follow_tiles(
+            tiles
+                .shown()
+                .map(|(&k, t)| (k, t.entity, &*t.layout.survey.chunks)),
+            eye,
+            seat,
+        );
     }
 
     /// Despawns the animals that are out of reach of `eye`.
@@ -326,5 +343,63 @@ mod tests {
         let read = read(&mesh);
         let red = read.iter().filter(|[r, g, b]| *r / 3 * 2 > *g.max(b));
         assert!(red.count() * 2 > read.len());
+    }
+
+    #[test]
+    fn follow_and_follow_tiles_filter_cache_and_evict_chunks() {
+        use std::cell::Cell;
+        use timefly_settlement::street_detail::Piece;
+
+        let mut crowd: Crowd<u32> = Crowd::new(
+            Reach {
+                spawn_m: 100.0,
+                keep_m: 150.0,
+            },
+            |_| Vec3::ZERO,
+        );
+        // Calling follow on empty SettlementTiles succeeds.
+        crowd.follow(&SettlementTiles::default(), DVec2::ZERO, |_, _| vec![1]);
+        assert!(crowd.chunks.is_empty());
+
+        let near_key = SettlementTileKey::containing(DVec2::ZERO);
+        let far_key = SettlementTileKey::containing(DVec2::new(50_000.0, 0.0));
+        let mut chunks: CellMap<(i32, i32), Chunk> = CellMap::default();
+        chunks.insert((1, 0), Chunk::default()); // empty street -> skipped
+        let mut far_chunk = Chunk::default();
+        far_chunk.street.push(Piece::Paint {
+            corners: [Vec3::ZERO; 4],
+            colour: [0; 3],
+        });
+        chunks.insert((500, 500), far_chunk.clone()); // far chunk -> skipped
+        chunks.insert((0, 0), far_chunk); // non-empty & near
+        let empty_chunks: CellMap<(i32, i32), Chunk> = CellMap::default();
+
+        let seated = Cell::new(0u32);
+        let tile_a = Entity::from_raw_u32(1).unwrap();
+        let tile_b = Entity::from_raw_u32(2).unwrap();
+        let run = |crowd: &mut Crowd<u32>, eye: DVec2| {
+            crowd.follow_tiles(
+                [
+                    (far_key, tile_b, &empty_chunks),
+                    (near_key, tile_a, &chunks),
+                ],
+                eye,
+                |_, _| {
+                    seated.set(seated.get() + 1);
+                    vec![42]
+                },
+            );
+        };
+        run(&mut crowd, DVec2::ZERO);
+        assert_eq!(crowd.chunks.len(), 1);
+        assert_eq!(seated.get(), 1);
+
+        // Second call caches without re-seating.
+        run(&mut crowd, DVec2::ZERO);
+        assert_eq!(seated.get(), 1);
+
+        // Moving eye far away evicts the chunk.
+        run(&mut crowd, DVec2::new(10_000.0, 0.0));
+        assert!(crowd.chunks.is_empty());
     }
 }

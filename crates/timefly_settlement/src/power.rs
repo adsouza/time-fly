@@ -629,4 +629,47 @@ mod tests {
         assert_eq!(now.len(), 2 * then.len());
         assert_eq!(now.iter().filter(|p| !p.shared).count(), then.len());
     }
+
+    #[test]
+    fn obstacles_match_pylon_shared_and_yard_gantries() {
+        let source = flat_source_at(0., 0., 30.);
+        let mut run = line(&[[700., 300.], [400., 300.], [100., 300.]]);
+        run.nodes[2].yard = true;
+        let mut other = line(&[[106., 310.], [400., 700.]]);
+        other.nodes[0].yard = true;
+        let survey = laid(&source, 0, &[run, other]);
+        let regular = survey
+            .power
+            .iter()
+            .find(|p| p.yard.is_none() && !p.shared)
+            .unwrap();
+        let obs = regular.obstacles();
+        assert_eq!(obs.len(), solid(regular.line.pylon).len());
+        for o in obs {
+            assert!(matches!(o, Obstacle::OrientedBox { yaw, .. } if yaw == regular.stood.yaw));
+        }
+        let yard_with_tx = survey
+            .power
+            .iter()
+            .find(|p| matches!(p.yard, Some(Yard { level: Some(_), .. })))
+            .unwrap();
+        assert_eq!(yard_with_tx.obstacles().len(), 5);
+        for o in yard_with_tx.obstacles() {
+            assert!(
+                matches!(o, Obstacle::OrientedBox { yaw, .. } if yaw == yard_with_tx.yard.unwrap().yaw)
+            );
+        }
+        let mut yard_no_tx = *yard_with_tx;
+        yard_no_tx.yard = Some(Yard {
+            yaw: 0.4,
+            level: None,
+        });
+        assert_eq!(yard_no_tx.obstacles().len(), 4);
+
+        let mut second = eastward();
+        second.nodes.iter_mut().for_each(|n| n.shared = true);
+        let shared_survey = laid(&source, 0, &[eastward(), second]);
+        let shared = shared_survey.power.iter().find(|p| p.shared).unwrap();
+        assert!(shared.obstacles().is_empty());
+    }
 }

@@ -804,6 +804,146 @@ fn hide(t: &mut Transform, pose: &Pose, figure: Option<&roam::Figure>, alert: f3
 fn breath(clock: f32, phase: f32) -> f32 {
     0.036 * (clock * 1.45 + phase).sin()
 }
+fn apply_nod(
+    t: &mut Transform,
+    pose: &Pose,
+    figure: Option<&timefly_wildlife::roam::Figure>,
+    alert: f32,
+) {
+    let Some([neck, head]) = figure.and_then(|f| f.nod(alert)) else {
+        return;
+    };
+    let swing = match pose.motion {
+        Motion::Neck => neck,
+        Motion::Head(..) | Motion::Blink(_) | Motion::Ear(..) | Motion::Chew(_) => head,
+        _ => Swing::REST,
+    };
+    t.translation += t.rotation * swing.shift * pose.scale;
+    t.rotation *= swing.turn;
+}
+
+fn hinge_turn(
+    motion: Motion,
+    clock: f32,
+    phase: f32,
+    alert: f32,
+    still: f32,
+) -> Option<(Vec3, Quat)> {
+    let (pivot, turn) = match motion {
+        Motion::Drink(pivot, angle) => {
+            // Pause at the water, lift, then take another sip.
+            let lift = (clock * 1.17 + phase).sin().max(0.).powi(2);
+            (
+                pivot,
+                Quat::from_rotation_z((angle + 0.24 * lift) * (1. - alert)),
+            )
+        }
+        Motion::Nod(pivot, amplitude) => (
+            pivot,
+            Quat::from_rotation_z(
+                -amplitude * (1. - alert) * still * (0.5 + 0.5 * (clock * 0.82 + phase).sin()),
+            ),
+        ),
+        Motion::Swing(pivot) => (
+            pivot,
+            Quat::from_rotation_x(0.16 * (clock * 1.18 + phase).sin()),
+        ),
+        Motion::Munch(pivot, _) => {
+            let chew = modern::feed_chew(modern::feed_cycle(clock, phase));
+            (
+                pivot,
+                Quat::from_rotation_z(
+                    -0.08 * chew * (1. - alert) * still * (1. + (clock * 6. + phase).sin()),
+                ),
+            )
+        }
+        Motion::Chew(pivot) => (
+            pivot,
+            Quat::from_rotation_z(-0.11 * (1. - alert) * (1. + (clock * 5. + phase).sin())),
+        ),
+        _ => return None,
+    };
+    Some((pivot, turn))
+}
+
+fn apply_motion(
+    t: &mut Transform,
+    pose: &Pose,
+    figure: Option<&timefly_wildlife::roam::Figure>,
+    clock: f32,
+    alert: f32,
+    still: f32,
+) {
+    if let Some((pivot, turn)) = hinge_turn(pose.motion, clock, pose.phase, alert, still) {
+        let hinge = pivot * pose.scale;
+        t.translation += t.rotation * (hinge - turn * hinge);
+        t.rotation *= turn;
+        return;
+    }
+    match pose.motion {
+        Motion::Leg(limb, bone) => {
+            if let Some(figure) = figure {
+                let swing = figure.swing(&limb, bone);
+                t.translation += t.rotation * swing.shift * pose.scale;
+                t.rotation *= swing.turn;
+            }
+        }
+        Motion::Sway(root) => {
+            let (aside, up) = figure.map_or((0., 0.), |f| (f.tail, f.tail_up));
+            let turn = Quat::from_rotation_y(aside) * Quat::from_rotation_z(-up);
+            t.translation += t.rotation * (root - turn * root) * pose.scale;
+            t.rotation *= turn;
+        }
+        Motion::Wake(_) | Motion::Bitten(..) | Motion::Morsel(_) => {
+            hide(t, pose, figure, alert);
+        }
+        Motion::Claw(shoulder, offset) => {
+            let turn = Quat::from_rotation_z(-0.3 * modern::rake(clock, pose.phase, offset));
+            t.translation += t.rotation * (shoulder - turn * shoulder) * pose.scale;
+            t.rotation *= turn;
+        }
+        Motion::Forelimbs(pivot) => {
+            let idle = -0.115 * (1. + (clock * 0.82 + pose.phase).sin());
+            let turn = Quat::from_rotation_z(idle * still + figure.map_or(0., |f| f.arms));
+            t.translation += t.rotation * (pivot - turn * pivot) * pose.scale;
+            t.rotation *= turn;
+        }
+        Motion::Breathe => t.scale.y += breath(clock, pose.phase),
+        Motion::Heave(middle) => {
+            let deeper = breath(clock, pose.phase);
+            t.scale.y += deeper;
+            t.translation -= t.rotation * Vec3::Y * middle * deeper;
+        }
+        Motion::Swish(root, breathes) => {
+            if breathes {
+                t.scale.y += breath(clock, pose.phase);
+            }
+            let turn = tail::swish(clock, pose.phase, tail::SWISH_RAD);
+            t.translation += t.rotation * (t.scale * tail::shift(root, turn));
+            t.rotation *= turn;
+        }
+        Motion::Tusks(root) => {
+            // Short juvenile tusks stay seated at the upper jaw.
+            if pose.scale < 0.7 {
+                let shrink = Vec3::new(0.29, 0.47, 0.75);
+                t.translation += t.rotation * (root * (Vec3::ONE - shrink) * pose.scale);
+                t.scale *= shrink;
+            }
+        }
+        Motion::Feed(arm, limb) => {
+            let reach = modern::feed_reach(modern::feed_cycle(clock, pose.phase));
+            let foot = figure.map_or(Swing::REST, |f| f.swing(&limb, arm.bone()));
+            let swing = modern::fed(arm, reach * (1. - alert) * still, foot);
+            t.translation += t.rotation * swing.shift * pose.scale;
+            t.rotation *= swing.turn;
+            if arm == modern::Arm::Leaves {
+                t.scale *= still.max(0.01);
+            }
+        }
+        _ => {}
+    }
+}
+
 fn animate(
     time: Res<Time>,
     origin: Option<Res<RenderOrigin>>,
@@ -830,121 +970,8 @@ fn animate(
         // One on the move doesn't feed.
         let still = figure.map_or(1., |f| 1. - f.going);
         // A grazer's neck and head go down to the grass.
-        if let Some([neck, head]) = figure.and_then(|f| f.nod(alert)) {
-            let swing = match pose.motion {
-                Motion::Neck => neck,
-                Motion::Head(..) | Motion::Blink(_) | Motion::Ear(..) | Motion::Chew(_) => head,
-                _ => Swing::REST,
-            };
-            t.translation += t.rotation * swing.shift * pose.scale;
-            t.rotation *= swing.turn;
-        }
-        match pose.motion {
-            Motion::Spit
-            | Motion::Still
-            | Motion::Head(..)
-            | Motion::Jaw(..)
-            | Motion::Ear(..)
-            | Motion::Tongue
-            | Motion::Neck
-            | Motion::Spine(_)
-            | Motion::Blink(_) => {}
-            Motion::Leg(limb, bone) => {
-                if let Some(figure) = figure {
-                    let swing = figure.swing(&limb, bone);
-                    t.translation += t.rotation * swing.shift * pose.scale;
-                    t.rotation *= swing.turn;
-                }
-            }
-            Motion::Sway(root) => {
-                let (aside, up) = figure.map_or((0., 0.), |f| (f.tail, f.tail_up));
-                let turn = Quat::from_rotation_y(aside) * Quat::from_rotation_z(-up);
-                t.translation += t.rotation * (root - turn * root) * pose.scale;
-                t.rotation *= turn;
-            }
-            Motion::Wake(_) | Motion::Bitten(..) | Motion::Morsel(_) => {
-                hide(&mut t, pose, figure, alert);
-            }
-            Motion::Claw(shoulder, offset) => {
-                let turn = Quat::from_rotation_z(-0.3 * modern::rake(clock, pose.phase, offset));
-                t.translation += t.rotation * (shoulder - turn * shoulder) * pose.scale;
-                t.rotation *= turn;
-            }
-            Motion::Forelimbs(pivot) => {
-                let idle = -0.115 * (1. + (clock * 0.82 + pose.phase).sin());
-                let turn = Quat::from_rotation_z(idle * still + figure.map_or(0., |f| f.arms));
-                t.translation += t.rotation * (pivot - turn * pivot) * pose.scale;
-                t.rotation *= turn;
-            }
-            Motion::Breathe => t.scale.y += breath(clock, pose.phase),
-            Motion::Heave(middle) => {
-                let deeper = breath(clock, pose.phase);
-                t.scale.y += deeper;
-                t.translation -= t.rotation * Vec3::Y * middle * deeper;
-            }
-            Motion::Swish(root, breathes) => {
-                if breathes {
-                    t.scale.y += breath(clock, pose.phase);
-                }
-                let turn = tail::swish(clock, pose.phase, tail::SWISH_RAD);
-                t.translation += t.rotation * (t.scale * tail::shift(root, turn));
-                t.rotation *= turn;
-            }
-            Motion::Tusks(root) => {
-                // Short juvenile tusks stay seated at the upper jaw.
-                if pose.scale < 0.7 {
-                    let shrink = Vec3::new(0.29, 0.47, 0.75);
-                    t.translation += t.rotation * (root * (Vec3::ONE - shrink) * pose.scale);
-                    t.scale *= shrink;
-                }
-            }
-            Motion::Swing(pivot) | Motion::Nod(pivot, _) | Motion::Drink(pivot, _) => {
-                let hinge = pivot * pose.scale;
-                let turn = match pose.motion {
-                    Motion::Drink(_, angle) => {
-                        // Pause at the water, lift, then take another sip.
-                        let lift = (clock * 1.17 + pose.phase).sin().max(0.).powi(2);
-                        Quat::from_rotation_z((angle + 0.24 * lift) * (1. - alert))
-                    }
-                    Motion::Nod(_, amplitude) => Quat::from_rotation_z(
-                        -amplitude
-                            * (1. - alert)
-                            * still
-                            * (0.5 + 0.5 * (clock * 0.82 + pose.phase).sin()),
-                    ),
-                    _ => Quat::from_rotation_x(0.16 * (clock * 1.18 + pose.phase).sin()),
-                };
-                t.translation += t.rotation * (hinge - turn * hinge);
-                t.rotation *= turn;
-            }
-            Motion::Feed(arm, limb) => {
-                let reach = modern::feed_reach(modern::feed_cycle(clock, pose.phase));
-                let foot = figure.map_or(Swing::REST, |f| f.swing(&limb, arm.bone()));
-                let swing = modern::fed(arm, reach * (1. - alert) * still, foot);
-                t.translation += t.rotation * swing.shift * pose.scale;
-                t.rotation *= swing.turn;
-                if arm == modern::Arm::Leaves {
-                    t.scale *= still.max(0.01);
-                }
-            }
-            Motion::Munch(pivot, _) => {
-                let chew = modern::feed_chew(modern::feed_cycle(clock, pose.phase));
-                let hinge = pivot * pose.scale;
-                let turn = Quat::from_rotation_z(
-                    -0.08 * chew * (1. - alert) * still * (1. + (clock * 6. + pose.phase).sin()),
-                );
-                t.translation += t.rotation * (hinge - turn * hinge);
-                t.rotation *= turn;
-            }
-            Motion::Chew(pivot) => {
-                let hinge = pivot * pose.scale;
-                let turn = Quat::from_rotation_z(
-                    -0.11 * (1. - alert) * (1. + (clock * 5. + pose.phase).sin()),
-                );
-                t.translation += t.rotation * (hinge - turn * hinge);
-                t.rotation *= turn;
-            }
-        }
+        apply_nod(&mut t, pose, figure, alert);
+        apply_motion(&mut t, pose, figure, clock, alert, still);
         if let Some(a) = watch {
             a.apply(pose, &mut t, origin.to_render(at));
         }
@@ -1038,5 +1065,81 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn animate_moves_every_motion_variant() {
+        use bevy::time::TimeUpdateStrategy;
+        use std::time::Duration;
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                500,
+            )))
+            .insert_resource(RenderOrigin::default())
+            .add_systems(Update, animate);
+
+        let pivot = Vec3::new(0.2, 0.8, 0.0);
+        let limb = timefly_wildlife::limbs::Limb {
+            hip: Vec3::new(0.0, 1.0, 0.0),
+            knee: Vec3::new(0.0, 0.6, 0.1),
+            ankle: Vec3::new(0.0, 0.2, -0.05),
+            ball: Vec3::new(0.0, 0.0, 0.05),
+        };
+        let motions = [
+            (Motion::Forelimbs(pivot), 1.0),
+            (Motion::Swish(pivot, true), 1.0),
+            (Motion::Swish(pivot, false), 1.0),
+            (Motion::Drink(pivot, -0.5), 1.0),
+            (Motion::Nod(pivot, 0.3), 1.0),
+            (Motion::Swing(pivot), 1.0),
+            (Motion::Feed(modern::Arm::Leaves, limb), 1.0),
+            (Motion::Feed(modern::Arm::Upper, limb), 1.0),
+            (Motion::Munch(pivot, 0.2), 1.0),
+            (Motion::Chew(pivot), 1.0),
+            (Motion::Leg(limb, timefly_wildlife::limbs::Bone::Thigh), 1.0),
+            (Motion::Tusks(pivot), 0.5),
+            (Motion::Heave(0.3), 1.0),
+            (Motion::Breathe, 1.0),
+            (Motion::Claw(pivot, 0.1), 1.0),
+            (Motion::Sway(pivot), 1.0),
+            (Motion::Wake(pivot), 1.0),
+        ];
+        let entities: Vec<Entity> = motions
+            .iter()
+            .enumerate()
+            .map(|(i, &(motion, scale))| {
+                app.world_mut()
+                    .spawn((
+                        Pose {
+                            at: DVec3::new(i as f64, 0.0, 0.0),
+                            yaw: 0.0,
+                            lean: 0.0,
+                            scale,
+                            phase: 0.3,
+                            motion,
+                            attention: None,
+                            roams: None,
+                        },
+                        Transform::default(),
+                    ))
+                    .id()
+            })
+            .collect();
+        app.update();
+        app.update();
+        for (i, e) in entities.into_iter().enumerate() {
+            let t = app.world().get::<Transform>(e).unwrap();
+            assert!(t.translation.is_finite(), "variant {i}");
+        }
+        // Tusks on a juvenile (scale 0.5) shrink below uniform scale.
+        let tusks_e = app
+            .world_mut()
+            .query::<(&Pose, &Transform)>()
+            .iter(app.world())
+            .find(|(p, _)| matches!(p.motion, Motion::Tusks(_)))
+            .map(|(_, t)| *t)
+            .unwrap();
+        assert!(tusks_e.scale.x < 0.5);
     }
 }

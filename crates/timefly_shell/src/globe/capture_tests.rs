@@ -151,3 +151,66 @@ fn parity_stats_add_up() {
     assert_eq!(a.mismatches, vec![(Vec3::Y, None, Some(2))]);
     assert_eq!(a.compared_dirs, vec![Vec3::X, Vec3::Y]);
 }
+
+#[test]
+fn place_camera_orients_camera_and_sun() {
+    let dir = std::env::temp_dir();
+    let mut session = CaptureSession {
+        app: App::new(),
+        target: Handle::default(),
+        interactive: false,
+        assets: AssetFolder::new(&dir),
+        game_sun: false,
+    };
+    let cam = session
+        .app
+        .world_mut()
+        .spawn((GlobeCamera, Transform::default()))
+        .id();
+    let eye = Vec3::new(EARTH_RADIUS_KM as f32 + 1_000.0, 0.0, 0.0);
+
+    // Without DirectionalLight, returns false and still positions camera + GlobeExaggeration.
+    assert!(!session.place_camera(eye, Vec3::ZERO));
+    assert!(
+        session
+            .app
+            .world()
+            .get_resource::<GlobeExaggeration>()
+            .is_some()
+    );
+    assert_eq!(
+        session
+            .app
+            .world()
+            .get::<Transform>(cam)
+            .unwrap()
+            .translation,
+        eye
+    );
+
+    // With DirectionalLight, game_sun true/false and target == ZERO vs oblique.
+    let light = session
+        .app
+        .world_mut()
+        .spawn((DirectionalLight::default(), Transform::default()))
+        .id();
+    session.game_sun = true;
+    assert!(session.place_camera(eye, Vec3::ZERO));
+    let sun_zero = session
+        .app
+        .world()
+        .get::<Transform>(light)
+        .unwrap()
+        .translation;
+    let target = Vec3::new(0.0, EARTH_RADIUS_KM as f32, 0.0);
+    assert!(session.place_camera(eye, target));
+    let sun_oblique = session
+        .app
+        .world()
+        .get::<Transform>(light)
+        .unwrap()
+        .translation;
+    assert_ne!(sun_zero, sun_oblique);
+    session.game_sun = false;
+    assert!(session.place_camera(eye, target));
+}
