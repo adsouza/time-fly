@@ -1068,6 +1068,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2300 | Malpelo, 4.0033, -81.6076 | A steep bare rock with birds at every stop. At 2026 huts and a pole with a ladder. |
 | 2301 | The Main Camp, Coiba, 7.5032, -81.696 | Palms, a beach and red birds at every stop. From 1929 to 1991 three long sheds. At 2026 they are ruins with trees in them. |
 | 2302 | The Peak, Fernando de Noronha, -3.84483, -32.4215 | A leaning grey peak over a beach at every stop. At 1776 and 1820 a small fort. At 1857 to 1974 no trees and rows of huts. From 1991 trees and houses. |
+| 2303 | Low Isles, Great Barrier Reef, -16.38406, 145.55981 | A small round island with palms at every stop. From 1900 a white lighthouse with a red cap and three houses. At 1929 tents and a long hut. At 2026 a white boat and parasols. |
+| 2304 | Vlamingh Head, Ningaloo, -21.80829, 114.11037 | A red-brown hill by the sea at every stop. From 1929 a white lighthouse on it. At 1950 a wire frame beside it. From 1974 turtles on the beach. |
+| 2305 | The Stromatolites, Hamelin Pool, -26.4013, 114.16 | White beach and dark round stones in shallow water at every stop. At 1900 to 1950 a cart in the water and a row of poles. At 1991 a wooden path. At 2026 the path has gaps. |
+| 2306 | Amédée Lighthouse, New Caledonia, -22.47738, 166.46798 | A small island with a sandy edge at every stop. From 1900 a very tall white tower. From 1991 a jetty, a boat and parasols. |
+| 2307 | Jellyfish Lake, Palau, 7.1612, 134.3762 | A dark green lake with wooded hills all round and orange dots in it at every stop. From 1991 a small dock and swimmers. |
+| 2308 | Lake Tegano, East Rennell, -11.742, 160.4327 | A blue lake with wooded islets at every stop. From 1450 five houses on legs. From 1950 three pale aeroplane shapes in the water. At 2026 a white boat over one. |
+| 2309 | Kanton, the Phoenix Islands, -2.80813, -171.71447 | A strip of sandy land with sea on both sides at every stop. At 1950 and 1974 a runway, an aeroplane, long red-roofed buildings and a rusty ship. At 1991 and 2026 only the footings, and four houses on legs. |
+| 2310 | The Rangers, Tubbataha, 8.8518, 119.9176 | A sandbank covered with birds at every stop. At 1991 a tent and a flag. At 2026 a house on legs in the sea. |
+| 2311 | The Tortoises, Aldabra, -9.40216, 46.2065 | Grass, white beach and many tortoises at every stop but 1900 to 1950, when there are few, with houses and shells in rows. From 1974 green-roofed houses. |
+| 2312 | Vallée de Mai, -4.3317, 55.7401 | A valley of tall palms with a stream at every stop. At 1900 to 1950 two people at a table. From 1974 a path with people on it. |
+| 2313 | Sanganeb Lighthouse, 19.72339, 37.44233 | A shallow reef at every stop. At 1929 and 1950 a red tower of girders. From 1974 a white one. From 1991 boats. |
+| 2314 | The Dragon Trees, Socotra, 12.475, 54.02 | Flat-topped trees on pale stone at every stop. Up to 1991 two people by the middle one. At 2026 goats and a small fenced garden. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

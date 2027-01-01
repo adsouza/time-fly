@@ -1642,6 +1642,12 @@ whales of San Ignacio, the volcano Bárcena on San Benedicto, Darwin's Arch, Waf
 prison of Coiba and the peak of Fernando de Noronha. All twelve are in one module. The models are in
 [`world/corals/`](../../crates/timefly_landmarks_americas/src/world/corals/mod.rs).
 
+**Reefs and islands of the east (ranks 2303 to 2314)** is the sixty-seventh group: The lighthouses of Low Isles,
+Vlamingh Head, Amédée and Sanganeb, the stromatolites of Hamelin Pool, Jellyfish Lake in Palau, Lake Tegano on
+Rennell, Kanton in the Phoenix Islands, the rangers of Tubbataha, the tortoises of Aldabra, the palms of the Vallée de
+Mai and the dragon trees of Socotra. All twelve are in one module. The models are in
+[`world/atolls/`](../../crates/timefly_landmarks_southeast_asia/src/world/atolls/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
