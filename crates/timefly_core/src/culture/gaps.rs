@@ -5,8 +5,8 @@
 //! principality of Bulgaria), and Austria-Hungary above its crown lands. Dates and sources in
 //! data/culture/political/README.md.
 
-use super::empires::inside;
-use super::territories::date;
+use super::rings::date;
+use super::rings::inside;
 use crate::deep_time::YearCe;
 
 /// West, south, east and north, in degrees.

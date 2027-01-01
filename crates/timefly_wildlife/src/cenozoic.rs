@@ -593,14 +593,8 @@ fn horns(b: &mut Builder, s: Species, root: Vec3) {
         curve(b, &path, 0.118, 0.018);
     }
 }
-fn beast(s: Species) -> Model {
-    let (mut body, mut head, mut marks, mut trim) = (
-        Builder::default(),
-        Builder::default(),
-        Builder::default(),
-        Builder::default(),
-    );
-    let (h, w, coat) = match s {
+fn beast_spec(s: Species) -> (f32, f32, [u8; 3]) {
+    match s {
         Megacerops => (1.77, 0.88, [128, 112, 97]),
         Daeodon => (1.31, 0.62, [147, 88, 62]),
         Moropus => (1.52, 0.62, [159, 121, 79]),
@@ -613,7 +607,157 @@ fn beast(s: Species) -> Model {
         // A bull: tall and leggy, nearly black.
         Aurochs => (1.5, 0.53, [46, 36, 31]),
         _ => unreachable!(),
+    }
+}
+
+fn beast_shell(body: &mut Builder, h: f32, w: f32) {
+    for i in -5..=5 {
+        for j in -3..=3 {
+            let x = i as f32 * 0.23;
+            let z = j as f32 * 0.204;
+            let q = 1. - (x / 1.41).powi(2) - (z / w).powi(2);
+            if q > 0.02 {
+                oval(
+                    body,
+                    Vec3::new(x - 0.16, h + w * 1.11 * q.sqrt(), z),
+                    Vec3::new(0.147, 0.076, 0.127),
+                );
+            }
+        }
+    }
+}
+
+fn beast_face_pos(s: Species, h: f32, shell: bool, lean: bool) -> Vec3 {
+    Vec3::new(
+        if shell { 1.42 } else { 1.59 },
+        if lean {
+            h + 0.71
+        } else if shell {
+            0.46
+        } else if s == Bison {
+            // Carried low under the hump.
+            h - 0.4
+        } else {
+            h - 0.13
+        },
+        0.,
+    )
+}
+
+fn beast_headgear(
+    trim: &mut Builder,
+    s: Species,
+    _face: Vec3,
+    nose: Vec3,
+    side: f32,
+    p: impl Fn(f32, f32, f32) -> Vec3,
+) {
+    match s {
+        GiantDeer => {
+            let a = p(-0.1, 0.22, 0.1);
+            let c = p(-0.56, 1.21, 1.71);
+            curve(trim, &[a, p(-0.29, 0.58, 0.53), c], 0.089, 0.038);
+            // A broad palm with uneven tines fanning out from its rim.
+            let base = p(-0.29, 0.58, 0.53);
+            let mut last = base;
+            for i in 1..=6 {
+                let t = i as f32 / 6.;
+                let edge = base.lerp(c, t);
+                let rim = edge + Vec3::new(0.15, 0.35 * (t * std::f32::consts::PI).sin(), 0.);
+                let hub = base.lerp(c, 0.48) + Vec3::Y * 0.015;
+                trim.add(&[hub, last, rim], &[[0, 1, 2], [2, 1, 0]]);
+                let reach = 0.23 + 0.14 * (t * 7.).sin().abs();
+                taper(
+                    trim,
+                    rim,
+                    rim + Vec3::new(0.24 - t * 0.3, reach, side * (t - 0.38) * 0.44),
+                    0.071,
+                    0.009,
+                );
+                last = rim;
+            }
+            taper(trim, base, p(0.36, 0.78, 0.6), 0.071, 0.01);
+        }
+        Megacerops => taper(trim, p(0.42, 0.01, 0.052), p(0.54, 0.48, 0.27), 0.17, 0.048),
+        Daeodon | Diprotodon => taper(
+            trim,
+            nose + Vec3::new(0., -0.1, 0.13 * side),
+            nose + Vec3::new(0.12, if s == Daeodon { 0.14 } else { -0.24 }, 0.17 * side),
+            0.058,
+            0.012,
+        ),
+        _ => {}
+    }
+}
+
+#[expect(clippy::too_many_arguments, reason = "extracted internal builder step")]
+fn beast_coat(
+    s: Species,
+    h: f32,
+    w: f32,
+    face: Vec3,
+    nose: Vec3,
+    size: f32,
+    wool: &mut Builder,
+    wool_head: &mut Builder,
+    pale: &mut Builder,
+    pale_head: &mut Builder,
+) {
+    if s == Bison {
+        // Shaggy forequarters, a woolly cap and the beard.
+        oval(
+            wool,
+            Vec3::new(0.55, h + 0.1, 0.),
+            Vec3::new(0.85, w * 1.32, w * 1.16),
+        );
+        oval(
+            wool_head,
+            face + Vec3::new(-0.08, 0.2, 0.),
+            Vec3::splat(0.4),
+        );
+        oval(
+            wool_head,
+            face + Vec3::new(0.25, -0.48, 0.),
+            Vec3::new(0.22, 0.3, 0.16),
+        );
+    }
+    if s == Aurochs {
+        // The pale muzzle ring and the eel stripe down the back.
+        oval(
+            pale_head,
+            nose + Vec3::X * 0.02,
+            Vec3::new(0.14, size * 0.6, size * 0.7),
+        );
+        // Along the top of the body's oval, just under its surface.
+        let back = |x: f32| {
+            let t = ((x + 0.16) / 1.41).clamp(-1., 1.);
+            Vec3::new(x, h + w * 1.11 * (1. - t * t).sqrt() - 0.015, 0.)
+        };
+        curve(pale, &[back(0.6), back(-0.16), back(-1.0)], 0.05, 0.04);
+    }
+}
+
+fn beast_nod(s: Species, pivot: Vec3, lean: bool, shell: bool) -> Motion {
+    let amp = if s == GiantDeer {
+        1.24
+    } else if lean {
+        0.73
+    } else if shell {
+        0.19
+    } else {
+        0.5
     };
+    Motion::Nod(pivot, amp)
+}
+
+fn beast(s: Species) -> Model {
+    let (mut body, mut head, mut marks, mut trim) = (
+        Builder::default(),
+        Builder::default(),
+        Builder::default(),
+        Builder::default(),
+    );
+    let (h, w, coat) = beast_spec(s);
     let shell = s == Glyptodont;
     let lean = matches!(s, GiantDeer | Moropus);
     oval(
@@ -629,20 +773,7 @@ fn beast(s: Species) -> Model {
         );
     }
     if shell {
-        for i in -5..=5 {
-            for j in -3..=3 {
-                let x = i as f32 * 0.23;
-                let z = j as f32 * 0.204;
-                let q = 1. - (x / 1.41).powi(2) - (z / w).powi(2);
-                if q > 0.02 {
-                    oval(
-                        &mut body,
-                        Vec3::new(x - 0.16, h + w * 1.11 * q.sqrt(), z),
-                        Vec3::new(0.147, 0.076, 0.127),
-                    );
-                }
-            }
-        }
+        beast_shell(&mut body, h, w);
     }
     // A hanging tail swishes at the flies; a glyptodont's armoured club lies still.
     let mut tail = Builder::default();
@@ -658,20 +789,7 @@ fn beast(s: Species) -> Model {
         0.041,
     );
     let pivot = Vec3::new(0.78, h, 0.);
-    let face = Vec3::new(
-        if shell { 1.42 } else { 1.59 },
-        if lean {
-            h + 0.71
-        } else if shell {
-            0.46
-        } else if s == Bison {
-            // Carried low under the hump.
-            h - 0.4
-        } else {
-            h - 0.13
-        },
-        0.,
-    );
+    let face = beast_face_pos(s, h, shell, lean);
     taper(&mut head, pivot, face, w * 0.84, w * 0.48);
     let size = if lean || shell { 0.282 } else { 0.421 };
     oval(&mut head, face, Vec3::new(size * 1.14, size * 1.14, size));
@@ -699,48 +817,7 @@ fn beast(s: Species) -> Model {
                 0.038,
             );
         }
-        match s {
-            GiantDeer => {
-                let a = p(-0.1, 0.22, 0.1);
-                let c = p(-0.56, 1.21, 1.71);
-                curve(&mut trim, &[a, p(-0.29, 0.58, 0.53), c], 0.089, 0.038);
-                // A broad palm with uneven tines fanning out from its rim.
-                let base = p(-0.29, 0.58, 0.53);
-                let mut last = base;
-                for i in 1..=6 {
-                    let t = i as f32 / 6.;
-                    let edge = base.lerp(c, t);
-                    let rim = edge + Vec3::new(0.15, 0.35 * (t * std::f32::consts::PI).sin(), 0.);
-                    let hub = base.lerp(c, 0.48) + Vec3::Y * 0.015;
-                    trim.add(&[hub, last, rim], &[[0, 1, 2], [2, 1, 0]]);
-                    let reach = 0.23 + 0.14 * (t * 7.).sin().abs();
-                    taper(
-                        &mut trim,
-                        rim,
-                        rim + Vec3::new(0.24 - t * 0.3, reach, side * (t - 0.38) * 0.44),
-                        0.071,
-                        0.009,
-                    );
-                    last = rim;
-                }
-                taper(&mut trim, base, p(0.36, 0.78, 0.6), 0.071, 0.01);
-            }
-            Megacerops => taper(
-                &mut trim,
-                p(0.42, 0.01, 0.052),
-                p(0.54, 0.48, 0.27),
-                0.17,
-                0.048,
-            ),
-            Daeodon | Diprotodon => taper(
-                &mut trim,
-                nose + Vec3::new(0., -0.1, 0.13 * side),
-                nose + Vec3::new(0.12, if s == Daeodon { 0.14 } else { -0.24 }, 0.17 * side),
-                0.058,
-                0.012,
-            ),
-            _ => {}
-        }
+        beast_headgear(&mut trim, s, face, nose, side, p);
     }
     if s == Rhino {
         taper(
@@ -764,50 +841,19 @@ fn beast(s: Species) -> Model {
     // Hair and pale patches on the body (still) and on the head (nodding with it).
     let (mut wool, mut wool_head) = (Builder::default(), Builder::default());
     let (mut pale, mut pale_head) = (Builder::default(), Builder::default());
-    if s == Bison {
-        // Shaggy forequarters, a woolly cap and the beard.
-        oval(
-            &mut wool,
-            Vec3::new(0.55, h + 0.1, 0.),
-            Vec3::new(0.85, w * 1.32, w * 1.16),
-        );
-        oval(
-            &mut wool_head,
-            face + Vec3::new(-0.08, 0.2, 0.),
-            Vec3::splat(0.4),
-        );
-        oval(
-            &mut wool_head,
-            face + Vec3::new(0.25, -0.48, 0.),
-            Vec3::new(0.22, 0.3, 0.16),
-        );
-    }
-    if s == Aurochs {
-        // The pale muzzle ring and the eel stripe down the back.
-        oval(
-            &mut pale_head,
-            nose + Vec3::X * 0.02,
-            Vec3::new(0.14, size * 0.6, size * 0.7),
-        );
-        // Along the top of the body's oval, just under its surface.
-        let back = |x: f32| {
-            let t = ((x + 0.16) / 1.41).clamp(-1., 1.);
-            Vec3::new(x, h + w * 1.11 * (1. - t * t).sqrt() - 0.015, 0.)
-        };
-        curve(&mut pale, &[back(0.6), back(-0.16), back(-1.0)], 0.05, 0.04);
-    }
-    let nod = Motion::Nod(
-        pivot,
-        if s == GiantDeer {
-            1.24
-        } else if lean {
-            0.73
-        } else if shell {
-            0.19
-        } else {
-            0.5
-        },
+    beast_coat(
+        s,
+        h,
+        w,
+        face,
+        nose,
+        size,
+        &mut wool,
+        &mut wool_head,
+        &mut pale,
+        &mut pale_head,
     );
+    let nod = beast_nod(s, pivot, lean, shell);
     let mut parts = vec![
         (painted(body, coat), Motion::Still),
         (painted(head, coat), nod),

@@ -1,6 +1,7 @@
 use super::*;
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::landmarks::{armories, power_plants};
 use crate::region::falls_ground::{FallsGround, FallsPatch};
 use crate::region::grid::{Field, RIVER_NONE, RegionGrid};
 use crate::region::ground_feature::GroundFeature;
@@ -74,14 +75,15 @@ fn digest(f: &Field) -> u64 {
 /// Croydon 1929 was re-pinned on 2026-12-28 when Hyde Park, round the Serpentine, joined them,
 /// and on 2026-12-29 when the Science Museum did.
 /// Newark 1929 was re-pinned on 2026-12-30 when Central Park's sights got ground of their own.
+/// All six were re-pinned on 2027-01-01 for the power plants in their grids.
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
-    (1929, 51.36, -0.12, 0x1de28c56e7cf3391),
-    (1991, 51.4775, -0.4614, 0x47cdfea9cd862bda),
-    (2026, 51.4775, -0.4614, 0x11e250cdc07c8880),
-    (1991, 22.31355, 114.2055, 0x246d71cb4793fc68),
-    (2026, 22.308, 113.918, 0x5fdd9d9d2d7bf410),
-    (1929, 40.69, -74.17, 0x6e7753ba9132e9cb),
+    (1929, 51.36, -0.12, 0xdfb4e2416459a6b1),
+    (1991, 51.4775, -0.4614, 0x85fa078af3941a82),
+    (2026, 51.4775, -0.4614, 0xd57aee97973a3a08),
+    (1991, 22.31355, 114.2055, 0xafe790d9051d8690),
+    (2026, 22.308, 113.918, 0xe79bfe98d8c2edf0),
+    (1929, 40.69, -74.17, 0xd8de4118a7a27b53),
 ];
 
 #[test]
@@ -100,10 +102,10 @@ fn airport_grade_is_unchanged() {
 fn before_city_pads(work: &Work) -> bool {
     // Only remove the New York and London batches, the two parks round a boating lake (Hyde
     // Park reaches London's grids), the Science Museum, Tate Britain, New York's old churches
-    // and Museum of Modern Art, Central Park's sights and the armories. All airport strips,
-    // earlier landmarks and generic venues must still reproduce the original grades.
+    // and Museum of Modern Art, Central Park's sights, the armories and the power plants. All
+    // airport strips, earlier landmarks and generic venues must still reproduce the original grades.
     !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 1689..=1693 | 2098..=2099 | 2151 | 2175..=2176 | 2221..=2242)
-        || site.entry.group == crate::landmarks::armories::GROUP)
+        || [armories::GROUP, power_plants::GROUP].contains(&site.entry.group.as_str()))
 }
 
 #[test]

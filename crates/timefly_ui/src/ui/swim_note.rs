@@ -3,7 +3,7 @@
 
 use bevy::prelude::*;
 
-use super::bug_shot::ShotToast;
+use super::bug_shot::ToastWriter;
 use crate::application::dive::{Barred, DiveState};
 
 /// The way has been barred this long (s) before the note shows: brushing past says nothing.
@@ -71,7 +71,7 @@ fn tell(
     dive: Res<DiveState>,
     time: Res<Time<Real>>,
     mut telling: Local<Telling>,
-    mut toast: ResMut<ShotToast>,
+    mut toast: ToastWriter,
 ) {
     if let Some(text) = telling.step(dive.barred, time.delta_secs()).and_then(note) {
         toast.show(text.to_owned(), time.elapsed_secs_f64());

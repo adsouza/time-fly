@@ -9,36 +9,21 @@
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use super::altitude::HudColumn;
-use super::caption::{CAPTION_GAP_PX, CaptionLine};
-use super::climb_buttons::{ClimbButton, PILL_HEIGHT_PX, PILL_PX};
+use super::GUTTER_PX;
 use super::fps::CornerReadout;
-use super::hints_tab::HintsAway;
+use super::hud_layout::{
+    CAPTION_GAP_PX, CaptionLine, ClimbButton, FullHeight, HintsAway, HudColumn, KeyStrip,
+    PILL_HEIGHT_PX, PILL_PX, SOUND_ENDS_PX, TILT_WIDTH_PX,
+};
+pub(super) use super::hud_layout::{
+    HudRow, PLACE_MAX_WIDTH, PLACE_WIDTH_PX, ROW_GAP_PX, laid_rect,
+};
 use super::hud_scale::ui_scale_factor;
-use super::key_strip::{FullHeight, KeyStrip};
-use super::{GUTTER_PX, sound_panel, tilt_button};
 use crate::device_tilt::is_sideways;
 
-/// Between the column's lines.
-pub(super) const ROW_GAP_PX: f32 = 4.0;
 /// Between the column and what goes beside it, or the buttons at the top centre.
 const ASIDE_GAP_PX: f32 = 8.0;
-pub(super) const PLACE_MAX_WIDTH: Val = Val::Vw(55.0);
 
-/// A line of the column. The minimap, which only a key shows, isn't one.
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum HudRow {
-    Compass,
-    /// Where the fly is, on two lines where one is too wide.
-    Place,
-    Cruise,
-    Altitude,
-    Climb,
-    Location,
-}
-
-/// As wide as the widest latitude and longitude need, and as most of them do.
-pub(super) const PLACE_WIDTH_PX: f32 = 146.0;
 const PLACE_MIN_WIDTH_PX: f32 = 134.0;
 /// The height of its two lines.
 const PLACE_HEIGHT_PX: f32 = 37.0;
@@ -104,7 +89,7 @@ fn fit(height: impl Fn(HudRow) -> f32, sideways: bool, room: f32) -> Fit {
     // However high the screen is (owner, 2026-12-25).
     fit.place_aside = true;
     fit.no_compass = stays >= room;
-    fit.hints = if GUTTER_PX + room <= sound_panel::ENDS_PX {
+    fit.hints = if GUTTER_PX + room <= SOUND_ENDS_PX {
         Hints::Hidden
     } else if low < room {
         Hints::Below
@@ -117,11 +102,6 @@ fn fit(height: impl Fn(HudRow) -> f32, sideways: bool, room: f32) -> Fit {
 }
 
 /// Where a node was last laid out (logical px).
-pub(super) fn laid_rect(laid: &ComputedNode, at: &UiGlobalTransform) -> Rect {
-    let scale = laid.inverse_scale_factor;
-    Rect::from_center_size(at.translation * scale, laid.size * scale)
-}
-
 /// The widest the place's lines may be with the touchscreens' buttons on `window`, starting `at`: up
 /// to the ones at the top centre, or on a phone held upright up to the `corner`'s readouts.
 fn place_width(
@@ -132,7 +112,7 @@ fn place_width(
 ) -> f32 {
     let width = window.width() / ui_scale;
     let (end, least) = if is_sideways(window) {
-        let tilt = (width - tilt_button::WIDTH_PX) * 0.5;
+        let tilt = (width - TILT_WIDTH_PX) * 0.5;
         (tilt - ASIDE_GAP_PX, PLACE_WIDTH_PX)
     } else {
         // Those beside one line of the place, or two.

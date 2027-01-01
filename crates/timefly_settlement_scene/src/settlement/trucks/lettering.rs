@@ -5,7 +5,7 @@ use timefly_core::transport::trucks::liveries::{ATLAS, LIVERIES, Livery, SIDE, o
 use timefly_wording::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
 
 use crate::settlement::shop_signs::{SignRenderer, put_px};
-use crate::settlement::street_signs::with_smaller_copies;
+use crate::signs::with_smaller_copies;
 
 // The shop signs' pixels are put down in rows this wide.
 const _: () = assert!(ATLAS[0] == SHOP_ATLAS_W && ATLAS[1] <= SHOP_ATLAS_H);

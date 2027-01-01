@@ -1648,6 +1648,42 @@ Rennell, Kanton in the Phoenix Islands, the rangers of Tubbataha, the tortoises 
 Mai and the dragon trees of Socotra. All twelve are in one module. The models are in
 [`world/atolls/`](../../crates/timefly_landmarks_southeast_asia/src/world/atolls/mod.rs).
 
+**Coasts and wetlands (ranks 2315 to 2322)** is the sixty-eighth group: The fishing village of Iouik on the Banc
+d'Arguin, the turtles of Poilão in the Bijagós, the temple of Shekhertek and the ruin of Netidhopani in the
+Sundarbans, the birds of Tiaozini on the Yellow Sea, the mud sleds of Boseong, Lake Ichkeul and the Fadhloun mosque on
+Djerba. All eight are in one module. The models are in
+[`world/tides/`](../../crates/timefly_landmarks_africa/src/world/tides/mod.rs).
+
+**Cold and lonely islands (ranks 2323 to 2332)** is the sixty-ninth group: Atlas Cove on Heard Island, Lusitania Bay
+on Macquarie Island, the lone spruce of Campbell Island, Port-Jeanne-d'Arc on Kerguelen, the weather station of Gough
+Island, Ball's Pyramid by Lord Howe Island, the north beach of Henderson, Ushakovskoye on Wrangel Island, Puerto
+Pirámides on Península Valdés and the Five Lakes of Shiretoko. All ten are in one module. The models are in
+[`world/chill/`](../../crates/timefly_landmarks_southeast_asia/src/world/chill/mod.rs).
+
+**Amazon and Atlantic forest (ranks 2333 to 2342)** is the seventieth group: The ruined town of Velho Airão on the Rio
+Negro, the Voltzberg in Suriname, the painted rocks of Chiribiquete, the Arcoíris falls in Noel Kempff Mercado, a
+jabiru's nest in the Pantanal, the termite hills of Emas, Barra Velha on the Discovery Coast, Superagüi and its gold
+monkeys, the old alerce of Lake Menéndez and the swing above Baños. All ten are in one module. The models are in
+[`world/selva/`](../../crates/timefly_landmarks_americas/src/world/selva/mod.rs).
+
+**Central American and Caribbean forest (ranks 2343 to 2352)** is the seventy-first group: The Crestones of Chirripó,
+La Casona of Santa Rosa, the carved rocks of the Río Plátano, the gold mine of Cana, the Tilupo falls of Los Katíos,
+the painted snails of Taco Bay, the lighthouse of Cabo Cruz, the Boiling Lake of Dominica, Nanny Town in the Blue
+Mountains and the butterfly firs of El Rosario. All ten are in one module. The models are in
+[`world/liana/`](../../crates/timefly_landmarks_americas/src/world/liana/mod.rs).
+
+**Forests of East Asia and Oceania (ranks 2363 to 2372)** is the seventy-second group: The Jōmon Sugi of Yakushima,
+the Kinsakubaru forest of Amami, Minamijima in the Ogasawara Islands, the Anmon falls of Shirakami, the panda station
+of Wuyipeng, the golden monkeys of Dalongtan, the Tree Top Walk of Lamington, the Barron Falls, Dove Lake under Cradle
+Mountain and Ubirr in Kakadu. All ten are in one module. The models are in
+[`world/mossy/`](../../crates/timefly_landmarks_southeast_asia/src/world/mossy/mod.rs).
+
+**Asian steppe, mountains and Caspian forest (ranks 2373 to 2384)** is the seventy-third group: The Shaman Rock of
+Baikal, the burial mound of Ukok, the dunes of Tsugeer Els, the Torey lakes, the flamingos of Korgalzhyn, the swans of
+Bayanbulak, the Aksu canyon, the Usoi dam, Tigrovaya Balka, the antelope bridge of Hoh Xil, Golestan and Sakhalvasho.
+All twelve are in one module. The models are in
+[`world/windy/`](../../crates/timefly_landmarks_southeast_asia/src/world/windy/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

@@ -12,7 +12,8 @@ use std::time::Duration;
 pub use crate::application::position::{Altitude, FlyAltitude};
 use bevy::prelude::*;
 
-use super::hud_rows::HudRow;
+pub use super::hud_layout::HudColumn;
+use super::hud_layout::{HudRow, ROW_GAP_PX};
 use super::{GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 
 const REFRESH: Duration = Duration::from_millis(500);
@@ -25,9 +26,6 @@ struct AltitudeText;
 
 /// The HUD's column in the top-left corner: the altitude first, then what other plugins add
 /// below it (spawned after [`spawn_altitude`]).
-#[derive(Component)]
-pub struct HudColumn;
-
 pub struct AltitudeOverlayPlugin;
 
 impl Plugin for AltitudeOverlayPlugin {
@@ -51,7 +49,7 @@ pub(super) fn spawn_altitude(mut commands: Commands) {
                 left: px(GUTTER_PX),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
-                row_gap: px(super::hud_rows::ROW_GAP_PX),
+                row_gap: px(ROW_GAP_PX),
                 ..default()
             },
             Pickable::IGNORE,

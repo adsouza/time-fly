@@ -8,7 +8,8 @@ use timefly_wording::street_signs::{Mount, StreetSigns, yonder_cell};
 use super::names::Names;
 use super::walls::{WallEnd, WallEnds};
 use super::{Plate, Stand, StreetSign, dice};
-use crate::street_detail::{Arm, Ground, Junction, Kerbs, Piece, Street, corners, yaw};
+use crate::street_detail::Piece;
+use crate::street_kit::{Arm, Ground, Junction, Kerbs, Street, corners, yaw};
 
 /// Half the width (m) of the narrowest street with a name: service lanes have none.
 const NARROWEST_M: f64 = 2.5;

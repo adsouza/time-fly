@@ -272,7 +272,7 @@ fn log_shared_view(app: &mut App, pose: &ShotPose) {
 /// Builds the Time Fly app. Plugins are added here as milestones land.
 pub fn app(
     session: &Session,
-    #[cfg(target_arch = "wasm32")] _tables: &'static timefly_core::packed::InstalledTables,
+    #[cfg(target_arch = "wasm32")] _tables: timefly_core::packed::GlobeTables,
 ) -> App {
     let mut args = session.args().clone();
     // A repro opens a window of its shot's (logical) size unless `--window` chooses another.
@@ -361,6 +361,8 @@ pub fn app(
     #[cfg(target_arch = "wasm32")]
     let plugins = plugins.disable::<bevy::app::PanicHandlerPlugin>();
     app.add_plugins(plugins);
+    #[cfg(target_arch = "wasm32")]
+    app.add_plugins(tables::RestPlugin);
     #[cfg(feature = "webgl")]
     app.add_plugins(gpu_table::TablePlugin);
     #[cfg(all(feature = "webgl", target_arch = "wasm32"))]

@@ -13,7 +13,7 @@ use super::OpenScreens;
 use super::share_link::SharePage;
 use crate::flight_input::{ControlScheme, FlightInputSystems};
 use crate::scene::MessageFocus;
-use crate::settings::{Settings, SettingsStore};
+use crate::settings::SettingsWriter;
 
 /// The key that switches the controls, as typed.
 pub const SWITCH_KEY: &str = "c";
@@ -45,8 +45,7 @@ impl Plugin for ControlsKeyPlugin {
 /// Where the choice is remembered.
 #[derive(SystemParam)]
 struct Remembered<'w> {
-    settings: Option<ResMut<'w, Settings>>,
-    store: Option<Res<'w, SettingsStore>>,
+    settings: SettingsWriter<'w>,
     page: Option<ResMut<'w, SharePage>>,
 }
 
@@ -56,15 +55,10 @@ impl Remembered<'_> {
         if let Some(page) = &mut self.page {
             page.forget("controls");
         }
-        let Some(settings) = &mut self.settings else {
-            return;
-        };
-        settings.set_control_scheme(scheme);
-        if let Some(store) = &self.store
-            && let Err(e) = store.save(settings)
-        {
-            warn!(settings = %store.describe(), error = %e, "controls: the choice was not saved");
-        }
+        self.settings
+            .update("controls: the choice was not saved", |settings| {
+                settings.set_control_scheme(scheme);
+            });
     }
 }
 

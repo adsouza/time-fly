@@ -9,7 +9,7 @@
 use bevy_math::{DVec3, Vec3};
 
 use crate::reach::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, CITY_BAND_M, TIER_BAND_M};
-use crate::tiles::{Band, PlacedBuilding};
+use crate::tile_types::{Band, PlacedBuilding};
 
 /// How the block tier's cap ranks a building `d` metres away and `height_m` tall: by its
 /// apparent size, its distance scaled by [`CAP_HEIGHT_M`] over its height, so a far tower

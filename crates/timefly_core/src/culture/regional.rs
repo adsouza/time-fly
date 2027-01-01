@@ -5,8 +5,8 @@
 //! line reads as an occupation from each area's takeover.
 //! See data/culture/political/README.md for the date and source conventions.
 
-use super::political::{Ring, within};
-use super::territories::date;
+pub(super) use super::rings::outline;
+use super::rings::{Ring, date, within};
 use crate::deep_time::YearCe;
 use serde::Deserialize;
 use std::sync::LazyLock;
@@ -42,14 +42,6 @@ struct District<'a> {
 }
 
 // Reuse the same point-in-polygon convention as the survey tiles.
-pub(super) fn outline<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Ring, D::Error> {
-    let points = Vec::<[f64; 2]>::deserialize(d)?;
-    Ok(points
-        .into_iter()
-        .map(|p| p.map(|v| (v * 1e7).round() as i32))
-        .collect())
-}
-
 /// Siberia and the Far East, then the Volga, Ural and North Caucasus lands
 /// taken from 1551 to 1864.
 static SIBERIA: LazyLock<Vec<District>> = LazyLock::new(|| {

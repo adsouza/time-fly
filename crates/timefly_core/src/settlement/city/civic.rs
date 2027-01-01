@@ -25,7 +25,6 @@
 //! one district of fifty (one for every twelve square kilometres or so). A district takes at
 //! most [`MAX_LOTS`] of them, so it stays mostly houses.
 
-use super::courts::Courts;
 use super::fabric::{STREET_OVER, Surface};
 use super::worship::{Faith, design_for};
 use crate::settlement::architecture::Design;
@@ -73,13 +72,7 @@ pub const MAX_LOTS: usize = 2;
 /// The seed stream a district draws its lots from (one per kind, then their sizes).
 const STREAM: u32 = 60;
 
-/// The corner of a ball field's rect that home plate stands in: at the far end of its long axis
-/// (local `+x`) or the near, and to the right of it (local `+z`) or the left.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct HomePlate {
-    pub far_end: bool,
-    pub right: bool,
-}
+pub use crate::settlement::model::HomePlate;
 
 /// The paint code's bits (above [`STREET_OVER`], where a playground has its tone) that draw a
 /// [`Surface::Pitch`] as a ball field: the infield's clay, bases and mound; home plate at the far
@@ -102,10 +95,7 @@ pub const WICKET_SHIFT: u32 = 24;
 /// smaller one is a pitch alone.
 pub const CRICKET_OVAL_M: f64 = 16.0;
 
-/// The direction of a cricket pitch: 1/256 of a half turn from its ground's first axis (local
-/// `+x`) toward its second (`+z`).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Wicket(pub u8);
+pub use crate::settlement::model::Wicket;
 
 impl Wicket {
     /// The pitch along its ground's long side.
@@ -130,28 +120,9 @@ impl Wicket {
     }
 }
 
-/// A lot's painted ground: its rect, the surface inside it, and a band of lawn (m) along its
-/// edge, a verge or the field's surround, and what is marked out on it.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Ground {
-    pub rect: OrientedRect,
-    pub surface: Surface,
-    pub verge_m: f64,
-    pub marks: Option<Marks>,
-}
+pub use crate::settlement::model::CivicGround as Ground;
 
-/// What a [`Ground`] is marked out for.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub enum Marks {
-    /// A ball field, on a [`Surface::Pitch`].
-    Ball(HomePlate),
-    /// Courts, over a [`Surface::Concrete`].
-    Courts(Courts),
-    /// A soccer field, on a [`Surface::Pitch`], its goals at the ends of the long side.
-    Soccer,
-    /// A cricket ground, on a [`Surface::Pitch`].
-    Cricket(Wicket),
-}
+pub use crate::settlement::model::Marks;
 
 impl Ground {
     /// The paint's code ([`Surface::code`]): the verge's lawn as the "main street" along the

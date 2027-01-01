@@ -22,6 +22,7 @@ pub mod park_ground;
 pub mod park_mall;
 pub mod park_trees;
 pub mod pools;
+pub mod power_plants;
 pub mod roof_park;
 pub mod stadiums;
 pub mod surveyed_mound;
@@ -388,8 +389,8 @@ pub fn sites_in(
 /// the strips of land too narrow for the terrain to draw ([`narrow_land`]) and the walls of the
 /// canyon reservoirs filled by then ([`dam_walls`]), the lights burning on the coasts of England
 /// and Wales ([`lighthouses`]), the Cistercian abbeys standing then ([`monasteries`]), the
-/// castle-like armories of the United States ([`armories`]) and the city buildings with a model of
-/// their own ([`city_buildings`]).
+/// castle-like armories of the United States ([`armories`]), the power plants running then
+/// ([`power_plants`]) and the city buildings with a model of their own ([`city_buildings`]).
 pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
     let mut out = for_region_in(table::shipped(), spec);
     out.extend(for_region_in(narrow_land::shipped(), spec));
@@ -401,6 +402,7 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
         stadiums::shipped(),
         monasteries::shipped(),
         armories::shipped(),
+        power_plants::shipped(),
     ] {
         let standing = for_region_in(table, spec);
         out.extend(

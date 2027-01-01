@@ -32,8 +32,8 @@ use timefly_core::flight::position::{
 #[cfg(test)]
 use timefly_core::region::grid::RegionSpec;
 
-use super::altitude::{HudColumn, spawn_altitude};
-use super::hud_rows::{HudRow, PLACE_MAX_WIDTH, PLACE_WIDTH_PX};
+use super::altitude::spawn_altitude;
+use super::hud_layout::{HudColumn, HudRow, PLACE_MAX_WIDTH, PLACE_WIDTH_PX};
 use super::throttle::{ThrottleKind, spawn_throttle_line};
 use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 pub use crate::application::position::*;

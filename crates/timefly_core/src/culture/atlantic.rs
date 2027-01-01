@@ -11,8 +11,9 @@
 
 mod outlines;
 
-use super::empires::inside;
-use super::territories::{Area, area, date};
+use super::rings::inside;
+use super::rings::{Area, date};
+use super::territories::area;
 use crate::deep_time::YearCe;
 use outlines::*;
 

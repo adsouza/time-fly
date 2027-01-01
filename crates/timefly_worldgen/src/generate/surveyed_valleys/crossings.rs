@@ -347,6 +347,10 @@ impl Site<'_> {
     }
 
     fn fit(&mut self, name: &str) {
+        let _ = self.fit_part_1(name) || self.fit_part_2(name) || self.fit_part_3(name);
+    }
+
+    fn fit_part_1(&mut self, name: &str) -> bool {
         match name {
             "stari-most" => {
                 self.course(
@@ -470,6 +474,13 @@ impl Site<'_> {
                 self.course(&[[-62., -460.], [0., -93.], [0., 143.], [29., 450.]], 64.);
                 self.channel([-143., 143.], [135., 11.], 164., 1.9);
             }
+            _ => return false,
+        }
+        true
+    }
+
+    fn fit_part_2(&mut self, name: &str) -> bool {
+        match name {
             "octavio-frias" => {
                 self.course(&[[0., -940.], [0., 940.]], 47.);
                 self.channel([-381., 381.], [97., 22.], 548., 9.);
@@ -583,6 +594,13 @@ impl Site<'_> {
                 self.course(&[[-80., -630.], [0., -200.], [0., 190.], [88., 612.]], 213.);
                 self.channel([-410., 410.], [511., 65.], 236., 5.);
             }
+            _ => return false,
+        }
+        true
+    }
+
+    fn fit_part_3(&mut self, name: &str) -> bool {
+        match name {
             "nongriat" => {
                 self.course(&[[-23., -68.], [0., -22.], [0., 22.], [18., 70.]], 3.);
                 self.channel([-14., 14.], [8., 7.], 35., 4.9);
@@ -702,8 +720,9 @@ impl Site<'_> {
                 }
                 self.bank([-92., 93.], [-128., 128.], 5., 48.);
             }
-            _ => {}
+            _ => return false,
         }
+        true
     }
 }
 

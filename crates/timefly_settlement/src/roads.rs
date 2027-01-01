@@ -13,7 +13,7 @@ use timefly_core::{
 
 use crate::reach::SITE_REACH_M;
 use crate::survey::{CHUNK_M, Survey};
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 use timefly_core::settlement::Style;
 use timefly_core::settlement::city::dated_bridges::dated_bridge;
 use timefly_core::settlement::city::fabric::{self, Surface};
@@ -566,7 +566,7 @@ const CYCLEWAY_M: f64 = 2.0;
 /// texture. Earth tracks, cobbles, flagstones and footways are not.
 pub fn tarred(colour: [u8; 3]) -> bool {
     [ASPHALT, STREET, FREEWAY].contains(&colour)
-        || crate::street_detail::CYCLE_PAVING.contains(&colour)
+        || crate::street_kit::CYCLE_PAVING.contains(&colour)
 }
 
 impl Road {
@@ -687,8 +687,8 @@ impl Road {
         style: timefly_core::settlement::city::street_detail::Style,
         walk: Walk,
     ) -> Option<grades::Detail> {
-        let kerbs = crate::street_detail::kerbs(self.width, sides, urban, style)
-            .laid(walk, self.width, sides);
+        let kerbs =
+            crate::street_kit::kerbs(self.width, sides, urban, style).laid(walk, self.width, sides);
         let one_way = match (sides.0 >> 10) & 3 {
             1 => Some(true),
             2 => Some(false),

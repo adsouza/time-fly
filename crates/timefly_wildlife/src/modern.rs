@@ -764,8 +764,10 @@ fn quadruped(s: Animal, mane: bool) -> Model {
     quadruped_in(s, mane, stance(s))
 }
 
-fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
-    let (l, h, r, w, x, y, q, coat, mark): (f32, f32, f32, f32, f32, f32, f32, _, _) = match s {
+type QuadSpec = (f32, f32, f32, f32, f32, f32, f32, [u8; 3], [u8; 3]);
+
+fn quadruped_spec(s: Animal) -> QuadSpec {
+    match s {
         Elephant => (
             1.78,
             1.97,
@@ -832,7 +834,6 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             [112, 111, 74],
             [185, 155, 97],
         ),
-
         Polar => (
             1.12,
             0.934,
@@ -912,63 +913,135 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             BLACK,
         ),
         _ => unreachable!(),
-    };
-    // A lying animal is the standing one lowered onto its belly, its legs folded under it.
-    let lying = matches!(stance, Stance::Lying | Stance::Draped);
-    let draped = stance == Stance::Draped;
-    // On a bough the belly sinks a little into the bark rather than float over it.
-    let ground = if draped {
-        h - 0.72 * r
-    } else if lying {
-        h - 0.95 * r
-    } else {
-        0.
-    };
-    // On its feet a cat is leaner and longer in the leg than its lying body makes out.
-    let cat = matches!(s, Lion | Tiger | Leopard | SnowLeopard);
-    let (ground, r) = match stance {
-        Stance::OnFoot if cat => (-0.13 * h, 0.9 * r),
-        _ => (ground, r),
-    };
-    let (h, y) = (h - ground, y - ground);
-    let (mut body, mut ink, mut trim) =
-        (Builder::default(), Builder::default(), Builder::default());
-    let neck = matches!(s, Giraffe | Moose);
-    let leg = if neck {
-        w * 0.234
-    } else if cat {
-        w * 0.262
-    } else {
-        w * 0.365
-    };
-    blob(&mut body, [0., h, 0.], [l, r, w]);
-    let mut mane_hair = Builder::default();
-    if s == Giraffe {
-        giraffe_neck(&mut body, &mut mane_hair);
-    } else {
-        line(
-            &mut body,
-            [l * 0.576, h, 0.],
-            [x, y, 0.],
-            r * 0.83,
-            q * 0.82,
-        );
     }
-    let torso = body;
-    let mut body = Builder::default();
-    let mut ears = Builder::default();
-    let style = match s {
+}
+
+fn quadruped_style(s: Animal) -> Style {
+    match s {
         Giraffe => Style::Giraffe,
         Elephant => Style::Elephant,
         Rhino => Style::Giant,
         Grizzly | Polar | SunBear => Style::Bear,
         Lion | Leopard | SnowLeopard | Tiger | Dragon => Style::Hunter,
         _ => Style::Grazer,
-    };
-    let pivot = V::new(x - q * 0.36, y, 0.);
-    let bear = matches!(s, Grizzly | Polar | SunBear);
+    }
+}
+
+#[expect(clippy::too_many_arguments, reason = "extracted internal builder step")]
+fn quadruped_head_details(
+    s: Animal,
+    x: f32,
+    y: f32,
+    q: f32,
+    cat: bool,
+    bear: bool,
+    neck: bool,
+    blink: bool,
+    body: &mut Builder,
+    ink: &mut Builder,
+    trim: &mut Builder,
+    ears: &mut Builder,
+    eyes: &mut Builder,
+) {
+    let eye_y = y + q * if cat { 0.2 } else { 0.149 };
+    for d in [-1., 1.] {
+        let [ahead, aside] = eye(s);
+        let eye_pos = [x + q * ahead, eye_y, q * aside * d];
+        blob(if blink { eyes } else { ink }, eye_pos, [q * 0.126; 3]);
+        if s == Elephant || s == Dragon {
+            continue;
+        }
+        let ear = if s == Moose {
+            &mut *ears
+        } else if matches!(s, Tapir | Polar) {
+            &mut *trim
+        } else {
+            &mut *body
+        };
+        let (at, size) = if cat {
+            // Small, upright and set wide on top of the skull.
+            (
+                [x - q * 0.12, y + q * 0.8, q * 0.6 * d],
+                [q * 0.2, q * 0.27, q * 0.19],
+            )
+        } else if bear {
+            // Small and round.
+            (
+                [x - q * 0.3, y + q * 0.8, q * 0.6 * d],
+                [q * 0.22, q * 0.24, q * 0.2],
+            )
+        } else {
+            (
+                [x - q * 0.28, y + q * 0.768, q * 0.642 * d],
+                [q * 0.257, q * if neck { 0.657 } else { 0.334 }, q * 0.246],
+            )
+        };
+        blob(ear, at, size);
+    }
+}
+
+fn quadruped_horns(s: Animal, x: f32, y: f32, body: &mut Builder, trim: &mut Builder) {
+    for d in [-1., 1.] {
+        match s {
+            Moose => {
+                line(
+                    trim,
+                    [x, 2., d * 0.107],
+                    [x - 0.2, 2.34, d * 0.82],
+                    0.072,
+                    0.123,
+                );
+                blob(trim, [x - 0.22, 2.35, d * 0.724], [0.302, 0.088, 0.23]);
+                for i in 0..5 {
+                    let a = x - 0.467 + i as f32 * 0.122;
+                    line(
+                        trim,
+                        [a, 2.36, d * 0.719],
+                        [a + 0.024, 2.62, d * 0.904],
+                        0.046,
+                        0.006,
+                    );
+                }
+            }
+            Giraffe => {
+                line(
+                    body,
+                    [x, y + 0.18, d * 0.129],
+                    [x - 0.09, y + 0.505, d * 0.176],
+                    0.063,
+                    0.046,
+                );
+                blob(trim, [x - 0.09, y + 0.505, d * 0.176], [0.061; 3]);
+            }
+            _ => {}
+        }
+    }
+    if s == Rhino {
+        line(trim, [2.204, 1.019, 0.], [2.297, 1.574, 0.], 0.115, 0.008);
+        line(trim, [1.883, 1.17, 0.], [1.976, 1.43, 0.], 0.115, 0.008);
+    }
+}
+
+#[expect(clippy::too_many_arguments, reason = "extracted internal builder step")]
+fn quadruped_head(
+    s: Animal,
+    mane: bool,
+    x: f32,
+    y: f32,
+    q: f32,
+    coat: [u8; 3],
+    mark: [u8; 3],
+    cat: bool,
+    bear: bool,
+    neck: bool,
+    pivot: V,
+) -> Model {
+    let (mut body, mut ink, mut trim) =
+        (Builder::default(), Builder::default(), Builder::default());
+    let mut ears = Builder::default();
+    let style = quadruped_style(s);
     blob(&mut body, [x, y, 0.], skull(s, q));
-    let (snout, drop, muzzle) = muzzle(s, q);
+    let (snout, drop, muzzle_size) = muzzle(s, q);
     let nose = [x + snout * q, y - q * drop, 0.];
     let mut pale = Builder::default();
     if s != Elephant {
@@ -980,7 +1053,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
                 &mut body
             },
             nose,
-            muzzle,
+            muzzle_size,
         );
         if neck {
             // The long face between the skull and the muzzle.
@@ -988,13 +1061,16 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         }
         blob(
             &mut ink,
-            [nose[0] + muzzle[0] * 0.86, nose[1] + 0.033, 0.],
-            [q * 0.164, q * 0.16, muzzle[2] * 0.44],
+            [nose[0] + muzzle_size[0] * 0.86, nose[1] + 0.033, 0.],
+            [q * 0.164, q * 0.16, muzzle_size[2] * 0.44],
         );
     }
     if s == SunBear {
-        let brow = [x + 0.6 * q, y + 0.08 * q, 0.];
-        blob(&mut trim, brow, [q * 0.5, q * 0.42, q * 0.68]);
+        blob(
+            &mut trim,
+            [x + 0.6 * q, y + 0.08 * q, 0.],
+            [q * 0.5, q * 0.42, q * 0.68],
+        );
     }
     if cat {
         whiskers(&mut pale, s, nose, [x, y, q]);
@@ -1002,43 +1078,9 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     let eye_y = y + q * if cat { 0.2 } else { 0.149 };
     let mut eyes = Builder::default();
     let blink = matches!(s, Elephant | Rhino | Giraffe | Moose | Tapir);
-    for d in [-1., 1.] {
-        let [ahead, aside] = eye(s);
-        let eye = [x + q * ahead, eye_y, q * aside * d];
-        blob(
-            if blink { &mut eyes } else { &mut ink },
-            eye,
-            [q * 0.126; 3],
-        );
-        if s != Elephant && s != Dragon {
-            let ear = if s == Moose {
-                &mut ears
-            } else if matches!(s, Tapir | Polar) {
-                &mut trim
-            } else {
-                &mut body
-            };
-            let (at, size) = if cat {
-                // Small, upright and set wide on top of the skull.
-                (
-                    [x - q * 0.12, y + q * 0.8, q * 0.6 * d],
-                    [q * 0.2, q * 0.27, q * 0.19],
-                )
-            } else if bear {
-                // Small and round.
-                (
-                    [x - q * 0.3, y + q * 0.8, q * 0.6 * d],
-                    [q * 0.22, q * 0.24, q * 0.2],
-                )
-            } else {
-                (
-                    [x - q * 0.28, y + q * 0.768, q * 0.642 * d],
-                    [q * 0.257, q * if neck { 0.657 } else { 0.334 }, q * 0.246],
-                )
-            };
-            blob(ear, at, size);
-        }
-    }
+    quadruped_head_details(
+        s, x, y, q, cat, bear, neck, blink, &mut body, &mut ink, &mut trim, &mut ears, &mut eyes,
+    );
     if s == Lion && mane {
         blob(&mut trim, [x - 0.159, y - 0.015, 0.], [0.362, 0.458, 0.426]);
     }
@@ -1051,57 +1093,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             0.05,
         );
     }
-    for d in [-1., 1.] {
-        match s {
-            Moose => {
-                line(
-                    &mut trim,
-                    [x, 2., d * 0.107],
-                    [x - 0.2, 2.34, d * 0.82],
-                    0.072,
-                    0.123,
-                );
-                blob(&mut trim, [x - 0.22, 2.35, d * 0.724], [0.302, 0.088, 0.23]);
-                for i in 0..5 {
-                    let a = x - 0.467 + i as f32 * 0.122;
-                    line(
-                        &mut trim,
-                        [a, 2.36, d * 0.719],
-                        [a + 0.024, 2.62, d * 0.904],
-                        0.046,
-                        0.006,
-                    );
-                }
-            }
-            Giraffe => {
-                line(
-                    &mut body,
-                    [x, y + 0.18, d * 0.129],
-                    [x - 0.09, y + 0.505, d * 0.176],
-                    0.063,
-                    0.046,
-                );
-                blob(&mut trim, [x - 0.09, y + 0.505, d * 0.176], [0.061; 3]);
-            }
-            _ => {}
-        }
-    }
-    if s == Rhino {
-        line(
-            &mut trim,
-            [2.204, 1.019, 0.],
-            [2.297, 1.574, 0.],
-            0.115,
-            0.008,
-        );
-        line(
-            &mut trim,
-            [1.883, 1.17, 0.],
-            [1.976, 1.43, 0.],
-            0.115,
-            0.008,
-        );
-    }
+    quadruped_horns(s, x, y, &mut body, &mut trim);
     if s == Elephant {
         elephant_details(&mut body, &mut trim);
     }
@@ -1141,53 +1133,33 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             1.02,
         );
     }
-    let mut body = torso;
-    let mut ink = Builder::default();
-    let mut trim = mane_hair;
-    if s == Grizzly {
-        blob(&mut trim, [0.46, 1.214, 0.], [0.462, 0.371, 0.421]);
-    }
-    if s == SunBear {
-        chest_mark(&mut trim, [l, h, r, w], [x, y, q]);
-    }
-    if s == Elephant {
-        let mut trunk = Builder::default();
-        cenozoic::curve(
-            &mut trunk,
-            &[
-                V::new(2.068, 2.36, 0.),
-                V::new(2.42, 1.49, 0.),
-                V::new(2.52, 0.41, 0.),
-                V::new(2.87, 0.28, 0.),
-                V::new(3., 0.49, 0.),
-            ],
-            0.288,
-            0.097,
-        );
-        let mut parts = model_parts([(trunk, coat)]);
-        parts[0].1 = Motion::Swing(V::new(2.068, 2.36, 0.));
-        parts.extend(face);
-        // The trunk swings independently of the planted legs.
-        parts.extend(finish(
-            s,
-            [body, ink, trim],
-            [coat, BLACK, mark],
-            [l, h, r, w, x, y, q, leg],
-            stance,
-        ));
-        parts.push(elephant_tail([l, h, r], coat));
-        return parts;
-    }
-    // A grazer's tail is a part of its own, swishing at the flies; a hunter's lies still.
+    face
+}
+
+#[expect(clippy::too_many_arguments, reason = "extracted internal builder step")]
+fn quadruped_tail(
+    s: Animal,
+    l: f32,
+    h: f32,
+    r: f32,
+    w: f32,
+    cat: bool,
+    neck: bool,
+    lying: bool,
+    draped: bool,
+    base: V,
+    body: &mut Builder,
+    ink: &mut Builder,
+    trim: &mut Builder,
+) -> [Builder; 2] {
     let mut tail = Builder::default();
     let mut tuft = Builder::default();
-    let base = V::new(-0.82 * l, h + 0.13 * r, 0.);
     if draped {
         // Out sideways over the bough, then hanging down beside it, the tip curling up.
         let side = DRAPED_TAIL_Z;
         let tip = V::new(-1.02 * l, -0.78, side + 0.04);
         cenozoic::curve(
-            &mut body,
+            body,
             &[
                 base,
                 V::new(-l, 0.06, side * 0.75),
@@ -1218,9 +1190,9 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         .enumerate()
         {
             let layer = if i >= 3 && i % 2 == 1 {
-                &mut ink
+                &mut *ink
             } else {
-                &mut body
+                &mut *body
             };
             taper(layer, from, to, 0.08, 0.08);
             oval(layer, to, V::splat(0.08));
@@ -1230,7 +1202,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         // Laid along the ground, curling round toward the hind paws.
         let tip = V::new(-1.42 * l, 0.05, 0.75 * w);
         cenozoic::curve(
-            &mut body,
+            body,
             &[
                 base,
                 V::new(-1.1 * l, 0.12, 0.15 * w),
@@ -1241,7 +1213,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             0.022,
         );
         if s == Lion {
-            oval(&mut trim, tip, V::new(0.093, 0.06, 0.065));
+            oval(trim, tip, V::new(0.093, 0.06, 0.065));
         }
     } else if s == Moose {
         let tip = V::new(-1.02 * l, h - 0.3 * r, 0.);
@@ -1251,12 +1223,83 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         let end = if s == Dragon { -1.87 } else { -1.56 * l };
         let tip = V::new(end, 0.108, 0.);
         cenozoic::curve(
-            if neck { &mut tail } else { &mut body },
+            if neck { &mut tail } else { body },
             &[base, V::new(-1.13 * l, h * 0.68, 0.), tip],
             if s == Dragon { 0.138 } else { 0.048 },
             0.018,
         );
     }
+    [tail, tuft]
+}
+
+fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
+    let (l, h, r, w, x, y, q, coat, mark) = quadruped_spec(s);
+    // A lying animal is the standing one lowered onto its belly, its legs folded under it.
+    let lying = matches!(stance, Stance::Lying | Stance::Draped);
+    let draped = stance == Stance::Draped;
+    // On a bough the belly sinks a little into the bark rather than float over it.
+    let ground = if draped {
+        h - 0.72 * r
+    } else if lying {
+        h - 0.95 * r
+    } else {
+        0.
+    };
+    // On its feet a cat is leaner and longer in the leg than its lying body makes out.
+    let cat = matches!(s, Lion | Tiger | Leopard | SnowLeopard);
+    let (ground, r) = match stance {
+        Stance::OnFoot if cat => (-0.13 * h, 0.9 * r),
+        _ => (ground, r),
+    };
+    let (h, y) = (h - ground, y - ground);
+    let neck = matches!(s, Giraffe | Moose);
+    let bear = matches!(s, Grizzly | Polar | SunBear);
+    let leg = if neck {
+        w * 0.234
+    } else if cat {
+        w * 0.262
+    } else {
+        w * 0.365
+    };
+    let mut torso = Builder::default();
+    blob(&mut torso, [0., h, 0.], [l, r, w]);
+    let mut mane_hair = Builder::default();
+    if s == Giraffe {
+        giraffe_neck(&mut torso, &mut mane_hair);
+    } else {
+        line(
+            &mut torso,
+            [l * 0.576, h, 0.],
+            [x, y, 0.],
+            r * 0.83,
+            q * 0.82,
+        );
+    }
+    let pivot = V::new(x - q * 0.36, y, 0.);
+    let face = quadruped_head(s, mane, x, y, q, coat, mark, cat, bear, neck, pivot);
+    let mut body = torso;
+    let mut ink = Builder::default();
+    let mut trim = mane_hair;
+    if s == Grizzly {
+        blob(&mut trim, [0.46, 1.214, 0.], [0.462, 0.371, 0.421]);
+    }
+    if s == SunBear {
+        chest_mark(&mut trim, [l, h, r, w], [x, y, q]);
+    }
+    if s == Elephant {
+        return quadruped_elephant(
+            s,
+            [body, ink, trim],
+            [coat, BLACK, mark],
+            [l, h, r, w, x, y, q, leg],
+            face,
+            stance,
+        );
+    }
+    let base = V::new(-0.82 * l, h + 0.13 * r, 0.);
+    let [tail, tuft] = quadruped_tail(
+        s, l, h, r, w, cat, neck, lying, draped, base, &mut body, &mut ink, &mut trim,
+    );
     let mut parts = finish(
         s,
         [body, ink, trim],
@@ -1276,6 +1319,62 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         }
     }
     parts.extend(face);
+    quadruped_finalize(
+        parts,
+        s,
+        coat,
+        mark,
+        [l, h, r, w, x, y, q, leg],
+        pivot,
+        stance,
+        lying,
+        draped,
+    )
+}
+
+fn quadruped_elephant(
+    s: Animal,
+    builders: [Builder; 3],
+    colours: [[u8; 3]; 3],
+    dims: [f32; 8],
+    face: Model,
+    stance: Stance,
+) -> Model {
+    let mut trunk = Builder::default();
+    cenozoic::curve(
+        &mut trunk,
+        &[
+            V::new(2.068, 2.36, 0.),
+            V::new(2.42, 1.49, 0.),
+            V::new(2.52, 0.41, 0.),
+            V::new(2.87, 0.28, 0.),
+            V::new(3., 0.49, 0.),
+        ],
+        0.288,
+        0.097,
+    );
+    let mut parts = model_parts([(trunk, colours[0])]);
+    parts[0].1 = Motion::Swing(V::new(2.068, 2.36, 0.));
+    parts.extend(face);
+    // The trunk swings independently of the planted legs.
+    parts.extend(finish(s, builders, colours, dims, stance));
+    parts.push(elephant_tail([dims[0], dims[1], dims[2]], colours[0]));
+    parts
+}
+
+#[expect(clippy::too_many_arguments, reason = "extracted internal builder step")]
+fn quadruped_finalize(
+    mut parts: Model,
+    s: Animal,
+    coat: [u8; 3],
+    mark: [u8; 3],
+    dims: [f32; 8],
+    pivot: V,
+    stance: Stance,
+    lying: bool,
+    draped: bool,
+) -> Model {
+    let [_, h, r, _, _, _, _, leg] = dims;
     if let Some((reach, height)) = bite(s) {
         let mut jaw = Builder::default();
         blob(
@@ -1323,7 +1422,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         parts.push((painted(bough(), BARK), Motion::Still));
     }
     if let Stance::Rearing { clawing } = stance {
-        return rear(parts, s, coat, [l, h, r, w, x, y, q, leg], pivot, clawing);
+        return rear(parts, s, coat, dims, pivot, clawing);
     }
     parts
 }

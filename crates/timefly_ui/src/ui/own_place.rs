@@ -12,9 +12,8 @@ use bevy::prelude::*;
 use timefly_core::flight::locate::Fix;
 use timefly_flow::RestoreStage;
 
-use super::altitude::HudColumn;
-use super::bug_shot::ShotToast;
-use super::hud_rows::HudRow;
+use super::bug_shot::ToastWriter;
+use super::hud_layout::{HudColumn, HudRow};
 use super::position::spawn_position;
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::geolocation::{Geolocator, LocationError};
@@ -175,7 +174,7 @@ fn spawn_button(mut commands: Commands, column: Single<Entity, With<HudColumn>>)
 fn set_off(
     mut geolocator: ResMut<Geolocator>,
     mut flight: OwnPlaceFlight,
-    mut toast: ResMut<ShotToast>,
+    mut toast: ToastWriter,
     time: Res<Time<Real>>,
 ) {
     if !geolocator.asking() {
@@ -240,7 +239,7 @@ fn show_button(
 fn report_failure(
     restore: Res<ShotRestore>,
     mut last: Local<Option<RestoreStage>>,
-    mut toast: ResMut<ShotToast>,
+    mut toast: ToastWriter,
     time: Res<Time<Real>>,
 ) {
     let stage = (restore.kind == RestoreKind::OwnPlace).then_some(restore.stage);

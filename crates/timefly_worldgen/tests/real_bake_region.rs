@@ -24,6 +24,8 @@ use timefly_worldgen::generate::{RegionGenerator, RegionSpec};
 mod city_hills;
 #[path = "real_bake_region/ferry_ways.rs"]
 mod ferry_ways;
+#[path = "real_bake_region/glaciers.rs"]
+mod glaciers;
 #[path = "real_bake_region/lighthouse_shores.rs"]
 mod lighthouse_shores;
 #[path = "real_bake_region/listed_falls.rs"]
@@ -851,7 +853,8 @@ fn dry_snowline_on_the_real_bake() {
             let (lat, _) = geo_to_latlon(render_to_geo(frame.local_to_dir(x, z)));
             let cap = s[0] == BiomeClass::IceCap as u8 || s[0] == BiomeClass::Alpine as u8;
             before += usize::from(f64::from(h) > snowline_m(lat, 0.0) || cap);
-            after += usize::from(snowy(&s));
+            // A mapped glacier's snow lies where the map has it, not by the snowline.
+            after += usize::from(snowy(&s) && grid.inner.volcanic()[i].0 == 0);
         }
     }
     let raised = grid
@@ -6090,6 +6093,13 @@ fn region_ago(
         Some(timefly_core::landmarks::canals::shipped_courses()),
     );
     (grid, frame)
+}
+
+/// The Alps' glaciers lie where they are mapped, bare below and snowy above, and larger in 1857.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn glaciers_lie_where_they_are_mapped() {
+    glaciers::check(region_ago);
 }
 
 /// Tony, 2026-12-30: San Francisco's hills at their real height and shape. Read from a region round

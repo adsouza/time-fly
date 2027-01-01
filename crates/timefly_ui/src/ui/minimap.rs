@@ -28,7 +28,7 @@ use timefly_core::region::REGION_SIZE_M;
 use timefly_core::region::grid::{Field, RegionGrid};
 
 use super::TEXT_COLOR;
-use super::altitude::HudColumn;
+use super::hud_layout::HudColumn;
 use super::position::{FlyMotion, ShotWorld, spawn_position};
 use crate::terrain::TerrainScene;
 pub use crate::ui_bridge::Minimap;

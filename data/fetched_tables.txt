@@ -17,6 +17,7 @@ hydrology/rivers_past.json
 hydrology/same_water.bin
 hydrology/gorges.json
 terrain/fine_relief.bin
+terrain/glaciers.bin
 terrain/shore_ground.bin
 terrain/falls.bin
 terrain/city_ground.bin
@@ -74,6 +75,7 @@ landmarks/monasteries/cistercians.csv
 landmarks/monasteries/franciscans.csv
 landmarks/monasteries/places.json
 landmarks/oil_rigs/rigs.json
+landmarks/power_plants/plants.json
 landmarks/ohm/index.json
 buildings/modern/grounds.bin
 buildings/modern/courts.bin

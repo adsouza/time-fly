@@ -281,8 +281,7 @@ fn sound_keys(
     keys: Option<Res<ButtonInput<KeyCode>>>,
     focus: crate::scene::MessageFocus,
     settings: Option<ResMut<SoundSettings>>,
-    file: Option<ResMut<crate::settings::Settings>>,
-    store: Option<Res<crate::settings::SettingsStore>>,
+    mut file: crate::settings::SettingsWriter,
 ) {
     let (Some(keys), Some(mut settings)) = (keys, settings) else {
         return;
@@ -303,27 +302,17 @@ fn sound_keys(
     *settings = now;
     // Remembered in the settings file: only what the keys changed, so a launch's
     // `--ambient` is not saved by `M`. A lost setting is worth a warning, no more.
-    let Some(mut file) = file else {
-        return;
-    };
-    for key in pressed {
-        if key == SoundKey::ToggleAmbient {
-            file.sound.ambient = now.ambient;
-        } else {
-            file.sound.volume = now.volume;
-            file.sound.muted = now.muted;
+    file.update("sound: the level was not saved", |file| {
+        for key in pressed {
+            if key == SoundKey::ToggleAmbient {
+                file.sound.ambient = now.ambient;
+            } else {
+                file.sound.volume = now.volume;
+                file.sound.muted = now.muted;
+            }
+            file.sound.ambient_volume = Some(now.ambient_volume);
         }
-        file.sound.ambient_volume = Some(now.ambient_volume);
-    }
-    save(&file, store.as_deref());
-}
-
-fn save(file: &crate::settings::Settings, store: Option<&crate::settings::SettingsStore>) {
-    if let Some(store) = store
-        && let Err(e) = store.save(file)
-    {
-        warn!(settings = %store.describe(), error = %e, "sound: the level was not saved");
-    }
+    });
 }
 
 /// The two volumes, for the sliders (`crate::ui::sound_panel`): what they set is remembered in
@@ -331,8 +320,7 @@ fn save(file: &crate::settings::Settings, store: Option<&crate::settings::Settin
 #[derive(SystemParam)]
 pub struct SoundLevels<'w> {
     settings: Option<ResMut<'w, SoundSettings>>,
-    file: Option<ResMut<'w, crate::settings::Settings>>,
-    store: Option<Res<'w, crate::settings::SettingsStore>>,
+    file: crate::settings::SettingsWriter<'w>,
 }
 
 impl SoundLevels<'_> {
@@ -349,14 +337,13 @@ impl SoundLevels<'_> {
         if !settings.set_if_neq(next) {
             return;
         }
-        if let Some(file) = &mut self.file {
+        self.file.update("sound: the level was not saved", |file| {
             // Kept by name, so that what this build does not know stays.
             file.sound.volume = next.volume;
             file.sound.ambient_volume = Some(next.ambient_volume);
             file.sound.muted = next.muted;
             file.sound.ambient = next.ambient;
-            save(file, self.store.as_deref());
-        }
+        });
     }
 }
 

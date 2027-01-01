@@ -14,12 +14,13 @@ use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::vegetation::flowers::{Climber, on_walls};
 use timefly_geom::Builder;
 
+use crate::street_detail::Piece;
 use crate::street_detail::shop_props::PATIO_OUT_M;
-use crate::street_detail::{Ground, Piece, turn, v3, yaw};
+use crate::street_kit::{Ground, turn, v3, yaw};
 use crate::street_signs::dice;
 use crate::street_signs::walls::{Outline, Wall};
 use crate::survey::Survey;
-use crate::tiles::{BUILDING_EMBED_M, PlacedBuilding, SettlementSource, open_spot};
+use crate::tile_types::{BUILDING_EMBED_M, PlacedBuilding, SettlementSource};
 use crate::troughs;
 
 /// The greatest height (m) of a house with one: three floors and a roof.
@@ -78,12 +79,13 @@ pub(crate) fn grow(
     buildings: &[PlacedBuilding],
     source: &SettlementSource,
     ground: &impl Ground,
+    open: &impl Fn(&Survey, &OrientedRect, f32) -> bool,
 ) {
     let mut found = Vec::new();
     {
         let taken = taken(survey);
         let mut see = |outline: Outline| {
-            found.extend(on_house(&outline, survey, source, ground, &taken));
+            found.extend(on_house(&outline, survey, source, ground, &taken, open));
         };
         for solid in survey.chunks.values().flat_map(|c| &c.buildings) {
             if let Some((ring, base_y, height)) = solid.streetfront_outline() {
@@ -152,6 +154,7 @@ fn on_house(
     source: &SettlementSource,
     ground: &impl Ground,
     taken: &SurveyGround,
+    open: &impl Fn(&Survey, &OrientedRect, f32) -> bool,
 ) -> Option<WallClimber> {
     if outline.height > HOUSE_M || outline.ring.is_empty() {
         return None;
@@ -179,7 +182,7 @@ fn on_house(
         let ends = [-1.0, 1.0].map(|s| ground.ground(foot + along * s));
         let clear = (ends[0] - ends[1]).abs() <= LEVEL_M
             && !taken.overlaps(&rect)
-            && open_spot(source, survey, &rect, 2.0);
+            && open(survey, &rect, 2.0);
         clear.then(|| {
             let look = dice(foot, SALT_LOOK) as u32;
             let share = 0.45 + 0.3 * (look % 100) as f32 / 100.0;

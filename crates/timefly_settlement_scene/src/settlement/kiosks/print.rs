@@ -10,8 +10,8 @@ use timefly_wording::shopfronts::SHOP_ATLAS_W;
 
 use super::super::ads::pictures;
 use super::super::shop_signs::{SignRenderer, put_px};
-use super::super::street_signs::with_smaller_copies;
 use super::view;
+use crate::signs::with_smaller_copies;
 
 /// A screen's picture (texels): 9 by 16, and even through its smaller copies.
 pub(super) const SIZE: [u32; 2] = [432, 768];

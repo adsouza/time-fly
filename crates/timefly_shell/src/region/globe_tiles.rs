@@ -11,7 +11,7 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
-use super::tiles::{TileCache, tile_path};
+use super::tiles::{TileCache, TileCacheWriter, tile_path};
 use super::{RegionJob, TileIndex};
 use crate::asset_retry::{AssetRetry, LoadStep, load_step};
 use crate::clock::LoadClock;
@@ -57,7 +57,7 @@ impl GlobeTileLoads {
 pub(super) fn stream_globe_tiles(
     wants: Res<GlobeTileWants>,
     mut loads: ResMut<GlobeTileLoads>,
-    mut cache: ResMut<TileCache>,
+    mut cache: TileCacheWriter,
     index: Res<TileIndex>,
     server: Res<AssetServer>,
     mut grids: ResMut<Assets<CpuGrid>>,
@@ -146,7 +146,7 @@ fn settle(
     tile: &PendingTile,
     server: &AssetServer,
     grids: &mut Assets<CpuGrid>,
-    cache: &mut TileCache,
+    cache: &mut TileCacheWriter,
     wants: &[(u8, u8)],
     now_s: f64,
 ) -> Settled {
@@ -180,7 +180,7 @@ fn settle(
 fn take_loaded(
     tile: &PendingTile,
     grids: &mut Assets<CpuGrid>,
-    cache: &mut TileCache,
+    cache: &mut TileCacheWriter,
     wants: &[(u8, u8)],
 ) -> Settled {
     if let Some(grid) = take_grid(grids, &tile.handle)

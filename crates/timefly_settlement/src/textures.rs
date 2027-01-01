@@ -844,16 +844,18 @@ pub fn kit_mip_levels() -> u32 {
 /// The two kit textures' layers (colour, normal-and-roughness), one per surface in
 /// [`Surface::ALL`] order, each with every mip: the shell packs them into texture arrays.
 pub fn kit_texture_layers() -> [Vec<Vec<Vec<[u8; 4]>>>; 2] {
-    let textures: Vec<SurfaceTexture> = Surface::ALL.into_iter().map(surface_texture).collect();
-    let colour = textures
-        .iter()
-        .map(|t| mip_chain(&t.colour, colour_mip))
-        .collect();
-    let normal = textures
-        .iter()
-        .map(|t| mip_chain(&t.normal_rough, normal_mip))
-        .collect();
+    let layers = Surface::ALL.into_iter().map(kit_surface_layers);
+    let (colour, normal) = layers.map(|[colour, normal]| (colour, normal)).unzip();
     [colour, normal]
+}
+
+/// `surface`'s layer of each of the two ([`kit_texture_layers`]).
+pub fn kit_surface_layers(surface: Surface) -> [Vec<Vec<[u8; 4]>>; 2] {
+    let texture = surface_texture(surface);
+    [
+        mip_chain(&texture.colour, colour_mip),
+        mip_chain(&texture.normal_rough, normal_mip),
+    ]
 }
 
 fn srgb_to_linear(c: u8) -> f32 {

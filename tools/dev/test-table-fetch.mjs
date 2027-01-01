@@ -4,7 +4,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { deflateSync } from "node:zlib";
 import { fetchTable } from "../../crates/timefly_shell/src/web_startup.js";
 
-const text = buffer => new TextDecoder().decode(buffer);
+const text = ({ bytes }) => new TextDecoder().decode(bytes);
 const quietly = () => {};
 
 // `pieces` as the parts of one zlib stream that each unpack by themselves, and the stream's end.
@@ -55,11 +55,11 @@ for (const phase of ["headers", "body"]) {
             return new Promise((_, reject) =>
                 signal.addEventListener("abort", () => reject(signal.reason)));
         });
-        await assert.rejects(fetchTable("/table", false, quietly, once), {
+        await assert.rejects(fetchTable("/table", false, "auto", quietly, once), {
             message: "nothing came for 0.02 s, 1 tries in 0 s",
         });
         const again = { ...once, waitsMs: [1] };
-        assert.equal(text(await fetchTable("/table", false, quietly, again)), "ok");
+        assert.equal(text(await fetchTable("/table", false, "auto", quietly, again)), "ok");
     });
 }
 
@@ -68,7 +68,7 @@ test("tells how much of a table has come, from nothing at each try", async t => 
     t.mock.method(globalThis, "fetch", async (_, { signal, cache }) =>
         slowly(["riv", "ers"], 0, { signal, breaks: cache !== "reload" }));
     const told = [];
-    const table = await fetchTable("/table", false, bytes => told.push(bytes), { waitsMs: [1] });
+    const table = await fetchTable("/table", false, "low", bytes => told.push(bytes), { waitsMs: [1] });
     assert.equal(text(table), "rivers");
     assert.deepEqual(told, [0, 3, 6, 0, 3, 6]);
 });
@@ -79,7 +79,7 @@ test("a slow table isn't given up, nor one that waits behind it", async t => {
             ? slowly([..."forests"], 50, { signal })
             : slowly(["roads"], 400, { signal }));
     const options = { quietMs: 200, waitsMs: [] };
-    const both = ["/slow", "/behind"].map(url => fetchTable(url, false, quietly, options));
+    const both = ["/slow", "/behind"].map(url => fetchTable(url, false, "auto", quietly, options));
     assert.deepEqual((await Promise.all(both)).map(text), ["forests", "roads"]);
 });
 
@@ -91,17 +91,26 @@ test("a table is tried again only once the page is seen", async t => {
         if (cache === "reload") return new Response(deflateSync("ok"));
         throw new TypeError("Failed to fetch");
     });
-    const table = fetchTable("/table", false, quietly, { waitsMs: [1] });
+    const table = fetchTable("/table", false, "auto", quietly, { waitsMs: [1] });
     await wait(50);
     assert.equal(fetched.mock.callCount(), 1);
     globalThis.document.hidden = false;
     assert.equal(text(await table), "ok");
 });
 
+test("a table comes with its hash, from the browser's cache if it is there", async t => {
+    const fetched = t.mock.method(globalThis, "fetch", async () => new Response(deflateSync("abc")));
+    const { sha256 } = await fetchTable("/table", false);
+    assert.equal(sha256, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    assert.equal(fetched.mock.calls[0].arguments[1].cache, "force-cache");
+    t.mock.getter(globalThis, "crypto", () => undefined);
+    assert.equal((await fetchTable("/table", false)).sha256, undefined, "not a secure page");
+});
+
 test("a missing table is an error that says why", async t => {
     t.mock.method(console, "warn", () => {});
     t.mock.method(globalThis, "fetch", async () => new Response("", { status: 404 }));
-    await assert.rejects(fetchTable("/table", false, quietly, { waitsMs: [1, 1] }), {
+    await assert.rejects(fetchTable("/table", false, "auto", quietly, { waitsMs: [1, 1] }), {
         message: "HTTP 404, 3 tries in 0 s",
     });
 });
@@ -111,6 +120,6 @@ test("a table cut short is fetched again", async t => {
     const whole = deflateSync("rivers and lakes");
     t.mock.method(globalThis, "fetch", async (_, { cache }) =>
         new Response(cache === "reload" ? whole : whole.subarray(0, -6)));
-    const table = await fetchTable("/table", false, quietly, { waitsMs: [1] });
+    const table = await fetchTable("/table", false, "auto", quietly, { waitsMs: [1] });
     assert.equal(text(table), "rivers and lakes");
 });

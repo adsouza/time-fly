@@ -29,8 +29,13 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 pub use timefly_texgen::*;
 
+mod painting;
+
+/// One layer's texels, a level of mips after the other ([`mip_chain`]).
+type Mips = Vec<Vec<[u8; 4]>>;
+
 /// A texture array of `layers` (each a [`mip_chain`]), repeating, filtered trilinearly.
-pub fn texture_array(layers: &[Vec<Vec<[u8; 4]>>], format: TextureFormat) -> Image {
+pub fn texture_array(layers: &[Mips], format: TextureFormat) -> Image {
     // Layer-major: each layer's mips in order, then the next layer's.
     let bytes: Vec<u8> = layers
         .iter()
@@ -39,17 +44,23 @@ pub fn texture_array(layers: &[Vec<Vec<[u8; 4]>>], format: TextureFormat) -> Ima
         .flatten()
         .copied()
         .collect();
+    let mut image = blank_array(layers.len(), format);
+    image.data = Some(bytes);
+    image
+}
+
+/// [`texture_array`] of `layers` layers before anything is on them ([`painting`]).
+fn blank_array(layers: usize, format: TextureFormat) -> Image {
     let mut image = Image::new_uninit(
         Extent3d {
             width: TEXTURE_PX,
             height: TEXTURE_PX,
-            depth_or_array_layers: layers.len() as u32,
+            depth_or_array_layers: layers as u32,
         },
         TextureDimension::D2,
         format,
         RenderAssetUsages::RENDER_WORLD,
     );
-    image.data = Some(bytes);
     image.texture_descriptor.mip_level_count = mip_levels();
     image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
         address_mode_u: ImageAddressMode::Repeat,
@@ -84,18 +95,24 @@ impl PaintImages {
 /// detail layer then its normal-and-roughness layer, each with every mip. The terrain, the
 /// boulders and the plants share it.
 pub fn natural_texture_array() -> Image {
-    let layers: Vec<Vec<Vec<[u8; 4]>>> = Natural::ALL
+    let layers: Vec<Mips> = Natural::ALL
         .into_iter()
-        .map(natural_texture)
-        .flat_map(|t| {
-            [
-                mip_chain(&t.detail, linear_mip),
-                mip_chain(&t.normal_rough, normal_mip),
-            ]
-        })
+        .flat_map(natural_surface_layers)
         .collect();
     texture_array(&layers, TextureFormat::Rgba8Unorm)
 }
+
+/// `surface`'s two layers: its detail, and its normals and roughness.
+fn natural_surface_layers(surface: Natural) -> [Mips; 2] {
+    let texture = natural_texture(surface);
+    [
+        mip_chain(&texture.detail, linear_mip),
+        mip_chain(&texture.normal_rough, normal_mip),
+    ]
+}
+
+/// Whether the shared arrays start blank ([`painting`]).
+const PAINTED_LATER: bool = cfg!(target_arch = "wasm32");
 
 /// The natural surfaces' array ([`natural_texture_array`]), shared by every material that binds it.
 pub const NATURAL_TEXTURES: Handle<Image> = uuid_handle!("4f0c6a52-2d1e-4b7a-9a43-6c1e8d2b5a71");
@@ -130,6 +147,25 @@ pub fn ensure_kit_textures(images: &mut Assets<Image>) -> (Handle<Image>, Handle
 
 /// Ensures the shared kit texture arrays are registered on `app`. Idempotent.
 pub fn add_kit_textures(app: &mut App) {
+    use timefly_settlement::textures::Surface;
+    let missing = |images: &Assets<Image>| !images.contains(KIT_COLOUR_TEXTURES.id());
+    if PAINTED_LATER
+        && app
+            .world()
+            .get_resource::<Assets<Image>>()
+            .is_some_and(missing)
+        && painting::paint_later(app, Surface::ALL.map(painting::Blank::Kit))
+    {
+        let mut images = app.world_mut().resource_mut::<Assets<Image>>();
+        for (handle, format) in [
+            (KIT_COLOUR_TEXTURES, TextureFormat::Rgba8UnormSrgb),
+            (KIT_NORMAL_TEXTURES, TextureFormat::Rgba8Unorm),
+        ] {
+            let blank = blank_array(Surface::ALL.len(), format);
+            let _ = images.insert(handle.id(), blank);
+        }
+        return;
+    }
     if let Some(mut images) = app.world_mut().get_resource_mut::<Assets<Image>>() {
         let _ = ensure_kit_textures(&mut images);
     }
@@ -146,16 +182,23 @@ pub fn add_natural_textures(app: &mut App) {
     if let Some(mut shaders) = app.world_mut().get_resource_mut::<Assets<Shader>>() {
         let _ = shaders.insert(NATURAL_SHADER.id(), shader);
     }
-    let Some(mut images) = app.world_mut().get_resource_mut::<Assets<Image>>() else {
+    let images = app.world().get_resource::<Assets<Image>>();
+    if images.is_none_or(|images| images.contains(NATURAL_TEXTURES.id())) {
         return;
-    };
-    if images.contains(NATURAL_TEXTURES.id()) {
+    }
+    if PAINTED_LATER && painting::paint_later(app, Natural::ALL.map(painting::Blank::Natural)) {
+        let blank = blank_array(2 * Natural::ALL.len(), TextureFormat::Rgba8Unorm);
+        let _ = app
+            .world_mut()
+            .resource_mut::<Assets<Image>>()
+            .insert(NATURAL_TEXTURES.id(), blank);
         return;
     }
     let started = bevy::platform::time::Instant::now();
     let array = natural_texture_array();
     let bytes = array.data.as_ref().map_or(0, Vec::len);
-    images
+    app.world_mut()
+        .resource_mut::<Assets<Image>>()
         .insert(NATURAL_TEXTURES.id(), array)
         .expect("the natural textures have a fixed asset ID");
     info!(

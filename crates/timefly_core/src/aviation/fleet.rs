@@ -293,10 +293,17 @@ impl Model {
     };
     /// Dimensions from the manufacturers' published data for the named variant.
     pub fn airframe(self) -> Airframe {
-        use {Engines::*, Gear::*, Model::*, Tail::T, Wake::*, Wing::*};
-        const OPEN: i32 = 9999;
+        self.airframe_part_1()
+            .or_else(|| self.airframe_part_2())
+            .or_else(|| self.airframe_part_3())
+            .or_else(|| self.airframe_part_4())
+            .expect("every Model variant has an airframe")
+    }
+
+    fn airframe_part_1(self) -> Option<Airframe> {
+        use {Engines::*, Gear::*, Model::*, Wake::*, Wing::*};
         let grass = PAVED | GRASS;
-        match self {
+        Some(match self {
             FordTrimotor => prop(
                 "Ford 5-AT Trimotor",
                 (15.2, 23.7, 1.8),
@@ -506,6 +513,15 @@ impl Model {
                 Heavy,
                 BLUE,
             ),
+            _ => return None,
+        })
+    }
+
+    fn airframe_part_2(self) -> Option<Airframe> {
+        use {Engines::*, Gear::*, Model::*, Tail::T, Wake::*, Wing::*};
+        const OPEN: i32 = 9999;
+        let grass = PAVED | GRASS;
+        Some(match self {
             Caravelle => jet(
                 "Sud Aviation Caravelle III",
                 (32.0, 34.3, 3.2),
@@ -708,6 +724,14 @@ impl Model {
                 Medium,
                 AEROFLOT,
             ),
+            _ => return None,
+        })
+    }
+
+    fn airframe_part_3(self) -> Option<Airframe> {
+        use {Engines::*, Model::*, Tail::T, Wake::*};
+        const OPEN: i32 = 9999;
+        Some(match self {
             Arj21 => jet(
                 "COMAC ARJ21-700",
                 (33.5, 27.3, 3.1),
@@ -891,6 +915,14 @@ impl Model {
                 Medium,
                 AEROFLOT,
             ),
+            _ => return None,
+        })
+    }
+
+    fn airframe_part_4(self) -> Option<Airframe> {
+        use {Engines::*, Model::*, Tail::T, Wake::*, Wing::*};
+        const OPEN: i32 = 9999;
+        Some(match self {
             Yak42 => jet(
                 "Yakovlev Yak-42",
                 (36.4, 34.9, 3.8),
@@ -1051,8 +1083,10 @@ impl Model {
                     WHITE,
                 )
             },
-        }
+            _ => return None,
+        })
     }
+
     pub fn size(self) -> (f64, f64) {
         let a = self.airframe();
         (a.length, a.span)

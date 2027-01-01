@@ -1,8 +1,8 @@
 //! A chronology entry can end while the people and place continue.
 //! These arrivals leave historical spans, settlement dates and borders alone.
 
-use super::political::{Ring, within};
-use super::territories::{Area, date};
+use super::rings::{Area, date};
+use super::rings::{Ring, within};
 use crate::deep_time::{CalendarYear, YearCe};
 use serde::Deserialize;
 use std::sync::LazyLock;
@@ -16,7 +16,7 @@ struct Community<'a> {
     /// The people's lands as the political line names them from high up.
     #[serde(default)]
     land: Option<&'a str>,
-    #[serde(deserialize_with = "super::regional::outline")]
+    #[serde(deserialize_with = "super::rings::outline")]
     outline: Ring,
 }
 

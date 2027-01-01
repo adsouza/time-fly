@@ -29,12 +29,12 @@ use timefly_core::culture::{
 use timefly_core::deep_time::{StopCatalog, YearsBp};
 use timefly_core::geo::latlon_to_geo;
 
-use super::climb_buttons::ClimbButton;
 use super::fps::CornerReadout;
-use super::hud_rows::{HudRow, laid_rect};
+pub(super) use super::hud_layout::CAPTION_GAP_PX;
+pub use super::hud_layout::CaptionLine;
+use super::hud_layout::{ClimbButton, HudRow, SoundButton, SoundPanel, laid_rect};
 use super::notices::{DescendingCaption, ReconstructLine};
 use super::position::{FlyPlace, ShotWorld};
-use super::sound_panel::{SoundButton, SoundPanel};
 use super::{GUTTER_PX, TEXT_COLOR};
 use crate::clock::{LoadClock, add_load_clock};
 use crate::navigation::NavigationNotices;
@@ -51,7 +51,6 @@ const GEOGRAPHIC_FONT_PX: f32 = 16.0;
 const HISTORY_SCALE: f32 = 0.8;
 const HISTORY_ALPHA: f32 = 0.7;
 /// Between the line and what is beside, above or below it (px).
-pub(super) const CAPTION_GAP_PX: f32 = 8.0;
 /// What stays clear in the middle, between the line and what is at the top: on a screen too low for
 /// that the line goes (owner, 2026-12-25: "always ... some uncluttered space in the center").
 const CLEAR_PX: f32 = 48.0;
@@ -75,10 +74,6 @@ pub fn caption_alpha(elapsed_s: f64) -> f32 {
     };
     CAPTION_OPACITY * strength as f32
 }
-
-/// The caption line's node.
-#[derive(Component)]
-pub struct CaptionLine;
 
 /// The caption line's text.
 #[derive(Component)]
@@ -376,7 +371,9 @@ fn update_caption(
 
     let busy =
         notices.is_some_and(|n| n.clouded) || lines.iter().any(|n| n.display != Display::None);
-    step_chronology(&mut captions, place.0, busy, now_s, &wall);
+    // Whose coast this is takes the big tables, which the web game's globe doesn't wait for.
+    let told = place.0.filter(|_| timefly_core::packed::all_in());
+    step_chronology(&mut captions, told, busy, now_s, &wall);
 
     let alpha = captions
         .showing
@@ -463,7 +460,7 @@ type LaidParts = (
     &'static UiGlobalTransform,
     &'static InheritedVisibility,
 );
-type Strip = (With<super::key_strip::KeyStrip>, Without<CaptionLine>);
+type Strip = (With<super::hud_layout::KeyStrip>, Without<CaptionLine>);
 type ColumnPart = (Or<(With<HudRow>, With<ClimbButton>)>, Without<CaptionLine>);
 type TopPart = (
     Or<(With<SoundButton>, With<CornerReadout>)>,

@@ -292,6 +292,7 @@ jobs:
           python3 packaging/stage_climate.py crates/timefly/assets/data/climate _site/assets/data/climate
           python3 packaging/stage_landuse.py crates/timefly/assets/landuse _site/assets/landuse
           python3 packaging/stage_tables.py --web data _site/assets/tables
+          python3 packaging/early_files.py _site
           rm -f _site/assets/data/globe/bake.log _site/assets/data/tiles/bake.log
           test -f _site/assets/data/globe/manifest.json
           test -f _site/assets/data/tiles/manifest.json

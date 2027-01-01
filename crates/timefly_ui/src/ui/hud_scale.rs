@@ -7,10 +7,12 @@ use bevy::input::keyboard::Key;
 use bevy::prelude::*;
 
 use super::{PANEL_COLOR, TEXT_COLOR};
+use crate::settings::SettingsWriter;
 pub use crate::settings::{
     DEFAULT_HUD_SCALE as DEFAULT_SCALE, MAX_HUD_SCALE as MAX_SCALE, MIN_HUD_SCALE as MIN_SCALE,
     is_default_hud_scale_value as is_default, sanitize_hud_scale as sanitize,
 };
+#[cfg(test)]
 use crate::settings::{Settings, SettingsStore};
 
 /// Browser-like zoom stops, from 75% to 250%.
@@ -155,7 +157,6 @@ fn spawn(mut commands: Commands) {
     ));
 }
 
-#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn handle_zoom_keys(
     codes: Option<Res<ButtonInput<KeyCode>>>,
     typed: Option<Res<ButtonInput<Key>>>,
@@ -163,8 +164,7 @@ fn handle_zoom_keys(
     mut scale: ResMut<UiScale>,
     mut shown_at: ResMut<ShownAt>,
     mut text: Query<&mut Text, With<HudScaleText>>,
-    mut settings: Option<ResMut<Settings>>,
-    store: Option<Res<SettingsStore>>,
+    mut settings: SettingsWriter,
 ) {
     let Some(action) = read_action(codes.as_deref(), typed.as_deref()) else {
         return;
@@ -173,14 +173,9 @@ fn handle_zoom_keys(
     if (scale.0 - next).abs() >= EPS {
         scale.0 = next;
         info!(hud_scale = next, "hud scale changed");
-        if let Some(settings) = &mut settings {
+        settings.update("hud scale: the choice was not saved", |settings| {
             settings.hud_scale = next;
-            if let Some(store) = &store
-                && let Err(e) = store.save(settings)
-            {
-                warn!(settings = %store.describe(), error = %e, "hud scale: the choice was not saved");
-            }
-        }
+        });
     }
     // Always flash the toast on a shortcut press, even at the min/max limit.
     shown_at.0 = Some(time.elapsed_secs_f64());

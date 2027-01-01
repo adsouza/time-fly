@@ -1,0 +1,24 @@
+# The tables of fetched_tables.txt that the game reads while it shows the globe, before anyone has
+# dived. The web game starts once these are in, and the rest come while the player looks around.
+# The globe stops at reading a table that isn't here while it is still on its way, so keep this list
+# whole: crates/timefly_core/tests/globe_tables.rs reads everything the globe shows with
+# these tables alone.
+culture/maritime.json
+culture/chronology.json
+culture/regions.json
+culture/political/regional-outlines.json
+culture/cities/cities.json
+culture/cities/world_cities.json
+culture/sites/pleiades.json
+culture/sites/ohm.json.zst
+landmarks/landmarks.json
+landmarks/canals.tfc2
+landmarks/nazca.json
+landmarks/stadiums.json
+landmarks/lighthouses/lights.json
+landmarks/lighthouses/standing.json
+landmarks/oil_rigs/rigs.json
+landmarks/monasteries/places.json
+landmarks/monasteries/franciscans.csv
+landmarks/monasteries/cistercians.csv
+terrain/falls.bin

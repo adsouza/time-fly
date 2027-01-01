@@ -24,6 +24,12 @@ WEBGL_BINDINGS = re.compile(r"/timefly_webgl\.js(?:\?|$)")
 # itself comes from this machine, so nothing else can be out of service for a moment.
 SURVEYS = "https://raw.githubusercontent.com/**"
 SURVEY_WAITS_S = (1, 3, 9)
+# The tables that the globe opens on. The others come while the player looks around.
+GLOBE_TABLES = frozenset(
+    line
+    for line in (Path(__file__).parents[2] / "data/globe_tables.txt").read_text().splitlines()
+    if line and not line.startswith("#")
+)
 
 
 class SiteServer(ThreadingHTTPServer):
@@ -370,6 +376,7 @@ async def check(url, software):
         manifest = asyncio.Event()
         requested_manifest = asyncio.Event()
         release_frame = asyncio.Event()
+        late_tables = asyncio.Event()
         try:
             # Chrome accepts texture and sampler lets. Exercise the fallback and
             # inspect the actual WGSL passed to the device during region warm-up.
@@ -381,6 +388,12 @@ async def check(url, software):
                         value: name => name !== "texture_and_sampler_let" && has(name),
                     });
                 }
+                window.fetched = [];
+                const ask = window.fetch;
+                window.fetch = (what, ...more) => {
+                    fetched.push(new URL(what.url ?? what, location).href);
+                    return ask(what, ...more);
+                };
                 window.pbrCheck = { direct: 0, aliases: 0 };
                 const create = GPUDevice.prototype.createShaderModule;
                 GPUDevice.prototype.createShaderModule = function (descriptor) {
@@ -433,6 +446,15 @@ async def check(url, software):
                 await release_frame.wait()
                 await _continue_route(route)
 
+            # The globe must do without the tables that aren't its own.
+
+            async def hold_late_table(route):
+                path = route.request.url.split("/assets/tables/")[1].split("?")[0].removesuffix(".z")
+                if path not in GLOBE_TABLES:
+                    await late_tables.wait()
+                await _continue_route(route)
+
+            await page.route("**/assets/tables/**", hold_late_table)
             await page.route("**/data/globe/frames/*.tfgrid", hold_frame, times=1)
             await page.route(BINDINGS, hold_bindings)
             await page.route("**/data/globe/manifest.json", hold_manifest)
@@ -461,7 +483,16 @@ async def check(url, software):
             )
             release_frame.set()
             await wait_for_globe(page)
-            shipped = await asyncio.wait_for(rivers, timeout=60)
+            late_tables.set()
+            # What the page asked for early is what the game then wanted.
+            early, unwanted = await page.evaluate("""() => {
+                const early = [...document.querySelectorAll("link[rel=preload][as=fetch]")]
+                    .map(link => link.href);
+                return [early.length, early.filter(url => !fetched.includes(url))];
+            }""")
+            assert early and not unwanted, unwanted
+            # They come after the late tables, and a software adapter takes tens of seconds over a frame.
+            shipped = await asyncio.wait_for(rivers, timeout=180)
             assert shipped.ok, f"{shipped.status}: {shipped.url}"
             notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
             if texture_limit < 17:
@@ -523,6 +554,7 @@ async def check(url, software):
             bindings.set()
             manifest.set()
             release_frame.set()
+            late_tables.set()
             if not page.is_closed():
                 await page.unroute_all(behavior="ignoreErrors")
                 await page.close()

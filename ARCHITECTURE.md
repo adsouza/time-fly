@@ -455,7 +455,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `updates`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `bathers`, `boulders`, `caulkers`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `people`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `tanks`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `waterfalls`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `bathers`, `boulders`, `caulkers`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `people`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `signs`, `sky`, `spotting`, `subway`, `swings`, `tanks`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `waterfalls`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -727,6 +727,11 @@ tables and answers that depend only on the place and the age.
   the place alone. `timefly_settlement::wind` stands them on a tile's ground and
   `wind_models` builds them; `settlement/wind.rs` in the settlement scene draws those near enough
   to see, whichever tile they came from, and turns them.
+- **Power plants** (`timefly_core::landmarks::power_plants`, `data/landmarks/power_plants/`): every
+  other kind of plant is a generic landmark, as the stadiums are, so it reserves its ground and grades
+  its pad. `timefly_landmarks_engineering::power_plants` builds it from its kind and the rectangle
+  that its ground leaves it. Its signs and its steam (`timefly_landmarks_kit::power`) are kept apart
+  from its walls, and `landmarks/power_signs.rs` in the shell draws them.
 - **Solar farms** (`timefly_core::settlement::solar`, `data/industry/solar*`): region generation files
   the plants' outlines with the surveyed land (`Cover::Solar`), over any other cover, so trees, crops,
   boulders and made-up villages keep off them. A triangle's code also holds its `Rows`: which way they
@@ -1652,13 +1657,16 @@ The same code builds for both targets. The main differences are:
   `python3 packaging/native_downloads.py _site/assets --write` so its hash covers the wire bytes.
   To smoke-test the deployed data with a temporary cache, run
   `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
-- **World tables.** Both targets load the tables in `data/fetched_tables.txt` before play.
+- **World tables.** Both targets load the tables in `data/fetched_tables.txt`. Desktop does so
+  before play. The web game starts once it has those in `data/globe_tables.txt`, a few MB of the
+  155, and the rest come behind the globe: no region or river is worked out until they are
+  in (`packed::all_in`), and a dive before then says what it waits for.
   The large baked ones are kept in Time Fly Data and pinned in `data/tables/`.
   `packaging/fetch_tables.py` puts them under `data/`, where tests, examples and the packages
   need them (`data/tables/README.md`).
   The core build script records each path, byte count and SHA-256. The shell supplies bytes
   to `packed::TableBatch`, which verifies them and publishes the complete set atomically, once
-  per process: the core's one ambient global (spec §19). Either loader fails with a
+  per process (on the web, the globe's own set before it): the core's one ambient global (spec §19). Either loader fails with a
   `tables::TablesError` that names the table.
   Tests and examples that call core APIs without a game session have fixtures through the
   dev-only `test-tables` feature. The core does no filesystem or network I/O.

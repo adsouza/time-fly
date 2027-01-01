@@ -18,7 +18,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use timefly_flow::RestoreStage;
 
-use super::bug_shot::{ShotToast, corner_button};
+use super::bug_shot::{ToastWriter, corner_button};
 use super::copyable::{ClipboardWriter, CopyableUiPlugin, Write};
 use super::{PANEL_COLOR, TEXT_COLOR};
 use crate::application::position::update_fly_place;
@@ -261,7 +261,7 @@ fn share_view(
     flags: SceneFlags,
     mut clipboard: ClipboardWriter,
     mut sharing: ResMut<Sharing>,
-    mut toast: ResMut<ShotToast>,
+    mut toast: ToastWriter,
     time: Res<Time<Real>>,
 ) {
     let utc = UtcTime::from_unix_millis(crate::diagnostics::now_unix_millis());
@@ -283,7 +283,7 @@ fn share_view(
 fn answer_share(
     mut sharing: ResMut<Sharing>,
     mut page: ResMut<SharePage>,
-    mut toast: ResMut<ShotToast>,
+    mut toast: ToastWriter,
     time: Res<Time<Real>>,
 ) {
     let Some(result) = sharing.0.as_ref().and_then(|(_, write)| write.answer()) else {
@@ -313,7 +313,7 @@ fn report_unreadable(
     status: Option<Res<GlobeRenderStatus>>,
     time: Res<Time<Real>>,
     mut page: ResMut<SharePage>,
-    mut toast: ResMut<ShotToast>,
+    mut toast: ToastWriter,
     mut commands: Commands,
 ) {
     if !matches!(
@@ -370,7 +370,7 @@ fn follow_opening(
     time: Res<Time<Real>>,
     mut opening: Local<Opening>,
     mut page: ResMut<SharePage>,
-    mut toast: ResMut<ShotToast>,
+    mut toast: ToastWriter,
 ) {
     if restore.kind != RestoreKind::Link || *opening == Opening::Over {
         return;

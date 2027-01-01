@@ -32,9 +32,9 @@ use bevy::window::CursorMoved;
 pub use self::hints::{Chip, Hint, InputKind, KeySet, World, hints};
 use super::OpenScreens;
 use super::bug_shot::ShotPending;
-use super::hud_rows::laid_rect;
+pub use super::hud_layout::{FullHeight, KeyStrip, STRIP_GAP_PX, StripHint};
+use super::hud_layout::{IDLE_OPACITY, SliderRoot, laid_rect};
 use super::position::{FlyPlace, ShotWorld};
-use super::slider::{IDLE_OPACITY, SliderRoot};
 use super::throttle::{Direction, chevron};
 use super::{FullScreenOverlay, GUTTER_PX, TEXT_COLOR};
 use crate::application::dive::DiveState;
@@ -44,8 +44,6 @@ use crate::scene::fonts::FontRole;
 /// Seconds after a touch in which mouse events are a tap's emulated ones, not a mouse.
 pub const EMULATED_MOUSE_GUARD_S: f64 = 0.5;
 
-/// The gap (logical px) between the strip and the slider block under it.
-pub const STRIP_GAP_PX: f32 = 6.0;
 /// The gap between hints in a row, and between rows when the strip wraps.
 const HINT_GAP_PX: f32 = 10.0;
 const ROW_GAP_PX: f32 = 6.0;
@@ -82,18 +80,6 @@ pub struct MacKeys(pub bool);
 /// Keeps the strip hidden (the benches).
 #[derive(Resource, Copy, Clone, Debug, Default)]
 pub struct NoKeyStrip;
-
-/// The strip's root.
-#[derive(Component)]
-pub struct KeyStrip;
-
-/// How tall the hints are (logical px) with the window's whole width to themselves.
-#[derive(Component, Default)]
-pub struct FullHeight(pub f32);
-
-/// One hint's node (its chips and word) in the strip.
-#[derive(Component)]
-pub struct StripHint;
 
 /// The strip's input kind at startup: touch on a device whose primary pointer is coarse and not
 /// fine (the web's `pointer` media queries), the keys otherwise.

@@ -48,9 +48,8 @@ pub struct SphericalPolygon {
     vertices: Vec<DVec3>,
     cap_centre: DVec3,
     cap_cos: f64,
-    /// Whether each edge (vertex `i` to `i + 1`) is coastal (module notes); none until the
-    /// region table marks them.
-    coastal: Vec<bool>,
+    /// [`Self::coastal`], once asked for.
+    coastal: OnceLock<Vec<bool>>,
 }
 
 /// Why a polygon or a region table was refused.
@@ -82,12 +81,11 @@ impl SphericalPolygon {
         if cap_cos <= 0.0 {
             return Err(RegionError::CapTooWide);
         }
-        let coastal = vec![false; vertices.len()];
         Ok(SphericalPolygon {
             vertices,
             cap_centre,
             cap_cos,
-            coastal,
+            coastal: OnceLock::new(),
         })
     }
 
@@ -139,6 +137,36 @@ impl SphericalPolygon {
         ])
     }
 
+    /// Whether each edge (vertex `i` to `i + 1`) is coastal (module notes): the ground just beyond
+    /// it is sea. Worked out when first asked for, as it takes the whole coast mask.
+    fn coastal(&self) -> &[bool] {
+        self.coastal.get_or_init(|| {
+            let edges = 0..self.vertices.len();
+            edges.map(|i| self.edge_is_coastal(i)).collect()
+        })
+    }
+
+    fn edge_is_coastal(&self, i: usize) -> bool {
+        let Some([a, b]) = self.edge_probes(i, COAST_PROBE_KM[0]) else {
+            return false;
+        };
+        // The side outside this polygon; an edge with both probes outside (a sliver) or both
+        // inside (an edge inside another of the region's rings) isn't a coast.
+        let side = match (self.contains(GeoDir(a)), self.contains(GeoDir(b))) {
+            (false, true) => 0,
+            (true, false) => 1,
+            _ => return false,
+        };
+        // Sea a little way beyond the edge (the coast mask's land, Natural Earth 1:10m); a gap
+        // between two simplified neighbours is land all the way.
+        COAST_PROBE_KM.iter().any(|&km| {
+            self.edge_probes(i, km).is_some_and(|q| {
+                let (lat, lon) = geo_to_latlon(GeoDir(q[side]));
+                !land_at(lat, lon)
+            })
+        })
+    }
+
     /// The angle (radians) from `p` to the nearest coastal edge, if under `slack_rad`.
     fn coast_distance_rad(&self, p: DVec3, slack_rad: f64) -> Option<f64> {
         let cap = self.cap_cos.clamp(-1.0, 1.0).acos() + slack_rad;
@@ -146,8 +174,9 @@ impl SphericalPolygon {
             return None;
         }
         let n = self.vertices.len();
+        let coastal = self.coastal();
         (0..n)
-            .filter(|&i| self.coastal[i])
+            .filter(|&i| coastal[i])
             .map(|i| arc_distance_rad(p, self.vertices[i], self.vertices[(i + 1) % n]))
             .filter(|&d| d < slack_rad)
             .min_by(f64::total_cmp)
@@ -259,50 +288,7 @@ impl Regions {
                 area_km2,
             });
         }
-        let mut table = Regions { regions };
-        table.mark_coasts();
-        Ok(table)
-    }
-
-    /// Marks each polygon edge coastal where the ground just beyond it is sea (module notes).
-    fn mark_coasts(&mut self) {
-        let mut marks = Vec::with_capacity(self.regions.len());
-        for region in &self.regions {
-            let mut per_polygon = Vec::with_capacity(region.polygons.len());
-            for poly in &region.polygons {
-                let flags: Vec<bool> = (0..poly.vertices.len())
-                    .map(|i| {
-                        let Some(probes) = poly.edge_probes(i, COAST_PROBE_KM[0]) else {
-                            return false;
-                        };
-                        // The side outside this polygon; an edge with both probes outside (a
-                        // sliver) or both inside (an edge inside another of the region's rings)
-                        // isn't a coast.
-                        let [a, b] = probes;
-                        let side = match (poly.contains(GeoDir(a)), poly.contains(GeoDir(b))) {
-                            (false, true) => 0,
-                            (true, false) => 1,
-                            _ => return false,
-                        };
-                        // Sea a little way beyond the edge (the coast mask's land, Natural Earth
-                        // 1:10m); a gap between two simplified neighbours is land all the way.
-                        COAST_PROBE_KM.iter().any(|&km| {
-                            poly.edge_probes(i, km).is_some_and(|q| {
-                                let (lat, lon) = geo_to_latlon(GeoDir(q[side]));
-                                !land_at(lat, lon)
-                            })
-                        })
-                    })
-                    .collect();
-                per_polygon.push(flags);
-            }
-            marks.push(per_polygon);
-        }
-        for (region, flags) in self.regions.iter_mut().zip(marks) {
-            for (poly, f) in region.polygons.iter_mut().zip(flags) {
-                poly.coastal = f;
-            }
-        }
+        Ok(Regions { regions })
     }
 
     /// The compiled-in table, parsed once.

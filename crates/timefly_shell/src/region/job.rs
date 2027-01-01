@@ -14,6 +14,7 @@ use bevy::tasks::Task;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::geo::RenderDir;
+use timefly_core::packed;
 use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
 #[cfg(not(target_arch = "wasm32"))]
 use timefly_core::region::grid::RegionGrid;
@@ -30,7 +31,7 @@ use super::generate::{GenError, PrepTimes};
 use super::job_events::{
     RegionDataFallback, RegionGenerationMetrics, RegionJobProgress, TilesReady,
 };
-use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, tile_path};
+use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCacheWriter, TileManifest, tile_path};
 use super::worker::{self, WorkerPoll, WorkerRun};
 use super::{
     ActiveRegion, GenMode, GenPace, PendingRegion, REGION_SEED, RegionEntered, RegionGenerated,
@@ -312,13 +313,14 @@ impl RegionJob {
         }
     }
 
-    /// A job at its first stage.
+    /// A job at its first stage: with its `loads`, or before them while the world's tables are
+    /// still to come.
     fn new(
         id: Option<RequestId>,
         spec: RegionSpec,
         purpose: RequestPurpose,
         replaces: Option<YearsBp>,
-        loads: FrameLoads,
+        loads: Option<FrameLoads>,
     ) -> RegionJob {
         RegionJob {
             id,
@@ -326,14 +328,14 @@ impl RegionJob {
             purpose,
             started: Instant::now(),
             replaces,
-            frames_fetched: loads.fetched(),
-            stage: Stage::loading(loads),
+            frames_fetched: loads.as_ref().map_or(0, FrameLoads::fetched),
+            stage: loads.map_or(Stage::Restart, Stage::loading),
         }
     }
 
     /// The neighbour with this `spec`, made before any request for it.
     pub(super) fn early(spec: RegionSpec, loads: FrameLoads) -> RegionJob {
-        RegionJob::new(None, spec, RequestPurpose::Neighbour, None, loads)
+        RegionJob::new(None, spec, RequestPurpose::Neighbour, None, Some(loads))
     }
 
     /// The request `id` for a neighbour the worker keeps on disk; `None` if it has lost it.
@@ -452,6 +454,10 @@ impl RegionJob {
                 lake_tiles_asked: true,
                 ..
             } => Step::LakeBeds.into(),
+            Stage::Restart if !packed::all_in() => {
+                let (done, total) = crate::tables::rest_arrived();
+                Doing::counted(Step::World, done, total)
+            }
             Stage::Restart | Stage::Frames { .. } | Stage::Tiles { .. } => Step::Maps.into(),
             Stage::Climate { .. } => Step::Climate.into(),
             Stage::Running { run, .. } => run.doing().unwrap_or(Step::Hills.into()),
@@ -870,13 +876,16 @@ pub(super) fn start_region_request(
         }
         None => {}
     }
-    let loads = FrameLoads::start(
-        &globe,
-        spec.snapshot.myr(),
-        &server,
-        &mut frame_cache,
-        now_s,
-    );
+    // They would time out while the world's tables take the whole connection.
+    let loads = packed::all_in().then(|| {
+        FrameLoads::start(
+            &globe,
+            spec.snapshot.myr(),
+            &server,
+            &mut frame_cache,
+            now_s,
+        )
+    });
     let replaces = active
         .filter(|_| !preload)
         .map(|a| a.grid.spec.snapshot)
@@ -890,7 +899,7 @@ pub(super) fn start_region_request(
 /// Starts the tile manifest's load once the globe data is ready (before any region request:
 /// the continental pass reads the overview), and takes it in when it arrives.
 pub(super) fn poll_tile_manifest(
-    mut cache: ResMut<TileCache>,
+    mut cache: TileCacheWriter,
     mut index: ResMut<TileIndex>,
     server: Res<AssetServer>,
     mut manifests: ResMut<Assets<TileManifest>>,
@@ -960,7 +969,7 @@ pub(super) fn poll_overview(
     mut index: ResMut<TileIndex>,
     server: Res<AssetServer>,
     mut grids: ResMut<Assets<CpuGrid>>,
-    mut cache: ResMut<TileCache>,
+    mut cache: TileCacheWriter,
     clock: Res<LoadClock>,
     mut fallbacks: MessageWriter<RegionDataFallback>,
 ) {
@@ -1056,7 +1065,7 @@ fn fail(
 fn queue_tiles(
     server: &AssetServer,
     index: &TileIndex,
-    cache: &mut TileCache,
+    cache: &mut TileCacheWriter,
     tiles: &[(u8, u8)],
     now_s: f64,
     fallbacks: &mut TileFallbacks,
@@ -1105,7 +1114,7 @@ pub(super) fn advance_frames(
     mut frame_cache: ResMut<FrameCache>,
     globe: Option<Res<GlobeData>>,
     index: Res<TileIndex>,
-    mut cache: ResMut<TileCache>,
+    mut cache: TileCacheWriter,
     mut next: ResMut<NextState<RegionState>>,
     mut preload_failed: MessageWriter<RegionPreloadFailed>,
     clock: Res<LoadClock>,
@@ -1114,7 +1123,9 @@ pub(super) fn advance_frames(
     mut landuse_gate: LandUseGate,
 ) {
     let now_s = clock.elapsed_s;
-    let Some(mut job) = job else { return };
+    let Some(mut job) = job.filter(|_| packed::all_in()) else {
+        return;
+    };
     let spec = job.spec;
     let id = job.id;
     let purpose = job.purpose;
@@ -1242,7 +1253,7 @@ fn receive_tile(
     tile: &PendingTile,
     state: LoadStep,
     grids: &mut Assets<CpuGrid>,
-    cache: &mut TileCache,
+    cache: &mut TileCacheWriter,
     needed: &[(u8, u8)],
 ) -> Result<(), ReceiveTileError> {
     match state {
@@ -1269,7 +1280,7 @@ pub(super) fn advance_tiles(
     job: Option<ResMut<RegionJob>>,
     server: Res<AssetServer>,
     mut grids: ResMut<Assets<CpuGrid>>,
-    mut cache: ResMut<TileCache>,
+    mut cache: TileCacheWriter,
     index: Res<TileIndex>,
     globe: Option<Res<GlobeData>>,
     mut commands: Commands,

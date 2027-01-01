@@ -7,13 +7,13 @@ use timefly_core::settlement::city::golf::STRIPED_FROM_CE;
 
 use super::SettlementTiles;
 use crate::terrain::TerrainGolf;
-use crate::terrain::ground_tiles::GroundChanges;
+use crate::terrain::ground_tiles::GroundChangesWriter;
 
 /// The strokes of every shown tile that has any, again whenever those tiles change.
 pub(super) fn paint(
     tiles: Res<SettlementTiles>,
     golf: Option<ResMut<TerrainGolf>>,
-    mut changes: Option<ResMut<GroundChanges>>,
+    mut changes: GroundChangesWriter,
     mut painted: Local<Vec<Entity>>,
 ) {
     let Some(mut golf) = golf else {
@@ -32,7 +32,7 @@ pub(super) fn paint(
         return;
     }
     *painted = shown.iter().map(|(_, t)| t.entity).collect();
-    if let Some(changes) = &mut changes {
+    if changes.is_present() {
         let area = |t: &super::tiles::ShownTile| {
             t.layout
                 .survey

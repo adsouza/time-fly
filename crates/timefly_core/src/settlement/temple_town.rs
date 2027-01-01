@@ -21,11 +21,12 @@
 //!   short path from each front door to the street's middle.
 
 use super::Site;
-use super::layout::{
+use super::layout::fields;
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_HOUSE, FORM_STEPPED, Layout, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK,
-    OrientedRect, Path, fields,
+    OrientedRect, Path,
 };
-use super::sites::seed_unit_at;
 use crate::deep_time::YearCe;
 
 /// The temple court's half side (m): about 70 m square, Thanjavur's inner court is about

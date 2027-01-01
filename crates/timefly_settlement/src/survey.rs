@@ -27,7 +27,7 @@ use timefly_core::terrain::{blended_water, drawn_ground_m, river_taps_near};
 use crate::industry::PIER_SHORE;
 use crate::meshes::SurveyWalls;
 use crate::reach::SITE_REACH_M;
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_geom::Builder;
 
@@ -942,7 +942,7 @@ impl Inputs {
         source: &SettlementSource,
         key: SettlementTileKey,
         survey: &mut Survey,
-        placed: &mut Vec<crate::tiles::PlacedBuilding>,
+        placed: &mut Vec<crate::tile_types::PlacedBuilding>,
     ) {
         let Some((layer, frame)) = self.frames.last() else {
             self.finish_roads(source, key, survey);
@@ -1049,7 +1049,7 @@ impl Inputs {
         batch: &Batch,
         frame: &Frame,
         survey: &mut Survey,
-        placed: &mut Vec<crate::tiles::PlacedBuilding>,
+        placed: &mut Vec<crate::tile_types::PlacedBuilding>,
     ) -> bool {
         let rows = frame.rows().unwrap_or_else(|error| {
             self.failures.push(frame.failure(error));
@@ -1075,7 +1075,7 @@ impl Inputs {
         batch: &Batch,
         row: &Row,
         survey: &mut Survey,
-        placed: &mut Vec<crate::tiles::PlacedBuilding>,
+        placed: &mut Vec<crate::tile_types::PlacedBuilding>,
     ) {
         if row.style_only {
             self.styles.insert(row.id, (row.form, row.inactive));
@@ -1111,7 +1111,7 @@ impl Inputs {
         site: &Site,
         outline: Outline,
         survey: &mut Survey,
-        placed: &mut Vec<crate::tiles::PlacedBuilding>,
+        placed: &mut Vec<crate::tile_types::PlacedBuilding>,
     ) {
         if self.hidden(batch, row, &outline) {
             return;
@@ -1687,7 +1687,7 @@ impl<'a> Batch<'a> {
     }
 
     /// A works building drawn from the kit for a point mapped as a factory.
-    fn factory(&self, row: &Row, site: &Site) -> crate::tiles::PlacedBuilding {
+    fn factory(&self, row: &Row, site: &Site) -> crate::tile_types::PlacedBuilding {
         use timefly_core::settlement::{
             Building, OrientedRect, architecture::Design, layout::MATERIAL_BAKED_BRICK,
         };
@@ -1702,10 +1702,11 @@ impl<'a> Batch<'a> {
             yaw: 0.,
         };
         let mesh = self.family.mesh(form, climate);
-        let (ground_m, platform_base_m) = crate::tiles::works_levels(mesh, &footprint, |[x, z]| {
-            drawn_ground_m(&source.grid, &source.settings, x, z, 0)
-        });
-        crate::tiles::PlacedBuilding {
+        let (ground_m, platform_base_m) =
+            crate::tile_types::works_levels(mesh, &footprint, |[x, z]| {
+                drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+            });
+        crate::tile_types::PlacedBuilding {
             building: Building {
                 form,
                 material: MATERIAL_BAKED_BRICK,
@@ -1717,9 +1718,9 @@ impl<'a> Batch<'a> {
             kit: self.kit,
             mesh,
             platform_base_m,
-            platform: crate::tiles::PlatformFace::Foundation,
+            platform: crate::tile_types::PlatformFace::Foundation,
             temperate: climate == timefly_core::settlement::Climate::Temperate,
-            band: crate::tiles::Band::Any,
+            band: crate::tile_types::Band::Any,
             block_offset: [0.0; 3],
             chimney: None,
         }

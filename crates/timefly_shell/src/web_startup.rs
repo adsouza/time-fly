@@ -29,6 +29,7 @@ extern "C" {
     pub fn fetch_table(
         url: &str,
         reload: bool,
+        priority: &str,
         on_bytes: &wasm_bindgen::JsValue,
     ) -> js_sys::Promise;
     #[wasm_bindgen::prelude::wasm_bindgen(js_name = smoothsEdgesAfter)]

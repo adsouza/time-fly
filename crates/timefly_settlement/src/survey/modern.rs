@@ -249,7 +249,7 @@ impl Inputs {
                 );
                 // Grounded parts across an edge can also require a seating check.
                 candidates += usize::from(owns || row.base == PART);
-                if candidates == super::super::tiles::BUILDINGS_PER_STEP {
+                if candidates == crate::tile_types::BUILDINGS_PER_STEP {
                     break;
                 }
             }

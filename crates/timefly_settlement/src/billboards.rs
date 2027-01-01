@@ -9,11 +9,11 @@ use timefly_core::landmarks::Placed;
 use timefly_core::spatial::TileRect;
 use timefly_wording::ads::{self, CELL};
 
-use crate::street_detail::Ground;
+use crate::street_kit::Ground;
 use crate::street_signs::dice;
 use crate::street_signs::walls::{Wall, each_outline};
 use crate::survey::Survey;
-use crate::tiles::{PlacedBuilding, SettlementSource};
+use crate::tile_types::{PlacedBuilding, SettlementSource};
 
 /// The landmark in the square's middle, across whose length Broadway runs.
 const TOWER: &str = "newyorkcity-times-square";

@@ -3,7 +3,7 @@
 //! district of houses, which are only painted on the ground.
 use crate::buses::lands::local_at;
 use crate::prelude::*;
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::settlement::city::fabric::{DISTRICT_CELLS, district_grain, kerbed};

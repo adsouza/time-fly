@@ -27,6 +27,19 @@ Documented settlements
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/culture/sites
 
+Power plants
+  Where they stand: (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+  Read from the Overture Maps Foundation base theme (release 2026-12-16.0).
+  https://overturemaps.org
+  Capacities and dates: Global Energy Observatory, Google, KTH Royal Institute of Technology in
+  Stockholm, Enipedia, World Resources Institute (2021). Global Power Plant Database v1.3.0.
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Dates and plants that are gone: Wikidata (CC0).
+  The separate data/landmarks/power_plants/plants.json database is available under ODbL 1.0.
+  https://opendatacommons.org/licenses/odbl/1-0/
+  Changes include joining the three, leaving out small plants, and fitting a rectangle for the
+  works into each outline. The buildings on it are Time Fly's own.
+
 Medieval monasteries
   Boranbay, S. and Guerriero, C. (2019). A novel dataset on a culture of cooperation and
   inclusive political institutions in 90 European historical regions observed between
@@ -406,8 +419,8 @@ Shyok and Arghandab courses
 Data notes
   Biomes in deep-time eras are zonal approximations, not reconstructions.
   Biomes in ice-age eras use the present-day climate.
-  Mountain glaciers smaller than ICE-6G's 1-degree grid are approximated by a lowered
-  snowline in glacial eras.
+  Mountain glaciers smaller than ICE-6G's 1-degree grid are approximated in glacial eras
+  by a lowered snowline and today's glaciers grown outwards.
 
 Airfields and aircraft movements
   OurAirports (public domain), Wikidata and OpenHistoricalMap (CC0),
@@ -730,6 +743,15 @@ CEDA Archive: https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396
 Tree heights: Global canopy height map (c) Meta and World Resources
 Institute, CC BY 4.0 (Tolan et al. 2024, https://doi.org/10.1016/j.rse.2023.113888),
 via AWS open data: https://registry.opendata.aws/dataforgood-fb-forests/
+Glaciers: Randolph Glacier Inventory, version 7.0 (RGI Consortium 2023),
+National Snow and Ice Data Center, https://doi.org/10.5067/f6jmovy5navz, as
+rasterised with the glaciers' surface heights in IceBoost v2.0 (Maffezzoli,
+Rignot, Barbante, Morlighem, Petersen and Vascon 2026),
+https://doi.org/10.5281/zenodo.20463551. Both CC BY 4.0, regridded to
+distances from the ice's edge. https://creativecommons.org/licenses/by/4.0/
+How far the glaciers reached in other years is Time Fly's estimate, after the
+surveys of the Alps by Zemp and others (2007) and Paul and others (2020).
+
 Mangrove forests: ESA WorldCover 2021 v200 (c) ESA WorldCover project,
 contains modified Copernicus Sentinel data (2021) processed by the ESA
 WorldCover consortium, CC BY 4.0 (https://doi.org/10.5281/zenodo.7254221),

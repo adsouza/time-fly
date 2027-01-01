@@ -582,6 +582,14 @@ pub fn show_web_message(session: &Session, text: &str) {
 #[derive(Resource, Clone)]
 pub struct DiagnosticsHandle(pub Arc<Shared>);
 
+#[cfg(target_arch = "wasm32")]
+impl DiagnosticsHandle {
+    /// [`show_web_message`] while the game runs.
+    pub fn show_web_message(&self, text: &str) {
+        notice::show_message(&self.0, text);
+    }
+}
+
 /// Records the session as ended when the `App`'s world is torn down. On macOS a quit (Cmd+Q,
 /// Quit in the app or Dock menu) ends the app from winit's `applicationWillTerminate:`:
 /// bevy_winit's `exiting()` runs `world.clear_all()`, dropping this, and then AppKit calls

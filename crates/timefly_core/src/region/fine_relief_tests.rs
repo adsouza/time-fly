@@ -221,7 +221,7 @@ const HILL_TOWNS: [&str; 8] = [
 ];
 
 /// Great waterfalls whose gorges are only as deep as their falls and rapids.
-const LOW_FALLS: [&str; 41] = [
+const LOW_FALLS: [&str; 46] = [
     "niagara",
     "iguazu",
     "hvita",
@@ -248,16 +248,21 @@ const LOW_FALLS: [&str; 41] = [
     "missouri-falls",
     "shawinigan-falls",
     "exploits-falls",
+    "elizabeth-falls",
+    "dynkur",
     "couto-magalhaes",
     "fundy-falls",
     "limestone-falls",
     "granite-falls",
     "sarpsfossen",
+    "cohoes-falls",
     "jari-falls",
     "juanacatlan",
     "chunchanakatte",
     "minneapolis-falls",
     "potomac-falls",
+    "willamette-falls",
+    "parry-falls",
     "mbouto-falls",
     "eutobarima",
     "ngonye-falls",
@@ -270,7 +275,7 @@ const LOW_FALLS: [&str; 41] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 120);
+    assert_eq!(r.boxes.len(), 127);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -335,7 +340,7 @@ fn a_region_reads_only_the_boxes_near_it_and_decodes_none_it_does_not_read() {
         .map(id)
         .collect();
     alps.sort_unstable();
-    assert_eq!(alps, ["krimml", "rhine-falls"]);
+    assert_eq!(alps, ["doubs-falls", "krimml", "rhine-falls"]);
     assert!(relief.near(at(-30.0, -30.0), 262_000.0).is_empty());
     let gc: Vec<&str> = relief
         .near(at(36.1, -112.1), 262_000.0)
