@@ -224372,6 +224372,936 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chirripo-crestones",
+      "outside_city": true,
+      "rank": 2343,
+      "group": "chirripo-crestones",
+      "name": "The Crestones, Chirripó",
+      "category": "Natural landmarks",
+      "anchor": [
+        9.45278,
+        -83.4963
+      ],
+      "yaw_deg": 203,
+      "footprint": {
+        "rect": [
+          462,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "chirripo-crestones",
+            "phase": "quiet"
+          },
+          "caption": "there are eleven of them, all pointing up. I looked, and there wasn't anything. It's only the wind up here, and it doesn't stop, it just has another go",
+          "top_m": 113.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chirrip%C3%B3 (3,821 m; the park of 1975; the fires of 1976 and 1992)",
+            "Builder's estimates: how many there are and the shape of each; the year"
+          ]
+        },
+        {
+          "from": 1904,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chirripo-crestones",
+            "phase": "priest"
+          },
+          "caption": "that's a priest. He's walked up from the very bottom, through all the weathers, to see what was here. He's put it in his book. The people who live down there knew, and don't come, because it isn't theirs, it's somebody's",
+          "top_m": 113.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Agust%C3%ADn_Blessing_Presinger (the first European known to have climbed it, in 1904)",
+            "Builder's estimates: his camp, and who came with him"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chirripo-crestones",
+            "phase": "fire"
+          },
+          "caption": "somebody's fire got away. It went on for days. It's all black, and the stones haven't moved. They've seen one before",
+          "top_m": 113.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chirrip%C3%B3 (3,821 m; the park of 1975; the fires of 1976 and 1992)",
+            "Builder's estimates: how much of it burned here"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chirripo-crestones",
+            "phase": "hut"
+          },
+          "caption": "there's a long house for people to sleep in, with all their clothes on. They get up at three in the morning to go and see the sun come up, and then it does",
+          "top_m": 113.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chirrip%C3%B3 (3,821 m; the park of 1975; the fires of 1976 and 1992)",
+            "https://whc.unesco.org/en/list/205",
+            "Builder's estimates: the hut's look and place, and the year; the real one stands lower down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "santa-rosa-casona",
+      "outside_city": true,
+      "rank": 2344,
+      "group": "santa-rosa-casona",
+      "name": "La Casona, Santa Rosa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        10.8339,
+        -85.61246
+      ],
+      "yaw_deg": 126,
+      "footprint": {
+        "rect": [
+          322,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "santa-rosa-casona",
+            "phase": "quiet"
+          },
+          "caption": "it's dry, and then it's wet, and the trees take all their leaves off for the dry bit. There's one with fruit like ears",
+          "top_m": 20.8,
+          "sources": [
+            "https://whc.unesco.org/en/list/928",
+            "Builder's estimates: the ground and each tree; the year"
+          ]
+        },
+        {
+          "from": 1663,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "santa-rosa-casona",
+            "phase": "farm"
+          },
+          "caption": "a farm, for cows. It's a very long house, and there's a stone wall round the cows, and they're looking over it",
+          "top_m": 20.8,
+          "sources": [
+            "https://www.acguanacaste.ac.cr/1997/ecodesarrollo/ecoturismo/museosantarosaing.html (the farm of 1663, the house made bigger in 1895 and its balcony of 1919)",
+            "Builder's estimates: how the house looked then"
+          ]
+        },
+        {
+          "from": 1856,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santa-rosa-casona",
+            "phase": "battle"
+          },
+          "caption": "there are soldiers in it who came to take the whole country. And there are some farmers and shopkeepers who walked here for twelve days to say no. It took fourteen minutes. I hid in the tree with the ears",
+          "top_m": 20.8,
+          "sources": [
+            "https://atlasobscura.com/places/hacienda-santa-rosa (the place, and the battle of 20 March 1856)",
+            "https://ticotimes.net/travel/santa-rosa-costa-ricas-stunning-1856-victory-in-14-minute-battle (fourteen minutes, and the later battles of 1919 and 1955)",
+            "Builder's estimates: who's standing where; the house's look; how long they walked"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santa-rosa-casona",
+            "phase": "cows"
+          },
+          "caption": "they've made the house bigger, and the cows are back. Nobody's told them about it",
+          "top_m": 20.8,
+          "sources": [
+            "https://www.acguanacaste.ac.cr/1997/ecodesarrollo/ecoturismo/museosantarosaing.html (the farm of 1663, the house made bigger in 1895 and its balcony of 1919)",
+            "https://ticotimes.net/travel/santa-rosa-costa-ricas-stunning-1856-victory-in-14-minute-battle (fourteen minutes, and the later battles of 1919 and 1955)",
+            "Builder's estimates: the cows. There were two more battles, in 1919 and 1955"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "santa-rosa-casona",
+            "phase": "again"
+          },
+          "caption": "somebody burned it down, because they'd been told off for hunting. So thousands of people all over the country each paid for a tile, and here it is again. One of those is somebody's grandma's",
+          "top_m": 20.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Battle_of_Santa_Rosa (the battle, the fire of 2001 and the house built again)",
+            "https://www.cambridge.org/core/journals/latin-american-research-review/article/only-the-rivers-do-not-come-back-conservation-displacement-and-rural-responses-in-costa-rica/092240CA638E6F5E950BBB5CAD562BC4 (who burned it in May 2001, and why)",
+            "https://revistas.uned.ac.cr/index.php/biocenosis/article/download/1356/1425/3070 (thousands of people paying for tiles)",
+            "Builder's estimates: the sign, and the grandma"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rio-platano-carvings",
+      "outside_city": true,
+      "rank": 2345,
+      "group": "rio-platano-carvings",
+      "name": "The Carved Rocks, Río Plátano",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.63599,
+        -84.915
+      ],
+      "yaw_deg": 345,
+      "footprint": {
+        "rect": [
+          342,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "rio-platano-carvings",
+            "phase": "quiet"
+          },
+          "caption": "there are three big rocks in the middle of the river, and the river goes round, and says so",
+          "top_m": 47.7,
+          "sources": [
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the river's bends and each rock; the year"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rio-platano-carvings",
+            "phase": "carving"
+          },
+          "caption": "they're drawing on it with another rock. That one's a face, and that one's a monkey, and I don't know what he's doing. I think it's a joke, and you had to be there",
+          "top_m": 47.7,
+          "sources": [
+            "https://www.wanderlustmagazine.com/?p=11757 (the monkey, the faces and the two-headed crocodile, five hours above Las Marías by pole; a guide's guess of about a thousand years)",
+            "Builder's estimates: the year: nobody knows; the shapes of the pictures"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rio-platano-carvings",
+            "phase": "left"
+          },
+          "caption": "there isn't anybody. The river comes up over the faces when it rains, and they look at it from underneath, and then it goes down, and they've still got their eyes open",
+          "top_m": 47.7,
+          "sources": [
+            "https://www.wanderlustmagazine.com/?p=11757 (the monkey, the faces and the two-headed crocodile, five hours above Las Marías by pole; a guide's guess of about a thousand years)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rio-platano-carvings",
+            "phase": "visit"
+          },
+          "caption": "you go up in half a tree, with two people pushing and one person steering. It takes five hours. Then you get out and look, and nobody can tell you",
+          "top_m": 47.7,
+          "sources": [
+            "https://www.wanderlustmagazine.com/?p=11757 (the monkey, the faces and the two-headed crocodile, five hours above Las Marías by pole; a guide's guess of about a thousand years)",
+            "https://whc.unesco.org/en/list/196",
+            "Builder's estimates: the boats and who's in them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cana-gold-mine",
+      "outside_city": true,
+      "rank": 2346,
+      "group": "cana-gold-mine",
+      "name": "Cana, Darién",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        7.75725,
+        -77.683
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          422,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cana-gold-mine",
+            "phase": "quiet"
+          },
+          "caption": "trees, and then a hill with trees on. It's got something in it, and it isn't saying",
+          "top_m": 88.9,
+          "sources": [
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the ground and each tree; the year"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cana-gold-mine",
+            "phase": "gold"
+          },
+          "caption": "it was gold. So now there's a whole town, in the middle of nowhere, with a church. I don't think the people going into the hill are the ones who asked",
+          "top_m": 88.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Cruz_de_Cana (dug from 1665, about 900 houses in 1702, given up after the roof fell in in 1727, and the railway that stopped in 1911)",
+            "https://canopytower.com/canopy-camp/camp-history/ (the British company from the 1890s, the mine after 1911, and the engines still there)",
+            "Builder's estimates: the houses, the church and the year: one book says the sixteenth century, and another says 1665"
+          ]
+        },
+        {
+          "from": 1728,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "cana-gold-mine",
+            "phase": "gone"
+          },
+          "caption": "the roof fell in, inside. Everybody went home and left the town out in the rain. It's nearly trees already",
+          "top_m": 88.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Cruz_de_Cana (dug from 1665, about 900 houses in 1702, given up after the roof fell in in 1727, and the railway that stopped in 1911)",
+            "Builder's estimates: what was left standing"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cana-gold-mine",
+            "phase": "train"
+          },
+          "caption": "they've come back with a train! It came in a boat, in bits, and then up a river, in smaller bits. It goes to the river and back. It hasn't got anywhere else",
+          "top_m": 88.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Cruz_de_Cana (dug from 1665, about 900 houses in 1702, given up after the roof fell in in 1727, and the railway that stopped in 1911)",
+            "https://canopytower.com/canopy-camp/camp-history/ (the British company from the 1890s, the mine after 1911, and the engines still there)",
+            "Builder's estimates: the engine, the mill, the houses and where the line ran"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "cana-gold-mine",
+            "phase": "rust"
+          },
+          "caption": "they've stopped. They've left the train. There's a tree sitting in the driving seat",
+          "top_m": 88.9,
+          "sources": [
+            "https://canopytower.com/canopy-camp/camp-history/ (the British company from the 1890s, the mine after 1911, and the engines still there)",
+            "Builder's estimates: the year, and where the engine stands"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cana-gold-mine",
+            "phase": "birds"
+          },
+          "caption": "people come in a very small aeroplane to look at the birds. They've got the best birds in the world, and they whisper. The engine's still over there. Something's nesting in the chimney",
+          "top_m": 88.9,
+          "sources": [
+            "https://canopytower.com/canopy-camp/camp-history/ (the British company from the 1890s, the mine after 1911, and the engines still there)",
+            "https://whc.unesco.org/en/list/159",
+            "Builder's estimates: the lodge, the nest and the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tilupo-falls",
+      "outside_city": true,
+      "rank": 2347,
+      "group": "tilupo-falls",
+      "name": "Tilupo, Los Katíos",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.90139,
+        -77.16817
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          422,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tilupo-falls",
+            "phase": "quiet"
+          },
+          "caption": "it falls down for such a long time that it's forgotten what it was by the bottom. I flew through it. I'm not going to again",
+          "top_m": 128.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Kat%C3%ADos_National_Park (Tilupo, about 100 m; the park of 1974; the families who were moved away)",
+            "Builder's estimates: the cliff's shape and each tree; the year"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tilupo-falls",
+            "phase": "farms"
+          },
+          "caption": "there's a family here, and bananas. They can't hear each other, so they wave",
+          "top_m": 128.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Kat%C3%ADos_National_Park (Tilupo, about 100 m; the park of 1974; the families who were moved away)",
+            "Builder's estimates: this farm, and the year"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tilupo-falls",
+            "phase": "park"
+          },
+          "caption": "they've all been asked to move, so it can be a park. It's between two countries and two oceans and two lots of animals, and they all have to come past here to swap",
+          "top_m": 128.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Kat%C3%ADos_National_Park (Tilupo, about 100 m; the park of 1974; the families who were moved away)",
+            "https://whc.unesco.org/en/list/711",
+            "Builder's estimates: who's visiting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "humboldt-snails",
+      "outside_city": true,
+      "rank": 2348,
+      "group": "humboldt-snails",
+      "name": "The Painted Snails, Humboldt",
+      "category": "Natural landmarks",
+      "anchor": [
+        20.51039,
+        -74.67108
+      ],
+      "yaw_deg": 122,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "humboldt-snails",
+            "phase": "quiet"
+          },
+          "caption": "there's a yellow one, and an orange one with a black line, and a green one. They're all snails. They're not in a hurry to show you, but they're not in a hurry about anything. That knocking's the big woodpecker",
+          "top_m": 53.8,
+          "sources": [
+            "https://www.lacult.unesco.org/docc/las_polimitas.pdf (the painted snails: their colours, and how big)",
+            "https://en.wikipedia.org/wiki/Ivory-billed_woodpecker (last seen for certain in Cuba in 1987, at Ojito de Agua)",
+            "Builder's estimates: the bay's shape and each tree; the snails are drawn twenty times too big; the year"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "humboldt-snails",
+            "phase": "last"
+          },
+          "caption": "they've come to look for the big woodpecker. They've seen it. It's just the one. They've written down what time it was, and it was the last time",
+          "top_m": 53.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ivory-billed_woodpecker (last seen for certain in Cuba in 1987, at Ojito de Agua)",
+            "Builder's estimates: that it was in this spot, the last sighting that everybody accepts was at Ojito de Agua, inland, in 1987"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "humboldt-snails",
+            "phase": "park"
+          },
+          "caption": "it's a park now. It's still quiet about the woodpecker. There's a manatee, which is a cushion, and it comes up, and breathes, and it isn't sorry about anything",
+          "top_m": 53.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alejandro_de_Humboldt_National_Park (the park)",
+            "https://www.lacult.unesco.org/docc/las_polimitas.pdf (the painted snails: their colours, and how big)",
+            "https://whc.unesco.org/en/list/839",
+            "Builder's estimates: the boat and who's in it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cabo-cruz-light",
+      "outside_city": true,
+      "rank": 2349,
+      "group": "cabo-cruz-light",
+      "name": "The Cabo Cruz Light, Granma",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        19.84111,
+        -77.726625
+      ],
+      "yaw_deg": 108,
+      "footprint": {
+        "rect": [
+          362,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cabo-cruz-light",
+            "phase": "quiet"
+          },
+          "caption": "it's the corner. The land's been coming up out of the sea, a step at a time, and it's still wet at the edge",
+          "top_m": 21.3,
+          "sources": [
+            "https://whc.unesco.org/en/list/889",
+            "https://en.wikipedia.org/wiki/Cape_Cruz (the cape)",
+            "Builder's estimates: the shore's shape; the steps are drawn much lower; the year"
+          ]
+        },
+        {
+          "from": 1494,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cabo-cruz-light",
+            "phase": "named"
+          },
+          "caption": "that ship's only going past. He's called it the Cape of the Cross, and written it down, and gone. The people fishing have already got a name for it",
+          "top_m": 21.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cape_Cruz (the cape)",
+            "Builder's estimates: the ship, and who's fishing"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cabo-cruz-light",
+            "phase": "empty"
+          },
+          "caption": "there isn't anybody fishing now. The lizards have got it",
+          "top_m": 21.3,
+          "sources": [
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1871,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cabo-cruz-light",
+            "phase": "lit"
+          },
+          "caption": "it's a lamp on a stick, so ships don't bump into Cuba in the night. It's been up for hours. I went round it nine times, and then I had to sit down",
+          "top_m": 35.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Faro_Vargas (begun in 1862, lit in 1871; 32 m of bare stone)",
+            "Builder's estimates: the keepers' houses and the village"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cabo-cruz-light",
+            "phase": "now"
+          },
+          "caption": "everybody's painted their house, and nobody's painted the light. It likes being stone",
+          "top_m": 35.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Faro_Vargas (begun in 1862, lit in 1871; 32 m of bare stone)",
+            "https://whc.unesco.org/en/list/889",
+            "Builder's estimates: the houses and boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boiling-lake",
+      "outside_city": true,
+      "rank": 2350,
+      "group": "boiling-lake",
+      "name": "The Boiling Lake, Dominica",
+      "category": "Natural landmarks",
+      "anchor": [
+        15.31833,
+        -61.29448
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "boiling-lake",
+            "phase": "quiet"
+          },
+          "caption": "somebody's put it on and gone out. It's been boiling since before there was anybody to want an egg",
+          "top_m": 67.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boiling_Lake (found in 1870; a spout in a basin after 1880; full again; about 60 m across)",
+            "Builder's estimates: the basin's shape; the year"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "boiling-lake",
+            "phase": "fountain"
+          },
+          "caption": "it's boiled dry! It's only mud, and a squirty bit in the middle that's furious",
+          "top_m": 57.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boiling_Lake (found in 1870; a spout in a basin after 1880; full again; about 60 m across)",
+            "Builder's estimates: how high it spouted"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "boiling-lake",
+            "phase": "back"
+          },
+          "caption": "it's filled itself up again. Nobody came to do it",
+          "top_m": 67.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boiling_Lake (found in 1870; a spout in a basin after 1880; full again; about 60 m across)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "boiling-lake",
+            "phase": "park"
+          },
+          "caption": "you walk for three hours, and go down through a valley with no plants in, and up again, and there it is, being cross. Then you walk back. They've all brought sandwiches",
+          "top_m": 67.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boiling_Lake (found in 1870; a spout in a basin after 1880; full again; about 60 m across)",
+            "https://whc.unesco.org/en/list/814",
+            "Builder's estimates: who's visiting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nanny-town",
+      "outside_city": true,
+      "rank": 2351,
+      "group": "nanny-town",
+      "name": "Nanny Town, Blue Mountains",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        18.06258,
+        -76.5246
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          482,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "nanny-town",
+            "phase": "quiet"
+          },
+          "caption": "it's a hill with a river round its feet, and more hills looking over its shoulder. It'd be a very good place to not be found",
+          "top_m": 98.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nanny_Town (the town on a ridge over the Stony River, and the wars)",
+            "Builder's estimates: the ridge's shape, drawn smaller than it is; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nanny-town",
+            "phase": "town"
+          },
+          "caption": "these are people who were made to be slaves, and said no, and went up. There's a lady in charge called Queen Nanny. That man's got a cow's horn, and he can say anything with it. He saw me when I was still over the sea",
+          "top_m": 98.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nanny_Town (the town on a ridge over the Stony River, and the wars)",
+            "https://whc.unesco.org/en/list/1356",
+            "Builder's estimates: the huts, the yams and the lookout; the year"
+          ]
+        },
+        {
+          "from": 1734,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nanny-town",
+            "phase": "left"
+          },
+          "caption": "the soldiers got up here in the end, with guns on wheels, and there wasn't anybody in. They'd gone round the back and made another town. The King had to say sorry on paper, and they kept the hills",
+          "top_m": 98.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nanny_Town (the town on a ridge over the Stony River, and the wars)",
+            "Builder's estimates: the walls that were left; the peace was in 1739 and 1740, and it wasn't quite a sorry"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nanny-town",
+            "phase": "kept"
+          },
+          "caption": "some people have come up to say hello to it. They're her great-great-great-greats. You're meant to be quiet, and ask. I asked",
+          "top_m": 98.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nanny_Town (the town on a ridge over the Stony River, and the wars)",
+            "https://whc.unesco.org/en/list/1356",
+            "Builder's estimates: who's here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monarch-firs",
+      "outside_city": true,
+      "rank": 2352,
+      "group": "monarch-firs",
+      "name": "The Butterfly Firs, El Rosario",
+      "category": "Natural landmarks",
+      "anchor": [
+        19.596,
+        -100.2588
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "monarch-firs",
+            "phase": "quiet"
+          },
+          "caption": "I thought it was leaves. Then the sun came out, and the whole tree opened. They've flown here from Canada, and not one of them's been before. I said how did you know, and they said, know what",
+          "top_m": 69.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monarch_Butterfly_Biosphere_Reserve (found by scientists in 1975; protected in 1980 and 1986)",
+            "Builder's estimates: each tree; they're only here from November to March, and are drawn all the year; the year"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "monarch-firs",
+            "phase": "wood"
+          },
+          "caption": "the people down there say it's everybody who's died, coming to visit, because they always get here on the same day. They've put out some bread",
+          "top_m": 69.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monarch_Butterfly_Biosphere_Reserve (found by scientists in 1975; protected in 1980 and 1986)",
+            "Builder's estimates: the huts and the year"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "monarch-firs",
+            "phase": "found"
+          },
+          "caption": "somebody in Canada's been sticking tiny labels on butterflies for years and years, to find out where they go. It's here. They go here. He's sat down on a log, and a branch has broken, it was so full, and there's one with a label on",
+          "top_m": 69.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monarch_Butterfly_Biosphere_Reserve (found by scientists in 1975; protected in 1980 and 1986)",
+            "https://magazine.utoronto.ca/?p=38067 (the labels, the branch that broke, and the one with a label on)",
+            "https://en.wikipedia.org/wiki/Kenneth_C._Brugger (2 January 1975)",
+            "Builder's estimates: who's here: two people found it on 2 January 1975, and he came the next winter"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "monarch-firs",
+            "phase": "rope"
+          },
+          "caption": "there's a rope, and you mustn't talk. There aren't so many as there were. Everybody's holding their breath, so as not to blow any off",
+          "top_m": 69.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monarch_Butterfly_Biosphere_Reserve (found by scientists in 1975; protected in 1980 and 1986)",
+            "https://whc.unesco.org/en/list/1290",
+            "Builder's estimates: the path and the rope"
+          ]
+        }
+      ]
     }
   ]
 }

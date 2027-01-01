@@ -4184,6 +4184,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The house stands just outside the national park. The year it was built is a guess, and the rail and the strap of the swing are not drawn.
 
+### The Crestones, Chirripó (rank 2343)
+
+* The rocks' place is the mapped one. How many needles there are and the shape of each are guesses. The hut really stands a kilometre away and lower down.
+
+### La Casona, Santa Rosa (rank 2344)
+
+* The place is the mapped one. Which way the long side looks, the stone walls' line and the house's look before 1895 are guesses.
+
+### The Carved Rocks, Río Plátano (rank 2345)
+
+* Nobody publishes the exact place, so the rocks are put on a mapped bend of a river above Las Marías. The pictures' shapes and their age are guesses; a guide said about a thousand years.
+
+### Cana, Darién (rank 2346)
+
+* One source has the gold dug from the sixteenth century, another from 1665. The town, the mill and the engine's place are guesses. The airstrip is drawn shorter than it is.
+
+### Tilupo, Los Katíos (rank 2347)
+
+* The river is the mapped Río Tilupo, but where on it the fall stands isn't mapped, so its place is a guess. Its height is given as 100 or 120 m.
+
+### The Painted Snails, Humboldt (rank 2348)
+
+* The snails are drawn about twenty times too big, or nobody would see them. The last woodpecker everybody accepts was seen inland, at Ojito de Agua, in 1987, not at this bay.
+
+### The Cabo Cruz Light, Granma (rank 2349)
+
+* The tower's place and height are real. The sea terraces behind are drawn much lower than they are. The keepers' houses and the village are guesses.
+
+### The Boiling Lake, Dominica (rank 2350)
+
+* The basin's place and width are real. How high the spout went after 1880 and the year the lake came back are guesses.
+
+### Nanny Town, Blue Mountains (rank 2351)
+
+* The ridge is drawn smaller than it is, at the place the map calls Old Nanny Town. The huts, the yams and the lookout are guesses. The place matters to the Maroons today, so its burials and ceremonies are not shown.
+
+### The Butterfly Firs, El Rosario (rank 2352)
+
+* The butterflies are there only from November to March, and are drawn at every hour. The colony moves a little every year; its place is a guess above El Rosario. The first people from outside found it on 2 January 1975.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
