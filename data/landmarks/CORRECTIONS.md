@@ -3928,9 +3928,9 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The peak's place is real. Its height above the ground here is less than the real one. The carved rocks are moved here from along the Ogooué, and the research station from the forest to the south.
 
-### Kongou Falls, Ivindo (rank 2279)
+### The Camp at Kongou Falls, Ivindo (rank 2279)
 
-* The falls' place is real. Each fall's place, height and width, the islands and the camp's look are guesses.
+* The falls themselves are in `data/terrain/listed_falls.json`, made from the real river. This is a clearing in the forest 360 m north-west of them. The clearing's place, the camp's look and the path are guesses.
 
 ### The Nut Crackers, Taï (rank 2280)
 

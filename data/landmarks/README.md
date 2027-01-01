@@ -1626,9 +1626,9 @@ Simenti in Niokolo-Koba and the pelican island of Djoudj. All ten are in one mod
 
 **Forests of the Congo and Guinea (ranks 2271 to 2282)** is the sixty-fourth group: The bonobos of Salonga, the okapis
 of Epulu, the elephant school of Gangala-na-Bodio in Garamba, Casimir's bamboo in Kahuzi-Biega, a gorillas' clearing
-in Odzala, Bouamir rock in Dja, Dzanga Bai in the Sangha forest, Mont Brazza in Lopé, Kongou Falls in Ivindo, the nut-
-cracking chimpanzees of Taï, Mount Nimba and Tiwai Island. All twelve are in one module. The models are in
-[`world/congo/`](../../crates/timefly_landmarks_africa/src/world/congo/mod.rs).
+in Odzala, Bouamir rock in Dja, Dzanga Bai in the Sangha forest, Mont Brazza in Lopé, the camp beside Kongou Falls in
+Ivindo, the nut-cracking chimpanzees of Taï, Mount Nimba and Tiwai Island. All twelve are in one module. The models
+are in [`world/congo/`](../../crates/timefly_landmarks_africa/src/world/congo/mod.rs).
 
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"

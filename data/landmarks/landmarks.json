@@ -218968,17 +218968,17 @@
       "outside_city": true,
       "rank": 2279,
       "group": "ivindo-kongou-falls",
-      "name": "Kongou Falls, Ivindo",
+      "name": "The Camp at Kongou Falls, Ivindo",
       "category": "Natural landmarks",
       "anchor": [
-        0.28787,
-        12.57312
+        0.29,
+        12.57
       ],
       "yaw_deg": 90,
       "footprint": {
         "rect": [
-          342,
-          250
+          142,
+          122
         ]
       },
       "ground": {
@@ -218997,13 +218997,12 @@
             "site": "ivindo-kongou-falls",
             "phase": "quiet"
           },
-          "caption": "the river couldn't decide which way to go down, so it's gone down all of them. It's the colour of tea. There's an island in the middle of every bit, with trees on, holding tight",
-          "top_m": 56.0,
+          "caption": "you can hear the falls from here. It's the river, going down every way at once because it couldn't decide. The pigs have heard it. They're orange and they've got whiskers on their ears, and they've decided about everything",
+          "top_m": 28.6,
           "sources": [
             "https://en.wikipedia.org/wiki/Ivindo_National_Park (the park and its falls)",
-            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
-            "Copernicus Sentinel-2 pictures (the place and the outline)",
-            "Builder's estimates: each fall's place, height and width; the islands; the year"
+            "Copernicus Sentinel-2 pictures (the forest beside the falls)",
+            "Builder's estimates: the clearing's place, 360 m from the falls; the elephants' path and the hogs; the year"
           ]
         },
         {
@@ -219014,13 +219013,12 @@
             "site": "ivindo-kongou-falls",
             "phase": "camp"
           },
-          "caption": "it's a park now, and you can stay. It's very loud. Everyone at breakfast says did you sleep, and everyone says what",
-          "top_m": 56.0,
+          "caption": "it's a park now, and you can stay. It's very loud, because of the falls. Everyone at breakfast says did you sleep, and everyone says what",
+          "top_m": 28.6,
           "sources": [
             "https://en.wikipedia.org/wiki/Ivindo_National_Park (the park and its falls)",
-            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
             "https://whc.unesco.org/en/list/1653",
-            "Builder's estimates: the camp's look"
+            "Builder's estimates: the camp's place and its look"
           ]
         }
       ]

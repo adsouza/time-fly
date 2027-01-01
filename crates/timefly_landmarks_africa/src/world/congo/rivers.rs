@@ -1,83 +1,65 @@
-//! Water going down, water going round, and a mountain that's mostly iron.
+//! A wood next to some water going down, water going round, and a mountain that's mostly iron.
 use super::*;
 
 const BROWN: Colour = [112, 86, 62];
 
-/// How high the river bed is at Kongou, coming down a stair at a time towards `-x`, and which step it is.
-fn stair(p: Vec2) -> f32 {
-    let lip = |x: f32, k: f32| x + 9. * (0.05 * p.y + k).sin() + 5. * (0.13 * p.y + 2. * k).cos();
-    9. * ease(lip(-34., 0.), lip(-34., 0.) + 3., p.x)
-        + 11. * ease(lip(12., 1.7), lip(12., 1.7) + 3., p.x)
-        + 7. * ease(lip(52., 3.1), lip(52., 3.1) + 3., p.x)
-}
-
-/// Kongou Falls on the Ivindo, where one river turns into about nine. `-x` is downstream.
+/// The wood beside Kongou Falls, where you can hear them and you can't see them. The falls are off to the east.
 pub(super) fn kongou(s: &mut Site) {
     let phase = s.phase.unwrap_or("camp");
-    let isles: [(f32, f32, f32, f32); 7] = [
-        (22., -34., 26., 9.),
-        (30., 4., 30., 8.),
-        (20., 38., 24., 9.),
-        (-14., -14., 17., 7.),
-        (-10., 22., 18., 7.),
-        (84., -18., 26., 9.),
-        (86., 26., 24., 9.),
-    ];
-    let isle = |p: Vec2| {
-        isles
-            .iter()
-            .map(|&(x, z, l, w)| ((p - Vec2::new(x, z)) / Vec2::new(l, w)).length())
-            .fold(f32::MAX, f32::min)
-    };
-    let bank = |p: Vec2| p.y.abs() - 62. - 5. * (0.06 * p.x).sin();
-    let high = |p: Vec2| stair(p) + 2.4 * ease(1.1, 0.8, isle(p)).max(ease(-1., 6., bank(p)));
-    ground(s, [170., 124.], [140, 104], high, |p, _, steep| {
-        if isle(p) < 1. || bank(p) > 1. {
-            FLOOR
-        } else if steep > 0.5 {
-            [234, 236, 230]
-        } else if stair(p) < 1. && p.x > -66. {
-            [196, 188, 168]
-        } else {
+    let half = [70., 60.];
+    let high = |p: Vec2| 1. + 0.7 * (0.06 * p.x + 1.).sin() * (0.07 * p.y).cos();
+    // There's a way through to the river. The elephants did it, and then everybody else used it.
+    let path = |p: Vec2| (p.y - 7. * (0.06 * p.x).sin()).abs() + 40. * ease(4., -4., p.x);
+    let glade = |p: Vec2| (p / Vec2::new(24., 19.)).length();
+    ground(s, half, [70, 60], high, |p, _, _| {
+        if path(p) < 2. || glade(p) < 0.9 {
             BROWN
+        } else {
+            FLOOR
         }
     });
     forest(
         s,
-        [170., 124.],
-        190,
+        half,
+        130,
         |p| high(p) + 0.4,
-        |p| bank(p) < 5. && isle(p) > 0.86,
+        |p| path(p) < 4. || glade(p) < 1.3,
     );
-    for (x, z, top, wide) in [
-        (-30., -40., 9., 16.),
-        (-24., 4., 9., 13.),
-        (-32., 42., 9., 16.),
-        (22., -16., 20., 12.),
-        (12., 20., 20., 12.),
-        (20., 56., 20., 9.),
-    ] {
-        s.waterfall(crate::world::falls::Fall {
-            lip: Vec3::new(x, top + LOW, z),
-            out: -Vec2::X,
-            wide,
-            drop: if top > 10. { 11. } else { 8.6 },
-            throw: 4.,
-        });
-    }
-    if phase == "camp" {
-        for (x, z) in [(-44., -76.), (-36., -80.), (-28., -76.)] {
-            let p = Vec2::new(x, z);
-            let y = high(p) + 0.5;
-            s.block([158, 124, 84], [x, z, 6., 5.], y - 0.6, y + 2.4);
-            s.ridged(THATCH, [x, z, 8., 7.], y + 2.3, 1.8);
+    let y = high(Vec2::ZERO) + 0.5;
+    if phase == "quiet" {
+        elephant(s, Vec2::new(18., 4.), 0.2, y, 0.8);
+        elephant(s, Vec2::new(12., 3.), 0.2, y, 0.45);
+        for i in 0..6 {
+            // Red river hogs. They're orange, and they've got whiskers on their ears.
+            let p = Vec2::new(-14. + 3.4 * i as f32, -8. + 3. * odd(i + 41));
+            let hog = Beast {
+                coat: [202, 102, 46],
+                size: [1.2, 0.8, 0.5],
+                horns: 0.,
+            };
+            beast(s, hog, p, 0.4 + odd(i + 51), y);
         }
-        folk(
-            s,
-            &[(-46., -66.), (-44., -65.5)],
-            high(Vec2::new(-45., -66.)) + 0.6,
-        );
+        return;
     }
+    for (x, z) in [(-13., -9.), (0., -12.), (13., -9.)] {
+        let y = high(Vec2::new(x, z)) + 0.5;
+        s.block([158, 124, 84], [x, z, 6., 5.], y - 0.9, y + 2.4);
+        s.ridged(THATCH, [x, z, 8., 7.], y + 2.3, 1.8);
+        s.block([62, 50, 42], [x, z + 2.5, 1.1, 0.2], y - 0.2, y + 1.9);
+    }
+    // That's breakfast. Everybody's shouting, and it's only about the jam.
+    s.block(OAK, [0., 5., 7., 1.1], y + 0.66, y + 0.8);
+    for x in [-3., 3.] {
+        s.block(OAK, [x, 5., 0.2, 0.9], y - 0.4, y + 0.7);
+    }
+    for z in [3.9, 6.1] {
+        s.block(OAK, [0., z, 7., 0.4], y - 0.4, y + 0.42);
+    }
+    folk(
+        s,
+        &[(-2., 3.4), (1.6, 3.4), (-0.4, 6.7), (2.6, 6.7), (10., 1.)],
+        y,
+    );
 }
 
 /// Tiwai, an island in the Moa. `+z` is south.
