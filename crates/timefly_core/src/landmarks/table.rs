@@ -438,7 +438,8 @@ pub struct Precinct {
 
 /// A rectangle, placed as a [`Precinct`] is, where the modern survey maps the foundations of an
 /// excavated site as buildings (the workshops and guest houses of Olympia): none of them is
-/// raised, as each came out a brick house with a roof. Generated houses, fields and trees are the
+/// raised, as each came out a brick house with a roof. Likewise a power plant's whole ground, whose
+/// boiler houses and chimneys came out as offices round its model. Generated houses, fields and trees are the
 /// precinct's business, so a town may still stand on the same ground at its own dates.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]

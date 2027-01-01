@@ -20,6 +20,7 @@ use crate::difference_engine::Engine;
 use crate::doors::{Door, Lamp};
 use crate::fountains::Jet;
 use crate::paintings::Painting;
+use crate::power::Plume;
 use crate::stadium::{BallField, Infield};
 use crate::whirls::Whirl;
 use timefly_people::bathers::Bather;
@@ -220,6 +221,10 @@ pub struct Model {
     pub ways_in: Vec<WayIn>,
     /// The pictures on its walls ([`crate::paintings`]), drawn apart from the parts.
     pub paintings: Vec<Painting>,
+    /// The signs with the power company's logo on it ([`crate::power`]), and the steam and smoke that
+    /// rise from it, drawn apart from the parts.
+    pub logos: Vec<Painting>,
+    pub plumes: Vec<Plume>,
     /// Its dancing jets of water ([`crate::fountains`]), drawn apart from the parts.
     pub jets: Vec<Jet>,
     /// The seats of its swings, which move ([`timefly_people::swings`]), drawn apart from the parts.
@@ -339,6 +344,8 @@ impl Model {
         self.lamps.extend(other.lamps);
         self.ways_in.extend(other.ways_in);
         self.paintings.extend(other.paintings);
+        self.logos.extend(other.logos);
+        self.plumes.extend(other.plumes);
         self.jets.extend(other.jets);
         self.swings.extend(other.swings);
         self.crew.extend(other.crew);
@@ -393,6 +400,12 @@ impl Model {
             }));
         self.paintings
             .extend(other.paintings.into_iter().map(|p| p.placed(place)));
+        self.logos
+            .extend(other.logos.into_iter().map(|p| p.placed(place)));
+        self.plumes.extend(other.plumes.into_iter().map(|p| Plume {
+            foot: place(p.foot),
+            ..p
+        }));
         self.jets.extend(other.jets.into_iter().map(|j| Jet {
             foot: place(j.foot),
             sways: Vec2::from_angle(yaw).rotate(j.sways),

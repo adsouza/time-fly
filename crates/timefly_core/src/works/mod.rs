@@ -1102,6 +1102,10 @@ mod tests {
         assert!(!early.reserved(on.x, on.y));
     }
 
+    fn is_plant(w: &Work) -> bool {
+        matches!(w, Work::Landmark(l) if l.entry.group == crate::landmarks::power_plants::GROUP)
+    }
+
     #[test]
     fn airport_reservation_is_unchanged() {
         // The index answers exactly as the strips' own reservation, on a 25 m lattice round
@@ -1117,7 +1121,14 @@ mod tests {
             let s = spec(year, lat, lon);
             let strips = aviation::strips(&s);
             assert!(!strips.is_empty(), "{year} {lat}");
-            let works = Works::for_region(&s);
+            // The Colnbrook waste plant stands off the end of Heathrow's north runway.
+            let works = Works::of(
+                Works::for_region(&s)
+                    .works()
+                    .iter()
+                    .filter(|w| !is_plant(w))
+                    .cloned(),
+            );
             let mut taken = 0;
             for strip in &strips {
                 let end = strip.point(strip.length, 0.0);

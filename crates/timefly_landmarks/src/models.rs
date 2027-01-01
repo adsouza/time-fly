@@ -16,10 +16,13 @@ use timefly_core::landmarks::params::monuments::SphinxSand;
 #[cfg(test)]
 pub(crate) use timefly_landmarks_kit::test_json::parse;
 
-/// The armories and the stadiums, each drawn from its row of a generic table.
-fn gathering(params: &Params, lod: Lod) -> Option<Model> {
+/// The armories, the stadiums and the power plants, each drawn from its row of a generic table.
+fn generic(params: &Params, lod: Lod) -> Option<Model> {
     match params {
         Params::Armory(p) => Some(timefly_landmarks_civic::world::armory(p, lod)),
+        Params::PowerPlant(p) => Some(timefly_landmarks_engineering::power_plants::power_plant(
+            p, lod,
+        )),
         Params::Stadium(p) => timefly_landmarks_civic::stadium::stadium(p, lod),
         _ => None,
     }
@@ -132,7 +135,7 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
         P::KansaiTerminal(_) => timefly_landmarks_engineering::engineering::terminal(lod),
         P::OilRig(p) => timefly_landmarks_engineering::oil_rigs::oil_rig(p, seat, lod),
         // Civic
-        P::Armory(_) | P::Stadium(_) => gathering(params, lod),
+        P::Armory(_) | P::PowerPlant(_) | P::Stadium(_) => generic(params, lod),
         P::Colosseum(p) => timefly_landmarks_civic::colosseum::colosseum(p, lod),
         P::SetbackTower(p) => timefly_landmarks_civic::towers::setback_tower(p, lod),
         P::FootprintBlocks(p) => timefly_landmarks_civic::blocks::footprint_blocks(p, lod),

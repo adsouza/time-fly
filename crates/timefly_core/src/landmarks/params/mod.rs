@@ -145,6 +145,8 @@ pub enum Params {
     PillarEnclosures(sites::Phase),
     #[serde(rename = "ponte_vecchio")]
     PonteVecchio(modern::PonteVecchio),
+    #[serde(rename = "power_plant")]
+    PowerPlant(modern::PowerPlant),
     #[serde(rename = "potala_palace")]
     PotalaPalace(sites::Phase),
     #[serde(rename = "poverty_point")]
@@ -272,7 +274,7 @@ impl Params {
             Params::NationalMall(_) => "national_mall",
             Params::Neuschwanstein(_) => "neuschwanstein",
             Params::NubianCemetery(_) => "nubian_cemetery",
-            Params::OilRig(_) | Params::OpenPit(_) => self.extractive_model(),
+            Params::OilRig(_) | Params::OpenPit(_) | Params::PowerPlant(_) => self.energy_model(),
             Params::PalaceHalls(_) => "palace_halls",
             Params::Park(_) => "park",
             Params::Petronas(_) => "petronas",
@@ -346,12 +348,12 @@ impl Params {
         }
     }
 
-    /// [`Params::model`] of oil rigs and open-pit mines.
-    fn extractive_model(&self) -> &'static str {
-        if matches!(self, Params::OilRig(_)) {
-            "oil_rig"
-        } else {
-            "open_pit"
+    /// [`Params::model`] of oil rigs, open-pit mines and power plants.
+    fn energy_model(&self) -> &'static str {
+        match self {
+            Params::OilRig(_) => "oil_rig",
+            Params::PowerPlant(_) => "power_plant",
+            _ => "open_pit",
         }
     }
 

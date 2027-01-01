@@ -2,10 +2,12 @@
 use bevy_math::DVec2;
 use std::{cell::RefCell, sync::LazyLock};
 use timefly_core::landmarks::params::Params;
+use timefly_core::landmarks::params::modern::PowerPlant;
 use timefly_core::landmarks::params::phases::ChannelWorks;
 use timefly_core::landmarks::park_trees::CENTRAL_PARK_SIGHTS;
 use timefly_core::landmarks::{self, Placed, surveyed_mound::surface};
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
+use timefly_core::terrain::drawn::sounding;
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::works::MAX_GRADED_STEP_M;
 
@@ -71,6 +73,29 @@ pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
         - EMBED_M
 }
 
+/// How high (m) over the water a power plant's quay stands.
+const QUAY_M: f64 = 2.5;
+
+/// [`seat_m`] for a power plant. Many stand at the shore, on ground that the map has and the
+/// drawn coast does not: wherever water comes under the works they stand on a quay over it, and
+/// never lower than the land in their midst.
+pub fn plant_seat_m(
+    grid: &RegionGrid,
+    settings: &LodSettings,
+    p: &Placed,
+    plant: &PowerPlant,
+) -> f64 {
+    let [x, z] = plant.at_m.map(f64::from);
+    let [a, w] = plant.works_m.map(|m| f64::from(m) / 2.0);
+    let middle = p.point(x, z);
+    let land = f64::from(drawn_ground_m(grid, settings, middle.x, middle.y, 0)) - EMBED_M;
+    let ways = [-1.0, 0.0, 1.0];
+    ways.iter()
+        .flat_map(|i| ways.map(|j| p.point(x + i * a, z + j * w)))
+        .filter_map(|q| sounding(grid, q).map(|[level, _]| level + QUAY_M))
+        .fold(seat_m(grid, settings, p).max(land), f64::max)
+}
+
 /// How near (m) the drawn ground at an analytic pad's centre must lie to its surveyed height for
 /// the pad to seat at that height ([`seat_m`]).
 const SURVEYED_SEAT_M: f64 = 0.25;
@@ -131,6 +156,7 @@ mod tests {
     use timefly_core::deep_time::YearsBp;
     use timefly_core::geo::RenderDir;
     use timefly_core::landmarks::GroundKind;
+    use timefly_core::landmarks::power_plants;
     use timefly_core::region::grid::Field;
 
     fn tilted_grid(base: f32, gx: f32, gz: f32) -> RegionGrid {
@@ -231,5 +257,33 @@ mod tests {
         let level = ground(mall.centre.x, mall.centre.y);
         assert!(ground(end.x, end.y) < level - 0.05);
         assert!((seat_m(&grid, &settings, mall) - (level - EMBED_M)).abs() < 1e-6);
+    }
+
+    /// A plant on dry land stands on it, and one in the sea on a quay over the water.
+    #[test]
+    fn a_power_plant_in_the_sea_stands_on_a_quay() {
+        let entry = power_plants::shipped()
+            .entries
+            .iter()
+            .find(|e| e.name.starts_with("Dungeness B"))
+            .expect("Dungeness B");
+        let placed = Placed {
+            entry,
+            stage: &entry.stages[0],
+            centre: DVec2::new(300.0, -200.0),
+            axis: DVec2::X,
+            half: DVec2::from_array(entry.footprint.rect) / 2.0,
+            precinct: None,
+            ruins: None,
+        };
+        let settings = LodSettings::region();
+        let base = |grid: &RegionGrid| crate::seat(grid, &settings, &placed).0;
+        let mut grid = tilted_grid(4.0, 0.0, 0.0);
+        assert!((base(&grid) - (4.0 - EMBED_M)).abs() < 1e-3);
+        grid = tilted_grid(-6.0, 0.0, 0.0);
+        for field in [&mut grid.inner, &mut grid.apron] {
+            field.water_level_m_mut().fill(0.0);
+        }
+        assert!((base(&grid) - QUAY_M).abs() < 1e-3, "{}", base(&grid));
     }
 }

@@ -455,7 +455,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `updates`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `bathers`, `boulders`, `caulkers`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `people`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `tanks`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `waterfalls`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `bathers`, `boulders`, `caulkers`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `people`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `signs`, `sky`, `spotting`, `subway`, `swings`, `tanks`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `waterfalls`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -727,6 +727,11 @@ tables and answers that depend only on the place and the age.
   the place alone. `timefly_settlement::wind` stands them on a tile's ground and
   `wind_models` builds them; `settlement/wind.rs` in the settlement scene draws those near enough
   to see, whichever tile they came from, and turns them.
+- **Power plants** (`timefly_core::landmarks::power_plants`, `data/landmarks/power_plants/`): every
+  other kind of plant is a generic landmark, as the stadiums are, so it reserves its ground and grades
+  its pad. `timefly_landmarks_engineering::power_plants` builds it from its kind and the rectangle
+  that its ground leaves it. Its signs and its steam (`timefly_landmarks_kit::power`) are kept apart
+  from its walls, and `landmarks/power_signs.rs` in the shell draws them.
 - **Solar farms** (`timefly_core::settlement::solar`, `data/industry/solar*`): region generation files
   the plants' outlines with the surveyed land (`Cover::Solar`), over any other cover, so trees, crops,
   boulders and made-up villages keep off them. A triangle's code also holds its `Rows`: which way they

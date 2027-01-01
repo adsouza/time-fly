@@ -74,6 +74,7 @@ bundle check without `--remote-osm`.
 | [Dated bridges](roads/modern/README.md#bridges-with-a-known-opening-year) | [Wikidata](https://www.wikidata.org) (CC0); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/) | ODbL 1.0, separate database (`roads/bridges.json`) | [Bridge bake](../tools/bakers/bake_dated_bridges.py) |
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | [Power lines](power/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-12-16.0 | ODbL 1.0, separate database (`modern-power/` packs) | [Power line bake](../tools/bakers/bake_power_lines.py) |
+| [Power plants](landmarks/power_plants/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-12-16.0; [Global Power Plant Database v1.3.0](https://datasets.wri.org/datasets/global-power-plant-database), World Resources Institute (2021), CC BY 4.0; [Wikidata](https://www.wikidata.org) (CC0) | ODbL 1.0, separate database (`landmarks/power_plants/plants.json`) | [Power plant bake](../tools/bakers/bake_power_plants.py) |
 | [Animal paddocks](ecology/README.md#paddocks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via the Overpass API, 2026-12-28; dates and counts by hand | ODbL 1.0, separate database (`ecology/paddocks.json`) | Kept by hand |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
 | City shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [City shores](#city-shores) | ODbL 1.0, separate database (`hydrology/city_shores.bin`) | [City shore bake](../tools/bakers/bake_city_shores.py) |
@@ -1420,6 +1421,14 @@ Turbines and surviving windmills stand where OpenStreetMap, GOWIRES, the US Wind
 ## Solar farms
 
 Today's solar farms lie where OpenStreetMap and TransitionZero's Solar Asset Mapper map them, with their rows the way that the mapped ones run. A hand-kept table adds the first plants in the Mojave, which stood in 1991, and the towers that fields of mirrors shine at. The two world tables have licences of their own, one of them non-commercial (CC BY-NC 4.0). [Solar farms](industry/solar_README.md)
+
+## Power plants
+
+Nearly 8,000 coal, oil, gas, nuclear, geothermal, biomass and hydro plants stand on the ground OpenStreetMap maps for them, with their cooling towers, from the year that OpenStreetMap, WRI's Global Power Plant Database or Wikidata gives. The table is under the ODbL 1.0. [Power plants](landmarks/power_plants/README.md)
+
+| File | URL | SHA-256 |
+|---|---|---|
+| `data/raw/power/global_power_plant_database_v_1_3.zip` | https://wri-dataportal-prod.s3.amazonaws.com/manual/global_power_plant_database_v_1_3.zip | `59f3e57312a85eec3c281608e5f3c8f993d8fdad5dde179430dca42f2ac6ce99` |
 
 ## Modern waterfront piers
 

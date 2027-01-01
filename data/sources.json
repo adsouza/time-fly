@@ -287,6 +287,13 @@
       "sha256": "927ee6a9122be6aded1a2f71ff5bb6f36312aae6a778574af47f4e8c65265726",
       "bytes": 15054,
       "licence": "Openly shared with citation (Reba, Reitsma & Seto 2016, Sci Data 3:160034, doi:10.1038/sdata.2016.34; SEDAC doi:10.7927/H4ZG6QBX)"
+    },
+    {
+      "path": "power/global_power_plant_database_v_1_3.zip",
+      "url": "https://wri-dataportal-prod.s3.amazonaws.com/manual/global_power_plant_database_v_1_3.zip",
+      "sha256": "59f3e57312a85eec3c281608e5f3c8f993d8fdad5dde179430dca42f2ac6ce99",
+      "bytes": 4178889,
+      "licence": "CC BY 4.0 (Global Energy Observatory, Google, KTH Royal Institute of Technology in Stockholm, Enipedia, World Resources Institute 2021, Global Power Plant Database v1.3.0)"
     }
   ],
   "range_read": [
