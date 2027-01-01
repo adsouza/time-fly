@@ -220867,6 +220867,1016 @@
           ]
         }
       ]
+    },
+    {
+      "id": "low-isles-light",
+      "outside_city": true,
+      "rank": 2303,
+      "group": "low-isles-light",
+      "name": "Low Isles, Great Barrier Reef",
+      "category": "Engineering landmarks",
+      "anchor": [
+        -16.38406,
+        145.55981
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          474,
+          306
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "low-isles-light",
+            "phase": "quiet"
+          },
+          "caption": "it's got a beach all the way round, so you can't choose the wrong one. The reef's underneath. It goes on for more than a thousand miles, and it was made by people the size of a crumb",
+          "top_m": 16.0,
+          "sources": [
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: each tree and bird; the year"
+          ]
+        },
+        {
+          "from": 1878,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "low-isles-light",
+            "phase": "light"
+          },
+          "caption": "it's made of wood with iron over it, like somebody in a coat. It says there's a reef. The reef knew that",
+          "top_m": 20.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Low_Isles_Light (the light of 1878, its timber frame and iron plates, 18 m, the cottages, and 1993)",
+            "Builder's estimates: the cottages' look"
+          ]
+        },
+        {
+          "from": 1928,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "low-isles-light",
+            "phase": "camp"
+          },
+          "caption": "twelve people have come from England to ask the reef how it does it. They're staying a year. They've got a bucket with a window in the bottom, and they put it on their heads and walk in",
+          "top_m": 20.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/1928_Great_Barrier_Reef_expedition (thirteen months on the island from July 1928)",
+            "Builder's estimates: the hut, the tents and the boat; more people came and went. The bucket's my drawing of a diving helmet"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "low-isles-light",
+            "phase": "keepers"
+          },
+          "caption": "the people with buckets have gone home to write it all down. It was a very long answer. There are only the keepers now, and they've got the lamp to do",
+          "top_m": 20.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/1928_Great_Barrier_Reef_expedition (thirteen months on the island from July 1928)",
+            "https://en.wikipedia.org/wiki/Low_Isles_Light (the light of 1878, its timber frame and iron plates, 18 m, the cottages, and 1993)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "low-isles-light",
+            "phase": "solar"
+          },
+          "caption": "it does itself now, off the sun. It saves some up all day, and then it's got it for when it's dark. I can't do that",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Low_Isles_Light (the light of 1878, its timber frame and iron plates, 18 m, the cottages, and 1993)",
+            "https://whc.unesco.org/en/list/154",
+            "Builder's estimates: the visitors' boat and the parasols; how the lamp gets its power"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vlamingh-head-light",
+      "outside_city": true,
+      "rank": 2304,
+      "group": "vlamingh-head-light",
+      "name": "Vlamingh Head, Ningaloo",
+      "category": "Engineering landmarks",
+      "anchor": [
+        -21.80829,
+        114.11037
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          422,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 2.0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "vlamingh-head-light",
+            "phase": "quiet"
+          },
+          "caption": "there's a hill, and then there's the sea, and there are always whales going past in it. They're going somewhere. They've got the whole of it to go in and they come by here",
+          "top_m": 43.0,
+          "sources": [
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the hill's shape and size; the year"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vlamingh-head-light",
+            "phase": "light"
+          },
+          "caption": "you can see the sun come up out of the sea here, and then you turn round, and you can see it go down in the sea. You don't have to move. I moved a bit",
+          "top_m": 57.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vlamingh_Head_Lighthouse (built 1911 to 1912, the radar in the war, and the new light of 1969)",
+            "Builder's estimates: the cottages' places"
+          ]
+        },
+        {
+          "from": 1942,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vlamingh-head-light",
+            "phase": "radar"
+          },
+          "caption": "that's a thing for hearing aeroplanes before they've come. It's all string. A spider could've told them",
+          "top_m": 57.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vlamingh_Head_Lighthouse (built 1911 to 1912, the radar in the war, and the new light of 1969)",
+            "Builder's estimates: the radar's shape, its hut and the tents; the year"
+          ]
+        },
+        {
+          "from": 1969,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vlamingh-head-light",
+            "phase": "still"
+          },
+          "caption": "there's a new light down the road, so this one's stopped. The turtles have come up the beach to put their eggs in it. They do it at night, and they think nobody knows",
+          "top_m": 57.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vlamingh_Head_Lighthouse (built 1911 to 1912, the radar in the war, and the new light of 1969)",
+            "https://whc.unesco.org/en/list/1369",
+            "Builder's estimates: the turtles are drawn by day; where they come up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hamelin-pool-stromatolites",
+      "outside_city": true,
+      "rank": 2305,
+      "group": "hamelin-pool-stromatolites",
+      "name": "The Stromatolites, Hamelin Pool",
+      "category": "Natural landmarks",
+      "anchor": [
+        -26.4013,
+        114.16
+      ],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "hamelin-pool-stromatolites",
+            "phase": "quiet"
+          },
+          "caption": "they're stones, but they're being made, by somebody too small to see. Their family did it before there was anything else. Before legs. They made the air, and they've never mentioned it",
+          "top_m": 3.3,
+          "sources": [
+            "https://whc.unesco.org/en/list/578",
+            "Builder's estimates: each stone's place; the year"
+          ]
+        },
+        {
+          "from": 1884,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hamelin-pool-stromatolites",
+            "phase": "wire"
+          },
+          "caption": "there's a house here where a wire comes in at one side and goes out at the other, and somebody listens to it. The wool goes out to the boat on a cart. It goes over the stones. It'd be polite to go round",
+          "top_m": 9.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hamelin_Pool_Marine_Nature_Reserve (the telegraph station of 1884, and the living stromatolites found in 1956)",
+            "Builder's estimates: the house's look, the cart, and that the cart went this way. The marks of the carts can still be seen"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hamelin-pool-stromatolites",
+            "phase": "found"
+          },
+          "caption": "somebody's looked down. They thought there weren't any left alive, anywhere, not for millions of years, and there they are, in the shallow bit, blowing bubbles",
+          "top_m": 9.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hamelin_Pool_Marine_Nature_Reserve (the telegraph station of 1884, and the living stromatolites found in 1956)",
+            "Builder's estimates: who's looking, and the hammer and box"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hamelin-pool-stromatolites",
+            "phase": "walk"
+          },
+          "caption": "there's a path made of wood, so you can go and see them and not be on them. It's very good manners, for a path",
+          "top_m": 9.2,
+          "sources": [
+            "https://whc.unesco.org/en/list/578",
+            "Builder's estimates: the path's shape and its year; it was there before the storm of 2021"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hamelin-pool-stromatolites",
+            "phase": "storm"
+          },
+          "caption": "there was a storm, and it's undone the path, and it's shut. They're going to make another. The stones are all right. They've had weather before",
+          "top_m": 9.2,
+          "sources": [
+            "https://www.midwesttimes.com.au/news/midwest-times/hamelin-pool-boardwalk-remains-closed-as-nationals-wa-leader-calls-for-reopening-of-unique-tourist-attraction-c-22169822 (the storm of April 2021, and the boardwalk still shut in April 2026)",
+            "Builder's estimates: which pieces are gone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amedee-lighthouse",
+      "outside_city": true,
+      "rank": 2306,
+      "group": "amedee-lighthouse",
+      "name": "Amédée Lighthouse, New Caledonia",
+      "category": "Engineering landmarks",
+      "anchor": [
+        -22.47738,
+        166.46798
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          446,
+          316
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "amedee-lighthouse",
+            "phase": "quiet"
+          },
+          "caption": "there are snakes here with stripes, like socks. They live in the sea and come up for a lie down. They could be terribly dangerous, only it's warm",
+          "top_m": 15.2,
+          "sources": [
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: each tree and snake; the year"
+          ]
+        },
+        {
+          "from": 1865,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amedee-lighthouse",
+            "phase": "light"
+          },
+          "caption": "they stood it up in Paris first, for two years, to see if it would. Then they took it all to pieces and put it on a boat, and now it's got the right thing to look at",
+          "top_m": 57.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Am%C3%A9d%C3%A9e_Lighthouse (stood in Paris from 1862 to 1864, lit on 15 November 1865, 56 m, 247 steps, and nobody needed since 1985)",
+            "Builder's estimates: the keepers' houses, and the year of the first of them"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amedee-lighthouse",
+            "phase": "now"
+          },
+          "caption": "it's two hundred and forty-seven steps, and then you're as high as I am. People do it on purpose. Then they come down again and lie next to a snake",
+          "top_m": 57.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Am%C3%A9d%C3%A9e_Lighthouse (stood in Paris from 1862 to 1864, lit on 15 November 1865, 56 m, 247 steps, and nobody needed since 1985)",
+            "https://whc.unesco.org/en/list/1115",
+            "Builder's estimates: the boat, the jetty's shape and the parasols"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jellyfish-lake",
+      "outside_city": true,
+      "rank": 2307,
+      "group": "jellyfish-lake",
+      "name": "Jellyfish Lake, Palau",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.1612,
+        134.3762
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          762,
+          542
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "jellyfish-lake",
+            "phase": "quiet"
+          },
+          "caption": "the sea came in through a crack, and it can't get out, and nor can they. There isn't anybody in here who eats jellyfish. So they've forgotten how to sting. They go across after the sun every morning, all of them, and in the afternoon they come back",
+          "top_m": 58.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jellyfish_Lake (460 by 160 m, 12,000 years old, none left at the end of 1998, back in 2000, and full in May 2012)",
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the hills' height; that they can't sting isn't quite so: it's a very small sting; the year"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jellyfish-lake",
+            "phase": "swim"
+          },
+          "caption": "you can get in with them. It's like being in a bowl of soft lamps. You mustn't splash, because they haven't got any bones to be brave with",
+          "top_m": 58.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jellyfish_Lake (460 by 160 m, 12,000 years old, none left at the end of 1998, back in 2000, and full in May 2012)",
+            "Builder's estimates: the dock and the steps' look; the year"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jellyfish-lake",
+            "phase": "back"
+          },
+          "caption": "one year it got too warm, and there weren't any. Not one. Everybody was very quiet. Then somebody saw one, and it was about as big as a penny. There are millions now",
+          "top_m": 58.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jellyfish_Lake (460 by 160 m, 12,000 years old, none left at the end of 1998, back in 2000, and full in May 2012)",
+            "https://whc.unesco.org/en/list/1386",
+            "Builder's estimates: how many are drawn: a few hundred. They went in 1998, and the lake was full again by 2012; there were few again for a time after 2016"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-tegano-catalina",
+      "outside_city": true,
+      "rank": 2308,
+      "group": "lake-tegano-catalina",
+      "name": "Lake Tegano, East Rennell",
+      "category": "Natural landmarks",
+      "anchor": [
+        -11.742,
+        160.4327
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lake-tegano-catalina",
+            "phase": "quiet"
+          },
+          "caption": "it's a lake on top of an island, and the lake's got islands in. I expect one of those has got a puddle",
+          "top_m": 33.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Tegano (the people, the eight Catalinas sunk at the end of the war, and the sea snake)",
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the shore's and the islets' shapes; the year"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lake-tegano-catalina",
+            "phase": "village"
+          },
+          "caption": "people have come, in canoes, from a very long way off. They had a whole sea to stop in, and they've picked the wet bit in the middle of the dry bit",
+          "top_m": 33.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Tegano (the people, the eight Catalinas sunk at the end of the war, and the sea snake)",
+            "Builder's estimates: the houses' look; the year, and that the village was on this spot"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-tegano-catalina",
+            "phase": "sunk"
+          },
+          "caption": "there were aeroplanes here that were boats, for the war, and it's stopped, so they've made holes in them and let go. You can see the shape, if there's no wind. I flew over one, and it was like having a very old shadow",
+          "top_m": 33.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Tegano (the people, the eight Catalinas sunk at the end of the war, and the sea snake)",
+            "Builder's estimates: where they lie, and how well they can be seen; three of the eight are drawn"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-tegano-catalina",
+            "phase": "boat"
+          },
+          "caption": "you can go and look down at them. There's a snake here with stripes that isn't anywhere else in the world, and it lives in the cockpit. I made that up. It could, though",
+          "top_m": 33.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Tegano (the people, the eight Catalinas sunk at the end of the war, and the sea snake)",
+            "https://whc.unesco.org/en/list/854",
+            "Builder's estimates: the boat, and the snake's place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kanton-lagoon",
+      "outside_city": true,
+      "rank": 2309,
+      "group": "kanton-lagoon",
+      "name": "Kanton, the Phoenix Islands",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -2.80813,
+        -171.71447
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          462,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kanton-lagoon",
+            "phase": "quiet"
+          },
+          "caption": "it's an island like a bracelet. There's sea on the outside, and there's sea on the inside, and there's about as much island as you'd need to stand on",
+          "top_m": 15.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Canton_Island (the airport, the hotel, the President Taylor aground in 1942, the last flight in 1965, and about 40 people)",
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the shore's shape; the year"
+          ]
+        },
+        {
+          "from": 1946,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kanton-lagoon",
+            "phase": "strip"
+          },
+          "caption": "the aeroplanes stop here for a drink, halfway across. The first ones floated. These ones have got wheels. There's a hotel, and there's a big ship over there that turned the wrong way in the war and has decided to stay",
+          "top_m": 27.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Canton_Island (the airport, the hotel, the President Taylor aground in 1942, the last flight in 1965, and about 40 people)",
+            "Builder's estimates: the aeroplane, the hotel's size and look, and the runway, which is brought nearer the lagoon; the ship lay near the way in, not here"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kanton-lagoon",
+            "phase": "left"
+          },
+          "caption": "the aeroplanes can go all the way now without stopping, so they don't. Somebody's left the hotel out in the rain. About forty people live here, and they've got the whole of the sea, and it's one of the biggest looked-after bits there is",
+          "top_m": 15.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Canton_Island (the airport, the hotel, the President Taylor aground in 1942, the last flight in 1965, and about 40 people)",
+            "https://whc.unesco.org/en/list/1325",
+            "Builder's estimates: the houses, and how much of the hotel's left; the listing was in 2010"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tubbataha-ranger-station",
+      "outside_city": true,
+      "rank": 2310,
+      "group": "tubbataha-ranger-station",
+      "name": "The Rangers, Tubbataha",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        8.8518,
+        119.9176
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          538,
+          446
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tubbataha-ranger-station",
+            "phase": "quiet"
+          },
+          "caption": "it's just enough sand for everybody to stand on, and everybody is. If one more comes there's a row",
+          "top_m": 28.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tubbataha_Reefs_Natural_Park (the park of 1988, the tent, the wooden house of 1996 and the one that followed)",
+            "Builder's estimates: the sand's shape and each bird; the year"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tubbataha-ranger-station",
+            "phase": "tent"
+          },
+          "caption": "there are some people who look after it. They live in a tent. It's a hundred miles to the shop, and the birds walk in and look at the beds",
+          "top_m": 28.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tubbataha_Reefs_Natural_Park (the park of 1988, the tent, the wooden house of 1996 and the one that followed)",
+            "http://tubbatahareefs.org/law-enforcement/ (the rangers' tent, the wooden house, and the one of styrofoam and concrete)",
+            "Builder's estimates: the tent, the flag and the boat"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tubbataha-ranger-station",
+            "phase": "station"
+          },
+          "caption": "they've got a house now, on legs, standing in the sea. It's got a balcony all round, and all of it's a sea view. If anybody comes who shouldn't, they go out in the orange boat and say so",
+          "top_m": 28.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tubbataha_Reefs_Natural_Park (the park of 1988, the tent, the wooden house of 1996 and the one that followed)",
+            "http://tubbatahareefs.org/law-enforcement/ (the rangers' tent, the wooden house, and the one of styrofoam and concrete)",
+            "https://whc.unesco.org/en/list/653",
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the house's look and its year; the wooden one of 1996 came between. A new station is being built"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aldabra-tortoises",
+      "outside_city": true,
+      "rank": 2311,
+      "group": "aldabra-tortoises",
+      "name": "The Tortoises, Aldabra",
+      "category": "Natural landmarks",
+      "anchor": [
+        -9.40216,
+        46.2065
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40,
+        "height_m": 0.6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "aldabra-tortoises",
+            "phase": "quiet"
+          },
+          "caption": "I said good morning to one, and I waited, and it was going to say something. I had to go in the end. I think it still is",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aldabra (the settlement of 1888, the tortoises nearly gone by 1900 and about 100,000 now, the station of 1971, and the airfield that wasn't built)",
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: each tortoise and tree; the year"
+          ]
+        },
+        {
+          "from": 1888,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aldabra-tortoises",
+            "phase": "camp"
+          },
+          "caption": "ships like them, because you can put one upside down in the bottom of a boat and it keeps. There aren't many left now. I don't want to do this one",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aldabra (the settlement of 1888, the tortoises nearly gone by 1900 and about 100,000 now, the station of 1971, and the airfield that wasn't built)",
+            "Builder's estimates: the houses, and how many tortoises; ships had been taking them long before this"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aldabra-tortoises",
+            "phase": "science"
+          },
+          "caption": "somebody was going to put an airfield here, and somebody else said, you can't, there's somebody standing on it. So they didn't. There are a hundred thousand now. They've got all the shade, and they take turns, but it's a very slow turn",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aldabra (the settlement of 1888, the tortoises nearly gone by 1900 and about 100,000 now, the station of 1971, and the airfield that wasn't built)",
+            "https://whc.unesco.org/en/list/185",
+            "Builder's estimates: the station's houses and their places, and how many are drawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vallee-de-mai",
+      "outside_city": true,
+      "rank": 2312,
+      "group": "vallee-de-mai",
+      "name": "Vallée de Mai",
+      "category": "Natural landmarks",
+      "anchor": [
+        -4.3317,
+        55.7401
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "vallee-de-mai",
+            "phase": "quiet"
+          },
+          "caption": "the leaves are as big as a boat, and when it rains they're all drums. Every so often there's a bump. That's a seed. It's the biggest there is, and it's shaped like somebody's bottom, and nobody's said",
+          "top_m": 45.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vall%C3%A9e_de_Mai (Gordon's visit in 1881, the reserve of 1966, the palms' height, the nut's weight and the black parrots)",
+            "Builder's estimates: each palm, the stream and the valley's shape; the year"
+          ]
+        },
+        {
+          "from": 1881,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vallee-de-mai",
+            "phase": "eden"
+          },
+          "caption": "that's General Gordon, and he's worked it out. This is the Garden of Eden, and that's the tree. He's got a map. The black parrot's not saying anything, but it isn't in the Bible, so it's worried",
+          "top_m": 45.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vall%C3%A9e_de_Mai (Gordon's visit in 1881, the reserve of 1966, the palms' height, the nut's weight and the black parrots)",
+            "Builder's estimates: the table, the map and who's with the General"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vallee-de-mai",
+            "phase": "path"
+          },
+          "caption": "there's a path, and you've got to stay on it, partly because of the plants and partly because of the seeds. They weigh as much as you do, and they don't shout",
+          "top_m": 45.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vall%C3%A9e_de_Mai (Gordon's visit in 1881, the reserve of 1966, the palms' height, the nut's weight and the black parrots)",
+            "https://whc.unesco.org/en/list/261",
+            "Builder's estimates: the path's way and the shelter; the heaviest nut weighs about as much as a child of twelve"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sanganeb-lighthouse",
+      "outside_city": true,
+      "rank": 2313,
+      "group": "sanganeb-lighthouse",
+      "name": "Sanganeb Lighthouse",
+      "category": "Engineering landmarks",
+      "anchor": [
+        19.72339,
+        37.44233
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          432
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sanganeb-lighthouse",
+            "phase": "quiet"
+          },
+          "caption": "it's a wall that comes up from the very bottom, half a mile, and stops just before it's an island. It's all different colours, and nobody can see it but the fish. I don't think they've noticed",
+          "top_m": 0.2,
+          "sources": [
+            "Map data of OpenStreetMap (the place)",
+            "Builder's estimates: the reef's shape is drawn a good deal smaller; the year"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanganeb-lighthouse",
+            "phase": "iron"
+          },
+          "caption": "there isn't any land, so they've made a piece, about as big as a tennis court, and stood a tower on it made of holes. There are two paths going out into the sea. They don't go anywhere. That's where you get off",
+          "top_m": 53.6,
+          "sources": [
+            "https://wtreportage.net/reportage/168 (the steel tower of 1906, the concrete one of 1955, its 268 steps, and the people who keep it)",
+            "Builder's estimates: the tower's bracing, height and colour, and whether both jetties were there"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanganeb-lighthouse",
+            "phase": "tower"
+          },
+          "caption": "this one's solid. It's two hundred and sixty-eight steps, and at the top there's a man making tea. He's got a lamp as big as a wardrobe",
+          "top_m": 53.8,
+          "sources": [
+            "https://wtreportage.net/reportage/168 (the steel tower of 1906, the concrete one of 1955, its 268 steps, and the people who keep it)",
+            "Builder's estimates: the tower's exact shape, and what's at the top; another page gives 1964"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanganeb-lighthouse",
+            "phase": "park"
+          },
+          "caption": "people come to look at the fish, and the fish come to look at the people. The man at the top's still there. He says you can come up. He'd like it",
+          "top_m": 53.8,
+          "sources": [
+            "https://wtreportage.net/reportage/168 (the steel tower of 1906, the concrete one of 1955, its 268 steps, and the people who keep it)",
+            "https://whc.unesco.org/en/list/262",
+            "Builder's estimates: the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "socotra-dragon-trees",
+      "outside_city": true,
+      "rank": 2314,
+      "group": "socotra-dragon-trees",
+      "name": "The Dragon Trees, Socotra",
+      "category": "Natural landmarks",
+      "anchor": [
+        12.475,
+        54.02
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "socotra-dragon-trees",
+            "phase": "quiet"
+          },
+          "caption": "they're trees that have been blown inside out, like umbrellas. It's so they can drink the fog. They hold up all their fingers, and the fog comes by, and it drips down",
+          "top_m": 19.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dracaena_cinnabari (its height and crown, the red resin, the goats, and the young trees behind fences)",
+            "Builder's estimates: each tree, and the edge of the valley; the year"
+          ]
+        },
+        {
+          "from": 50,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "socotra-dragon-trees",
+            "phase": "resin"
+          },
+          "caption": "if you ask it with a knife, it bleeds, and it's red. People come from Rome for it. It's for painting, and for when you've cut yourself. They say it's a dragon's. I had a good look round",
+          "top_m": 19.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dracaena_cinnabari (its height and crown, the red resin, the goats, and the young trees behind fences)",
+            "Builder's estimates: who's gathering, their basket, and the year"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "socotra-dragon-trees",
+            "phase": "fence"
+          },
+          "caption": "all the trees here are old. There aren't any children, because the goats eat them. The baby trees, I mean. So they've got a fence, and there are some very small ones in it, about as high as a teapot. They'll be umbrellas in five hundred years",
+          "top_m": 19.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dracaena_cinnabari (its height and crown, the red resin, the goats, and the young trees behind fences)",
+            "https://whc.unesco.org/en/list/1263",
+            "Builder's estimates: the fence's place and year, how many young trees, and how long they take"
+          ]
+        }
+      ]
     }
   ]
 }

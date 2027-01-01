@@ -4024,6 +4024,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The peak's place is real. Its shape and lean are guesses, and it stands about 250 m above the ground here. The fort is moved here from further along the shore.
 
+### Low Isles, Great Barrier Reef (rank 2303)
+
+* The light's place, height and dates are real. The cottages' look, the trees and the expedition's hut and tents are guesses. The helmet of 1928 is drawn as a bucket.
+
+### Vlamingh Head, Ningaloo (rank 2304)
+
+* The place and dates are real. The hill's shape is a guess, and so are the cottages' places and the radar's shape. The turtles come up at night, not by day as here.
+
+### The Stromatolites, Hamelin Pool (rank 2305)
+
+* The shore's line is turned to match the map. The stones are drawn one by one where they might be. The year of the boardwalk isn't known: 1991 is the year of the listing. Which pieces the storm of 2021 took is a guess.
+
+### Amédée Lighthouse, New Caledonia (rank 2306)
+
+* The tower's height and dates are real. The keepers' houses, the jetty's shape and the boat are guesses.
+
+### Jellyfish Lake, Palau (rank 2307)
+
+* The lake's outline is the mapped one. The hills' height is a guess. A few hundred jellyfish stand for millions. The caption says they can't sting; they can, a very little. The year swimmers first came is a guess. After 2016 there were few again for a time, which isn't shown.
+
+### Lake Tegano, East Rennell (rank 2308)
+
+* Eight aeroplanes were sunk and three are drawn, as pale shapes under the water. Where they lie, the village and the year 1400 are guesses.
+
+### Kanton, the Phoenix Islands (rank 2309)
+
+* The hotel, the runway and the aeroplane are drawn closer together than they were. The President Taylor lay near the way into the lagoon, not on this shore. Flying boats came for only a year or two, between two of the dates the game stops at, so they aren't shown.
+
+### The Rangers, Tubbataha (rank 2310)
+
+* The station's place and size are real, and the sandbank is moved nearer to it. The house's year is a guess: a wooden one of 1996 came first. A new station is being built and isn't shown.
+
+### The Tortoises, Aldabra (rank 2311)
+
+* The place of the research station is real. Its houses' look, and how many tortoises there were at each date, are guesses. Ships had been taking them long before 1888.
+
+### Vallée de Mai (rank 2312)
+
+* The valley's shape, the path and the shelter are guesses. General Gordon's map and table are made up; his visit and what he thought are real.
+
+### Sanganeb Lighthouse (rank 2313)
+
+* The reef is drawn much smaller than it is. The steel tower's bracing, height and colour are guesses. One page gives 1955 for the concrete tower, another 1964.
+
+### The Dragon Trees, Socotra (rank 2314)
+
+* Each tree's place is a guess, and so are the year 50 for the resin trade and the place and year of the fence.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
