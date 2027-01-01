@@ -894,6 +894,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1790 | Silver Mine, Tarnowskie Góry, 50.42544, 18.84969 | At 1820 to 1974 a brick engine house with a smoking chimney and a beam over a shaft. From 1991 a pale house with a steel winding tower, three old engines and a small train on a ring. |
 | 1791 | Flint Mines, Krzemionki, 50.9712, 21.4945 | At the stops between 3900 and 1600 BCE white rings of chalk round dark pits, with reed roofs, two huts and small people. Later a wood with shallow dents and a hut. |
 | 1792 | Insurance Building, Gdynia, 54.519845, 18.534957 | From 1950 a pale office block with bands of windows, a dark ground floor, two round ends and a flagpole. |
+| 1793 | St Michael's, Dębno, 49.466481, 20.212004 | At 1526 and 1600 a brown wooden church with a steep roof and a tower with a tent for a top. From 1655 a wide bell room on the tower and a sharp spire on that. |
+| 1794 | St George's, Drohobych, 49.347767, 23.499338 | From 1728 a dark wooden church of three towers with onion domes, and a tall bell tower with a gallery beside it. |
+| 1795 | Wooden Church, Hronsek, 48.648967, 19.154834 | From 1728 a wooden church like a cross with windows in two rows and a gold cockerel on one gable, and a small bell tower beside it. |
+| 1796 | Wooden Church, Șurdești, 47.596992, 23.764635 | From 1728 a tiny wooden church with a very tall needle of a tower and four small spires at its foot. From 1857 a porch of two floors. |
+| 1797 | Town Hall, Bardejov, 49.292656, 21.275766 | From 1526 a pale house with a steep red roof between two stepped gables, a clock, and a knight on the top. |
+| 1798 | Spiš Castle, 48.999445, 20.767373 | At 1200 one fat round tower on a rock. At 1350 a slim tower, a palace and a wall round the top. At 1450 to 1776 two walled yards below, with huts. From 1820 a ruin of pale walls round a tower. |
+| 1799 | New Castle, Banská Štiavnica, 48.455766, 18.896161 | At 1600 and 1655 a tall white house with two round corners and a small bell turret. From 1728 four round corners. |
+| 1800 | Vlkolínec, 49.039296, 19.278497 | At 1776 to 1857 brown log houses round a wooden bell tower. From 1900 the same houses in pink, blue, yellow and white, with a well. |
+| 1801 | Korniakt Tower, Lviv, 49.842128, 24.034463 | At 1600 a grey tower of three floors with a green tent. At 1655 a church with three green domes beside it. From 1728 a fourth floor and a green cap with corner spikes. |
+| 1802 | Metropolitans' Residence, Chernivtsi, 48.296779, 25.924443 | From 1900 three red brick buildings round a garden, with striped roofs of many colours, a church with green domes and a clock tower. |
+| 1803 | Stud Farm, Kladruby nad Labem, 50.057802, 15.485216 | At 1776 and 1820 a long yellow house and a long stable with a ring of horses between. From 1857 stables round two yards, a green clock tower, and white horses with one black one. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

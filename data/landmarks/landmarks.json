@@ -233134,6 +233134,940 @@
           ]
         }
       ]
+    },
+    {
+      "id": "debno-church",
+      "rank": 1793,
+      "group": "debno-church",
+      "name": "St Michael's, Dębno",
+      "category": "Religious buildings",
+      "anchor": [
+        49.466481,
+        20.212004
+      ],
+      "yaw_deg": 95.4,
+      "footprint": {
+        "rect": [
+          46,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1490,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "debno-church",
+            "phase": "first"
+          },
+          "caption": "all wood and not one nail. A fly could take it apart, if it had a very long weekend",
+          "top_m": 19.6,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/poland/debno-podhalanskie-church/ (the second half of the 15th century; larch and fir without nails; one shingle roof over nave and choir; the tower's top of 1601)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the first tower's roof"
+          ]
+        },
+        {
+          "from": 1601,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "debno-church",
+            "phase": "now"
+          },
+          "caption": "they've put a room on top for the bells, and it's too big for the tower. I like it",
+          "top_m": 26.2,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/poland/debno-podhalanskie-church/ (the second half of the 15th century; larch and fir without nails; one shingle roof over nave and choir; the tower's top of 1601)",
+            "https://whc.unesco.org/en/list/1053",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the walk round it; the little turret"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drohobych-st-george",
+      "rank": 1794,
+      "group": "drohobych-st-george",
+      "name": "St George's, Drohobych",
+      "category": "Religious buildings",
+      "anchor": [
+        49.347767,
+        23.499338
+      ],
+      "yaw_deg": 99.7,
+      "footprint": {
+        "rect": [
+          70,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1678,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "drohobych-st-george",
+            "phase": "now"
+          },
+          "caption": "it came here on carts from another village. They paid for it in salt, people say",
+          "top_m": 29.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/st-georges-church-drohobych/ (moved in 1656; three big and two small bulbs; the gallery round it; the bell tower of 1678, 7.5 m square at the foot and 27 m high with its cross)",
+            "https://woodenroute.ekarpaty.com/en/czerkva-svyatogo-yuriya/ (from the village of Nadiiv, about 1657)",
+            "https://whc.unesco.org/en/list/1424",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the church's heights; the bell tower's place; the story of the salt; the top of the bell tower, which is a little younger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hronsek-church",
+      "rank": 1795,
+      "group": "hronsek-church",
+      "name": "Wooden Church, Hronsek",
+      "category": "Religious buildings",
+      "anchor": [
+        48.648967,
+        19.154834
+      ],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [
+          104,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1726,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hronsek-church",
+            "phase": "now"
+          },
+          "caption": "no tower allowed, so the bells live in a shed. The cockerel on the roof looks very pleased",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wooden_articular_church_of_Hronsek (October 1725 to autumn 1726; arms of 23 and 18 m; 8 m high; 30 windows; oak crosses on three gables and a cockerel on the fourth)",
+            "https://www.ancient-history-sites.com/?p=202724 (five doors; the bell tower of 1726 with a tent roof and a bulb)",
+            "https://whc.unesco.org/en/list/1273",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof's height; the bell tower's place and size; which gable has the cockerel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "surdesti-church",
+      "rank": 1796,
+      "group": "surdesti-church",
+      "name": "Wooden Church, Șurdești",
+      "category": "Religious buildings",
+      "anchor": [
+        47.596992,
+        23.764635
+      ],
+      "yaw_deg": 71,
+      "footprint": {
+        "rect": [
+          46,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1721,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "surdesti-church",
+            "phase": "first"
+          },
+          "caption": "a tiny church with a roof like a needle. I went all the way up and I had to sit down twice",
+          "top_m": 54.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Archangels_Michael_and_Gabriel,_%C8%98urde%C8%99ti (1721)",
+            "https://www.visitmaramures.ro/en/places/paccisvt1ee2rq (Macarie the carpenter; the tower 54 m; the porch with two rows of arches of the 19th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' and roof's heights; the four small spires; the date, for which another source has the middle of the century"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "surdesti-church",
+            "phase": "now"
+          },
+          "caption": "there's a porch on the porch now",
+          "top_m": 54.1,
+          "sources": [
+            "https://www.visitmaramures.ro/en/places/paccisvt1ee2rq (Macarie the carpenter; the tower 54 m; the porch with two rows of arches of the 19th century)",
+            "https://whc.unesco.org/en/list/904",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the arches; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bardejov-town-hall",
+      "rank": 1797,
+      "group": "bardejov-town-hall",
+      "name": "Town Hall, Bardejov",
+      "category": "government & civic",
+      "anchor": [
+        49.292656,
+        21.275766
+      ],
+      "yaw_deg": 176,
+      "footprint": {
+        "rect": [
+          44,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1509,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bardejov-town-hall",
+            "phase": "now"
+          },
+          "caption": "there's a knight on the roof with an axe on a stick. He's been cross about something for 500 years",
+          "top_m": 25.1,
+          "sources": [
+            "https://www.regionsaris.sk/en/historia/mestska-radnica-bardejov/ (two floors; the knight Roland of about 1509, of copper since 1641; the clock and painted arms on the south gable; the porch on the east side)",
+            "https://en.wikipedia.org/wiki/Bardejov (the town hall of 1505, Gothic below and Renaissance above)",
+            "https://whc.unesco.org/en/list/973",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the gables' shape; the windows' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spis-castle",
+      "outside_city": true,
+      "rank": 1798,
+      "group": "spis-castle",
+      "name": "Spiš Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        48.999445,
+        20.767373
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          252,
+          434
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true,
+        "height_m": 534
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            200,
+            -180,
+            546.4,
+            350
+          ],
+          [
+            -140,
+            -60,
+            534.0,
+            270
+          ],
+          [
+            20,
+            120,
+            534.0,
+            150
+          ],
+          [
+            220,
+            -400,
+            577.7,
+            200
+          ],
+          [
+            400,
+            -260,
+            562.8,
+            150
+          ],
+          [
+            120,
+            60,
+            534.0,
+            110
+          ],
+          [
+            40,
+            -480,
+            527.8,
+            150
+          ],
+          [
+            380,
+            -120,
+            563.1,
+            200
+          ],
+          [
+            -100,
+            120,
+            534.0,
+            80
+          ],
+          [
+            220,
+            20,
+            547.0,
+            80
+          ],
+          [
+            20,
+            0,
+            534.0,
+            200
+          ],
+          [
+            300,
+            -320,
+            584.4,
+            110
+          ],
+          [
+            -80,
+            -180,
+            534.0,
+            110
+          ],
+          [
+            -40,
+            160,
+            534.0,
+            60
+          ],
+          [
+            -140,
+            60,
+            534.0,
+            60
+          ],
+          [
+            40,
+            -380,
+            533.8,
+            110
+          ],
+          [
+            100,
+            140,
+            534.0,
+            45
+          ],
+          [
+            20,
+            180,
+            534.0,
+            45
+          ],
+          [
+            280,
+            40,
+            526.7,
+            45
+          ],
+          [
+            0,
+            -180,
+            534.0,
+            60
+          ],
+          [
+            380,
+            -380,
+            534.5,
+            60
+          ],
+          [
+            140,
+            -480,
+            548.3,
+            80
+          ],
+          [
+            -140,
+            100,
+            534.0,
+            45
+          ],
+          [
+            140,
+            100,
+            534.0,
+            45
+          ],
+          [
+            60,
+            160,
+            534.0,
+            45
+          ],
+          [
+            -80,
+            60,
+            534.0,
+            110
+          ],
+          [
+            -180,
+            20,
+            534.0,
+            45
+          ],
+          [
+            280,
+            -400,
+            585.1,
+            60
+          ],
+          [
+            -140,
+            -260,
+            507.8,
+            60
+          ],
+          [
+            0,
+            -120,
+            534.0,
+            110
+          ],
+          [
+            220,
+            -60,
+            543.9,
+            60
+          ],
+          [
+            -20,
+            180,
+            534.0,
+            45
+          ],
+          [
+            160,
+            -20,
+            534.0,
+            110
+          ],
+          [
+            260,
+            -300,
+            589.6,
+            60
+          ],
+          [
+            520,
+            -180,
+            514.4,
+            60
+          ],
+          [
+            360,
+            -220,
+            570.9,
+            80
+          ],
+          [
+            260,
+            -240,
+            570.3,
+            45
+          ],
+          [
+            320,
+            40,
+            517.0,
+            45
+          ],
+          [
+            140,
+            -560,
+            501.8,
+            45
+          ],
+          [
+            340,
+            -400,
+            550.0,
+            45
+          ],
+          [
+            -60,
+            -380,
+            493.8,
+            80
+          ],
+          [
+            260,
+            40,
+            533.5,
+            45
+          ],
+          [
+            160,
+            -460,
+            561.3,
+            45
+          ],
+          [
+            420,
+            -420,
+            495.8,
+            45
+          ],
+          [
+            -200,
+            -260,
+            496.2,
+            60
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1170,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "spis-castle",
+            "phase": "keep"
+          },
+          "caption": "one very fat round tower on a rock. The rock's wobbling. I wouldn't stand there",
+          "top_m": 47.3,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/slovakia/spisske-podhradie-spis-castle/ (the first keep, 22.5 m across with walls 4 m thick, of the second half of the 12th century; the second keep and the palace of the first half of the 13th; the middle yard of 1370 to 1380; the lower yard of the first half of the 15th century, 285 m long; the fire of 1780)",
+            "https://en.wikipedia.org/wiki/Spi%C5%A1_Castle (first named in 1120; about four hectares; the late Gothic chapel of about 1470)",
+            "Builder's estimates: the year; the tower's height; the rock's shape"
+          ]
+        },
+        {
+          "from": 1240,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "spis-castle",
+            "phase": "palace"
+          },
+          "caption": "the fat one fell down. So here's a thin one, and a house with double windows",
+          "top_m": 56.0,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/slovakia/spisske-podhradie-spis-castle/ (the first keep, 22.5 m across with walls 4 m thick, of the second half of the 12th century; the second keep and the palace of the first half of the 13th; the middle yard of 1370 to 1380; the lower yard of the first half of the 15th century, 285 m long; the fire of 1780)",
+            "https://en.wikipedia.org/wiki/Spi%C5%A1_Castle (first named in 1120; about four hectares; the late Gothic chapel of about 1470)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the wall round the top"
+          ]
+        },
+        {
+          "from": 1440,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "spis-castle",
+            "phase": "wards"
+          },
+          "caption": "they keep adding yards. You could lose a whole army in here, and I think they have",
+          "top_m": 56.0,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/slovakia/spisske-podhradie-spis-castle/ (the first keep, 22.5 m across with walls 4 m thick, of the second half of the 12th century; the second keep and the palace of the first half of the 13th; the middle yard of 1370 to 1380; the lower yard of the first half of the 15th century, 285 m long; the fire of 1780)",
+            "https://en.wikipedia.org/wiki/Spi%C5%A1_Castle (first named in 1120; about four hectares; the late Gothic chapel of about 1470)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the roofs; the huts; the walls' heights; the late wings, some of which came after 1470"
+          ]
+        },
+        {
+          "from": 1780,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "spis-castle",
+            "phase": "ruin"
+          },
+          "caption": "it burned down and everybody left. Now it's sheep, crows and me",
+          "top_m": 47.1,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/slovakia/spisske-podhradie-spis-castle/ (the first keep, 22.5 m across with walls 4 m thick, of the second half of the 12th century; the second keep and the palace of the first half of the 13th; the middle yard of 1370 to 1380; the lower yard of the first half of the 15th century, 285 m long; the fire of 1780)",
+            "https://en.wikipedia.org/wiki/Spi%C5%A1_Castle (first named in 1120; about four hectares; the late Gothic chapel of about 1470)",
+            "https://whc.unesco.org/en/list/620",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much is left of each wall; the rock's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "banska-stiavnica-new-castle",
+      "rank": 1799,
+      "group": "banska-stiavnica-new-castle",
+      "name": "New Castle, Banská Štiavnica",
+      "category": "Historic fortresses",
+      "anchor": [
+        48.455766,
+        18.896161
+      ],
+      "yaw_deg": 132,
+      "footprint": {
+        "rect": [
+          40,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1571,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "banska-stiavnica-new-castle",
+            "phase": "first"
+          },
+          "caption": "a man up there blows a trumpet every quarter of an hour, all night. Nobody sleeps, but they're never late",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nov%C3%BD_z%C3%A1mok (built from 1564 to 1571; six floors; a trumpet gave the time every quarter of an hour)",
+            "https://medievalheritage.eu/en/main-page/heritage/slovakia/banska-stiavnica-new-castle (two of the round corners are as old as the tower, two are of the 17th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the roofs; the colour"
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "banska-stiavnica-new-castle",
+            "phase": "now"
+          },
+          "caption": "it had two round corners. Now it's got four, so it can't fall over",
+          "top_m": 35.0,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/slovakia/banska-stiavnica-new-castle (two of the round corners are as old as the tower, two are of the 17th century)",
+            "https://en.wikipedia.org/wiki/Nov%C3%BD_z%C3%A1mok (built from 1564 to 1571; six floors; a trumpet gave the time every quarter of an hour)",
+            "https://whc.unesco.org/en/list/618",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the roofs; the colour"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vlkolinec-village",
+      "rank": 1800,
+      "group": "vlkolinec-village",
+      "name": "Vlkolínec",
+      "category": "Vernacular architecture",
+      "anchor": [
+        49.039296,
+        19.278497
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          64,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1770,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vlkolinec-village",
+            "phase": "timber"
+          },
+          "caption": "a bell on a wooden box. It rings for dinner, for fires and for lost sheep",
+          "top_m": 12.8,
+          "sources": [
+            "https://www.vlkolinec.sk/en/?p=5258 (the bell tower of 1770, of logs on a foot of stone, with shingle walls; the well of 1860)",
+            "https://en.wikipedia.org/wiki/Vlkol%C3%ADnec (more than 45 log houses)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' heights and look; the bell tower's height; what the bell rings for"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vlkolinec-village",
+            "phase": "now"
+          },
+          "caption": "there's a well now, 12 m deep, and the houses are pink and blue. Like a row of ice creams",
+          "top_m": 12.8,
+          "sources": [
+            "https://www.vlkolinec.sk/en/?p=5258 (the bell tower of 1770, of logs on a foot of stone, with shingle walls; the well of 1860)",
+            "https://en.wikipedia.org/wiki/Vlkol%C3%ADnec (more than 45 log houses)",
+            "https://whc.unesco.org/en/list/622",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: when the houses were painted; which house has which colour; the brook's gutter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lviv-korniakt-tower",
+      "rank": 1801,
+      "group": "lviv-korniakt-tower",
+      "name": "Korniakt Tower, Lviv",
+      "category": "Religious buildings",
+      "anchor": [
+        49.842128,
+        24.034463
+      ],
+      "yaw_deg": 71,
+      "footprint": {
+        "rect": [
+          52,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1578,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lviv-korniakt-tower",
+            "phase": "tower"
+          },
+          "caption": "a man who sells wine paid for all of this. It must be very good wine",
+          "top_m": 46.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dormition_Church,_Lviv (the tower of 1571 to 1578 by Piotr Barbon; the chapel of 1574 to 1591; the church of 1591 to 1629; the tower raised to 65 m after the fire of 1695)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first top; the chapel's caps; the floors' heights"
+          ]
+        },
+        {
+          "from": 1629,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lviv-korniakt-tower",
+            "phase": "church"
+          },
+          "caption": "now the tower's got a church to go with it",
+          "top_m": 46.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dormition_Church,_Lviv (the tower of 1571 to 1578 by Piotr Barbon; the chapel of 1574 to 1591; the church of 1591 to 1629; the tower raised to 65 m after the fire of 1695)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the church's heights and domes"
+          ]
+        },
+        {
+          "from": 1695,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lviv-korniakt-tower",
+            "phase": "now"
+          },
+          "caption": "it burned, so they gave it one more floor and a fancy hat. 65 m! I can see my house",
+          "top_m": 65.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dormition_Church,_Lviv (the tower of 1571 to 1578 by Piotr Barbon; the chapel of 1574 to 1591; the church of 1591 to 1629; the tower raised to 65 m after the fire of 1695)",
+            "https://whc.unesco.org/en/list/865",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the cap's shape; the floors' heights; the church's heights and domes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chernivtsi-residence",
+      "rank": 1802,
+      "group": "chernivtsi-residence",
+      "name": "Metropolitans' Residence, Chernivtsi",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        48.296779,
+        25.924443
+      ],
+      "yaw_deg": 143,
+      "footprint": {
+        "rect": [
+          148,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1882,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chernivtsi-residence",
+            "phase": "now"
+          },
+          "caption": "somebody's knitted the roofs! I'm sure of it. It's the biggest jumper in the world",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Residence_of_Bukovinian_and_Dalmatian_Metropolitans (built from 1864 to 1882 by Josef Hl%C3%A1vka; round a yard of about 100 by 70 m; the clock tower with Stars of David)",
+            "https://whc.unesco.org/en/list/1330",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the roofs' pattern; the domes; the gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kladruby-stud-farm",
+      "rank": 1803,
+      "group": "kladruby-stud-farm",
+      "name": "Stud Farm, Kladruby nad Labem",
+      "category": "Historic buildings",
+      "anchor": [
+        50.057802,
+        15.485216
+      ],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [
+          174,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1770,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kladruby-stud-farm",
+            "phase": "first"
+          },
+          "caption": "horses for the emperor. They've got huge noses and they know it",
+          "top_m": 23.8,
+          "sources": [
+            "https://www.nhkladruby.cz/en/history (an imperial stud since 1579; burned in 1757; built again in 1770; new stables in 1844; white horses for the court and black ones for the clergy)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which wings stood; the heights; the church's tower"
+          ]
+        },
+        {
+          "from": 1844,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kladruby-stud-farm",
+            "phase": "now"
+          },
+          "caption": "new stables! The white ones pull kings and the black ones pull bishops. I'm staying at this end",
+          "top_m": 23.8,
+          "sources": [
+            "https://www.nhkladruby.cz/en/history (an imperial stud since 1579; burned in 1757; built again in 1770; new stables in 1844; white horses for the court and black ones for the clergy)",
+            "https://whc.unesco.org/en/list/1589",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the yards inside the stables; the ring with the horses"
+          ]
+        }
+      ]
     }
   ]
 }

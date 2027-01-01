@@ -3398,6 +3398,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for the whole of the new town centre of the 1920s and 1930s. The heights, the flagpole and the number of windows are guesses.
 
+### St Michael's, Dębno (rank 1793)
+
+* It stands for the six wooden churches of southern Lesser Poland. The year 1490, the heights and the first tower's roof are guesses. The painted ceiling isn't modelled, and the fly can't go in.
+
+### St George's, Drohobych (rank 1794)
+
+* It stands for the sixteen wooden churches of the Carpathians in Poland and Ukraine. The heights are guesses. The top of the bell tower is a little younger than the church, and is drawn from the start.
+
+### Wooden Church, Hronsek (rank 1795)
+
+* It stands for the eight wooden churches of the Slovak Carpathians. The height of the roof, the bell tower's place and size, and the gable that carries the cockerel are guesses.
+
+### Wooden Church, Șurdești (rank 1796)
+
+* It stands for the eight wooden churches of Maramureș. Its date is disputed: 1721 is drawn, and another source has the middle of the century. The heights of the walls and the roof are guesses; the 54 m of the tower are not.
+
+### Town Hall, Bardejov (rank 1797)
+
+* It stands for the whole old town, its walls and its Jewish quarter. The heights, the gables' shape and the windows' number are guesses.
+
+### Spiš Castle (rank 1798)
+
+* Levoča, Spišská Kapitula and Žehra aren't modelled. The years 1170, 1240 and 1440, the rock's shape, the walls' heights, the huts and how much is left of each wall are guesses. The hill is raised with the height map, and is lower than the real one.
+
+### New Castle, Banská Štiavnica (rank 1799)
+
+* It stands for the whole mining town and its lakes. The heights, the roofs and the colour are guesses, and so is the year in which the other two round towers came.
+
+### Vlkolínec (rank 1800)
+
+* Only the middle of the village is modelled. The houses' heights, their colours and the date of the paint are guesses. The bell tower's height is a guess too.
+
+### Korniakt Tower, Lviv (rank 1801)
+
+* It stands for the whole old town. The first top, the floors' heights and the church's heights are guesses. The height of 65 m since 1695 is not.
+
+### Metropolitans' Residence, Chernivtsi (rank 1802)
+
+* The heights, the roofs' pattern and the gate are guesses. The pattern is of plain stripes, where the real roofs have zigzags and diamonds.
+
+### Stud Farm, Kladruby nad Labem (rank 1803)
+
+* The avenues and meadows round it aren't modelled. The wings of 1770, the heights and the yards inside the stables are guesses. The horses in the ring are for the fly.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

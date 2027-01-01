@@ -1712,6 +1712,12 @@ Kalwaria Zebrzydowska, the memorial at Birkenau, the silver mine of Tarnowskie G
 the insurance building in Gdynia. The models are in
 [`world/vistula/`](../../crates/timefly_landmarks_frangistan/src/world/vistula/mod.rs).
 
+**The Carpathians (ranks 1793 to 1803)** is the seventy-ninth group: the wooden churches of Dębno, Drohobych, Hronsek
+and Șurdești, the town hall of Bardejov, Spiš Castle, the New Castle of Banská Štiavnica, the village of Vlkolínec,
+the Korniakt Tower in Lviv, the residence of the metropolitans in Chernivtsi and the stud farm of Kladruby. The models
+are in
+[`world/tatra/`](../../crates/timefly_landmarks_frangistan/src/world/tatra/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

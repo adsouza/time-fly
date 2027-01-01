@@ -28,6 +28,7 @@ mod mycenae;
 mod rhine;
 mod romans;
 mod rumelia;
+mod tatra;
 mod vistula;
 
 timefly_landmarks_kit::own_site!();
@@ -47,6 +48,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| alps::build(s, id))
         .or_else(|| moravia::build(s, id))
         .or_else(|| vistula::build(s, id))
+        .or_else(|| tatra::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))
