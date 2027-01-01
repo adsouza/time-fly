@@ -1377,6 +1377,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2475 | La Concepción, La Laguna, 28.48995, -16.31995 | From 1511: a low church by a lake. From 1700: a dark tall tower, and no lake. From 1991: the same with palms. |
 | 2476 | Dalt Vila, Ibiza, 38.90667, 1.43667 | From 1300: a church on a hill with white houses. From 1585: great slanting walls round the hill. From 1991: the same with visitors. |
 | 2477 | The Torre des Verger, Mallorca, 39.6837, 2.50003 | From 1597: a round watch tower over terraces, with a fire. From 1876: a man drawing it. From 1991: the tower with visitors. |
+| 2478 | The Monastery of Batalha, 39.65917, -8.82611 | From 1400: low walls in scaffolding. From 1517: a pale church with points all along it, and chapels with no roof. From 1810: the same with soldiers. From 1991: the same with visitors. |
+| 2479 | The Convent of Christ, Tomar, 39.60361, -8.41901 | From 1190: a round church with tents and riders. From 1515: a square church joined to it, and courts. From 1991: the same with visitors. |
+| 2480 | The Monastery of Alcobaça, 39.54817, -8.97942 | From 1252: a long plain church. From 1776: two bell towers, and smoke from a kitchen chimney. From 1991: no smoke, with visitors. |
+| 2481 | The Palace of Mafra, 38.93691, -9.32589 | From 1728: a wide palace half built. From 1776: towers full of bells and a dome. From 1910: a king leaving. From 1991: the same with visitors. |
+| 2482 | Bom Jesus do Monte, Braga, 41.5549, -8.3776 | From 1750: crossing stairs up a hill to a small chapel. From 1882: a church at the top and two railway cars. From 1991: the same with visitors. |
+| 2483 | The Roman Temple, Évora, 38.5726, -7.9073 | From 100 CE: a temple with a roof and pools. From 1526: a walled box between the columns with meat for sale. From 1872: fourteen columns in the open. |
+| 2484 | Guimarães Castle, 41.44793, -8.29043 | From 960 CE: a log fence round a wooden tower. From 1300: a stone castle with a square keep. From 1836: gaps in its walls. From 1940: whole again with a flag. |
+| 2485 | The Amoreira Aqueduct, Elvas, 38.878, -7.17239 | From 1580: a tall aqueduct half built. From 1622: four rows of arches one on another. From 1991: storks on top of it. |
+| 2486 | A Rabelo on the Douro, 41.1887, -7.546 | From 1861: a boat with a square sail and barrels among rocks. From 1929: a boat pulled by oxen. From 1991: four boats in a race. |
+| 2487 | The Cathedral of Angra, 38.65528, -27.22096 | From 1650: a white church with two striped spires. From 1983: its roof and one tower fallen after the earthquake. From 1991: whole again. |
+| 2488 | The Vineyards of Pico, 38.51425, -28.5341 | From 1776: black stone walls round hundreds of small vines, and a red windmill. From 1857: the vines dead. From 2004: the vines back. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

@@ -174,6 +174,7 @@ use std::sync::LazyLock;
 /// Castile, the Way of St James and the north of Spain: 2446–2457.
 /// Towers, palaces and tombs of southern and eastern Spain: 2458–2469.
 /// Caves, painted rocks and island towns of Spain and Gibraltar: 2470–2477.
+/// Monasteries, castles and vineyards of Portugal: 2478–2488.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

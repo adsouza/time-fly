@@ -5269,6 +5269,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1597, that it went all the way round; at 1876, the table; at 1991, the man.
 
+### The Monastery of Batalha (rank 2478)
+
+* Guesses and notes: at 1400, what he thought, and how far they had got; at 1517, who wanted what; at 1810, where the fire was; at 1991, the night is a story.
+
+### The Convent of Christ, Tomar (rank 2479)
+
+* Guesses and notes: at 1190, the horses are a story people tell there; at 1515, that he's cross; only that it's probably him.
+
+### The Monastery of Alcobaça (rank 2480)
+
+* Guesses and notes: at 1252, the signs; at 1776, the cow; at 1991, the crown and the kissing are a legend.
+
+### The Palace of Mafra (rank 2481)
+
+* Guesses and notes: at 1728, the thirteen; at 1776, the page says he doubled the money; what he said is a story; at 1910, the coach, and his mum; at 1991, the sheet.
+
+### Bom Jesus do Monte, Braga (rank 2482)
+
+* Guesses and notes: at 1750, how far the stairs had got.
+
+### The Roman Temple, Évora (rank 2483)
+
+* Guesses and notes: at 100 CE, the roof, the pond and the vote; at 1526, the shop's look.
+
+### Guimarães Castle (rank 2484)
+
+* Guesses and notes: at 960 CE, what the first one looked like; and the page doesn't name who was coming; at 1300, the plank; at 1836, the cart; at 1940, the writing on the town wall.
+
+### The Amoreira Aqueduct, Elvas (rank 2485)
+
+* Guesses and notes: at 1580, the table, and how far it had got; at 1991, the storks' places.
+
+### A Rabelo on the Douro (rank 2486)
+
+* Guesses and notes: at 1861, the rocks; the Baron went down at Valeira, further up; at 1929, the cliff here is a bank; at 1991, the race is really down at Porto.
+
+### The Cathedral of Angra (rank 2487)
+
+* Guesses and notes: at 1650, the vegetable; at 1983, which tower fell, and the tents; the fire was in 1985.
+
+### The Vineyards of Pico (rank 2488)
+
+* Guesses and notes: at 1776, the Tsar's hearing, and the year; at 1857, the year the pictures shows; the louse came later; at 2004, that it's so you can find it.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

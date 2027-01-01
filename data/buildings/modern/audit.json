@@ -41427,17 +41427,223 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-batalha-monastery": {
+      "first_pack": 5444,
+      "packs": 2,
+      "buildings": 16772,
+      "heights": {
+        "reported": 1,
+        "floors": 22,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16666,
+        "default": 132
+      },
+      "street_fits": {
+        "large": 96,
+        "conflicts": 14,
+        "fitted": 10,
+        "wings": 59
+      }
+    },
+    "model-tomar-convent-of-christ": {
+      "first_pack": 5446,
+      "packs": 1,
+      "buildings": 13420,
+      "heights": {
+        "reported": 10,
+        "floors": 142,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13211,
+        "default": 124,
+        "podium": 2,
+        "part_floors": 19
+      },
+      "street_fits": {
+        "large": 66,
+        "conflicts": 34,
+        "fitted": 24,
+        "wings": 94
+      }
+    },
+    "model-alcobaca-monastery": {
+      "first_pack": 5447,
+      "packs": 1,
+      "buildings": 13865,
+      "heights": {
+        "reported": 2,
+        "floors": 20,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13729,
+        "default": 171
+      },
+      "street_fits": {
+        "large": 55,
+        "conflicts": 17,
+        "fitted": 16,
+        "wings": 73
+      }
+    },
+    "model-mafra-palace": {
+      "first_pack": 5448,
+      "packs": 1,
+      "buildings": 12455,
+      "heights": {
+        "reported": 3,
+        "floors": 64,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12268,
+        "default": 132,
+        "podium": 2,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 11,
+        "fitted": 5,
+        "wings": 19
+      }
+    },
+    "model-bom-jesus-do-monte": {
+      "first_pack": 5449,
+      "packs": 2,
+      "buildings": 27018,
+      "heights": {
+        "reported": 52,
+        "floors": 3221,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23682,
+        "default": 84,
+        "part_floors": 487,
+        "podium": 15,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 169,
+        "conflicts": 60,
+        "fitted": 43,
+        "wings": 194
+      }
+    },
+    "model-evora-temple": {
+      "first_pack": 5451,
+      "packs": 2,
+      "buildings": 18217,
+      "heights": {
+        "reported": 1,
+        "floors": 229,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17914,
+        "default": 148
+      },
+      "street_fits": {
+        "large": 96,
+        "conflicts": 25,
+        "fitted": 20,
+        "wings": 95
+      }
+    },
+    "model-guimaraes-castle": {
+      "first_pack": 5453,
+      "packs": 2,
+      "buildings": 23933,
+      "heights": {
+        "reported": 24,
+        "floors": 232,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23869,
+        "default": 63
+      },
+      "street_fits": {
+        "large": 225,
+        "conflicts": 76,
+        "fitted": 55,
+        "wings": 310
+      }
+    },
+    "model-elvas-amoreira": {
+      "first_pack": 5455,
+      "packs": 1,
+      "buildings": 7205,
+      "heights": {
+        "reported": 0,
+        "floors": 17,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7045,
+        "default": 194
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 13,
+        "fitted": 11,
+        "wings": 62
+      }
+    },
+    "model-douro-rabelo": {
+      "first_pack": 5456,
+      "packs": 1,
+      "buildings": 3422,
+      "heights": {
+        "reported": 1,
+        "floors": 45,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3207,
+        "default": 168,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-angra-cathedral": {
+      "first_pack": 5457,
+      "packs": 1,
+      "buildings": 9354,
+      "heights": {
+        "reported": 0,
+        "floors": 510,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8846,
+        "default": 27
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 8,
+        "fitted": 6,
+        "wings": 35
+      }
+    },
+    "model-pico-vineyards": {
+      "first_pack": 5458,
+      "packs": 1,
+      "buildings": 3307,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3233,
+        "default": 73
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 4,
+        "fitted": 1,
+        "wings": 2
+      }
     }
   },
-  "buildings": 66476592,
-  "records": 67621160,
-  "bytes": 585343430,
+  "buildings": 66625560,
+  "records": 67771279,
+  "bytes": 586636741,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 387715,
-    "conflicts": 136602,
-    "fitted": 103839,
-    "wings": 483937
+    "large": 388530,
+    "conflicts": 136864,
+    "fitted": 104030,
+    "wings": 484880
   }
 }

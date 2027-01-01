@@ -1813,6 +1813,12 @@ Concepción, La Laguna; Dalt Vila, Ibiza; and The Torre des Verger, Mallorca. Al
 are in
 [`world/cueva/`](../../crates/timefly_landmarks_frangistan/src/world/cueva/mod.rs).
 
+**Monasteries, castles and vineyards of Portugal (ranks 2478 to 2488)** is the ninety-sixth group: The Monastery of
+Batalha; The Convent of Christ, Tomar; The Monastery of Alcobaça; The Palace of Mafra; Bom Jesus do Monte, Braga; The
+Roman Temple, Évora; Guimarães Castle; The Amoreira Aqueduct, Elvas; A Rabelo on the Douro; The Cathedral of Angra;
+and The Vineyards of Pico. All eleven are in one module. The models are in
+[`world/azulejo/`](../../crates/timefly_landmarks_frangistan/src/world/azulejo/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

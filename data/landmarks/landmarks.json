@@ -246394,6 +246394,851 @@
           ]
         }
       ]
+    },
+    {
+      "id": "batalha-monastery",
+      "rank": 2478,
+      "group": "batalha-monastery",
+      "name": "The Monastery of Batalha",
+      "category": "Religious buildings",
+      "anchor": [
+        39.65917,
+        -8.82611
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          134,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "batalha-monastery",
+            "phase": "begun"
+          },
+          "caption": "there was a battle, and he said if we win I'll build you a church. He meant it for Mary. There were a lot more Spanish people than him, so he thought he was safe",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Batalha_Monastery (1385 to 1517, the sizes, the chapter house vault, the unfinished chapels, the French and the hands)",
+            "Builder's estimates: what he thought, and how far they had got"
+          ]
+        },
+        {
+          "from": 1517,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "batalha-monastery",
+            "phase": "unfinished"
+          },
+          "caption": "those chapels at the back haven't got a lid on. It's for a king, and then he died, and the next one had a go, and then somebody wanted a church somewhere else. They've been just about to finish since 1437",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Batalha_Monastery (1385 to 1517, the sizes, the chapter house vault, the unfinished chapels, the French and the hands)",
+            "Builder's estimates: who wanted what"
+          ]
+        },
+        {
+          "from": 1810,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "batalha-monastery",
+            "phase": "french"
+          },
+          "caption": "the French are in it. They've had the King out of his box, and they've lost him",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Batalha_Monastery (1385 to 1517, the sizes, the chapter house vault, the unfinished chapels, the French and the hands)",
+            "Builder's estimates: where the fire was"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "batalha-monastery",
+            "phase": "now"
+          },
+          "caption": "there's a big room with no posts in, and it fell down twice. So when it was up the builder slept in it, on his own, all night, to show it was all right. I bet he didn't sleep",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Batalha_Monastery (1385 to 1517, the sizes, the chapter house vault, the unfinished chapels, the French and the hands)",
+            "https://whc.unesco.org/en/list/264",
+            "Builder's estimates: the night is a story"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tomar-convent-of-christ",
+      "rank": 2479,
+      "group": "tomar-convent-of-christ",
+      "name": "The Convent of Christ, Tomar",
+      "category": "Religious buildings",
+      "anchor": [
+        39.60361,
+        -8.41901
+      ],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [
+          130,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1190,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tomar-convent-of-christ",
+            "phase": "siege"
+          },
+          "caption": "it's a round church, and you did it on your horse. You went round and round while he was talking. There's an army outside, but they'd still have to finish",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Convent_of_Christ_(Tomar) (the sixteen sides, the attack of 1190, the window and the man at its foot)",
+            "Builder's estimates: the horses are a story people tell there"
+          ]
+        },
+        {
+          "from": 1515,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tomar-convent-of-christ",
+            "phase": "window"
+          },
+          "caption": "he's done a window, and it's all rope and coral and bits of boat, and it's got a man underneath holding it up. That's him. He's put himself in, at the bottom, with a face on",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Convent_of_Christ_(Tomar) (the sixteen sides, the attack of 1190, the window and the man at its foot)",
+            "Builder's estimates: that he's cross; only that it's probably him"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tomar-convent-of-christ",
+            "phase": "now"
+          },
+          "caption": "it's got eight gardens with walls round. If you lost somebody you'd both go round for ever, the same way",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Convent_of_Christ_(Tomar) (the sixteen sides, the attack of 1190, the window and the man at its foot)",
+            "https://whc.unesco.org/en/list/265"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alcobaca-monastery",
+      "rank": 2480,
+      "group": "alcobaca-monastery",
+      "name": "The Monastery of Alcobaça",
+      "category": "Religious buildings",
+      "anchor": [
+        39.54817,
+        -8.97942
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          152,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1252,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "alcobaca-monastery",
+            "phase": "new"
+          },
+          "caption": "the monks here don't talk. They've got a sign for bread, and a sign for fish. It's the longest church in Portugal and it's really, really quiet",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alcobaça_Monastery (the 106 metres, Pedro and Inês, the kitchen and the fish)",
+            "Builder's estimates: the signs"
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alcobaca-monastery",
+            "phase": "kitchen"
+          },
+          "caption": "they've got a river in the kitchen. It comes in at the back, and there's fish in it, and they pick one. The chimney's so big you could cook a cow standing up",
+          "top_m": 39.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alcobaça_Monastery (the 106 metres, Pedro and Inês, the kitchen and the fish)",
+            "Builder's estimates: the cow"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alcobaca-monastery",
+            "phase": "now"
+          },
+          "caption": "he loved her, and his dad had her killed. So when he was king he dug her up and put a crown on her, and everybody had to kiss her hand. They've been put feet to feet, so he'll see her first",
+          "top_m": 39.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alcobaça_Monastery (the 106 metres, Pedro and Inês, the kitchen and the fish)",
+            "https://whc.unesco.org/en/list/505",
+            "Builder's estimates: the crown and the kissing are a legend"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mafra-palace",
+      "rank": 2481,
+      "group": "mafra-palace",
+      "name": "The Palace of Mafra",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.93691,
+        -9.32589
+      ],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [
+          242,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1728,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mafra-palace",
+            "phase": "building"
+          },
+          "caption": "there are forty-five thousand people building it, and seven thousand soldiers, to stop them going home. It was going to be for thirteen monks",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Mafra (the front, the towers, the men, the soldiers, the bells, the bats and the last king)",
+            "Builder's estimates: the thirteen"
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mafra-palace",
+            "phase": "bells"
+          },
+          "caption": "the King asked how much for a lot of bells, and the man said, it's ever such a lot, can we have the money first. So he said, I'll have two",
+          "top_m": 70.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Mafra (the front, the towers, the men, the soldiers, the bells, the bats and the last king)",
+            "Builder's estimates: the page says he doubled the money; what he said is a story"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mafra-palace",
+            "phase": "king"
+          },
+          "caption": "he's the last one. He got up, and there wasn't a king any more, so he went to the beach, and his mum came, and they got on a boat",
+          "top_m": 70.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Mafra (the front, the towers, the men, the soldiers, the bells, the bats and the last king)",
+            "Builder's estimates: the coach, and his mum"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mafra-palace",
+            "phase": "now"
+          },
+          "caption": "there's a library, and it's got bats in it. They're allowed. They come out at night and eat the things that eat the books. Every evening somebody puts a sheet over the tables",
+          "top_m": 70.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Mafra (the front, the towers, the men, the soldiers, the bells, the bats and the last king)",
+            "https://whc.unesco.org/en/list/1573",
+            "Builder's estimates: the sheet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bom-jesus-do-monte",
+      "rank": 2482,
+      "group": "bom-jesus-do-monte",
+      "name": "Bom Jesus do Monte, Braga",
+      "category": "Religious buildings",
+      "anchor": [
+        41.5549,
+        -8.3776
+      ],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [
+          150,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bom-jesus-do-monte",
+            "phase": "stairs"
+          },
+          "caption": "it goes this way, then that way, then this way. There's a tap for your eyes, and a tap for your ears, and there's a man with water coming out of his nose. It's holy, though",
+          "top_m": 31.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bom_Jesus_do_Monte (583 steps, the five senses and the water railway of 1882)",
+            "Builder's estimates: how far the stairs had got"
+          ]
+        },
+        {
+          "from": 1882,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bom-jesus-do-monte",
+            "phase": "railway"
+          },
+          "caption": "they've got a train up it now, and it goes on water. The top one fills its tummy up, and comes down, and that pulls the other one. At the bottom it has a wee",
+          "top_m": 50.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bom_Jesus_do_Monte (583 steps, the five senses and the water railway of 1882)"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bom-jesus-do-monte",
+            "phase": "now"
+          },
+          "caption": "it's five hundred and eighty-three. I did it once. I did it in one go, but I'd got wings",
+          "top_m": 50.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bom_Jesus_do_Monte (583 steps, the five senses and the water railway of 1882)",
+            "https://whc.unesco.org/en/list/1590"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evora-temple",
+      "rank": 2483,
+      "group": "evora-temple",
+      "name": "The Roman Temple, Évora",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.5726,
+        -7.9073
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          64,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "evora-temple",
+            "phase": "rome"
+          },
+          "caption": "it's for the Emperor. He was a person, and then he died, and they had a vote, and he was a god",
+          "top_m": 15.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Temple_of_Évora (the size, the columns, the butcher and 1872)",
+            "Builder's estimates: the roof, the pond and the vote"
+          ]
+        },
+        {
+          "from": 1526,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "evora-temple",
+            "phase": "butcher"
+          },
+          "caption": "it's a butcher's. They've bricked up the gaps, and it's lovely and cool. There's a sausage where the god was",
+          "top_m": 15.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Temple_of_Évora (the size, the columns, the butcher and 1872)",
+            "Builder's estimates: the shop's look"
+          ]
+        },
+        {
+          "from": 1872,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "evora-temple",
+            "phase": "now"
+          },
+          "caption": "somebody took the bricks out, and there was a temple in it. If it hadn't been for the sausages they'd have had it for a wall",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Temple_of_Évora (the size, the columns, the butcher and 1872)",
+            "https://whc.unesco.org/en/list/361"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guimaraes-castle",
+      "rank": 2484,
+      "group": "guimaraes-castle",
+      "name": "Guimarães Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.44793,
+        -8.29043
+      ],
+      "yaw_deg": 54,
+      "footprint": {
+        "rect": [
+          98,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 960,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "guimaraes-castle",
+            "phase": "first"
+          },
+          "caption": "a lady built it. She's called Mumadona, and she's got some nuns to look after, and there are Vikings",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castle_of_Guimarães (Mumadona, the eight towers, the paving plan of 1836 and the mending)",
+            "Builder's estimates: what the first one looked like; and the page doesn't name who was coming"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "guimaraes-castle",
+            "phase": "keep"
+          },
+          "caption": "that's the middle bit, and you can't get in at the bottom. You've got to go up on the wall, and over a plank. Then they pull the plank in",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castle_of_Guimarães (Mumadona, the eight towers, the paving plan of 1836 and the mending)",
+            "Builder's estimates: the plank"
+          ]
+        },
+        {
+          "from": 1836,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "guimaraes-castle",
+            "phase": "stone"
+          },
+          "caption": "the road's got holes in, and the council's looking at the castle. They had a talk about it. They decided to have holes",
+          "top_m": 26.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castle_of_Guimarães (Mumadona, the eight towers, the paving plan of 1836 and the mending)",
+            "Builder's estimates: the cart"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "guimaraes-castle",
+            "phase": "now"
+          },
+          "caption": "it says in town, Portugal was born here. It's not very big. I suppose it wasn't, then",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castle_of_Guimarães (Mumadona, the eight towers, the paving plan of 1836 and the mending)",
+            "https://whc.unesco.org/en/list/1031",
+            "Builder's estimates: the writing on the town wall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elvas-amoreira",
+      "rank": 2485,
+      "group": "elvas-amoreira",
+      "name": "The Amoreira Aqueduct, Elvas",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.878,
+        -7.17239
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          156,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1580,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "elvas-amoreira",
+            "phase": "building"
+          },
+          "caption": "there's a tax, and it's called Royal Water. You pay it on your dinner. There isn't any water. They've been at it for fifty years and it's still over there",
+          "top_m": 31.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amoreira_Aqueduct (833 arches, four tiers, 1529 to 1622 and the tax)",
+            "Builder's estimates: the table, and how far it had got"
+          ]
+        },
+        {
+          "from": 1622,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "elvas-amoreira",
+            "phase": "new"
+          },
+          "caption": "it's come! It's eight hundred and thirty-three arches, and it's four miles, and it comes out of a tap",
+          "top_m": 32.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amoreira_Aqueduct (833 arches, four tiers, 1529 to 1622 and the tax)"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elvas-amoreira",
+            "phase": "now"
+          },
+          "caption": "it goes up in four goes, one lot of arches on top of the other lot. There are storks on it. They think it's for them",
+          "top_m": 32.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amoreira_Aqueduct (833 arches, four tiers, 1529 to 1622 and the tax)",
+            "https://whc.unesco.org/en/list/1367",
+            "Builder's estimates: the storks' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "douro-rabelo",
+      "rank": 2486,
+      "group": "douro-rabelo",
+      "name": "A Rabelo on the Douro",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.1887,
+        -7.546
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          88,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1861,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "douro-rabelo",
+            "phase": "rapids"
+          },
+          "caption": "when it's going too fast the man at the back lets go. He takes his hat off, and folds his arms, and says it's up to God now. There was a Baron on one, with his money in his belt. That's why you shouldn't",
+          "top_m": 12.6,
+          "sources": [
+            "https://www.taylor.pt/en/news/the-tale-of-the-rabelo-and-the-rapids (a hundred casks, twelve men, the hat, the oxen, the Baron and 1964)",
+            "Builder's estimates: the rocks; the Baron went down at Valeira, further up"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "douro-rabelo",
+            "phase": "oxen"
+          },
+          "caption": "it's got to go home, and the river's the wrong way. So they blow a horn, and a farmer comes with six cows. The cows have got to walk along a cliff",
+          "top_m": 12.6,
+          "sources": [
+            "https://www.taylor.pt/en/news/the-tale-of-the-rabelo-and-the-rapids (a hundred casks, twelve men, the hat, the oxen, the Baron and 1964)",
+            "Builder's estimates: the cliff here is a bank"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "douro-rabelo",
+            "phase": "race"
+          },
+          "caption": "they're not for wine now, it goes in a lorry. They have a race once a year. They're not made for it. It's like having a race with sheds",
+          "top_m": 12.6,
+          "sources": [
+            "https://www.taylor.pt/en/news/the-tale-of-the-rabelo-and-the-rapids (a hundred casks, twelve men, the hat, the oxen, the Baron and 1964)",
+            "https://en.wikipedia.org/wiki/Rabelo_boat (the name, and the race on 24 June)",
+            "https://whc.unesco.org/en/list/1046",
+            "Builder's estimates: the race is really down at Porto"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "angra-cathedral",
+      "rank": 2487,
+      "group": "angra-cathedral",
+      "name": "The Cathedral of Angra",
+      "category": "Religious buildings",
+      "anchor": [
+        38.65528,
+        -27.22096
+      ],
+      "yaw_deg": 353,
+      "footprint": {
+        "rect": [
+          94,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "angra-cathedral",
+            "phase": "new"
+          },
+          "caption": "everybody going home from India stopped here, because it's in the middle. They'd not seen a church for a year. They'd not seen a vegetable, either",
+          "top_m": 31.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Angra_do_Heroísmo (the size, 1980, the tower of 1983 and the fire of 1985)",
+            "https://en.wikipedia.org/wiki/Angra_do_Heroísmo (the ships that called there)",
+            "Builder's estimates: the vegetable"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "angra-cathedral",
+            "phase": "quake"
+          },
+          "caption": "there was an earthquake on New Year's Day. They were mending it, and they'd nearly done, and that tower fell off. Then they mended that, and it was on fire",
+          "top_m": 31.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Angra_do_Heroísmo (the size, 1980, the tower of 1983 and the fire of 1985)",
+            "Builder's estimates: which tower fell, and the tents; the fire was in 1985"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "angra-cathedral",
+            "phase": "now"
+          },
+          "caption": "it's been done again, and it's just the same. They've got thirty-two bells. I'd have stopped at one",
+          "top_m": 31.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Angra_do_Heroísmo (the size, 1980, the tower of 1983 and the fire of 1985)",
+            "https://whc.unesco.org/en/list/206"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pico-vineyards",
+      "rank": 2488,
+      "group": "pico-vineyards",
+      "name": "The Vineyards of Pico",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.51425,
+        -28.5341
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          106,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1776,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pico-vineyards",
+            "phase": "tsar"
+          },
+          "caption": "there's no soil, it's all volcano, so they've put the grapes in the cracks. There's a wall round every one, for the wind. And it's gone to the Tsar of Russia, that wine. He's got it in his cellar, and he's never heard of Pico",
+          "top_m": 12.9,
+          "sources": [
+            "https://artsandculture.google.com/story/7QUx6w9uq3BzKQ (the walls, the tsars, the mildew and the phylloxera)",
+            "Builder's estimates: the Tsar's hearing, and the year"
+          ]
+        },
+        {
+          "from": 1857,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pico-vineyards",
+            "phase": "blight"
+          },
+          "caption": "it's a mould. Then they got new ones from America, that don't get the mould, and those had got a louse",
+          "top_m": 12.9,
+          "sources": [
+            "https://artsandculture.google.com/story/7QUx6w9uq3BzKQ (the walls, the tsars, the mildew and the phylloxera)",
+            "Builder's estimates: the year the pictures shows; the louse came later"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "pico-vineyards",
+            "phase": "now"
+          },
+          "caption": "they've got them going again. The windmill's new as well, it's the same as the old one. It's red, so you can find it",
+          "top_m": 12.9,
+          "sources": [
+            "https://artsandculture.google.com/story/7QUx6w9uq3BzKQ (the walls, the tsars, the mildew and the phylloxera)",
+            "https://www.waymarking.com/waymarks/wmH7J4_Moinho_do_Frade_Criao_Velha_Portugal (where the mill is, and 2003)",
+            "https://whc.unesco.org/en/list/1117",
+            "Builder's estimates: that it's so you can find it"
+          ]
+        }
+      ]
     }
   ]
 }
