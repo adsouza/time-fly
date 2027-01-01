@@ -14,6 +14,7 @@ pub use timefly_landmarks_kit::world::{
 };
 
 mod alps;
+mod athos;
 mod blue_lagoon;
 mod danube;
 mod elbe;
@@ -51,6 +52,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| vistula::build(s, id))
         .or_else(|| tatra::build(s, id))
         .or_else(|| pannonia::build(s, id))
+        .or_else(|| athos::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

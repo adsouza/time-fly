@@ -3490,6 +3490,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for all of Plečnik's works in Ljubljana. The heights and the number of balusters on each rail are guesses. The stairs down to the water aren't modelled.
 
+### Rila Monastery (rank 1816)
+
+* How the house looked before the fire of 1833, the first church, the number of arches, the heights of the domes and the pictures are guesses. The bell porch of 1844 is drawn from 1837.
+
+### Boyana Church (rank 1817)
+
+* The heights, the arches, the first church's drum and the year 1850 are guesses. The famous paintings inside aren't modelled.
+
+### Rock Church of Ivanovo (rank 1818)
+
+* It stands for all the rock churches of the valley. The cliff's shape, which way it looks, the ladders, the balcony and the steps are guesses. The painted room inside isn't modelled.
+
+### Christ Pantocrator, Nessebar (rank 1819)
+
+* It stands for the whole old town. The heights, the top of the belfry, how much of it is left and the number of ornaments are guesses.
+
+### Simonopetra, Mount Athos (rank 1820)
+
+* It stands for the twenty monasteries of Mount Athos. The rock is drawn far lower than the real cliff. The balconies, the first monastery and the arches of the aqueduct are guesses.
+
+### Holy Trinity, Meteora (rank 1821)
+
+* It stands for all the monasteries of Meteora. The rock's shape and height, the place of the net, the line of the steps and the younger wings are guesses. The porch of 1689 is drawn from the start.
+
+### Rotunda, Thessaloniki (rank 1822)
+
+* It stands for the early Christian and Byzantine monuments of the whole city. The outside heights, the walk round the church, the hole in the roof and the height of the minaret are guesses.
+
+### Pantanassa, Mystras (rank 1823)
+
+* It stands for the whole ruined town. The heights, the place of the belfry, the arches of the porch and the nuns' house are guesses.
+
+### Hosios Loukas (rank 1824)
+
+* It stands for Daphni and Nea Moni too. The heights, the cells and the number of windows are guesses. The bell tower is younger than the big church but is drawn with it. The mosaics aren't modelled.
+
+### Monastery of St John, Patmos (rank 1825)
+
+* The wall's height, the rooms inside it, the domes and the white houses are guesses. The Cave of the Apocalypse isn't modelled.
+
+### Asinou Church (rank 1826)
+
+* It stands for the ten painted churches of the Troodos. The heights and the date of the steep roof are guesses. The paintings inside aren't modelled.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

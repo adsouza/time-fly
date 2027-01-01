@@ -917,6 +917,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1813 | Endless Column, Târgu Jiu, 45.037455, 23.285409 | From 1950 a thin golden column like a string of beads on a round lawn. |
 | 1814 | Gold Mine, Roșia Montană, 46.307071, 23.133732 | From 200 a dark hole in a bank, small huts and people with baskets. After the Romans left, one hole and trees. At 1776 to 1991 three wooden stamp mills under a water channel. At 2026 one mill and a white house. |
 | 1815 | Triple Bridge, Ljubljana, 46.051097, 14.506216 | At 1857 to 1929 one stone bridge with an iron rail. From 1950 three bridges side by side with white balusters and lamps. |
+| 1816 | Rila Monastery, 42.133462, 23.340155 | At 1350 to 1776 a tall square tower and a small church. At 1820 arches on every floor all round the yard. From 1857 a striped church with domes too. |
+| 1817 | Boyana Church, 42.644645, 23.266198 | At 1026 and 1200 one tiny church. From 1350 a taller one of two floors beside it. From 1857 a third part in front. |
+| 1818 | Rock Church of Ivanovo, 43.695, 25.988 | From 1350 a pale cliff with small dark windows high up and ladders. At 2026 a wooden balcony and steps. |
+| 1819 | Christ Pantocrator, Nessebar, 42.658706, 27.733333 | From 1350 a church in red and white stripes with rows of arches, a round drum and a belfry. From 1900 the belfry is broken off. |
+| 1820 | Simonopetra, Mount Athos, 40.190258, 24.246571 | At 1450 and 1526 a small walled house on top of a rock. From 1600 a tall building with balconies down one side. From 1900 more tall buildings and a row of arches. |
+| 1821 | Holy Trinity, Meteora, 39.713302, 21.635745 | At 1526 to 1900 a small monastery on top of a very tall pillar of rock, with a net on a rope. From 1929 steps cut in the rock. |
+| 1822 | Rotunda, Thessaloniki, 40.633322, 22.952864 | From 306 a huge round building. After 400 a lower ring round it. From 1600 no ring, and a thin minaret beside it. |
+| 1823 | Pantanassa, Mystras, 37.073152, 22.368749 | From 1450 a church with several small domes, pointed arches on its ends and a belfry with open arches. |
+| 1824 | Hosios Loukas, 38.395405, 22.746608 | At the stop after 955 one small church. From 1026 a much bigger one with a wide dome touching it, and rows of cells. |
+| 1825 | Monastery of St John, Patmos, 37.309074, 26.547637 | From 1200 a grey castle wall with small domes inside. From 1728 a wall of bells on top and white houses close by. |
+| 1826 | Asinou Church, 35.046273, 32.973459 | From 1200 a small church like a barn, with a steep roof and a lower porch in front. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

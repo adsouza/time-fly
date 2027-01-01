@@ -234889,6 +234889,720 @@
           ]
         }
       ]
+    },
+    {
+      "id": "rila-monastery",
+      "outside_city": true,
+      "rank": 1816,
+      "group": "rila-monastery",
+      "name": "Rila Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        42.133462,
+        23.340155
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          148,
+          156
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1335,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rila-monastery",
+            "phase": "tower"
+          },
+          "caption": "a very strong tower for people who only want to be left alone",
+          "top_m": 24.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/monastery-of-saint-john-of-rila/ (Hrelyo's tower of 1334 to 1335, 25 m; the wings of 1816 to 1819, four floors to the yard; the fire of 1833; the church finished in 1837; the bell porch of 1844; the kitchen's chimney, 22 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first church, the wall and the tower's top"
+          ]
+        },
+        {
+          "from": 1819,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rila-monastery",
+            "phase": "wings"
+          },
+          "caption": "a house with arches on every floor, all the way round. I counted them twice and got two answers",
+          "top_m": 24.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/monastery-of-saint-john-of-rila/ (Hrelyo's tower of 1334 to 1335, 25 m; the wings of 1816 to 1819, four floors to the yard; the fire of 1833; the church finished in 1837; the bell porch of 1844; the kitchen's chimney, 22 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how the house looked before the fire of 1833; the old church; the arches' number"
+          ]
+        },
+        {
+          "from": 1837,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "rila-monastery",
+            "phase": "now"
+          },
+          "caption": "it burned, and everybody in the country sent something, and look! Stripes!",
+          "top_m": 24.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/monastery-of-saint-john-of-rila/ (Hrelyo's tower of 1334 to 1335, 25 m; the wings of 1816 to 1819, four floors to the yard; the fire of 1833; the church finished in 1837; the bell porch of 1844; the kitchen's chimney, 22 m)",
+            "https://whc.unesco.org/en/list/216",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the domes' heights; the arches' number; the pictures; the belfry, which is of 1844"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boyana-church",
+      "rank": 1817,
+      "group": "boyana-church",
+      "name": "Boyana Church",
+      "category": "Religious buildings",
+      "anchor": [
+        42.644645,
+        23.266198
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          36,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boyana-church",
+            "phase": "first"
+          },
+          "caption": "a church for about twelve people, if they breathe in",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boyana_Church (about 1000; Kaloyan's two floors of 1259; the west part of the middle of the 19th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the first drum"
+          ]
+        },
+        {
+          "from": 1259,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "boyana-church",
+            "phase": "kaloyan"
+          },
+          "caption": "somebody's painted people inside with real faces. One of them looks as if he's got a cold",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boyana_Church (about 1000; Kaloyan's two floors of 1259; the west part of the middle of the 19th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the arches; the stairs"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "boyana-church",
+            "phase": "now"
+          },
+          "caption": "three little churches holding hands",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boyana_Church (about 1000; Kaloyan's two floors of 1259; the west part of the middle of the 19th century)",
+            "https://whc.unesco.org/en/list/42",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ivanovo-rock-church",
+      "outside_city": true,
+      "rank": 1818,
+      "group": "ivanovo-rock-church",
+      "name": "Rock Church of Ivanovo",
+      "category": "religious sites",
+      "anchor": [
+        43.695,
+        25.988
+      ],
+      "yaw_deg": 200,
+      "footprint": {
+        "rect": [
+          86,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ivanovo-rock-church",
+            "phase": "first"
+          },
+          "caption": "they've dug a church into a cliff, 38 m up, and then they've painted it. Good. No visitors",
+          "top_m": 39.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/rock-hewn-churches-of-ivanovo/ (the 13th and 14th centuries; the room 16 m long, 4 m wide and 2.15 m high, 38 m over the valley; open again since 2002)",
+            "Builder's estimates: the year; the cliff's shape; which way it looks; the ladders; the other cells"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ivanovo-rock-church",
+            "phase": "now"
+          },
+          "caption": "there's a balcony now. The people on it hold on very tight",
+          "top_m": 39.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/rock-hewn-churches-of-ivanovo/ (the 13th and 14th centuries; the room 16 m long, 4 m wide and 2.15 m high, 38 m over the valley; open again since 2002)",
+            "https://whc.unesco.org/en/list/45",
+            "Builder's estimates: the cliff's shape; which way it looks; the balcony and the steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nessebar-pantocrator",
+      "rank": 1819,
+      "group": "nessebar-pantocrator",
+      "name": "Christ Pantocrator, Nessebar",
+      "category": "Religious buildings",
+      "anchor": [
+        42.658706,
+        27.733333
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          26,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1340,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nessebar-pantocrator",
+            "phase": "first"
+          },
+          "caption": "it's got stripes and arches and little green plates stuck in it. They couldn't stop",
+          "top_m": 13.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/church-of-christ-pantocrator/ (16 by 6.9 m; the eight-sided drum; the belfry over the porch, now partly fallen; the green plates; the frieze of turning keys)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the belfry's top; the patterns' number"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nessebar-pantocrator",
+            "phase": "now"
+          },
+          "caption": "the bell's gone and so has the top of its tower. The seagulls like it",
+          "top_m": 13.1,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/church-of-christ-pantocrator/ (16 by 6.9 m; the eight-sided drum; the belfry over the porch, now partly fallen; the green plates; the frieze of turning keys)",
+            "https://whc.unesco.org/en/list/217",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; how much of the belfry is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simonopetra-monastery",
+      "outside_city": true,
+      "rank": 1820,
+      "group": "simonopetra-monastery",
+      "name": "Simonopetra, Mount Athos",
+      "category": "Religious buildings",
+      "anchor": [
+        40.190258,
+        24.246571
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          128,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1364,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "simonopetra-monastery",
+            "phase": "old"
+          },
+          "caption": "they had a whole mountain, and they picked the pointy bit",
+          "top_m": 49.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Simonopetra (made bigger in 1364; the west building after the fire of 1580 or 1581, the east one after that of 1891; the cliff 330 m over the sea)",
+            "Builder's estimates: how it looked then; the rock's shape and height"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "simonopetra-monastery",
+            "phase": "west"
+          },
+          "caption": "it's grown down the side of the rock. There are balconies. Don't look through the floor",
+          "top_m": 41.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Simonopetra (made bigger in 1364; the west building after the fire of 1580 or 1581, the east one after that of 1891; the cliff 330 m over the sea)",
+            "https://dimosaristoteli.gr/en/mones/simonos-petra-monastery/ (seven floors with balconies; the small church with lead on it; the aqueduct's two rows of arches)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the balconies; the rock's shape; the heights"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "simonopetra-monastery",
+            "phase": "now"
+          },
+          "caption": "seven floors, and the monks count them from the top, because that's where the ground is",
+          "top_m": 41.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Simonopetra (made bigger in 1364; the west building after the fire of 1580 or 1581, the east one after that of 1891; the cliff 330 m over the sea)",
+            "https://dimosaristoteli.gr/en/mones/simonos-petra-monastery/ (seven floors with balconies; the small church with lead on it; the aqueduct's two rows of arches)",
+            "https://whc.unesco.org/en/list/454",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the balconies; the rock's shape; the heights; the aqueduct's arches"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meteora-holy-trinity",
+      "outside_city": true,
+      "rank": 1821,
+      "group": "meteora-holy-trinity",
+      "name": "Holy Trinity, Meteora",
+      "category": "Religious buildings",
+      "anchor": [
+        39.713302,
+        21.635745
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          130,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1476,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "meteora-holy-trinity",
+            "phase": "first"
+          },
+          "caption": "how did they get the first brick up? They won't tell me. You go up in a net, and they change the rope when it breaks",
+          "top_m": 122.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_the_Holy_Trinity,_Meteora (1475 to 1476; the wide porch of 1689; about 50 monks once; nets and ladders; the steps)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rock's height here and its shape; the net's place; the church's heights; the porch, which is of 1689; the joke about the rope, which is an old one"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "meteora-holy-trinity",
+            "phase": "now"
+          },
+          "caption": "they've cut steps! It's still a long way. I flew",
+          "top_m": 122.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_the_Holy_Trinity,_Meteora (1475 to 1476; the wide porch of 1689; about 50 monks once; nets and ladders; the steps)",
+            "https://whc.unesco.org/en/list/455",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the line of the steps; the rock's height here and its shape; the younger wings"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thessaloniki-rotunda",
+      "rank": 1822,
+      "group": "thessaloniki-rotunda",
+      "name": "Rotunda, Thessaloniki",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        40.633322,
+        22.952864
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          76,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 306,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thessaloniki-rotunda",
+            "phase": "first"
+          },
+          "caption": "an emperor's enormous round thing. Nobody's sure what it's for. I don't think he was",
+          "top_m": 29.9,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/rotunda-of-galerius/ (about 306; walls 6.3 m thick round a room 24.5 m wide; the dome 30 m high; a church from about 400 with a walk 8 m wide round it; a mosque from 1590; the only minaret left in the city)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the outside heights; the hole in the roof; the windows"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thessaloniki-rotunda",
+            "phase": "church"
+          },
+          "caption": "it's a church now, with a walk all the way round the outside. No corners, so nobody can be sent to one",
+          "top_m": 30.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/rotunda-of-galerius/ (about 306; walls 6.3 m thick round a room 24.5 m wide; the dome 30 m high; a church from about 400 with a walk 8 m wide round it; a mosque from 1590; the only minaret left in the city)",
+            "Builder's estimates: the walk's height and windows; the apse's outside"
+          ]
+        },
+        {
+          "from": 1590,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thessaloniki-rotunda",
+            "phase": "now"
+          },
+          "caption": "now it's got a minaret. That's three different religions, and the pigeons went to all of them",
+          "top_m": 34.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/rotunda-of-galerius/ (about 306; walls 6.3 m thick round a room 24.5 m wide; the dome 30 m high; a church from about 400 with a walk 8 m wide round it; a mosque from 1590; the only minaret left in the city)",
+            "https://whc.unesco.org/en/list/456",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the minaret's place and height, about 35 m; the fountain"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mystras-pantanassa",
+      "outside_city": true,
+      "rank": 1823,
+      "group": "mystras-pantanassa",
+      "name": "Pantanassa, Mystras",
+      "category": "Religious buildings",
+      "anchor": [
+        37.073152,
+        22.368749
+      ],
+      "yaw_deg": 167,
+      "footprint": {
+        "rect": [
+          46,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1428,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mystras-pantanassa",
+            "phase": "now"
+          },
+          "caption": "it's got pointy bits like a church in France and round bits like a church in Constantinople. It couldn't choose",
+          "top_m": 17.1,
+          "sources": [
+            "https://www.thebyzantinelegacy.com/pantanassa-mystras (1428, after a lost inscription; the corner domes; the belfry; the frills on the apses)",
+            "https://whc.unesco.org/en/list/511",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the belfry's place; the porch's arches; the nuns' house"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hosios-loukas",
+      "outside_city": true,
+      "rank": 1824,
+      "group": "hosios-loukas",
+      "name": "Hosios Loukas",
+      "category": "Religious buildings",
+      "anchor": [
+        38.395405,
+        22.746608
+      ],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [
+          84,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 955,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hosios-loukas",
+            "phase": "first"
+          },
+          "caption": "a small church for a man who told people what was going to happen. I bet he didn't say 'fly'",
+          "top_m": 15.9,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/hosios-loukas/ (the small church of 946 to 955; the big one of 1011 or 1042 with a dome 9 m wide; the cells on two and three floors; the bell tower at the south-west corner)",
+            "Builder's estimates: the house of prayer beside it; the cells; the heights"
+          ]
+        },
+        {
+          "from": 1011,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hosios-loukas",
+            "phase": "now"
+          },
+          "caption": "now there's a big one, right next to the small one. They're sharing a wall, like people on a bus",
+          "top_m": 19.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/hosios-loukas/ (the small church of 946 to 955; the big one of 1011 or 1042 with a dome 9 m wide; the cells on two and three floors; the bell tower at the south-west corner)",
+            "https://whc.unesco.org/en/list/537",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows' number; the cells and the bell tower, which are younger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "patmos-monastery",
+      "rank": 1825,
+      "group": "patmos-monastery",
+      "name": "Monastery of St John, Patmos",
+      "category": "Religious buildings",
+      "anchor": [
+        37.309074,
+        26.547637
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          92,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1091,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "patmos-monastery",
+            "phase": "first"
+          },
+          "caption": "it's a castle! No, it's a monastery. The pirates can't tell either, and that's the idea",
+          "top_m": 22.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_John_the_Theologian (begun in 1088, mostly finished three years later; the two rows of arches of 1698)",
+            "https://byzantine-world.com/?p=5133 (the church and its chapels; yards, stairs and rooms on many levels)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wall's height; the rooms; the domes"
+          ]
+        },
+        {
+          "from": 1698,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "patmos-monastery",
+            "phase": "now"
+          },
+          "caption": "bells, arches, stairs, stairs, stairs. And some very white houses that have moved up close",
+          "top_m": 25.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_John_the_Theologian (begun in 1088, mostly finished three years later; the two rows of arches of 1698)",
+            "https://whc.unesco.org/en/list/942",
+            "https://byzantine-world.com/?p=5133 (the church and its chapels; yards, stairs and rooms on many levels)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wall's height; the rooms; the domes; the bell wall; the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asinou-church",
+      "outside_city": true,
+      "rank": 1826,
+      "group": "asinou-church",
+      "name": "Asinou Church",
+      "category": "Religious buildings",
+      "anchor": [
+        35.046273,
+        32.973459
+      ],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [
+          38,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1105,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "asinou-church",
+            "phase": "first"
+          },
+          "caption": "it looks like a barn. Go in! It's all blue and gold and staring at you",
+          "top_m": 9.0,
+          "sources": [
+            "https://ibcc.dighum.kcl.ac.uk/entries/b0095.html (1105 or 1106; the porch with two round ends of the middle of the 12th century; the steep roof over the vault)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the steep roof, which nobody has dated"
+          ]
+        },
+        {
+          "from": 1150,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "asinou-church",
+            "phase": "now"
+          },
+          "caption": "it's got a porch with round ends. The roof's a hat for snow, and yes, it snows in Cyprus",
+          "top_m": 9.0,
+          "sources": [
+            "https://ibcc.dighum.kcl.ac.uk/entries/b0095.html (1105 or 1106; the porch with two round ends of the middle of the 12th century; the steep roof over the vault)",
+            "https://whc.unesco.org/en/list/351",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights"
+          ]
+        }
+      ]
     }
   ]
 }

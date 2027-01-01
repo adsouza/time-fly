@@ -159,6 +159,7 @@ use std::sync::LazyLock;
 /// Poland's World Heritage towns: 1782–1792.
 /// The Carpathians: 1793–1803.
 /// Hungary, Romania and Slovenia: 1804–1815.
+/// Bulgaria, Greece and Cyprus: 1816–1826.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
