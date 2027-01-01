@@ -14,6 +14,7 @@ use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
+use timefly_core::discoveries::Find;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::world_parts::world_part;
@@ -37,6 +38,7 @@ use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::mobile::{Body, Bounds};
 use crate::scene::{PlantView, TERRAIN_LAYER};
+use crate::spotting::Spottable;
 
 /// How far (m) from the fly a camp's fire is lit, and how much farther it burns on.
 const LIT_M: f64 = 170.0;
@@ -226,7 +228,7 @@ fn lay(
         return None;
     }
     let at = DVec3::new(x, f64::from(foot), z);
-    let geo = render_to_geo(grid.spec.center);
+    let geo = render_to_geo(site.centre);
     let place = Place {
         kit: &shipped_kits().family(site.kit).id,
         form: "hide_tent",
@@ -402,7 +404,13 @@ fn draw(
         ));
     }
     for one in &fire.people {
-        seat(commands, &mut assets.meshes, root, one, looks.clone());
+        let entity = seat(commands, &mut assets.meshes, root, one, looks.clone());
+        if let Some(find) = Find::hominin(fire.kind) {
+            commands.entity(entity).insert((
+                Spottable::new(find, 1.6 * one.0.head.look.tall()),
+                Name::new(fire.kind.name()),
+            ));
+        }
     }
     let solids = fire.people.iter().map(|(one, _)| one.solid);
     for solid in solids.chain([fire.solid]) {

@@ -1,6 +1,7 @@
 //! How someone looks: a pick from each feature's own set of options, made one by one, so that they
 //! mix every way.
 use super::paint::{Rgb, mix};
+use timefly_core::culture::hominins::Hominin;
 use timefly_core::deep_time::CalendarYear;
 
 /// Skin from pale yellow to dark chocolate, evenly graded by eye.
@@ -93,6 +94,8 @@ pub enum Glasses {
 /// Someone's features. Small whole numbers, so that alike people can share a mesh.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Look {
+    /// Which hominin lineage they belong to.
+    pub kind: Hominin,
     /// From 0, pale yellow, to dark chocolate at [`TONE_COUNT`] - 1.
     pub tone: u8,
     /// How tall they are, in percent of the usual.
@@ -171,6 +174,7 @@ pub struct Folk {
     pub year: CalendarYear,
     /// How many of them are women, 0 to 1.
     pub women: f32,
+    pub kind: Hominin,
 }
 
 impl Folk {
@@ -180,6 +184,7 @@ impl Folk {
             skin: Skins::EVERYONE,
             year,
             women: 0.5,
+            kind: Hominin::Sapiens,
         }
     }
 
@@ -192,6 +197,11 @@ impl Folk {
     /// The same, with this share of women.
     pub fn women(self, women: f32) -> Self {
         Folk { women, ..self }
+    }
+
+    /// The same, of this hominin lineage.
+    pub fn kind(self, kind: Hominin) -> Self {
+        Folk { kind, ..self }
     }
 }
 
@@ -225,7 +235,8 @@ impl Look {
         let most = f32::from(TONE_COUNT - 1) / 100.0;
         let band = folk.skin.band(r(17)).map(f32::from);
         let woman = r(16) < folk.women;
-        Look {
+        let base = Look {
+            kind: folk.kind,
             tone: between(1, band.map(|s| s * most)),
             height: between(2, if woman { [90.0, 105.0] } else { [94.0, 110.0] }),
             build: if woman { Build::Woman } else { Build::Man },
@@ -271,6 +282,11 @@ impl Look {
             } else {
                 between(15, [0.0, FRAMES.len() as f32 - 1.0])
             },
+        };
+        if folk.kind == Hominin::Sapiens {
+            base
+        } else {
+            archaic_look(seed, woman, base)
         }
     }
 
@@ -291,7 +307,11 @@ impl Look {
                 look.nose
             },
             nose_size: look.nose_size.min(100),
-            face: 90,
+            face: if folk.kind == Hominin::Sapiens {
+                90
+            } else {
+                look.face.min(96)
+            },
             glasses: if look.glasses == Glasses::Sunglasses {
                 Glasses::None
             } else {
@@ -327,6 +347,22 @@ impl Look {
         }
     }
 
+    /// Hair, brow, and beard colour (const [`HAIR`] stays black for modern humans).
+    pub fn hair_colour(&self) -> Rgb {
+        match self.kind {
+            Hominin::Sapiens => HAIR,
+            Hominin::Neanderthal => {
+                match (self.tone.wrapping_add(self.lips).wrapping_add(self.brows)) % 3 {
+                    0 => [52, 34, 24],
+                    1 => [86, 48, 28],
+                    _ => [112, 52, 30],
+                }
+            }
+            Hominin::Denisovan | Hominin::Erectus | Hominin::Floresiensis => [34, 28, 26],
+            Hominin::Australopithecus => [62, 42, 28],
+        }
+    }
+
     /// Lips are redder and darker than the face about them.
     pub fn lip(&self) -> Rgb {
         mix(self.skin(), [142, 46, 50], 0.42)
@@ -335,6 +371,149 @@ impl Look {
     /// How tall they are, of the usual.
     pub fn tall(&self) -> f32 {
         f32::from(self.height) / 100.0
+    }
+}
+
+fn archaic_look(seed: u64, woman: bool, base: Look) -> Look {
+    let r = |salt| roll(seed, salt);
+    let between = |salt, [a, b]: [f32; 2]| (a + (b - a) * r(salt)).round() as u8;
+    let common = Look {
+        glasses: Glasses::None,
+        frame: 0,
+        front: pick(r(26), &[(Front::Swept, 2.0), (Front::Fringe, 1.5)]),
+        ..base
+    };
+    match base.kind {
+        Hominin::Sapiens => base,
+        Hominin::Neanderthal => Look {
+            height: between(22, if woman { [86.0, 96.0] } else { [90.0, 100.0] }),
+            face: between(23, [86.0, 98.0]),
+            nose: pick(
+                r(28),
+                &[(Nose::Broad, 2.5), (Nose::Long, 1.5), (Nose::Hooked, 1.0)],
+            ),
+            nose_size: between(29, [115.0, 145.0]),
+            brows: 3,
+            curl: pick(
+                r(24),
+                &[(Curl::Wavy, 2.5), (Curl::Straight, 1.5), (Curl::Curly, 1.0)],
+            ),
+            length: pick(
+                r(25),
+                &[
+                    (Length::Short, 1.2),
+                    (Length::Bob, 1.8),
+                    (Length::Shoulder, 1.8),
+                    (Length::Long, 1.2),
+                ],
+            ),
+            beard: if woman {
+                Beard::None
+            } else {
+                pick(
+                    r(27),
+                    &[(Beard::Short, 1.5), (Beard::Full, 2.5), (Beard::Long, 1.0)],
+                )
+            },
+            ..common
+        },
+        Hominin::Denisovan => Look {
+            height: between(22, if woman { [92.0, 102.0] } else { [96.0, 108.0] }),
+            face: between(23, [82.0, 94.0]),
+            nose: pick(r(28), &[(Nose::Broad, 2.5), (Nose::Long, 1.5)]),
+            nose_size: between(29, [108.0, 135.0]),
+            brows: 3,
+            curl: pick(r(24), &[(Curl::Straight, 2.5), (Curl::Wavy, 1.5)]),
+            length: pick(
+                r(25),
+                &[
+                    (Length::Short, 1.5),
+                    (Length::Shoulder, 2.0),
+                    (Length::Long, 1.5),
+                ],
+            ),
+            beard: if woman {
+                Beard::None
+            } else {
+                pick(
+                    r(27),
+                    &[(Beard::Short, 1.8), (Beard::Full, 2.0), (Beard::None, 0.7)],
+                )
+            },
+            ..common
+        },
+        Hominin::Erectus => Look {
+            height: between(22, if woman { [86.0, 98.0] } else { [92.0, 104.0] }),
+            face: between(23, [88.0, 100.0]),
+            nose: Nose::Broad,
+            nose_size: between(29, [100.0, 125.0]),
+            brows: 3,
+            curl: pick(
+                r(24),
+                &[(Curl::Wavy, 2.0), (Curl::Curly, 1.5), (Curl::Straight, 1.0)],
+            ),
+            length: pick(
+                r(25),
+                &[
+                    (Length::Cropped, 1.2),
+                    (Length::Short, 2.0),
+                    (Length::Bob, 1.5),
+                ],
+            ),
+            beard: if woman {
+                Beard::None
+            } else {
+                pick(
+                    r(27),
+                    &[
+                        (Beard::None, 1.5),
+                        (Beard::Stubble, 1.5),
+                        (Beard::Short, 1.2),
+                    ],
+                )
+            },
+            ..common
+        },
+        Hominin::Floresiensis => Look {
+            height: between(22, if woman { [58.0, 66.0] } else { [60.0, 68.0] }),
+            face: between(23, [92.0, 104.0]),
+            nose: pick(r(28), &[(Nose::Broad, 2.0), (Nose::Button, 1.5)]),
+            nose_size: between(29, [88.0, 112.0]),
+            brows: between(30, [2.0, 3.0]),
+            curl: pick(r(24), &[(Curl::Wavy, 2.0), (Curl::Curly, 1.5)]),
+            length: pick(
+                r(25),
+                &[
+                    (Length::Short, 1.8),
+                    (Length::Bob, 1.8),
+                    (Length::Shoulder, 1.2),
+                ],
+            ),
+            beard: if woman {
+                Beard::None
+            } else {
+                pick(
+                    r(27),
+                    &[
+                        (Beard::None, 1.5),
+                        (Beard::Stubble, 1.5),
+                        (Beard::Short, 1.2),
+                    ],
+                )
+            },
+            ..common
+        },
+        Hominin::Australopithecus => Look {
+            height: between(22, if woman { [62.0, 72.0] } else { [68.0, 78.0] }),
+            face: between(23, [92.0, 104.0]),
+            nose: Nose::Broad,
+            nose_size: between(29, [75.0, 92.0]),
+            brows: 3,
+            curl: Curl::Wavy,
+            length: pick(r(25), &[(Length::Cropped, 2.0), (Length::Short, 2.0)]),
+            beard: Beard::None,
+            ..common
+        },
     }
 }
 

@@ -22,9 +22,9 @@ use timefly::bench::region::{
 };
 use timefly::bench::{bench_exit, record_summary};
 use timefly::data::{GlobeDataPlugin, GlobeLoadState};
-use timefly::hydro::{HydroPlugin, HydroSettings};
+use timefly::hydro::{HydroCache, HydroPlugin, HydroSettings};
 use timefly::navigation::RegionNavigationPlugin;
-use timefly::region::{GenMode, RegionPlugin, RegionSettings};
+use timefly::region::{GenMode, LoadClock, RegionPlugin, RegionSettings};
 use timefly::scene::GlobeRenderStatus;
 use timefly::terrain::{NoiseQuality, TerrainOptions};
 use timefly::time::TimePlugin;
@@ -55,6 +55,25 @@ struct Exits(Vec<AppExit>);
 
 fn record_exits(mut exits: ResMut<Exits>, mut reader: MessageReader<AppExit>) {
     exits.0.extend(reader.read().cloned());
+}
+
+/// Runs the [`LoadClock`] on wall time, and stops it while a continental pass runs. The fixed
+/// step would move it 16.7 ms an update, and an update takes about 1 ms here, so the 20 s a region
+/// waits for its pass (`HYDRO_WAIT_MAX_S`) were over in about 2 s. The pass runs in wall time on
+/// the pool that all the tests share, so on a busy CI machine the region went ahead without its
+/// rivers and the bench ended before the pass had. A pass that never ends meets [`WALL_LIMIT`].
+fn pace_the_load_clock(
+    mut clock: ResMut<LoadClock>,
+    passes: Res<HydroCache>,
+    mut last: Local<Option<Instant>>,
+    mut elapsed_s: Local<f64>,
+) {
+    let now = Instant::now();
+    let since = now - last.replace(now).unwrap_or(now);
+    if passes.running().is_none() {
+        *elapsed_s += since.as_secs_f64();
+    }
+    clock.elapsed_s = *elapsed_s;
 }
 
 fn bench_app(config: RegionBenchConfig) -> App {
@@ -91,7 +110,7 @@ fn bench_app(config: RegionBenchConfig) -> App {
     .insert_resource(TimeUpdateStrategy::ManualDuration(STEP))
     .init_resource::<Exits>()
     .init_resource::<BannerTexts>()
-    .add_systems(Last, (record_exits, record_banner))
+    .add_systems(Last, (record_exits, record_banner, pace_the_load_clock))
     // Stands in for the globe's renderer.
     .insert_resource(GlobeRenderStatus::LoadingData);
     app
@@ -373,7 +392,7 @@ fn the_region_bench_reports_the_continental_pass() {
     let line = summary
         .lines()
         .find(|l| l.starts_with("continental pass (0 ka): "))
-        .unwrap_or_else(|| panic!("no 0 ka pass line in\n{summary}"));
+        .unwrap_or_else(|| panic!("no 0 ka pass line in\n{summary}\n{:#?}", bench.reports()));
     assert!(
         line.contains(" ms wall, ") && line.contains(" ms CPU, "),
         "{line}"

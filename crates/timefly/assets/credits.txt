@@ -85,6 +85,17 @@ Historical political boundaries and place names courtesy of OpenHistoricalMap co
   https://github.com/adsouza/time-fly/tree/main/data/culture/political
   Source records: https://github.com/adsouza/time-fly-data/tree/main/sources/historical/political
 
+Historical empire and regional state borders use Cliopatria v0.2.2 by the
+  Seshat Global History Databank (Bennett et al., 2025, Scientific Data).
+  doi:10.1038/s41597-025-04516-9; doi:10.5281/zenodo.13363121
+  https://github.com/Seshat-Global-History-Databank/cliopatria
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
+  https://creativecommons.org/licenses/by/4.0/
+  Changes: 108 polities rasterized onto a 0.1 degree grid with merged year
+  ranges; successor/dynastic rows grouped under shared caption names and
+  Alexander's 331-324 BCE conquests counted as Macedonian; non-conquering
+  regional states fill blank survey lines without emitting occupation.
+
 Historical land-use polygons courtesy of OpenHistoricalMap contributors.
   Time Fly classifies and triangulates dated polygons in the 2026-12-11 planet.
   CC0 applies by default. Source and member credits and individual CC BY,
@@ -112,6 +123,18 @@ Stage median global temperatures rounded and interpolated for the game.
 
 The globe is baked from the datasets below. The baked frames are derived works; the
 original files are not redistributed.
+
+Late-Quaternary and modern mammal ranges
+  Faurby, S., Davis, M., Pedersen, R. O., Schowanek, S. D., Antonelli, A. & Svenning, J.C.
+  (2018). PHYLACINE 1.2: The Phylogenetic Atlas of Mammal Macroecology. Ecology 99(11):2626.
+  https://doi.org/10.1002/ecy.2443 (Dryad archive: https://doi.org/10.5061/dryad.bp26v20)
+  Updated release v1.2.1: Faurby, S., Davis, M., Pedersen, R. O., Schowanek, S. D., Jarvie, S.,
+  Antonelli, A. & Svenning, J.C. (2020). https://doi.org/10.5281/zenodo.3690867
+  Companion repository: https://github.com/MegaPast2Future/PHYLACINE_1.2
+  Underlying distributions: IUCN (2016) Red List Version 2016-3 and Faurby & Svenning (2015a).
+  Licence: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+  Changes: selected 101 species across 56 mammal groups packed as EPSG:6933 bitmasks
+  in data/ecology/phylacine_ranges.bin (Present_natural before 1991 CE, Current from 1991 CE).
 
 Volcanoes
   Smithsonian Institution, Global Volcanism Program, Volcanoes of the World.

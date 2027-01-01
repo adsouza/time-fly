@@ -256,6 +256,7 @@ struct SecondaryWarmup {
     grid: RegionGrid,
     palette: Handle<Image>,
     buffer: Handle<ShaderBuffer>,
+    volcanic_features: Handle<ShaderBuffer>,
     inner_water: Handle<Image>,
     apron_water: Handle<Image>,
     drawn_at_once: bool,
@@ -672,6 +673,7 @@ fn spawn_warmup(
             grid,
             palette,
             buffer,
+            volcanic_features,
             inner_water: fields.inner_water,
             apron_water: fields.apron_water,
             drawn_at_once,
@@ -729,6 +731,7 @@ fn spawn_secondary_batch(
             };
             let scatter_water = crate::scatter::ScatterWater::of(
                 &secondary.buffer,
+                &secondary.volcanic_features,
                 &secondary.inner_water,
                 &secondary.apron_water,
             );

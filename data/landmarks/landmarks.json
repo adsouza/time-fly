@@ -111086,7 +111086,7 @@
       "kind": "schematic",
       "stages": [
         {
-          "from": -23900,
+          "from": -60000,
           "state": "built",
           "model": "world_site",
           "params": {
@@ -111098,7 +111098,7 @@
           "sources": [
             "https://link.springer.com/10.1038/srep43460 (33.557 N, 48.293 E; 16 m long, 17 m wide and 7 m high; layers of Neanderthals' tools under those of modern people; charcoal up to about 54,000 years old; two clay hearths)",
             "https://whc.unesco.org/en/list/1744/",
-            "Builder's estimates: the rock's shape, which way it opens, and the hearths' places. The people lived here from about 52,000 BC; the year is the oldest the catalogue holds"
+            "Builder's estimates: the rock's shape, which way it opens, and the hearths' places. The people lived here from about 52,000 BC"
           ]
         },
         {
@@ -113751,21 +113751,21 @@
       },
       "stages": [
         {
-          "from": -23974,
+          "from": -180000,
           "state": "built",
           "model": "world_site",
           "params": {
             "site": "carmel-caves",
             "phase": "fires"
           },
-          "caption": "caves where people had lived for half a million years",
+          "caption": "caves where Neanderthals and early modern humans lit fires",
           "top_m": 25.8,
           "sources": [
             "https://en.wikipedia.org/wiki/Nahal_Me%27arot_Nature_Reserve (Tabun, el-Wad, Gamal and Skhul; the Natufian village on the terrace; the digs of 1929 to 1934)",
             "https://whc.unesco.org/en/list/1393/",
             "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
             "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
-            "Builder's estimates: the start, which is as early as the game's stages go; the cliff's shape and the fires"
+            "Builder's estimates: the cliff's shape and the fires"
           ]
         },
         {
@@ -240059,7 +240059,7 @@
     },
     {
       "id": "canterbury-cathedral",
-      "rank": 2394,
+      "rank": 2353,
       "group": "canterbury-cathedral",
       "name": "Canterbury Cathedral",
       "category": "Religious buildings",
@@ -240133,7 +240133,7 @@
     },
     {
       "id": "durham-cathedral",
-      "rank": 2395,
+      "rank": 2354,
       "group": "durham-cathedral",
       "name": "Durham Cathedral",
       "category": "Religious buildings",
@@ -240208,7 +240208,7 @@
     },
     {
       "id": "fountains-abbey",
-      "rank": 2396,
+      "rank": 2355,
       "group": "fountains-abbey",
       "name": "Fountains Abbey",
       "category": "Religious buildings",
@@ -240269,7 +240269,7 @@
     },
     {
       "id": "blenheim-palace",
-      "rank": 2397,
+      "rank": 2356,
       "group": "blenheim-palace",
       "name": "Blenheim Palace",
       "category": "Architecture and archaeological sites",
@@ -240338,6 +240338,318 @@
             "https://en.wikipedia.org/wiki/Blenheim_Palace (Vanbrugh, the building of 1705 to 1722, and the courts)",
             "https://whc.unesco.org/en/list/425",
             "Builder's estimates: the fountains are drawn simply"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "denisova-cave",
+      "outside_city": true,
+      "rank": 2394,
+      "group": "denisova-cave",
+      "name": "Denisova Cave",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        51.3975,
+        84.6761
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          86,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -280000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "denisova-cave",
+            "phase": "fires"
+          },
+          "caption": "a cave in the Altai where Denisovans and Neanderthals both sheltered",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Denisova_Cave (51.3975 N, 84.6761 E; Altai Mountains cave inhabited intermittently by Denisovans, Neanderthals, and modern humans)",
+            "https://www.nature.com/articles/s41586-019-0879-y (Jacobs et al. 2019, timing of archaic hominin occupation at Denisova Cave)",
+            "Builder's estimates: the cliff shape, skylight chimney, chamber layout, and hearths"
+          ]
+        },
+        {
+          "from": -48000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "denisova-cave",
+            "phase": "needles"
+          },
+          "caption": "bone needles and stone blades in an ice-age Altai shelter",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Denisova_Cave",
+            "https://www.science.org/doi/10.1126/sciadv.adp2887 (Gilligan et al. 2024, Paleolithic eyed needles from Denisova Cave)",
+            "Builder's estimates: the drying frame and bone-working stone placement"
+          ]
+        },
+        {
+          "from": -20000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "denisova-cave",
+            "phase": "empty"
+          },
+          "caption": "a quiet limestone cave above the Anuy River",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Denisova_Cave",
+            "Builder's estimates: the abandonment year"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "denisova-cave",
+            "phase": "dug"
+          },
+          "caption": "excavated galleries where the Denisovans were first found",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Denisova_Cave (modern archaeological excavations beginning in 1982)",
+            "https://www.nature.com/articles/nature09710 (Reich et al. 2010, Denisova hominin genome)",
+            "Builder's estimates: trench positions and walkway"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liang-bua",
+      "outside_city": true,
+      "rank": 2395,
+      "group": "liang-bua",
+      "name": "Liang Bua",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -8.5322,
+        120.4439
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          90,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -188000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "liang-bua",
+            "phase": "fires"
+          },
+          "caption": "a limestone cavern where Homo floresiensis sheltered",
+          "top_m": 30.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liang_Bua (-8.5322 S, 120.4439 E; karst limestone cave on Flores, Indonesia)",
+            "https://www.nature.com/articles/nature17179 (Sutikna et al. 2016, revised stratigraphy and chronology for Homo floresiensis at Liang Bua)",
+            "Builder's estimates: the karst dome shape, stalactites, hilltop trees, and hearths"
+          ]
+        },
+        {
+          "from": -48000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "liang-bua",
+            "phase": "empty"
+          },
+          "caption": "a high karst cavern above the Wae Racang valley",
+          "top_m": 30.6,
+          "sources": [
+            "https://www.nature.com/articles/nature17179 (last skeletal remains ~50 ka BP)",
+            "Builder's estimates: the abandonment year"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "liang-bua",
+            "phase": "dug"
+          },
+          "caption": "deep trenches in the floor where the Flores people were found",
+          "top_m": 30.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liang_Bua (discovery of LB1 in 2003)",
+            "https://www.nature.com/articles/nature02999 (Brown et al. 2004, a new small-bodied hominin from Flores)",
+            "Builder's estimates: excavation trench layout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shanidar-cave",
+      "outside_city": true,
+      "rank": 2396,
+      "group": "shanidar-cave",
+      "name": "Shanidar Cave",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.8333,
+        44.2167
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          96,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -100000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shanidar-cave",
+            "phase": "fires"
+          },
+          "caption": "a mountain cave where Neanderthals sheltered and buried their dead",
+          "top_m": 27.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shanidar_Cave (36.8333 N, 44.2167 E; Bradost Mountain cave in Iraqi Kurdistan)",
+            "https://www.cambridge.org/core/journals/antiquity/article/new-neanderthal-remains-associated-with-the-flower-burial-at-shanidar-cave/E7E94F650FF5488680829048FA72E32A (Pomeroy et al. 2020)",
+            "Builder's estimates: the cliff profile, wide cavern arch, and hearths"
+          ]
+        },
+        {
+          "from": -38000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shanidar-cave",
+            "phase": "empty"
+          },
+          "caption": "a wide arched cavern high in the Zagros",
+          "top_m": 27.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shanidar_Cave",
+            "Builder's estimates: the abandonment year"
+          ]
+        },
+        {
+          "from": 1951,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shanidar-cave",
+            "phase": "dug"
+          },
+          "caption": "deep stratigraphic trenches cut through Neanderthal hearths",
+          "top_m": 27.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shanidar_Cave (Ralph Solecki excavations begun in 1951)",
+            "Builder's estimates: trench placement"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gorhams-cave",
+      "outside_city": true,
+      "rank": 2397,
+      "group": "gorhams-cave",
+      "name": "Gorham's Cave",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.1204,
+        -5.3422
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          80,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "inland_until": -10000
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -120000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gorhams-cave",
+            "phase": "fires"
+          },
+          "caption": "a sea-cliff cave where the last Neanderthals looked over a wide plain",
+          "top_m": 32.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gorham%27s_Cave (36.1204 N, -5.3422 W; Gibraltar sea cave inhabited by Neanderthals)",
+            "https://whc.unesco.org/en/list/1500/ (Gorham's Cave Complex)",
+            "Builder's estimates: the limestone fissure profile, coastal terrace, and hearths"
+          ]
+        },
+        {
+          "from": -30000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gorhams-cave",
+            "phase": "empty"
+          },
+          "caption": "a tall limestone fissure on the eastern cliff of Gibraltar",
+          "top_m": 32.6,
+          "sources": [
+            "https://whc.unesco.org/en/list/1500/",
+            "Builder's estimates: the abandonment year"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gorhams-cave",
+            "phase": "dug"
+          },
+          "caption": "excavated cliff cave with Neanderthal hearths and rock engravings",
+          "top_m": 32.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gorham%27s_Cave (modern Gibraltar Caves Project excavations)",
+            "https://www.pnas.org/doi/10.1073/pnas.1411529111 (Rodriguez-Vidal et al. 2014, rock engraving in Gorham's Cave)",
+            "Builder's estimates: trench and walkway positions"
           ]
         }
       ]
@@ -246093,80 +246405,6 @@
             "https://artsandculture.google.com/story/CgWhGd4WpEP66Q (the round room, the cut channel, and the light from spring to autumn)",
             "https://whc.unesco.org/en/list/1578",
             "Builder's estimates: the goats again"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "gorhams-cave",
-      "rank": 2474,
-      "group": "gorhams-cave",
-      "name": "Gorham's Cave, Gibraltar",
-      "category": "Architecture and archaeological sites",
-      "anchor": [
-        36.12046,
-        -5.34201
-      ],
-      "yaw_deg": 0,
-      "footprint": {
-        "rect": [
-          110,
-          100
-        ]
-      },
-      "ground": {
-        "kind": "fixed",
-        "shoulder_m": 5,
-        "height_m": 0.0,
-        "lawn": true
-      },
-      "tier": 2,
-      "kind": "schematic",
-      "stages": [
-        {
-          "from": -23974,
-          "state": "built",
-          "model": "world_site",
-          "params": {
-            "site": "gorhams-cave",
-            "phase": "last"
-          },
-          "caption": "that's the last Neanderthal there is. It isn't him, it's her. They'd been everywhere, and now they're only here. It's nice. There's mussels. The sea's right over there, it's three miles",
-          "top_m": 60.0,
-          "sources": [
-            "https://en.wikipedia.org/wiki/Gorham's_Cave (the last Neanderthals, how far off the sea was, the scratched floor and the captain's name)",
-            "Builder's estimates: who the last one was, and the pine trees; other people think they were gone much sooner"
-          ]
-        },
-        {
-          "from": 1907,
-          "state": "altered",
-          "model": "world_site",
-          "params": {
-            "site": "gorhams-cave",
-            "phase": "captain"
-          },
-          "caption": "Captain Gorham's found it. He's written his name on the wall, in soot, and the year, so they'd know it was his. There was somebody else's drawing on the floor. It's thirty-nine thousand years older, and it's a noughts and crosses",
-          "top_m": 60.0,
-          "sources": [
-            "https://en.wikipedia.org/wiki/Gorham's_Cave (the last Neanderthals, how far off the sea was, the scratched floor and the captain's name)",
-            "Builder's estimates: the boat; the scratches were only found in 2012"
-          ]
-        },
-        {
-          "from": 2016,
-          "state": "altered",
-          "model": "world_site",
-          "params": {
-            "site": "gorhams-cave",
-            "phase": "now"
-          },
-          "caption": "twelve thousand birds sleep in there in the winter. The scientists have got to stop digging when it gets dark, because the birds want to come in",
-          "top_m": 60.0,
-          "sources": [
-            "https://en.wikipedia.org/wiki/Gorham's_Cave (the last Neanderthals, how far off the sea was, the scratched floor and the captain's name)",
-            "https://whc.unesco.org/en/list/1500",
-            "Builder's estimates: the stopping"
           ]
         }
       ]

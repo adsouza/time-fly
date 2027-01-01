@@ -4933,19 +4933,19 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The homestead's place is the mapped one. The first house of the 1850s is a guess. The boardwalk is drawn shorter and nearer than it is. Sources give the last family's leaving as 1958 or 1971.
 
-### Canterbury Cathedral (rank 2394)
+### Canterbury Cathedral (rank 2353)
 
 * Guesses and notes: at 1077, the shape of the first Norman church, which isn't known in full; at 1200, the nave is drawn as it was rebuilt two centuries later; the queue; at 1500, the north-west tower is drawn as it was rebuilt in 1834; the school in the cloister's square.
 
-### Durham Cathedral (rank 2395)
+### Durham Cathedral (rank 2354)
 
 * Guesses and notes: at 1100, how far they had got, and the crane; at 1250, the towers' lead spires, which were taken down in the 1650s; at 1490, the cloister is drawn simply.
 
-### Fountains Abbey (rank 2396)
+### Fountains Abbey (rank 2355)
 
 * Guesses and notes: at 1170, Abbot Huby's tower, of about 1500, is drawn already; at 1539, how broken each wall is.
 
-### Blenheim Palace (rank 2397)
+### Blenheim Palace (rank 2356)
 
 * Guesses and notes: at 1705, how far it had got; at 1722, the trees; at 1930, the fountains are drawn simply.
 
@@ -5252,10 +5252,6 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 ### Risco Caído (rank 2473)
 
 * Guesses and notes: at 1350, the year, and who was let in; at 1900, the goats; at 2019, the goats again.
-
-### Gorham's Cave, Gibraltar (rank 2474)
-
-* Guesses and notes: at 23974 BCE, who the last one was, and the pine trees; other people think they were gone much sooner; at 1907, the boat; the scratches were only found in 2012; at 2016, the stopping.
 
 ### La Concepción, La Laguna (rank 2475)
 

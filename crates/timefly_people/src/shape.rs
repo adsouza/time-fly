@@ -5,6 +5,7 @@ use bevy_math::prelude::*;
 
 use super::look::Build;
 use super::paint::{Layers, Rgb, Surface, mix};
+use timefly_core::culture::hominins::Hominin;
 use timefly_geom::Builder;
 
 /// A ball or an egg with `rings` from top to bottom.
@@ -160,7 +161,7 @@ pub fn arm_between(l: &mut Layers, limb: &Limb, sleeve: Sleeve, skin: Rgb, [from
     if let Some(fur) = sleeve.fur {
         let cuff = l.on(super::figure::FUR, fur);
         stretch(cuff, [share - 0.09, share], sleeve.bulk + 0.014);
-    } else {
+    } else if surface != super::figure::FUR {
         // The cuff, a little wider and darker, as a plastic figure's is moulded.
         let cuff = l.of(mix(cloth, [0, 0, 0], 0.18));
         stretch(cuff, [share - 0.05, share], sleeve.bulk + 0.006);
@@ -209,10 +210,53 @@ pub struct Print {
 /// How far up it (0 to 1) each of [`Torso::half`] is.
 const AT: [f32; 4] = [0.0, 0.34, 0.66, 0.86];
 
+fn scale_torso_for_hominin(kind: Hominin, half: &mut [[f32; 2]; 4]) {
+    match kind {
+        Hominin::Sapiens => {}
+        Hominin::Neanderthal => {
+            for h in half.iter_mut() {
+                h[0] *= 1.22;
+                h[1] *= 1.16;
+            }
+        }
+        Hominin::Denisovan => {
+            for h in half.iter_mut() {
+                h[0] *= 1.14;
+                h[1] *= 1.18;
+            }
+        }
+        Hominin::Erectus => {
+            for h in half.iter_mut() {
+                h[0] *= 1.06;
+                h[1] *= 1.05;
+            }
+        }
+        Hominin::Floresiensis => {
+            for h in half.iter_mut() {
+                h[0] *= 1.08;
+                h[1] *= 1.08;
+            }
+        }
+        Hominin::Australopithecus => {
+            // Narrower shoulders over wider lower ribcage/hips.
+            let scales = [(1.08, 1.16), (1.16, 1.18), (1.02, 1.0), (0.90, 0.88)];
+            for (h, (d, b)) in half.iter_mut().zip(scales) {
+                h[0] *= d;
+                h[1] *= b;
+            }
+        }
+    }
+}
+
 impl Torso {
     /// Someone of this build, `size` times as large as a grown-up.
     pub fn new(hips: Vec3, neck: Vec3, size: f32, build: Build) -> Self {
-        let (half, bust) = match build {
+        Self::of(hips, neck, size, build, Hominin::Sapiens)
+    }
+
+    /// Someone of this build and hominin lineage, `size` times as large as a grown-up.
+    pub fn of(hips: Vec3, neck: Vec3, size: f32, build: Build, kind: Hominin) -> Self {
+        let (mut half, bust) = match build {
             // Broadest at the shoulders.
             Build::Man => (
                 [[0.12, 0.15], [0.124, 0.153], [0.138, 0.195], [0.102, 0.184]],
@@ -233,6 +277,7 @@ impl Torso {
                 0.0,
             ),
         };
+        scale_torso_for_hominin(kind, &mut half);
         Torso {
             hips,
             neck,

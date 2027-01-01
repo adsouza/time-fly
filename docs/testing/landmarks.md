@@ -1293,10 +1293,10 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2391 | The Hall of Mosses, Hoh, 47.86361, -123.93377 | Big trees hung with green moss and elk under them at every stop. At 1900 and 1929 a log cabin and a man with a stove on his back. From 1950 a path with visitors. |
 | 2392 | Cades Cove, Great Smoky Mountains, 35.6097, -83.7951 | A meadow under blue hills with deer. From 1857 a log cabin with a fence, corn and cows. From 1950 the cabin with deer and visitors. |
 | 2393 | Chesser Island, Okefenokee, 30.71405, -82.1558 | A dark swamp with cypress trees and alligators at every stop. At 1900 a small log house. From 1929 to 1950 a wooden house in a bare sandy yard. From 1974 the same house, with a boardwalk and a tower. |
-| 2394 | Canterbury Cathedral, 51.2798, 1.0828 | From 1077: a Norman church with low towers. From 1200: a long church with a queue of pilgrims. From 1500: a tall pale tower over the crossing, and two at the front. |
-| 2395 | Durham Cathedral, 54.77352, -1.5765 | From 1100: half a church with a crane. From 1250: a brown church with pointed lead spires on its front towers. From 1490: the spires gone, and a taller tower in the middle. |
-| 2396 | Fountains Abbey, 54.10992, -1.58148 | From 1170: a whole abbey with roofs, and sheep. From 1539: the same walls with no roofs, a tall tower, and visitors. |
-| 2397 | Blenheim Palace, 51.84153, -1.36082 | From 1705: a palace half built, with nobody working. From 1722: a pale palace round a great court. From 1930: the same with fountains at the side. |
+| 2353 | Canterbury Cathedral, 51.2798, 1.0828 | From 1077: a Norman church with low towers. From 1200: a long church with a queue of pilgrims. From 1500: a tall pale tower over the crossing, and two at the front. |
+| 2354 | Durham Cathedral, 54.77352, -1.5765 | From 1100: half a church with a crane. From 1250: a brown church with pointed lead spires on its front towers. From 1490: the spires gone, and a taller tower in the middle. |
+| 2355 | Fountains Abbey, 54.10992, -1.58148 | From 1170: a whole abbey with roofs, and sheep. From 1539: the same walls with no roofs, a tall tower, and visitors. |
+| 2356 | Blenheim Palace, 51.84153, -1.36082 | From 1705: a palace half built, with nobody working. From 1722: a pale palace round a great court. From 1930: the same with fountains at the side. |
 | 2398 | The Great Pagoda, Kew, 51.4713, -0.2957 | From 1762: a ten-floor pagoda with eighty dragons and green roofs. From 1784: no dragons, and plain roofs. From 1943: a hole through every floor, and people on the grass. From 1946: the holes filled in. From 2018: the dragons back. |
 | 2399 | The Royal Crescent, Bath, 51.38727, -2.3683 | From 1767: part of a curve of houses. From 1774: a whole curve of thirty pale houses with columns. From 1880: the same, black with soot. From 1975: pale again. |
 | 2400 | Edinburgh Castle, 55.9486, -3.2007 | From 850 BCE: round huts behind a log fence on a steep rock. From 1370: a tall tower and a small chapel. From 1588: a round wall with guns where the tower was. From 1799: a big plain barracks at the back. From 1861: the same with a gun that fires at one o'clock. |
@@ -1373,7 +1373,6 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2471 | The Railway Cutting, Atapuerca, 42.3512, -3.5199 | From 1901: a deep railway cutting with a train. From 1991: scaffolding and roofs over the digging. |
 | 2472 | The Dancers of El Cogul, 41.46683, 0.69764 | From 5000 BCE: a rock wall with people painting figures. From 100 CE: a man cutting words in it. From 1991: a railing and visitors. |
 | 2473 | Risco Caído, 28.04331, -15.6623 | From 1350: caves in a brown cliff with light on a wall. From 1900: goats in front of them. From 2019: the cave with visitors. |
-| 2474 | Gorham's Cave, Gibraltar, 36.12046, -5.34201 | From 23974 BCE: a tall cave with a fire, and land in front of it. From 1907: the sea near, and a man with a lamp. From 2016: people digging. |
 | 2475 | La Concepción, La Laguna, 28.48995, -16.31995 | From 1511: a low church by a lake. From 1700: a dark tall tower, and no lake. From 1991: the same with palms. |
 | 2476 | Dalt Vila, Ibiza, 38.90667, 1.43667 | From 1300: a church on a hill with white houses. From 1585: great slanting walls round the hill. From 1991: the same with visitors. |
 | 2477 | The Torre des Verger, Mallorca, 39.6837, 2.50003 | From 1597: a round watch tower over terraces, with a fire. From 1876: a man drawing it. From 1991: the tower with visitors. |

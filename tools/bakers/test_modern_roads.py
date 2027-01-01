@@ -424,6 +424,10 @@ def test_model_streets_in_shipped_packs():
         # Cities under the sea.
         "canopus",
         "thonis-heracleion",
+        # Remote Paleolithic hominin caves with no mapped road.
+        "denisova-cave",
+        "liang-bua",
+        "shanidar-cave",
     }
 
 

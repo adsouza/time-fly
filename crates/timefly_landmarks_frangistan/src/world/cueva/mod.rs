@@ -1,6 +1,6 @@
 //! The parts of Spain that are holes, and the parts that are islands. A ceiling with cows on, a railway that
 //! went through somebody's grandfather, a dance, a calendar you stand inside, a church tower, a wall round a
-//! hill, a tower for looking at pirates out of, and where the last Neanderthal lived. It had a sea view.
+//! hill, a tower for looking at pirates out of.
 use super::castile::climb;
 use super::france::fronts::tone;
 use super::france::{COPPER, DARK, FLAGS, OAK};
@@ -23,7 +23,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "atapuerca-cutting" => holes::atapuerca(s),
         "cogul-dancers" => holes::cogul(s),
         "risco-caido" => holes::caido(s),
-        "gorhams-cave" => holes::gorham(s),
         "la-laguna-concepcion" => isles::laguna(s),
         "ibiza-dalt-vila" => isles::ibiza(s),
         "torre-des-verger" => isles::verger(s),

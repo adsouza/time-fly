@@ -12,13 +12,14 @@ use super::fine_shore::FineShore;
 use super::grid::{Boulder, Field, RegionGrid, RegionSpec};
 use super::ground_feature::{GroundFeature, GroundShape, Segment};
 use super::land_cover::Survey;
+use super::river_joins::RiverJoins;
 use super::strata::StrataZone;
 use super::volcano::VolcanicSurface;
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
 
 const MAGIC: &[u8; 4] = b"TFRG";
-const VERSION: u32 = 6;
+const VERSION: u32 = 7;
 
 /// Why bytes could not be read as a region.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -450,6 +451,7 @@ fn write_field(w: &mut Writer, f: &Field) {
     }
     f.shore.write(w);
     f.falls.write(w);
+    write_joins(w, &f.river_joins);
     w.f32s(&f.elevation_m);
     // `VolcanicSurface` is `repr(transparent)` over its byte.
     let volcanic: Vec<u8> = f.volcanic.iter().map(|v| v.0).collect();
@@ -472,19 +474,50 @@ fn write_field(w: &mut Writer, f: &Field) {
     w.u16s(&f.river_geometry);
 }
 
+fn read_features(r: &mut Reader) -> Result<Vec<GroundFeature>, GridDecodeError> {
+    let n = r.len(17)?;
+    (0..n).map(|_| read_feature(r)).collect()
+}
+
+fn write_joins(w: &mut Writer, joins: &RiverJoins) {
+    for v in joins.first.into_iter().chain(joins.size) {
+        w.u32(v);
+    }
+    w.u32s(&joins.blocks);
+    w.u32s(&joins.cells);
+    w.f32s(joins.pieces.as_flattened());
+}
+
+fn read_joins(r: &mut Reader) -> Result<RiverJoins, GridDecodeError> {
+    let first = [r.u32()?, r.u32()?];
+    let size = [r.u32()?, r.u32()?];
+    let (blocks, cells, flat) = (r.u32s()?, r.u32s()?, r.f32s()?);
+    let (pieces, []) = flat.as_chunks::<4>() else {
+        return Err(GridDecodeError::Invalid("river joins"));
+    };
+    let joins = RiverJoins {
+        first,
+        size,
+        blocks,
+        cells,
+        pieces: pieces.to_vec(),
+    };
+    joins.validate().map_err(GridDecodeError::Invalid)?;
+    Ok(joins)
+}
+
 fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
     let res = r.u32()?;
     let size_m = r.f64()?;
-    let n = r.len(17)?;
-    let ground_features = (0..n).map(|_| read_feature(r)).collect::<Result<_, _>>()?;
-    let n = r.len(17)?;
-    let level = (0..n).map(|_| read_feature(r)).collect::<Result<_, _>>()?;
+    let ground_features = read_features(r)?;
+    let level = read_features(r)?;
     let n = r.len(1)?;
     let strata = (0..n)
         .map(|_| StrataZone::read(r))
         .collect::<Result<_, _>>()?;
     let shore = FineShore::read(r)?;
     let falls = FallsGround::read(r)?;
+    let river_joins = read_joins(r)?;
     let elevation_m = r.f32s()?;
     let volcanic = r.bytes()?.into_iter().map(VolcanicSurface).collect();
     let surface = r.quads()?;
@@ -503,6 +536,7 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
         strata,
         shore,
         falls,
+        river_joins,
         res,
         size_m,
         elevation_m,
@@ -683,6 +717,7 @@ pub mod fixtures {
         let mut inner = field(33, 300_000.0, 1);
         inner.strata = crate::region::strata::test_zones();
         inner.shore = crate::region::fine_shore::test_shore(3, 4);
+        inner.river_joins = crate::region::river_joins::test_joins(5, 9);
         inner.falls = crate::region::falls_ground::test_falls(120.0, -80.0);
         RegionGrid {
             spec,
@@ -713,6 +748,23 @@ pub(crate) mod tests {
         let g = grid();
         let bytes = g.to_bytes();
         assert_eq!(RegionGrid::from_bytes(&bytes), Ok(g));
+    }
+
+    #[test]
+    fn river_joins_round_trip_and_damaged_ones_are_refused() {
+        let round = |joins: &RiverJoins| {
+            let mut w = Writer(Vec::new());
+            write_joins(&mut w, joins);
+            read_joins(&mut Reader::new(&w.0))
+        };
+        let joins = crate::region::river_joins::test_joins(5, 9);
+        assert_eq!(round(&joins).unwrap(), joins);
+        let mut lost = joins.clone();
+        lost.cells[0] = 1000;
+        assert!(round(&lost).is_err());
+        let mut endless = joins;
+        endless.pieces.last_mut().unwrap()[2] = 0.0;
+        assert!(round(&endless).is_err());
     }
 
     #[test]

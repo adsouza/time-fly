@@ -718,6 +718,15 @@ impl Queue<'_> {
         let arrival = self.arriving();
         if let Some(civ) = arrival {
             out.push(self.caption(civ, Wording::Arrival));
+        } else if !has_local_arrival {
+            let (lat, lon) = crate::geo::geo_to_latlon(self.geo);
+            if let Some(text) = super::hominins::caption_at(lat, lon, age) {
+                out.push(Caption {
+                    subject: Subject::Place(text),
+                    wording: Wording::Arrival,
+                    text: text.into(),
+                });
+            }
         }
         let mut since: Vec<EntryId> = here
             .iter()

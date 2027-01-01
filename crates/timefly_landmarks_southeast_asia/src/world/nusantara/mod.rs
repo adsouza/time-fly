@@ -10,6 +10,7 @@ mod bali;
 mod caves;
 mod clan_house;
 mod gardens;
+mod liang_bua;
 mod melaka;
 mod sangiran;
 mod vigan;
@@ -25,6 +26,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "khoo-kongsi" => clan_house::hall(s),
         "gua-gunung-runtuh" => caves::small_cave(s),
         "niah-west-mouth" => caves::west_mouth(s),
+        "liang-bua" => liang_bua::cave(s),
         "frim-kepong" => gardens::planted_forest(s),
         "vigan-cathedral" => vigan::cathedral(s),
         "singapore-bandstand" => gardens::bandstand(s),

@@ -468,15 +468,24 @@ pub fn feature_rows(grid: &timefly_core::region::grid::RegionGrid) -> Vec<[f32; 
         falls_row = start as f32;
         rows.extend(falls.rows(start));
     }
-    let shore = grid.inner.shore();
+    let (shore, joins) = (grid.inner.shore(), grid.inner.river_joins());
     let mut shore_row = 0.;
-    if !shore.is_empty() {
+    if !shore.is_empty() || !joins.is_empty() {
+        let start = rows.len();
+        rows.extend(
+            (!joins.is_empty())
+                .then(|| joins.rows(start))
+                .into_iter()
+                .flatten(),
+        );
+        let joins_row = if joins.is_empty() { 0 } else { start };
+        rows.push([joins_row as f32, 0., 0., 0.]);
         let start = rows.len();
         shore_row = start as f32;
         rows.extend(shore.rows(start));
     }
-    // The trailer indexes the streamed roof atlas, the geothermal surveys, the fine shores and the
-    // great waterfalls' surveys.
+    // The trailer indexes the streamed roof atlas, the geothermal surveys, the fine shores (the row
+    // before them: where the rivers' courses start) and the great waterfalls' surveys.
     let basins = crate::scene::GeyserClearings::new(grid.spec).append(&mut rows);
     rows.push([0., basins, shore_row, falls_row]);
     rows

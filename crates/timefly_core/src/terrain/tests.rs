@@ -4,7 +4,7 @@ use crate::geo::RenderDir;
 use crate::hydrology::params::NO_WATER_DROP_M;
 use crate::region::grid::RegionSpec;
 use crate::region::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
-use bevy_math::DVec3;
+use bevy_math::{DVec2, DVec3};
 use proptest::prelude::*;
 
 const CLEARANCE_M: f64 = 150.0;
@@ -877,6 +877,43 @@ fn a_lake_shore_follows_the_ground_contour() {
         worst_plain > 0.2,
         "the fixture creates the hazard: {worst_plain}"
     );
+}
+
+/// Where rivers meet, a cell's own courses draw the water and shape the ground beside it; by the
+/// cell's rim the texels' do, and without all four river texels they do throughout.
+#[test]
+fn rivers_that_meet_are_drawn_along_their_own_courses() {
+    use crate::region::grid::{RIVER_NONE, encode_river};
+    use crate::region::river_joins::test_joins;
+    let mut grid = test_grid();
+    let (n, spacing) = (grid.inner.res(), grid.inner.spacing_m());
+    for (r, c) in (0..5u32).flat_map(|r| (0..6u32).map(move |c| (r, c))) {
+        let i = ((518 + r) * n + 498 + c) as usize;
+        let offset = (r as f32 - 2.4) * spacing as f32;
+        grid.inner.elevation_m_mut()[i] = 20.0;
+        grid.inner.water_level_m_mut()[i] = 22.0;
+        grid.inner.river_mut()[i] = encode_river(75.0 - offset.abs(), 1.0, 0.0, offset);
+    }
+    let texels = grid.clone();
+    grid.inner.set_river_joins(test_joins(500, 520));
+    let at = |u: f64, v: f64| [500.0 + u, 520.0 + v].map(|t| t * spacing - REGION_SIZE_M / 2.0);
+    // Up the brook, where the texels know the river alone.
+    let [x, z] = at(0.644, 0.98);
+    let (own, other) = (blended_water(&grid, x, z), blended_water(&texels, x, z));
+    assert!(own.ribbon_m > 0.0 && own.thickness_m > 1.0, "{own:?}");
+    assert!(other.ribbon_m < 0.0, "{other:?}");
+    assert_eq!((own.level_m, own.flow), (other.level_m, other.flow));
+    assert!(own.half_width_m < 15.0);
+    assert!(drawn::field_wet(&grid.inner, DVec2::new(x, z)));
+    assert!(!drawn::field_wet(&texels.inner, DVec2::new(x, z)));
+    assert!(blended_height_m(&grid, x, z) < blended_height_m(&texels, x, z));
+    // The next cell hands over to the texels by its far rim.
+    let [x, z] = at(2.0, 0.6);
+    assert_eq!(blended_water(&grid, x, z), blended_water(&texels, x, z));
+    // A pass that takes the river off a texel ends it in the cells round that.
+    grid.inner.river_mut()[(520 * n + 500) as usize] = RIVER_NONE;
+    let [x, z] = at(0.644, 0.98);
+    assert!(!drawn::field_wet(&grid.inner, DVec2::new(x, z)));
 }
 
 /// In a fine shore's cell the page is the ground and the sea stands at 0 m over it, whatever the

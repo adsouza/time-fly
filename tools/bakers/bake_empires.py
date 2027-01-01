@@ -1,16 +1,16 @@
 """Bake data/culture/political/empires.json from Cliopatria.
 
 Cliopatria (Seshat Global History Databank, CC BY 4.0) gives each polity's
-borders for ranges of years. For each empire the caption rule names, this
-script marks the cells of a 0.1 degree grid by the years their centre lay
-inside one of the empire's polities, merges touching ranges, and run-length
-encodes the grid row by row.
+borders for ranges of years. For each empire or regional state listed below,
+this script marks the cells of a 0.1 degree grid by the years their centre lay
+inside one of its polities, merges touching ranges, and run-length encodes the
+grid row by row.
 
-    python3 tools/bakers/bake_empires.py cliopatria.geojson \
+    python3 tools/bakers/bake_empires.py cliopatria.geojson.zip \
         data/culture/political/empires.json
 
-Get cliopatria.geojson from cliopatria.geojson.zip at
-https://github.com/Seshat-Global-History-Databank/cliopatria (main branch).
+Accepts either ``cliopatria.geojson`` or ``cliopatria.geojson.zip`` from
+https://github.com/Seshat-Global-History-Databank/cliopatria (release v0.2.2).
 Years are Cliopatria's: whole years, negative for BCE, both ends inclusive.
 """
 
@@ -26,43 +26,159 @@ import collections
 import json
 import math
 import sys
+import zipfile
 
 import numpy as np
 from shapely import contains_xy, prepare
 from shapely.geometry import shape
 
 RESOLUTION = 0.1
+SOURCE = "Cliopatria v0.2.2 (Seshat Global History Databank), CC BY 4.0"
 
-# Caption word -> Cliopatria polity names. Keep in step with EMPIRES in
-# crates/timefly_core/src/culture/empires.rs.
-GROUPS = {
-    "Akkadian": ["Akkadian Empire"],
-    "Assyrian": ["Assyria", "Neo-Assyrian Empire", "Assyrian Egypt"],
-    "Carthaginian": ["Carthage"],
-    "Achaemenid": ["Achaemenid Empire"],
-    "Macedonian": ["Macedonian Empire", "Antigonid Macedonia"],
-    "Seleucid": ["Seleucid Empire"],
-    "Ptolemaic": ["Ptolemaic Kingdom"],
-    "Mauryan": ["Maurya Empire"],
-    "Parthian": ["Parthian Empire"],
-    "Roman": ["Roman Republic", "Roman Empire", "Western Roman Empire", "Eastern Roman Empire"],
-    "Sasanian": ["Sasanian Empire"],
-    "Rashidun": ["Rashidun Caliphate"],
-    "Umayyad": ["Umayyad Caliphate"],
-    "Abbasid": ["Abbasid Caliphate"],
-    "Fatimid": ["Fatimid Caliphate"],
-    "Seljuk": ["Great Seljuk Empire"],
-    "Mongol": ["Mongol Empire", "Yuan Dynasty", "Golden Horde", "Chagatai Khanate", "Ilkhanate", "Northern Yuan"],
-    "Delhi Sultanate": ["(Delhi Sultanate)"],
-    "Mamluk": ["Mamluk Sultanate"],
-    "Timurid": ["Timurid Empire"],
-    "Ottoman": ["Ottoman Empire"],
-    "Safavid": ["Safavid Dynasty"],
-    "Mughal": ["Mughal Empire"],
-    "Qing": ["Qing Dynasty"],
-    "Aztec": ["Aztec Triple Alliance"],
-    "Inca": ["Inca Empire"],
-}
+# Each spec is (occupier, state_name, occupies, cliopatria_names).
+# - occupies=True: conquering imperial group emitting "<occupier> occupation"
+#   outside its HOMELANDS in crates/timefly_core/src/culture/empires.rs.
+# - occupies=False: regional/pre-1500 state that only fills blank survey lines
+#   using state_name and never emits "occupation".
+# Keep in step with HOMELANDS in crates/timefly_core/src/culture/empires.rs.
+SPECS = (
+    # Existing 26 conquering empires.
+    ("Akkadian", "Akkadian Empire", True, ["Akkadian Empire"]),
+    ("Assyrian", "Assyrian Empire", True, ["Assyria", "Neo-Assyrian Empire", "Assyrian Egypt"]),
+    ("Carthaginian", "Carthage", True, ["Carthage"]),
+    ("Achaemenid", "Achaemenid Empire", True, ["Achaemenid Empire"]),
+    ("Macedonian", "Macedonian Empire", True, ["Macedonian Empire", "Antigonid Macedonia"]),
+    ("Seleucid", "Seleucid Empire", True, ["Seleucid Empire"]),
+    ("Ptolemaic", "Ptolemaic Kingdom", True, ["Ptolemaic Kingdom"]),
+    ("Mauryan", "Maurya Empire", True, ["Maurya Empire"]),
+    ("Parthian", "Parthian Empire", True, ["Parthian Empire"]),
+    ("Roman", "Roman Empire", True, ["Roman Republic", "Roman Empire", "Western Roman Empire", "Eastern Roman Empire"]),
+    ("Sasanian", "Sasanian Empire", True, ["Sasanian Empire"]),
+    ("Rashidun", "Rashidun Caliphate", True, ["Rashidun Caliphate"]),
+    ("Umayyad", "Umayyad Caliphate", True, ["Umayyad Caliphate"]),
+    ("Abbasid", "Abbasid Caliphate", True, ["Abbasid Caliphate"]),
+    ("Fatimid", "Fatimid Caliphate", True, ["Fatimid Caliphate"]),
+    ("Seljuk", "Great Seljuk Empire", True, ["Great Seljuk Empire"]),
+    ("Mongol", None, True, ["Mongol Empire", "Yuan Dynasty", "Golden Horde", "Chagatai Khanate", "Ilkhanate", "Northern Yuan"]),
+    ("Delhi Sultanate", "Delhi Sultanate", True, ["(Delhi Sultanate)"]),
+    ("Mamluk", "Mamluk Sultanate", True, ["Mamluk Sultanate"]),
+    ("Timurid", "Timurid Empire", True, ["Timurid Empire"]),
+    ("Ottoman", "Ottoman Empire", True, ["Ottoman Empire"]),
+    ("Safavid", "Safavid Empire", True, ["Safavid Dynasty"]),
+    ("Mughal", "Mughal Empire", True, ["Mughal Empire"]),
+    ("Qing", "Qing Dynasty", True, ["Qing Dynasty"]),
+    ("Aztec", "Aztec Empire", True, ["Aztec Triple Alliance"]),
+    ("Inca", "Inca Empire", True, ["Inca Empire"]),
+    # New conquering empires: Ancient Near East & Nile.
+    ("Egyptian", "New Kingdom of Egypt", True, ["New Kingdom of Egypt"]),
+    ("Hittite", "Hittite Empire", True, ["Hittites"]),
+    ("Babylonian", "Neo-Babylonian Empire", True, ["Neo-Babylonian Empire"]),
+    # New conquering empires: Mediterranean & Steppe.
+    ("Byzantine", "Byzantine Empire", True, ["Byzantine Empire"]),
+    ("Hunnic", "Hunnic Empire", True, ["Hunnic Empire"]),
+    ("Avar", "Avar Khaganate", True, ["Avar Khaganate"]),
+    # New conquering empires: North & Sub-Saharan Africa.
+    ("Almoravid", "Almoravid Dynasty", True, ["Almoravid Dynasty"]),
+    ("Almohad", "Almohad Caliphate", True, ["Almohad Caliphate"]),
+    ("Mali", "Mali Empire", True, ["Mali Empire"]),
+    ("Songhai", "Songhai Empire", True, ["Songhai Empire"]),
+    # New conquering empires: Middle East, Central & South Asia.
+    ("Ayyubid", "Ayyubid Sultanate", True, ["Ayyubid Sultanate"]),
+    ("Ghaznavid", "Ghaznavid Empire", True, ["Ghaznavid Empire"]),
+    ("Ghurid", "Ghurid Empire", True, ["Ghurid Dynasty"]),
+    ("Khwarazmian", "Khwarazmian Empire", True, ["Khwarezmid Dynasty", "Khwarezmid Empire"]),
+    ("Kushan", "Kushan Empire", True, ["Kushan Empire"]),
+    ("Kara-Khitan", "Qara Khitai", True, ["Kara-Khitans"]),
+    ("Göktürk", "Göktürk Khaganate", True, ["Göktürk Khaganate", "Eastern Göktürks", "Western Göktürks"]),
+    ("Chola", "Chola Empire", True, ["Chola Empire"]),
+    # New conquering empires: East & Southeast Asia.
+    ("Han", "Han Dynasty", True, ["Han Dynasty", "Xin Dynasty"]),
+    ("Tang", "Tang Dynasty", True, ["Tang Dynasty"]),
+    ("Ming", "Ming Dynasty", True, ["Ming Dynasty"]),
+    ("Tibetan", "Tibetan Empire", True, ["Tibetan Empire"]),
+    ("Khmer", "Khmer Empire", True, ["Khmer Empire"]),
+    ("Taungoo", "Taungoo Empire", True, ["Toungoo Dynasty"]),
+    # Regional / pre-1500 blank-gap polities: Africa.
+    ("Kingdom of Kush", "Kingdom of Kush", False, ["Kingdom of Kush"]),
+    ("Kingdom of Aksum", "Kingdom of Aksum", False, ["Kingdom of Axum"]),
+    ("Ethiopian Empire", "Ethiopian Empire", False, ["Ethiopian Empire"]),
+    ("Ghana Empire", "Ghana Empire", False, ["Ghana Empire"]),
+    ("Kanem-Bornu", "Kanem–Bornu Empire", False, ["Empire of Kanem", "Bornu Empire"]),
+    ("Kingdom of Kongo", "Kingdom of Kongo", False, ["Kingdom of Kongo"]),
+    ("Marinid Sultanate", "Marinid Sultanate", False, ["Marinid Sultanate"]),
+    ("Adal Sultanate", "Adal Sultanate", False, ["Adal Sultanate"]),
+    ("Kingdom of Numidia", "Kingdom of Numidia", False, ["Kingdom of Numidia"]),
+    ("Oyo Empire", "Oyo Empire", False, ["Oyo Empire"]),
+    # Regional / pre-1500 blank-gap polities: Southeast Asia.
+    ("Funan", "Funan", False, ["Funan"]),
+    ("Chenla", "Chenla", False, ["Chenla"]),
+    ("Srivijaya", "Srivijaya", False, ["Srivijaya"]),
+    ("Pagan Kingdom", "Pagan Kingdom", False, ["Pagan Kingdom"]),
+    ("Majapahit", "Majapahit", False, ["Majapahit"]),
+    ("Sukhothai Kingdom", "Sukhothai Kingdom", False, ["Sukhothai Kingdom"]),
+    ("Ayutthaya Kingdom", "Ayutthaya Kingdom", False, ["Ayutthaya Kingdom"]),
+    ("Lan Xang", "Lan Xang", False, ["Lan Xang"]),
+    ("Đại Việt", "Đại Việt", False, ["Đại Việt"]),
+    ("Champa", "Champa", False, ["Chámpa"]),
+    # Regional / pre-1500 blank-gap polities: South Asia.
+    ("Gupta Empire", "Gupta Empire", False, ["Gupta Empire"]),
+    ("Satavahana Dynasty", "Satavahana Dynasty", False, ["Satavahana Dynasty"]),
+    ("Shunga Empire", "Shunga Empire", False, ["Shunga Empire"]),
+    ("Harsha's Empire", "Harsha's Empire", False, ["Harsha's Empire"]),
+    ("Pala Empire", "Pala Empire", False, ["Pala Empire"]),
+    ("Rashtrakuta Dynasty", "Rashtrakuta Dynasty", False, ["Rashtrakuta Dynasty"]),
+    ("Gurjara-Pratihara Dynasty", "Gurjara-Pratihara Dynasty", False, ["Gurjara-Pratihara Dynasty"]),
+    ("Vijayanagara Empire", "Vijayanagara Empire", False, ["Vijayanagara Empire"]),
+    ("Maratha Empire", "Maratha Empire", False, ["Maratha Empire"]),
+    # Regional / pre-1500 blank-gap polities: East & Inner Asia.
+    ("Qin Dynasty", "Qin Dynasty", False, ["Qin Dynasty"]),
+    ("Sui Dynasty", "Sui Dynasty", False, ["Sui Dynasty"]),
+    ("Song Dynasty", "Song Dynasty", False, ["Northern Song", "Southern Song"]),
+    ("Liao Dynasty", "Liao Dynasty", False, ["Liao Dynasty"]),
+    ("Jin Dynasty", "Jin Dynasty", False, ["Great Jin"]),
+    ("Xiongnu", "Xiongnu", False, ["Xiongnu"]),
+    ("Uyghur Khaganate", "Uyghur Khaganate", False, ["Uyghur Khaganate"]),
+    ("Goguryeo", "Goguryeo", False, ["Goguryeo"]),
+    ("Goryeo", "Goryeo", False, ["Goryeo"]),
+    ("Joseon", "Joseon", False, ["Joseon"]),
+    # Regional / pre-1500 blank-gap polities: Europe.
+    ("Frankish Empire", "Frankish Empire", False, ["Kingdom of the Franks", "(Carolingian Empire)"]),
+    ("Visigothic Kingdom", "Visigothic Kingdom", False, ["Visigothic Kingdom"]),
+    ("Ostrogothic Kingdom", "Ostrogothic Kingdom", False, ["Ostrogothic Kingdom"]),
+    ("Emirate of Córdoba", "Emirate of Córdoba", False, ["Emirate of Córdoba"]),
+    ("Caliphate of Córdoba", "Caliphate of Córdoba", False, ["Caliphate of Córdoba"]),
+    ("First Bulgarian Empire", "First Bulgarian Empire", False, ["First Bulgarian Empire"]),
+    ("Second Bulgarian Empire", "Second Bulgarian Empire", False, ["Second Bulgarian Empire"]),
+    ("Kievan Rus'", "Kievan Rus'", False, ["Kievan Rus'"]),
+    ("Khazaria", "Khazaria", False, ["Khazaria"]),
+    ("Grand Duchy of Lithuania", "Grand Duchy of Lithuania", False, ["Grand Duchy of Lithuania"]),
+    ("Novgorod Republic", "Novgorod Republic", False, ["Novgorod Republic"]),
+    # Regional / pre-1500 blank-gap polities: Middle East / Central Asia.
+    ("Samanid Empire", "Samanid Empire", False, ["Samanid Empire"]),
+    ("Buyid Dynasty", "Buyid Dynasty", False, ["Buyid Dynasty"]),
+    ("Hephthalite Empire", "Hephthalite Empire", False, ["Hephthalites"]),
+    # Regional / pre-1500 blank-gap polities: Pre-Columbian Americas.
+    ("Chimu Empire", "Chimu Empire", False, ["Chimu Empire"]),
+    ("Purépecha Empire", "Purépecha Empire", False, ["Michoacán"]),
+    ("Mayan City-States", "Mayan City-States", False, ["Mayan City-States", "Later Mayan City-States"]),
+    ("Zapotec Civilization", "Zapotec Civilization", False, ["Zapotec Civilization"]),
+    ("Haudenosaunee", "Haudenosaunee", False, ["Haudenosaunee"]),
+)
+
+
+@traced
+def load_features(source):
+    """Read GeoJSON features from a ``.geojson`` file or ``.geojson.zip`` archive."""
+    path = str(source)
+    if path.endswith(".zip"):
+        with zipfile.ZipFile(path) as archive:
+            names = [n for n in archive.namelist() if n.endswith(".geojson")]
+            if len(names) != 1:
+                raise ValueError(f"{path}: expected one .geojson member, found {names}")
+            with archive.open(names[0]) as f:
+                return json.load(f)["features"]
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["features"]
 
 
 @traced
@@ -87,7 +203,7 @@ def merged(ranges):
 
 
 @traced
-def bake(features, occupier, names):
+def bake(features, occupier, names, state=None, occupies=True):
     feats = [f for f in features if polity(f["properties"]) in names]
     missing = set(names) - {polity(f["properties"]) for f in feats}
     assert not missing, f"{occupier}: no Cliopatria rows for {missing}"
@@ -118,20 +234,29 @@ def bake(features, occupier, names):
         else:
             rle += [index, 1]
     runs = [list(map(list, key)) for key in sorted(table, key=table.get)]
-    return {"occupier": occupier, "x0": x0, "y0": y0, "width": width, "runs": runs, "rle": rle}
+    entry = {"occupier": occupier}
+    if state is not None:
+        entry["state"] = state
+    if not occupies:
+        entry["occupies"] = False
+    entry.update({"x0": x0, "y0": y0, "width": width, "runs": runs, "rle": rle})
+    return entry
 
 
 @traced
 def main(source, target):
-    features = json.load(open(source))["features"]
-    empires = [bake(features, occupier, names) for occupier, names in GROUPS.items()]
+    features = load_features(source)
+    empires = [
+        bake(features, occupier, names, state=state, occupies=occupies)
+        for occupier, state, occupies, names in SPECS
+    ]
     out = {
-        "source": "Cliopatria (Seshat Global History Databank), CC BY 4.0",
+        "source": SOURCE,
         "resolution": RESOLUTION,
         "empires": empires,
     }
-    with open(target, "w") as f:
-        json.dump(out, f, separators=(",", ":"))
+    with open(target, "w", encoding="utf-8") as f:
+        json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
         f.write("\n")
 
 

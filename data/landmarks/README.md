@@ -1766,10 +1766,10 @@ Holy Cross in Rauma, Petäjävesi's old church, Verla, Sammallahdenmäki, the sa
 models are in
 [`world/norden/`](../../crates/timefly_landmarks_frangistan/src/world/norden/mod.rs).
 
-**English cathedrals, houses and islands of Britain and Ireland (ranks 2394 to 2404)** is the eighty-eighth group:
-Canterbury Cathedral; Durham Cathedral; Fountains Abbey; Blenheim Palace; The Great Pagoda, Kew; The Royal Crescent,
-Bath; Edinburgh Castle; The Lovell Telescope, Jodrell Bank; The Ring of Brodgar; Skellig Michael; and Village Bay, St
-Kilda. All eleven are in one module. The models are in
+**English cathedrals, houses and islands of Britain and Ireland (ranks 2353 to 2356 and 2398 to 2404)** is the
+eighty-eighth group: Canterbury Cathedral; Durham Cathedral; Fountains Abbey; Blenheim Palace; The Great Pagoda, Kew;
+The Royal Crescent, Bath; Edinburgh Castle; The Lovell Telescope, Jodrell Bank; The Ring of Brodgar; Skellig Michael;
+and Village Bay, St Kilda. All eleven are in one module. The models are in
 [`world/albion/`](../../crates/timefly_landmarks_frangistan/src/world/albion/mod.rs).
 
 **Works and mills of Wales, England and Scotland (ranks 2405 to 2413)** is the eighty-ninth group: Conwy Castle;
@@ -1807,10 +1807,10 @@ The Naveta d'Es Tudons; The Imperial Palm, Elche; and The Bullring of Almadén. 
 models are in
 [`world/olive/`](../../crates/timefly_landmarks_frangistan/src/world/olive/mod.rs).
 
-**Caves, painted rocks and island towns of Spain and Gibraltar (ranks 2470 to 2477)** is the ninety-fifth group: The
-Cave of Altamira; The Railway Cutting, Atapuerca; The Dancers of El Cogul; Risco Caído; Gorham's Cave, Gibraltar; La
-Concepción, La Laguna; Dalt Vila, Ibiza; and The Torre des Verger, Mallorca. All eight are in one module. The models
-are in
+**Caves, painted rocks and island towns of Spain (ranks 2470 to 2473 and 2475 to 2477)** is the ninety-fifth group: The
+Cave of Altamira; The Railway Cutting, Atapuerca; The Dancers of El Cogul; Risco Caído; La Concepción, La Laguna; Dalt
+Vila, Ibiza; and The Torre des Verger, Mallorca. All seven are in one module. The group also surveys the town round
+Gorham's Cave, Gibraltar, whose model came with the archaic hominin caves (rank 2397). The models are in
 [`world/cueva/`](../../crates/timefly_landmarks_frangistan/src/world/cueva/mod.rs).
 
 **Monasteries, castles and vineyards of Portugal (ranks 2478 to 2488)** is the ninety-sixth group: The Monastery of

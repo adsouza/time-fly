@@ -26,8 +26,14 @@ pub(super) struct Dress {
 /// Whom the people of a home of `style` are picked from.
 pub(super) fn folk(style: &Style) -> Folk {
     let YearCe(year) = style.year;
+    let skin = style
+        .hominin
+        .skin_band(style.lat_lon[0], style.lat_lon[1])
+        .map(Skins::of)
+        .unwrap_or_else(|| Skins(peoples(style.part, style.lat_lon, style.year)));
     Folk {
-        skin: Skins(peoples(style.part, style.lat_lon, style.year)),
+        skin,
+        kind: style.hominin,
         ..Folk::everyone(CalendarYear(year as i32))
     }
 }

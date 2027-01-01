@@ -1360,6 +1360,10 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             boulders: Vec::new(),
         };
         timefly_core::region::volcano::mark_landscapes(&mut grid);
+        if let Some(rivers) = &self.rivers[FieldKind::Inner.index()] {
+            let joins = rivers.joins(&grid.inner, grid.apron.spacing_m());
+            grid.inner.set_river_joins(joins);
+        }
         // Not where the river fades into the apron's (Task 11c fix round 2).
         grid.boulders = timefly_core::terrain::drawn::region_boulders(&grid, &self.boulders);
         grid

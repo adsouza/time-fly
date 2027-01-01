@@ -17,6 +17,7 @@
 
 use std::borrow::Cow;
 use std::cell::RefCell;
+use std::collections::BTreeSet;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
@@ -794,6 +795,97 @@ fn continuing_continue_detector_is_not_vacuous() {
         }",
     );
     assert_eq!(has_continuing_continue(&nested, "fragment"), None);
+}
+
+/// The bindings (100 on: the material's own, past `StandardMaterial`'s) that a composed shader's
+/// entry points read.
+fn own_bindings_read(wgsl: &str) -> BTreeSet<u32> {
+    let module = naga::front::wgsl::parse_str(wgsl).unwrap();
+    let info = naga::valid::Validator::new(
+        naga::valid::ValidationFlags::all(),
+        naga::valid::Capabilities::all(),
+    )
+    .validate(&module)
+    .unwrap();
+    let read = |handle: naga::Handle<naga::GlobalVariable>| {
+        (0..module.entry_points.len()).any(|i| !info.get_entry_point(i)[handle].is_empty())
+    };
+    module
+        .global_variables
+        .iter()
+        .filter(|(handle, _)| read(*handle))
+        .filter_map(|(_, v)| Some(v.binding.as_ref()?.binding))
+        .filter(|&n| n >= 100)
+        .collect()
+}
+
+/// A shader that reads a binding its material leaves out makes no pipeline, and the game stops:
+/// the boulders' did once their water read the ground's records (2027-01-01).
+#[test]
+fn a_shader_reads_only_what_its_material_binds() {
+    // The shaders that import the terrain's, and the materials that draw with them.
+    let materials = [
+        (
+            "scatter.wesl",
+            include_str!("../../timefly_materials/src/scatter.rs"),
+        ),
+        (
+            "water.wesl",
+            include_str!("../../timefly_materials/src/water.rs"),
+        ),
+        (
+            "plants.wesl",
+            include_str!("../../timefly_materials/src/plants.rs"),
+        ),
+        (
+            "terrain.wesl",
+            include_str!("../../timefly_materials/src/terrain.rs"),
+        ),
+    ];
+    for (backend, kinds) in [
+        (
+            Backend::WebGpu,
+            &["uniform(", "storage(", "texture(", "sampler("][..],
+        ),
+        (
+            Backend::WebGl2,
+            &[
+                "(table_tex ",
+                "(table_ubo ",
+                "(uniform ",
+                "(tex ",
+                "(sampler ",
+            ],
+        ),
+    ] {
+        let mut checked = BTreeSet::new();
+        compile_all_collecting(
+            bevy_shaders(),
+            &app_shader_files(),
+            backend,
+            &mut |name, defs, wgsl| {
+                let Some((_, source)) = materials.iter().find(|(shader, _)| *shader == name) else {
+                    return;
+                };
+                let bound: BTreeSet<u32> = kinds
+                    .iter()
+                    .flat_map(|kind| source.split(kind).skip(1))
+                    .filter_map(|rest| rest.trim_start().get(..3)?.parse().ok())
+                    .collect();
+                let read = own_bindings_read(wgsl);
+                let missing: Vec<_> = read.difference(&bound).collect();
+                let defs = defs.len();
+                assert!(
+                    missing.is_empty(),
+                    "{name} with {defs} defs: {missing:?} unbound"
+                );
+                if !read.is_empty() {
+                    checked.insert(name.to_string());
+                }
+            },
+        );
+        assert_eq!(checked.len(), materials.len(), "{checked:?}");
+    }
 }
 
 /// What naga writes and a browser then refuses: the `select` the ground's noise had (2026-12-25).

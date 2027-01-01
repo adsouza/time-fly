@@ -54,6 +54,7 @@ pub mod pools;
 pub mod power;
 mod road_surfaces;
 pub mod roads;
+pub mod scooters;
 mod shop_paint;
 mod shop_signs;
 pub mod shops;
@@ -170,6 +171,7 @@ impl Plugin for SettlementPlugin {
             ))
             .init_resource::<buses::Buses>()
             .init_resource::<cyclists::Cyclists>()
+            .init_resource::<scooters::Scooters>()
             .init_resource::<trucks::Trucks>()
             .init_resource::<trucks::look::Looks>()
             .init_resource::<docks::Docks>()
@@ -183,6 +185,7 @@ impl Plugin for SettlementPlugin {
                     buses::drive,
                     buses::spin,
                     cyclists::ride,
+                    scooters::ride,
                     trucks::drive,
                     docks::work,
                     farm_work::drive,

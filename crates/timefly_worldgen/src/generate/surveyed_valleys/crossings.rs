@@ -142,7 +142,10 @@ fn lead_river_to(f: &mut Field, q: DVec2) {
     let offset = |f: &Field, i: usize| decode_river(f.river()[i])[3];
     let put = |f: &mut Field, i: usize, to: f32| {
         let [ribbon, east, north, from] = decode_river(f.river()[i]);
-        f.river_mut()[i] = encode_river(ribbon + from.abs() - to.abs(), east, north, to);
+        f.redraw_river(
+            i,
+            encode_river(ribbon + from.abs() - to.abs(), east, north, to),
+        );
     };
     let weights = [(1. - u) * (1. - v), u * (1. - v), (1. - u) * v, u * v];
     let (mut past, mut share) = (0., 0.);

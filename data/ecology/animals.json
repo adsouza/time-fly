@@ -10,6 +10,7 @@
   "perched": [
     {
       "animals": ["CommonMarmoset"],
+      "phylacine": ["common_marmoset"],
       "continents": ["Americas"],
       "biomes": ["MonsoonSavanna", "TropicalRainforest", "Steppe"],
       "areas": [
@@ -18,6 +19,7 @@
     },
     {
       "animals": ["Koala"],
+      "phylacine": ["koala"],
       "continents": ["Australia"],
       "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean", "TemperateBroadleaf", "TemperateRainforest"],
       "areas": [
@@ -28,6 +30,7 @@
     },
     {
       "animals": ["RingTailedLemur"],
+      "phylacine": ["ring_tailed_lemur"],
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe", "HotDesert", "TemperateBroadleaf"],
       "areas": [
@@ -36,6 +39,7 @@
     },
     {
       "animals": ["ThreeToedSloth"],
+      "phylacine": ["three_toed_sloth"],
       "continents": ["Americas"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna"],
       "elevation_m": [0, 1800],
@@ -159,6 +163,7 @@
     },
     {
       "animals": ["Orangutan"],
+      "phylacine": ["orangutan"],
       "biomes": ["TropicalRainforest"],
       "areas": [
         {"lat": [-3.9, 7], "lon": [109, 119], "note": "Borneo"},
@@ -167,6 +172,7 @@
     },
     {
       "animals": ["SunBear"],
+      "phylacine": ["sun_bear"],
       "continents": ["Eurasia"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna"],
       "elevation_m": [0, 2100],
@@ -190,18 +196,21 @@
     },
     {
       "animals": ["Giraffe"],
+      "phylacine": ["giraffe"],
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe"],
       "regions": ["african_savanna"]
     },
     {
       "animals": ["Zebra"],
+      "phylacine": ["zebra"],
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe"],
       "regions": ["african_savanna"]
     },
     {
       "animals": ["Rhino"],
+      "phylacine": ["african_rhino"],
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe"],
       "areas": [
@@ -212,6 +221,7 @@
     },
     {
       "animals": ["Rhino"],
+      "phylacine": ["indian_rhino"],
       "continents": ["Eurasia"],
       "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna"],
       "areas": [
@@ -221,18 +231,21 @@
     },
     {
       "animals": ["Elephant"],
+      "phylacine": ["african_elephant"],
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe"],
       "regions": ["african_savanna"]
     },
     {
       "animals": ["Elephant"],
+      "phylacine": ["african_elephant"],
       "continents": ["Africa"],
       "biomes": ["TropicalRainforest"],
       "areas": [{"lat": [-5, 5], "lon": [10, 28], "note": "Congo basin forest elephants"}]
     },
     {
       "animals": ["Lion"],
+      "phylacine": ["lion"],
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe"],
       "regions": ["african_savanna"],
@@ -240,6 +253,7 @@
     },
     {
       "animals": ["Lion"],
+      "phylacine": ["lion"],
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean"],
       "areas": [
@@ -253,12 +267,14 @@
     },
     {
       "animals": ["Leopard"],
+      "phylacine": ["leopard"],
       "continents": ["Africa"],
       "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna", "Steppe"],
       "areas": [{"lat": [-33, 14], "lon": [-16, 42]}]
     },
     {
       "animals": ["Gorilla"],
+      "phylacine": ["gorilla"],
       "continents": ["Africa"],
       "biomes": ["TropicalRainforest"],
       "areas": [
@@ -268,12 +284,14 @@
     },
     {
       "animals": ["Panda"],
+      "phylacine": ["panda"],
       "continents": ["Eurasia"],
       "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf"],
       "areas": [{"lat": [28, 34.6], "lon": [102, 108.5], "note": "Sichuan, Shaanxi and Gansu mountains"}]
     },
     {
       "animals": ["Moose"],
+      "phylacine": ["moose"],
       "continents": ["Eurasia"],
       "biomes": ["Boreal", "TemperateBroadleaf"],
       "areas": [{"lat": [51, 68], "lon": [5, 155], "since": 12000}]
@@ -286,6 +304,7 @@
     },
     {
       "animals": ["Tiger"],
+      "phylacine": ["tiger"],
       "continents": ["Eurasia"],
       "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna"],
       "regions": ["india"],
@@ -309,6 +328,7 @@
     },
     {
       "animals": ["Tiger"],
+      "phylacine": ["tiger"],
       "continents": ["Eurasia"],
       "biomes": ["Steppe", "TemperateBroadleaf"],
       "areas": [
@@ -322,6 +342,7 @@
     },
     {
       "animals": ["Lion"],
+      "phylacine": ["lion"],
       "continents": ["Eurasia"],
       "biomes": [
         "MonsoonSavanna",
@@ -344,12 +365,14 @@
     },
     {
       "animals": ["Leopard"],
+      "phylacine": ["leopard"],
       "continents": ["Eurasia"],
       "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna", "Steppe"],
       "regions": ["india"]
     },
     {
       "animals": ["SnowLeopard"],
+      "phylacine": ["snow_leopard"],
       "continents": ["Eurasia"],
       "biomes": ["Alpine", "Tundra", "Steppe", "ColdDesert"],
       "elevation_m": [3000, 5500],
@@ -363,6 +386,7 @@
     },
     {
       "animals": ["Elephant"],
+      "phylacine": ["asian_elephant"],
       "continents": ["Eurasia"],
       "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna"],
       "areas": [
@@ -384,6 +408,7 @@
     },
     {
       "animals": ["Armadillo"],
+      "phylacine": ["armadillo"],
       "continents": ["Americas"],
       "biomes": ["MonsoonSavanna", "Steppe", "TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf"],
       "areas": [
@@ -429,18 +454,21 @@
     },
     {
       "animals": ["Tapir"],
+      "phylacine": ["tapir"],
       "continents": ["Americas"],
       "biomes": ["TropicalRainforest"],
       "areas": [{"lat": [-23, 16], "lon": [-91, -46]}]
     },
     {
       "animals": ["Moose"],
+      "phylacine": ["moose"],
       "continents": ["Americas"],
       "biomes": ["Boreal", "TemperateBroadleaf"],
       "areas": [{"lat": [45, 68], "lon": [-168, -55], "since": 12000, "note": "from Beringia about 15 ka"}]
     },
     {
       "animals": ["Grizzly"],
+      "phylacine": ["grizzly"],
       "continents": ["Americas"],
       "biomes": ["Boreal", "TemperateRainforest", "TemperateBroadleaf", "Tundra", "Alpine", "Steppe"],
       "areas": [
@@ -456,6 +484,7 @@
     },
     {
       "animals": ["Roo"],
+      "phylacine": ["kangaroo"],
       "continents": ["Australia"],
       "biomes": ["MonsoonSavanna", "Steppe", "ColdDesert", "Mediterranean", "TemperateBroadleaf"],
       "areas": [{"lat": [-39, -12], "lon": [113, 154]}]
@@ -521,6 +550,7 @@
     },
     {
       "animals": ["GiantAnteater"],
+      "phylacine": ["giant_anteater"],
       "continents": ["Americas"],
       "biomes": ["MonsoonSavanna", "Steppe", "TropicalRainforest", "TemperateBroadleaf"],
       "elevation_m": [0, 1500],
@@ -544,6 +574,7 @@
     },
     {
       "animals": ["Bison"],
+      "phylacine": ["american_bison"],
       "continents": ["Americas"],
       "biomes": ["Steppe", "MonsoonSavanna", "TemperateBroadleaf"],
       "areas": [
@@ -813,6 +844,7 @@
     },
     {
       "animals": ["Yak"],
+      "phylacine": ["wild_yak"],
       "continents": ["Eurasia"],
       "biomes": ["Tundra", "ColdDesert", "Steppe", "Boreal"],
       "areas": [
@@ -870,30 +902,35 @@
     },
     {
       "animals": ["StraightTusk", "GiantDeer"],
+      "phylacine": ["straight_tusk", "giant_deer"],
       "continents": ["Eurasia"],
       "except_biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
       "areas": [{"lat": [36, 90], "lon": [-180, 45], "since": 500000, "until": 100000}]
     },
     {
       "animals": ["CaveBear", "GiantDeer", "CaveLion", "Aurochs"],
+      "phylacine": ["cave_bear", "giant_deer", "cave_lion", "aurochs"],
       "continents": ["Eurasia"],
       "except_biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
       "areas": [{"lat": [38, 90], "lon": [-180, 45], "since": 100000, "until": 50000}]
     },
     {
       "animals": ["Woolly", "Rhino", "CaveLion", "Muskox"],
+      "phylacine": ["woolly_mammoth", "woolly_rhino", "cave_lion", "muskox"],
       "continents": ["Eurasia"],
       "biomes": ["Tundra"],
       "areas": [{"lat": [55, 90], "lon": [-180, 180], "since": 100000, "until": 14000}]
     },
     {
       "animals": ["Woolly", "Rhino", "Elasmotherium", "CaveLion"],
+      "phylacine": ["woolly_mammoth", "woolly_rhino", "elasmotherium", "cave_lion"],
       "continents": ["Eurasia"],
       "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
       "areas": [{"lat": [43, 58], "lon": [30, 90], "since": 100000, "until": 39000}]
     },
     {
       "animals": ["Woolly", "Rhino", "CaveLion", "Woolly"],
+      "phylacine": ["woolly_mammoth", "woolly_rhino", "cave_lion"],
       "continents": ["Eurasia"],
       "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
       "areas": [
@@ -908,6 +945,7 @@
     },
     {
       "animals": ["Woolly", "Muskox"],
+      "phylacine": ["woolly_mammoth", "muskox"],
       "continents": ["Eurasia"],
       "areas": [
         {
@@ -921,6 +959,7 @@
     },
     {
       "animals": ["Muskox"],
+      "phylacine": ["muskox"],
       "continents": ["Eurasia"],
       "biomes": ["Tundra"],
       "areas": [
@@ -935,16 +974,19 @@
     },
     {
       "animals": ["GiantDeer", "Aurochs"],
+      "phylacine": ["giant_deer", "aurochs"],
       "continents": ["Eurasia"],
       "areas": [{"lat": [42, 90], "lon": [35, 95], "since": 14000, "until": 10000}]
     },
     {
       "animals": ["Aurochs", "Bison"],
+      "phylacine": ["aurochs", "european_bison"],
       "continents": ["Eurasia"],
       "areas": [{"lat": [38, 61], "lon": [-180, 45], "since": 21000, "until": 5000}]
     },
     {
       "animals": ["Stegodon"],
+      "phylacine": ["stegodon"],
       "continents": ["Eurasia"],
       "areas": [
         {"lat": [-11, 20], "lon": [92, 127], "since": 1000000, "until": 50000, "note": "Southeast Asia"}
@@ -952,6 +994,7 @@
     },
     {
       "animals": ["StraightTusk", "Stegodon"],
+      "phylacine": ["straight_tusk", "stegodon"],
       "continents": ["Eurasia"],
       "except_biomes": ["Tundra", "ColdDesert"],
       "areas": [{"lat": [4, 42], "lon": [60, 150], "since": 1000000, "until": 50000}]
@@ -965,6 +1008,7 @@
     },
     {
       "animals": ["Aurochs"],
+      "phylacine": ["aurochs"],
       "continents": ["Eurasia"],
       "areas": [
         {"lat": [25, 38], "lon": [25, 70], "since": 100000, "until": 5000, "note": "the Middle East and Iran"}
@@ -978,17 +1022,20 @@
     },
     {
       "animals": ["Woolly", "Rhino", "GiantDeer"],
+      "phylacine": ["woolly_mammoth", "woolly_rhino", "giant_deer"],
       "continents": ["Eurasia"],
       "biomes": ["Boreal", "TemperateBroadleaf", "Mediterranean", "Steppe", "Tundra", "ColdDesert"],
       "areas": [{"lat": [42, 62], "lon": [45, 180], "since": 100000, "until": 50000}]
     },
     {
       "animals": ["GiantDeer"],
+      "phylacine": ["giant_deer"],
       "continents": ["Eurasia"],
       "areas": [{"lat": [42, 62], "lon": [45, 180], "since": 100000, "until": 50000}]
     },
     {
       "animals": ["Woolly", "Rhino", "Aurochs"],
+      "phylacine": ["woolly_mammoth", "woolly_rhino", "aurochs"],
       "continents": ["Eurasia"],
       "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
       "areas": [
@@ -997,6 +1044,7 @@
     },
     {
       "animals": ["Aurochs"],
+      "phylacine": ["aurochs"],
       "continents": ["Eurasia"],
       "biomes": ["Steppe", "TemperateBroadleaf"],
       "areas": [
@@ -1031,18 +1079,21 @@
     },
     {
       "animals": ["Woolly", "CaveLion", "Muskox"],
+      "phylacine": ["woolly_mammoth", "cave_lion", "muskox"],
       "continents": ["Americas"],
       "biomes": ["Tundra"],
       "areas": [{"lat": [57, 90], "lon": [-180, 180], "since": 100000, "until": 12800}]
     },
     {
       "animals": ["Woolly", "CaveLion"],
+      "phylacine": ["woolly_mammoth", "cave_lion"],
       "continents": ["Americas"],
       "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
       "areas": [{"lat": [57, 90], "lon": [-180, 180], "since": 100000, "until": 12800}]
     },
     {
       "animals": ["Muskox"],
+      "phylacine": ["muskox"],
       "continents": ["Americas"],
       "biomes": ["Tundra"],
       "areas": [
@@ -1060,6 +1111,7 @@
     },
     {
       "animals": ["GroundSloth", "Glyptodont", "Smilodon"],
+      "phylacine": ["ground_sloth", "glyptodont", "smilodon"],
       "continents": ["Americas"],
       "areas": [
         {
@@ -1073,6 +1125,7 @@
     },
     {
       "animals": ["Columbian", "Mastodon", "GroundSloth", "Smilodon"],
+      "phylacine": ["columbian_mammoth", "mastodon", "ground_sloth", "smilodon"],
       "continents": ["Americas"],
       "areas": [
         {
@@ -1086,6 +1139,7 @@
     },
     {
       "animals": ["Diprotodon", "Kangaroo", "MarsupialLion", "Megalania"],
+      "phylacine": ["diprotodon", "kangaroo", "marsupial_lion"],
       "continents": ["Australia"],
       "areas": [
         {
@@ -1099,6 +1153,7 @@
     },
     {
       "animals": ["Diprotodon", "Kangaroo", "MarsupialLion"],
+      "phylacine": ["diprotodon", "kangaroo", "marsupial_lion"],
       "continents": ["Australia"],
       "areas": [{"lat": [-90, -11], "lon": [-180, 180], "since": 1000000, "until": 50000}]
     },
@@ -1117,6 +1172,7 @@
     },
     {
       "animals": ["Buffalo"],
+      "phylacine": ["giant_buffalo"],
       "continents": ["Africa"],
       "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since": 100000, "until": 10000}]
     }
@@ -1256,6 +1312,7 @@
   "hippos": [
     {
       "animals": ["Common"],
+      "phylacine": ["common_hippo"],
       "except_biomes": ["IceCap", "Tundra", "Alpine"],
       "areas": [
         {"lat": [-19, 16.5], "lon": [-17.6, 38], "since": 1000000, "note": "Africa between the Sahara and the Zambezi"},
@@ -1264,7 +1321,13 @@
         {"lat": [-34.9, -28.8], "lon": [16.4, 31.5], "since": 1000000, "until_ce": 1869, "note": "The Orange and the Cape's rivers; the Berg River's last was shot in 1869"},
         {"lat": [16.5, 22], "lon": [30, 37], "since": 1000000, "until_ce": 1858, "note": "The Nubian Nile; in 1858 they were left only at Meroe"},
         {"lat": [22, 31.6], "lon": [29.5, 33.2], "since": 1000000, "until_ce": 1816, "note": "The Egyptian Nile and its delta; the last known was killed in 1816"},
-        {"lat": [31, 33.3], "lon": [34.2, 35.7], "since": 1000000, "until": 2610, "note": "The southern Levant's coastal rivers, until the Iron Age"},
+        {"lat": [31, 33.3], "lon": [34.2, 35.7], "since": 1000000, "until": 2610, "note": "The southern Levant's coastal rivers, until the Iron Age"}
+      ]
+    },
+    {
+      "animals": ["Common"],
+      "except_biomes": ["IceCap", "Tundra", "Alpine"],
+      "areas": [
         {"lat": [16.5, 27], "lon": [-16, 30], "since": 11500, "until": 4500, "note": "The lakes of the green Sahara"},
         {"lat": [36, 53.5], "lon": [-9.5, 18.5], "since": 130000, "until": 90000, "note": "Europe from Britain to Iberia and Italy in the warm spell before the last ice age"},
         {"lat": [4.5, 9.5], "lon": [-75.3, -73.7], "since_ce": 1993, "note": "The middle Magdalena, since a drug lord's four got loose"}
@@ -1272,6 +1335,7 @@
     },
     {
       "animals": ["Malagasy"],
+      "phylacine": ["malagasy_hippo"],
       "areas": [
         {"lat": [-25.7, -12], "lon": [43, 50.5], "since": 1000000, "until_ce": 1050, "note": "Madagascar"}
       ]
@@ -1280,6 +1344,7 @@
   "monkeys": [
     {
       "animals": ["Spider"],
+      "phylacine": ["spider_monkey"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
       "elevation_m": [-50, 1800],
       "areas": [
@@ -1289,6 +1354,7 @@
     },
     {
       "animals": ["BlackSpider"],
+      "phylacine": ["black_spider_monkey"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna"],
       "elevation_m": [-50, 1000],
       "areas": [
@@ -1297,6 +1363,7 @@
     },
     {
       "animals": ["Guereza"],
+      "phylacine": ["guereza"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
       "elevation_m": [-50, 3300],
       "areas": [
@@ -1306,6 +1373,7 @@
     },
     {
       "animals": ["Douc"],
+      "phylacine": ["douc"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
       "elevation_m": [-50, 1500],
       "areas": [
@@ -1314,6 +1382,7 @@
     },
     {
       "animals": ["HanumanLangur"],
+      "phylacine": ["hanuman_langur"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
       "elevation_m": [-50, 3500],
       "areas": [
@@ -1324,6 +1393,7 @@
     },
     {
       "animals": ["LarGibbon"],
+      "phylacine": ["lar_gibbon"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna", "TemperateRainforest", "TemperateBroadleaf"],
       "elevation_m": [-50, 1200],
       "areas": [

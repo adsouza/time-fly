@@ -980,20 +980,23 @@ fn banked_height_at(tex: texture_2d<f32>, field: vec4<f32>, at: vec2<f32>, quad:
         return ground.x;
     }
     let offsets = vec4<f32>(t00.w, t10.w, t01.w, t11.w);
+    let all_rivers = all(!still & (widths > vec4<f32>(-none)));
     let w = min(widths, vec4<f32>(none));
     let lo = min(min(offsets.x, offsets.y), min(offsets.z, offsets.w));
     let hi = max(max(offsets.x, offsets.y), max(offsets.z, offsets.w));
-    var half_width: f32;
-    var inside: f32;
+    // (half-width, centreline offset).
+    var river: vec2<f32>;
     if lo < 0.0 && hi > 0.0 && hi - lo > CROSSING_REACH_TEXELS * field.y {
-        half_width = four_taps(w - abs(offsets), f);
-        inside = half_width;
+        river = vec2<f32>(four_taps(w - abs(offsets), f), 0.0);
     } else {
-        half_width = four_taps(w, f);
-        inside = half_width - abs(four_taps(offsets, f));
+        river = vec2<f32>(four_taps(w, f), four_taps(offsets, f));
+    }
+    if all_rivers {
+        river = joined_river(river, i, f, field.y);
     }
     let standing = four_taps(select(vec4<f32>(0.0), vec4<f32>(1.0), still), f);
-    return river_banked(ground.x, ground.y, half_width, inside, standing, field.y, quad);
+    let inside = river.x - abs(river.y);
+    return river_banked(ground.x, ground.y, river.x, inside, standing, field.y, quad);
 }
 
 // `bilerp` in timefly_core::terrain.
@@ -1001,6 +1004,46 @@ fn four_taps(v: vec4<f32>, f: vec2<f32>) -> f32 {
     let top = v.x + (v.y - v.x) * f.x;
     let bottom = v.z + (v.w - v.z) * f.x;
     return top + (bottom - top) * f.y;
+}
+
+// `JOIN_BLOCK` in timefly_core::region::river_joins: a directory block's cells to a side.
+const JOIN_BLOCK: i32 = 8;
+
+// A river's (half-width, centreline offset) in the inner field's cell at `texel`, `f` of the way
+// across it, with the rivers' own courses weighed in where they meet (`RiverJoins::read` and
+// `JoinedRiver::over`; only where the cell's four texels are all a river's, `taps_join`). The row
+// before the fine shore's (`fine_shore`) names the cells' (`RiverJoins::rows`).
+fn joined_river(river: vec2<f32>, texel: vec2<i32>, f: vec2<f32>, spacing: f32) -> vec2<f32> {
+    let shore = u32(last_feature().z);
+    if shore == 0u { return river; }
+    let header = u32(ground_feature(shore - 1u).x);
+    if header == 0u { return river; }
+    let block = texel / vec2<i32>(JOIN_BLOCK);
+    let page = u32(survey_page(header, vec4<i32>(ground_feature(header)), block));
+    if page == 0u { return river; }
+    let inside = texel - block * JOIN_BLOCK;
+    let k = u32(inside.y * JOIN_BLOCK + inside.x);
+    var row = u32(ground_feature(page + k / 4u)[k % 4u]);
+    if row == 0u { return river; }
+    let corners = (vec4<u32>(u32(ground_feature(row + 1u).w)) >> vec4<u32>(0u, 1u, 2u, 3u)) & vec4<u32>(1u);
+    let weight = four_taps(vec4<f32>(corners), f);
+    if weight <= 0.0 { return river; }
+    var own = vec2<f32>(0.0, 1.0e30);
+    loop {
+        let line = ground_feature(row);
+        let end = ground_feature(row + 1u);
+        let along = line.zw - line.xy;
+        let p = f - line.xy;
+        let t = clamp(dot(p, along) / max(dot(along, along), 1.0e-12), 0.0, 1.0);
+        let away = length(p - t * along) * spacing;
+        let half_width = end.x + (end.y - end.x) * t;
+        if half_width - away > own.x - abs(own.y) {
+            own = vec2<f32>(half_width, select(-away, away, along.x * p.y - along.y * p.x <= 0.0));
+        }
+        if end.z != 0.0 { break; }
+        row += 2u;
+    }
+    return river + (own - river) * weight;
 }
 
 // `SHORE_CELLS` and `SHORE_NODES` in timefly_core::region::fine_shore: a page's cells to a side,
@@ -1878,6 +1921,16 @@ fn field_water(tex: texture_2d<u32>, field: vec4<f32>, spot: FieldSpot) -> Field
     );
 }
 
+// The inner field's water at a spot: `field_water` with the rivers' own courses where they meet.
+fn inner_field_water(tex: texture_2d<u32>, params: TerrainParams, spot: FieldSpot) -> FieldWater {
+    var w = field_water(tex, params.inner, spot);
+    if w.river >= 1.0 {
+        let river = joined_river(w.a.zw, spot.texel, spot.f, params.inner.y);
+        w.a = vec4<f32>(w.a.xy, river);
+    }
+    return w;
+}
+
 // The inner field's water over the ground with its rivers' banks: only its thickness changes.
 fn banked_water(w: FieldWater, params: TerrainParams) -> FieldWater {
     if w.river <= 0.0 {
@@ -1919,11 +1972,11 @@ fn blended_water_from(
     let s = smoothstep(params.inner.w, params.apron.w, a);
     var w: FieldWater;
     if s <= 0.0 {
-        w = banked_water(field_water(inner, params.inner, field_spot(params.inner, origin, offset)), params);
+        w = banked_water(inner_field_water(inner, params, field_spot(params.inner, origin, offset)), params);
     } else if s >= 1.0 {
         w = field_water(apron, params.apron, field_spot(params.apron, origin, offset));
     } else {
-        let wi = banked_water(field_water(inner, params.inner, field_spot(params.inner, origin, offset)), params);
+        let wi = banked_water(inner_field_water(inner, params, field_spot(params.inner, origin, offset)), params);
         let wa = field_water(apron, params.apron, field_spot(params.apron, origin, offset));
         w = FieldWater(
             wi.a + (wa.a - wi.a) * s,

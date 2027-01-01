@@ -7,6 +7,7 @@
 //! were draped and tied (Gilligan et al. 2024, "Paleolithic eyed needles and the evolution of
 //! dress", Science Advances 10, eadp2887).
 
+use timefly_core::culture::hominins::Hominin;
 use timefly_core::deep_time::YearCe;
 use timefly_people::figure::{Clothes, FUR};
 use timefly_people::{Build, Hat, Headgear, Look, Rgb, Surface};
@@ -44,7 +45,7 @@ pub(super) fn worn_in(style: &Style) -> bool {
 }
 
 pub(super) fn sewn(style: &Style) -> bool {
-    style.year >= SEWN_FROM
+    style.year >= SEWN_FROM && matches!(style.hominin, Hominin::Sapiens | Hominin::Denisovan)
 }
 
 /// What the person of `look` has on under a roof.
@@ -108,6 +109,24 @@ pub(super) fn dress(look: &Look, style: &Style, dice: &mut Dice) -> Dress {
             bulk: 0.004,
             ..base
         }),
+        (Warmth::Mild, false)
+            if matches!(style.hominin, Hominin::Erectus | Hominin::Floresiensis) =>
+        {
+            let covered = woman || look.build == Build::Child;
+            let (top, shirt) = if covered {
+                (Surface::Weave, hide)
+            } else {
+                (Surface::Skin, look.skin())
+            };
+            bare(Clothes {
+                shirt,
+                top,
+                shoes: look.skin(),
+                sleeves: 0.0,
+                legs: 0.42,
+                ..base
+            })
+        }
         (Warmth::Mild, sewn) => {
             let shod = sewn && dice.chance(0.6);
             let clothes = Clothes {
