@@ -638,4 +638,61 @@ mod tests {
             rest.up
         );
     }
+
+    #[test]
+    fn draw_spawns_swaps_stretched_meshes_calls_and_despawns() {
+        use bevy::time::TimeUpdateStrategy;
+        use std::time::Duration;
+        let near = rounds(&park(), Squirrel::Grey, 0.0).remove(0);
+        let leap_s = near.routes[0].leap_s();
+        let rest_at = near.foot + near.routes[0].pose(0.1).at.as_dvec3();
+        let mut far = near.clone();
+        far.foot = near.foot + DVec3::new(SPAWN_M + 100.0, 0.0, 0.0);
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                50,
+            )))
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<RenderOrigin>()
+            .add_message::<SoundAt>()
+            .add_systems(Startup, setup)
+            .add_systems(Update, draw);
+
+        app.world_mut().spawn(Rounds(vec![far, near.clone()]));
+        // Missing PlantView -> early return.
+        app.update();
+        let count_parts = |w: &mut World| {
+            w.query_filtered::<Entity, With<SquirrelPart>>()
+                .iter(w)
+                .count()
+        };
+        assert_eq!(count_parts(app.world_mut()), 0);
+
+        let near_view = PlantView {
+            camera_local_m: rest_at + DVec3::new(0.5, 0.5, 0.5),
+            ..super::super::bank(0.0, 0.08, false)
+        };
+        app.insert_resource(near_view);
+        // Mid-leap -> stretched flips true.
+        app.insert_resource(HoldSquirrels(leap_s));
+        app.update();
+        assert!(count_parts(app.world_mut()) > 0);
+
+        // Switch to resting pose and step so stretched flips false and squirrel notices fly.
+        app.insert_resource(HoldSquirrels(0.1));
+        for _ in 0..40 {
+            app.update();
+        }
+        // Move past KEEP_M -> despawns.
+        app.insert_resource(PlantView {
+            camera_local_m: near.foot + DVec3::new(10_000.0, 0.0, 0.0),
+            ..super::super::bank(0.0, 0.08, false)
+        });
+        app.update();
+        assert_eq!(count_parts(app.world_mut()), 0);
+    }
 }

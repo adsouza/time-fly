@@ -15,7 +15,7 @@ use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::settlement::power::Pylon;
 use timefly_materials::wire::{WIRE_SHADER, WireLook, WireMaterial};
-use timefly_settlement::power::Placed;
+use timefly_settlement::power::{Placed, Yard};
 use timefly_settlement::pylons::{self as models, Detail};
 use timefly_settlement::wind_models::mean_colour;
 
@@ -251,37 +251,49 @@ impl PowerDrawn {
     pub fn building(&self) -> bool {
         !self.waiting.is_empty()
     }
+}
 
-    fn look_through(&mut self, commands: &mut Commands, tiles: &SettlementTiles, eye: DVec2) {
-        let mut near: Vec<(f64, Id, Placed)> = Vec::new();
-        for (key, tile) in tiles.shown() {
-            let away = key.distance_m(eye);
-            for (k, placed) in tile.layout.survey.power.iter().enumerate() {
-                let whole = reach_m(placed) * KEPT;
-                if away > whole {
-                    continue;
-                }
-                let share = placed.ground().distance(eye) / whole;
-                if share < 1. {
-                    near.push((share, (tile.entity, k), *placed));
-                }
+fn near_pylons(tiles: &SettlementTiles, eye: DVec2) -> Vec<(f64, Id, Placed)> {
+    let mut near: Vec<(f64, Id, Placed)> = Vec::new();
+    for (key, tile) in tiles.shown() {
+        let away = key.distance_m(eye);
+        for (k, placed) in tile.layout.survey.power.iter().enumerate() {
+            let whole = reach_m(placed) * KEPT;
+            if away > whole {
+                continue;
+            }
+            let share = placed.ground().distance(eye) / whole;
+            if share < 1. {
+                near.push((share, (tile.entity, k), *placed));
             }
         }
-        near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    }
+    near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    near
+}
+
+impl PowerDrawn {
+    fn apply_reach(&mut self, commands: &mut Commands, reach: f64) {
+        if reach == self.reach {
+            return;
+        }
+        self.reach = reach;
+        for d in self.drawn.values() {
+            let whole = reach_m(&d.placed) * reach;
+            for (part, seen) in &d.parts {
+                commands.entity(*part).try_insert(range(*seen, whole));
+            }
+        }
+    }
+
+    fn look_through(&mut self, commands: &mut Commands, tiles: &SettlementTiles, eye: DVec2) {
+        let mut near = near_pylons(tiles, eye);
         let reach = match near.get(MOST) {
             Some((share, ..)) => ((share / STEP).floor() * STEP).max(STEP),
             None => 1.,
         };
         near.retain(|(share, ..)| *share < reach);
-        if reach != self.reach {
-            self.reach = reach;
-            for d in self.drawn.values() {
-                let whole = reach_m(&d.placed) * reach;
-                for (part, seen) in &d.parts {
-                    commands.entity(*part).try_insert(range(*seen, whole));
-                }
-            }
-        }
+        self.apply_reach(commands, reach);
         let wanted: HashSet<Id> = near.iter().map(|(_, id, _)| *id).collect();
         self.drawn.retain(|id, d| {
             let keep = wanted.contains(id);
@@ -306,6 +318,21 @@ struct Building<'a, 'w, 's, 'st> {
 }
 
 impl Building<'_, '_, '_, '_> {
+    fn yard_parts(&mut self, root: Entity, size: Vec3, yard: Yard) {
+        let lies = Transform::from_rotation(Quat::from_rotation_y(yard.yaw)).with_scale(size);
+        let gantry = [&self.look.gantry, &self.look.gantry_logos].map(Painted::clone);
+        for part in gantry {
+            self.part(root, part, lies, Seen::Whole);
+        }
+        if let Some(up) = yard.level {
+            let yard = [&self.look.yard, &self.look.yard_logos].map(Painted::clone);
+            let lies = lies.with_translation(Vec3::Y * up);
+            for part in yard {
+                self.part(root, part, lies, Seen::Whole);
+            }
+        }
+    }
+
     fn build(&mut self, tile: Entity, origin: DVec3, placed: Placed) -> Drawn {
         let stood = placed.stood;
         let at = (stood.at.as_dvec3() - origin).as_vec3();
@@ -317,28 +344,17 @@ impl Building<'_, '_, '_, '_> {
                 Visibility::Inherited,
             ))
             .id();
-        let turned = |yaw: f32| Transform::from_rotation(Quat::from_rotation_y(yaw));
         let size = Vec3::splat(stood.height);
         if !placed.shared {
             let kind = match placed.yard {
                 Some(yard) => {
-                    let lies = turned(yard.yaw).with_scale(size);
-                    let gantry = [&self.look.gantry, &self.look.gantry_logos].map(Painted::clone);
-                    for part in gantry {
-                        self.part(root, part, lies, Seen::Whole);
-                    }
-                    if let Some(up) = yard.level {
-                        let yard = [&self.look.yard, &self.look.yard_logos].map(Painted::clone);
-                        let lies = lies.with_translation(Vec3::Y * up);
-                        for part in yard {
-                            self.part(root, part, lies, Seen::Whole);
-                        }
-                    }
+                    self.yard_parts(root, size, yard);
                     None
                 }
                 None => {
                     let kind = placed.line.pylon;
-                    let lies = turned(stood.yaw).with_scale(size);
+                    let lies =
+                        Transform::from_rotation(Quat::from_rotation_y(stood.yaw)).with_scale(size);
                     for (detail, seen) in [(Detail::Near, Seen::Near), (Detail::Far, Seen::Far)] {
                         let model = self.look.pylon(self.stores, (kind, detail));
                         self.part(root, model, lies, seen);
@@ -388,5 +404,139 @@ impl Building<'_, '_, '_, '_> {
             NotShadowCaster,
             RenderLayers::layer(TERRAIN_LAYER),
         ));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settlement::scene_tests::{region, shown_tile};
+    use bevy::asset::AssetPlugin;
+    use std::sync::Arc;
+    use timefly_core::settlement::power::{Pylon, Voltage};
+    use timefly_core::terrain::LodSettings;
+    use timefly_settlement::power::{Line, Stood};
+    use timefly_settlement::tiles::{SettlementTileKey, TileLayout};
+
+    fn test_line() -> Line {
+        Line {
+            pylon: Pylon::Barrel,
+            voltage: Voltage::Kv200,
+            one_side: false,
+        }
+    }
+
+    fn pylon_at(x: f32, z: f32, shared: bool, yard: Option<Yard>, next: Option<Stood>) -> Placed {
+        Placed {
+            line: test_line(),
+            stood: Stood {
+                at: Vec3::new(x, 10.0, z),
+                height: 30.0,
+                yaw: 0.0,
+                gantry: yard.is_some(),
+            },
+            next,
+            yard,
+            shared,
+        }
+    }
+
+    fn test_app() -> App {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Image>()
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>()
+            .init_asset::<WireMaterial>()
+            .init_resource::<SettlementTiles>()
+            .init_resource::<PowerDrawn>()
+            .add_systems(Update, draw);
+        app
+    }
+
+    fn view(grid: &Arc<timefly_core::region::grid::RegionGrid>, x: f64) -> PlantView {
+        PlantView {
+            grid: grid.clone(),
+            camera_local_m: DVec3::new(x, 20.0, 0.0),
+            heading: DVec2::NEG_Y,
+            settings: LodSettings::region(),
+        }
+    }
+
+    #[test]
+    fn builds_pylons_yards_shared_and_cleans_up() {
+        let grid = region(40.76, -73.99, 2026, |_, _| 10.0);
+        let mut app = test_app();
+        app.update();
+
+        let key = SettlementTileKey::containing(DVec2::ZERO);
+        let next = Stood {
+            at: Vec3::new(150.0, 10.0, 0.0),
+            height: 30.0,
+            yaw: 0.0,
+            gantry: false,
+        };
+        let mut layout = TileLayout::default();
+        layout.survey.power = vec![
+            pylon_at(10.0, 0.0, false, None, Some(next)),
+            pylon_at(
+                30.0,
+                0.0,
+                false,
+                Some(Yard {
+                    yaw: 0.0,
+                    level: Some(1.0),
+                }),
+                None,
+            ),
+            pylon_at(50.0, 0.0, true, None, Some(next)),
+            pylon_at(200_000.0, 0.0, false, None, None),
+        ];
+        let tile = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<SettlementTiles>()
+            .shown
+            .insert(key, shown_tile(key, tile, layout));
+        app.insert_resource(view(&grid, 0.0));
+        for _ in 0..4 {
+            app.update();
+            if !app.world().resource::<PowerDrawn>().building() {
+                break;
+            }
+        }
+        assert_eq!(app.world().resource::<PowerDrawn>().standing().count(), 3);
+
+        app.insert_resource(view(&grid, 100_000.0));
+        app.update();
+        assert_eq!(app.world().resource::<PowerDrawn>().standing().count(), 0);
+
+        app.world_mut().remove_resource::<PlantView>();
+        app.update();
+        assert!(!app.world().resource::<PowerDrawn>().building());
+    }
+
+    #[test]
+    fn shortens_reach_when_more_than_most_pylons_are_in_range() {
+        let grid = region(40.76, -73.99, 2026, |_, _| 10.0);
+        let mut app = test_app();
+        let key = SettlementTileKey::containing(DVec2::ZERO);
+        let mut layout = TileLayout::default();
+        layout.survey.power = (0..MOST + 10)
+            .map(|i| pylon_at(i as f32, 0.0, false, None, None))
+            .collect();
+        let tile = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<SettlementTiles>()
+            .shown
+            .insert(key, shown_tile(key, tile, layout));
+        app.insert_resource(view(&grid, 0.0));
+        app.update();
+        assert!(app.world().resource::<PowerDrawn>().reach < 1.0);
+        let drawn_before = app.world().resource::<PowerDrawn>().standing().count();
+        assert!(drawn_before > 0);
+        app.world_mut().resource_mut::<PowerDrawn>().reach = 1.0;
+        app.insert_resource(view(&grid, 500.0));
+        app.update();
+        assert!(app.world().resource::<PowerDrawn>().reach < 1.0);
     }
 }

@@ -539,43 +539,79 @@ fn ancient_mediterranean_mena(country: &str, lon: f64, year: YearCe) -> Option<S
     Some(sign)
 }
 
+const ANCIENT_SINCE: &[(&[&str], f64, SignLanguage)] = &[
+    (&["Italy", "Malta"], -500.0, SignLanguage::Latin),
+    (
+        &["France", "Portugal", "Belgium"],
+        -120.0,
+        SignLanguage::Latin,
+    ),
+    (
+        &["Bulgaria", "North Macedonia", "Albania", "Crimea"],
+        -300.0,
+        SignLanguage::Greek,
+    ),
+    (
+        &["Russian Federation", "Ukraine", "Belarus"],
+        988.0,
+        SignLanguage::Russian,
+    ),
+];
+
+type AncientWindow = (&'static [&'static str], &'static [(f64, f64)], SignLanguage);
+
+const ANCIENT_WINDOWS: &[AncientWindow] = &[
+    (
+        &["United Kingdom", "Britain", "Wales"],
+        &[(43.0, 450.0), (800.0, 1200.0)],
+        SignLanguage::Latin,
+    ),
+    (
+        &[
+            "Germany",
+            "Austria",
+            "Switzerland",
+            "Netherlands",
+            "Croatia",
+            "Slovenia",
+        ],
+        &[(-15.0, 450.0), (800.0, 1200.0)],
+        SignLanguage::Latin,
+    ),
+    (
+        &["Hungary", "Romania", "Serbia", "Bosnia and Herzegovina"],
+        &[(-15.0, 450.0)],
+        SignLanguage::Latin,
+    ),
+];
+
+fn ancient_spain(lat: f64, year: YearCe) -> Option<ShopfrontSign> {
+    if year >= YearCe(711.0) && (lat < 39.5 || (lat < 41.0 && year < YearCe(1085.0))) {
+        Some(ShopfrontSign::Text(SignLanguage::Arabic))
+    } else if year >= YearCe(-200.0) {
+        Some(ShopfrontSign::Text(SignLanguage::Latin))
+    } else {
+        None
+    }
+}
+
 fn ancient_frangistan_eurasia(country: &str, lat: f64, year: YearCe) -> Option<ShopfrontSign> {
-    use SignLanguage::{Arabic, Greek, Latin, Russian};
-    let sign = match country {
-        "Italy" | "Malta" if year >= YearCe(-500.0) => ShopfrontSign::Text(Latin),
-        "Spain"
-            if year >= YearCe(711.0) && (lat < 39.5 || (lat < 41.0 && year < YearCe(1085.0))) =>
-        {
-            ShopfrontSign::Text(Arabic)
-        }
-        "Spain" if year >= YearCe(-200.0) => ShopfrontSign::Text(Latin),
-        "France" | "Portugal" | "Belgium" if year >= YearCe(-120.0) => ShopfrontSign::Text(Latin),
-        "United Kingdom" | "Britain" | "Wales"
-            if (YearCe(43.0)..YearCe(450.0)).contains(&year)
-                || (YearCe(800.0)..YearCe(1200.0)).contains(&year) =>
-        {
-            ShopfrontSign::Text(Latin)
-        }
-        "Bulgaria" | "North Macedonia" | "Albania" | "Crimea" if year >= YearCe(-300.0) => {
-            ShopfrontSign::Text(Greek)
-        }
-        "Germany" | "Austria" | "Switzerland" | "Netherlands" | "Croatia" | "Slovenia"
-            if (YearCe(-15.0)..YearCe(450.0)).contains(&year)
-                || (YearCe(800.0)..YearCe(1200.0)).contains(&year) =>
-        {
-            ShopfrontSign::Text(Latin)
-        }
-        "Hungary" | "Romania" | "Serbia" | "Bosnia and Herzegovina"
-            if (YearCe(-15.0)..YearCe(450.0)).contains(&year) =>
-        {
-            ShopfrontSign::Text(Latin)
-        }
-        "Russian Federation" | "Ukraine" | "Belarus" if year >= YearCe(988.0) => {
-            ShopfrontSign::Text(Russian)
-        }
-        _ => return None,
-    };
-    Some(sign)
+    if country == "Spain" {
+        return ancient_spain(lat, year);
+    }
+    if let Some(&(_, since, lang)) = ANCIENT_SINCE
+        .iter()
+        .find(|(names, _, _)| names.contains(&country))
+    {
+        return (year >= YearCe(since)).then_some(ShopfrontSign::Text(lang));
+    }
+    let &(_, windows, lang) = ANCIENT_WINDOWS
+        .iter()
+        .find(|(names, _, _)| names.contains(&country))?;
+    windows
+        .iter()
+        .any(|&(from, to)| (YearCe(from)..YearCe(to)).contains(&year))
+        .then_some(ShopfrontSign::Text(lang))
 }
 
 fn ancient_shopfront_sign(country: &str, lat: f64, lon: f64, year: YearCe) -> ShopfrontSign {
@@ -920,6 +956,12 @@ mod tests {
             ("Hungary", 47.5, 19.0, 1000.0, EmblemOnly),
             ("Ukraine", 50.5, 30.5, 900.0, EmblemOnly),
             ("Ukraine", 50.5, 30.5, 1000.0, Text(Russian)),
+            ("Belarus", 53.9, 27.6, 1000.0, Text(Russian)),
+            ("Malta", 35.9, 14.5, -400.0, Text(Latin)),
+            ("Portugal", 38.7, -9.1, 100.0, Text(Latin)),
+            ("Wales", 51.5, -3.2, 300.0, Text(Latin)),
+            ("Austria", 48.2, 16.4, 300.0, Text(Latin)),
+            ("Romania", 44.4, 26.1, 300.0, Text(Latin)),
             ("Norway", 59.9, 10.8, 1000.0, EmblemOnly),
         ] {
             assert_eq!(

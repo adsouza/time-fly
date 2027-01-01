@@ -472,17 +472,39 @@ fn write_field(w: &mut Writer, f: &Field) {
     w.u16s(&f.river_geometry);
 }
 
+fn read_vec<T>(
+    r: &mut Reader,
+    each: usize,
+    mut read: impl FnMut(&mut Reader) -> Result<T, GridDecodeError>,
+) -> Result<Vec<T>, GridDecodeError> {
+    let n = r.len(each)?;
+    (0..n).map(|_| read(r)).collect()
+}
+
+struct RiverLayers {
+    water_level_m: Vec<f32>,
+    river: Vec<[u16; 4]>,
+    river_mask: Vec<u64>,
+    river_starts: Vec<u32>,
+    river_geometry: Vec<[u16; 2]>,
+}
+
+fn read_rivers(r: &mut Reader) -> Result<RiverLayers, GridDecodeError> {
+    Ok(RiverLayers {
+        water_level_m: r.f32s()?,
+        river: r.u16s()?,
+        river_mask: r.u64s()?,
+        river_starts: r.u32s()?,
+        river_geometry: r.u16s()?,
+    })
+}
+
 fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
     let res = r.u32()?;
     let size_m = r.f64()?;
-    let n = r.len(17)?;
-    let ground_features = (0..n).map(|_| read_feature(r)).collect::<Result<_, _>>()?;
-    let n = r.len(17)?;
-    let level = (0..n).map(|_| read_feature(r)).collect::<Result<_, _>>()?;
-    let n = r.len(1)?;
-    let strata = (0..n)
-        .map(|_| StrataZone::read(r))
-        .collect::<Result<_, _>>()?;
+    let ground_features = read_vec(r, 17, read_feature)?;
+    let level = read_vec(r, 17, read_feature)?;
+    let strata = read_vec(r, 1, StrataZone::read)?;
     let shore = FineShore::read(r)?;
     let falls = FallsGround::read(r)?;
     let elevation_m = r.f32s()?;
@@ -491,11 +513,9 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
     let ecology = r.quads()?;
     let landuse = r.quads()?;
     let forest = r.quads()?;
-    let n = r.len(16)?;
-    let rows = (0..n)
-        .map(|_| Ok([r.f32()?, r.f32()?, r.f32()?, r.f32()?]))
-        .collect::<Result<Vec<_>, GridDecodeError>>()?;
+    let rows = read_vec(r, 16, |r| r.floats::<4>())?;
     let surveyed_land = Survey::decode(rows).map_err(GridDecodeError::Invalid)?;
+    let rivers = read_rivers(r)?;
     let field = Field {
         revision: Default::default(),
         ground_features,
@@ -512,11 +532,11 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
         landuse,
         forest,
         surveyed_land,
-        water_level_m: r.f32s()?,
-        river: r.u16s()?,
-        river_mask: r.u64s()?,
-        river_starts: r.u32s()?,
-        river_geometry: r.u16s()?,
+        water_level_m: rivers.water_level_m,
+        river: rivers.river,
+        river_mask: rivers.river_mask,
+        river_starts: rivers.river_starts,
+        river_geometry: rivers.river_geometry,
     };
     field.validate_shape().map_err(GridDecodeError::Invalid)?;
     Ok(field)
@@ -859,5 +879,21 @@ pub(crate) mod tests {
             read_feature(&mut Reader::new(&w.0)),
             Err(GridDecodeError::Invalid("ground shape"))
         );
+    }
+
+    #[test]
+    fn read_field_refuses_truncated_input_across_sections() {
+        let field = fixtures::field(5, 100.0, 1);
+        let mut w = Writer(Vec::new());
+        write_field(&mut w, &field);
+        assert!(read_field(&mut Reader::new(&w.0)).is_ok());
+        for cut in [1, 8, 24, w.0.len() / 2, w.0.len() - 1] {
+            assert_eq!(
+                read_field(&mut Reader::new(&w.0[..cut])),
+                Err(GridDecodeError::Truncated),
+                "cut {cut} of {}",
+                w.0.len()
+            );
+        }
     }
 }

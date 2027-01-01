@@ -462,17 +462,9 @@ impl<'a> Planter<'a> {
     /// Whether the ripe crop at `p` has been cut: its whole field, or as far as a combine at work
     /// has got.
     fn cut(&self, p: DVec2, key: [i32; 2], crop: Crop, source: FieldSource) -> bool {
-        let holding = match source {
-            FieldSource::Regional => Holding::Parcel,
-            FieldSource::Settlement => Holding::Farm,
-            FieldSource::Surveyed | FieldSource::Terrace => return false,
-        };
-        let work = self.practice.map(|p| p.on_crop(key, crop, holding));
-        match work {
-            Some(Work::Cut(_)) => true,
-            Some(Work::Harvest(..)) => self.t.work.is_some_and(|w| w.harvested(p, self.t.now)),
-            _ => false,
-        }
+        is_cut(self.practice, key, crop, source, || {
+            self.t.work.is_some_and(|w| w.harvested(p, self.t.now))
+        })
     }
 
     /// Whether a regional parcel at `p` off the surveyed land meets a landmark's ground.
@@ -611,6 +603,26 @@ impl<'a> Planter<'a> {
                 self.plant(out, p, (a, y), k, r, FieldSource::Settlement)
             });
         }
+    }
+}
+
+fn is_cut(
+    practice: Option<Practice>,
+    key: [i32; 2],
+    crop: Crop,
+    source: FieldSource,
+    harvested: impl FnOnce() -> bool,
+) -> bool {
+    let holding = match source {
+        FieldSource::Regional => Holding::Parcel,
+        FieldSource::Settlement => Holding::Farm,
+        FieldSource::Surveyed | FieldSource::Terrace => return false,
+    };
+    let work = practice.map(|p| p.on_crop(key, crop, holding));
+    match work {
+        Some(Work::Cut(_)) => true,
+        Some(Work::Harvest(..)) => harvested(),
+        _ => false,
     }
 }
 
@@ -802,5 +814,53 @@ mod tests {
             }
             assert!(heights[1] > heights[0]);
         }
+    }
+
+    #[test]
+    fn is_cut_follows_source_practice_and_harvest() {
+        use timefly_core::settlement::farm_work::practice;
+        assert!(!is_cut(None, [0, 0], Corn, FieldSource::Regional, || true));
+        let p = practice(YearsBp(0.0), 42.0, -93.5).expect("Iowa modern practice");
+        assert!(!is_cut(
+            Some(p),
+            [0, 0],
+            Corn,
+            FieldSource::Surveyed,
+            || true
+        ));
+        assert!(!is_cut(Some(p), [0, 0], Corn, FieldSource::Terrace, || {
+            true
+        }));
+        let mut saw_cut = false;
+        let mut saw_harvest = false;
+        let mut saw_none = false;
+        for x in 0..200 {
+            let key = [x, 0];
+            match p.on_crop(key, Corn, Holding::Parcel) {
+                Work::Cut(_) if !saw_cut => {
+                    assert!(is_cut(Some(p), key, Corn, FieldSource::Regional, || false));
+                    saw_cut = true;
+                }
+                Work::Harvest(..) if !saw_harvest => {
+                    assert!(!is_cut(Some(p), key, Corn, FieldSource::Regional, || false));
+                    assert!(is_cut(Some(p), key, Corn, FieldSource::Regional, || true));
+                    saw_harvest = true;
+                }
+                Work::None if !saw_none => {
+                    assert!(!is_cut(Some(p), key, Corn, FieldSource::Regional, || true));
+                    saw_none = true;
+                }
+                _ => {}
+            }
+            if p.on_crop(key, Corn, Holding::Farm) == Work::None {
+                assert!(!is_cut(Some(p), key, Corn, FieldSource::Settlement, || {
+                    true
+                }));
+            }
+            if saw_cut && saw_harvest && saw_none {
+                break;
+            }
+        }
+        assert!(saw_none, "expected at least one Work::None key");
     }
 }

@@ -239,6 +239,115 @@ fn ear_rad(t: f64, own: f64, side: usize) -> f32 {
     (0.9 * much * (std::f64::consts::TAU * 5.0 * now).sin()) as f32
 }
 
+fn next_sunk(sunk: f64, under: bool, held: bool, dt: f32) -> f64 {
+    if !under {
+        0.0
+    } else if held {
+        1.0
+    } else {
+        (sunk + f64::from(dt) / SINKS_S).min(1.0)
+    }
+}
+
+fn sync_bathers(
+    commands: &mut Commands,
+    hippos: &Hippos,
+    looks: &mut Looks,
+    meshes: &mut Assets<Mesh>,
+    bathers: &mut HashMap<HippoId, Bather>,
+    eye: DVec3,
+) {
+    let away = |pod: &Pod| pod.home.distance(eye) - pod.reach_m();
+    bathers.retain(|(tile, i), hippo| {
+        let pod = hippos.tiles.get(tile).and_then(Option::as_ref);
+        let keep = pod.is_some_and(|p| *i < p.members.len() && away(p) <= REACH.keep_m);
+        if !keep {
+            hippo.despawn(commands);
+        }
+        keep
+    });
+    for (tile, pod) in &hippos.tiles {
+        let Some(pod) = pod.as_ref().filter(|p| away(p) <= REACH.spawn_m) else {
+            continue;
+        };
+        for (i, member) in pod.members.iter().enumerate() {
+            bathers.entry((*tile, i)).or_insert_with(|| {
+                let meshes = looks.of(coat(pod, i), meshes).clone();
+                let parts = meshes.map(|mesh| {
+                    let drawn = drawn_part(mesh, &looks.paint, FADE_M);
+                    commands.spawn((HippoPart, drawn)).id()
+                });
+                // The barrel stands for the whole in the tally.
+                let sight = Spottable::new(Find::hippo(pod.kind), member.long_m as f32);
+                let name = if is_calf(pod, i) {
+                    "Hippo calf"
+                } else {
+                    "Hippo"
+                };
+                commands.entity(parts[0]).insert((sight, Name::new(name)));
+                Bather {
+                    parts,
+                    response: Response::default(),
+                    aside: DVec2::ZERO,
+                }
+            });
+        }
+    }
+}
+
+#[expect(clippy::too_many_arguments, reason = "helper for a Bevy system")]
+fn update_bather(
+    commands: &mut Commands,
+    parts: &mut Query<&mut Transform, With<HippoPart>>,
+    hippo: &mut Bather,
+    pod: &Pod,
+    i: usize,
+    (t, dt, sunk, down, gives): (f64, f32, f64, f64, f64),
+    (eye, camera, origin): (DVec3, Vec3, &RenderOrigin),
+    bed: impl Fn(DVec2) -> Option<f64>,
+) -> Option<SoundAt> {
+    let member = &pod.members[i];
+    let mut pose = pod.rests(i, t);
+    if sunk > 0.0 {
+        pose = pose.toward(pod.dances(i, t, bed), down);
+        let near = (eye.y - pose.at.y).abs() < 0.7 * member.long_m;
+        let clear_m = CLEAR * member.long_m + CLEAR_M;
+        let wants = if near {
+            gives_way(pose.at.xz(), [eye.xz(); 2], clear_m)
+        } else {
+            DVec2::ZERO
+        };
+        hippo.aside += (wants - hippo.aside) * gives;
+    } else {
+        hippo.aside = DVec2::ZERO;
+    }
+    pose.at += DVec3::new(hippo.aside.x, 0.0, hippo.aside.y);
+    let at = dropped(origin.to_render(pose.at), camera);
+    let long_m = member.long_m as f32;
+    let neck = frame::NECK.as_vec3() * long_m;
+    let to_fly = pose.turn.as_quat().inverse() * (camera - at) - neck;
+    let noticed = hippo.response.step(Style::Giant, to_fly, dt);
+    let ears = [0, 1].map(|side| ear_rad(t, member.own, side));
+    let ears = ears.map(|turn| turn * (1.0 - down as f32));
+    let looks = hippo.response.turn(Style::Giant);
+    let mut places = placed(&pose, long_m, at, looks, ears);
+    // From above, the water is drawn nearer to the eye than it is.
+    if sunk == 0.0 {
+        let (_, k) = over_water(at, camera, long_m);
+        for part in &mut places {
+            part.translation = camera + (part.translation - camera) * k;
+            part.scale *= k;
+        }
+    }
+    for (part, to) in hippo.parts.into_iter().zip(places) {
+        put(commands, parts, part, to);
+    }
+    noticed.then(|| SoundAt {
+        voice: voices::of_hippo(pod.kind, is_calf(pod, i)),
+        at_m: pose.at,
+    })
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn draw(
     mut commands: Commands,
@@ -261,49 +370,22 @@ fn draw(
         return;
     };
     let eye = view.camera_local_m;
-    let away = |pod: &Pod| pod.home.distance(eye) - pod.reach_m();
-    bathers.retain(|(tile, i), hippo| {
-        let pod = hippos.tiles.get(tile).and_then(Option::as_ref);
-        let keep = pod.is_some_and(|p| *i < p.members.len() && away(p) <= REACH.keep_m);
-        if !keep {
-            hippo.despawn(&mut commands);
-        }
-        keep
-    });
-    for (tile, pod) in &hippos.tiles {
-        let Some(pod) = pod.as_ref().filter(|p| away(p) <= REACH.spawn_m) else {
-            continue;
-        };
-        for (i, member) in pod.members.iter().enumerate() {
-            bathers.entry((*tile, i)).or_insert_with(|| {
-                let meshes = looks.of(coat(pod, i), &mut meshes).clone();
-                let parts = meshes.map(|mesh| {
-                    let drawn = drawn_part(mesh, &looks.paint, FADE_M);
-                    commands.spawn((HippoPart, drawn)).id()
-                });
-                // The barrel stands for the whole in the tally.
-                let sight = Spottable::new(Find::hippo(pod.kind), member.long_m as f32);
-                let name = if is_calf(pod, i) {
-                    "Hippo calf"
-                } else {
-                    "Hippo"
-                };
-                commands.entity(parts[0]).insert((sight, Name::new(name)));
-                Bather {
-                    parts,
-                    response: Response::default(),
-                    aside: DVec2::ZERO,
-                }
-            });
-        }
-    }
+    sync_bathers(
+        &mut commands,
+        &hippos,
+        &mut looks,
+        &mut meshes,
+        &mut bathers,
+        eye,
+    );
     // They sink once the fly is under; from above they are at the surface at once.
     let dt = time.delta_secs();
-    *sunk = match dive.and_then(|dive| dive.view()) {
-        None => 0.0,
-        Some(_) if held.is_some() => 1.0,
-        Some(_) => (*sunk + f64::from(dt) / SINKS_S).min(1.0),
-    };
+    *sunk = next_sunk(
+        *sunk,
+        dive.and_then(|d| d.view()).is_some(),
+        held.is_some(),
+        dt,
+    );
     if bathers.is_empty() {
         return;
     }
@@ -317,47 +399,17 @@ fn draw(
         let Some(pod) = hippos.tiles.get(tile).and_then(Option::as_ref) else {
             continue;
         };
-        let member = &pod.members[*i];
-        let mut pose = pod.rests(*i, t);
-        if *sunk > 0.0 {
-            pose = pose.toward(pod.dances(*i, t, bed), down);
-            let near = (eye.y - pose.at.y).abs() < 0.7 * member.long_m;
-            let clear_m = CLEAR * member.long_m + CLEAR_M;
-            let wants = if near {
-                gives_way(pose.at.xz(), [eye.xz(); 2], clear_m)
-            } else {
-                DVec2::ZERO
-            };
-            hippo.aside += (wants - hippo.aside) * gives;
-        } else {
-            hippo.aside = DVec2::ZERO;
-        }
-        pose.at += DVec3::new(hippo.aside.x, 0.0, hippo.aside.y);
-        let at = dropped(origin.to_render(pose.at), camera);
-        let long_m = member.long_m as f32;
-        let neck = frame::NECK.as_vec3() * long_m;
-        let to_fly = pose.turn.as_quat().inverse() * (camera - at) - neck;
-        let noticed = hippo.response.step(Style::Giant, to_fly, dt);
-        let ears = [0, 1].map(|side| ear_rad(t, member.own, side));
-        let ears = ears.map(|turn| turn * (1.0 - down as f32));
-        let looks = hippo.response.turn(Style::Giant);
-        let mut places = placed(&pose, long_m, at, looks, ears);
-        // From above, the water is drawn nearer to the eye than it is.
-        if *sunk == 0.0 {
-            let (_, k) = over_water(at, camera, long_m);
-            for part in &mut places {
-                part.translation = camera + (part.translation - camera) * k;
-                part.scale *= k;
-            }
-        }
-        for (part, to) in hippo.parts.into_iter().zip(places) {
-            put(&mut commands, &mut parts, part, to);
-        }
-        if noticed {
-            calls.write(SoundAt {
-                voice: voices::of_hippo(pod.kind, is_calf(pod, *i)),
-                at_m: pose.at,
-            });
+        if let Some(call) = update_bather(
+            &mut commands,
+            &mut parts,
+            hippo,
+            pod,
+            *i,
+            (t, dt, *sunk, down, gives),
+            (eye, camera, &origin),
+            bed,
+        ) {
+            calls.write(call);
         }
     }
 }
@@ -374,5 +426,157 @@ mod tests {
         let flicked = turns.iter().filter(|t| t.abs() > 0.3).count();
         let still = turns.iter().filter(|t| t.abs() < 1e-3).count();
         assert!(flicked > 100 && still > 1_000, "{flicked} {still}");
+    }
+
+    fn sky_for(grid: &Arc<RegionGrid>) -> RegionSky {
+        RegionSky {
+            grid: grid.clone(),
+            night: 0.0,
+            dome: Entity::PLACEHOLDER,
+            material: Handle::default(),
+            era: timefly_core::region::biome::VegetationEra::Modern,
+            biome: timefly_core::region::biome::BiomeClass::MonsoonSavanna,
+        }
+    }
+
+    #[test]
+    fn seek_finds_pods_and_resets_when_scene_changes() {
+        let view = super::super::bank(10.0, 0.08, true);
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Hippos>()
+            .add_systems(Update, seek);
+        app.insert_resource(PlantView {
+            camera_local_m: DVec3::new(10.0, 20.0, 0.0),
+            ..view.clone()
+        });
+        app.insert_resource(sky_for(&view.grid));
+        for _ in 0..40 {
+            app.update();
+            if app.world().resource::<Hippos>().sought {
+                break;
+            }
+        }
+        // Extra ticks to reach todo.is_empty().
+        for _ in 0..5 {
+            app.update();
+        }
+        assert!(app.world().resource::<Hippos>().grid.is_some());
+
+        // High altitude early return.
+        app.insert_resource(PlantView {
+            camera_local_m: DVec3::new(10.0, REACH.keep_m + 500.0, 0.0),
+            ..view
+        });
+        app.update();
+
+        // Removing RegionSky resets Hippos.
+        app.world_mut().remove_resource::<RegionSky>();
+        app.update();
+        assert!(app.world().resource::<Hippos>().grid.is_none());
+    }
+
+    #[test]
+    fn draw_spawns_sinks_dances_calls_and_despawns_hippos() {
+        use crate::application::dive::WaterHere;
+        use bevy::time::TimeUpdateStrategy;
+        use std::time::Duration;
+        use timefly_core::flight::dive::Dive;
+        let spot = Spot {
+            age: timefly_core::deep_time::YearsBp(0.0),
+            continent: timefly_core::vegetation::continent::Continent::Africa,
+            lat: -19.0,
+            lon: 25.0,
+            biome: timefly_core::region::biome::BiomeClass::MonsoonSavanna,
+            elevation: 10.0,
+        };
+        let wet = Wet {
+            water: timefly_core::water::Water::River { half_width_m: 25.0 },
+            level_m: 10.0,
+            depth_m: 4.5,
+        };
+        let land = Shores {
+            spot: &|_| spot,
+            water: &|p| (p.x.rem_euclid(120.0) < 80.0).then_some(wet),
+        };
+        let (tile, pod) = (-30..=30)
+            .flat_map(|z| (-30..=30).map(move |x| IVec2::new(x, z)))
+            .find_map(|tile| {
+                pod(tile, &land)
+                    .filter(|p| p.members.len() >= 5)
+                    .map(|p| (tile, p))
+            })
+            .expect("a hippo pod with a calf");
+        let home = pod.home;
+        let mut hippos = Hippos::default();
+        hippos.tiles.insert(tile, Some(pod));
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                100,
+            )))
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<RenderOrigin>()
+            .insert_resource(hippos)
+            .add_message::<SoundAt>()
+            .add_systems(Startup, setup)
+            .add_systems(Update, draw);
+
+        let count_parts = |w: &mut World| {
+            w.query_filtered::<Entity, With<HippoPart>>()
+                .iter(w)
+                .count()
+        };
+        app.update();
+        assert_eq!(count_parts(app.world_mut()), 0);
+
+        let view = super::super::bank(10.0, 0.08, true);
+        app.insert_resource(PlantView {
+            camera_local_m: home + DVec3::new(1.5, 1.0, 0.0),
+            ..view.clone()
+        });
+        // Above water: over_water scaling and SoundAt.
+        for _ in 0..10 {
+            app.update();
+        }
+        assert!(count_parts(app.world_mut()) > 0);
+
+        // Underwater: gradual sink + dances + dodge.
+        let column = timefly_core::water::Column {
+            bed_m: 7.0,
+            level_m: 10.0,
+        };
+        let dive = DiveState {
+            water: Some(WaterHere::new(column, wet.water, 8.5)),
+            dive: Dive::Under { held_s: 1.0 },
+            ..Default::default()
+        };
+        app.insert_resource(dive);
+        app.update();
+        // HoldHippos triggers instant sink = 1.0.
+        app.insert_resource(HoldHippos(1.0));
+        app.update();
+
+        // Move past REACH.keep_m -> retain despawns.
+        app.insert_resource(PlantView {
+            camera_local_m: home + DVec3::new(REACH.keep_m + 500.0, 0.0, 0.0),
+            ..view.clone()
+        });
+        app.update();
+        assert_eq!(count_parts(app.world_mut()), 0);
+
+        // Respawn then remove PlantView -> drain despawns.
+        app.insert_resource(PlantView {
+            camera_local_m: home + DVec3::new(1.5, 1.0, 0.0),
+            ..view
+        });
+        app.update();
+        assert!(count_parts(app.world_mut()) > 0);
+        app.world_mut().remove_resource::<PlantView>();
+        app.update();
+        assert_eq!(count_parts(app.world_mut()), 0);
     }
 }

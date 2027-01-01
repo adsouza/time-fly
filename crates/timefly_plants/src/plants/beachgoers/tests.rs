@@ -119,6 +119,130 @@ fn people_come_from_towns_to_warm_beaches() {
 }
 
 #[test]
+fn squares_prune_spawn_party_and_populate_shore_manage_entities() {
+    use bevy::MinimalPlugins;
+    use bevy::app::{App, Update};
+    use bevy::asset::AssetPlugin;
+
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+        .init_asset::<Mesh>()
+        .init_asset::<StandardMaterial>()
+        .insert_resource(RenderOrigin::default());
+    let cloth = Cloth(Handle::default());
+    let grid = Arc::new(beach(RIO.0, RIO.1, RIO.2));
+    let other_grid = Arc::new(beach(RIO.0, RIO.1, RIO.2));
+    let parties = crowd(&grid, 100.0);
+    let nonempty = parties.iter().find(|p| !p.bathers.is_empty()).unwrap();
+    let empty = Party {
+        at: DVec3::ZERO,
+        bathers: Vec::new(),
+        props: Vec::new(),
+    };
+
+    // spawn_party: empty -> None, non-empty -> Some(entity) with Beach & Bathers.
+    let mut spawned = None;
+    let mut empty_out = Some(Entity::PLACEHOLDER);
+    let origin = *app.world().resource::<RenderOrigin>();
+    app.world_mut()
+        .resource_scope(|world, mut meshes: Mut<Assets<Mesh>>| {
+            let mut commands = world.commands();
+            empty_out = spawn_party(&mut commands, &grid, &origin, &cloth, &mut meshes, &empty);
+            spawned = spawn_party(&mut commands, &grid, &origin, &cloth, &mut meshes, nonempty);
+        });
+    app.world_mut().flush();
+    assert!(empty_out.is_none());
+    let spawned = spawned.expect("spawned beach party");
+    assert!(app.world().get::<Beach>(spawned).is_some());
+
+    // Squares::prune: near stays, far despawns, grid change & !here despawn.
+    let mut squares = Squares {
+        grid: Arc::downgrade(&grid),
+        ..Default::default()
+    };
+    squares.seen.insert(IVec2::ZERO, Some(spawned));
+    app.world_mut().commands();
+    {
+        let mut commands = app.world_mut().commands();
+        squares.prune(&mut commands, &grid, IVec2::ZERO, true);
+    }
+    app.world_mut().flush();
+    assert!(squares.seen.contains_key(&IVec2::ZERO));
+
+    {
+        let mut commands = app.world_mut().commands();
+        squares.prune(&mut commands, &grid, IVec2::new(50, 0), true);
+    }
+    app.world_mut().flush();
+    assert!(squares.seen.is_empty());
+    assert!(app.world().get_entity(spawned).is_err());
+
+    let extra = app.world_mut().spawn_empty().id();
+    squares.seen.insert(IVec2::ZERO, Some(extra));
+    {
+        let mut commands = app.world_mut().commands();
+        squares.prune(&mut commands, &other_grid, IVec2::ZERO, true);
+    }
+    app.world_mut().flush();
+    assert!(squares.seen.is_empty());
+
+    let extra2 = app.world_mut().spawn_empty().id();
+    squares.grid = Arc::downgrade(&other_grid);
+    squares.seen.insert(IVec2::ZERO, Some(extra2));
+    {
+        let mut commands = app.world_mut().commands();
+        squares.prune(&mut commands, &other_grid, IVec2::ZERO, false);
+    }
+    app.world_mut().flush();
+    assert!(squares.seen.is_empty());
+
+    // populate_shore respects NEW_A_FRAME cap and skips already-seen cells.
+    let mut squares = Squares::default();
+    let shore = Shore {
+        grid: &grid,
+        settings: &LodSettings::region(),
+        near_town: Box::new(|_, far| far >= 100.0),
+        taken: Box::new(|_| Some(false)),
+    };
+    app.world_mut()
+        .resource_scope(|world, mut meshes: Mut<Assets<Mesh>>| {
+            let mut commands = world.commands();
+            populate_shore(
+                &mut commands,
+                &mut squares,
+                &shore,
+                &origin,
+                &cloth,
+                &mut meshes,
+                IVec2::ZERO,
+            );
+        });
+    app.world_mut().flush();
+    assert!(squares.seen.values().flatten().count() <= NEW_A_FRAME);
+
+    // people system: missing resources early return, !here altitude syncs existing Beach.
+    app.insert_resource(cloth);
+    app.add_systems(Update, people);
+    app.update();
+    let beach_ent = app
+        .world_mut()
+        .spawn((Beach(DVec3::new(10.0, 2.0, 5.0)), Transform::default()))
+        .id();
+    app.insert_resource(SettlementTiles::default());
+    app.insert_resource(PlantView {
+        grid: grid.clone(),
+        camera_local_m: DVec3::new(0.0, ACTIVE_HEIGHT_M + 50.0, 0.0),
+        heading: DVec2::NEG_Y,
+        settings: LodSettings::region(),
+    });
+    app.update();
+    assert_eq!(
+        app.world().get::<Transform>(beach_ent).unwrap().translation,
+        origin.to_render(DVec3::new(10.0, 2.0, 5.0))
+    );
+}
+
+#[test]
 fn the_nearest_squares_come_first() {
     let at = IVec2::new(4, -9);
     let all = round(at);

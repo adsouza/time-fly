@@ -882,4 +882,76 @@ mod tests {
             assert!((q - p).cross(r - p).dot(out) > 0.);
         }
     }
+
+    #[test]
+    fn gantry_spans_its_half_width_and_yard_builds() {
+        let g = corners(&gantry());
+        assert!(!g.is_empty());
+        let top = g.iter().map(|p| p.y).fold(f32::MIN, f32::max);
+        let bottom = g.iter().map(|p| p.y).fold(f32::MAX, f32::min);
+        let wide = g.iter().map(|p| p.z.abs()).fold(0., f32::max);
+        assert!((1.0..1.3).contains(&top), "{top}");
+        assert!(bottom < 0.0, "{bottom}");
+        assert!(wide >= GANTRY_HALF - 0.01, "{wide}");
+        for hold in gantry_holds(Pylon::Barrel, false) {
+            assert!(hold.at.z.abs() <= wide + 0.02, "{hold:?}");
+        }
+        assert!(yard().count_vertices() > 0);
+    }
+
+    #[test]
+    fn wires_build_ribbons_for_every_voltage() {
+        let origin = Vec3::new(10., 2., -5.);
+        let empty = wires(&[], Voltage::Low, origin);
+        assert_eq!(empty.count_vertices(), 0);
+        let sample = [
+            Wire {
+                from: origin + Vec3::new(0., 20., 0.),
+                to: origin + Vec3::new(100., 20., 0.),
+                sag: 4.,
+                ground: true,
+            },
+            Wire {
+                from: origin + Vec3::new(0., 16., 3.),
+                to: origin + Vec3::new(100., 16., 3.),
+                sag: 4.,
+                ground: false,
+            },
+        ];
+        for (voltage, want_radius) in [
+            (Voltage::Low, 0.022),
+            (Voltage::Kv100, 0.022),
+            (Voltage::Kv200, 0.032),
+            (Voltage::Kv300, 0.045),
+            (Voltage::Kv600, 0.06),
+        ] {
+            let m = wires(&sample, voltage, origin);
+            let pos = corners(&m);
+            let normals = m
+                .attribute(Mesh::ATTRIBUTE_NORMAL)
+                .unwrap()
+                .as_float3()
+                .unwrap();
+            let Some(bevy_mesh::VertexAttributeValues::Float32x2(uvs)) =
+                m.attribute(Mesh::ATTRIBUTE_UV_0)
+            else {
+                panic!("expected Float32x2 uvs");
+            };
+            let Some(Indices::U32(idx)) = m.indices() else {
+                panic!("expected u32 indices");
+            };
+            assert!(!idx.is_empty() && idx.len() % 6 == 0);
+            assert!(idx.iter().all(|&i| (i as usize) < pos.len()));
+            assert!((pos[0] - Vec3::new(0., 20., 0.)).length() < 1e-4);
+            assert!(
+                normals
+                    .iter()
+                    .all(|n| (Vec3::from(*n).length() - 1.0).abs() < 1e-3)
+            );
+            let radii: Vec<f32> = uvs.iter().map(|uv| uv[1]).collect();
+            assert!(radii.iter().any(|&r| (r - 0.012).abs() < 1e-5));
+            assert!(radii.iter().any(|&r| (r - want_radius).abs() < 1e-5));
+            assert!(uvs.iter().all(|uv| uv[0] == -1.0 || uv[0] == 1.0));
+        }
+    }
 }

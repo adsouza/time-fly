@@ -142,6 +142,14 @@ impl Solid {
             ..self
         }
     }
+
+    /// It with a mapped chimney.
+    pub fn with_chimney(self, chimney: crate::chimneys::Mapped) -> Self {
+        Self {
+            chimney: Some(chimney),
+            ..self
+        }
+    }
 }
 
 #[cfg(test)]

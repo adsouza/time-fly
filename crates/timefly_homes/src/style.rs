@@ -154,31 +154,43 @@ fn far_kit(kit: &str) -> Option<Tradition> {
     })
 }
 
+const FIXED_KITS: &[(&str, Tradition)] = &[
+    ("camps", T::Camp),
+    ("northern-arctic", T::Arctic),
+    ("indus", T::MudBrick),
+    ("russian-izba", T::Izba),
+    ("east-slavic-khata", T::Izba),
+    ("chinese-earth-timber", T::China),
+    ("japanese-timber", T::Japan),
+    ("south-asian-brick", T::SouthAsia),
+    ("south-asian-brick-wet", T::SouthAsia),
+    ("south-asian-village", T::SouthAsia),
+    ("asian-stilts", T::Stilts),
+    ("southeast-asian-ground", T::Stilts),
+    ("southeast-asian-town", T::Stilts),
+    ("southeast-asian-town-ground", T::Stilts),
+];
+
+fn fixed_kit(kit: &str) -> Option<Tradition> {
+    FIXED_KITS.iter().find(|&&(k, _)| k == kit).map(|&(_, t)| t)
+}
+
 /// The tradition the home at `place` follows.
 pub fn tradition(place: &Place) -> Tradition {
     let (part, year) = (place.part, place.year);
     let round = matches!(place.form, "round_house" | "yurt" | "hide_tent");
     match place.kit {
-        "camps" => T::Camp,
-        "northern-arctic" => T::Arctic,
         "steppe-yurt" if round => T::Yurt,
         "steppe-yurt" => T::Medina,
-        "indus" => T::MudBrick,
         "near-east-mud-brick" | "egyptian-mud-brick" if year < YearCe(640.0) => T::MudBrick,
         "near-east-mud-brick" | "egyptian-mud-brick" => T::Medina,
         "mediterranean-stone" if year < YearCe(600.0) => T::Classical,
         "mediterranean-stone" if part == WorldPart::MiddleEast => T::Medina,
         "ottoman-timber" if year < YearCe(1930.0) => T::Medina,
-        "russian-izba" | "east-slavic-khata" => T::Izba,
         "european-timber" if part == WorldPart::EasternEurope && year > YearCe(900.0) => T::Izba,
-        "chinese-earth-timber" => T::China,
-        "japanese-timber" => T::Japan,
-        "south-asian-brick" | "south-asian-brick-wet" | "south-asian-village" => T::SouthAsia,
-        "asian-stilts"
-        | "southeast-asian-ground"
-        | "southeast-asian-town"
-        | "southeast-asian-town-ground" => T::Stilts,
-        kit => far_kit(kit).unwrap_or_else(|| by_year(part, place.year)),
+        kit => fixed_kit(kit)
+            .or_else(|| far_kit(kit))
+            .unwrap_or_else(|| by_year(part, year)),
     }
 }
 
@@ -751,6 +763,56 @@ mod tests {
         );
         assert_eq!(at("modern", "house", P::MiddleEast, 1929.0), T::Medina);
         assert_eq!(at("steppe-yurt", "yurt", P::Steppe, 1250.0), T::Yurt);
+        assert_eq!(at("steppe-yurt", "house", P::Steppe, 1250.0), T::Medina);
+        assert_eq!(
+            at("northern-arctic", "house", P::FirstPeople, 1200.0),
+            T::Arctic
+        );
+        assert_eq!(at("indus", "house", P::NorthIndia, -2000.0), T::MudBrick);
+        assert_eq!(
+            at("mediterranean-stone", "house", P::MiddleEast, 1000.0),
+            T::Medina
+        );
+        assert_eq!(
+            at("mediterranean-stone", "house", P::Mediterranean, 1000.0),
+            T::OldEurope
+        );
+        assert_eq!(
+            at("ottoman-timber", "house", P::MiddleEast, 1800.0),
+            T::Medina
+        );
+        assert_eq!(
+            at("ottoman-timber", "house", P::MiddleEast, 1950.0),
+            T::MidCentury
+        );
+        assert_eq!(
+            at("russian-izba", "house", P::EasternEurope, 1600.0),
+            T::Izba
+        );
+        assert_eq!(
+            at("european-timber", "house", P::EasternEurope, 1200.0),
+            T::Izba
+        );
+        assert_eq!(
+            at("european-timber", "house", P::EasternEurope, 800.0),
+            T::OldEurope
+        );
+        assert_eq!(
+            at("european-timber", "house", P::NorthernEurope, 1200.0),
+            T::OldEurope
+        );
+        assert_eq!(
+            at("chinese-earth-timber", "house", P::China, 1600.0),
+            T::China
+        );
+        assert_eq!(
+            at("south-asian-brick", "house", P::NorthIndia, 1600.0),
+            T::SouthAsia
+        );
+        assert_eq!(
+            at("asian-stilts", "house", P::SoutheastAsia, 1600.0),
+            T::Stilts
+        );
         assert_eq!(
             at("japanese-timber", "Minka", P::JapanKorea, 1776.0),
             T::Japan

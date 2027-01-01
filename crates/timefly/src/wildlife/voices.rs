@@ -292,4 +292,48 @@ mod tests {
         assert!(fossil(Species::Woolly).unwrap().rate < living(Animal::Elephant).unwrap().rate);
         assert!(fossil(Species::CaveBear).unwrap().rate < living(Animal::Grizzly).unwrap().rate);
     }
+
+    #[test]
+    fn duck_monkey_squirrel_and_hippo_voices_follow_species() {
+        for duck in Duck::ALL {
+            let voice = of_duck(duck);
+            match duck {
+                Duck::Whistling => assert_eq!(voice, None),
+                Duck::Muscovy => assert_eq!(voice.unwrap().cue, Cue::Hiss),
+                _ => assert_eq!(voice.unwrap().cue, Cue::Duck),
+            }
+            if let Some(v) = voice {
+                assert!(
+                    (0.5..=2.0).contains(&v.rate) && v.level_db <= 0.0,
+                    "{duck:?} {v:?}"
+                );
+            }
+        }
+        for monkey in Monkey::ALL {
+            let v = of_monkey(monkey);
+            assert_eq!(v.cue, Cue::Ape);
+            assert!(
+                (0.5..=2.0).contains(&v.rate) && v.level_db <= 0.0,
+                "{monkey:?} {v:?}"
+            );
+        }
+        assert!(of_monkey(Monkey::Spider).rate > of_monkey(Monkey::Guereza).rate);
+        for squirrel in Squirrel::ALL {
+            let v = of_squirrel(squirrel);
+            assert_eq!(v.cue, Cue::Squirrel);
+            assert!(
+                (0.5..=2.0).contains(&v.rate) && v.level_db <= 0.0,
+                "{squirrel:?} {v:?}"
+            );
+        }
+        assert!(of_squirrel(Squirrel::Palm).rate > of_squirrel(Squirrel::Grey).rate);
+        assert!(of_squirrel(Squirrel::Grey).rate > of_squirrel(Squirrel::Fox).rate);
+        for hippo in Hippo::ALL {
+            for calf in [false, true] {
+                let v = of_hippo(hippo, calf);
+                assert_eq!(v.cue, Cue::Grunt);
+                assert!((0.5..=2.0).contains(&v.rate) && v.level_db <= 0.0);
+            }
+        }
+    }
 }

@@ -185,4 +185,81 @@ mod tests {
         assert_eq!([4.0, 12.0, 25.0].map(native), [20.0, 28.0, 40.0]);
         assert!(range_m(PlantTier::Web, 4.0) < native(4.0));
     }
+
+    #[test]
+    fn draw_spawns_keeps_and_despawns_close_fruit() {
+        use bevy::app::{App, Update};
+        use bevy::math::DVec3;
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::region::biome::BiomeClass;
+        use timefly_core::terrain::LodSettings;
+        use timefly_core::vegetation::continent::Continent;
+        use timefly_core::vegetation::place::fixtures::grid_with;
+
+        let mut app = App::new();
+        app.add_systems(Update, draw);
+        let plant = Plant {
+            kind: PlantKind::Apple,
+            local_m: DVec3::ZERO,
+            yaw: 0.0,
+            height_m: 10.0,
+            seed: 7,
+            biome: BiomeClass::TemperateBroadleaf,
+            era: timefly_core::region::biome::VegetationEra::Modern,
+        };
+        let tile = app.world_mut().spawn(CloseFruit(vec![(plant, None)])).id();
+        // Missing resources -> early return.
+        app.update();
+        assert!(
+            app.world().get::<CloseFruit>(tile).unwrap().0[0]
+                .1
+                .is_none()
+        );
+
+        let grid = std::sync::Arc::new(grid_with(
+            geo_to_render(latlon_to_geo(40.0, -74.0)),
+            YearsBp(0.0),
+            BiomeClass::TemperateBroadleaf,
+            Continent::Americas,
+            0,
+            |_, _| 0.0,
+        ));
+        let end = range_m(PlantTier::current(), plant.height_m) as f64;
+        app.insert_resource(PlantAssets::test_close_assets(
+            PlantKind::Apple,
+            Handle::default(),
+        ));
+        app.insert_resource(PlantView {
+            grid,
+            camera_local_m: DVec3::new(0.0, end + f64::from(AHEAD_M) - 1.0, 0.0),
+            heading: bevy::math::DVec2::NEG_Y,
+            settings: LodSettings::region(),
+        });
+        app.update();
+        let spawned = app.world().get::<CloseFruit>(tile).unwrap().0[0]
+            .1
+            .expect("spawned close fruit");
+        assert!(app.world().get::<ScatterAnchor>(spawned).is_some());
+
+        // Hysteresis band keeps the entity.
+        app.world_mut().resource_mut::<PlantView>().camera_local_m =
+            DVec3::new(0.0, end + f64::from(AHEAD_M) * 1.5, 0.0);
+        app.update();
+        assert_eq!(
+            app.world().get::<CloseFruit>(tile).unwrap().0[0].1,
+            Some(spawned)
+        );
+
+        // Beyond 2 * AHEAD_M despawns and clears the slot.
+        app.world_mut().resource_mut::<PlantView>().camera_local_m =
+            DVec3::new(0.0, end + f64::from(AHEAD_M) * 2.5, 0.0);
+        app.update();
+        assert!(
+            app.world().get::<CloseFruit>(tile).unwrap().0[0]
+                .1
+                .is_none()
+        );
+        assert!(app.world().get_entity(spawned).is_err());
+    }
 }

@@ -238,6 +238,53 @@ fn a_station_has_its_walls_and_its_name() {
 }
 
 #[test]
+fn interior_and_mouths_cover_paris_and_asian_divisions() {
+    use timefly_core::transport::subway::Division;
+    let era = Era {
+        year: CalendarYear(2026),
+    };
+    let pa12 = PLANS
+        .iter()
+        .find(|(s, _)| {
+            s.division == Division::Paris && s.routes.iter().any(|r| r.starts_with("PA12"))
+        })
+        .expect("Paris line 12 station");
+    let pa_other = PLANS
+        .iter()
+        .find(|(s, _)| {
+            s.division == Division::Paris && !s.routes.iter().any(|r| r.starts_with("PA12"))
+        })
+        .expect("Paris non-line-12 station");
+    let nyc = PLANS.iter().find(|(s, _)| s.stop == "634").unwrap();
+    for hall in &nyc.1.halls {
+        assert!(!hall.vaulted || !hall.mouths().is_empty());
+        if !hall.vaulted {
+            assert!(hall.mouths().is_empty());
+        }
+    }
+    for (station, plan) in [pa12, pa_other] {
+        let inside = interior(plan, station, era);
+        assert!(inside.tiled.count_vertices() > 100, "{}", station.name);
+        let vaulted = plan.halls.iter().find(|h| h.vaulted).expect("vaulted hall");
+        let mouths = vaulted.mouths();
+        assert!(!mouths.is_empty(), "{}", station.name);
+        for piece in mouths {
+            for (p, _) in piece.corners {
+                assert!(p.y <= vaulted.ceiling(p.xz()) + 1e-4);
+            }
+        }
+    }
+    for div in [Division::Beijing, Division::Shanghai, Division::Seoul] {
+        let (station, plan) = PLANS
+            .iter()
+            .find(|(s, _)| s.division == div)
+            .unwrap_or_else(|| panic!("station for {div:?}"));
+        let inside = interior(plan, station, era);
+        assert!(inside.tiled.count_vertices() > 100, "{}", station.name);
+    }
+}
+
+#[test]
 fn openings_and_stairs_agree() {
     let (_, plan) = &PLANS[0];
     for run in plan.runs.iter().filter(|r| r.street.is_some()) {
