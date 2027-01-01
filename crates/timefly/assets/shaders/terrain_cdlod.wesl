@@ -458,10 +458,13 @@ fn terrace_height(vent: vec4<f32>, shape: vec4<f32>, xz: vec2<f32>, h: f32) -> f
 fn level_relief(xz: vec2<f32>) -> f32 {
     var share = 1.0;
     let span = volcanic_range(xz);
-    for (var i = span.z; i < span.y; i += 2u) {
-        let shape = ground_feature(i + 1u);
+    var i = span.z;
+    while i < span.y {
+        let idx = i;
+        i += 2u;
+        let shape = ground_feature(idx + 1u);
         if shape.w != -10.0 { continue; }
-        let pad = ground_feature(i);
+        let pad = ground_feature(idx);
         share = min(share, terrace_height(vec4<f32>(pad.xyz, 0.0), shape, xz, 1.0));
     }
     return share;
@@ -515,11 +518,14 @@ fn falls_taps(p: FallsPatch, own: vec2<f32>) -> FallsTaps {
     let low = clamp(floor(at), vec2<f32>(0.0), p.nodes.xy - 2.0);
     let columns = u32(p.nodes.x);
     let k = u32(low.y) * columns + u32(low.x);
-    let a = falls_node(p, k);
-    let b = falls_node(p, k + 1u);
-    let c = falls_node(p, k + columns);
-    let d = falls_node(p, k + columns + 1u);
-    return FallsTaps(vec4<f32>(a.x, b.x, c.x, d.x), vec4<f32>(a.y, b.y, c.y, d.y), at - low);
+    var heights = vec4<f32>(0.0);
+    var waters = vec4<f32>(0.0);
+    for (var i = 0u; i < 4u; i++) {
+        let node = falls_node(p, k + (i & 1u) + (i >> 1u) * columns);
+        heights[i] = node.x;
+        waters[i] = node.y;
+    }
+    return FallsTaps(heights, waters, at - low);
 }
 
 fn falls_height(taps: FallsTaps) -> f32 {
@@ -541,8 +547,11 @@ fn falls_fold(xz: vec2<f32>, h: f32) -> f32 {
     if header == 0u { return h; }
     var ground = h;
     let count = u32(ground_feature(header).x);
-    for (var k = 0u; k < count; k++) {
-        let p = falls_patch(header, k);
+    var k = 0u;
+    while k < count {
+        let idx = k;
+        k += 1u;
+        let p = falls_patch(header, idx);
         let own = falls_own(p, xz);
         var w = falls_weight(p, own);
         if w <= 0.0 { continue; }
@@ -559,8 +568,11 @@ fn falls_light_step(xz: vec2<f32>, coarse: f32) -> f32 {
     let header = u32(last_feature().w);
     if header == 0u { return step; }
     let count = u32(ground_feature(header).x);
-    for (var k = 0u; k < count; k++) {
-        let p = falls_patch(header, k);
+    var k = 0u;
+    while k < count {
+        let idx = k;
+        k += 1u;
+        let p = falls_patch(header, idx);
         let own = falls_own(p, xz);
         let w = falls_weight(p, own);
         if w <= 0.0 { continue; }
@@ -580,14 +592,80 @@ fn surveyed_hills(xz: vec2<f32>) -> f32 {
     let header = u32(last_feature().w);
     if header == 0u { return share; }
     let count = u32(ground_feature(header).x);
-    for (var k = 0u; k < count; k++) {
-        let p = falls_patch(header, k);
+    var k = 0u;
+    while k < count {
+        let idx = k;
+        k += 1u;
+        let p = falls_patch(header, idx);
         if !falls_is_land(p) { continue; }
         let own = falls_own(p, xz);
         let w = falls_weight(p, own);
         if w > 0.0 { share = max(share, w * falls_share(falls_taps(p, own))); }
     }
     return share;
+}
+
+struct FallsAt {
+    found: bool,
+    relief: f32,
+    hills: f32,
+    step: f32,
+}
+
+// Combined `falls_light_step`, `surveyed_hills`, and `falls_relief` in a single pass over the
+// falls surveys at xz (forward loop overwrites water patches so the last matching patch wins,
+// matching `falls_relief`'s backward scan).
+fn falls_at(xz: vec2<f32>, coarse: f32) -> FallsAt {
+    var out = FallsAt(false, 1.0, 0.0, 1e9);
+    let header = u32(last_feature().w);
+    if header == 0u { return out; }
+    let count = u32(ground_feature(header).x);
+    var k = 0u;
+    while k < count {
+        let idx = k;
+        k += 1u;
+        let p = falls_patch(header, idx);
+        let own = falls_own(p, xz);
+        let w = falls_weight(p, own);
+        if w <= 0.0 { continue; }
+        let taps = falls_taps(p, own);
+        if falls_is_land(p) {
+            let share = w * falls_share(taps);
+            out.hills = max(out.hills, share);
+            out.step = min(out.step, coarse + (p.size.z - coarse) * share);
+        } else {
+            out.step = min(out.step, FALLS_LIGHT_STEP_M);
+            let codes = vec4<u32>(taps.waters);
+            let levels = vec4<f32>(codes & vec4<u32>(0x3fffu)) * 0.1;
+            let high = max(max(levels.x, levels.y), max(levels.z, levels.w));
+            out.found = true;
+            out.relief = clamp((falls_height(taps) - p.nodes.w - high) / FALLS_RELIEF_RISE_M, 0.0, 1.0);
+        }
+    }
+    return out;
+}
+
+// Whether a falls' survey lies over xz (`x > 0.0`), and its `FallsGround::relief_share` (`y`).
+// Same patch lookup and relief formula as `falls_water`, without the water surface's flow or
+// pool math: terrain.wesl and cdlod_vertex only need these two fields.
+fn falls_relief(xz: vec2<f32>) -> vec2<f32> {
+    let header = u32(last_feature().w);
+    if header == 0u { return vec2<f32>(0.0, 1.0); }
+    var k = u32(ground_feature(header).x);
+    while k > 0u {
+        k -= 1u;
+        let p = falls_patch(header, k);
+        let own = falls_own(p, xz);
+        if falls_is_land(p) || falls_weight(p, own) <= 0.0 { continue; }
+        let taps = falls_taps(p, own);
+        let codes = vec4<u32>(taps.waters);
+        let levels = vec4<f32>(codes & vec4<u32>(0x3fffu)) * 0.1;
+        let high = max(max(levels.x, levels.y), max(levels.z, levels.w));
+        let height = falls_height(taps);
+        let relief = clamp((height - p.nodes.w - high) / FALLS_RELIEF_RISE_M, 0.0, 1.0);
+        return vec2<f32>(1.0, relief);
+    }
+    return vec2<f32>(0.0, 1.0);
 }
 
 // The water of the last falls' survey over xz (`FallsGround::water`).
@@ -608,8 +686,10 @@ fn falls_water(xz: vec2<f32>) -> FallsWater {
     var out = FallsWater(false, 0.0, vec2<f32>(0.0), 0.0, 1.0);
     let header = u32(last_feature().w);
     if header == 0u { return out; }
-    for (var k = u32(ground_feature(header).x); k > 0u; k--) {
-        let p = falls_patch(header, k - 1u);
+    var k = u32(ground_feature(header).x);
+    while k > 0u {
+        k -= 1u;
+        let p = falls_patch(header, k);
         let own = falls_own(p, xz);
         if falls_is_land(p) || falls_weight(p, own) <= 0.0 { continue; }
         let taps = falls_taps(p, own);
@@ -714,10 +794,13 @@ fn gorge_water(xz: vec2<f32>, vertex_margin: f32) -> vec4<f32> {
     var covered = false;
     var found = vec4<f32>(0.0);
     let span = volcanic_range(xz);
-    for (var i = span.x; i < span.z; i += 2u) {
-        let shape = ground_feature(i + 1u);
+    var i = span.x;
+    while i < span.z {
+        let idx = i;
+        i += 2u;
+        let shape = ground_feature(idx + 1u);
         if shape.w != -6.0 { continue; }
-        let vent = ground_feature(i);
+        let vent = ground_feature(idx);
         let a = gorge_along(vent, shape, xz);
         let inside = a.x < shape.y;
         let g = abs(shape.z);
@@ -737,10 +820,13 @@ fn gorge_water(xz: vec2<f32>, vertex_margin: f32) -> vec4<f32> {
 // segment's ends, where a course painted on the ground may go on.
 fn beside_gorge_water(xz: vec2<f32>, past: f32) -> bool {
     let span = volcanic_range(xz);
-    for (var i = span.x; i < span.z; i += 2u) {
-        let shape = ground_feature(i + 1u);
+    var i = span.x;
+    while i < span.z {
+        let idx = i;
+        i += 2u;
+        let shape = ground_feature(idx + 1u);
         if shape.w != -6.0 { continue; }
-        let vent = ground_feature(i);
+        let vent = ground_feature(idx);
         let delta = xz - vent.xy;
         let cs = vec2<f32>(cos(shape.x), sin(shape.x));
         let across = dot(delta, vec2<f32>(-cs.y, cs.x));
@@ -755,9 +841,12 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f3
     var height = h;
     let span = volcanic_range(xz);
     let end = select(span.z, span.y, pads);
-    for (var i = span.x; i < end; i += 2u) {
-        let shape = ground_feature(i + 1u);
-        let vent = ground_feature(i);
+    var i = span.x;
+    while i < end {
+        let idx = i;
+        i += 2u;
+        let shape = ground_feature(idx + 1u);
+        let vent = ground_feature(idx);
         let r = vent.z;
         let d = length(xz - vent.xy);
         if d >= crater_reach(vent, shape) { continue; }
@@ -1875,23 +1964,30 @@ fn terrain_normal(
 
 // How far to each side of xz `terrain_normal` reads the ground: closer beside a narrow bank, a
 // canal's, or the level street 8 m off it is shaded as the bank (`GroundFeature::light_step_m`).
-fn normal_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
+fn normal_step_with(params: TerrainParams, xz: vec2<f32>, coarse: f32, falls_step: f32) -> f32 {
     var step = 1e9;
     let span = volcanic_range(xz);
-    for (var i = span.x; i < span.z; i += 2u) {
-        let shape = ground_feature(i + 1u);
+    var i = span.x;
+    while i < span.z {
+        let idx = i;
+        i += 2u;
+        let shape = ground_feature(idx + 1u);
         // Level lava beds keep the terrain's original normal sampling
         // distance, as in surface_normal. Only real cones need a finer step.
         if shape.w == -6.0 || (shape.w == 0.0 && shape.x == 0.0 && shape.y == 0.0) { continue; }
-        let vent = ground_feature(i);
+        let vent = ground_feature(idx);
         let offset = abs(xz - vent.xy);
         if max(offset.x, offset.y) <= crater_reach(vent, shape) {
             step = min(step, select(8.0, clamp(0.4 * shape.z, 1.0, 8.0), shape.w == -9.0));
         }
     }
-    let coarse = texel_step(params, xz);
-    step = min(step, falls_light_step(xz, coarse));
+    step = min(step, falls_step);
     return select(coarse, step, step < 1e9);
+}
+
+fn normal_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    let coarse = texel_step(params, xz);
+    return normal_step_with(params, xz, coarse, falls_light_step(xz, coarse));
 }
 
 // `terrain_normal` from the heights `e` metres to its sides (`lit_heights_beside`).
@@ -1929,6 +2025,8 @@ fn cdlod_vertex(
     let m = cdlod_morph(grid_index, inst, params);
     let quad = params.lattice.x;
     let lod_quad = quad * f32(inst.cells.w) * (1.0 + m.k);
+    let local = cell_local(params, m.cell, m.slide);
+    let falls = falls_relief(local);
     // Coarse vertices draw no relief: they skip the ecology reads (their relief is 0 either way).
     var ecology = vec2<f32>(0.0);
     var relief = 0.0;
@@ -1936,16 +2034,13 @@ fn cdlod_vertex(
         ecology = vertex_ecology(inner_ecology, apron_ecology, params, m.cell, m.slide);
         relief = detail_relief(m.cell, -m.slide, ecology.x, ecology.y, lod_quad, quad);
         if relief != 0.0 {
-            let place = cell_local(params, m.cell, m.slide);
-            relief = relief * level_relief(place) * falls_water(place).relief
-                * (1.0 - surveyed_hills(place));
+            relief = relief * level_relief(local) * falls.y * (1.0 - surveyed_hills(local));
         }
     }
     let blended = vertex_height(inner, apron, params, m.cell, m.slide, lod_quad);
-    let local = cell_local(params, m.cell, m.slide);
     // The falls' survey holds its rivers' beds: the texels' would cut trenches into it.
     var ground = blended;
-    if !falls_water(local).found {
+    if falls.x <= 0.0 {
         ground = river_lowered(inner, params, blended, m.cell, grid_index, inst, m.k);
     }
     // The rock layers in a canyon's zone, at every LOD and in every pass (they move the ground

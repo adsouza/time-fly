@@ -258,6 +258,9 @@ impl GroundTiles {
     }
 }
 
+/// Marker resource inserted in the main world when the render app's `first_draw` system is active.
+pub use first_draw::GroundFirstDrawInstalled;
+
 /// The warm-up's first draw of the ground's shader (`crate::warmup`), while it is under way.
 #[derive(Resource, Debug)]
 pub struct GroundWarmUp {
@@ -266,6 +269,22 @@ pub struct GroundWarmUp {
     /// Whether to draw now. On WebGL that can hold the browser for seconds, so the line that says
     /// so (`crate::ui::notices`) is on the screen first.
     pub due: bool,
+    /// Set by the render world (`first_draw::draw`) once the warm-up texel has been submitted.
+    pub drawn: Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl GroundWarmUp {
+    pub fn new(paint: GroundPaint) -> Self {
+        Self {
+            paint,
+            due: false,
+            drawn: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        }
+    }
+
+    pub fn is_drawn(&self) -> bool {
+        self.drawn.load(std::sync::atomic::Ordering::Acquire)
+    }
 }
 
 /// Saves the ground's paint, and lends the drawn ground the table of its tiles.
