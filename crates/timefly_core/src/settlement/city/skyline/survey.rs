@@ -81,8 +81,7 @@ fn surveys() -> &'static [Survey] {
     static DATA: OnceLock<Vec<Survey>> = OnceLock::new();
     DATA.get_or_init(|| {
         let manifest: serde_json::Value =
-            serde_json::from_str(include_str!("../../../../../../data/culture/skylines.json"))
-                .unwrap();
+            serde_json::from_str(crate::packed::packed_text!("culture/skylines.json")).unwrap();
         manifest["surveys"]
             .as_array()
             .unwrap()

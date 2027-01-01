@@ -25,7 +25,7 @@ own summer's three months: July to September in the north, January to March in t
 SOUTH list the spans of years averaged, each about a year the game interpolates between. Coasts are
 filled from the nearest sea, so that a fjord the sources call land has its neighbours' ice.
 
-Layout of `sea_ice.bin` (little-endian): the magic b"TFS1", then for the north and for the south:
+Layout of `sea_ice.bin` (little-endian): the magic b"TFSI", then for the north and for the south:
 i16 south edge (degrees), u16 rows and u16 columns of cells half a degree tall and one wide, from
 the south edge up and from 180 W eastward, u16 count of years and that many i16 years; then the u32
 byte count and the bytes of one zstd stream of the cells' ice cover in percent, u8, a year at a time.
@@ -45,7 +45,7 @@ if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 from timefly_bake.log import configure, traced
 
-MAGIC = b"TFS1"
+MAGIC = b"TFSI"
 ZIP_SHA256 = "8b5c779a440b6f69bff1f2e6148d253a7df4c36d49a36d1b0cece4a20840a092"
 ZIP_MEMBER = "G10010_sibt1850_v2.0.nc"
 # The digest of the southern files' names and digests, one "<name> <sha256>" a line, sorted.

@@ -1368,12 +1368,12 @@ impl Skyline {
 
 include!(concat!(env!("OUT_DIR"), "/skylines.rs"));
 
-/// The compiled-in skylines, parsed once.
+/// The shipped skylines, parsed once.
 pub fn shipped() -> &'static [Skyline] {
     static DATA: OnceLock<Vec<Skyline>> = OnceLock::new();
     DATA.get_or_init(|| {
         let plans: serde_json::Value =
-            serde_json::from_str(include_str!("../../../../../data/culture/skylines.json"))
+            serde_json::from_str(crate::packed::packed_text!("culture/skylines.json"))
                 .expect("the shipped skyline plans");
         plans["skylines"]
             .as_array()
