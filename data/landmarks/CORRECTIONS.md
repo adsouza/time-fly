@@ -3896,6 +3896,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The island's place and the channel follow satellite pictures. That pelicans nested on this very island so early, its raised edge and the year (1990) are guesses.
 
+### The Bonobos, Salonga (rank 2271)
+
+* The place is near a research camp at the edge of the park. Where the beds, the bonobos and the tents are is a guess, and so is the year (2002).
+
+### The Okapis, Epulu (rank 2272)
+
+* The place is real. The number and look of the pens and how many okapis are out are guesses. The attack of 2012, in which people and all the okapis were killed, isn't shown.
+
+### The Elephant School, Garamba (rank 2273)
+
+* The place is real. The hall, the huts, the gateposts and what is left today are guesses.
+
+### Casimir's Bamboo, Kahuzi-Biega (rank 2274)
+
+* The place is near the park's station at Tshivanga. The exact place and year of the meeting, the bamboo and the number of gorillas are guesses.
+
+### The Gorillas' Clearing, Odzala (rank 2275)
+
+* The clearing's place is a guess, and it is made up from several clearings of the park. How many gorillas were left in it is a guess too.
+
+### Bouamir Rock, Dja (rank 2276)
+
+* The camp's place is real. The rock is nearer to it than it really is, and its height and shape and the look of the platforms are guesses.
+
+### Dzanga Bai, Sangha (rank 2277)
+
+* The clearing's size and the platform's height (7 m) are from the study. Where each elephant stands and the platform's look are guesses.
+
+### Mont Brazza, Lopé (rank 2278)
+
+* The peak's place is real. Its height above the ground here is less than the real one. The carved rocks are moved here from along the Ogooué, and the research station from the forest to the south.
+
+### The Camp at Kongou Falls, Ivindo (rank 2279)
+
+* The falls themselves are in `data/terrain/listed_falls.json`, made from the real river. This is a clearing in the forest 360 m north-west of them. The clearing's place, the camp's look and the path are guesses.
+
+### The Nut Crackers, Taï (rank 2280)
+
+* The place in the forest is a guess. The two digs, for old hammers and at a site chimpanzees had just left, are drawn as one.
+
+### Mount Nimba (rank 2281)
+
+* The ridge's shape and its height above the ground here are guesses. So are the cut and the drills: large-scale digging was on the Liberian end.
+
+### Tiwai Island (rank 2282)
+
+* The island is drawn much smaller than it is. The station's and the tents' look and number, and the year 2002, are guesses.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

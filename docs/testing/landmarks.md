@@ -1036,6 +1036,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2268 | The Research Station, Comoé, 8.76969, -3.78944 | Tall termite towers at every stop. At 1991 tents. At 2026 white houses and a water tower. |
 | 2269 | Simenti, Niokolo-Koba, 13.02636, -13.29349 | A river bend with hippos at every stop. At 1929 and 1950 tents. From 1974 a hotel and round huts. |
 | 2270 | The Pelican Island, Djoudj, 16.4178, -16.27 | A small island full of white birds in a channel at every stop. From 1974 a boat. From 1991 a raised edge. |
+| 2271 | The Bonobos, Salonga, -2.78357, 20.34929 | Tall forest trees with nests and small dark apes at every stop. At 2026 tents and people looking up. |
+| 2272 | The Okapis, Epulu, 1.40263, 28.57718 | Two okapis among trees at every stop. From 1950 a row of pens. At 2026 fewer okapis and bunches of leaves. |
+| 2273 | The Elephant School, Garamba, 3.67974, 29.13625 | Tall grass and elephants at every stop. From 1929 a hall, huts and people beside elephants. From 1974 two gateposts and a worn hall. |
+| 2274 | Casimir's Bamboo, Kahuzi-Biega, -2.3187, 28.755 | Bamboo and a large gorilla at every stop. At 1974 one person in front of him. From 1991 a small group of people. |
+| 2275 | The Gorillas' Clearing, Odzala, 0.7, 14.95 | A round green clearing with gorilla families at every stop. At 2026 one family. |
+| 2276 | Bouamir Rock, Dja, 3.19077, 12.81148 | A big bare grey rock in the forest at every stop, with large birds over it. At 2026 roofs on platforms. |
+| 2277 | Dzanga Bai, Sangha, 2.956, 16.3655 | A long sandy clearing with a stream and many elephants at every stop. From 1991 a tall wooden platform. |
+| 2278 | Mont Brazza, Lopé, -0.11537, 11.58777 | A grassy hill and a crowd of monkeys at every stop. From 1026 carved rocks. From 1991 a small station. |
+| 2279 | Kongou Falls, Ivindo, 0.28787, 12.57312 | Many brown and white falls between wooded islands at every stop. At 2026 a camp. |
+| 2280 | The Nut Crackers, Taï, 5.87, -7.33 | Chimpanzees round big roots at every stop. At 2026 string, a square hole and people digging. |
+| 2281 | Mount Nimba, 7.62259, -8.40806 | A long steep green ridge at every stop. At 2026 a red cut and drills. |
+| 2282 | Tiwai Island, 7.54995, -11.35255 | A wooded island in a river with monkeys at every stop. At 1991 a small station. At 2026 tents under roofs. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

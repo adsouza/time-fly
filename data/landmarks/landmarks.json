@@ -218419,6 +218419,805 @@
           ]
         }
       ]
+    },
+    {
+      "id": "salonga-bonobos",
+      "outside_city": true,
+      "rank": 2271,
+      "group": "salonga-bonobos",
+      "name": "The Bonobos, Salonga",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.78357,
+        20.34929
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "salonga-bonobos",
+            "phase": "quiet"
+          },
+          "caption": "when two lots of them meet they don't have a fight, they have a cuddle, and then lunch. At night everybody makes a bed up a tree out of whatever's there. Nobody's ever told them to",
+          "top_m": 27.8,
+          "sources": [
+            "https://www.mpg.de/23786341/1129-ornr-world-bonobo-stronghold-987453-x (the park of 1970; 8,000 to 18,000 grown bonobos; the surveys from 2000 to 2018, some of them counts of nests)",
+            "Builder's estimates: where the beds and the bonobos are; the year"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "salonga-bonobos",
+            "phase": "count"
+          },
+          "caption": "people have come to find out how many there are. They can't find them, so they count the beds. There are lots of beds. The bonobos are counting the people",
+          "top_m": 27.8,
+          "sources": [
+            "https://www.mpg.de/23786341/1129-ornr-world-bonobo-stronghold-987453-x (the park of 1970; 8,000 to 18,000 grown bonobos; the surveys from 2000 to 2018, some of them counts of nests)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/280",
+            "Builder's estimates: the tents and who stands where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "epulu-okapis",
+      "outside_city": true,
+      "rank": 2272,
+      "group": "epulu-okapis",
+      "name": "The Okapis, Epulu",
+      "category": "Natural landmarks",
+      "anchor": [
+        1.40263,
+        28.57718
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "epulu-okapis",
+            "phase": "quiet"
+          },
+          "caption": "it's a giraffe that's been put away in the wrong box. It's got stripes, but only on its bottom, so that its children can see where it's gone",
+          "top_m": 29.0,
+          "sources": [
+            "https://a-z-animals.com/articles/okapi-congo-epulu-station-13-years-later/ (the station of the 1950s with about 30 okapis; the attack of June 2012; the pens empty for 13 years; the okapis since 2025; the leaves of 25 kinds of tree)",
+            "Builder's estimates: the two okapis' place; the year"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "epulu-okapis",
+            "phase": "pens"
+          },
+          "caption": "there are about thirty of them here now, with a room each. People bring them their leaves in the morning, tied up in bunches. There are twenty-five kinds, and they know if one's missing",
+          "top_m": 29.0,
+          "sources": [
+            "https://a-z-animals.com/articles/okapi-congo-epulu-station-13-years-later/ (the station of the 1950s with about 30 okapis; the attack of June 2012; the pens empty for 13 years; the okapis since 2025; the leaves of 25 kinds of tree)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the pens' number and look; how many okapis are out"
+          ]
+        },
+        {
+          "from": 2025,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "epulu-okapis",
+            "phase": "back"
+          },
+          "caption": "it was empty for thirteen years, because of something that I don't want to talk about. Then a lady called Tundana came. Then two gentlemen. Every morning there's a bunch of leaves outside each door again",
+          "top_m": 29.0,
+          "sources": [
+            "https://a-z-animals.com/articles/okapi-congo-epulu-station-13-years-later/ (the station of the 1950s with about 30 okapis; the attack of June 2012; the pens empty for 13 years; the okapis since 2025; the leaves of 25 kinds of tree)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/718",
+            "Builder's estimates: the pens' number and look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gangala-na-bodio",
+      "outside_city": true,
+      "rank": 2273,
+      "group": "gangala-na-bodio",
+      "name": "The Elephant School, Garamba",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        3.67974,
+        29.13625
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "gangala-na-bodio",
+            "phase": "quiet"
+          },
+          "caption": "there's a lot of grass here, and it's as tall as an elephant. You wouldn't know there were any elephants, but the grass keeps going crunch",
+          "top_m": 10.1,
+          "sources": [
+            "https://www.oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/gangala-na-bodio-e-a-domesticacao-de-elefantes-africanos.pdf (here from 1927; 110 elephants in 1932; four commands; the end in the early 1960s)",
+            "Builder's estimates: the elephants' places; the year"
+          ]
+        },
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gangala-na-bodio",
+            "phase": "school"
+          },
+          "caption": "it's a school. It's got a hundred and ten elephants in it. They learn four words, and then they pull trees about. They know a lot more than four, but nobody's asked",
+          "top_m": 10.1,
+          "sources": [
+            "https://www.oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/gangala-na-bodio-e-a-domesticacao-de-elefantes-africanos.pdf (here from 1927; 110 elephants in 1932; four commands; the end in the early 1960s)",
+            "https://en.wikipedia.org/wiki/Gangala-na-Bodio_Elephant_Domestication_Center (the place)",
+            "Builder's estimates: the hall, the huts, and who stands where"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gangala-na-bodio",
+            "phase": "after"
+          },
+          "caption": "the school's shut. They all left in a hurry, and I don't know how that went. There are two gateposts with no gate, and every so often an elephant comes and has a look through them",
+          "top_m": 10.1,
+          "sources": [
+            "https://www.oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/gangala-na-bodio-e-a-domesticacao-de-elefantes-africanos.pdf (here from 1927; 110 elephants in 1932; four commands; the end in the early 1960s)",
+            "https://en.wikipedia.org/wiki/Gangala-na-Bodio_Elephant_Domestication_Center (the place)",
+            "https://whc.unesco.org/en/list/136",
+            "Builder's estimates: the gateposts and what the hall looks like now"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kahuzi-casimir",
+      "outside_city": true,
+      "rank": 2274,
+      "group": "kahuzi-casimir",
+      "name": "Casimir's Bamboo, Kahuzi-Biega",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.3187,
+        28.755
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kahuzi-casimir",
+            "phase": "quiet"
+          },
+          "caption": "there's a very big person sitting in the bamboo, eating the bamboo. He's got a silver back. Everybody else has sat down where he can see them",
+          "top_m": 41.1,
+          "sources": [
+            "https://www.berggorilla.org/en/home/news-archive/article-view/the-story-of-two-pioneers-in-the-habituation-of-eastern-gorillas/ (how Adrien Deschryver met Casimir in the mid-1960s, with Pili Pili Purusi and Mishebere Patrice; Casimir's death in 1975)",
+            "Builder's estimates: the place, the bamboo and how many there are; the year"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kahuzi-casimir",
+            "phase": "asked"
+          },
+          "caption": "a man called Adrien's stood up in front of him, and beaten his chest, and eaten a leaf, and said come, come, Casimir. And Casimir thought, well, he's not very good at it, but he's trying",
+          "top_m": 41.1,
+          "sources": [
+            "https://www.berggorilla.org/en/home/news-archive/article-view/the-story-of-two-pioneers-in-the-habituation-of-eastern-gorillas/ (how Adrien Deschryver met Casimir in the mid-1960s, with Pili Pili Purusi and Mishebere Patrice; Casimir's death in 1975)",
+            "Builder's estimates: the exact year and place"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kahuzi-casimir",
+            "phase": "visit"
+          },
+          "caption": "six people can come at a time now. They've got to be quiet and not point. The gorillas look at each other, and one of them does its impression of somebody with a camera",
+          "top_m": 41.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Adrien_Deschryver (the park of 1970)",
+            "https://whc.unesco.org/en/list/137",
+            "Builder's estimates: how many people come and the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odzala-bai",
+      "outside_city": true,
+      "rank": 2275,
+      "group": "odzala-bai",
+      "name": "The Gorillas' Clearing, Odzala",
+      "category": "Natural landmarks",
+      "anchor": [
+        0.7,
+        14.95
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "odzala-bai",
+            "phase": "quiet"
+          },
+          "caption": "there's a hole in the forest with a lawn in it, and nobody mows it, they eat it. Five families have come. The fathers are all looking in different directions, so that they don't have to say hello",
+          "top_m": 27.8,
+          "sources": [
+            "https://www.mpg.de/530935/pressRelease20061206 (Ebola in 2002 and 2003: 221 of 238 gorillas that people knew at Lossi, and on into Odzala)",
+            "Builder's estimates: the clearing is made up from several; the families; the year"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "odzala-bai",
+            "phase": "few"
+          },
+          "caption": "they got ill. It went from one family to the next, because they'd sat where the others sat. There's one family left on the lawn. The little one's running about. There's a lot of room",
+          "top_m": 27.8,
+          "sources": [
+            "https://www.mpg.de/530935/pressRelease20061206 (Ebola in 2002 and 2003: 221 of 238 gorillas that people knew at Lossi, and on into Odzala)",
+            "https://whc.unesco.org/en/list/692",
+            "Builder's estimates: how many are left in this clearing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dja-bouamir",
+      "outside_city": true,
+      "rank": 2276,
+      "group": "dja-bouamir",
+      "name": "Bouamir Rock, Dja",
+      "category": "Natural landmarks",
+      "anchor": [
+        3.19077,
+        12.81148
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "dja-bouamir",
+            "phase": "quiet"
+          },
+          "caption": "there are trees for a week in every direction, and then there's this rock, and you can see the sky. A bird goes over with a banana for a nose. You can hear its wings, like someone shaking out a sheet",
+          "top_m": 27.6,
+          "sources": [
+            "https://www.ioes.ucla.edu/news/visiting-bouamir-photo-essay/ (the rock with its view, and the station open again in about 2017)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place and the outline)",
+            "Builder's estimates: the rock's height and exact shape, and that it's this near the camp; the year"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dja-bouamir",
+            "phase": "camp"
+          },
+          "caption": "some people have put up floors with roofs on. No walls. It's to keep them off the ants, not to keep the ants off them. They want to know where the birds go. The birds go over there",
+          "top_m": 27.6,
+          "sources": [
+            "https://www.ioes.ucla.edu/news/visiting-bouamir-photo-essay/ (the rock with its view, and the station open again in about 2017)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/407",
+            "Builder's estimates: what the platforms look like"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dzanga-bai",
+      "outside_city": true,
+      "rank": 2277,
+      "group": "dzanga-bai",
+      "name": "Dzanga Bai, Sangha",
+      "category": "Natural landmarks",
+      "anchor": [
+        2.956,
+        16.3655
+      ],
+      "yaw_deg": 50,
+      "footprint": {
+        "rect": [
+          422,
+          258
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "dzanga-bai",
+            "phase": "quiet"
+          },
+          "caption": "it's where all the elephants go to see all the other elephants. They put their noses down holes and blow, and drink what's at the bottom, because it's salty. It's like a pub, only everybody's grandmother's there",
+          "top_m": 27.8,
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC3873458 (the clearing's size and stream, the platform 7 m up at the west side, the study from 1990, 3,128 elephants known, 40 to 100 at a time)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where each elephant and the bits of grass are; the year"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dzanga-bai",
+            "phase": "platform"
+          },
+          "caption": "somebody's sat on that platform every afternoon for twenty years. She can tell three thousand of them apart by their ears. They can tell her by her hat, I expect",
+          "top_m": 27.8,
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC3873458 (the clearing's size and stream, the platform 7 m up at the west side, the study from 1990, 3,128 elephants known, 40 to 100 at a time)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1380",
+            "Builder's estimates: the platform's look; the hat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lope-mandrills",
+      "outside_city": true,
+      "rank": 2278,
+      "group": "lope-mandrills",
+      "name": "Mont Brazza, Lopé",
+      "category": "Natural landmarks",
+      "anchor": [
+        -0.11537,
+        11.58777
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lope-mandrills",
+            "phase": "quiet"
+          },
+          "caption": "there are hundreds of monkeys coming along, all talking. They've got red and blue noses, and they've got the same on the other end, in case you missed it",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lope_National_Park (1,600 rock carvings from about when iron came; the reserve of 1946)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the hill's shape and height, which is nearer 405 m; the trees; the year"
+          ]
+        },
+        {
+          "from": -100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lope-mandrills",
+            "phase": "carve"
+          },
+          "caption": "somebody's got iron. The first thing they've done with it is draw rings on all the rocks. Then they did a lizard. I think that's the right order",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lope_National_Park (1,600 rock carvings from about when iron came; the reserve of 1946)",
+            "Builder's estimates: the rocks are moved here from along the river; the huts; the year"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lope-mandrills",
+            "phase": "study"
+          },
+          "caption": "some people have come to study the gorillas, and they've never seen so many monkeys. They tried to count them. They got to about six hundred, and then one ran back to the start",
+          "top_m": 37.7,
+          "sources": [
+            "https://pages.ucsd.edu/~jmoore/apesites/Lope/Lope.html (the research station from 1984)",
+            "https://whc.unesco.org/en/list/1147",
+            "Builder's estimates: the station is moved here from the forest to the south; the count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ivindo-kongou-falls",
+      "outside_city": true,
+      "rank": 2279,
+      "group": "ivindo-kongou-falls",
+      "name": "The Camp at Kongou Falls, Ivindo",
+      "category": "Natural landmarks",
+      "anchor": [
+        0.29,
+        12.57
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          142,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ivindo-kongou-falls",
+            "phase": "quiet"
+          },
+          "caption": "you can hear the falls from here. It's the river, going down every way at once because it couldn't decide. The pigs have heard it. They're orange and they've got whiskers on their ears, and they've decided about everything",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ivindo_National_Park (the park and its falls)",
+            "Copernicus Sentinel-2 pictures (the forest beside the falls)",
+            "Builder's estimates: the clearing's place, 360 m from the falls; the elephants' path and the hogs; the year"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ivindo-kongou-falls",
+            "phase": "camp"
+          },
+          "caption": "it's a park now, and you can stay. It's very loud, because of the falls. Everyone at breakfast says did you sleep, and everyone says what",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ivindo_National_Park (the park and its falls)",
+            "https://whc.unesco.org/en/list/1653",
+            "Builder's estimates: the camp's place and its look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tai-nut-crackers",
+      "outside_city": true,
+      "rank": 2280,
+      "group": "tai-nut-crackers",
+      "name": "The Nut Crackers, Taï",
+      "category": "Natural landmarks",
+      "anchor": [
+        5.87,
+        -7.33
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2300,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tai-nut-crackers",
+            "phase": "quiet"
+          },
+          "caption": "they've got a hammer. It weighs as much as a cat. You put the nut on the root, and you hit it, but not too hard, or it's paste. It takes seven years to learn. That little one's hit her thumb",
+          "top_m": 27.7,
+          "sources": [
+            "https://www.nationalgeographic.com/science/article/the-chimpanzee-stone-age (stone hammers 4,300 years old, from 1 to 9 kg)",
+            "Builder's estimates: the place in the forest; how many there are; the root anvils and the seven years are well known, but this page doesn't say them"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tai-nut-crackers",
+            "phase": "dig"
+          },
+          "caption": "people have put string round their old kitchen and they're digging it up with a spoon. They've found the hammers from four thousand years ago. The new ones are going bang, bang, just over there, and nobody's asked them",
+          "top_m": 27.7,
+          "sources": [
+            "https://www.eurekalert.org/news-releases/598367 (the dig of September 2001)",
+            "https://www.nationalgeographic.com/science/article/the-chimpanzee-stone-age (stone hammers 4,300 years old, from 1 to 9 kg)",
+            "https://whc.unesco.org/en/list/195",
+            "Builder's estimates: the string and the hole; the two digs are put together here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mount-nimba",
+      "outside_city": true,
+      "rank": 2281,
+      "group": "mount-nimba",
+      "name": "Mount Nimba",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.62259,
+        -8.40806
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          462,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mount-nimba",
+            "phase": "quiet"
+          },
+          "caption": "the whole mountain's made of iron, with grass on top. There's a toad up here that doesn't bother with tadpoles. She just has very small toads. It takes her nine months. She doesn't live anywhere else",
+          "top_m": 67.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mont_Nimba_National_Park (the height; the toad that has live young; the reserve of 1943 and 1944; in danger since 1992 because of the iron ore)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the ridge's shape; its height above the ground here; the nine months; the year"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mount-nimba",
+            "phase": "holes"
+          },
+          "caption": "someone's noticed about the iron. They've come with drills to see how far down it goes. It goes all the way down. The toads have moved along a bit, and that's as far along as there is",
+          "top_m": 67.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mont_Nimba_National_Park (the height; the toad that has live young; the reserve of 1943 and 1944; in danger since 1992 because of the iron ore)",
+            "https://whc.unesco.org/en/list/155",
+            "Builder's estimates: the cut and the drills here; the digging on a large scale was on the Liberian end"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiwai-island",
+      "outside_city": true,
+      "rank": 2282,
+      "group": "tiwai-island",
+      "name": "Tiwai Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.54995,
+        -11.35255
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tiwai-island",
+            "phase": "quiet"
+          },
+          "caption": "it's an island with eleven sorts of monkey on it. There's a hippo too, but it's a very small one, and it only comes out at night, because it thinks people are going to say something",
+          "top_m": 30.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiwai_Island (the reserve of 1987; eleven kinds of primate; the pygmy hippos; the war from 1991, and the rebuilding after it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the island is shown much smaller than it is; the year"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tiwai-island",
+            "phase": "station"
+          },
+          "caption": "people come over in a boat and write down what the monkeys are eating. Some of the monkeys have started writing down what the people are eating. It's rice",
+          "top_m": 30.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiwai_Island (the reserve of 1987; eleven kinds of primate; the pygmy hippos; the war from 1991, and the rebuilding after it)",
+            "Builder's estimates: the station's look and place"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tiwai-island",
+            "phase": "again"
+          },
+          "caption": "there was a war, and nobody could come for years, and the monkeys had the place to themselves. Now there are tents with roofs over them. The monkeys sit on the roofs. They'd got used to it being quiet",
+          "top_m": 30.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiwai_Island (the reserve of 1987; eleven kinds of primate; the pygmy hippos; the war from 1991, and the rebuilding after it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1746",
+            "Builder's estimates: the tents' number; the year"
+          ]
+        }
+      ]
     }
   ]
 }

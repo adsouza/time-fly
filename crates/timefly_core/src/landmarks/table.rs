@@ -142,6 +142,7 @@ use std::sync::LazyLock;
 /// Deserts and sand: 2019–2029.
 /// Fossil beds: 2030–2039.
 /// Savannas and lakes of Africa: 2261–2270.
+/// Forests of the Congo and Guinea: 2271–2282.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
