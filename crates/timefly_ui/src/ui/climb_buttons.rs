@@ -11,7 +11,8 @@ use bevy::ecs::system::SystemParam;
 use bevy::picking::pointer::{PointerId, PointerPressState};
 use bevy::prelude::*;
 
-use super::altitude::HudColumn;
+use super::hud_layout::HudColumn;
+pub(super) use super::hud_layout::{ClimbButton, PILL_HEIGHT_PX, PILL_PX, REACH_PX, set_display};
 use super::key_strip::{InputKind, KeyStrip, LastInput};
 use super::position::{break_readout, spawn_position, update_readout};
 use super::throttle::{Direction, ThrottleKind, ThrottleRow, chevron};
@@ -21,13 +22,6 @@ use crate::flight_input::{AutoClimb, Way};
 use crate::scene::fonts::FontRole;
 use crate::session::snapshot::ShotRestore;
 
-/// What a button covers of the world (px): no more than its words need, on a small screen (owner,
-/// 2026-12-24)...
-pub(super) const PILL_PX: Vec2 = Vec2::new(80.0, PILL_HEIGHT_PX);
-pub(super) const PILL_HEIGHT_PX: f32 = 28.0;
-/// ...and the room round it that takes a tap, for a thumb. Above and below it reaches over the
-/// column's lines, which take none.
-pub(super) const REACH_PX: Vec2 = Vec2::new(8.0, 8.0);
 const CHEVRON_PX: f32 = 7.0;
 /// The square that says stop.
 const STOP_PX: f32 = 9.0;
@@ -47,15 +41,6 @@ const SURFACE: &str = "Surface";
 const STOP: &str = "Stop";
 /// Everything a button can read.
 pub const WORDS: [&str; 5] = [ASCEND, DESCEND, PLUNGE, SURFACE, STOP];
-
-#[derive(Component, Clone, Copy, Debug, PartialEq)]
-pub(super) struct ClimbButton {
-    pub(super) way: Way,
-    /// 1, or less while it has nowhere to go.
-    pub(super) opacity: f32,
-    /// What holds it down, and since when (s).
-    press: Option<(PointerId, f64)>,
-}
 
 /// What shows of a button.
 #[derive(Component)]
@@ -143,11 +128,7 @@ fn spawn_button(commands: &mut Commands, way: Way, name: &'static str) -> Entity
     commands
         .spawn((
             Name::new(name),
-            ClimbButton {
-                way,
-                opacity: 1.0,
-                press: None,
-            },
+            ClimbButton::new(way),
             BlocksCamera,
             Pickable::default(),
             Node {
@@ -262,13 +243,6 @@ fn word(way: Way, going: bool, dive: Option<&DiveState>) -> &'static str {
 fn yield_to_restore(restore: Res<ShotRestore>, mut climb: ResMut<AutoClimb>) {
     if climb.going().is_some() && restore.restoring() {
         climb.stop();
-    }
-}
-
-pub(super) fn set_display(node: &mut Mut<Node>, shown: bool) {
-    let display = if shown { Display::Flex } else { Display::None };
-    if node.display != display {
-        node.display = display;
     }
 }
 

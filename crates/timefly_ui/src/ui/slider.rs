@@ -35,7 +35,7 @@ use crate::scene::fonts::FontRole;
 use crate::time::{GlobeTime, TimeChangeCause, nearest_stop};
 
 /// Opacity of the idle UI.
-pub const IDLE_OPACITY: f32 = 0.3;
+pub use super::hud_layout::{IDLE_OPACITY, SliderRoot};
 /// Idle seconds when the fade starts.
 pub const IDLE_FADE_START_SECS: f32 = 2.5;
 /// Idle seconds when the UI reaches [`IDLE_OPACITY`].
@@ -136,10 +136,6 @@ impl Default for UiOpacity {
         UiOpacity(1.0)
     }
 }
-
-/// The slider UI's root (label, track and captions).
-#[derive(Component)]
-pub struct SliderRoot;
 
 /// The slider widget.
 #[derive(Component)]
@@ -827,7 +823,7 @@ fn track_idle(
     // The bug-shot key does not wake the UI: the shot shows the screen as the player had it.
     let key = keys.is_some_and(|k| {
         k.get_just_pressed()
-            .any(|&c| c != super::bug_shot::SHOT_KEY)
+            .any(|&c| c != crate::session::snapshot::SHOT_KEY)
     });
     let button = mouse.is_some_and(|m| m.get_pressed().next().is_some());
     let scrolled = scroll.is_some_and(|s| s.delta != Vec2::ZERO);
@@ -1337,7 +1333,7 @@ mod tests {
         // A bug shot (F12) pictures the screen as it was: the faded UI stays faded.
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
-            .press(super::super::bug_shot::SHOT_KEY);
+            .press(crate::session::snapshot::SHOT_KEY);
         app.update();
         assert_eq!(app.world().resource::<UiOpacity>().0, IDLE_OPACITY);
 

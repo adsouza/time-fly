@@ -12,9 +12,8 @@ use bevy::prelude::*;
 use timefly_core::flight::locate::Fix;
 use timefly_flow::RestoreStage;
 
-use super::altitude::HudColumn;
 use super::bug_shot::ShotToast;
-use super::hud_rows::HudRow;
+use super::hud_layout::{HudColumn, HudRow};
 use super::position::spawn_position;
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::geolocation::{Geolocator, LocationError};

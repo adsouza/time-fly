@@ -11,27 +11,25 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::window::PrimaryWindow;
 
-use super::climb_buttons::{PILL_HEIGHT_PX, REACH_PX, TouchControls, set_display};
+use super::climb_buttons::TouchControls;
 use super::fps::CornerReadout;
-use super::hud_rows::{HudRow, laid_rect};
+use super::hud_layout::{
+    HudRow, KeyStrip, PILL_HEIGHT_PX, REACH_PX, TILT_WIDTH_PX, TiltButton, laid_rect, set_display,
+};
+pub(super) use super::hud_layout::{
+    SOUND_BUTTON_WIDTH_PX as BUTTON_WIDTH_PX, SOUND_ENDS_PX as ENDS_PX, SOUND_GAP_PX as GAP_PX,
+    SOUND_TOP_PX as TOP_PX, SoundButton, SoundPanel,
+};
 use super::hud_scale::ui_scale_factor;
-use super::key_strip::KeyStrip;
-use super::tilt_button::{self, TiltButton};
 use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, PANEL_COLOR, TEXT_COLOR};
 use crate::audio::mix::VOLUME_STEPS;
 use crate::audio::{SoundKind, SoundLevels};
 use crate::device_tilt::is_sideways;
 use crate::scene::fonts::FontRole;
 
-pub(super) const BUTTON_WIDTH_PX: f32 = 44.0;
-/// Where the buttons at the top centre start: high enough to end above the corner's second readout.
-pub(super) const TOP_PX: f32 = 8.0;
 const ICON_PX: f32 = 18.0;
 const ICON_TEXELS: u32 = 72;
-/// Between the button and what is above and below it.
-pub(super) const GAP_PX: f32 = 6.0;
-/// Where the lower of the two buttons at the top centre ends.
-pub(super) const ENDS_PX: f32 = TOP_PX + 2.0 * PILL_HEIGHT_PX + GAP_PX;
+
 /// Between the button and what is beside it.
 const BESIDE_GAP_PX: f32 = 4.0;
 const FONT_PX: f32 = 13.0;
@@ -65,12 +63,6 @@ pub(super) struct SoundPanelOpen(pub(super) bool);
 
 #[derive(Component)]
 struct SoundRoot;
-
-#[derive(Component)]
-pub(super) struct SoundButton;
-
-#[derive(Component)]
-pub(super) struct SoundPanel;
 
 /// The loudspeaker, by whether it shows while something is heard.
 #[derive(Component)]
@@ -451,7 +443,7 @@ fn place(
         seen.get().then(|| laid_rect(laid, at))
     };
     let beside_tilt = |left: f32| {
-        let x = left + REACH_PX.x + tilt_button::WIDTH_PX + GAP_PX;
+        let x = left + REACH_PX.x + TILT_WIDTH_PX + GAP_PX;
         let readouts = corner.iter().filter_map(seen);
         let readouts = readouts.filter(|r| !r.is_empty() && r.min.y < TOP_PX + PILL_HEIGHT_PX);
         let buttons = width - super::left_of_corner_buttons(2);
@@ -463,7 +455,7 @@ fn place(
         Some(Val::Px(left)) if let Some(pill) = beside_tilt(left) => pill,
         // Under the middle of the tilt button where the readouts leave no room beside it.
         Some(Val::Px(left)) => Vec2::new(
-            left + REACH_PX.x + tilt_button::WIDTH_PX * 0.5,
+            left + REACH_PX.x + TILT_WIDTH_PX * 0.5,
             TOP_PX + PILL_HEIGHT_PX + GAP_PX,
         ),
         _ if sideways => Vec2::new(width * 0.5, TOP_PX),

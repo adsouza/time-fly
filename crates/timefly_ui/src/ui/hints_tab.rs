@@ -6,9 +6,8 @@
 use bevy::prelude::*;
 use bevy::ui::{UiGlobalTransform, UiSystems};
 
-use super::climb_buttons::set_display;
-use super::hud_rows::laid_rect;
-use super::key_strip::{KeyStrip, StripHint};
+pub(super) use super::hud_layout::HintsAway;
+use super::hud_layout::{KeyStrip, StripHint, laid_rect, set_display};
 use super::throttle::{Direction, chevron};
 use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR};
 use crate::settings::{Settings, SettingsStore};
@@ -26,25 +25,10 @@ const FLIGHT_S: f32 = 0.45;
 /// ...and each takes this share of it, the rest being the wait for its turn.
 const EACH: f32 = 0.6;
 
-/// Whether the hints are away or on their way there, and how far.
-#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
-pub(super) struct HintsAway {
-    pub(super) away: bool,
-    /// 0 in their places, 1 in the tab.
-    gone: f32,
-}
-
-impl HintsAway {
-    /// All of them are in the tab.
-    pub(super) fn all_gone(self) -> bool {
-        self.gone >= 1.0
-    }
-
-    /// How far (0 to 1) the hint `turn` (0 the first to go, 1 the last) is on its way.
-    fn way(self, turn: f32) -> f32 {
-        let t = ((self.gone - turn * (1.0 - EACH)) / EACH).clamp(0.0, 1.0);
-        t * t * (3.0 - 2.0 * t)
-    }
+/// How far (0 to 1) the hint `turn` (0 the first to go, 1 the last) is on its way.
+fn way(hints: HintsAway, turn: f32) -> f32 {
+    let t = ((hints.gone - turn * (1.0 - EACH)) / EACH).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
 }
 
 #[derive(Component)]
@@ -190,7 +174,7 @@ fn fly(
         };
         let place = at.translation * laid.inverse_scale_factor - moved;
         let turn = ((strip.max.x - place.x) / strip.width().max(1.0)).clamp(0.0, 1.0);
-        let way = hints.way(turn);
+        let way = way(*hints, turn);
         let by = (tab - place) * way;
         let next = UiTransform {
             translation: Val2::px(by.x, by.y),

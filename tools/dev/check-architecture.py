@@ -500,7 +500,6 @@ KNOTS = {
     "timefly_landmarks_kit": 7,
     "timefly_settlement": 27,
     "timefly_settlement_scene/settlement": 6,
-    "timefly_ui/ui": 14,
 }
 # The web worker is a small shell of its own; all it keeps and reads for itself is here.
 WORKER_SHELL = {
