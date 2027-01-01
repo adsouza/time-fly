@@ -1,9 +1,11 @@
 //! Sea ice and icebergs at a region's snapshot: which grid cells hold a floe or a berg, how big,
-//! and how it turns. Recent ages use stylised pack and discharge pulses; older icehouses use
+//! and how it turns. Since the last ice age the pack is the charted one ([`charted`]); in the ice
+//! ages before it is stylised, with discharge pulses of bergs; older icehouses use
 //! reconstructed coastlines and a stage-scale temperature proxy ([`ancient`]). The shell draws
 //! the floes (`boulders::ice`) and steers ships round them (`timefly_ships::ice`).
 
 pub mod ancient;
+mod charted;
 mod phanda;
 
 use crate::deep_time::YearsBp;
@@ -69,18 +71,21 @@ pub fn coverage(lat: f64, lon: f64, YearsBp(age): YearsBp, sea: f64, rise: f64) 
     let cold = (-sea / 120.).clamp(0., 1.);
 
     let greenland = (59.0..=84.).contains(&lat) && (-65.0..=-10.).contains(&lon);
-    let pack = if lat < 0. {
-        (-lat - 59.) / 11.
-    } else if greenland {
-        (lat - 61.) / 15.
-    } else {
-        (lat - 72.) / 9.
-    };
+    let mut pack = charted::cover(YearsBp(age), lat, lon);
+    if age > charted::HOLOCENE_Y {
+        let glacial = if lat < 0. {
+            (-lat - 59.) / 11.
+        } else if greenland {
+            (lat - 61.) / 15.
+        } else {
+            (lat - 72.) / 9.
+        };
+        // All of it from a quarter of the last ice age's cold on.
+        let share = (4. * cold).min(1.);
+        pack = pack.max(share * (glacial + 0.45 * cold));
+    }
     let base = if greenland || lat <= -59. { 0.025 } else { 0. };
-    (
-        (pack + 0.45 * cold).clamp(0., 0.94),
-        base + 0.06 * discharge,
-    )
+    (pack.clamp(0., 0.94), base + 0.06 * discharge)
 }
 
 /// Rise toward the present over eight millennia, smoothing short fluctuations
@@ -251,11 +256,11 @@ mod tests {
     /// whole inside it, spread over their cells, and the same whoever asks.
     #[test]
     fn floes_fill_their_share_of_the_cells() {
-        let g = sea(-66., 40., 0.);
+        let g = sea(-70., -50., 0.);
         let cell = IVec2::new(90, -60);
         let floes = field(&g, cell, 0.);
         let cell_of = |f: &Floe| (f.at / STEP).floor().as_ivec2();
-        let (pack, bergs) = coverage(-66., 40., YearsBp(0.), 0., 0.);
+        let (pack, bergs) = coverage(-70., -50., YearsBp(0.), 0., 0.);
         assert!(pack > 0.5 && bergs > 0.);
         let share = floes.len() as f64 / (57. * 57.);
         assert!(

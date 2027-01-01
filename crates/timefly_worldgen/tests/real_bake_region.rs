@@ -30,6 +30,8 @@ mod glaciers;
 mod lighthouse_shores;
 #[path = "real_bake_region/listed_falls.rs"]
 mod listed_falls;
+#[path = "real_bake_region/shelves.rs"]
+mod shelves;
 #[path = "real_bake_region/tank_grounds.rs"]
 mod tank_grounds;
 #[path = "real_bake_region/wreck_beds.rs"]
@@ -6100,6 +6102,13 @@ fn region_ago(
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn glaciers_lie_where_they_are_mapped() {
     glaciers::check(region_ago);
+}
+
+/// Larsen A and B stand in 1857 and 1991 and are open sea today.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn ice_shelves_end_when_they_broke_up() {
+    shelves::check(region_ago);
 }
 
 /// Tony, 2026-12-30: San Francisco's hills at their real height and shape. Read from a region round

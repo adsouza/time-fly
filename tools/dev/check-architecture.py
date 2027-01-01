@@ -203,7 +203,7 @@ CONTEXTS = {
     "fauna": SHARED | {"ease", "hash", "ranges", "region", "table_read", "terrain", "vegetation", "water"},
     "shore_walk": {"region", "terrain"},
     # Water monitors live round a park's lakes (`landmarks::pools`).
-    "maritime": SHARED | {"ease", "hash", "hydrology", "landmarks", "packed", "region", "shore_walk", "spatial", "terrain", "work"},
+    "maritime": SHARED | {"ease", "hash", "hydrology", "landmarks", "packed", "region", "shore_walk", "spatial", "table_read", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
     "settlement": SHARED | {"cell_map", "culture", "hydrology", "landmarks", "landuse", "lookup", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
     "vegetation": SHARED | {"ease", "cube", "hydrology", "landuse", "maritime", "packed", "ranges", "region", "settlement", "spatial",
