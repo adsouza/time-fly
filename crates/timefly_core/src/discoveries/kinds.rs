@@ -23,6 +23,7 @@ use crate::landmarks::wrecks::{self, Ship};
 use crate::maritime::{shipped_table, wildlife::Animal as SeaAnimal};
 use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
+use crate::settlement::Hominin;
 use crate::settlement::city::{Squirrel, WireBird};
 use crate::settlement::farms::Livestock;
 use crate::settlement::power::Pylon;
@@ -42,6 +43,7 @@ use std::sync::LazyLock;
 pub enum Section {
     LivingAnimals,
     ExtinctAnimals,
+    EarlyHumans,
     Boats,
     Trains,
     Tanks,
@@ -85,7 +87,11 @@ impl Chapter {
     /// Its sections, in order.
     pub fn sections(self) -> Vec<Section> {
         match self {
-            Chapter::Animals => vec![Section::LivingAnimals, Section::ExtinctAnimals],
+            Chapter::Animals => vec![
+                Section::LivingAnimals,
+                Section::ExtinctAnimals,
+                Section::EarlyHumans,
+            ],
             Chapter::Vehicles => vec![
                 Section::Boats,
                 Section::Trains,
@@ -114,6 +120,7 @@ impl Section {
         match self {
             Section::LivingAnimals => "Living today",
             Section::ExtinctAnimals => "Extinct",
+            Section::EarlyHumans => "Early humans",
             Section::Boats => "Boats and ships",
             Section::Trains => "Trains, trams, buses, trucks, tractors, carts and cable cars",
             Section::Tanks => "Tanks",
@@ -220,6 +227,10 @@ impl Find {
 
     pub fn monkey(monkey: Monkey) -> Find {
         Find::known(&monkey_kind(monkey).0)
+    }
+
+    pub fn hominin(kind: Hominin) -> Option<Find> {
+        kind.discovery_id().map(Find::known)
     }
 
     /// One in a dumpster.
@@ -1078,6 +1089,10 @@ impl Catalogue {
             .collect();
         for (id, name, section) in all {
             self.add(id, name, section);
+        }
+        for kind in Hominin::ARCHAIC {
+            let id = kind.discovery_id().expect("archaic hominin has id");
+            self.add(id.into(), kind.name(), Section::EarlyHumans);
         }
     }
 

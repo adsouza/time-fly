@@ -281,3 +281,80 @@ fn logos_are_on_the_chest() {
         assert!(uv.iter().any(|[_, v]| *v == 0.0) && uv.iter().any(|[_, v]| *v == 1.0));
     }
 }
+
+#[test]
+fn archaic_hominin_heads_torsos_and_walkers_hold_invariants() {
+    for kind in Hominin::ARCHAIC {
+        let folk = Folk::everyone(CalendarYear(-100_000)).kind(kind);
+        for seed in 0..24u64 {
+            let look = Look::new(seed, folk);
+            assert_eq!(look.kind, kind);
+            assert_eq!(look.glasses, Glasses::None);
+            let worn = if seed % 3 == 0 {
+                Headgear::new(Hat::Pelt, [112, 86, 62])
+            } else {
+                Headgear::BARE
+            };
+            let full = head(&look, worn).mesh();
+            let far = far_head(&look, worn).mesh();
+            assert!(triangles(&full) < 4_100, "{kind:?} {}", triangles(&full));
+            assert!(triangles(&far) < 1_600, "{kind:?} {}", triangles(&far));
+            assert!(5 * triangles(&far) < 3 * triangles(&full), "{kind:?}");
+            for p in corners(&full) {
+                assert!(p.is_finite(), "{kind:?}");
+                assert!(p.x < 0.3 && p.x > -0.32 && p.z.abs() < 0.3, "{kind:?} {p}");
+                assert!(p.y > -0.42 && p.y < 0.46, "{kind:?} {p}");
+            }
+            let mut face_l = Layers::default();
+            face::draw(&mut face_l, &look);
+            assert!(
+                room(&face_l) > 0.005,
+                "{kind:?} face room {}",
+                room(&face_l)
+            );
+            let mut hair_l = Layers::default();
+            hair::draw(&mut hair_l, &look, worn.hat);
+            beard::draw(&mut hair_l, &look);
+            for p in corners(&hair_l.mesh()) {
+                let before = p.x > 0.12 && p.z.abs() < 0.055;
+                let eyes = (face::EYES_M - 0.028..face::EYES_M + 0.018).contains(&p.y);
+                let mouth = (face::MOUTH_M - 0.008..face::MOUTH_M + 0.004).contains(&p.y);
+                assert!(
+                    !(before && (eyes || (mouth && p.z.abs() < 0.03))),
+                    "{kind:?} {p}"
+                );
+            }
+        }
+        let mut clothes = figure::Clothes::new([122, 84, 54], [98, 76, 58], [92, 66, 44]);
+        if kind == Hominin::Australopithecus {
+            let fur = [62, 42, 28];
+            clothes.top = figure::FUR;
+            clothes.shirt = fur;
+            clothes.trousers = fur;
+            clothes.belt = fur;
+            clothes.sleeves = 0.96;
+            clothes.legs = 0.95;
+        }
+        let w = band::walker(
+            7,
+            kind,
+            folk,
+            clothes,
+            Headgear::BARE,
+            band::Tool::Spear,
+            false,
+        );
+        let posed = band::stride_pose(&w, 0.35, 1.1, 1.0, 0.0, Vec3::new(3.0, 1.4, 0.2));
+        assert!(posed.trunk.translation.is_finite());
+        assert!(posed.neck.is_finite());
+        for p in corners(&w.parts.trunk) {
+            assert!(p.is_finite(), "{kind:?}");
+        }
+    }
+    let neanderthal = Torso::of(Vec3::ZERO, Vec3::Y, 1.0, Build::Man, Hominin::Neanderthal);
+    let sapiens = Torso::of(Vec3::ZERO, Vec3::Y, 1.0, Build::Man, Hominin::Sapiens);
+    assert!(neanderthal.half[2][0] > sapiens.half[2][0] * 1.15);
+    assert!(neanderthal.half[2][1] > sapiens.half[2][1] * 1.12);
+    assert!(figure::arm_m(Hominin::Australopithecus) > figure::arm_m(Hominin::Sapiens));
+    assert!(figure::leg_m(Hominin::Australopithecus) < figure::leg_m(Hominin::Sapiens));
+}

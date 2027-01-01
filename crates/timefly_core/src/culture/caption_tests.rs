@@ -1814,3 +1814,98 @@ fn a_captions_line_words_each_kind() {
         assert_eq!(line(e, Wording::Entry, since(e, 200.0)), plain);
     }
 }
+
+#[test]
+fn hominin_captions_appear_at_deep_time_stops_without_overriding_chronology() {
+    let arrivals = |place, age| {
+        Fly::new(place, YearsBp(age), true)
+            .shows_over(25.0)
+            .into_iter()
+            .filter(|c| c.wording == Wording::Arrival)
+            .map(|c| c.text)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        arrivals((11.1, 40.5), 3.0e6),
+        vec!["Australopithecus · East Africa"]
+    );
+    assert_eq!(
+        arrivals((-26.01, 27.73), 3.0e6),
+        vec!["Australopithecus · Southern Africa"]
+    );
+    assert!(arrivals((48.8, 2.3), 3.0e6).is_empty());
+    assert!(arrivals((40.0, -74.0), 3.0e6).is_empty());
+    assert_eq!(
+        arrivals((-2.99, 35.35), 1.0e6),
+        vec!["Homo erectus · Africa"]
+    );
+    assert_eq!(
+        arrivals((-7.44, 110.83), 1.0e6),
+        vec!["Homo erectus · Java and Sunda"]
+    );
+    assert_eq!(
+        arrivals((31.86, -8.87), 300_000.0),
+        vec!["Early Homo sapiens · Africa"]
+    );
+    assert_eq!(
+        arrivals((48.8, 2.3), 300_000.0),
+        vec!["Neanderthals · Europe"]
+    );
+    assert_eq!(
+        arrivals((51.40, 84.68), 300_000.0),
+        vec!["Neanderthals and Denisovans · Altai and Central Asia"]
+    );
+    assert_eq!(
+        arrivals((-8.53, 120.44), 300_000.0),
+        vec!["Homo floresiensis · Flores"]
+    );
+    assert_eq!(
+        arrivals((-7.44, 110.83), 300_000.0),
+        vec!["Homo erectus · Java and Sunda"]
+    );
+    assert_eq!(
+        arrivals((48.8, 2.3), 100_000.0),
+        vec!["Neanderthals · Europe"]
+    );
+    assert_eq!(
+        arrivals((32.67, 34.97), 100_000.0),
+        vec!["Neanderthals and early Homo sapiens · Levant"]
+    );
+    assert_eq!(
+        arrivals((51.40, 84.68), 100_000.0),
+        vec!["Neanderthals and Denisovans · Altai and Central Asia"]
+    );
+    assert_eq!(
+        arrivals((-8.53, 120.44), 100_000.0),
+        vec!["Homo floresiensis · Flores"]
+    );
+    assert_eq!(
+        arrivals((48.8, 2.3), 50_000.0),
+        vec!["Neanderthals and early Homo sapiens · Europe"]
+    );
+    assert_eq!(
+        arrivals((51.40, 84.68), 50_000.0),
+        vec!["Neanderthals and Denisovans · Altai and Central Asia"]
+    );
+    assert_eq!(
+        arrivals((-8.53, 120.44), 50_000.0),
+        vec!["Homo floresiensis · Flores"]
+    );
+    // Sahul keeps its chronology arrival caption at 50 ka without duplication.
+    let sahul = arrivals(LAKE_MUNGO, 50_000.0);
+    assert!(
+        sahul.iter().any(|t| t.contains("First Australians")),
+        "{sahul:?}"
+    );
+    assert!(
+        !sahul.iter().any(|t| t.contains("Early Homo sapiens")),
+        "{sahul:?}"
+    );
+    // 21 ka and Present emit no hominin captions.
+    assert!(
+        arrivals((48.8, 2.3), 21_000.0)
+            .iter()
+            .all(|t| !t.contains("Neanderthal"))
+    );
+    assert!(arrivals((48.8, 2.3), 0.0).is_empty());
+}

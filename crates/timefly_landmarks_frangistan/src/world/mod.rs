@@ -20,6 +20,7 @@ mod blue_lagoon;
 mod danube;
 mod elbe;
 mod france;
+mod gorhams;
 mod greek;
 mod hansa;
 mod italy;
@@ -46,6 +47,14 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
     knossos::build(s, id)
         .or_else(|| mycenae::build(s, id))
         .or_else(|| blue_lagoon::build(s, id))
+        .or_else(|| {
+            if id == "gorhams-cave" {
+                gorhams::cave(s);
+                Some(())
+            } else {
+                None
+            }
+        })
         .or_else(|| greek::build(s, id))
         .or_else(|| france::build(s, id))
         .or_else(|| lowlands::build(s, id))

@@ -3,10 +3,11 @@ use std::f32::consts::{PI, TAU};
 
 use bevy_math::prelude::*;
 
-use super::look::{HAIR, Look, Nose, SHUT};
+use super::look::{Look, Nose, SHUT};
 use super::paint::{Layers, Rgb, Surface, mix};
 use super::shape::{ball, cord};
 use super::skull::Skull;
+use timefly_core::culture::hominins::Hominin;
 
 /// How high (m) the features are over the foot of the neck, how far the eyes are from the middle,
 /// and an eye's radius.
@@ -19,10 +20,15 @@ const WHITE: Rgb = [246, 245, 240];
 const PUPIL: Rgb = [16, 14, 16];
 
 pub fn draw(l: &mut Layers, look: &Look) {
-    let skull = Skull::new(look.face);
-    head(l, &skull, look.skin());
+    let skull = Skull::of(look);
+    let skin = if look.kind == Hominin::Australopithecus {
+        mix(look.skin(), [62, 42, 28], 0.18)
+    } else {
+        look.skin()
+    };
+    head(l, &skull, skin);
     for side in [-1.0, 1.0] {
-        ear(l, &skull, side, look.skin());
+        ear(l, &skull, side, skin);
         eye(l, &skull, side, look);
     }
     nose(l.on(Surface::Skin, nose_colour(look)), &skull, look);
@@ -52,38 +58,49 @@ fn head(l: &mut Layers, skull: &Skull, skin: Rgb) {
 fn ear(l: &mut Layers, skull: &Skull, side: f32, skin: Rgb) {
     let at = skull.at(side * 1.62, 0.02, 0.004);
     let grid = l.grid([5, 8]);
+    let scale = if skull.kind == Hominin::Australopithecus {
+        1.12
+    } else {
+        1.0
+    };
     let b = l.on(Surface::Skin, skin);
-    ball(b, at, Vec3::new(0.021, 0.033, 0.015), grid);
+    ball(b, at, Vec3::new(0.021, 0.033, 0.015) * scale, grid);
     if l.is_far() {
         return;
     }
-    let hollow = at + Vec3::new(0.005, 0.002, side * 0.0085);
+    let hollow = at + Vec3::new(0.005, 0.002, side * 0.0085 * scale);
     let shade = l.on(Surface::Skin, mix(skin, [90, 30, 20], 0.3));
-    ball(shade, hollow, Vec3::new(0.011, 0.02, 0.009), [4, 6]);
+    ball(shade, hollow, Vec3::new(0.011, 0.02, 0.009) * scale, [4, 6]);
 }
 
 /// Where the eye on `side` is.
 pub fn eye_at(skull: &Skull, side: f32) -> Vec3 {
-    skull.face(EYES_M, side * APART_M, -0.012)
+    let inset = if skull.kind == Hominin::Sapiens {
+        -0.012
+    } else {
+        -0.016
+    };
+    skull.face(EYES_M, side * APART_M, inset)
 }
 
 /// The line of the lashes of a shut eye at `at`: down at its middle.
-fn lashes(l: &mut Layers, at: Vec3) {
+fn lashes(l: &mut Layers, at: Vec3, colour: Rgb) {
     let on = |k: i32| {
         let z = k as f32 * 0.3;
         let way = Vec3::new(1.0, -0.42 + 0.5 * z * z, z).normalize();
         (at + way * (EYE_M + 0.002), 0.0026)
     };
     let line: Vec<(Vec3, f32)> = (-2..=2).map(on).collect();
-    cord(l.on(Surface::Strands, HAIR), &line, 5);
+    cord(l.on(Surface::Strands, colour), &line, 5);
 }
 
 fn eye(l: &mut Layers, skull: &Skull, side: f32, look: &Look) {
     let at = eye_at(skull, side);
+    let hair_rgb = look.hair_colour();
     let grid = l.grid([7, 12]);
     let shut = look.lids == SHUT;
     if shut {
-        lashes(l, at);
+        lashes(l, at, hair_rgb);
     } else {
         ball(l.on(Surface::Plain, WHITE), at, Vec3::splat(EYE_M), grid);
         // Its pupil, a little toward the other's, as eyes are that look at something.
@@ -112,10 +129,15 @@ fn eye(l: &mut Layers, skull: &Skull, side: f32, look: &Look) {
         at + way * (EYE_M + 0.003 - 0.002 * (v * v))
     });
     let heavy = 0.0042 + 0.0022 * f32::from(look.brows);
-    let brow = |z: f32, y: f32, r: f32| (skull.face(EYES_M + y, side * z, 0.004), r);
+    let brow_drop = if look.kind == Hominin::Sapiens {
+        0.0
+    } else {
+        0.008
+    };
+    let brow = |z: f32, y: f32, r: f32| (skull.face(EYES_M + y - brow_drop, side * z, 0.004), r);
     let arch = 0.004 * f32::from(look.lids % SHUT);
     cord(
-        l.on(Surface::Strands, HAIR),
+        l.on(Surface::Strands, hair_rgb),
         &[
             brow(APART_M - 0.027, 0.043, heavy * 0.8),
             brow(APART_M, 0.052 - arch * 0.4, heavy),
@@ -141,10 +163,15 @@ fn nose(b: &mut timefly_geom::Builder, skull: &Skull, look: &Look) {
             round(b, tip, 0.017, 0.0175, 0.0175);
         }
         Nose::Broad => {
-            round(b, on(0.01, 0.0), 0.026, 0.02, 0.022);
+            let flat = if look.kind == Hominin::Australopithecus {
+                0.72
+            } else {
+                1.0
+            };
+            round(b, on(0.01 * flat, 0.0), 0.026 * flat, 0.02, 0.022);
             for side in [-1.0, 1.0] {
                 let wing = on(0.002, -0.003) + Vec3::Z * side * 0.02 * s;
-                round(b, wing, 0.018, 0.0145, 0.015);
+                round(b, wing, 0.018 * flat, 0.0145, 0.015);
             }
         }
         Nose::Hooked => {
@@ -169,7 +196,12 @@ fn nose(b: &mut timefly_geom::Builder, skull: &Skull, look: &Look) {
 
 /// The mouth's line and the lips about it, `look.lips` thick.
 fn mouth(l: &mut Layers, skull: &Skull, look: &Look) {
-    let wide = 0.036 + 0.002 * f32::from(look.lips);
+    let extra = if look.kind == Hominin::Australopithecus {
+        0.008
+    } else {
+        0.0
+    };
+    let wide = 0.036 + extra + 0.002 * f32::from(look.lips);
     let thick = 0.0035 * f32::from(look.lips);
     // A little smile.
     let line = |z: f32, off: f32| {

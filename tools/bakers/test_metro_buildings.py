@@ -320,6 +320,13 @@ OIL_RIG_SITES = {
     "hibernia",
     "thunder-horse",
 }
+# Remote Paleolithic cave sites outside modern city building surveys.
+HOMININ_CAVE_SITES = {
+    "denisova-cave",
+    "liang-bua",
+    "shanidar-cave",
+    "gorhams-cave",
+}
 
 
 def test_model_windows_cover_every_catalog_anchor():
@@ -363,7 +370,7 @@ def test_model_windows_cover_every_catalog_anchor():
     by_id = {}
     for entry in entries:
         by_id.setdefault(entry["id"], []).append(entry["anchor"])
-        if entry["id"] in UNDER_THE_SEA | OIL_RIG_SITES:
+        if entry["id"] in UNDER_THE_SEA | OIL_RIG_SITES | HOMININ_CAVE_SITES:
             continue
         assert surveyed(entry["anchor"]), entry["id"]
 
@@ -550,7 +557,7 @@ def test_mapped_buildings_around_models():
             north = (data["lat"] - y[i]) / dy
             found[i] = np.any(east**2 + north**2 <= 1)
     # No mapped parent >= 36 square metres within 1 km in this release.
-    assert {sites[i]["id"] for i in np.flatnonzero(~found)} == UNDER_THE_SEA | OIL_RIG_SITES | {
+    assert {sites[i]["id"] for i in np.flatnonzero(~found)} == UNDER_THE_SEA | OIL_RIG_SITES | HOMININ_CAVE_SITES | {
         "stonehenge",
         "delta-oesterdam",
         # In the middle of the St. Lawrence.

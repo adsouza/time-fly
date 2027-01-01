@@ -18,6 +18,7 @@ mod mari;
 mod mustansiriya;
 mod nimrud;
 mod nineveh;
+mod shanidar;
 mod ur;
 mod uruk;
 
@@ -36,6 +37,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
                 "ashur-ziggurat" => ashur::ziggurat(s),
                 "erbil-citadel" => erbil::citadel(s),
                 "mustansiriya" => mustansiriya::mustansiriya(s),
+                "shanidar-cave" => shanidar::cave(s),
                 _ => return None,
             }
             s.m.one_finish_a_colour();

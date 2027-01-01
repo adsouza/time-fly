@@ -192,7 +192,7 @@ impl Fit {
 }
 
 pub fn draw(l: &mut Layers, worn: Headgear, look: &Look) {
-    let skull = Skull::new(look.face);
+    let skull = Skull::of(look);
     let Some(edge) = worn.hat.edge() else {
         if worn.hat.covers_hair() {
             hood(l, &skull, worn.colour);

@@ -4,10 +4,10 @@
     {
       "id": "africa",
       "name": "Africa",
-      "age_years": 315000,
-      "year_text": "about 315,000 years ago",
-      "evidence": "Jebel Irhoud, Morocco: the oldest Homo sapiens fossils",
-      "source": "Hublin et al. 2017, Nature 546, 289-292",
+      "age_years": 1800000,
+      "year_text": "about 1.8 million years ago",
+      "evidence": "Koobi Fora, Olduvai Gorge and Drimolen: early Homo erectus in East and Southern Africa (and Jebel Irhoud, Morocco, ~315 ka, for the oldest Homo sapiens fossils)",
+      "source": "Herries et al. 2020, Science 368, eaaw7293; Hublin et al. 2017, Nature 546, 289-292",
       "polygons": [
         [[37.5, -20], [37.5, 11], [33.5, 12], [33.5, 32.3], [29.9, 32.6], [12.6, 43.4], [12.0, 52], [-11, 41.5], [-26, 40], [-36, 30], [-36, 12], [-5, 5], [5, -28], [20, -28]]
       ]

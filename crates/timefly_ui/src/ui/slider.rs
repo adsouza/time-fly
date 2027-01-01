@@ -997,6 +997,7 @@ mod tests {
             (1000., "1,000 years ago", "1026 CE"),
             (21000., "21 thousand years ago", ""),
             (300_000., "300 thousand years ago", ""),
+            (3_000_000., "3 million years ago", ""),
             (0., "Present", "2026 CE"),
         ] {
             drag_to(&mut app, widget_value_for(YearsBp(age)) as f32);
