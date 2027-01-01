@@ -1409,6 +1409,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2507 | The Cave of King Tiberius, 44.25658, 11.66455 | From 400 BCE: a cave in a white cliff with people and pots. From 1944: soldiers in it. From 2023: visitors. |
 | 2508 | A Shepherd's Hut, Madriu Valley, 42.49746, 1.57251 | From 1776: a round stone hut with turf on it and sheep in a pen. From 2004: the hut with horses and walkers. |
 | 2509 | A Reindeer Fence, Laponia, 67.1345, 18.236 | From 1600: tents and reindeer in snow. From 1996: a long fence with reindeer and snow scooters. |
+| 2510 | Rothwald, the Wood Nobody Cut, 47.77, 15.1 | From 1689: old beeches and two lots of monks by a stone. From 1875: tree stumps and people with axes. From 2017: two walkers. |
+| 2511 | The Bison of Białowieża, 52.72, 23.85 | From 1888: bison in a clearing with hunters. From 1921: no bison. From 1929: a few behind a fence. From 1979: many, with no fence. |
+| 2512 | Parnidis Dune, Nida, 55.29493, 20.99064 | From 1776: a big sand dune over half-buried houses. From 1900: a man catching crows. From 2000: a tall sundial on top. |
+| 2513 | Baikushev's Pine, Pirin, 41.76704, 23.42287 | From 1026: a thin young pine. From 1983: a very thick old pine with a railing. |
+| 2514 | A Levada, Madeira, 32.7639, -17.1327 | From 1600: a water channel across a cliff with men on ropes. From 1999: the same with walkers. |
+| 2515 | The Whistlers of La Gomera, 28.1097, -17.2483 | From 1450: two hills with a valley of trees between, and a person whistling on each. From 1999: a school lesson on one of them. |
+| 2516 | Walking on the Wadden Sea, 53.43, 5.77 | From 1634: a house on a mound in a flood. From 2009: people walking across mud by a line of posts. |
+| 2517 | The Old Lighthouse, Sulina, 45.15529, 29.663 | From 1870: a white lighthouse by the water. From 1991: the same with the sea gone away, among reeds. |
+| 2518 | The Pelicans of Srebarna, 44.1144, 27.0781 | From 1948: a lake with pelicans on reed islands and a man counting. From 1983: the same with a platform for the birds. |
+| 2519 | The Lynx of Doñana, 37.07, -6.47 | From 1600: a long white house by a marsh. From 1994: a lynx under an old tree with nests. |
+| 2520 | The Bison of Mount Fisht, 43.97, 39.9 | From 1908: a white mountain with a bison calf. From 1927: one last bison. From 1999: a herd again. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

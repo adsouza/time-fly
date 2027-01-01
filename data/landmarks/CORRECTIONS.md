@@ -5397,6 +5397,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1600, the sledge and the huts; at 1996, the fence is a made-up one.
 
+### Rothwald, the Wood Nobody Cut (rank 2510)
+
+* Guesses and notes: at 1689, the stone; at 2017, one sitting on another; the trees' heights.
+
+### The Bison of Białowieża (rank 2511)
+
+* Guesses and notes: at 1921, the man; the count is from 1923; at 1929, the hoping; at 1979, the feeding place.
+
+### Parnidis Dune, Nida (rank 2512)
+
+* Guesses and notes: at 1776, which houses; that it's this dune; at 1900, the year; the birds were sold as pigeons of the spit; at 2000, the apron needs a source.
+
+### Baikushev's Pine, Pirin (rank 2513)
+
+* The shapes are simplified.
+
+### A Levada, Madeira (rank 2514)
+
+* Guesses and notes: at 1600, which side; the year; at 1999, the ice as the reason; the drop is drawn smaller than it is.
+
+### The Whistlers of La Gomera (rank 2515)
+
+* Guesses and notes: at 1450, the goat and the half day; at 1999, the wooden rails; the two hills are nearer than they'd be.
+
+### Walking on the Wadden Sea (rank 2516)
+
+* Guesses and notes: at 1634, the farm; the worst of that night was further north and east; at 2009, the hut on legs, and the hours.
+
+### The Old Lighthouse, Sulina (rank 2517)
+
+* Guesses and notes: at 1870, how high it is, the flag and the keeper's house; at 1991, the garden.
+
+### The Pelicans of Srebarna (rank 2518)
+
+* Guesses and notes: at 1983, the year of the platform.
+
+### The Lynx of Doñana (rank 2519)
+
+* Guesses and notes: at 1600, the house is a made-up one, and so is the year; at 1994, the tree's being white.
+
+### The Bison of Mount Fisht (rank 2520)
+
+* Guesses and notes: at 1908, the box; the place he was caught isn't known here; at 1927, that it was on this meadow; at 1999, the greats; the mountain is drawn much smaller than it is.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -1831,6 +1831,12 @@ Bridge, Škocjan Caves; The Baradla Cave, Aggtelek; Vjetrenica Cave; The Cave of
 Madriu Valley; and A Reindeer Fence, Laponia. All eleven are in one module. The models are in
 [`world/scree/`](../../crates/timefly_landmarks_frangistan/src/world/scree/mod.rs).
 
+**Old woods, dunes and wetlands of Europe (ranks 2510 to 2520)** is the ninety-ninth group: Rothwald, the Wood Nobody
+Cut; The Bison of Białowieża; Parnidis Dune, Nida; Baikushev's Pine, Pirin; A Levada, Madeira; The Whistlers of La
+Gomera; Walking on the Wadden Sea; The Old Lighthouse, Sulina; The Pelicans of Srebarna; The Lynx of Doñana; and The
+Bison of Mount Fisht. All eleven are in one module. The models are in
+[`world/fern/`](../../crates/timefly_landmarks_frangistan/src/world/fern/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

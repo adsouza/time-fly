@@ -248609,6 +248609,720 @@
           ]
         }
       ]
+    },
+    {
+      "id": "rothwald-beeches",
+      "rank": 2510,
+      "group": "rothwald-beeches",
+      "name": "Rothwald, the Wood Nobody Cut",
+      "category": "Natural wonders",
+      "anchor": [
+        47.77,
+        15.1
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          106,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1689,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rothwald-beeches",
+            "phase": "monks"
+          },
+          "caption": "there's two lots of monks, and they both say it's theirs. They've been saying it for ages. They've decided to have it a year each, and take turns",
+          "top_m": 35.0,
+          "sources": [
+            "https://www.environmentandsociety.org/arcadia/rothschilds-wilderness-how-primeval-forest-survived-timber-industry (the monks, 1875 and the 420 hectares)",
+            "Builder's estimates: the stone"
+          ]
+        },
+        {
+          "from": 1875,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rothwald-beeches",
+            "phase": "axes"
+          },
+          "caption": "they were chopping it all down, and then a man bought it and said stop. So they stopped. That's the whole story. It's a good one",
+          "top_m": 35.0,
+          "sources": [
+            "https://www.environmentandsociety.org/arcadia/rothschilds-wilderness-how-primeval-forest-survived-timber-industry (the monks, 1875 and the 420 hectares)"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rothwald-beeches",
+            "phase": "now"
+          },
+          "caption": "nobody's tidied up in here, ever. If one falls over it stays there, and a different one sits on it",
+          "top_m": 35.0,
+          "sources": [
+            "https://www.environmentandsociety.org/arcadia/rothschilds-wilderness-how-primeval-forest-survived-timber-industry (the monks, 1875 and the 420 hectares)",
+            "https://whc.unesco.org/en/list/1133",
+            "Builder's estimates: one sitting on another; the trees' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bialowieza-bison",
+      "rank": 2511,
+      "group": "bialowieza-bison",
+      "name": "The Bison of Białowieża",
+      "category": "Natural wonders",
+      "anchor": [
+        52.72,
+        23.85
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          100,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bialowieza-bison",
+            "phase": "tsar"
+          },
+          "caption": "they're the tsar's. Nobody's allowed to shoot them. He is",
+          "top_m": 40.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Białowieża_Forest (the tsars, the bison gone by 1921, four brought back in 1929)"
+          ]
+        },
+        {
+          "from": 1921,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "bialowieza-bison",
+            "phase": "none"
+          },
+          "caption": "there was a war, and everybody was hungry. There aren't any now. That man's looking. There's fifty-odd left in the world, and they're all in zoos",
+          "top_m": 40.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Białowieża_Forest (the tsars, the bison gone by 1921, four brought back in 1929)",
+            "Builder's estimates: the man; the count is from 1923"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bialowieza-bison",
+            "phase": "back"
+          },
+          "caption": "they've got four. They've put them behind a fence and they're all being very quiet and hoping",
+          "top_m": 40.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Białowieża_Forest (the tsars, the bison gone by 1921, four brought back in 1929)",
+            "Builder's estimates: the hoping"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bialowieza-bison",
+            "phase": "now"
+          },
+          "caption": "it worked. They live outside again, and if it snows somebody brings them their tea",
+          "top_m": 40.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Białowieża_Forest (the tsars, the bison gone by 1921, four brought back in 1929)",
+            "https://whc.unesco.org/en/list/33",
+            "Builder's estimates: the feeding place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parnidis-dune",
+      "rank": 2512,
+      "group": "parnidis-dune",
+      "name": "Parnidis Dune, Nida",
+      "category": "Natural wonders",
+      "anchor": [
+        55.29493,
+        20.99064
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          126,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1776,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "parnidis-dune",
+            "phase": "buried"
+          },
+          "caption": "they cut the trees down, and the sand got up. It's coming through the village. They've moved the village, and it's coming through that one",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Curonian_Spit (the trees cut, the buried villages, the planting from 1825)",
+            "Builder's estimates: which houses; that it's this dune"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "parnidis-dune",
+            "phase": "crows"
+          },
+          "caption": "he catches crows, for dinner. He does it with his teeth. If you go to the hotel it says pigeon",
+          "top_m": 25.4,
+          "sources": [
+            "https://prussia.quest/en/Crowbiters.html (the net, the tame crow, the bite and the Nehrungstauben)",
+            "https://en.wikipedia.org/wiki/Curonian_weathervane (the 1844 rule, black and white)",
+            "Builder's estimates: the year; the birds were sold as pigeons of the spit"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "parnidis-dune",
+            "phase": "now"
+          },
+          "caption": "they put the trees back, and it's stopped, mostly. A giant made it. She carried it here in her apron",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Curonian_Spit (the trees cut, the buried villages, the planting from 1825)",
+            "https://whc.unesco.org/en/list/994",
+            "Builder's estimates: the apron needs a source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baikushev-pine",
+      "rank": 2513,
+      "group": "baikushev-pine",
+      "name": "Baikushev's Pine, Pirin",
+      "category": "Natural wonders",
+      "anchor": [
+        41.76704,
+        23.42287
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          64,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1026,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baikushev-pine",
+            "phase": "young"
+          },
+          "caption": "it's three hundred. It's hardly started",
+          "top_m": 17.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baikushev's_pine (about 1,300 years, 24 metres, the ranger)"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baikushev-pine",
+            "phase": "now"
+          },
+          "caption": "it's about one thousand three hundred. A man called Baikushev found it. It wasn't lost. It's been here the whole time",
+          "top_m": 24.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baikushev's_pine (about 1,300 years, 24 metres, the ranger)",
+            "https://whc.unesco.org/en/list/225"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "madeira-levada",
+      "rank": 2514,
+      "group": "madeira-levada",
+      "name": "A Levada, Madeira",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.7639,
+        -17.1327
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          92,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "madeira-levada",
+            "phase": "ropes"
+          },
+          "caption": "the rain's all on that side of the island and the sugar's all on this side. So they're making the rain walk. Those men are on ropes, and some of them did something bad in Portugal, and this is what you get",
+          "top_m": 38.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Levada_(Madeira) (over 2,170 kilometres, the men on ropes)",
+            "Builder's estimates: which side; the year"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madeira-levada",
+            "phase": "now"
+          },
+          "caption": "there's two thousand kilometres of that, and it's all a ditch. The trees are the sort everybody had, before the ice came. Everybody else's died",
+          "top_m": 38.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Levada_(Madeira) (over 2,170 kilometres, the men on ropes)",
+            "https://whc.unesco.org/en/list/934",
+            "https://whc.unesco.org/en/list/934 (laurel forest once covered southern Europe; channels 80 to 150 centimetres wide)",
+            "Builder's estimates: the ice as the reason; the drop is drawn smaller than it is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garajonay-whistle",
+      "rank": 2515,
+      "group": "garajonay-whistle",
+      "name": "The Whistlers of La Gomera",
+      "category": "Natural wonders",
+      "anchor": [
+        28.1097,
+        -17.2483
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          98,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "garajonay-whistle",
+            "phase": "guanche"
+          },
+          "caption": "he's over there, and it's half a day to walk, so he's whistling. It's not a tune. It's words. He's asking about a goat",
+          "top_m": 24.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Silbo_Gomero (five kilometres, the Guanches, school since 1999)",
+            "Builder's estimates: the goat and the half day"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "garajonay-whistle",
+            "phase": "now"
+          },
+          "caption": "they do it in Spanish now, and you've got to learn it at school. You can hear it five kilometres off. So everybody knows what you're having for tea",
+          "top_m": 24.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Silbo_Gomero (five kilometres, the Guanches, school since 1999)",
+            "https://whc.unesco.org/en/list/380",
+            "Builder's estimates: the wooden rails; the two hills are nearer than they'd be"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadden-walk",
+      "rank": 2516,
+      "group": "wadden-walk",
+      "name": "Walking on the Wadden Sea",
+      "category": "Natural wonders",
+      "anchor": [
+        53.43,
+        5.77
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          126,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1634,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "wadden-walk",
+            "phase": "flood"
+          },
+          "caption": "the sea came in, in the night, and it took whole islands. They'd built a hill to stand on. It nearly worked",
+          "top_m": 10.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wadden_Sea (the walking, the seals and the floods)",
+            "Builder's estimates: the farm; the worst of that night was further north and east"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wadden-walk",
+            "phase": "now"
+          },
+          "caption": "it's the sea, only it's gone out. So they're walking to the island. You've got about six hours. You don't stop for a sandwich",
+          "top_m": 10.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wadden_Sea (the walking, the seals and the floods)",
+            "https://whc.unesco.org/en/list/1314",
+            "Builder's estimates: the hut on legs, and the hours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sulina-old-lighthouse",
+      "rank": 2517,
+      "group": "sulina-old-lighthouse",
+      "name": "The Old Lighthouse, Sulina",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        45.15529,
+        29.663
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          72,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1870,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sulina-old-lighthouse",
+            "phase": "lit"
+          },
+          "caption": "it's so the ships can find the river. There's a whole committee for it, from all over, and they've all got to agree about some mud",
+          "top_m": 19.5,
+          "sources": [
+            "https://arhitectura-1906.ro/en/2022/08/lighthouse-at-the-end-of-the-danube/ (1870, put out in 1982, two and a half kilometres from the sea)",
+            "Builder's estimates: how high it is, the flag and the keeper's house"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sulina-old-lighthouse",
+            "phase": "now"
+          },
+          "caption": "the river kept bringing mud, and it kept putting it down, and now the sea's over there. It's a lighthouse for a garden",
+          "top_m": 19.5,
+          "sources": [
+            "https://arhitectura-1906.ro/en/2022/08/lighthouse-at-the-end-of-the-danube/ (1870, put out in 1982, two and a half kilometres from the sea)",
+            "https://whc.unesco.org/en/list/588",
+            "Builder's estimates: the garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srebarna-pelicans",
+      "rank": 2518,
+      "group": "srebarna-pelicans",
+      "name": "The Pelicans of Srebarna",
+      "category": "Natural wonders",
+      "anchor": [
+        44.1144,
+        27.0781
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          106,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1948,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "srebarna-pelicans",
+            "phase": "count"
+          },
+          "caption": "the islands aren't stuck to anything. They're made of reeds, and they go where the wind goes. So if you want to visit a pelican you've got to ask where it lives today",
+          "top_m": 3.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Srebarna_Nature_Reserve (1948 and the pelicans)",
+            "https://bnr.bg/en/post/101862688 (the floating islands and the wooden platform)"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "srebarna-pelicans",
+            "phase": "now"
+          },
+          "caption": "they come at New Year and they go home in the summer. Somebody's built them a table, in case",
+          "top_m": 3.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Srebarna_Nature_Reserve (1948 and the pelicans)",
+            "https://bnr.bg/en/post/101862688 (the floating islands and the wooden platform)",
+            "https://whc.unesco.org/en/list/219",
+            "Builder's estimates: the year of the platform"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "donana-lynx",
+      "rank": 2519,
+      "group": "donana-lynx",
+      "name": "The Lynx of Doñana",
+      "category": "Natural wonders",
+      "anchor": [
+        37.07,
+        -6.47
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          106,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "donana-lynx",
+            "phase": "duchess"
+          },
+          "caption": "she was called Ana, and she came to live out here, where there's nobody. There's just sand and ducks. They named all of it after her",
+          "top_m": 12.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Doñana_National_Park (Doña Ana, the lynx)",
+            "Builder's estimates: the house is a made-up one, and so is the year"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "donana-lynx",
+            "phase": "now"
+          },
+          "caption": "that's a lynx. There's hardly any. It only likes rabbits. You can offer it something else, and it'll look at you",
+          "top_m": 12.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Doñana_National_Park (Doña Ana, the lynx)",
+            "https://whc.unesco.org/en/list/685",
+            "https://en.wikipedia.org/wiki/Iberian_lynx (three quarters of its food is rabbit; 94 in Andalusia in 2002)",
+            "Builder's estimates: the tree's being white",
+            "https://www.miteco.gob.es/en/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/donana/visita-virtual.html (the old cork oaks full of water birds, and the flamingos)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fisht-wisent",
+      "rank": 2520,
+      "group": "fisht-wisent",
+      "name": "The Bison of Mount Fisht",
+      "category": "Natural wonders",
+      "anchor": [
+        43.97,
+        39.9
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          118,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1908,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fisht-wisent",
+            "phase": "calf"
+          },
+          "caption": "he's one, and he's going to Germany in a box. He's called Kaukasus. He's the only one that ever goes. Remember him",
+          "top_m": 62.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Caucasian_wisent (Kaukasus, 1927 and the herd of 1940)",
+            "Builder's estimates: the box; the place he was caught isn't known here"
+          ]
+        },
+        {
+          "from": 1927,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "fisht-wisent",
+            "phase": "last"
+          },
+          "caption": "those are the last three. There's some men coming",
+          "top_m": 62.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Caucasian_wisent (Kaukasus, 1927 and the herd of 1940)",
+            "Builder's estimates: that it was on this meadow"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "fisht-wisent",
+            "phase": "now"
+          },
+          "caption": "these are his great-great-great-grandchildren, more or less. There's a bit of buffalo in them. Nobody minds",
+          "top_m": 62.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Caucasian_wisent (Kaukasus, 1927 and the herd of 1940)",
+            "https://whc.unesco.org/en/list/900",
+            "Builder's estimates: the greats; the mountain is drawn much smaller than it is"
+          ]
+        }
+      ]
     }
   ]
 }

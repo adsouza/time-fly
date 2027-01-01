@@ -42019,17 +42019,218 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-rothwald-beeches": {
+      "first_pack": 5481,
+      "packs": 1,
+      "buildings": 69,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 55,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-parnidis-dune": {
+      "first_pack": 5482,
+      "packs": 1,
+      "buildings": 470,
+      "heights": {
+        "reported": 3,
+        "floors": 94,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 370,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bialowieza-bison": {
+      "first_pack": 5483,
+      "packs": 1,
+      "buildings": 2253,
+      "heights": {
+        "reported": 0,
+        "floors": 659,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1578,
+        "default": 15,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-baikushev-pine": {
+      "first_pack": 5484,
+      "packs": 1,
+      "buildings": 62,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 58,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-madeira-levada": {
+      "first_pack": 5485,
+      "packs": 1,
+      "buildings": 4138,
+      "heights": {
+        "reported": 0,
+        "floors": 106,
+        "open_buildings_2023": 4023,
+        "ghsl_2018": 7,
+        "default": 1,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-garajonay-whistle": {
+      "first_pack": 5486,
+      "packs": 1,
+      "buildings": 1934,
+      "heights": {
+        "reported": 0,
+        "floors": 245,
+        "open_buildings_2023": 1681,
+        "ghsl_2018": 5,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-wadden-walk": {
+      "first_pack": 5487,
+      "packs": 1,
+      "buildings": 2607,
+      "heights": {
+        "reported": 0,
+        "floors": 175,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2424,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 2,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-sulina-old-lighthouse": {
+      "first_pack": 5488,
+      "packs": 1,
+      "buildings": 2288,
+      "heights": {
+        "reported": 0,
+        "floors": 9,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2253,
+        "default": 26
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-srebarna-pelicans": {
+      "first_pack": 5489,
+      "packs": 1,
+      "buildings": 1906,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1894,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-donana-lynx": {
+      "first_pack": 5490,
+      "packs": 1,
+      "buildings": 101,
+      "heights": {
+        "reported": 0,
+        "floors": 14,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 98,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 38,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 28
+      }
+    },
+    "model-fisht-wisent": {
+      "first_pack": 5491,
+      "packs": 1,
+      "buildings": 39,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 27,
+        "default": 11
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 66671164,
-  "records": 67817111,
-  "bytes": 587047980,
+  "buildings": 66687031,
+  "records": 67833007,
+  "bytes": 587185562,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 388716,
-    "conflicts": 136946,
-    "fitted": 104088,
-    "wings": 485161
+    "large": 388768,
+    "conflicts": 136953,
+    "fitted": 104091,
+    "wings": 485189
   }
 }

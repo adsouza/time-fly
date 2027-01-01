@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 86_955
+    assert len(tiles) == len(pins) == 87_464
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -289,6 +289,12 @@ def test_model_streets_in_shipped_packs():
         "martinsloch",
         "manpupuner",
         "madriu-orri",
+        # Only paths: old woods, dunes and wetlands of Europe.
+        "rothwald-beeches",
+        "bialowieza-bison",
+        "srebarna-pelicans",
+        "donana-lynx",
+        "fisht-wisent",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"
