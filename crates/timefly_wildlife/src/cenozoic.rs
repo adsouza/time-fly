@@ -1193,6 +1193,7 @@ mod tests {
                 (Americas, -24., -52.),
                 (Eurasia, 49., 12.),
                 (Africa, -15., 24.),
+                (Africa, -2., 35.),
                 (Australia, -28., 144.),
                 (Antarctica, -68., -60.),
                 (Eurasia, 45., 105.),
