@@ -49,6 +49,7 @@ pub mod roads;
 pub mod scooters;
 mod shop_runs;
 pub mod sitters;
+pub mod skateboards;
 pub mod soccer;
 pub mod solar;
 pub mod solar_flock;

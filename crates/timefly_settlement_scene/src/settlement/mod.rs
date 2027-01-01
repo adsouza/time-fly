@@ -58,6 +58,7 @@ pub mod scooters;
 mod shop_paint;
 mod shop_signs;
 pub mod shops;
+pub mod skateboards;
 mod soccer;
 pub mod solar;
 mod stepped;
@@ -172,6 +173,7 @@ impl Plugin for SettlementPlugin {
             .init_resource::<buses::Buses>()
             .init_resource::<cyclists::Cyclists>()
             .init_resource::<scooters::Scooters>()
+            .init_resource::<skateboards::Skateboards>()
             .init_resource::<trucks::Trucks>()
             .init_resource::<trucks::look::Looks>()
             .init_resource::<docks::Docks>()
@@ -186,6 +188,7 @@ impl Plugin for SettlementPlugin {
                     buses::spin,
                     cyclists::ride,
                     scooters::ride,
+                    skateboards::ride,
                     trucks::drive,
                     docks::work,
                     farm_work::drive,
