@@ -281,6 +281,29 @@ pub struct RegionWarmup {
     last_secondary_frame: u32,
 }
 
+impl RegionWarmup {
+    fn ground_done(&self, first_draw_installed: bool, ground: Option<&GroundWarmUp>) -> bool {
+        match self.phase {
+            WarmupPhase::MainPass => self.ground.is_none(),
+            WarmupPhase::Ground { frames } => {
+                frames >= GROUND_LINE_FRAMES
+                    && (!first_draw_installed || ground.is_none_or(GroundWarmUp::is_drawn))
+            }
+            _ => true,
+        }
+    }
+
+    fn secondary_done(&self) -> bool {
+        self.secondary.is_none()
+            && match self.phase {
+                WarmupPhase::Shadows { frames } => {
+                    frames >= self.last_secondary_frame + SHADOW_MIN_FRAMES
+                }
+                _ => true,
+            }
+    }
+}
+
 /// Set once the warm-up has run.
 #[derive(Resource, Debug, Default)]
 struct WarmupDone(bool);
@@ -342,6 +365,67 @@ struct WarmupAssets<'w> {
     surface: ResMut<'w, Assets<SurfaceMaterial>>,
 }
 
+fn apply_phase_entry(
+    commands: &mut Commands,
+    warmup: &RegionWarmup,
+    prev: WarmupPhase,
+    next: WarmupPhase,
+    cameras: &mut Query<&mut Camera>,
+    suns: &mut Query<&mut DirectionalLight>,
+) {
+    let shadows = matches!(next, WarmupPhase::Shadows { .. }) && region_shadows_enabled();
+    if let Ok(mut sun) = suns.get_mut(warmup.sun) {
+        sun.shadow_maps_enabled = shadows;
+    }
+    if matches!(next, WarmupPhase::Retiring { .. })
+        && let Ok(mut camera) = cameras.get_mut(warmup.camera)
+    {
+        camera.is_active = false;
+    }
+    if matches!(prev, WarmupPhase::Ground { .. }) {
+        commands.remove_resource::<GroundWarmUp>();
+    }
+    info!(phase = ?next, "region pipeline warm-up phase");
+}
+
+fn advance_secondary_warmup(
+    commands: &mut Commands,
+    assets: &mut WarmupAssets,
+    warmup: &mut RegionWarmup,
+    frames: u32,
+    clean_streak: u32,
+) {
+    let spawn_now = warmup.secondary.as_ref().is_some_and(|s| {
+        !s.stagger
+            || s.last_batch_frame
+                .is_none_or(|last| frames >= last + SECONDARY_BATCH_GAP_FRAMES && clean_streak >= 1)
+    });
+    if !spawn_now {
+        return;
+    }
+    let Some(secondary) = warmup.secondary.as_mut() else {
+        return;
+    };
+    if secondary.stagger {
+        let batch = secondary.next_batch;
+        let extra = spawn_secondary_batch(commands, assets, secondary, batch);
+        warmup.entities.extend(extra);
+        secondary.next_batch += 1;
+        secondary.last_batch_frame = Some(frames);
+    } else {
+        while secondary.next_batch < SECONDARY_BATCH_COUNT {
+            let batch = secondary.next_batch;
+            let extra = spawn_secondary_batch(commands, assets, secondary, batch);
+            warmup.entities.extend(extra);
+            secondary.next_batch += 1;
+        }
+    }
+    if secondary.next_batch >= SECONDARY_BATCH_COUNT {
+        warmup.secondary = None;
+        warmup.last_secondary_frame = frames;
+    }
+}
+
 /// Gathers the globe's status and the render probe, decides with [`warmup_action`], and
 /// spawns, switches or removes the stand-in region.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -363,23 +447,10 @@ fn region_warmup(
         .and_then(|p| p.0.lock().ok().map(|r| r.clean_streak))
         .unwrap_or(u32::MAX);
     let phase = warmup.as_ref().map(|w| w.phase);
-    let ground_done = match (phase, warmup.as_ref()) {
-        (Some(WarmupPhase::MainPass), Some(w)) => w.ground.is_none(),
-        (Some(WarmupPhase::Ground { frames }), _) => {
-            frames >= GROUND_LINE_FRAMES
-                && (first_draw.is_none() || ground.as_ref().is_none_or(|g| g.is_drawn()))
-        }
-        _ => true,
-    };
-    let secondary_done = warmup.as_ref().is_none_or(|w| {
-        w.secondary.is_none()
-            && match w.phase {
-                WarmupPhase::Shadows { frames } => {
-                    frames >= w.last_secondary_frame + SHADOW_MIN_FRAMES
-                }
-                _ => true,
-            }
-    });
+    let ground_done = warmup
+        .as_deref()
+        .is_none_or(|w| w.ground_done(first_draw.is_some(), ground.as_deref()));
+    let secondary_done = warmup.as_deref().is_none_or(RegionWarmup::secondary_done);
     match warmup_action(
         &status,
         phase,
@@ -401,22 +472,8 @@ fn region_warmup(
         WarmupAction::Phase(next) => {
             let Some(mut warmup) = warmup else { return };
             let prev = warmup.phase;
-            let entered = std::mem::discriminant(&next) != std::mem::discriminant(&prev);
-            if entered {
-                let shadows =
-                    matches!(next, WarmupPhase::Shadows { .. }) && region_shadows_enabled();
-                if let Ok(mut sun) = suns.get_mut(warmup.sun) {
-                    sun.shadow_maps_enabled = shadows;
-                }
-                if matches!(next, WarmupPhase::Retiring { .. })
-                    && let Ok(mut camera) = cameras.get_mut(warmup.camera)
-                {
-                    camera.is_active = false;
-                }
-                if matches!(prev, WarmupPhase::Ground { .. }) {
-                    commands.remove_resource::<GroundWarmUp>();
-                }
-                info!(phase = ?next, "region pipeline warm-up phase");
+            if std::mem::discriminant(&next) != std::mem::discriminant(&prev) {
+                apply_phase_entry(&mut commands, &warmup, prev, next, &mut cameras, &mut suns);
             }
             if let WarmupPhase::Ground { frames } = next {
                 if let Some(paint) = warmup.ground.take() {
@@ -429,35 +486,13 @@ fn region_warmup(
                 }
             }
             if let WarmupPhase::Shadows { frames } = next {
-                let spawn_now = warmup.secondary.as_ref().is_some_and(|s| {
-                    !s.stagger
-                        || s.last_batch_frame.is_none_or(|last| {
-                            frames >= last + SECONDARY_BATCH_GAP_FRAMES && clean_streak >= 1
-                        })
-                });
-                let state = &mut *warmup;
-                if spawn_now && let Some(secondary) = state.secondary.as_mut() {
-                    if secondary.stagger {
-                        let batch = secondary.next_batch;
-                        let extra =
-                            spawn_secondary_batch(&mut commands, &mut assets, secondary, batch);
-                        state.entities.extend(extra);
-                        secondary.next_batch += 1;
-                        secondary.last_batch_frame = Some(frames);
-                    } else {
-                        while secondary.next_batch < SECONDARY_BATCH_COUNT {
-                            let batch = secondary.next_batch;
-                            let extra =
-                                spawn_secondary_batch(&mut commands, &mut assets, secondary, batch);
-                            state.entities.extend(extra);
-                            secondary.next_batch += 1;
-                        }
-                    }
-                    if secondary.next_batch >= SECONDARY_BATCH_COUNT {
-                        state.secondary = None;
-                        state.last_secondary_frame = frames;
-                    }
-                }
+                advance_secondary_warmup(
+                    &mut commands,
+                    &mut assets,
+                    &mut warmup,
+                    frames,
+                    clean_streak,
+                );
             }
             warmup.phase = next;
         }
