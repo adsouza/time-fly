@@ -11,17 +11,25 @@ const MOST_PROGRAMS = 10;
 // Everything is timed again after this many steps: a phone that warms up slows down on the way.
 const STEPS_BETWEEN = 4;
 
-// A function that only these programs have (assets/shaders).
+// A function or struct that only these programs have (assets/shaders). Order matters where a shader
+// pulls in a shared helper (`sky` before `atmosphere`, which shares `aurora.wesl`, and
+// `globe crossfade` after the other `GlobeParams` users).
 const TELLING = [
     ["plants", "sway_offset"],
     ["water", "white_water_foam"],
     ["ground", "lod_tint"],
+    ["ground tiles", "ground_at"],
     ["terrain shadows", "draws_relief"],
     ["rocks", "collar_coverage"],
     ["buildings", "filtered_band"],
     ["dragonfly", "flap_phase"],
     ["clouds", "cloud_depth"],
     ["sky", "SkyParams"],
+    ["atmosphere", "polar_cap"],
+    ["globe", "recent_sample"],
+    ["plate pieces", "plate_drawn_lift_km"],
+    ["ocean shell", "ocean_value"],
+    ["globe crossfade", "GlobeParams"],
     ["interface", "draw_uinode"],
 ];
 
@@ -131,9 +139,10 @@ export function plan(drawn) {
 }
 
 export function report(rows, about) {
-    const lines = rows.map(({ name, frameMs, workMs, draws, triangles }) => {
+    const lines = rows.map(({ name, frameMs, workMs, frames, draws, triangles }) => {
+        const count = frames === undefined ? "" : `, ${frames} ${frames === 1 ? "frame" : "frames"}`;
         const drawn = draws === undefined ? "" : `, ${draws} draws, ${triangles} triangles`;
-        return `${name}: ${frameMs.toFixed(1)} ms (page ${workMs.toFixed(1)} ms)${drawn}`;
+        return `${name}: ${frameMs.toFixed(1)} ms (page ${workMs.toFixed(1)} ms${count})${drawn}`;
     });
     return [about, ...lines].join("\n");
 }
@@ -155,14 +164,15 @@ async function time(scope, draws, frames) {
         return {
             frameMs: (scope.performance.now() - start) / count,
             workMs: frames.workMs / count,
+            frames: frames.frames,
             drawn,
         };
     };
     const first = await measure({ leaveOut: () => false });
     const rows = [];
     for (const step of plan(first.drawn)) {
-        const { frameMs, workMs } = await measure(step);
-        rows.push({ name: step.name, frameMs, workMs, ...first.drawn.get(step.label) });
+        const { frameMs, workMs, frames: count } = await measure(step);
+        rows.push({ name: step.name, frameMs, workMs, frames: count, ...first.drawn.get(step.label) });
     }
     Object.assign(draws, { leaveOut: () => false, onePixel: false });
     return rows;

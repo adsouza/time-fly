@@ -15,7 +15,7 @@ use crate::navigation::{
 };
 use crate::scene::BuildingConstruction;
 use crate::scene::fonts::FontRole;
-use crate::terrain::ground_tiles::GroundWarmUp;
+use crate::terrain::ground_tiles::{GroundWarmUp, GroundWarmUpStage};
 use timefly_core::work::Doing;
 
 mod clock;
@@ -68,6 +68,18 @@ pub const BUILDING_TEXT: &str = "Constructing buildings\u{2026}";
 /// Minimum time [`BuildingNotice`] stays up once shown (s), so brief bursts do not flicker.
 pub const BUILDING_HOLD_S: f32 = 0.6;
 
+/// The second line below [`GROUND_TEXT`], describing the current phase of [`GroundWarmUp`].
+pub const fn ground_detail_text(stage: GroundWarmUpStage) -> &'static str {
+    match stage {
+        GroundWarmUpStage::Starting => "Starting up\u{2026}",
+        GroundWarmUpStage::BuildingPipeline => "Building terrain pipeline\u{2026}",
+        GroundWarmUpStage::UploadingTextures => "Uploading terrain textures\u{2026}",
+        GroundWarmUpStage::CompilingShader => {
+            "Compiling terrain shader\u{2026} (may pause briefly)"
+        }
+    }
+}
+
 /// The "Descending..." caption.
 #[derive(Component)]
 pub struct DescendingCaption;
@@ -76,6 +88,10 @@ pub struct DescendingCaption;
 /// descends to its saved place.
 #[derive(Component)]
 pub struct DescendingCaptionText;
+
+/// The smaller second line under [`DescendingCaptionText`], shown during [`GroundWarmUp`].
+#[derive(Component)]
+pub struct DescendingCaptionDetail;
 
 /// The centred "Reconstructing the world as it was …" line's node, and its text.
 #[derive(Component)]
@@ -281,13 +297,37 @@ fn spawn_notices(
                 ..default()
             },
         ))
-        .with_child((
-            DescendingCaptionText,
-            Text::new(CAPTION_TEXT),
-            narrative_style(LINE_FONT_PX),
-            caption_panel(),
-            BackgroundColor(LINE_BACKING),
-        ));
+        .with_children(|overlay| {
+            overlay
+                .spawn((
+                    Node {
+                        max_width: percent(100),
+                        flex_direction: FlexDirection::Column,
+                        align_items: AlignItems::Center,
+                        ..caption_panel()
+                    },
+                    BackgroundColor(LINE_BACKING),
+                    Pickable::IGNORE,
+                ))
+                .with_children(|panel| {
+                    panel.spawn((
+                        DescendingCaptionText,
+                        Text::new(CAPTION_TEXT),
+                        narrative_style(LINE_FONT_PX),
+                        TextLayout::justify(Justify::Center),
+                    ));
+                    panel.spawn((
+                        DescendingCaptionDetail,
+                        Text::default(),
+                        narrative_style(DOING_FONT_PX),
+                        TextLayout::justify(Justify::Center),
+                        Node {
+                            display: Display::None,
+                            ..default()
+                        },
+                    ));
+                });
+        });
     // The long-hold line: where the caption is, in its style (one line at a time).
     commands
         .spawn((
@@ -405,6 +445,7 @@ fn spawn_notices(
 /// The overlay nodes' own queries: mutually exclusive so all can be borrowed together.
 type CaptionNode = (
     With<DescendingCaption>,
+    Without<DescendingCaptionDetail>,
     Without<FallbackNotice>,
     Without<ReconstructLine>,
     Without<BuildingNotice>,
@@ -412,13 +453,24 @@ type CaptionNode = (
 type NoticeNode = (
     With<FallbackNotice>,
     Without<DescendingCaption>,
+    Without<DescendingCaptionDetail>,
     Without<ReconstructLine>,
     Without<BuildingNotice>,
 );
 type ReconstructNode = (
     With<ReconstructLine>,
     Without<DescendingCaption>,
+    Without<DescendingCaptionDetail>,
     Without<FallbackNotice>,
+    Without<BuildingNotice>,
+);
+type CaptionDetailNode = (
+    With<DescendingCaptionDetail>,
+    Without<ReconstructLineText>,
+    Without<DescendingCaptionText>,
+    Without<DescendingCaption>,
+    Without<FallbackNotice>,
+    Without<ReconstructLine>,
     Without<BuildingNotice>,
 );
 
@@ -433,8 +485,13 @@ struct NavUi<'w, 's> {
         'w,
         's,
         &'static mut Text,
-        (With<DescendingCaptionText>, Without<ReconstructLineText>),
+        (
+            With<DescendingCaptionText>,
+            Without<DescendingCaptionDetail>,
+            Without<ReconstructLineText>,
+        ),
     >,
+    caption_detail: Query<'w, 's, (&'static mut Node, &'static mut Text), CaptionDetailNode>,
 }
 
 /// Shows or hides a UI node.
@@ -445,13 +502,20 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
     }
 }
 
-/// The caption: navigation's, or [`GROUND_TEXT`] while the ground's shader holds the browser. That
-/// is at once everywhere but on WebGL.
-fn caption(notices: &NavigationNotices, prepares_ground: bool) -> Option<&'static str> {
+/// The caption and optional second line: navigation's, or [`GROUND_TEXT`] with the current
+/// [`GroundWarmUpStage`] while the ground's shader holds the browser. That is at once everywhere
+/// but on WebGL.
+fn caption_parts(
+    notices: &NavigationNotices,
+    ground_stage: Option<GroundWarmUpStage>,
+) -> Option<(&'static str, Option<&'static str>)> {
     if notices.caption && notices.resume_held.is_none() {
-        Some(notices.resuming.unwrap_or(CAPTION_TEXT))
-    } else if prepares_ground && notices.age.is_none() && notices.resume_held.is_none() {
-        Some(GROUND_TEXT)
+        Some((notices.resuming.unwrap_or(CAPTION_TEXT), None))
+    } else if let Some(stage) = ground_stage
+        && notices.age.is_none()
+        && notices.resume_held.is_none()
+    {
+        Some((GROUND_TEXT, Some(ground_detail_text(stage))))
     } else {
         None
     }
@@ -489,16 +553,30 @@ fn present_notices(
             notices.age.is_some() || notices.resume_held.is_some(),
         );
     }
-    let caption = caption(&notices, cfg!(feature = "webgl") && ground.is_some());
-    if let Some(caption) = caption {
+    let ground_stage = if cfg!(feature = "webgl") {
+        ground.as_deref().map(GroundWarmUp::stage)
+    } else {
+        None
+    };
+    let parts = caption_parts(&notices, ground_stage);
+    let detail = parts.and_then(|(_, detail)| detail);
+    if let Some((lead, _)) = parts {
         for mut text in &mut ui.caption_text {
-            if text.0 != caption {
-                text.0 = caption.to_owned();
+            if text.0 != lead {
+                text.0 = lead.to_owned();
             }
         }
     }
+    for (mut node, mut text) in &mut ui.caption_detail {
+        show_node(&mut node, detail.is_some());
+        if let Some(line) = detail
+            && text.0 != line
+        {
+            text.0 = line.to_owned();
+        }
+    }
     for mut node in &mut ui.caption {
-        show_node(&mut node, caption.is_some());
+        show_node(&mut node, parts.is_some());
     }
     for mut node in &mut ui.notice {
         show_node(&mut node, notices.notice);
@@ -546,25 +624,41 @@ mod tests {
 
     #[test]
     fn the_grounds_line_gives_way_to_navigations() {
-        let caption = |notices: NavigationNotices| caption(&notices, true);
-        assert_eq!(caption(NavigationNotices::default()), Some(GROUND_TEXT));
-        assert_eq!(super::caption(&NavigationNotices::default(), false), None);
+        let parts = |notices: NavigationNotices, stage| caption_parts(&notices, Some(stage));
+        for stage in [
+            GroundWarmUpStage::Starting,
+            GroundWarmUpStage::BuildingPipeline,
+            GroundWarmUpStage::UploadingTextures,
+            GroundWarmUpStage::CompilingShader,
+        ] {
+            assert_eq!(
+                parts(NavigationNotices::default(), stage),
+                Some((GROUND_TEXT, Some(ground_detail_text(stage))))
+            );
+        }
+        assert_eq!(caption_parts(&NavigationNotices::default(), None), None);
         let descending = NavigationNotices {
             caption: true,
             ..default()
         };
-        assert_eq!(caption(descending), Some(CAPTION_TEXT));
+        assert_eq!(
+            parts(descending, GroundWarmUpStage::CompilingShader),
+            Some((CAPTION_TEXT, None))
+        );
         let held = NavigationNotices {
             caption: true,
             resume_held: Some(timefly_core::deep_time::YearsBp(0.0)),
             ..default()
         };
-        assert_eq!(caption(held), None);
+        assert_eq!(parts(held, GroundWarmUpStage::CompilingShader), None);
         let reconstructing = NavigationNotices {
             age: Some(timefly_core::deep_time::YearsBp(21_000.0)),
             ..default()
         };
-        assert_eq!(caption(reconstructing), None);
+        assert_eq!(
+            parts(reconstructing, GroundWarmUpStage::CompilingShader),
+            None
+        );
     }
 
     #[test]

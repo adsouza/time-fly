@@ -98,16 +98,25 @@ test("times the costliest programs between two looks at everything", () => {
     assert.equal(steps[4].leaveOut("plants #1"), true);
     assert.equal(steps[4].leaveOut("water #3"), false);
     assert.equal(programLabel(4, "void main() {}"), "other #4");
+    assert.equal(programLabel(5, "Texel ground_at() {}"), "ground tiles #5");
+    assert.equal(programLabel(6, "vec3 recent_sample() {} struct GlobeParams {}"), "globe #6");
+    assert.equal(programLabel(7, "float plate_drawn_lift_km() {} struct GlobeParams {}"), "plate pieces #7");
+    assert.equal(programLabel(8, "float ocean_value() {} struct GlobeParams {}"), "ocean shell #8");
+    assert.equal(programLabel(9, "struct SkyParams {} float polar_cap() {}"), "sky #9");
+    assert.equal(programLabel(10, "float polar_cap() {} struct GlobeParams {}"), "atmosphere #10");
+    assert.equal(programLabel(11, "struct GlobeParams {}"), "globe crossfade #11");
 });
 
 test("reports a line for each", () => {
     const text = report([
-        { name: "everything", frameMs: 83.34, workMs: 20 },
+        { name: "everything", frameMs: 83.34, workMs: 20, frames: 36 },
+        { name: "no rocks #25", frameMs: 3000.8, workMs: 43.6, frames: 1, draws: 1, triangles: 66 },
         { name: "no plants #1", frameMs: 40, workMs: 12, draws: 9, triangles: 900 },
     ], "100x200, a phone");
     assert.equal(text, [
         "100x200, a phone",
-        "everything: 83.3 ms (page 20.0 ms)",
+        "everything: 83.3 ms (page 20.0 ms, 36 frames)",
+        "no rocks #25: 3000.8 ms (page 43.6 ms, 1 frame), 1 draws, 66 triangles",
         "no plants #1: 40.0 ms (page 12.0 ms), 9 draws, 900 triangles",
     ].join("\n"));
 });
