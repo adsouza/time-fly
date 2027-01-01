@@ -679,6 +679,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2016 | The Donkey's Ears, Kinabalu, 6.06979, 116.56589 | Two tall rocks on a bald top until 1991. At 1857 people below them. From 1974 a white rope. At 2026 one rock is broken off. |
 | 2017 | Margherita Peak, Rwenzori, 0.38561, 29.87295 | A rock peak with thick ice until 1950, less ice at 1974 and 1991, and a small patch at 2026. From 1929 four people on the ice. |
 | 2018 | Hineteawa / Bowen Falls, Milford Sound, -44.6655, 167.9236 | A waterfall in two parts at every stop. From 1350 a canoe. At 1900 to 1950 three huts. From 1974 boats. |
+| 2019 | The Kaluts, Lut Desert, 30.62, 57.95 | Long clay ridges in rows at every stop. From 1200 camels between them. At 2026 tents and a fire. |
+| 2020 | Deadvlei, Namib Sand Sea, -24.76284, 15.295 | A white pan in red dunes. At 1026 to 1350 green trees and pools. From 1450 black bare trees. From 1991 people. |
+| 2021 | The Lagoons, Lençóis Maranhenses, -2.545, -43.04 | White dunes with blue and green lakes at every stop. From 1857 huts and goats. From 1991 people in the water. |
+| 2022 | Badain Jaran Temple, 39.80355, 102.42614 | A lake below a tall dune. From 1900 a walled temple with a white dagoba, and camels. From 1991 flags. |
+| 2023 | The Dunes, 'Uruq Bani Ma'arid, 19.3639, 45.5983 | Two long red dunes. White oryx between them until 1950, none at 1974 and 1991, and again at 2026. |
+| 2024 | The Tree of Ténéré, 17.74427, 10.08285 | One small tree and camels from 1728. At 1950 a well too. From 1974 a metal tree. |
+| 2025 | The Lakes of Ounianga, 18.9251, 20.8887 | Dark water between fingers of orange sand, with reeds. Before 2700 BCE cattle, then camels and huts. |
+| 2026 | Wadi Al-Hitan, the Valley of the Whales, 29.26417, 30.02092 | Yellow rocks and sand with bones. From 1929 a camp. At 2026 two round domes and a path. |
+| 2027 | Cerro Colorado, El Pinacate, 31.917, -113.3008 | A wide ring that's higher on the south, with cactuses in it. At 1974 and 1991 people on its floor. At 2026 people on its edge. |
+| 2028 | The Singing Dune, Altyn-Emel, 43.8577, 78.5724 | One tall dune at every stop. From 1728 riders below it. At 2026 people sliding. |
+| 2029 | The Maheno, K'gari, -25.26718, 153.23851 | At 1950 two halves of a ship with holes. From 1974 rusty ribs in three pieces. |
 | 1594 | Svetitskhoveli Cathedral, 41.842446, 44.72101 | At 520 to 940 a plain long church. At 1200 and 1350 a great church with a very tall pointed dome. At 1450 to 1655 no dome. From 1728 a shorter dome, and from 1820 a wall with eight towers. |
 | 1595 | Jvari Monastery, 41.838402, 44.733382 | At 640 to 1200 a stone church with an eight-sided dome on a hill over two rivers, and a small one beside it. From 1350 the small one is broken. |
 | 1596 | Gelati Monastery, 42.29466, 42.768046 | At 1200 one big church with a green roof and a long school. From 1350 three more small buildings. From 1776 to 1991 the school has no roof. |

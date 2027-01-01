@@ -2339,6 +2339,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The bowl, the cliff's shape, the canoe and its year (1300), the huts' places and the boats are guesses.
 
+### The Kaluts, Lut Desert (rank 2019)
+
+* The ridges' places and shapes are guesses; their direction is real. So are the caravan and its year (1200), and the camp.
+
+### Deadvlei, Namib Sand Sea (rank 2020)
+
+* The pan's outline and place are taken from a satellite picture. Where each tree stands is a guess. Big Daddy is moved nearer and is 190 m high here, not 300. The year of the trees' death (1380) is the middle of the known range, 1340 to 1430.
+
+### The Lagoons, Lençóis Maranhenses (rank 2021)
+
+* Where each dune and lagoon lies is a guess, since they move every year. So are the houses, the goats and the year 1850. The lagoons are always full here; the real ones are dry from about October to January.
+
+### Badain Jaran Temple (rank 2022)
+
+* The place, the size and the bearing of the court are from the map. The halls' look, the dagoba's place and the nearer lake shore are guesses. One source says that the temple is from 1868, another about 200 years old.
+
+### The Dunes, 'Uruq Bani Ma'arid (rank 2023)
+
+* The dunes' shapes and the number of oryx are guesses, and so is the year when there were none left here (1970).
+
+### The Tree of Ténéré (rank 2024)
+
+* The tree's height and shape and the year 1700 are guesses. The tree stood near the edge of the Air and Ténéré reserves; it's the best-known thing in that desert.
+
+### The Lakes of Ounianga (rank 2025)
+
+* This is a piece of about 1 km of the lakes. The fingers' bearing is real, their shapes are guesses. So are the years 5500 and 2700 BCE, the palms and the huts.
+
+### Wadi Al-Hitan, the Valley of the Whales (rank 2026)
+
+* The museum's place is real. Its height and colour, the rocks and the paths are guesses. The big whale is moved here from up the valley.
+
+### Cerro Colorado, El Pinacate (rank 2027)
+
+* The crater's place and size are real and the wall's shape is a guess. The astronauts trained in the Pinacate; that they came to this crater is a guess.
+
+### The Singing Dune, Altyn-Emel (rank 2028)
+
+* The dune's shape, the riders and their year (1700) are guesses. The place, bearing and height are real.
+
+### The Maheno, K'gari (rank 2029)
+
+* The ship's upper works, which way she leans, the holes and the plates that are left are guesses. So is the year 1960, between her breaking in two and the last pictures of her as a ship.
+
 ### Safranbolu (rank 1583)
 
 * The houses round the mosque are typical ones in guessed places, not the real houses.

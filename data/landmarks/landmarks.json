@@ -216014,6 +216014,822 @@
           ]
         }
       ]
+    },
+    {
+      "id": "shahdad-kaluts",
+      "outside_city": true,
+      "rank": 2019,
+      "group": "shahdad-kaluts",
+      "name": "The Kaluts, Lut Desert",
+      "category": "Natural landmarks",
+      "anchor": [
+        30.62,
+        57.95
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          662,
+          526
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "shahdad-kaluts",
+            "phase": "quiet"
+          },
+          "caption": "it's a city, only nobody built it and nobody lives in it. The wind did the streets. It only knows how to do one direction, so you can't turn left",
+          "top_m": 57.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lut_Desert (the ridges, up to 75 m high; 70.7 degrees measured from space in 2005; Shahdad on its edge)",
+            "Builder's estimates: the ridges' places, shapes and heights; the year"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shahdad-kaluts",
+            "phase": "caravan"
+          },
+          "caption": "the camels go through at night, because in the day the ground's too hot to stand on. I landed on it for one second and I made a noise like an egg",
+          "top_m": 57.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lut_Desert (the ridges, up to 75 m high; 70.7 degrees measured from space in 2005; Shahdad on its edge)",
+            "Builder's estimates: the caravan and the year"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shahdad-kaluts",
+            "phase": "hot"
+          },
+          "caption": "somebody's measured it from space, and it's the hottest ground there is. Seventy degrees! People have come to sleep on it. They're sitting round a fire. I don't know what to tell you",
+          "top_m": 57.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lut_Desert (the ridges, up to 75 m high; 70.7 degrees measured from space in 2005; Shahdad on its edge)",
+            "https://whc.unesco.org/en/list/1505",
+            "Builder's estimates: the camp and its fire"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deadvlei",
+      "outside_city": true,
+      "rank": 2020,
+      "group": "deadvlei",
+      "name": "Deadvlei, Namib Sand Sea",
+      "category": "Natural landmarks",
+      "anchor": [
+        -24.76284,
+        15.295
+      ],
+      "yaw_deg": 150,
+      "footprint": {
+        "rect": [
+          1522,
+          1042
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "deadvlei",
+            "phase": "river"
+          },
+          "caption": "there's a river that comes all this way to get to the sea, and it gets to here and stops for a sit down. It hasn't got up. There's trees round it now",
+          "top_m": 181.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deadvlei (the pools of the Tsauchab, the trees that died 600 to 700 years ago, the dunes of 300 to 400 m)",
+            "Builder's estimates: the trees' and pools' places; the people; the year"
+          ]
+        },
+        {
+          "from": 1380,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "deadvlei",
+            "phase": "dead"
+          },
+          "caption": "the sand's shut the door on the river. The trees are dead, and it's so dry that they can't even fall to bits. They're just standing there waiting for somebody to say",
+          "top_m": 181.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deadvlei (the pools of the Tsauchab, the trees that died 600 to 700 years ago, the dunes of 300 to 400 m)",
+            "Builder's estimates: the year, which is the middle of the known range"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "deadvlei",
+            "phase": "photos"
+          },
+          "caption": "it's six hundred years later and the trees haven't moved. People come to have their picture taken with them, and then they run down the big dune shouting. The trees haven't said anything about that either",
+          "top_m": 181.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deadvlei (the pools of the Tsauchab, the trees that died 600 to 700 years ago, the dunes of 300 to 400 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1430",
+            "Builder's estimates: the year; the big dune, which stands nearer here and is not so tall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lencois-lagoons",
+      "outside_city": true,
+      "rank": 2021,
+      "group": "lencois-lagoons",
+      "name": "The Lagoons, Lençóis Maranhenses",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.545,
+        -43.04
+      ],
+      "yaw_deg": 10,
+      "footprint": {
+        "rect": [
+          862,
+          702
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lencois-lagoons",
+            "phase": "quiet"
+          },
+          "caption": "it's a desert, and it rains all the time. Nobody's told it. When the water dries up there's a fish that gets into the mud, has a sleep and waits for next year. I like that fish",
+          "top_m": 32.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lençóis_Maranhenses_National_Park (dunes up to 40 m; the rain from January to June; the wolf fish that sleeps in the mud; the park of 1981)",
+            "Builder's estimates: where each dune and lagoon lies; they move every year anyway"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lencois-lagoons",
+            "phase": "goats"
+          },
+          "caption": "some people live in the middle, in the bit with trees. They've got goats, and every few years they've got to move the house, because a dune's standing where the kitchen was",
+          "top_m": 32.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lençóis_Maranhenses_National_Park (dunes up to 40 m; the rain from January to June; the wolf fish that sleeps in the mud; the park of 1981)",
+            "Builder's estimates: the houses, the goats and the year"
+          ]
+        },
+        {
+          "from": 1981,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lencois-lagoons",
+            "phase": "swim"
+          },
+          "caption": "it's a park now. You walk over a hill of hot white sand, and then another one, and then you're in a blue lake with a stranger, and you both say ahh",
+          "top_m": 32.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lençóis_Maranhenses_National_Park (dunes up to 40 m; the rain from January to June; the wolf fish that sleeps in the mud; the park of 1981)",
+            "https://whc.unesco.org/en/list/1611",
+            "Builder's estimates: the swimmers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "badain-jaran-temple",
+      "outside_city": true,
+      "rank": 2022,
+      "group": "badain-jaran-temple",
+      "name": "Badain Jaran Temple",
+      "category": "Religious buildings",
+      "anchor": [
+        39.80355,
+        102.42614
+      ],
+      "yaw_deg": 217,
+      "footprint": {
+        "rect": [
+          462,
+          462
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "badain-jaran-temple",
+            "phase": "lake"
+          },
+          "caption": "it's got the tallest dunes in the world and it's got lakes in between. There's no river. I went round the edge of one looking for where it gets in, and it isn't telling",
+          "top_m": 66.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Badain_Jaran_Desert (the temple of 1868 beside its lake; the tallest dunes; the singing sand)",
+            "Builder's estimates: the lake's edge then, and the dunes' shapes"
+          ]
+        },
+        {
+          "from": 1868,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "badain-jaran-temple",
+            "phase": "built"
+          },
+          "caption": "they're building a temple out here, and every brick's come by camel, for weeks. If one's got a corner missing, nobody says anything. They just put that side at the back",
+          "top_m": 66.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Badain_Jaran_Desert (the temple of 1868 beside its lake; the tallest dunes; the singing sand)",
+            "https://news.cgtn.com/news/2024-09-24/The-mysterious-temple-deep-in-the-desert-1x9TKLg7gBy/p.html (the bricks, tiles and wood that came by camel; the lake that never reached the door)",
+            "Builder's estimates: the plan and the look of the halls; the dagoba's place"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "badain-jaran-temple",
+            "phase": "now"
+          },
+          "caption": "the sand's never come in and the lake's never come up. It's just stopped where it was told. When somebody slides down the big dune it hums, and the monk hums back",
+          "top_m": 66.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Badain_Jaran_Desert (the temple of 1868 beside its lake; the tallest dunes; the singing sand)",
+            "https://news.cgtn.com/news/2024-09-24/The-mysterious-temple-deep-in-the-desert-1x9TKLg7gBy/p.html (the bricks, tiles and wood that came by camel; the lake that never reached the door)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1638",
+            "Builder's estimates: the year; the flags; the monk's humming"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruq-dunes",
+      "outside_city": true,
+      "rank": 2023,
+      "group": "uruq-dunes",
+      "name": "The Dunes, 'Uruq Bani Ma'arid",
+      "category": "Natural landmarks",
+      "anchor": [
+        19.3639,
+        45.5983
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          1082,
+          762
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "uruq-dunes",
+            "phase": "quiet"
+          },
+          "caption": "there's white cows with swords on their heads. They don't drink. They lick the leaves in the morning and that's them done. I've been following them about to see if they slip up",
+          "top_m": 91.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/'Uruq_Bani_Ma'arid (the red dunes, up to 150 m high; 149 oryx let go from 1995 to 2013, and about 500 there in 2013)",
+            "Builder's estimates: the dunes' shapes; how many oryx; the year"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uruq-dunes",
+            "phase": "empty"
+          },
+          "caption": "it's very quiet. People came with guns, and now there aren't any oryx. There aren't any here and there aren't any anywhere else outside, either. There's a few in zoos",
+          "top_m": 91.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/'Uruq_Bani_Ma'arid (the red dunes, up to 150 m high; 149 oryx let go from 1995 to 2013, and about 500 there in 2013)",
+            "Builder's estimates: the year; the horns on the ground"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uruq-dunes",
+            "phase": "back"
+          },
+          "caption": "they've opened a gate and let some oryx go. The oryx stood there. Then one of them licked a leaf, and they all went off over the hill as if they'd just been to the shops",
+          "top_m": 91.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/'Uruq_Bani_Ma'arid (the red dunes, up to 150 m high; 149 oryx let go from 1995 to 2013, and about 500 there in 2013)",
+            "https://whc.unesco.org/en/list/1699",
+            "Builder's estimates: the two people and their box; how many stand here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tree-of-tenere",
+      "outside_city": true,
+      "rank": 2024,
+      "group": "tree-of-tenere",
+      "name": "The Tree of Ténéré",
+      "category": "Natural landmarks",
+      "anchor": [
+        17.74427,
+        10.08285
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          142,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tree-of-tenere",
+            "phase": "alone"
+          },
+          "caption": "it's a tree. It's the only one. There isn't another one for days, whichever way you go. Everybody who comes past says hello to it, and nobody lets their camel have even one leaf",
+          "top_m": 5.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tree_of_Ténéré (about 300 years old; the well of 1938 to 1939 and the roots 33 to 36 m down; the lorry of 1973; the metal tree)",
+            "https://aroundus.com/p/8604591-tree-of-tenere (the place; the rule that nobody's camel eats it)",
+            "Builder's estimates: its height and shape; the year"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tree-of-tenere",
+            "phase": "well"
+          },
+          "caption": "they've dug a well to see how it does it. The roots go down and down, and there's water right at the bottom. It never mentioned it",
+          "top_m": 5.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tree_of_Ténéré (about 300 years old; the well of 1938 to 1939 and the roots 33 to 36 m down; the lorry of 1973; the metal tree)",
+            "Builder's estimates: the well's look and place"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tree-of-tenere",
+            "phase": "metal"
+          },
+          "caption": "there's a thousand miles of nothing here, and a man in a lorry drove into the tree. They've put it in a museum. Somebody's made a metal one to stand here instead, so that people still know where they are",
+          "top_m": 7.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tree_of_Ténéré (about 300 years old; the well of 1938 to 1939 and the roots 33 to 36 m down; the lorry of 1973; the metal tree)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/573",
+            "Builder's estimates: the metal tree's exact shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ounianga-lakes",
+      "outside_city": true,
+      "rank": 2025,
+      "group": "ounianga-lakes",
+      "name": "The Lakes of Ounianga",
+      "category": "Natural landmarks",
+      "anchor": [
+        18.9251,
+        20.8887
+      ],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [
+          1122,
+          862
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5500,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ounianga-lakes",
+            "phase": "cattle"
+          },
+          "caption": "it used to rain here. They've got cows. The sand's just started coming in at one end, and they've built a little fence and told it not to",
+          "top_m": 15.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lakes_of_Ounianga (the reeds that keep the sun off the water; the herders before the sand came)",
+            "Builder's estimates: the cattle and their herders; the year; the fence isn't drawn"
+          ]
+        },
+        {
+          "from": -2700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ounianga-lakes",
+            "phase": "reeds"
+          },
+          "caption": "the sand came in like fingers and left some of the lake in between. There's reeds all over it, like a lid, so the sun can't have it. It's the Sahara, and there's a frog",
+          "top_m": 15.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lakes_of_Ounianga (the reeds that keep the sun off the water; the herders before the sand came)",
+            "https://whc.unesco.org/en/list/1400",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: this is one small piece of the lakes, and each finger is a guess; the huts and the camels; the frog; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadi-al-hitan",
+      "outside_city": true,
+      "rank": 2026,
+      "group": "wadi-al-hitan",
+      "name": "Wadi Al-Hitan, the Valley of the Whales",
+      "category": "Natural landmarks",
+      "anchor": [
+        29.26417,
+        30.02092
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-al-hitan",
+            "phase": "quiet"
+          },
+          "caption": "there's a bit of bone sticking out of the sand, and another bit, and another bit. I followed it for ages. It's all one animal. I don't want to say what I think it is, because of where we are",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wadi_al_Hitan (found in the winter of 1902 to 1903; the whales, up to 21 m; the paths and shelters)",
+            "Builder's estimates: where the skeleton lies; the rocks; the year"
+          ]
+        },
+        {
+          "from": 1903,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-al-hitan",
+            "phase": "found"
+          },
+          "caption": "somebody with a hat's come on a camel, and he's dug it out, and it's a whale. It's got legs! They're tiny. They're no use to anybody. I think it was keeping them just in case",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wadi_al_Hitan (found in the winter of 1902 to 1903; the whales, up to 21 m; the paths and shelters)",
+            "Builder's estimates: the camp; which skeleton was found first"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-al-hitan",
+            "phase": "museum"
+          },
+          "caption": "they've built a round house for the best whale and left the others outside. There's a path with stones down both sides, so you don't tread on anyone",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wadi_al_Hitan (found in the winter of 1902 to 1903; the whales, up to 21 m; the paths and shelters)",
+            "https://www.amusingplanet.com/2016/01/egypt-opens-middle-easts-first-fossil.html (the museum of January 2016)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1186",
+            "Builder's estimates: the museum's height and colour; the whale, which is moved here from up the valley"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cerro-colorado-crater",
+      "outside_city": true,
+      "rank": 2027,
+      "group": "cerro-colorado-crater",
+      "name": "Cerro Colorado, El Pinacate",
+      "category": "Natural landmarks",
+      "anchor": [
+        31.917,
+        -113.3008
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1362,
+          1362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-colorado-crater",
+            "phase": "quiet"
+          },
+          "caption": "something very hot came up and met something very wet, and neither of them would go round. It only took a few days. It's higher on one side, because it was windy",
+          "top_m": 108.1,
+          "sources": [
+            "https://volcano.si.edu/volcano.cfm?vn=341001 (Cerro Colorado, about 1 km wide, with a wall about 110 m high)",
+            "Builder's estimates: the ring's shape; the cactuses; the year"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-colorado-crater",
+            "phase": "moon"
+          },
+          "caption": "there's some astronauts here, hitting rocks and writing down what noise they make. It's homework. They've got to go to the Moon, and this is the nearest thing with a car park",
+          "top_m": 108.1,
+          "sources": [
+            "https://volcano.si.edu/volcano.cfm?vn=341001 (Cerro Colorado, about 1 km wide, with a wall about 110 m high)",
+            "https://www.nasa.gov/wp-content/uploads/static/history/alsj/AstronautGeologyTraining.pdf (the astronauts' trips to the Pinacate from 1965)",
+            "Builder's estimates: that they came to this crater of the ten; the tools and the flag"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-colorado-crater",
+            "phase": "walk"
+          },
+          "caption": "you can walk up to the edge. You get there and you go quiet, and then you say it's big, isn't it. Everybody does. I've heard it forty times today and they're all right",
+          "top_m": 110.8,
+          "sources": [
+            "https://volcano.si.edu/volcano.cfm?vn=341001 (Cerro Colorado, about 1 km wide, with a wall about 110 m high)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1410",
+            "Builder's estimates: the sign and the walkers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "singing-dune",
+      "outside_city": true,
+      "rank": 2028,
+      "group": "singing-dune",
+      "name": "The Singing Dune, Altyn-Emel",
+      "category": "Natural landmarks",
+      "anchor": [
+        43.8577,
+        78.5724
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          1402,
+          662
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "singing-dune",
+            "phase": "quiet"
+          },
+          "caption": "it hums. It's a hill of sand, and it hums, one long low note, as if it's forgotten the words. There's no wind today. It's doing it anyway",
+          "top_m": 126.6,
+          "sources": [
+            "https://eurasia.travel/kazakhstan/almaty/singing-dune/ (150 m high and 3 km long; the hum like an organ or a far-off plane; the stories)",
+            "Builder's estimates: the dune's exact shape; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "singing-dune",
+            "phase": "riders"
+          },
+          "caption": "the riders go round it, not over. One of them says it's a devil who was turned into a hill, and he's still cross. The horse has heard that before",
+          "top_m": 126.6,
+          "sources": [
+            "https://eurasia.travel/kazakhstan/almaty/singing-dune/ (150 m high and 3 km long; the hum like an organ or a far-off plane; the stories)",
+            "Builder's estimates: the riders and the year"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "singing-dune",
+            "phase": "slide"
+          },
+          "caption": "if you sit down at the top and slide, the whole hill joins in. It goes right through your bottom. There's a man at the end of the row who does it with his eyes shut",
+          "top_m": 126.6,
+          "sources": [
+            "https://eurasia.travel/kazakhstan/almaty/singing-dune/ (150 m high and 3 km long; the hum like an organ or a far-off plane; the stories)",
+            "https://en.wikipedia.org/wiki/Altyn-Emel_National_Park (the park, and the dune in it)",
+            "https://whc.unesco.org/en/list/1693",
+            "Builder's estimates: the visitors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maheno-wreck",
+      "outside_city": true,
+      "rank": 2029,
+      "group": "maheno-wreck",
+      "name": "The Maheno, K'gari",
+      "category": "Engineering landmarks",
+      "anchor": [
+        -25.26718,
+        153.23851
+      ],
+      "yaw_deg": 20,
+      "footprint": {
+        "rect": [
+          232,
+          168
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 1.2,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "maheno-wreck",
+            "phase": "ashore"
+          },
+          "caption": "she was being towed off to be scrap, and there was a storm, and the rope went, and she came up here and sat on the beach. Somebody's got married on board. They said it was nearer than the church",
+          "top_m": 29.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/SS_Maheno (1905; 400 ft by 50 ft; a hospital ship in the First World War; ashore in July 1935)",
+            "https://www.robertonfray.com/?p=3840 (the wedding on board in January 1936; the bombing range until 1950; how she broke up)",
+            "Builder's estimates: the funnels, the masts and the colours; which way she leans; the bride on the sand"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maheno-wreck",
+            "phase": "holes"
+          },
+          "caption": "the air force has been using her to practise on. They've dropped things on her for years and she's still here. She was a hospital in the last war. You'd think that'd count for something",
+          "top_m": 8.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/SS_Maheno (1905; 400 ft by 50 ft; a hospital ship in the First World War; ashore in July 1935)",
+            "https://www.robertonfray.com/?p=3840 (the wedding on board in January 1936; the bombing range until 1950; how she broke up)",
+            "Builder's estimates: where the holes are and how much stood"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "maheno-wreck",
+            "phase": "rust"
+          },
+          "caption": "she's gone the colour of a biscuit, and you can see right through her. The sea goes in one side and comes out the other. It's done that every day since, and it's still not finished",
+          "top_m": 8.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/SS_Maheno (1905; 400 ft by 50 ft; a hospital ship in the First World War; ashore in July 1935)",
+            "https://www.robertonfray.com/?p=3840 (the wedding on board in January 1936; the bombing range until 1950; how she broke up)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/630",
+            "Builder's estimates: which plates are left; the dingo"
+          ]
+        }
+      ]
     }
   ]
 }

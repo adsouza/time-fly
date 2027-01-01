@@ -1604,6 +1604,13 @@ the Donkey's Ears on Kinabalu, Margherita Peak in the Rwenzori and Bowen Falls a
 `timefly_landmarks_southeast_asia`, and Margherita in `world/moons/` of `timefly_landmarks_africa`. The models are in
 [`world/himal/`](../../crates/timefly_landmarks_south_asia/src/world/himal/mod.rs).
 
+**Deserts and sand (ranks 2019 to 2029)** is the sixty-first group: The kaluts of the Lut, Deadvlei in the Namib,
+lagoons of the Lençóis Maranhenses, Badain Jaran Temple, two dunes of 'Uruq Bani Ma'arid, the Tree of Ténéré, a piece
+of the Lakes of Ounianga, the museum at Wadi Al-Hitan, the crater of Cerro Colorado in El Pinacate, the Singing Dune
+at Altyn-Emel and the wreck of the Maheno on K'gari. All eleven are in one module, because sand is sand. The models
+are in
+[`world/sands/`](../../crates/timefly_landmarks_africa/src/world/sands/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
