@@ -3574,6 +3574,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for all three towers and the old town. The heights, the fence, the shape of the rock, the guards' rooms and the chapel are guesses. The sloping lid came a century later than it is drawn.
 
+### Saint Sophia, Novgorod (rank 1837)
+
+* The heights of the walls and the small domes, the number of windows and the pigeon's age are guesses. The white plaster came eighty years after 1050 but is drawn from the start.
+
+### Church on the Nerl, Bogolyubovo (rank 1838)
+
+* The walk round the church, its arches, the shape of the hill and its skin of stone, the first helmet and the heights are guesses.
+
+### Church of the Ascension, Kolomenskoye (rank 1839)
+
+* The height of each part, the pattern on the tent, the shape of its lid and the colour of the roofs are guesses.
+
+### Trinity Lavra of St Sergius (rank 1840)
+
+* Only four of its buildings are drawn, and not the walls. The huts and the fence, the first helmet, the heights, the colours and the bell tower's place in the yard are guesses. The stars on the blue domes are younger than 1585.
+
+### Novodevichy Convent, Moscow (rank 1841)
+
+* The walls round it aren't drawn. The wooden walk, the helmets, the height of each floor and the colour of the four small domes are guesses.
+
+### Church of Elijah the Prophet, Yaroslavl (rank 1842)
+
+* The heights and the number of arches are guesses. The paintings inside aren't modelled.
+
+### Söyembikä Tower, Kazan (rank 1843)
+
+* Nobody knows when it was built: some say about 1700, others a century or more before. The heights of the seven floors, how far it leaned at each date, the look of the eagle and the star, and the years of the star and the crescent are guesses.
+
+### Trinity Church, Sviyazhsk (rank 1844)
+
+* The first tent, the logs, the walls and the tower of 1551 and where they stood, and the year 1742 for the low roof and the boards are guesses.
+
+### Mirozhsky Monastery, Pskov (rank 1845)
+
+* The heights, the lead, which corners were low at first, the year 1600 for the onion, the porch and the small belfry are guesses. The paintings inside aren't modelled.
+
+### Great Mosque, Bolgar (rank 1846)
+
+* The years 1265 and 1431, the roof, the number of columns, the front, the heights and how much of the walls was left are guesses.
+
+### Engelhardt Observatory, Kazan (rank 1847)
+
+* It stands for the old observatory in the town too. The tower of 1908, the pavilion of 1914 and the vault are drawn from 1901. The sizes of the domes, the windows and the places of the smaller buildings are guesses.
+
+### Saint Sophia, Kyiv (rank 1848)
+
+* It stands for the Cave Monastery too. Books give 1011, 1017 and 1037 for its start. The heights, the tops of the round towers, which parts had fallen by 1497, how it looked in 1647 and the places of the later domes are guesses. The bell tower is drawn as it has been since the 1850s.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

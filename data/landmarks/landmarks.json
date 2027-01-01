@@ -236278,6 +236278,788 @@
           ]
         }
       ]
+    },
+    {
+      "id": "novgorod-sophia",
+      "rank": 1837,
+      "group": "novgorod-sophia",
+      "name": "Saint Sophia, Novgorod",
+      "category": "Religious buildings",
+      "anchor": [
+        58.522117,
+        31.276708
+      ],
+      "yaw_deg": 125,
+      "footprint": {
+        "rect": [
+          50,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1050,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "novgorod-sophia",
+            "phase": "white"
+          },
+          "caption": "six domes like soldiers' hats. There's a pigeon on the cross! It isn't moving. I said hello twice",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Sophia,_Novgorod (1045 to 1050; plaster outside from 1130 to 1156; the helmets after a fire in the 1150s; the gold dome of 1408; 38 m; the sixth dome over the stairs; the pigeon on the cross)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the plaster, which came eighty years later; the pigeon's age; the heights of the walls and small domes"
+          ]
+        },
+        {
+          "from": 1408,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "novgorod-sophia",
+            "phase": "now"
+          },
+          "caption": "they've painted the biggest hat with real gold. The pigeon still hasn't moved. It's stone, everybody knew but me",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Sophia,_Novgorod (1045 to 1050; plaster outside from 1130 to 1156; the helmets after a fire in the 1150s; the gold dome of 1408; 38 m; the sixth dome over the stairs; the pigeon on the cross)",
+            "https://whc.unesco.org/en/list/604",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the walls and small domes; the number of windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nerl-church",
+      "outside_city": true,
+      "rank": 1838,
+      "group": "nerl-church",
+      "name": "Church on the Nerl, Bogolyubovo",
+      "category": "Religious buildings",
+      "anchor": [
+        56.19628,
+        40.56149
+      ],
+      "yaw_deg": 59,
+      "footprint": {
+        "rect": [
+          46,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1165,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nerl-church",
+            "phase": "first"
+          },
+          "caption": "they've built a hill first, and then the church. In spring the river comes to look at it, and it stands there with dry feet",
+          "top_m": 26.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Intercession_on_the_Nerl (1158 or 1165, some say in one summer; the walks round it, pulled down in the 18th century; the onion dome of 1803; the spring floods)",
+            "Builder's estimates: the walk's height and arches; the hill's shape and its stone skin; the helmet; the heights"
+          ]
+        },
+        {
+          "from": 1803,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nerl-church",
+            "phase": "now"
+          },
+          "caption": "they took the walk away, because it was old, and wanted to take the church too, but the bill was too high",
+          "top_m": 27.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Intercession_on_the_Nerl (1158 or 1165, some say in one summer; the walks round it, pulled down in the 18th century; the onion dome of 1803; the spring floods)",
+            "https://whc.unesco.org/en/list/633",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the hill's shape; the heights; the story about the bill, which is an old one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kolomenskoye-ascension",
+      "outside_city": true,
+      "rank": 1839,
+      "group": "kolomenskoye-ascension",
+      "name": "Church of the Ascension, Kolomenskoye",
+      "category": "Religious buildings",
+      "anchor": [
+        55.66729,
+        37.67073
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          62,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1532,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kolomenskoye-ascension",
+            "phase": "first"
+          },
+          "caption": "a tsar wanted a baby, and he got one, so he built a rocket. The baby was Ivan the Terrible",
+          "top_m": 62.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=169777 (1528 to 1532 for Vasily III; 62 m, the tent 28 m of it; the square room 8.5 m wide; two floors of walks and three stairs; three rows of round gables; the walks' roofs of 1873)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of each part; the pattern on the tent; the lid's shape"
+          ]
+        },
+        {
+          "from": 1873,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kolomenskoye-ascension",
+            "phase": "now"
+          },
+          "caption": "the walk's got a roof now. The rocket hasn't gone anywhere yet",
+          "top_m": 62.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=169777 (1528 to 1532 for Vasily III; 62 m, the tent 28 m of it; the square room 8.5 m wide; two floors of walks and three stairs; three rows of round gables; the walks' roofs of 1873)",
+            "https://whc.unesco.org/en/list/634",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of each part; the roofs' colour; the pattern on the tent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trinity-lavra",
+      "rank": 1840,
+      "group": "trinity-lavra",
+      "name": "Trinity Lavra of St Sergius",
+      "category": "Religious buildings",
+      "anchor": [
+        56.31015,
+        38.13012
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          126,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1423,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trinity-lavra",
+            "phase": "first"
+          },
+          "caption": "one white church, seven huts and a fence. Sergius had a bear for a friend, and he gave it half his bread",
+          "top_m": 27.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trinity_Lavra_of_St._Sergius (the cathedral of 1422; the Holy Spirit church of 1476; the Dormition, begun in 1559 and 26 years in the making; the bell tower, 88 m; the siege of 1608 to 1610)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the huts and the fence; the helmet; the heights; the bear, which comes from an old book about the saint's life"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trinity-lavra",
+            "phase": "tsar"
+          },
+          "caption": "Ivan the Terrible sent a church as a present. It took so long that he was dead before it had its roof on",
+          "top_m": 50.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trinity_Lavra_of_St._Sergius (the cathedral of 1422; the Holy Spirit church of 1476; the Dormition, begun in 1559 and 26 years in the making; the bell tower, 88 m; the siege of 1608 to 1610)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the stars, which are younger; the colours; the walls round it all, which aren't drawn"
+          ]
+        },
+        {
+          "from": 1770,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trinity-lavra",
+            "phase": "now"
+          },
+          "caption": "88 metres of bells! I sat on the top one when it went off. What? Pardon?",
+          "top_m": 84.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trinity_Lavra_of_St._Sergius (the cathedral of 1422; the Holy Spirit church of 1476; the Dormition, begun in 1559 and 26 years in the making; the bell tower, 88 m; the siege of 1608 to 1610)",
+            "https://whc.unesco.org/en/list/657",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the bell tower's floors and its place in the yard; the heights; the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "novodevichy-convent",
+      "rank": 1841,
+      "group": "novodevichy-convent",
+      "name": "Novodevichy Convent, Moscow",
+      "category": "Religious buildings",
+      "anchor": [
+        55.72596,
+        37.55661
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          142,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1525,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "novodevichy-convent",
+            "phase": "first"
+          },
+          "caption": "tsars send their sisters here when they've had enough of them. The sisters weren't asked",
+          "top_m": 39.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Novodevichy_Convent (founded in 1524; the cathedral with six pillars and five domes; the works of the 1680s; the bell tower with six floors, 72 m; 1812, when the nuns saved it from being blown up)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wooden walk; the helmets; the heights; the walls round it, which aren't drawn"
+          ]
+        },
+        {
+          "from": 1690,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "novodevichy-convent",
+            "phase": "now"
+          },
+          "caption": "six boxes with bells in, red and white, like a birthday cake. Napoleon wanted to blow it up. The nuns blew out the candles",
+          "top_m": 70.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Novodevichy_Convent (founded in 1524; the cathedral with six pillars and five domes; the works of the 1680s; the bell tower with six floors, 72 m; 1812, when the nuns saved it from being blown up)",
+            "https://whc.unesco.org/en/list/1097",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the floors' heights; the four small domes' colour; the walls round it, which aren't drawn; how the nuns did it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yaroslavl-elijah",
+      "rank": 1842,
+      "group": "yaroslavl-elijah",
+      "name": "Church of Elijah the Prophet, Yaroslavl",
+      "category": "Religious buildings",
+      "anchor": [
+        57.62682,
+        39.89447
+      ],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [
+          68,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yaroslavl-elijah",
+            "phase": "now"
+          },
+          "caption": "two brothers got rich from squirrel fur and bought five onions and two tents. The squirrels got nothing",
+          "top_m": 38.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=226041 (1647 to 1650; five green domes; the bell tower and the chapel of the Robe, both with tents; the walks; the fire of 1658; a museum against God, with a pendulum, from 1938 to 1941)",
+            "https://whc.unesco.org/en/list/1170",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the arches' number; the squirrels: they sold furs, nobody says which"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kazan-soyembika",
+      "rank": 1843,
+      "group": "kazan-soyembika",
+      "name": "Söyembikä Tower, Kazan",
+      "category": "Historic fortresses",
+      "anchor": [
+        55.800478,
+        49.105179
+      ],
+      "yaw_deg": 79,
+      "footprint": {
+        "rect": [
+          42,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kazan-soyembika",
+            "phase": "eagle"
+          },
+          "caption": "seven boxes, one on top of the other. Somebody was in a hurry, and it's started to lean. Nobody's told the eagle",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Söyembikä_Tower (about 1700, or older; it leaned 198 cm in the 1990s; the eagle, the red star and the crescent; the queen who jumped)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the seven floors' heights, about 58 m in all; how far it leaned then; the eagle's look"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kazan-soyembika",
+            "phase": "star"
+          },
+          "caption": "the eagle's gone, and there's a red star. A queen's supposed to have jumped from up here, but it wasn't built yet",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Söyembikä_Tower (about 1700, or older; it leaned 198 cm in the 1990s; the eagle, the red star and the crescent; the queen who jumped)",
+            "Builder's estimates: the year; the floors' heights; the star's look"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kazan-soyembika",
+            "phase": "now"
+          },
+          "caption": "now it's a moon. An eagle, a star, a moon. I'm waiting for the fly",
+          "top_m": 59.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Söyembikä_Tower (about 1700, or older; it leaned 198 cm in the 1990s; the eagle, the red star and the crescent; the queen who jumped)",
+            "https://whc.unesco.org/en/list/980",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the floors' heights; the lean, about two metres"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sviyazhsk-trinity",
+      "outside_city": true,
+      "rank": 1844,
+      "group": "sviyazhsk-trinity",
+      "name": "Trinity Church, Sviyazhsk",
+      "category": "Vernacular architecture",
+      "anchor": [
+        55.770403,
+        48.659552
+      ],
+      "yaw_deg": 57,
+      "footprint": {
+        "rect": [
+          64,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1551,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sviyazhsk-trinity",
+            "phase": "first"
+          },
+          "caption": "a whole castle came down the river in pieces, with numbers on. 24 days, and there was one piece left over",
+          "top_m": 28.0,
+          "sources": [
+            "https://gw2ru.com/travel/3739-sviyazhsk-island-fortress (1551; the fortress made at Myshkin, sent 800 km down the Volga and put up in 24 days; the Trinity church, still there; the walls taken away early in the 18th century)",
+            "Builder's estimates: the church's tent and its logs; the walls, the tower and where they stood; the piece left over"
+          ]
+        },
+        {
+          "from": 1742,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sviyazhsk-trinity",
+            "phase": "now"
+          },
+          "caption": "they've put boards on it, like a coat. The castle's gone, but the church is still here, and it hasn't got a nail in it, they say",
+          "top_m": 23.6,
+          "sources": [
+            "https://gw2ru.com/travel/3739-sviyazhsk-island-fortress (1551; the fortress made at Myshkin, sent 800 km down the Volga and put up in 24 days; the Trinity church, still there; the walls taken away early in the 18th century)",
+            "https://whc.unesco.org/en/list/1525",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the low roof; the boards; the heights; the nails, which is what guides say"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mirozhsky-cathedral",
+      "outside_city": true,
+      "rank": 1845,
+      "group": "mirozhsky-cathedral",
+      "name": "Mirozhsky Monastery, Pskov",
+      "category": "Religious buildings",
+      "anchor": [
+        57.806399,
+        28.328991
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          50,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1156,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mirozhsky-cathedral",
+            "phase": "first"
+          },
+          "caption": "it's shaped like a plus. Everybody inside's painted blue, and they've all got enormous eyes",
+          "top_m": 25.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/mirozhsky-monastery/ (before 1156; a cross with four even arms and a dome; the west corners made higher soon after; five floods, the last in 2011)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the lead; which corners were low then"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mirozhsky-cathedral",
+            "phase": "now"
+          },
+          "caption": "somebody gave it an onion that's much too big, and every few years the river comes in for a look at the pictures",
+          "top_m": 30.2,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/mirozhsky-monastery/ (before 1156; a cross with four even arms and a dome; the west corners made higher soon after; five floods, the last in 2011)",
+            "https://whc.unesco.org/en/list/1523",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the onion's height; the porch and the small belfry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bolgar-mosque",
+      "outside_city": true,
+      "rank": 1846,
+      "group": "bolgar-mosque",
+      "name": "Great Mosque, Bolgar",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        54.985519,
+        49.055953
+      ],
+      "yaw_deg": 111,
+      "footprint": {
+        "rect": [
+          64,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1265,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bolgar-mosque",
+            "phase": "first"
+          },
+          "caption": "thirty-six stone legs inside, all in rows, and a man at the top of the tower who's got the loudest voice in Bolgar",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205980 (the mosque of the 1260s, 32 by 34 m, white limestone; corner towers; the Great Minaret, 24 m, which fell in 1841 and was built again in 2000)",
+            "Builder's estimates: the year; the roof; the number of columns; the door's front; the heights of the walls"
+          ]
+        },
+        {
+          "from": 1431,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bolgar-mosque",
+            "phase": "ruin"
+          },
+          "caption": "nobody's home. The tower's still up, and it's still waiting for somebody to shout from it",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205980 (the mosque of the 1260s, 32 by 34 m, white limestone; corner towers; the Great Minaret, 24 m, which fell in 1841 and was built again in 2000)",
+            "Builder's estimates: the year; the corner towers' height; how much of the walls was left"
+          ]
+        },
+        {
+          "from": 1841,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bolgar-mosque",
+            "phase": "fallen"
+          },
+          "caption": "people dug under the tower to look for treasure. There wasn't any. There isn't a tower now either",
+          "top_m": 3.7,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205980 (the mosque of the 1260s, 32 by 34 m, white limestone; corner towers; the Great Minaret, 24 m, which fell in 1841 and was built again in 2000)",
+            "Builder's estimates: the heap; the treasure, which is what guides say"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bolgar-mosque",
+            "phase": "now"
+          },
+          "caption": "the tower's back! Same stones, nearly. It took a hundred and fifty-nine years, so don't break things",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205980 (the mosque of the 1260s, 32 by 34 m, white limestone; corner towers; the Great Minaret, 24 m, which fell in 1841 and was built again in 2000)",
+            "https://whc.unesco.org/en/list/981",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the feet of the columns; the balcony's rail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engelhardt-observatory",
+      "outside_city": true,
+      "rank": 1847,
+      "group": "engelhardt-observatory",
+      "name": "Engelhardt Observatory, Kazan",
+      "category": "education, science & libraries",
+      "anchor": [
+        55.8396,
+        48.81492
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          94,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "engelhardt-observatory",
+            "phase": "now"
+          },
+          "caption": "a house with a lid. At night they open it and look at stars. I sat on the glass, and they found a new planet with six legs",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Engelhardt_Observatory (opened on 21 September 1901; the main building by Fyodor Malinovsky; the stone tower with a turning dome of 1908; the pavilion of 1914; the vault on a mound)",
+            "https://whc.unesco.org/en/list/1678",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the domes' sizes; the windows; the tower's, the pavilion's and the vault's places, all drawn from the start; the planet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kyiv-sophia",
+      "rank": 1848,
+      "group": "kyiv-sophia",
+      "name": "Saint Sophia, Kyiv",
+      "category": "Religious buildings",
+      "anchor": [
+        50.45295,
+        30.5143
+      ],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [
+          142,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1037,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kyiv-sophia",
+            "phase": "first"
+          },
+          "caption": "thirteen domes: one for Jesus and twelve for his friends. There's a boy's name scratched on the wall already",
+          "top_m": 32.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Kyiv (1011, 1017 or 1037; 13 domes with lead on them; five naves and two walks; empty from 1497 to 1577; Mohyla's works of 1633 to 1647; the new domes of 1690 to 1707; the bell tower, 76 m since 1807)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, one of three; the heights; the round towers' tops; the scratches' year"
+          ]
+        },
+        {
+          "from": 1497,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kyiv-sophia",
+            "phase": "ruin"
+          },
+          "caption": "trees are growing on the roof, and the big one's holding everything up on its own",
+          "top_m": 32.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Kyiv (1011, 1017 or 1037; 13 domes with lead on them; five naves and two walks; empty from 1497 to 1577; Mohyla's works of 1633 to 1647; the new domes of 1690 to 1707; the bell tower, 76 m since 1807)",
+            "Builder's estimates: which parts had fallen; how the rest looked"
+          ]
+        },
+        {
+          "from": 1647,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kyiv-sophia",
+            "phase": "mended"
+          },
+          "caption": "somebody's swept it, and painted it, and put new hats on it. Pointy bits everywhere",
+          "top_m": 43.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Kyiv (1011, 1017 or 1037; 13 domes with lead on them; five naves and two walks; empty from 1497 to 1577; Mohyla's works of 1633 to 1647; the new domes of 1690 to 1707; the bell tower, 76 m since 1807)",
+            "Builder's estimates: how it looked after these works, drawn like the later ones with fewer domes"
+          ]
+        },
+        {
+          "from": 1707,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kyiv-sophia",
+            "phase": "now"
+          },
+          "caption": "it's got nineteen domes now and a blue bell tower with icing on. There's still an old lady in gold inside, and she's never moved",
+          "top_m": 75.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Kyiv (1011, 1017 or 1037; 13 domes with lead on them; five naves and two walks; empty from 1497 to 1577; Mohyla's works of 1633 to 1647; the new domes of 1690 to 1707; the bell tower, 76 m since 1807)",
+            "https://whc.unesco.org/en/list/527",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the domes' places; the bell tower as it is since the 1850s; the plaster's pattern"
+          ]
+        }
+      ]
     }
   ]
 }

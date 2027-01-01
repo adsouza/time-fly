@@ -1736,6 +1736,12 @@ of Corfu, the Plakida Bridge in Zagori, Ħal Saflieni and Ġgantija on Malta and
 models are in
 [`world/adria/`](../../crates/timefly_landmarks_frangistan/src/world/adria/mod.rs).
 
+**Russia's old capitals (ranks 1837 to 1848)** is the eighty-third group: Saint Sophia in Novgorod, the church on the
+Nerl, the Ascension at Kolomenskoye, the Trinity Lavra, the Novodevichy Convent, Elijah the Prophet in Yaroslavl, the
+Söyembikä Tower in Kazan, the Trinity Church of Sviyazhsk, the Mirozhsky Monastery in Pskov, the Great Mosque of
+Bolgar, the Engelhardt Observatory and Saint Sophia in Kyiv. The models are in
+[`world/rus/`](../../crates/timefly_landmarks_frangistan/src/world/rus/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

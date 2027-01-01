@@ -38959,17 +38959,201 @@
         "fitted": 35,
         "wings": 134
       }
+    },
+    "model-novgorod": {
+      "first_pack": 5280,
+      "packs": 1,
+      "buildings": 12444,
+      "heights": {
+        "reported": 23,
+        "floors": 1938,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10456,
+        "default": 173,
+        "part_floors": 88,
+        "podium": 17,
+        "part_height": 8
+      },
+      "street_fits": {
+        "large": 258,
+        "conflicts": 79,
+        "fitted": 60,
+        "wings": 248
+      }
+    },
+    "model-nerl": {
+      "first_pack": 5281,
+      "packs": 1,
+      "buildings": 7888,
+      "heights": {
+        "reported": 1,
+        "floors": 632,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7217,
+        "default": 39,
+        "podium": 8,
+        "part_floors": 60,
+        "part_height": 11
+      },
+      "street_fits": {
+        "large": 49,
+        "conflicts": 13,
+        "fitted": 7,
+        "wings": 29
+      }
+    },
+    "model-sergiev-posad": {
+      "first_pack": 5282,
+      "packs": 2,
+      "buildings": 26505,
+      "heights": {
+        "reported": 37,
+        "floors": 1107,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 25161,
+        "default": 204,
+        "part_floors": 40,
+        "part_height": 266,
+        "podium": 10
+      },
+      "street_fits": {
+        "large": 138,
+        "conflicts": 34,
+        "fitted": 22,
+        "wings": 82
+      }
+    },
+    "model-yaroslavl": {
+      "first_pack": 5284,
+      "packs": 2,
+      "buildings": 24547,
+      "heights": {
+        "reported": 321,
+        "floors": 5063,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 18830,
+        "default": 233,
+        "part_height": 458,
+        "podium": 184,
+        "part_floors": 614
+      },
+      "street_fits": {
+        "large": 434,
+        "conflicts": 111,
+        "fitted": 66,
+        "wings": 293
+      }
+    },
+    "model-kazan": {
+      "first_pack": 5286,
+      "packs": 2,
+      "buildings": 21197,
+      "heights": {
+        "reported": 98,
+        "floors": 9469,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11652,
+        "default": 10,
+        "part_floors": 952,
+        "podium": 252,
+        "part_height": 35
+      },
+      "street_fits": {
+        "large": 533,
+        "conflicts": 187,
+        "fitted": 144,
+        "wings": 608
+      }
+    },
+    "model-sviyazhsk": {
+      "first_pack": 5288,
+      "packs": 1,
+      "buildings": 1786,
+      "heights": {
+        "reported": 3,
+        "floors": 153,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1573,
+        "default": 57
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-pskov-mirozh": {
+      "first_pack": 5289,
+      "packs": 2,
+      "buildings": 22192,
+      "heights": {
+        "reported": 146,
+        "floors": 3062,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 18831,
+        "default": 187,
+        "part_floors": 184,
+        "podium": 24,
+        "part_height": 8
+      },
+      "street_fits": {
+        "large": 216,
+        "conflicts": 52,
+        "fitted": 38,
+        "wings": 158
+      }
+    },
+    "model-bolgar": {
+      "first_pack": 5291,
+      "packs": 1,
+      "buildings": 4536,
+      "heights": {
+        "reported": 0,
+        "floors": 293,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4200,
+        "default": 43,
+        "podium": 3,
+        "part_floors": 11
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 6
+      }
+    },
+    "model-engelhardt": {
+      "first_pack": 5292,
+      "packs": 2,
+      "buildings": 17302,
+      "heights": {
+        "reported": 1,
+        "floors": 905,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16293,
+        "default": 123,
+        "part_floors": 4,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 42,
+        "conflicts": 10,
+        "fitted": 10,
+        "wings": 32
+      }
     }
   },
-  "buildings": 65160349,
-  "records": 66250100,
-  "bytes": 573182371,
+  "buildings": 65298746,
+  "records": 66391872,
+  "bytes": 574449376,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 374763,
-    "conflicts": 132419,
-    "fitted": 100734,
-    "wings": 470181
+    "large": 376462,
+    "conflicts": 132907,
+    "fitted": 101082,
+    "wings": 471637
   }
 }

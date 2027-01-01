@@ -938,6 +938,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1834 | Ħal Saflieni Hypogeum, 35.869547, 14.506933 | At the stop after 3600 BC a ring of tall stones with a gate and stairs. After 2500 BC a few stumps. From 1929 a pale house with a red spiral on it. |
 | 1835 | Ġgantija, Gozo, 36.047291, 14.269067 | At the stop after 3600 BC two temples with round rooms inside one very high wall. After 2500 BC no lintels and lower walls. At 2026 planks to walk on. |
 | 1836 | Guaita Tower, San Marino, 43.93523, 12.449274 | At 1200 to 1450 one tower with five corners on a rock. From 1526 two rings of walls and a sloping lid. From 1974 a small chapel and cannons. |
+| 1837 | Saint Sophia, Novgorod, 58.522117, 31.276708 | From 1200 a white church with six grey helmets, one of them on a stair tower at the corner. From 1450 the biggest is gold. |
+| 1838 | Church on the Nerl, Bogolyubovo, 56.19628, 40.56149 | At 1200 to 1776 a small white church on a hill of stone, with an open walk round it. From 1820 no walk, a green onion and trees. |
+| 1839 | Church of the Ascension, Kolomenskoye, 55.66729, 37.67073 | From 1600 a very tall white tent with a net of ribs on it, over rows of round gables. From 1900 green roofs on the walk and the stairs. |
+| 1840 | Trinity Lavra of St Sergius, 56.31015, 38.13012 | At 1450 to 1526 one white church, wooden huts and a fence of logs. From 1600 three churches, the biggest with a gold dome and four blue ones. From 1776 a very tall blue and white bell tower. |
+| 1841 | Novodevichy Convent, Moscow, 55.72596, 37.55661 | At 1526 to 1655 a white church on a high floor. From 1728 a tall red and white bell tower too, and a gold dome with four dark ones. |
+| 1842 | Church of Elijah the Prophet, Yaroslavl, 57.62682, 39.89447 | From 1655 a white church with five green onions, a bell tower and a chapel with tall tents, and covered walks. |
+| 1843 | Söyembikä Tower, Kazan, 55.800478, 49.105179 | From 1728 a red tower of seven floors, each smaller than the one below. An eagle at the top, from 1950 a red star, and from 1991 a crescent. |
+| 1844 | Trinity Church, Sviyazhsk, 55.770403, 48.659552 | At 1600 to 1728 a church of logs with a tall wooden tent, a log wall and a tower. From 1776 boards on it, a low green roof and trees. |
+| 1845 | Mirozhsky Monastery, Pskov, 57.806399, 28.328991 | At 1200 to 1526 a church like a plus sign with a round dome. From 1600 white, with an onion much too big for it. |
+| 1846 | Great Mosque, Bolgar, 54.985519, 49.055953 | At 1350 a square hall with a roof and a tower. From 1450 broken walls with thick corners. At 1857 to 1991 the tower is a heap of stones. At 2026 it stands again. |
+| 1847 | Engelhardt Observatory, Kazan, 55.8396, 48.81492 | From 1929 a yellow house with a silver dome, a round tower with another and a small house with a third. |
+| 1848 | Saint Sophia, Kyiv, 50.45295, 30.5143 | At 1200 to 1450 a pink church with thirteen grey domes. At 1526 and 1600 parts of it have fallen. From 1655 white. From 1728 green roofs, gold tops and a tall blue bell tower. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |
