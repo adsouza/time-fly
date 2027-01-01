@@ -457,7 +457,26 @@ mod tests {
             .iter()
             .find(|e| e.id == "giza-khufu")
             .unwrap();
-        let [smooth, stripped] = [0, 1].map(|i| &khufu.stages[i]);
+        let smooth = khufu
+            .stages
+            .iter()
+            .find(|s| {
+                matches!(
+                    &s.params,
+                    Params::Pyramid(p) if p.casing == timefly_core::landmarks::params::monuments::Casing::Smooth
+                )
+            })
+            .unwrap();
+        let stripped = khufu
+            .stages
+            .iter()
+            .find(|s| {
+                matches!(
+                    &s.params,
+                    Params::Pyramid(p) if p.casing == timefly_core::landmarks::params::monuments::Casing::Stripped
+                )
+            })
+            .unwrap();
         let a = build(&smooth.params, &Seat::default(), Lod::Full).unwrap();
         let b = build(&stripped.params, &Seat::default(), Lod::Full).unwrap();
         assert!(volume(&b) < volume(&a));

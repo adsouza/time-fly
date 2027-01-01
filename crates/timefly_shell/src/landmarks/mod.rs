@@ -1183,6 +1183,7 @@ fn sync(
 mod tests {
     use super::*;
 
+    mod giza;
     mod mine;
 
     #[test]

@@ -8286,14 +8286,32 @@
           "params": {
             "base_m": 230.3,
             "height_m": 146.6,
-            "casing": "smooth"
+            "casing": "smooth",
+            "interior": "ancient"
           },
           "caption": "built around 2560 BCE",
           "sources": [
             "Lehner, M. (1997) The Complete Pyramids, Thames & Hudson, pp. 108-119",
+            "Petrie, W. M. F. (1883) The Pyramids and Temples of Gizeh (internal passage and chamber survey)",
             "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza (base 230.3 m, height 146.6 m, now 138.5 m)",
             "https://www.openstreetmap.org/way/4420397 (OpenStreetMap contributors, ODbL: center of the mapped base in its oriented bounding rectangle).",
             "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA2/JAEA2_Dash.pdf (Dash, 2017, Table 3: surveyed mean deviation of the casing sides from cardinal directions)."
+          ]
+        },
+        {
+          "from": 820,
+          "state": "altered",
+          "model": "pyramid",
+          "params": {
+            "base_m": 230.3,
+            "height_m": 146.6,
+            "casing": "smooth",
+            "interior": "forced"
+          },
+          "caption": "built around 2560 BCE",
+          "sources": [
+            "Lehner, M. (1997) The Complete Pyramids, Thames & Hudson, pp. 108-119",
+            "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza (Caliph al-Ma'mun's c. 820 CE forced tunnel cut into the north face bypassing the granite plugging blocks)"
           ]
         },
         {
@@ -8303,7 +8321,8 @@
           "params": {
             "base_m": 230.3,
             "height_m": 138.5,
-            "casing": "stripped"
+            "casing": "stripped",
+            "interior": "modern"
           },
           "caption": "built around 2560 BCE",
           "sources": [
