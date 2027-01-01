@@ -16,7 +16,7 @@ use timefly_core::terrain::drawn_ground_m;
 use crate::prelude::*;
 use crate::pylons::{GANTRY_BOARD, GANTRY_SHARE, Hold, gantry_holds, holds, pad_box, solid};
 use crate::reach::SITE_REACH_M;
-use crate::survey::Survey;
+use crate::survey_types::Survey;
 use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 const STREAM_HEIGHT: u32 = 0x5051;
@@ -37,17 +37,7 @@ const TREES_M: [f64; 5] = [8., 15., 19., 26., 36.];
 /// The ground of a yard may rise or fall by this (m) at most; on a steeper place there is none.
 const YARD_SLOPE_M: f32 = 2.4;
 
-/// How a pylon stands.
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Stood {
-    /// Its foot on the drawn ground, or the water's level (region-local).
-    pub at: Vec3,
-    pub height: f32,
-    /// Turned by this about y, its +X looks along the line.
-    pub yaw: f32,
-    /// It is the gantry of a yard at the line's end, and no pylon.
-    pub gantry: bool,
-}
+pub use crate::survey_types::{Line, PowerPlaced as Placed, Stood, Yard};
 
 impl Stood {
     fn turn(&self) -> Quat {
@@ -65,37 +55,6 @@ impl Stood {
         held.into_iter()
             .map(move |h| (at + turn * h.at * height, h.ground))
     }
-}
-
-/// What all of a line's pylons share.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub struct Line {
-    pub pylon: Pylon,
-    pub voltage: Voltage,
-    pub one_side: bool,
-}
-
-/// A pylon of the tile.
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Placed {
-    pub line: Line,
-    pub stood: Stood,
-    /// Another line's pylon stands here and holds these wires too.
-    pub shared: bool,
-    /// The next one, if wires go on to it.
-    pub next: Option<Stood>,
-    /// The yard behind it, if it is a gantry.
-    pub yard: Option<Yard>,
-}
-
-/// The end of a line in a substation.
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Yard {
-    /// Turned by this about y, its +X looks away from the line.
-    pub yaw: f32,
-    /// How far (m) its gravel lies over the gantry's foot, if the ground is level enough for more
-    /// of it than the gantry.
-    pub level: Option<f32>,
 }
 
 /// A wire's two ends and how far (m) it hangs below the straight line between them.
@@ -669,5 +628,48 @@ mod tests {
         let now = laid(&flat_source_at(0., 0., 30.), 0, &runs).power;
         assert_eq!(now.len(), 2 * then.len());
         assert_eq!(now.iter().filter(|p| !p.shared).count(), then.len());
+    }
+
+    #[test]
+    fn obstacles_match_pylon_shared_and_yard_gantries() {
+        let source = flat_source_at(0., 0., 30.);
+        let mut run = line(&[[700., 300.], [400., 300.], [100., 300.]]);
+        run.nodes[2].yard = true;
+        let mut other = line(&[[106., 310.], [400., 700.]]);
+        other.nodes[0].yard = true;
+        let survey = laid(&source, 0, &[run, other]);
+        let regular = survey
+            .power
+            .iter()
+            .find(|p| p.yard.is_none() && !p.shared)
+            .unwrap();
+        let obs = regular.obstacles();
+        assert_eq!(obs.len(), solid(regular.line.pylon).len());
+        for o in obs {
+            assert!(matches!(o, Obstacle::OrientedBox { yaw, .. } if yaw == regular.stood.yaw));
+        }
+        let yard_with_tx = survey
+            .power
+            .iter()
+            .find(|p| matches!(p.yard, Some(Yard { level: Some(_), .. })))
+            .unwrap();
+        assert_eq!(yard_with_tx.obstacles().len(), 5);
+        for o in yard_with_tx.obstacles() {
+            assert!(
+                matches!(o, Obstacle::OrientedBox { yaw, .. } if yaw == yard_with_tx.yard.unwrap().yaw)
+            );
+        }
+        let mut yard_no_tx = *yard_with_tx;
+        yard_no_tx.yard = Some(Yard {
+            yaw: 0.4,
+            level: None,
+        });
+        assert_eq!(yard_no_tx.obstacles().len(), 4);
+
+        let mut second = eastward();
+        second.nodes.iter_mut().for_each(|n| n.shared = true);
+        let shared_survey = laid(&source, 0, &[eastward(), second]);
+        let shared = shared_survey.power.iter().find(|p| p.shared).unwrap();
+        assert!(shared.obstacles().is_empty());
     }
 }

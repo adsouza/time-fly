@@ -283,11 +283,20 @@ impl Store {
 /// The list published for `package`, if there is one.
 #[tracing::instrument(level = "debug", err(level = "warn"))]
 fn published(package: &str) -> Result<Option<List>, DataError> {
-    let failed = |e: ureq::Error| DataError::Download(e.to_string());
     let [_, following] = downloads::release_agents(STAND_IN.is_none());
     let base = STAND_IN.unwrap_or(RELEASES);
+    published_from(base, &following, package)
+}
+
+#[tracing::instrument(level = "debug", skip(agent), err(level = "warn"))]
+fn published_from(
+    base: &str,
+    agent: &ureq::Agent,
+    package: &str,
+) -> Result<Option<List>, DataError> {
+    let failed = |e: ureq::Error| DataError::Download(e.to_string());
     let url = format!("{base}/download/{RELEASE}/{package}.json");
-    let mut answer = following.get(&url).call().map_err(failed)?;
+    let mut answer = agent.get(&url).call().map_err(failed)?;
     match answer.status().as_u16() {
         200 => {}
         404 => return Ok(None),
@@ -364,30 +373,36 @@ pub struct MapDataDate(pub String);
 /// Tidies the cache and looks for newer map data while the game runs.
 pub struct MapDataPlugin;
 
+fn register_map_data(app: &mut App, data: &MapData, store: &Store) {
+    // Chosen before there was a log.
+    if let Some(commit) = data.commit() {
+        info!(commit, "drawing newer map data than the package's");
+    }
+    if let Some(date) = data.date() {
+        app.insert_resource(MapDataDate(date.to_owned()));
+    }
+    for commit in store.state().refused {
+        info!(commit, "went back from newer map data that didn't work");
+    }
+}
+
+fn background_sync(store: Store, package: &'static str) {
+    std::thread::sleep(SETTLE);
+    // Failures are logged where they happen. The next launch tries again.
+    // Tidied last, so that a list whose files were partly lost finds the rest of them.
+    if !downloads::offline() && store.look(package).is_ok() {
+        let _ = store.tidy();
+    }
+}
+
 impl Plugin for MapDataPlugin {
     #[tracing::instrument(name = "MapDataPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let (Some(package), Some(store)) = (PACKAGE, Store::here()) else {
             return;
         };
-        // Chosen before there was a log.
-        if let Some(commit) = MapData::in_use().commit() {
-            info!(commit, "drawing newer map data than the package's");
-        }
-        if let Some(date) = MapData::in_use().date() {
-            app.insert_resource(MapDataDate(date.to_owned()));
-        }
-        for commit in store.state().refused {
-            info!(commit, "went back from newer map data that didn't work");
-        }
-        std::thread::spawn(move || {
-            std::thread::sleep(SETTLE);
-            // Failures are logged where they happen. The next launch tries again.
-            // Tidied last, so that a list whose files were partly lost finds the rest of them.
-            if !downloads::offline() && store.look(package).is_ok() {
-                let _ = store.tidy();
-            }
-        });
+        register_map_data(app, MapData::in_use(), &store);
+        std::thread::spawn(move || background_sync(store, package));
     }
 }
 

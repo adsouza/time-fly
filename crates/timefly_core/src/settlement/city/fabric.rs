@@ -61,7 +61,7 @@ use crate::settlement::layout::{
     MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
     house_height,
 };
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 use crate::settlement::temple_town;
 use crate::settlement::{Setting, Site, SiteInputs, SiteOrigin, Style, Tier};
 use crate::spatial::TileRect;
@@ -151,8 +151,7 @@ pub const DENSE_FAMILY: &str = "metro-dense";
 pub const DENSE_PAINT_SHARE: f64 = 0.45;
 /// The share of a dense block's houses painted the other way from their block.
 pub const DENSE_ODD_PAINT_SHARE: f64 = 0.15;
-/// A district's side, in footprint cells.
-pub const DISTRICT_CELLS: u32 = 5;
+pub use crate::settlement::model::DISTRICT_CELLS;
 /// People to a house: a household with its servants, lodgers and apprentices (London had about
 /// seven a house in 1801), more in a courtyard house of the wards.
 pub const PEOPLE_PER_HOUSE: f64 = 7.0;
@@ -267,12 +266,7 @@ fn dense_block_rise(seed: u32, block: u64) -> f32 {
     0.65 + 0.85 * seed_unit_at(seed, STREAM_BLOCK_HEIGHT, block) as f32
 }
 
-/// Block statistics for the period when this part of a city was developed.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
-pub struct BlockSurvey {
-    pub hectares: f32,
-    pub grid_percent: u8,
-}
+pub use crate::settlement::model::BlockSurvey;
 
 /// One district of a recorded city (module docs).
 #[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -460,37 +454,7 @@ impl District {
     }
 }
 
-/// How a block's houses stand.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub enum Fill {
-    /// In rows along the block's sides, wall to wall, the yards behind them open.
-    Rows,
-    /// Plots filling the whole block.
-    Packed,
-}
-
-/// A style's city grain: its blocks, streets and houses.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Grain {
-    /// A block's length along the city's east and its depth (m, before the district's span
-    /// spreads them evenly).
-    pub block_m: [f64; 2],
-    pub street_m: f64,
-    /// The main streets along the district's edges.
-    pub main_m: f64,
-    /// A house's frontage on its street and its depth (m).
-    pub house_m: [f64; 2],
-    pub fill: Fill,
-    /// The most a block turns off the grid (radians), and its row's cross lanes shift along it
-    /// (m): the crooked lanes.
-    pub block_turn: f64,
-    pub block_shift_m: f64,
-    pub height_m: [f32; 2],
-    pub form: FormId,
-    pub material: MaterialId,
-    /// Whether the core's houses rise above the edge's ([`CORE_RISE`]).
-    pub rises: bool,
-}
+pub use crate::settlement::model::{Fill, Grain};
 
 /// A dense district's grain ([`District::dense`]): small blocks packed with plots, each a
 /// walk-up of two to six storeys under a flat roof, wall to wall on narrow lanes.
@@ -2361,7 +2325,7 @@ impl SiteBazaar {
         {
             return true;
         }
-        crate::settlement::field::segment_distance(self.sanctum, self.gate, p)
+        crate::settlement::model::segment_distance(self.sanctum, self.gate, p)
             < temple_town::BAZAAR_COURT_M
     }
 }
@@ -2397,11 +2361,7 @@ pub fn site_bazaars(d: District, site: &Site) -> Vec<SiteBazaar> {
 /// Whether `p` (in `site`'s frame) lies on district `d`'s own ground: its square in the city's
 /// axes, half open, so neighbouring districts never both take a point.
 pub fn on_ground(d: District, p: [f64; 2]) -> bool {
-    let (s, c) = f64::from(d.turn).sin_cos();
-    // The inverse of the layouts' `to_site`.
-    let [u, v] = [p[0] * c - p[1] * s, p[0] * s + p[1] * c];
-    let half = d.side_m() / 2.0;
-    (-half..half).contains(&u) && (-half..half).contains(&v)
+    crate::settlement::model::on_square(d.turn, d.cell_m, p)
 }
 
 /// How many of its bazaar streets' temples stand on district `d`'s ground: it raises a vimana

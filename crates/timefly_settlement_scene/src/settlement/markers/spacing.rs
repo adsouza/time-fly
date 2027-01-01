@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{EARTH_RADIUS_KM, geo_to_render};
 use timefly_core::region::noise::hash3;
-use timefly_core::settlement::documented::historical_markers;
+use timefly_core::settlement::markers::historical_markers;
 
 const MIN_SPACING_PX: f32 = 8.;
 

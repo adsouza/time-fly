@@ -487,16 +487,7 @@ LAYER_SEAMS = {
 # largest cycle of each is held at KNOT_LIMIT, or at the size listed here. The sizes only shrink:
 # when you loosen one, lower its number. Move what the new part shares into a part below both.
 KNOT_LIMIT = 5
-KNOTS = {
-    "timefly_core/fauna": 7,
-    "timefly_core/hydrology": 9,
-    "timefly_core/region": 6,
-    "timefly_core/settlement": 14,
-    "timefly_core/vegetation": 11,
-    "timefly_landmarks_kit": 7,
-    "timefly_settlement": 16,
-    "timefly_settlement_scene/settlement": 6,
-}
+KNOTS = {}
 # The web worker is a small shell of its own; all it keeps and reads for itself is here.
 WORKER_SHELL = {
     # A job's progress, watched from the page, and the clock its steps are timed by.
@@ -966,11 +957,13 @@ def written(source):
 
 
 def unlisted_writers(resources, writers, listed=None):
-    """The resources more than one file writes that WRITERS leaves out. `resources` maps a name to
-    the files that define it, `writers` a name to the files that write it, each with whether it
-    is a private one of that file's own."""
+    """The resources more than one file writes that WRITERS leaves out. `resources` maps a name
+    (or `crate::Name` for `pub(crate)` resources) to the files that define it, `writers` maps that
+    same key to the files that write it, each with whether it is a private one of that file's own."""
     listed = WRITERS if listed is None else listed
-    for name in sorted(resources.keys() - listed.keys()):
+    for name in sorted(resources):
+        if name in listed or name.split("::", 1)[-1] in listed:
+            continue
         files = writers.get(name, {})
         if len(resources[name]) > 1:
             files = [file for file, own in files.items() if not own]
@@ -1388,16 +1381,27 @@ def violations(
                 own = set()
                 for derived, public, name in RESOURCE.findall(source):
                     if re.search(r"\bResource\b", derived):
-                        resources.setdefault(name, set()).add(relative.as_posix())
-                        if not public:
-                            own.add(name)
+                        vis = (public or "").strip()
+                        if vis.startswith("pub(crate"):
+                            resources.setdefault(f"{crate.name}::{name}", set()).add(relative.as_posix())
+                        else:
+                            resources.setdefault(name, set()).add(relative.as_posix())
+                            if not vis:
+                                own.add(name)
                 for state in sorted(written(source)):
                     # A file's private resource is its own, whatever others share its name.
                     if state in WRITERS and state not in own and relative.as_posix() not in WRITERS[state]:
                         yield f"{relative} must use the application writer for {state}"
                     if not path_is_tests(relative):
-                        writers.setdefault(state, {})[relative.as_posix()] = state in own
-    yield from unlisted_writers(resources, writers)
+                        entry = (crate.name, relative.as_posix())
+                        writers.setdefault(state, {})[entry] = state in own
+    scoped_writers = {}
+    for state, entries in writers.items():
+        for (crate_name, rel), is_own in entries.items():
+            scoped = f"{crate_name}::{state}"
+            key = scoped if scoped in resources else state
+            scoped_writers.setdefault(key, {})[rel] = is_own
+    yield from unlisted_writers(resources, scoped_writers)
     yield from knot_violations(dict(knots([
         (crate.name, path.relative_to(crate / "src"), sources[path][0])
         for crate in (*pure_roots, *shell_roots, *feature_roots)

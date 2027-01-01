@@ -133,7 +133,7 @@ pub fn decode_landuse_share(byte: u8) -> Option<f32> {
 pub const MAX_GRADED_STEP_M: f64 = 320.0;
 
 /// Water levels where a field has no water lie this far below the ground (m).
-pub const NO_WATER_DROP_M: f64 = 64.0;
+pub use super::falls_ground::NO_WATER_DROP_M;
 /// A river texel's ribbon distance where there is no river (m).
 pub const RIBBON_NONE_M: f64 = 1_000.0;
 /// A boulder foams when its top is within this of the water's level (m).

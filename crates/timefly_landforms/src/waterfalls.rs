@@ -667,4 +667,84 @@ mod tests {
         assert_eq!((sheet.edges[0][1], sheet.edges[35][1]), (0.0, 0.0));
         assert!(sheet.edges[12][1] > 7.0 && sheet.edges[11][0] == 0.0);
     }
+
+    #[test]
+    fn settle_updates_anchor_visibility_and_nearest_roar() {
+        use bevy::prelude::*;
+        use timefly_shell::application::flight::FlyState;
+        let mut app = App::new();
+        app.add_systems(Update, settle);
+        let near_at = DVec3::new(100.0, 50.0, 0.0);
+        let far_at = DVec3::new(SEEN_M + 5_000.0, 50.0, 0.0);
+        let near = app
+            .world_mut()
+            .spawn((
+                Part { at_m: near_at },
+                ScatterAnchor {
+                    local_m: DVec3::ZERO,
+                },
+                Visibility::Hidden,
+            ))
+            .id();
+        let far = app
+            .world_mut()
+            .spawn((
+                Part { at_m: far_at },
+                ScatterAnchor {
+                    local_m: DVec3::ZERO,
+                },
+                Visibility::Inherited,
+            ))
+            .id();
+        let sound = || SoundLoop {
+            voice: Voice::of(Cue::Waterfall),
+            at_m: DVec3::ZERO,
+        };
+        let roar = app
+            .world_mut()
+            .spawn((
+                Roar {
+                    feet: vec![far_at, near_at],
+                },
+                sound(),
+            ))
+            .id();
+        let empty_roar = app
+            .world_mut()
+            .spawn((Roar { feet: Vec::new() }, sound()))
+            .id();
+        // Without FlyState, settle returns early.
+        app.update();
+        assert_eq!(
+            app.world().get::<ScatterAnchor>(near).unwrap().local_m,
+            DVec3::ZERO
+        );
+        // With FlyState, anchors drop for curvature, visibility updates, and roars track nearest foot.
+        let fly = FlyState {
+            pos_m: DVec3::new(0.0, 50.0, 0.0),
+            ..Default::default()
+        };
+        app.insert_resource(fly);
+        app.update();
+        let want_near_y = near_at.y - curvature_drop_m(100.0);
+        assert!(
+            (app.world().get::<ScatterAnchor>(near).unwrap().local_m.y - want_near_y).abs() < 1e-6
+        );
+        assert_eq!(
+            *app.world().get::<Visibility>(near).unwrap(),
+            Visibility::Inherited
+        );
+        assert_eq!(
+            *app.world().get::<Visibility>(far).unwrap(),
+            Visibility::Hidden
+        );
+        assert_eq!(app.world().get::<SoundLoop>(roar).unwrap().at_m, near_at);
+        assert_eq!(
+            app.world().get::<SoundLoop>(empty_roar).unwrap().at_m,
+            DVec3::ZERO
+        );
+        // Second tick skips writes when nothing changed.
+        app.update();
+        assert_eq!(app.world().get::<SoundLoop>(roar).unwrap().at_m, near_at);
+    }
 }

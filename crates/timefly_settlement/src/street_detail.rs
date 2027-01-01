@@ -13,27 +13,24 @@
 
 use std::collections::HashMap;
 
-use crate::climbers::{self, WallClimber};
-use crate::frontages::StreetFrontages;
+use crate::climbers;
 use crate::paving;
 use crate::prelude::*;
-use crate::street_signs::canopies::{self, Canopy};
-use crate::street_signs::{HighwaySign, StreetSign, faces};
-use crate::street_trees::{self, StreetTree};
+use crate::street_signs::canopies;
+use crate::street_signs::faces;
+use crate::street_trees;
+use crate::survey_types::StreetFrontages;
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
 use timefly_core::settlement::city::paving::Walk;
-use timefly_core::settlement::city::sign_language::SignLanguage;
 pub(crate) use timefly_core::settlement::city::street_detail::Mounting;
 use timefly_core::settlement::city::street_detail::{
     CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Placed, Sides, Sidewalk,
     Style, sidewalk_m,
 };
 use timefly_core::settlement::city::survey::MappedBlocks;
-use timefly_core::settlement::troughs::{Holds, Make, Size};
 use timefly_geom::Builder;
 use timefly_geom::Hole;
-use timefly_wording::shopfronts::{PharmacyEmblem, ShopEra};
 
 pub(crate) mod bicycles;
 pub mod bike_racks;
@@ -109,168 +106,7 @@ const BENCH: [u8; 3] = [96, 74, 54];
 /// A flagstick's height (m): the rules of golf ask at least 2.13.
 const FLAG_M: f32 = 2.2;
 
-/// One street detail piece, region-local.
-#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub enum Piece {
-    /// A raised strip beside the carriageway (a sidewalk or a cycle track): its kerb's foot
-    /// along the carriageway's edge `edge`, its top `rise` (m) above it there, its far side
-    /// `outer` (top), its face dropping to the ground there by `back` (m): as a slope, or as a
-    /// stone wall where it is a `quay`.
-    Slab {
-        edge: [Vec3; 2],
-        rise: f32,
-        outer: [Vec3; 2],
-        back: f32,
-        quay: bool,
-        colour: [u8; 3],
-    },
-    /// Paint on the carriageway, its corners round the quad.
-    Paint { corners: [Vec3; 4], colour: [u8; 3] },
-    /// A traffic signal's pole: on the ground at `at`, its arm reaching `reach` m toward `arm`
-    /// (radians, local yaw: 0 is +x, counter-clockwise seen from above toward −z), its heads
-    /// facing `faces` (yaw each), in `style`.
-    Signal {
-        at: Vec3,
-        arm: f32,
-        reach: f32,
-        faces: Vec<f32>,
-        pedestrian: Vec<f32>,
-        style: Style,
-    },
-    /// A bus stop facing the street at `facing` (yaw), its back to the buildings: a shelter
-    /// (and a bench in it), or a pole and sign.
-    BusStop {
-        at: Vec3,
-        facing: f32,
-        shelter: bool,
-        bench: bool,
-    },
-    /// A street lamp on the kerb side at `at`, facing the carriageway (`facing` yaw), its arm
-    /// reaching `reach` m (`0.0` for post-top lanterns).
-    StreetLamp {
-        at: Vec3,
-        facing: f32,
-        reach: f32,
-        style: LampStyle,
-    },
-    /// A telephone/utility pole standing at `at`, its crossarms aligned along `crossarm` (yaw).
-    UtilityPole {
-        at: Vec3,
-        crossarm: f32,
-        height: f32,
-        concrete: bool,
-    },
-    /// An overhead sagged wire span from `a` to `b` with mid-span drop `sag` (m).
-    Wire { a: Vec3, b: Vec3, sag: f32 },
-    /// A cast-iron sewer manhole cover (`grate: false`) or kerb-side storm drain grate.
-    SewerLid { at: Vec3, yaw: f32, grate: bool },
-    /// A pedestrian curb ramp at a crossing or junction corner: `edge` at carriageway level,
-    /// `lip` along the kerb line, `back` behind it on the sidewalk, optionally with tactile paving.
-    CurbRamp {
-        edge: [Vec3; 2],
-        lip: [Vec3; 2],
-        back: [Vec3; 2],
-        tactile: bool,
-    },
-    /// A traffic-calming curb bumpout extending from kerb line `base` (at sidewalk top) out to
-    /// carriageway edge `edge` with kerb height `rise` (m), optionally carrying a planter.
-    Bumpout {
-        edge: [Vec3; 2],
-        base: [Vec3; 2],
-        rise: f32,
-        planter: bool,
-    },
-    /// A commercial ground-floor storefront with fascia signboard, display window, optional
-    /// awning, region/era-aware pharmacy emblem, 3D exterior visual gag props, and optional
-    /// sidewalk patio seating.
-    Shopfront {
-        at: Vec3,
-        facing: f32,
-        width: f32,
-        height: f32,
-        shop_id: u16,
-        lang: Option<SignLanguage>,
-        era: ShopEra,
-        emblem: PharmacyEmblem,
-        wire_to: Option<Vec3>,
-        patio: bool,
-    },
-    /// A bicycle rack and the bicycles in it, its ends on the pavement at `ends`
-    /// ([`bike_racks`]). The shell draws it from its kind's shared mesh, not in [`model`].
-    BikeRack {
-        ends: [Vec3; 2],
-        kind: bike_racks::RackKind,
-    },
-    /// A litter or recycling bin at a corner ([`street_bins`]).
-    StreetBin(street_bins::StreetBin),
-    /// A mailbox at the kerb ([`mailboxes`]).
-    Mailbox(mailboxes::Mailbox),
-    /// A fire hydrant by the kerb ([`hydrants`]).
-    Hydrant(hydrants::Hydrant),
-    /// An open dumpster behind a building ([`dumpsters`]).
-    Dumpster(dumpsters::Dumpster),
-    /// A LinkNYC kiosk ([`link_kiosks`]).
-    LinkKiosk(link_kiosks::LinkKiosk),
-    /// Street names at a corner ([`crate::street_signs`]).
-    StreetSign(StreetSign),
-    /// A sign on a beam over a highway.
-    HighwaySign(HighwaySign),
-    /// An awning over a tall building's door.
-    Canopy(Canopy),
-    /// A tree in a railed bed, its railing drawn here and the tree with the region's plants
-    /// ([`crate::street_trees`]).
-    StreetTree(StreetTree),
-    /// A rose or a bougainvillea up a house's wall ([`crate::climbers`]).
-    Climber(WallClimber),
-    /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
-    Flag { at: Vec3 },
-    /// One bay of a paddock's fence ([`crate::paddocks`]): a post standing on the ground at
-    /// `ends[0]` and the wires on to the next bay's, at `ends[1]`.
-    Fence { ends: [Vec3; 2] },
-    /// A trough ([`crate::troughs`]) standing on the ground at `at`, its long side turned by `yaw`,
-    /// with the animals on its local `+z` side: each of `horses` stands there on its own ground,
-    /// facing the trough, its head down in it.
-    Trough {
-        at: Vec3,
-        yaw: f32,
-        size: Size,
-        make: Make,
-        holds: Holds,
-        horses: Vec<Vec3>,
-    },
-}
-
-impl Piece {
-    /// A point of the piece, which places it in a chunk.
-    pub fn anchor(&self) -> Vec3 {
-        match self {
-            Piece::Slab { edge, .. }
-            | Piece::CurbRamp { edge, .. }
-            | Piece::Bumpout { edge, .. } => (edge[0] + edge[1]) * 0.5,
-            Piece::Paint { corners, .. } => (corners[0] + corners[2]) * 0.5,
-            Piece::Wire { a, b, .. } => (*a + *b) * 0.5,
-            Piece::BikeRack { ends, .. } | Piece::Fence { ends } => (ends[0] + ends[1]) * 0.5,
-            Piece::Signal { at, .. }
-            | Piece::BusStop { at, .. }
-            | Piece::StreetLamp { at, .. }
-            | Piece::UtilityPole { at, .. }
-            | Piece::SewerLid { at, .. }
-            | Piece::Shopfront { at, .. }
-            | Piece::Trough { at, .. }
-            | Piece::Flag { at }
-            | Piece::StreetBin(street_bins::StreetBin { at, .. })
-            | Piece::Mailbox(mailboxes::Mailbox { at, .. })
-            | Piece::Hydrant(hydrants::Hydrant { at, .. })
-            | Piece::Dumpster(dumpsters::Dumpster { at, .. })
-            | Piece::LinkKiosk(link_kiosks::LinkKiosk { at, .. })
-            | Piece::StreetSign(StreetSign { at, .. })
-            | Piece::HighwaySign(HighwaySign { at, .. })
-            | Piece::Canopy(Canopy { at, .. })
-            | Piece::StreetTree(StreetTree { at, .. })
-            | Piece::Climber(WallClimber { at, .. }) => *at,
-        }
-    }
-}
+pub use crate::survey_types::Piece;
 
 impl Kerbs {
     /// These kerbs of a street `width` m wide tagged `sides`, their pavements laid with `walk`. In
@@ -1118,152 +954,169 @@ pub fn laid(pieces: &[Piece], origin: DVec2, holes: &[Hole]) -> HashMap<[u8; 3],
     out
 }
 
+fn slab_model(out: &mut HashMap<[u8; 3], Builder>, piece: &Piece, o: Vec3) {
+    let Piece::Slab {
+        edge,
+        rise,
+        outer,
+        back,
+        quay,
+        colour,
+    } = piece
+    else {
+        return;
+    };
+    for top in slab_tops(piece).into_iter().flatten() {
+        quad_up(out.entry(*colour).or_default(), top.map(|p| p - o));
+    }
+    // The kerb's face, from the carriageway up to the top.
+    let foot = edge.map(|p| p - o);
+    wall(out.entry(KERB).or_default(), foot, *rise);
+    if *quay && *back > 0.02 {
+        let depth = back + QUAY_FOOT_M;
+        let foot = outer.map(|p| p - o - Vec3::Y * depth);
+        wall(out.entry(KERB).or_default(), foot, depth);
+    }
+}
+
+fn model_fixture(out: &mut HashMap<[u8; 3], Builder>, piece: &Piece, o: Vec3) {
+    match piece {
+        Piece::StreetSign(sign) => faces::street_model(out, sign, o),
+        Piece::HighwaySign(sign) => faces::highway_model(out, sign, o),
+        Piece::Canopy(canopy) => canopies::canopy_model(out, canopy, o),
+        Piece::StreetTree(tree) => street_trees::railing(out, tree, o),
+        Piece::Climber(climber) => climbers::climber_model(out, climber, o),
+        Piece::Flag { at } => flag_model(out, *at - o),
+        Piece::Fence { ends } => generic::fence_model(out, ends.map(|p| p - o)),
+        Piece::StreetBin(bin) => street_bins::bin_model(out, bin, bin.at - o),
+        Piece::Mailbox(mailbox) => mailboxes::mailbox_model(out, mailbox, mailbox.at - o),
+        Piece::Hydrant(hydrant) => hydrants::hydrant_model(out, hydrant, hydrant.at - o),
+        Piece::Dumpster(d) => dumpsters::dumpster_model(out, d, d.at - o),
+        Piece::LinkKiosk(kiosk) => link_kiosks::kiosk_model(out, kiosk, kiosk.at - o),
+        Piece::BikeRack { .. } => {}
+        Piece::Trough {
+            at,
+            yaw,
+            size,
+            make,
+            holds,
+            horses: _,
+        } => trough_model::lay(out, (*at - o, *yaw), *size, *make, *holds),
+        _ => {}
+    }
+}
+
+fn model_piece(out: &mut HashMap<[u8; 3], Builder>, piece: &Piece, o: Vec3) {
+    match piece {
+        Piece::Slab { .. } => slab_model(out, piece, o),
+        Piece::Paint { corners, colour } => {
+            quad_up(out.entry(*colour).or_default(), corners.map(|p| p - o));
+        }
+        Piece::Signal {
+            at,
+            arm,
+            reach,
+            faces,
+            pedestrian,
+            style,
+        } => {
+            signals::poles(out, *at - o, *arm, *reach, faces, pedestrian, *style);
+        }
+        Piece::BusStop {
+            at,
+            facing,
+            shelter,
+            bench,
+        } => {
+            stop_model(out, *at - o, *facing, *shelter, *bench);
+        }
+        Piece::StreetLamp {
+            at,
+            facing,
+            reach,
+            style,
+        } => {
+            generic::lamp_model(out, *at - o, *facing, *reach, *style);
+        }
+        Piece::UtilityPole {
+            at,
+            crossarm,
+            height,
+            concrete,
+        } => {
+            generic::utility_pole_model(out, *at - o, *crossarm, *height, *concrete);
+        }
+        Piece::Wire { a, b, sag } => {
+            generic::wire_model(out, *a - o, *b - o, *sag);
+        }
+        Piece::SewerLid { at, yaw, grate } => {
+            generic::sewer_lid_model(out, *at - o, *yaw, *grate);
+        }
+        Piece::CurbRamp {
+            edge,
+            lip,
+            back,
+            tactile,
+        } => {
+            generic::curb_ramp_model(
+                out,
+                edge.map(|p| p - o),
+                lip.map(|p| p - o),
+                back.map(|p| p - o),
+                *tactile,
+            );
+        }
+        Piece::Bumpout {
+            edge,
+            base,
+            rise,
+            planter,
+        } => {
+            generic::bumpout_model(
+                out,
+                edge.map(|p| p - o),
+                base.map(|p| p - o),
+                *rise,
+                *planter,
+            );
+        }
+        Piece::Shopfront {
+            at,
+            facing,
+            width,
+            height,
+            shop_id,
+            lang,
+            era,
+            emblem,
+            wire_to,
+            patio,
+        } => {
+            shopfronts::shopfront_model(
+                out,
+                *at - o,
+                *facing,
+                *width,
+                *height,
+                *shop_id,
+                *lang,
+                *era,
+                *emblem,
+                wire_to.map(|w| w - o),
+                *patio,
+            );
+        }
+        other => model_fixture(out, other, o),
+    }
+}
+
 /// The meshes of `pieces`, relative to `origin` (region-local, metres), one per colour. The
 /// signals' lamps, which change, are apart ([`signals::lamps`]).
 pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
     let mut out: HashMap<[u8; 3], Builder> = HashMap::new();
     let o = Vec3::new(origin.x as f32, 0.0, origin.y as f32);
     for piece in pieces {
-        match piece {
-            Piece::Slab {
-                edge,
-                rise,
-                outer,
-                back,
-                quay,
-                colour,
-            } => {
-                for top in slab_tops(piece).into_iter().flatten() {
-                    quad_up(out.entry(*colour).or_default(), top.map(|p| p - o));
-                }
-                // The kerb's face, from the carriageway up to the top.
-                let foot = edge.map(|p| p - o);
-                wall(out.entry(KERB).or_default(), foot, *rise);
-                if *quay && *back > 0.02 {
-                    let depth = back + QUAY_FOOT_M;
-                    let foot = outer.map(|p| p - o - Vec3::Y * depth);
-                    wall(out.entry(KERB).or_default(), foot, depth);
-                }
-            }
-            Piece::Paint { corners, colour } => {
-                quad_up(out.entry(*colour).or_default(), corners.map(|p| p - o));
-            }
-            Piece::Signal {
-                at,
-                arm,
-                reach,
-                faces,
-                pedestrian,
-                style,
-            } => {
-                signals::poles(&mut out, *at - o, *arm, *reach, faces, pedestrian, *style);
-            }
-            Piece::BusStop {
-                at,
-                facing,
-                shelter,
-                bench,
-            } => {
-                stop_model(&mut out, *at - o, *facing, *shelter, *bench);
-            }
-            Piece::StreetLamp {
-                at,
-                facing,
-                reach,
-                style,
-            } => {
-                generic::lamp_model(&mut out, *at - o, *facing, *reach, *style);
-            }
-            Piece::UtilityPole {
-                at,
-                crossarm,
-                height,
-                concrete,
-            } => {
-                generic::utility_pole_model(&mut out, *at - o, *crossarm, *height, *concrete);
-            }
-            Piece::Wire { a, b, sag } => {
-                generic::wire_model(&mut out, *a - o, *b - o, *sag);
-            }
-            Piece::SewerLid { at, yaw, grate } => {
-                generic::sewer_lid_model(&mut out, *at - o, *yaw, *grate);
-            }
-            Piece::CurbRamp {
-                edge,
-                lip,
-                back,
-                tactile,
-            } => {
-                generic::curb_ramp_model(
-                    &mut out,
-                    edge.map(|p| p - o),
-                    lip.map(|p| p - o),
-                    back.map(|p| p - o),
-                    *tactile,
-                );
-            }
-            Piece::Bumpout {
-                edge,
-                base,
-                rise,
-                planter,
-            } => {
-                generic::bumpout_model(
-                    &mut out,
-                    edge.map(|p| p - o),
-                    base.map(|p| p - o),
-                    *rise,
-                    *planter,
-                );
-            }
-            Piece::Shopfront {
-                at,
-                facing,
-                width,
-                height,
-                shop_id,
-                lang,
-                era,
-                emblem,
-                wire_to,
-                patio,
-            } => {
-                shopfronts::shopfront_model(
-                    &mut out,
-                    *at - o,
-                    *facing,
-                    *width,
-                    *height,
-                    *shop_id,
-                    *lang,
-                    *era,
-                    *emblem,
-                    wire_to.map(|w| w - o),
-                    *patio,
-                );
-            }
-            Piece::StreetSign(sign) => faces::street_model(&mut out, sign, o),
-            Piece::HighwaySign(sign) => faces::highway_model(&mut out, sign, o),
-            Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
-            Piece::StreetTree(tree) => street_trees::railing(&mut out, tree, o),
-            Piece::Climber(climber) => climbers::climber_model(&mut out, climber, o),
-            Piece::Flag { at } => flag_model(&mut out, *at - o),
-            Piece::Fence { ends } => generic::fence_model(&mut out, ends.map(|p| p - o)),
-            Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
-            Piece::Mailbox(mailbox) => mailboxes::mailbox_model(&mut out, mailbox, mailbox.at - o),
-            Piece::Hydrant(hydrant) => hydrants::hydrant_model(&mut out, hydrant, hydrant.at - o),
-            Piece::Dumpster(d) => dumpsters::dumpster_model(&mut out, d, d.at - o),
-            Piece::LinkKiosk(kiosk) => link_kiosks::kiosk_model(&mut out, kiosk, kiosk.at - o),
-            Piece::BikeRack { .. } => {}
-            Piece::Trough {
-                at,
-                yaw,
-                size,
-                make,
-                holds,
-                horses: _,
-            } => trough_model::lay(&mut out, (*at - o, *yaw), *size, *make, *holds),
-        }
+        model_piece(&mut out, piece, o);
     }
     out
 }
@@ -2225,5 +2078,98 @@ mod tests {
             front_x > back_x,
             "front {front_x} must sit ahead of dark rear {back_x}"
         );
+    }
+
+    #[test]
+    fn model_covers_every_fixture_piece_variant() {
+        use timefly_core::region::biome::BiomeClass;
+        use timefly_core::settlement::city::bike_racks::{Cycling, Lay, Rack};
+        use timefly_core::settlement::city::dumpsters::DumpsterPaint;
+        use timefly_core::settlement::city::hydrants::{HydrantDesign, HydrantPaint};
+        use timefly_core::settlement::city::mailboxes::{MailPaint, MailboxDesign};
+        use timefly_core::settlement::city::street_bins::{Bin, BinPaint};
+        use timefly_core::settlement::city::street_trees::{Guard, StreetTreeKind};
+        use timefly_core::settlement::troughs::{Holds, Make as TroughMake, STREET_SIZE};
+        use timefly_core::vegetation::flowers::Climber;
+
+        let pieces = [
+            Piece::Canopy(canopies::Canopy {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                width: 3.0,
+                depth: 1.5,
+                make: canopies::Make::Marquee,
+            }),
+            Piece::StreetTree(street_trees::StreetTree {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                kind: StreetTreeKind::Broadleaf,
+                height: 6.0,
+                seed: 1,
+                guard: Guard::Timber,
+                biome: BiomeClass::TemperateBroadleaf,
+            }),
+            Piece::Climber(climbers::WallClimber {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                width: 2.0,
+                height: 3.0,
+                kind: Climber::Rose,
+                seed: 2,
+            }),
+            Piece::Flag { at: Vec3::ZERO },
+            Piece::Fence {
+                ends: [Vec3::ZERO, Vec3::new(3.0, 0.0, 0.0)],
+            },
+            Piece::StreetBin(street_bins::StreetBin {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                bin: Bin::Slatted,
+                paint: BinPaint::Black,
+                recycling: false,
+            }),
+            Piece::Mailbox(mailboxes::Mailbox {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                design: MailboxDesign::Pillar,
+                paint: MailPaint::Red,
+            }),
+            Piece::Hydrant(hydrants::Hydrant {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                design: HydrantDesign::Barrel,
+                body: HydrantPaint::Red,
+                top: HydrantPaint::Yellow,
+            }),
+            Piece::Dumpster(dumpsters::Dumpster {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                paint: DumpsterPaint::Green,
+                own: 0.5,
+            }),
+            Piece::Trough {
+                at: Vec3::ZERO,
+                yaw: 0.0,
+                size: STREET_SIZE,
+                make: TroughMake::Stone,
+                holds: Holds::Water,
+                horses: Vec::new(),
+            },
+        ];
+        for piece in pieces {
+            let built = model(std::slice::from_ref(&piece), DVec2::ZERO);
+            assert!(!built.is_empty(), "empty mesh for {piece:?}");
+        }
+        let rack = Piece::BikeRack {
+            ends: [Vec3::ZERO, Vec3::new(2.0, 0.0, 0.0)],
+            kind: bike_racks::RackKind {
+                rack: Rack::WheelSlots,
+                lay: Lay::Along,
+                cycling: Cycling::Some,
+                year: 2026,
+                variant: 0,
+            },
+        };
+        assert!(model(&[rack], DVec2::ZERO).is_empty());
     }
 }

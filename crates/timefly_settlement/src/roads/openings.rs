@@ -25,22 +25,7 @@ const REACH_M: f64 = 16.;
 const PIECE_M: f64 = 12.;
 
 /// A stretch of drawn road surface, with its lift over the ground at either end.
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Carriageway {
-    /// As [`freeway::Span::corners`]: start and end of one side, then end and start of the other.
-    pub corners: [DVec2; 4],
-    pub lifts: [f32; 2],
-    /// Whether all its traffic runs from its start to its end.
-    pub one_way: bool,
-}
-
-/// A stretch of a road without its wall and edge line: the side, and shares of its length.
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Opening {
-    pub side: u8,
-    pub from: f32,
-    pub to: f32,
-}
+pub use crate::survey_types::{Carriageway, Opening};
 
 impl Carriageway {
     /// The road between the centreline points `ends`, `sides` being the offsets to its edges.

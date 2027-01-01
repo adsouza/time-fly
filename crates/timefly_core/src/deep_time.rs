@@ -413,6 +413,9 @@ pub const MAX_CULTURAL_STOPS: usize = 50;
 /// The stop for the first people: the round date nearest the first known *Homo sapiens* (Jebel
 /// Irhoud, Morocco, 315 ± 34 ka), about half way between the 100 ka and 1 Ma snapshots.
 pub const FIRST_PEOPLE: YearsBp = YearsBp(300_000.0);
+/// The stop for *Australopithecus* (Afar, Turkana, Sterkfontein, ~3.2–2.8 Ma), between the
+/// 1 Ma and 5 Ma snapshots.
+pub const EARLY_HOMININS: YearsBp = YearsBp(3_000_000.0);
 
 /// Whether a stop is a baked snapshot or one of the cultural stops between them (M5 D4).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -510,6 +513,7 @@ impl StopCatalog {
             .to_vec();
             cultural.extend(cultural_stop_grid());
             cultural.push(FIRST_PEOPLE);
+            cultural.push(EARLY_HOMININS);
             StopCatalog::new(&STANDARD_SNAPSHOTS, &cultural).expect("the shipped stop catalog")
         })
     }
@@ -866,6 +870,9 @@ mod tests {
         assert_eq!(c.prev(YearsBp(2.1e4)).0, 11995.0);
         assert_eq!(c.next(YearsBp(1.0e5)), FIRST_PEOPLE);
         assert_eq!(c.next(FIRST_PEOPLE).0, 1.0e6);
+        assert_eq!(c.next(YearsBp(1.0e6)), EARLY_HOMININS);
+        assert_eq!(c.next(EARLY_HOMININS).0, 5.0e6);
+        assert_eq!(c.prev(EARLY_HOMININS).0, 1.0e6);
     }
 
     #[test]
@@ -894,7 +901,7 @@ mod tests {
             ]
         );
         assert_eq!(cultural()[13..40], APPENDIX_A);
-        assert_eq!(cultural()[40..], [FIRST_PEOPLE.0]);
+        assert_eq!(cultural()[40..], [FIRST_PEOPLE.0, EARLY_HOMININS.0]);
         assert_eq!(cultural_stop_grid().len(), 27);
         assert!(cultural().len() <= MAX_CULTURAL_STOPS);
     }

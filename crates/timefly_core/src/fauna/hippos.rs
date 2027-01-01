@@ -15,17 +15,10 @@ use crate::hash::unit;
 use std::f64::consts::{PI, TAU};
 
 use bevy_math::{DQuat, DVec2, DVec3, IVec2};
-use serde::Deserialize;
 
+pub use super::kinds::Hippo;
 use super::ranges::{RANGES, Spot};
 use crate::water::Water;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
-pub enum Hippo {
-    Common,
-    /// The small ones of Madagascar, gone for a thousand years.
-    Malagasy,
-}
 
 impl Hippo {
     pub const ALL: [Hippo; 2] = [Hippo::Common, Hippo::Malagasy];

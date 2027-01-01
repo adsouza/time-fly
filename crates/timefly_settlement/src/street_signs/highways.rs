@@ -6,9 +6,9 @@ use timefly_wording::street_signs::{HighwaySigns, highway_message};
 
 use super::{HighwaySign, dice, flat};
 use crate::roads::freeway::{Segment, Span};
-use crate::street_detail::Piece;
 use crate::street_kit::{Ground, yaw};
-use crate::survey::{CHUNK_M, Chunk};
+use crate::survey_types::Piece;
+use crate::survey_types::{CHUNK_M, Chunk};
 
 /// How far (m) past an exit the sign about it stands.
 const PAST_EXIT_M: f64 = 190.0;
@@ -24,15 +24,7 @@ const LEVEL_M: f32 = 2.0;
 const SALT_ORDER: u64 = 0x4167_0001;
 const SALT_MESSAGE: u64 = 0x4167_0002;
 
-/// A place for a sign over a highway: the middle of the road, the way its traffic runs, its
-/// lanes, and whether an exit has just gone by.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Spot {
-    pub at: DVec2,
-    pub dir: DVec2,
-    pub lanes: u8,
-    pub after_exit: bool,
-}
+pub use crate::survey_types::Spot;
 
 /// A stretch of a one-way highway or of a slip road.
 #[derive(Copy, Clone, Debug)]

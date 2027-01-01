@@ -4933,6 +4933,510 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The homestead's place is the mapped one. The first house of the 1850s is a guess. The boardwalk is drawn shorter and nearer than it is. Sources give the last family's leaving as 1958 or 1971.
 
+### Canterbury Cathedral (rank 2353)
+
+* Guesses and notes: at 1077, the shape of the first Norman church, which isn't known in full; at 1200, the nave is drawn as it was rebuilt two centuries later; the queue; at 1500, the north-west tower is drawn as it was rebuilt in 1834; the school in the cloister's square.
+
+### Durham Cathedral (rank 2354)
+
+* Guesses and notes: at 1100, how far they had got, and the crane; at 1250, the towers' lead spires, which were taken down in the 1650s; at 1490, the cloister is drawn simply.
+
+### Fountains Abbey (rank 2355)
+
+* Guesses and notes: at 1170, Abbot Huby's tower, of about 1500, is drawn already; at 1539, how broken each wall is.
+
+### Blenheim Palace (rank 2356)
+
+* Guesses and notes: at 1705, how far it had got; at 1722, the trees; at 1930, the fountains are drawn simply.
+
+### The Great Pagoda, Kew (rank 2398)
+
+* Guesses and notes: at 1762, which rows of tiles were green, and his walk; at 1784, the roof's colour; at 1943, who's there and the things on the grass; at 1946, the roof's colour; at 2018, the dragons' colours.
+
+### The Royal Crescent, Bath (rank 2399)
+
+* Guesses and notes: at 1767, how far it had got; at 1774, the sheep; at 1880, how dark it was, and the date; at 1975, the date of the cleaning; the yellow door isn't drawn in its own place.
+
+### Edinburgh Castle (rank 2400)
+
+* Guesses and notes: at 850 BCE, the huts and the fence of logs; at 1370, how the old tower looked, and the halls round it; at 1588, the hall is drawn as it's roofed now; at 1799, the gatehouse is drawn already, though it was built in 1888; at 1861, the gun is drawn as it is now, and the sergeant isn't drawn at all.
+
+### The Lovell Telescope, Jodrell Bank (rank 2401)
+
+* Guesses and notes: at 1945, how the carts looked and where they stood; at 1957, which way it was looking; at 1971, which way it's looking, and where the falcons are.
+
+### The Ring of Brodgar (rank 2402)
+
+* Guesses and notes: at 2600 BCE, how they worked, and the date; at 2500 BCE, that there were sixty, how they stood, and the people; at 1500 BCE, which stones stand is drawn by chance.
+
+### Skellig Michael (rank 2403)
+
+* Guesses and notes: at 3000 BCE, the rock's shape; the year; at 750 CE, how many there were, the boat, and which huts stood first; at 1250, which hut had fallen; at 1826, the lighthouse is drawn simply.
+
+### Village Bay, St Kilda (rank 2404)
+
+* Guesses and notes: at 3000 BCE, the bay's shape; the year; at 1834, the houses' shapes and the date of the first cleits, which is much older; at 1862, the boat and who's at the meeting; at 1930, how the roofs looked, so soon after; at 1957, the soldiers' huts are drawn as they were first; they've been rebuilt since.
+
+### Conwy Castle (rank 2405)
+
+* Guesses and notes: at 1284, how far each tower had got; at 1287, the lead roofs and the flags; at 1665, which teeth of the walls are gone; the three bridges beside it aren't drawn.
+
+### Pontcysyllte Aqueduct (rank 2406)
+
+* Guesses and notes: at 1800, how far each pier had got; at 1805, the horse; at 1957, the date is about when boats for holidays began.
+
+### The Iron Bridge (rank 2407)
+
+* Guesses and notes: at 1779, the poles and ropes; a painting of the work shows some; at 1781, the shapes of the toll house and the boat; at 1934, when it was first painted grey; at 2018, the shade.
+
+### Big Pit, Blaenavon (rank 2408)
+
+* Guesses and notes: at 1880, the first wooden frame, and the chimney; at 1939, the shape of the baths and of the frame then; at 1983, the green tip.
+
+### The Crowns, Botallack (rank 2409)
+
+* Guesses and notes: at 1862, the date of the two houses; the noise of the stones is told of mines near here; at 1865, what they wore, and who was watching; at 1895, the cliff's shape; the chimneys were mended in 1985.
+
+### Salts Mill, Saltaire (rank 2410)
+
+* Guesses and notes: at 1853, the flags; the houses were begun just afterwards; at 1900, how dark it was, and the date; at 1987, the trees; which pictures are up.
+
+### Cromford Mill (rank 2411)
+
+* Guesses and notes: at 1772, the wheel's shape; at 1790, the yard's smaller houses; at 1929, the low walls of the second mill.
+
+### New Lanark (rank 2412)
+
+* Guesses and notes: at 1786, how many houses there were yet; at 1817, the school's front, and the row of mills, one of which burned in 1819; at 1968, the hotel opened in 1998.
+
+### Hill Top, Near Sawrey (rank 2413)
+
+* Guesses and notes: at 1700, the date, which is somewhere in the 17th century, and the garden; at 1906, the ducks and the beds; at 1946, the queue; what she asked is told in my own way.
+
+### Modena Cathedral (rank 2414)
+
+* Guesses and notes: at 1184, how high the tower had got; when the lions were found is a guess in the source too; at 1325, the bucket's party in front of the church; at 1622, the number of songs is a poem's twelve parts.
+
+### The Two Towers, Bologna (rank 2415)
+
+* Guesses and notes: at 1185, where the other towers stand and how they looked; at 1398, the wooden top of the tall one; the date is the fire's; at 2023, the red wall and the props.
+
+### The Lanterna, Genoa (rank 2416)
+
+* Guesses and notes: at 1128, how the first tower looked, and the heather; at 1543, the rock is drawn as it is now, after the harbour ate the rest.
+
+### The Este Castle, Ferrara (rank 2417)
+
+* Guesses and notes: at 1385, how the first castle looked; at 1580, the date; the prisoner had been let out by then, but I'm keeping him; at 1874, the date is the year the province bought it.
+
+### The Castle of St George, Mantua (rank 2418)
+
+* Guesses and notes: at 1406, the date, and the moat's size; at 1474, the palace's wings are drawn simply; at 1700, where the hippopotamus stood, and the saying; at 1783, the palace's wings are drawn simply.
+
+### La Rotonda, Vicenza (rank 2419)
+
+* Guesses and notes: at 1569, how far it had got; at 1605, the garden and the cypresses.
+
+### Stupinigi (rank 2420)
+
+* Guesses and notes: at 1733, the stag, who's later than this, and how far the wings had got; at 1827, where he stood, and the bath's shape; at 1919, the date is about when it became a museum; the stag was changed in 1992.
+
+### The Scrovegni Chapel, Padua (rank 2421)
+
+* Guesses and notes: at 1303, the poles, and the palace; at 1305, the palace; why it was built is still argued about; at 1827, the glass box is from about 2000.
+
+### The Botanical Garden, Padua (rank 2422)
+
+* Guesses and notes: at 1545, which beds held what; at 1552, the date; the gates are of 1704 and the glass round the palm is later still; at 2014, which end of it is which; the date.
+
+### Santa Maria delle Grazie, Milan (rank 2423)
+
+* Guesses and notes: at 1469, the dining room's shape; at 1498, the dome's builder isn't known for certain; how he worked was told by a boy who watched; at 1943, how the rubble lay; at 1999, the yard's fountain.
+
+### Crespi d'Adda (rank 2424)
+
+* Guesses and notes: at 1878, how many houses there were yet; at 1908, the number of houses; the castle and the church stand nearer than they do; at 2003, the beans.
+
+### Talponia, Ivrea (rank 2425)
+
+* Guesses and notes: at 1971, the date it was finished, the trees and the little domes.
+
+### San Gimignano (rank 2426)
+
+* Guesses and notes: at 1311, where the lost towers stood; the pair is the Salvucci twins'; at 1348, how the towers fell, which took much longer; at 1990, the exact places of the smaller towers.
+
+### Pienza (rank 2427)
+
+* Guesses and notes: at 1405, the village and the pigs; at 1462, the garden's beds; at 2023, the people who can't sleep are only said to miss them.
+
+### St Francis at Assisi (rank 2428)
+
+* Guesses and notes: at 1230, how the lower church looked by itself; at 1253, the pictures are a little later; the friars' house was still growing; at 1997, the number of bits, and the yellow poles.
+
+### The Ducal Palace, Urbino (rank 2429)
+
+* Guesses and notes: at 1465, how far it had got; the eye and the wars; at 1482, the squirrel, which is in the pictures.
+
+### The Medici Villa at Poggio a Caiano (rank 2430)
+
+* Guesses and notes: at 1487, the giraffe did come to Florence that year; that it visited the villa is my guess; at 1520, the first stairs; the date is about when his son, the pope, went on with it; at 1807, the date of the stairs, and who had them made.
+
+### The Chapel of Vitaleta, Val d'Orcia (rank 2431)
+
+* Guesses and notes: at 1533, the date and how it looked; the page only has the statue of 1533; at 1884, the year of the new front.
+
+### The Teatro della Concordia, Umbria (rank 2432)
+
+* Guesses and notes: at 1808, I've left the roof off; at 1951, the chair, and what had fallen; at 1993, the hat.
+
+### The Sacred Mountain of Varallo (rank 2433)
+
+* Guesses and notes: at 1493, which huts came first; at 1640, the glass eyes and the dog; the front of the church is of 1896.
+
+### Grinzane Cavour (rank 2434)
+
+* Guesses and notes: at 1832, the castle is much older; why he was sent; at 2014, the table outside, and the biscuit.
+
+### The Villa d'Este, Tivoli (rank 2435)
+
+* Guesses and notes: at 1572, how often he tried; the garden was young; at 1751, how dry it was; at 2003, how often it plays.
+
+### Vernazza (rank 2436)
+
+* Guesses and notes: at 1318, the round tower is of the next century, and the bell tower later than that; at 1997, why they're painted; which colour is whose; at 2011, when they'd finished; at 2014, the lemons.
+
+### The Mill of the Croda, Prosecco Hills (rank 2437)
+
+* Guesses and notes: at 1630, the date is about right; how the first house looked; at 1953, the year, and the broken wheel; at 1991, the year, and the legs.
+
+### The Royal Palace of Caserta (rank 2438)
+
+* Guesses and notes: at 1764, how high each side had got; the camels are recorded, and the poles are a guess; at 1847, the water is really three kilometres long, and this is only its foot; at 1945, the tents, the kettle, and how long it took.
+
+### Noto Cathedral (rank 2439)
+
+* Guesses and notes: at 1776, the steps as they are now, which are later; at 1996, how the rubble lay, and that nobody was in it; at 2007, the lemon juice is a joke.
+
+### Amalfi Cathedral (rank 2440)
+
+* Guesses and notes: at 1276, the plain front, and the houses; at 1861, the reason, and how it lay; at 1891, the wedding.
+
+### The Temple of Hera, Paestum (rank 2441)
+
+* Guesses and notes: at 450 BCE, the colours and the roof tiles; which god it was for is still argued about; at 1100, the buffaloes and the ponds; at 1943, how the tents stood.
+
+### St John of the Hermits, Palermo (rank 2442)
+
+* Guesses and notes: at 1148, the year, and the colour of the domes then; at 1700, how overgrown it was; at 1882, the trees; the year is about right.
+
+### The Sassi of Matera (rank 2443)
+
+* Guesses and notes: at 900 CE, the fronts and the church on top are drawn as they came to be later; at 1948, how many there were in each; at 1960, the old man; at 2019, the bath.
+
+### Castel del Monte (rank 2444)
+
+* Guesses and notes: at 1240, how far it had got; at 1249, the birds; whether he was ever here isn't known; at 1800, the sheep going round; at 1996, the pines.
+
+### The Trulli of Alberobello (rank 2445)
+
+* Guesses and notes: at 1620, where the first ones stood; at 1750, it's a story people tell; nobody has proved it; at 1925, the signs drawn here.
+
+### El Escorial (rank 2446)
+
+* Guesses and notes: at 1575, how far each side had got, and the man; at 1584, the garden as it is now; at 1991, who was in there in which year.
+
+### Burgos Cathedral (rank 2447)
+
+* Guesses and notes: at 1300, how high they stood; at 1458, the rain; the lantern in the middle is drawn as the later one.
+
+### The House of Shells, Salamanca (rank 2448)
+
+* Guesses and notes: at 1517, why he did it is only guessed at; the tall tower; at 1700, the coin is a story, and so is the tapping; the tower's year is a guess.
+
+### The Hanging Houses of Cuenca (rank 2449)
+
+* Guesses and notes: at 1500, how many there were, and how high; at 1700, how it looked, and how people walked.
+
+### The University of Alcalá (rank 2450)
+
+* Guesses and notes: at 1617, the storks aren't there yet, and nobody wrote down why; at 1850, the weeds; at 1991, where the nests are.
+
+### The Royal Palace of Aranjuez (rank 2451)
+
+* Guesses and notes: at 1750, the mosquitoes, and the flower beds as they are now; at 1857, who went first; the platform is moved nearer the palace.
+
+### Santiago de Compostela Cathedral (rank 2452)
+
+* Guesses and notes: at 1211, the old front, and how deep the dent was by then; at 1776, the lamps and the houses.
+
+### Puente la Reina (rank 2453)
+
+* Guesses and notes: at 1200, the shape of the three towers; at 1840, where the people stood; at 1991, the dusting; the first arch is under the bank.
+
+### Santa María del Naranco (rank 2454)
+
+* Guesses and notes: at 1700, the priest's house and the bees.
+
+### The Tower of Hercules (rank 2455)
+
+* Guesses and notes: at 120 CE, the ramp's shape, the ox and the fire; at 1600, how much was still standing; at 1791, the head is a story.
+
+### San Millán de Suso (rank 2456)
+
+* Guesses and notes: at 550 CE, where each cave was; at 1000, that he sat outdoors; when he wrote is argued about.
+
+### Sant Climent de Taüll (rank 2457)
+
+* Guesses and notes: at 1123, the crowd; at 1922, the year, the mule and the cart.
+
+### La Giralda, Seville (rank 2458)
+
+* Guesses and notes: at 1200, the donkey; the page only says animals fitted; at 1568, the four gold balls had been down since the earthquake of 1356.
+
+### The Tower of San Martín, Teruel (rank 2459)
+
+* Guesses and notes: at 1316, it's a story, and who watched is made up; at 1550, how the new stone looked.
+
+### The Tower of Bujaco, Cáceres (rank 2460)
+
+* Guesses and notes: at 1173, the tents and the ladder; the forty men were killed; at 1776, the clock's look, and the coach; at 1991, which towers have a nest.
+
+### La Llotja de la Seda, Valencia (rank 2461)
+
+* Guesses and notes: at 1498, the tables outside; at 1548, whether you could see your shop; at 1996, the mostly.
+
+### Medina Azahara (rank 2462)
+
+* Guesses and notes: at 957 CE, the bowl is from an old book and nobody has found it; the almond trees are a story too; at 1010, where it burned, and the carts; at 1900, the farmer; how much showed is a guess.
+
+### Poblet Monastery (rank 2463)
+
+* Guesses and notes: at 1400, the front of the church as it came to be later; at 1835, the fires, the furniture, and the sacks; at 1950, how many there were at first.
+
+### The Monastery of Guadalupe (rank 2464)
+
+* Guesses and notes: at 1300, the cows and the first chapel; the finding is a legend; at 1493, the candle here, and what he wore; at 1991, the cloister is really on the north side.
+
+### The Chapel of El Salvador, Úbeda (rank 2465)
+
+* Guesses and notes: at 1550, how far it had got.
+
+### The Dolmen of Menga (rank 2466)
+
+* Guesses and notes: at 3700 BCE, the logs and the string; the biggest stone is given as anything from 150 to 180 tons; at 3600 BCE, the fire; at 1991, nobody knows how old the well is; it was found again in 2005.
+
+### The Naveta d'Es Tudons (rank 2467)
+
+* Guesses and notes: at 1100 BCE, the people outside; that it had healed isn't certain; at 1900, it's a story, and the goat is a guess.
+
+### The Imperial Palm, Elche (rank 2468)
+
+* Guesses and notes: at 1857, the tree was very young then, and that it had one stem; at 1894, what was said, and who stood where; at 2000, the listening.
+
+### The Bullring of Almadén (rank 2469)
+
+* Guesses and notes: at 1765, the crowd; at 1929, the washing; at 2003, the tables.
+
+### The Cave of Altamira (rank 2470)
+
+* Guesses and notes: at 13000 BCE, who's there and the dripping; the pictures were made over a very long time; at 1879, where each of them stood; at 2001, the new building is a plain stand-in.
+
+### The Railway Cutting, Atapuerca (rank 2471)
+
+* Guesses and notes: at 1901, the year, and the engine; at 1991, the scaffolding; the axe came up in 1998 and the pit is a little way off.
+
+### The Dancers of El Cogul (rank 2472)
+
+* Guesses and notes: at 5000 BCE, the fire; how old it is isn't known, only that it's thousands of years; at 100 CE, the altar stone, and the year; at 1991, the water: it was done to many painted rocks in Spain, and is not in the source for this one.
+
+### Risco Caído (rank 2473)
+
+* Guesses and notes: at 1350, the year, and who was let in; at 1900, the goats; at 2019, the goats again.
+
+### La Concepción, La Laguna (rank 2475)
+
+* Guesses and notes: at 1511, the first bell, and that the lake came so near; at 1700, the people at the bottom; at 1991, how the last of it went.
+
+### Dalt Vila, Ibiza (rank 2476)
+
+* Guesses and notes: at 1300, how it looked then, and the promise; at 1585, what the Turks did; at 1991, the head; the see was closed on purpose, from 1851 to 1949.
+
+### The Torre des Verger, Mallorca (rank 2477)
+
+* Guesses and notes: at 1597, that it went all the way round; at 1876, the table; at 1991, the man.
+
+### The Monastery of Batalha (rank 2478)
+
+* Guesses and notes: at 1400, what he thought, and how far they had got; at 1517, who wanted what; at 1810, where the fire was; at 1991, the night is a story.
+
+### The Convent of Christ, Tomar (rank 2479)
+
+* Guesses and notes: at 1190, the horses are a story people tell there; at 1515, that he's cross; only that it's probably him.
+
+### The Monastery of Alcobaça (rank 2480)
+
+* Guesses and notes: at 1252, the signs; at 1776, the cow; at 1991, the crown and the kissing are a legend.
+
+### The Palace of Mafra (rank 2481)
+
+* Guesses and notes: at 1728, the thirteen; at 1776, the page says he doubled the money; what he said is a story; at 1910, the coach, and his mum; at 1991, the sheet.
+
+### Bom Jesus do Monte, Braga (rank 2482)
+
+* Guesses and notes: at 1750, how far the stairs had got.
+
+### The Roman Temple, Évora (rank 2483)
+
+* Guesses and notes: at 100 CE, the roof, the pond and the vote; at 1526, the shop's look.
+
+### Guimarães Castle (rank 2484)
+
+* Guesses and notes: at 960 CE, what the first one looked like; and the page doesn't name who was coming; at 1300, the plank; at 1836, the cart; at 1940, the writing on the town wall.
+
+### The Amoreira Aqueduct, Elvas (rank 2485)
+
+* Guesses and notes: at 1580, the table, and how far it had got; at 1991, the storks' places.
+
+### A Rabelo on the Douro (rank 2486)
+
+* Guesses and notes: at 1861, the rocks; the Baron went down at Valeira, further up; at 1929, the cliff here is a bank; at 1991, the race is really down at Porto.
+
+### The Cathedral of Angra (rank 2487)
+
+* Guesses and notes: at 1650, the vegetable; at 1983, which tower fell, and the tents; the fire was in 1985.
+
+### The Vineyards of Pico (rank 2488)
+
+* Guesses and notes: at 1776, the Tsar's hearing, and the year; at 1857, the year the pictures shows; the louse came later; at 2004, that it's so you can find it.
+
+### The Giant's Causeway (rank 2489)
+
+* Guesses and notes: at 1739, where the painter sat; at 1877, the hat and the counting.
+
+### Durdle Door (rank 2490)
+
+* Guesses and notes: at 1833, she worked at Lyme Regis, 45 km west; that she came here is a guess.
+
+### Højerup Old Church, Stevns Klint (rank 2491)
+
+* Guesses and notes: at 1300, the skipper is a legend; at 1600, how near it was; at 1928, the month; the step is a legend; at 2014, the slice.
+
+### Møns Klint (rank 2492)
+
+* Guesses and notes: at 1991, its shape; at 2007, the trees standing up, and that it's gone again.
+
+### The Dog's Head, Calanche de Piana (rank 2493)
+
+* Guesses and notes: at 1776, the legend is told there, but isn't in the source; the flock; at 1983, the salt.
+
+### Monte San Giorgio, Meride (rank 2494)
+
+* Guesses and notes: at 1908, the smell, the spots, and the works being here; at 1929, where they dug; at 2012, the museum's look, and the fish.
+
+### Knudeklint, Fur (rank 2495)
+
+* Guesses and notes: at 1929, the bricks and the digging here; at 2026, its first week, and that it lies here.
+
+### Skageflå, Geirangerfjord (rank 2496)
+
+* Guesses and notes: at 1855, the ladder and the strings are stories told there, not in the sources read.
+
+### Skuleberget, the High Coast (rank 2497)
+
+* Guesses and notes: at 8000 BCE, two miles, the seal, and the year; at 1650, the rope, the cart and the pebbles.
+
+### The Flow Country, Forsinard (rank 2498)
+
+* Guesses and notes: at 1985, the singers; the source only says tax breaks; at 2017, the tower's shape and height.
+
+### The Sphinx, Jungfraujoch (rank 2499)
+
+* Guesses and notes: at 1908, the hut, and where the spoil came out; at 1937, the house's exact shape.
+
+### The Three Peaks of Lavaredo (rank 2500)
+
+* Guesses and notes: at 1916, the cold, and which holes; at 1933, how they slept; one source says two days and the other three.
+
+### The Great Falls of Gavarnie (rank 2501)
+
+* Guesses and notes: at 1843, the year and the horse; at 1997, the walls and the fall are drawn much smaller than they are; the gap itself isn't drawn.
+
+### Martin's Hole, Elm (rank 2502)
+
+* Guesses and notes: at 1450, sorry; the story has no date; at 2008, the beam as you see it.
+
+### Manpupuner (rank 2503)
+
+* Guesses and notes: at 1450, the drum and the reindeer; the story has no date; at 1995, the week.
+
+### The Cerkvenik Bridge, Škocjan Caves (rank 2504)
+
+* Guesses and notes: at 1890, the candles, and the ledge being just here; at 1963, how high it stood here; at 1986, the lights.
+
+### The Baradla Cave, Aggtelek (rank 2505)
+
+* Guesses and notes: at 5000 BCE, the pots, and where they sat; at 1825, the crawling and the lying down; at 1995, the concert.
+
+### Vjetrenica Cave (rank 2506)
+
+* Guesses and notes: at 77 CE, the sheep, and what he said; that it's this cave he meant is likely, not certain; at 2024, most, and the arms.
+
+### The Cave of King Tiberius (rank 2507)
+
+* Guesses and notes: at 400 BCE, the cups are from memory of what was dug up, and need a source; at 1944, the cow and the washing; at 2023, the leg.
+
+### A Shepherd's Hut, Madriu Valley (rank 2508)
+
+* Guesses and notes: at 1776, moving the lawn, and that this hut stood just here; at 2004, the asking.
+
+### A Reindeer Fence, Laponia (rank 2509)
+
+* Guesses and notes: at 1600, the sledge and the huts; at 1996, the fence is a made-up one.
+
+### Rothwald, the Wood Nobody Cut (rank 2510)
+
+* Guesses and notes: at 1689, the stone; at 2017, one sitting on another; the trees' heights.
+
+### The Bison of Białowieża (rank 2511)
+
+* Guesses and notes: at 1921, the man; the count is from 1923; at 1929, the hoping; at 1979, the feeding place.
+
+### Parnidis Dune, Nida (rank 2512)
+
+* Guesses and notes: at 1776, which houses; that it's this dune; at 1900, the year; the birds were sold as pigeons of the spit; at 2000, the apron needs a source.
+
+### Baikushev's Pine, Pirin (rank 2513)
+
+* The shapes are simplified.
+
+### A Levada, Madeira (rank 2514)
+
+* Guesses and notes: at 1600, which side; the year; at 1999, the ice as the reason; the drop is drawn smaller than it is.
+
+### The Whistlers of La Gomera (rank 2515)
+
+* Guesses and notes: at 1450, the goat and the half day; at 1999, the wooden rails; the two hills are nearer than they'd be.
+
+### Walking on the Wadden Sea (rank 2516)
+
+* Guesses and notes: at 1634, the farm; the worst of that night was further north and east; at 2009, the hut on legs, and the hours.
+
+### The Old Lighthouse, Sulina (rank 2517)
+
+* Guesses and notes: at 1870, how high it is, the flag and the keeper's house; at 1991, the garden.
+
+### The Pelicans of Srebarna (rank 2518)
+
+* Guesses and notes: at 1983, the year of the platform.
+
+### The Lynx of Doñana (rank 2519)
+
+* Guesses and notes: at 1600, the house is a made-up one, and so is the year; at 1994, the tree's being white.
+
+### The Bison of Mount Fisht (rank 2520)
+
+* Guesses and notes: at 1908, the box; the place he was caught isn't known here; at 1927, that it was on this meadow; at 1999, the greats; the mountain is drawn much smaller than it is.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

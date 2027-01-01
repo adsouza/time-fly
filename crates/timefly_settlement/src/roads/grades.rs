@@ -1432,7 +1432,7 @@ pub fn sidewalks_to_walls(source: &SettlementSource, survey: &mut Survey) {
     let spec = &source.grid.spec;
     let basis = spec.frame().basis();
     let steps_on_walk = |(x, z): (i32, i32)| {
-        let mid = (DVec2::new(f64::from(x), f64::from(z)) + 0.5) * crate::survey::CHUNK_M;
+        let mid = (DVec2::new(f64::from(x), f64::from(z)) + 0.5) * crate::survey_types::CHUNK_M;
         let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(mid.x, mid.y)));
         rowhouse_at(lat, lon) == Design::MarbleRowhouse
             && brownstone_share(lat, lon, spec.snapshot.date()) > 0.

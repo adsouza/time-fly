@@ -74,9 +74,12 @@ fn puff(age: f32, phase: f32, wind: Vec2) -> (Vec3, f32, f32) {
     (Vec3::new(along.x, up, along.y), size, thick)
 }
 
-/// The nearest smoking chimneys round `eye`.
-fn flues(tiles: &SettlementTiles, eye: DVec3, night: f32) -> Vec<Flue> {
-    let mut near: Vec<(f64, Flue)> = Vec::new();
+fn collect_tile_flues(
+    tile: &super::tiles::ShownTile,
+    eye: DVec3,
+    night: f32,
+    near: &mut Vec<(f64, Flue)>,
+) {
     let mut add = |mouth: DVec3, smoke: Smoke| {
         let d = mouth.distance(eye);
         if d < SMOKE_M && smoke.rises(night) {
@@ -84,22 +87,28 @@ fn flues(tiles: &SettlementTiles, eye: DVec3, night: f32) -> Vec<Flue> {
             near.push((d, Flue { mouth, phase }));
         }
     };
+    for (mouth, smoke) in (tile.layout.buildings.iter()).filter_map(|b| b.chimney_mouth()) {
+        add(mouth, smoke);
+    }
+    for (&(x, z), chunk) in tile.layout.survey.chunks.iter() {
+        let middle = (DVec2::new(f64::from(x), f64::from(z)) + 0.5) * CHUNK_M;
+        if (middle - eye.xz()).abs().max_element() > SMOKE_M + CHUNK_M {
+            continue;
+        }
+        for (mouth, smoke) in chunk.buildings.iter().filter_map(|s| s.chimney_mouth()) {
+            add(mouth, smoke);
+        }
+    }
+}
+
+/// The nearest smoking chimneys round `eye`.
+fn flues(tiles: &SettlementTiles, eye: DVec3, night: f32) -> Vec<Flue> {
+    let mut near: Vec<(f64, Flue)> = Vec::new();
     for (key, tile) in &tiles.shown {
         if key.distance_m(eye.xz()) > SMOKE_M + SITE_REACH_M {
             continue;
         }
-        for (mouth, smoke) in (tile.layout.buildings.iter()).filter_map(|b| b.chimney_mouth()) {
-            add(mouth, smoke);
-        }
-        for (&(x, z), chunk) in tile.layout.survey.chunks.iter() {
-            let middle = (DVec2::new(f64::from(x), f64::from(z)) + 0.5) * CHUNK_M;
-            if (middle - eye.xz()).abs().max_element() > SMOKE_M + CHUNK_M {
-                continue;
-            }
-            for (mouth, smoke) in chunk.buildings.iter().filter_map(|s| s.chimney_mouth()) {
-                add(mouth, smoke);
-            }
-        }
+        collect_tile_flues(tile, eye, night, &mut near);
     }
     near.sort_by(|a, b| a.0.total_cmp(&b.0));
     near.truncate(MOST);
@@ -273,5 +282,164 @@ mod tests {
         }
         // The farther chimney's come first, to be drawn under the nearer's.
         assert!(at[0][0] > 300.0 && at[at.len() - 1][0] < 20.0);
+    }
+
+    fn placed_with_chimney(
+        x: f64,
+        z: f64,
+        smoke: Smoke,
+    ) -> timefly_settlement::tile_types::PlacedBuilding {
+        use timefly_core::settlement::KitId;
+        use timefly_core::settlement::layout::OrientedRect;
+        use timefly_core::settlement::model::{Building, FormId, MaterialId};
+        use timefly_settlement::tile_types::{
+            Band, Chimney, Masonry, PlacedBuilding, PlatformFace,
+        };
+        PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [x, z],
+                    half: [3.0, 3.0],
+                    yaw: 0.0,
+                },
+                height_m: 8.0,
+                form: FormId(0),
+                material: MaterialId(0),
+            },
+            ground_m: 0.0,
+            seed: 0,
+            kit: KitId(0),
+            mesh: 0,
+            platform_base_m: None,
+            platform: PlatformFace::Walls,
+            temperate: false,
+            band: Band::Any,
+            block_offset: [0.0; 3],
+            chimney: Some(Chimney {
+                foot: [0.0, 8.0, 0.0],
+                half: [0.3, 0.3],
+                height_m: 2.0,
+                masonry: Masonry::Brick,
+                drawn: true,
+                smoke,
+            }),
+        }
+    }
+
+    #[test]
+    fn flues_and_draw_collect_update_and_despawn_smoke() {
+        use crate::settlement::scene_tests::{region, shown_tile};
+        use bevy::asset::AssetPlugin;
+        use timefly_core::terrain::LodSettings;
+        use timefly_settlement::chimneys::{Chimney, Mapped, Masonry};
+        use timefly_settlement::survey::{Chunk, Solid};
+        use timefly_settlement::tiles::{SettlementTileKey, TileLayout};
+
+        let mut tiles = SettlementTiles::default();
+        let near_key = SettlementTileKey::containing(DVec2::ZERO);
+        let far_key = SettlementTileKey::containing(DVec2::new(50_000.0, 0.0));
+        let mut near_layout = TileLayout::default();
+        near_layout
+            .buildings
+            .push(placed_with_chimney(5.0, 5.0, Smoke::Always));
+        near_layout
+            .buildings
+            .push(placed_with_chimney(8.0, 5.0, Smoke::InWinter));
+        near_layout
+            .buildings
+            .push(placed_with_chimney(SMOKE_M + 500.0, 0.0, Smoke::Always));
+        let mut near_chunk = Chunk::default();
+        near_chunk.buildings.push(
+            Solid::block_of(
+                [
+                    DVec2::new(10.0, 10.0),
+                    DVec2::new(10.0, 16.0),
+                    DVec2::new(16.0, 16.0),
+                    DVec2::new(16.0, 10.0),
+                ],
+                0.0,
+                10.0,
+                1,
+            )
+            .with_chimney(Mapped {
+                at: DVec2::new(12.0, 12.0),
+                yaw: 0.0,
+                chimney: Chimney {
+                    foot: [0.0, 10.0, 0.0],
+                    half: [0.3, 0.3],
+                    height_m: 2.0,
+                    masonry: Masonry::Brick,
+                    drawn: true,
+                    smoke: Smoke::Always,
+                },
+            }),
+        );
+        let chunks = std::sync::Arc::make_mut(&mut near_layout.survey.chunks);
+        chunks.insert((0, 0), near_chunk);
+        chunks.insert((500, 500), Chunk::default());
+
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>()
+            .init_resource::<Night>()
+            .add_systems(Update, draw);
+        let near_e = app.world_mut().spawn_empty().id();
+        let far_e = app.world_mut().spawn_empty().id();
+        tiles
+            .shown
+            .insert(near_key, shown_tile(near_key, near_e, near_layout));
+        tiles
+            .shown
+            .insert(far_key, shown_tile(far_key, far_e, TileLayout::default()));
+
+        let day = flues(&tiles, DVec3::ZERO, 0.0);
+        let night = flues(&tiles, DVec3::ZERO, 1.0);
+        assert!(night.len() > day.len());
+
+        // Missing PlantView -> nothing spawned.
+        app.insert_resource(tiles);
+        app.update();
+        let count_smoke = |world: &mut World| {
+            world
+                .query::<&Name>()
+                .iter(world)
+                .filter(|n| n.as_str() == "Chimney smoke")
+                .count()
+        };
+        assert_eq!(count_smoke(app.world_mut()), 0);
+
+        let grid = region(40.76, -73.99, 2026, |_, _| 0.0);
+        app.world_mut().spawn((
+            Camera3d::default(),
+            GlobalTransform::IDENTITY,
+            RenderLayers::layer(TERRAIN_LAYER),
+        ));
+        app.insert_resource(PlantView {
+            grid: grid.clone(),
+            camera_local_m: DVec3::ZERO,
+            heading: DVec2::NEG_Y,
+            settings: LodSettings::region(),
+        });
+        app.update();
+        assert_eq!(count_smoke(app.world_mut()), 1);
+
+        // Repeat tick updates mesh in place without spawning a second entity.
+        app.update();
+        assert_eq!(count_smoke(app.world_mut()), 1);
+
+        // Moving > LOOK_AGAIN_M re-runs flues and still keeps one smoke entity (or despawns when empty).
+        app.insert_resource(PlantView {
+            grid,
+            camera_local_m: DVec3::new(LOOK_AGAIN_M + 20.0, 0.0, 0.0),
+            heading: DVec2::NEG_Y,
+            settings: LodSettings::region(),
+        });
+        app.update();
+        assert_eq!(count_smoke(app.world_mut()), 1);
+
+        app.world_mut().remove_resource::<PlantView>();
+        app.update();
+        assert_eq!(count_smoke(app.world_mut()), 0);
     }
 }

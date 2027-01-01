@@ -1,51 +1,11 @@
 //! Animals of recent snapshots (the last 21,000 years). Their native ranges, which subdivide the
 //! game's broad biomes, are in `data/ecology/animals.json` ([`super::ranges`]).
+pub use super::kinds::Animal;
 use super::ranges;
 use crate::deep_time::YearsBp;
 use crate::ranges::any;
 use crate::{region::biome::BiomeClass, vegetation::continent::Continent};
 use Animal::*;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-pub enum Animal {
-    Dragon,
-    Panda,
-    Elephant,
-    Giraffe,
-    Rhino,
-    Zebra,
-    Moose,
-    Roo,
-    Tapir,
-    Peacock,
-    Grizzly,
-    Polar,
-    Penguin,
-    Gorilla,
-    Orangutan,
-    Walrus,
-    Tiger,
-    Lion,
-    Leopard,
-    Tortoise,
-    LandIguana,
-    MarineIguana,
-    Turtle,
-    Armadillo,
-    Ostrich,
-    Llama,
-    Dodo,
-    Python,
-    Boa,
-    GiantAnteater,
-    SnowLeopard,
-    Emu,
-    IcelandicHorse,
-    GilaMonster,
-    SunBear,
-    Perentie,
-    Tegu,
-}
 pub const ALL: &[Animal] = &[
     Dragon,
     Panda,

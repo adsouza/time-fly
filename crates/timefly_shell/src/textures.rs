@@ -147,9 +147,13 @@ pub fn ensure_kit_textures(images: &mut Assets<Image>) -> (Handle<Image>, Handle
 
 /// Ensures the shared kit texture arrays are registered on `app`. Idempotent.
 pub fn add_kit_textures(app: &mut App) {
+    add_kit_textures_mode(app, PAINTED_LATER);
+}
+
+fn add_kit_textures_mode(app: &mut App, painted_later: bool) {
     use timefly_settlement::textures::Surface;
     let missing = |images: &Assets<Image>| !images.contains(KIT_COLOUR_TEXTURES.id());
-    if PAINTED_LATER
+    if painted_later
         && app
             .world()
             .get_resource::<Assets<Image>>()
@@ -251,5 +255,60 @@ mod tests {
                 assert!(source.contains(&line), "{file}: {line}");
             }
         }
+    }
+
+    #[test]
+    fn add_kit_textures_covers_native_and_painted_later_modes() {
+        // Without Assets<Image>, no panic.
+        let mut bare = App::new();
+        add_kit_textures(&mut bare);
+
+        // Native mode populates both arrays idempotently.
+        let mut native = App::new();
+        native.init_resource::<Assets<Image>>();
+        add_kit_textures(&mut native);
+        assert!(
+            native
+                .world()
+                .resource::<Assets<Image>>()
+                .get(KIT_COLOUR_TEXTURES.id())
+                .is_some_and(|i| i.data.is_some())
+        );
+        assert!(
+            native
+                .world()
+                .resource::<Assets<Image>>()
+                .contains(KIT_NORMAL_TEXTURES.id())
+        );
+        add_kit_textures(&mut native);
+
+        // painted_later without RenderApp falls back to eager kit textures.
+        let mut fallback = App::new();
+        fallback.init_resource::<Assets<Image>>();
+        add_kit_textures_mode(&mut fallback, true);
+        assert!(
+            fallback
+                .world()
+                .resource::<Assets<Image>>()
+                .get(KIT_COLOUR_TEXTURES.id())
+                .is_some_and(|i| i.data.is_some())
+        );
+
+        // painted_later with RenderApp inserts blank arrays idempotently.
+        let mut web = App::new();
+        web.init_resource::<Assets<Image>>();
+        web.insert_sub_app(bevy::render::RenderApp, bevy::app::SubApp::new());
+        add_kit_textures_mode(&mut web, true);
+        let blank = web
+            .world()
+            .resource::<Assets<Image>>()
+            .get(KIT_COLOUR_TEXTURES.id())
+            .unwrap();
+        assert!(blank.data.is_none());
+        assert_eq!(
+            blank.texture_descriptor.size.depth_or_array_layers,
+            timefly_settlement::textures::Surface::ALL.len() as u32
+        );
+        add_kit_textures_mode(&mut web, true);
     }
 }

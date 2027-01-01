@@ -327,7 +327,7 @@ fn nearest_active_city(
     best.map(|(_, i)| i)
 }
 
-fn mark_nearest_landmarks(
+pub(super) fn mark_nearest_landmarks(
     active: &[(&super::recorded::RecordedCity, u32)],
     age: YearsBp,
     detailed: &mut [bool],
@@ -342,7 +342,7 @@ fn mark_nearest_landmarks(
     }
 }
 
-fn mark_nearest_canals(
+pub(super) fn mark_nearest_canals(
     active: &[(&super::recorded::RecordedCity, u32)],
     year: crate::deep_time::CalendarYear,
     detailed: &mut [bool],
@@ -374,7 +374,7 @@ fn cliff_village(age: YearsBp) -> Option<GeoDir> {
 }
 
 /// What marks a settlement at an instant.
-enum Evidence {
+pub(super) enum Evidence {
     Site(&'static DocumentedSite),
     Mapped(&'static super::ohm::DatedFootprint),
     CliffVillage(GeoDir),
@@ -383,7 +383,7 @@ enum Evidence {
 }
 
 impl Evidence {
-    fn centre(&self) -> GeoDir {
+    pub(super) fn centre(&self) -> GeoDir {
         match self {
             Evidence::Site(site) => site.centre,
             Evidence::Mapped(fp) => latlon_to_geo(fp.at[0], fp.at[1]),
@@ -394,7 +394,7 @@ impl Evidence {
 
     /// Cartographic priority only: an ordinary site scores zero, a documented city at least
     /// one, and a city with a population record its population at the requested age.
-    fn priority(&self) -> u32 {
+    pub(super) fn priority(&self) -> u32 {
         match self {
             Evidence::Site(site) => u32::from(site.city()),
             Evidence::Mapped(_) => 0,
@@ -407,7 +407,7 @@ impl Evidence {
 /// Every settlement with evidence at `age`: the one list the markers are made from. OHM
 /// polygons live outside the point catalogue, and recorded population series can also supply a
 /// centre during years when the archaeological gazetteers have no entry.
-fn evidence(age: YearsBp) -> impl Iterator<Item = Evidence> {
+pub(super) fn evidence(age: YearsBp) -> impl Iterator<Item = Evidence> {
     let year = age.date();
     let sites = shipped_sites()
         .iter()
@@ -427,50 +427,6 @@ fn evidence(age: YearsBp) -> impl Iterator<Item = Evidence> {
         .chain(mapped)
         .chain(cliff_village(age).map(Evidence::CliffVillage))
         .chain(cities)
-}
-
-/// Historical settlement markers with cartographic priority and high-fidelity status at `age`.
-pub fn historical_markers(age: YearsBp) -> Vec<HistoricalMarker> {
-    let year = age.date();
-    let found: Vec<Evidence> = evidence(age).collect();
-    let active: Vec<_> = found
-        .iter()
-        .filter_map(|e| match e {
-            Evidence::City(city, people) => Some((*city, *people)),
-            _ => None,
-        })
-        .collect();
-    let mut detailed_city: Vec<bool> = active
-        .iter()
-        .map(|&(city, _)| {
-            super::city::has_traced_wall_at(city, year)
-                || super::city::has_historic_quarter_at(year, city.lat_deg, city.lon_deg)
-                || super::city::badgir_chance(city.lat_deg, city.lon_deg, year) > 0.0
-        })
-        .collect();
-    mark_nearest_landmarks(&active, age, &mut detailed_city);
-    mark_nearest_canals(&active, age.year(), &mut detailed_city);
-    let mut detailed_city = detailed_city.into_iter();
-
-    found
-        .iter()
-        .map(|e| {
-            let walled = |lat, lon| super::city::standalone_traced_wall_holds(lat, lon, year);
-            HistoricalMarker {
-                centre: e.centre(),
-                priority: e.priority(),
-                detailed: match e {
-                    Evidence::Site(site) => {
-                        let (lat, lon) = crate::geo::geo_to_latlon(site.centre);
-                        site.city() || walled(lat, lon)
-                    }
-                    Evidence::Mapped(fp) => walled(fp.at[0], fp.at[1]),
-                    Evidence::CliffVillage(_) => true,
-                    Evidence::City(..) => detailed_city.next().unwrap_or(false),
-                },
-            }
-        })
-        .collect()
 }
 
 /// Centres with settlement evidence at this instant, for the historical flight markers.

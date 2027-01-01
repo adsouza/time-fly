@@ -29,7 +29,7 @@ use super::{CYCLE_TRACK_M, Ground, Piece, turn, yaw};
 use crate::street_signs::Stand;
 use crate::street_signs::corners::{Corner, Crossing};
 use crate::street_signs::seat::{BlockEdge, by_square, corner_houses, stands};
-use crate::survey::{Chunk, Survey};
+use crate::survey_types::{Chunk, Survey};
 use crate::tile_types::{PlacedBuilding, SettlementSource};
 use crate::troughs::HORSE_REACH_M;
 
@@ -49,15 +49,7 @@ const SALT_CORNER: u32 = 0xB145_0001;
 const SALT_SIDE: u32 = 0xB145_0002;
 const SALT_PAIR: u32 = 0xB145_0003;
 
-/// A bin with its foot at `at`, its opening toward `facing` (yaw).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StreetBin {
-    pub at: Vec3,
-    pub facing: f32,
-    pub bin: Bin,
-    pub paint: BinPaint,
-    pub recycling: bool,
-}
+pub use crate::survey_types::StreetBin;
 
 fn flat(p: Vec3) -> DVec2 {
     DVec2::new(f64::from(p.x), f64::from(p.z))

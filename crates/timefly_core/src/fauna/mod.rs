@@ -16,6 +16,7 @@ pub mod ducks;
 pub mod great_herds;
 pub mod haulouts;
 pub mod hippos;
+pub mod kinds;
 pub mod modern;
 pub mod monkeys;
 pub mod paddocks;

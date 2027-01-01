@@ -1766,6 +1766,77 @@ Holy Cross in Rauma, Petäjävesi's old church, Verla, Sammallahdenmäki, the sa
 models are in
 [`world/norden/`](../../crates/timefly_landmarks_frangistan/src/world/norden/mod.rs).
 
+**English cathedrals, houses and islands of Britain and Ireland (ranks 2353 to 2356 and 2398 to 2404)** is the
+eighty-eighth group: Canterbury Cathedral; Durham Cathedral; Fountains Abbey; Blenheim Palace; The Great Pagoda, Kew;
+The Royal Crescent, Bath; Edinburgh Castle; The Lovell Telescope, Jodrell Bank; The Ring of Brodgar; Skellig Michael;
+and Village Bay, St Kilda. All eleven are in one module. The models are in
+[`world/albion/`](../../crates/timefly_landmarks_frangistan/src/world/albion/mod.rs).
+
+**Works and mills of Wales, England and Scotland (ranks 2405 to 2413)** is the eighty-ninth group: Conwy Castle;
+Pontcysyllte Aqueduct; The Iron Bridge; Big Pit, Blaenavon; The Crowns, Botallack; Salts Mill, Saltaire; Cromford
+Mill; New Lanark; and Hill Top, Near Sawrey. All nine are in one module. The models are in
+[`world/mills/`](../../crates/timefly_landmarks_frangistan/src/world/mills/mod.rs).
+
+**Towns, villas and factories of northern Italy (ranks 2414 to 2425)** is the ninetieth group: Modena Cathedral; The
+Two Towers, Bologna; The Lanterna, Genoa; The Este Castle, Ferrara; The Castle of St George, Mantua; La Rotonda,
+Vicenza; Stupinigi; The Scrovegni Chapel, Padua; The Botanical Garden, Padua; Santa Maria delle Grazie, Milan; Crespi
+d'Adda; and Talponia, Ivrea. All twelve are in one module. The models are in
+[`world/portico/`](../../crates/timefly_landmarks_frangistan/src/world/portico/mod.rs).
+
+**Hill towns, villas and theatres of central Italy (ranks 2426 to 2437)** is the ninety-first group: San Gimignano;
+Pienza; St Francis at Assisi; The Ducal Palace, Urbino; The Medici Villa at Poggio a Caiano; The Chapel of Vitaleta,
+Val d'Orcia; The Teatro della Concordia, Umbria; The Sacred Mountain of Varallo; Grinzane Cavour; The Villa d'Este,
+Tivoli; Vernazza; and The Mill of the Croda, Prosecco Hills. All twelve are in one module. The models are in
+[`world/chianti/`](../../crates/timefly_landmarks_frangistan/src/world/chianti/mod.rs).
+
+**Palaces, temples and caves of southern Italy (ranks 2438 to 2445)** is the ninety-second group: The Royal Palace of
+Caserta; Noto Cathedral; Amalfi Cathedral; The Temple of Hera, Paestum; St John of the Hermits, Palermo; The Sassi of
+Matera; Castel del Monte; and The Trulli of Alberobello. All eight are in one module. The models are in
+[`world/mezzo/`](../../crates/timefly_landmarks_frangistan/src/world/mezzo/mod.rs).
+
+**Castile, the Way of St James and the north of Spain (ranks 2446 to 2457)** is the ninety-third group: El Escorial;
+Burgos Cathedral; The House of Shells, Salamanca; The Hanging Houses of Cuenca; The University of Alcalá; The Royal
+Palace of Aranjuez; Santiago de Compostela Cathedral; Puente la Reina; Santa María del Naranco; The Tower of Hercules;
+San Millán de Suso; and Sant Climent de Taüll. All twelve are in one module. The models are in
+[`world/castile/`](../../crates/timefly_landmarks_frangistan/src/world/castile/mod.rs).
+
+**Towers, palaces and tombs of southern and eastern Spain (ranks 2458 to 2469)** is the ninety-fourth group: La
+Giralda, Seville; The Tower of San Martín, Teruel; The Tower of Bujaco, Cáceres; La Llotja de la Seda, Valencia;
+Medina Azahara; Poblet Monastery; The Monastery of Guadalupe; The Chapel of El Salvador, Úbeda; The Dolmen of Menga;
+The Naveta d'Es Tudons; The Imperial Palm, Elche; and The Bullring of Almadén. All twelve are in one module. The
+models are in
+[`world/olive/`](../../crates/timefly_landmarks_frangistan/src/world/olive/mod.rs).
+
+**Caves, painted rocks and island towns of Spain (ranks 2470 to 2473 and 2475 to 2477)** is the ninety-fifth group: The
+Cave of Altamira; The Railway Cutting, Atapuerca; The Dancers of El Cogul; Risco Caído; La Concepción, La Laguna; Dalt
+Vila, Ibiza; and The Torre des Verger, Mallorca. All seven are in one module. The group also surveys the town round
+Gorham's Cave, Gibraltar, whose model came with the archaic hominin caves (rank 2397). The models are in
+[`world/cueva/`](../../crates/timefly_landmarks_frangistan/src/world/cueva/mod.rs).
+
+**Monasteries, castles and vineyards of Portugal (ranks 2478 to 2488)** is the ninety-sixth group: The Monastery of
+Batalha; The Convent of Christ, Tomar; The Monastery of Alcobaça; The Palace of Mafra; Bom Jesus do Monte, Braga; The
+Roman Temple, Évora; Guimarães Castle; The Amoreira Aqueduct, Elvas; A Rabelo on the Douro; The Cathedral of Angra;
+and The Vineyards of Pico. All eleven are in one module. The models are in
+[`world/azulejo/`](../../crates/timefly_landmarks_frangistan/src/world/azulejo/mod.rs).
+
+**Cliffs, rocks and bogs from Ireland to Corsica (ranks 2489 to 2498)** is the ninety-seventh group: The Giant's
+Causeway; Durdle Door; Højerup Old Church, Stevns Klint; Møns Klint; The Dog's Head, Calanche de Piana; Monte San
+Giorgio, Meride; Knudeklint, Fur; Skageflå, Geirangerfjord; Skuleberget, the High Coast; and The Flow Country,
+Forsinard. All ten are in one module. The models are in
+[`world/klint/`](../../crates/timefly_landmarks_frangistan/src/world/klint/mod.rs).
+
+**Peaks, falls and caves from the Jungfrau to Lapland (ranks 2499 to 2509)** is the ninety-eighth group: The Sphinx,
+Jungfraujoch; The Three Peaks of Lavaredo; The Great Falls of Gavarnie; Martin's Hole, Elm; Manpupuner; The Cerkvenik
+Bridge, Škocjan Caves; The Baradla Cave, Aggtelek; Vjetrenica Cave; The Cave of King Tiberius; A Shepherd's Hut,
+Madriu Valley; and A Reindeer Fence, Laponia. All eleven are in one module. The models are in
+[`world/scree/`](../../crates/timefly_landmarks_frangistan/src/world/scree/mod.rs).
+
+**Old woods, dunes and wetlands of Europe (ranks 2510 to 2520)** is the ninety-ninth group: Rothwald, the Wood Nobody
+Cut; The Bison of Białowieża; Parnidis Dune, Nida; Baikushev's Pine, Pirin; A Levada, Madeira; The Whistlers of La
+Gomera; Walking on the Wadden Sea; The Old Lighthouse, Sulina; The Pelicans of Srebarna; The Lynx of Doñana; and The
+Bison of Mount Fisht. All eleven are in one module. The models are in
+[`world/fern/`](../../crates/timefly_landmarks_frangistan/src/world/fern/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

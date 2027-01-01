@@ -1060,22 +1060,38 @@ struct School {
 const WALK_LAID_M: f64 = 300.;
 
 impl School {
-    /// Lays the walk of the nearest animal that is due one, once the trees round it have been
-    /// placed. It sets out from where it has been lying.
-    fn lay_walks(&mut self, view: &PlantView, tiles: &PlantTiles, now: f64) {
+    fn lay_walks_with(
+        &mut self,
+        view: &PlantView,
+        now: f64,
+        trees_known: impl Fn(DVec2) -> bool,
+        solids: impl Fn(DVec2, f64) -> Vec<(DVec2, f64)>,
+    ) {
         let eye = view.camera_local_m.xz();
-        let due = self.encounters.iter().find(|e| {
-            e.gait().is_some()
-                && !self.walks.contains_key(&e.seed)
+        let due = self.encounters.iter().find_map(|e| {
+            let gait = e.gait()?;
+            (!self.walks.contains_key(&e.seed)
                 && e.centre.distance(eye) < WALK_LAID_M
-                && walkers::trees_known(tiles, &view.grid, e.centre)
+                && trees_known(e.centre))
+            .then_some((e, gait))
         });
-        if let Some((e, gait)) = due.and_then(|e| Some((e, e.gait()?))) {
-            let solids = walkers::solids(tiles, e.centre, gait.reach_m);
-            let clear = |p: DVec2| solids.iter().all(|(at, r)| p.distance(*at) > r + 0.45);
+        if let Some((e, gait)) = due {
+            let near = solids(e.centre, gait.reach_m);
+            let clear = |p: DVec2| near.iter().all(|(at, r)| p.distance(*at) > r + 0.45);
             let walk = e.walk(&view.grid, &view.settings, clear);
             self.walks.insert(e.seed, walk.map(|w| (w, now)));
         }
+    }
+
+    /// Lays the walk of the nearest animal that is due one, once the trees round it have been
+    /// placed. It sets out from where it has been lying.
+    fn lay_walks(&mut self, view: &PlantView, tiles: &PlantTiles, now: f64) {
+        self.lay_walks_with(
+            view,
+            now,
+            |p| walkers::trees_known(tiles, &view.grid, p),
+            |p, r| walkers::solids(tiles, p, r),
+        );
     }
 
     /// Where the encounter `e` is on `grid` at `now` (s).
@@ -1718,5 +1734,55 @@ mod tests {
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
+    }
+
+    #[test]
+    fn lay_walks_skips_ineligible_and_lays_for_near_walker() {
+        use timefly_core::maritime::wildlife::Encounter;
+        let view = super::super::bank(0.0, 0.08, false);
+        let mut school = School {
+            encounters: vec![
+                Encounter {
+                    animal: Animal::Dolphin,
+                    member: 0,
+                    centre: DVec2::ZERO,
+                    seed: 1,
+                    raised_m: 0.0,
+                },
+                Encounter {
+                    animal: Animal::Crocodile,
+                    member: 0,
+                    centre: DVec2::new(WALK_LAID_M + 50.0, 0.0),
+                    seed: 2,
+                    raised_m: 0.0,
+                },
+                Encounter {
+                    animal: Animal::Crocodile,
+                    member: 0,
+                    centre: DVec2::new(20.0, 0.0),
+                    seed: 3,
+                    raised_m: 0.0,
+                },
+            ],
+            ..Default::default()
+        };
+        // Calling lay_walks with empty PlantTiles hits the real delegate safely.
+        school.lay_walks(&view, &PlantTiles::default(), 0.0);
+        // With trees_known = false, nothing is laid.
+        school.lay_walks_with(&view, 1.0, |_| false, |_, _| Vec::new());
+        assert!(school.walks.is_empty());
+        // With trees_known = true and a solid obstacle, lays a walk for seed 3.
+        school.lay_walks_with(
+            &view,
+            2.0,
+            |_| true,
+            |p, _| vec![(p + DVec2::new(5.0, 0.0), 1.0)],
+        );
+        assert!(school.walks.contains_key(&3));
+        assert!(!school.walks.contains_key(&1));
+        assert!(!school.walks.contains_key(&2));
+        // Second call skips the already-laid seed.
+        school.lay_walks_with(&view, 9.0, |_| true, |_, _| Vec::new());
+        assert_eq!(school.walks.len(), 1);
     }
 }

@@ -166,7 +166,20 @@ use std::sync::LazyLock;
 /// Round the Baltic and in Greenland: 1858–1869.
 /// In Sweden: 1870–1879.
 /// In Norway, Finland and Iceland: 1880–1891.
-pub const MAX_RANK: u32 = 2400;
+/// Archaic hominin caves: 2394–2397.
+/// English cathedrals, houses and islands of Britain and Ireland: 2353–2356 and 2398–2404.
+/// Works and mills of Wales, England and Scotland: 2405–2413.
+/// Towns, villas and factories of northern Italy: 2414–2425.
+/// Hill towns, villas and theatres of central Italy: 2426–2437.
+/// Palaces, temples and caves of southern Italy: 2438–2445.
+/// Castile, the Way of St James and the north of Spain: 2446–2457.
+/// Towers, palaces and tombs of southern and eastern Spain: 2458–2469.
+/// Caves, painted rocks and island towns of Spain: 2470–2473 and 2475–2477.
+/// Monasteries, castles and vineyards of Portugal: 2478–2488.
+/// Cliffs, rocks and bogs from Ireland to Corsica: 2489–2498.
+/// Peaks, falls and caves from the Jungfrau to Lapland: 2499–2509.
+/// Old woods, dunes and wetlands of Europe: 2510–2520.
+pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
@@ -176,10 +189,9 @@ pub fn detailed_rank(rank: u32) -> bool {
     matches!(rank, 1..=83 | 96..=103)
 }
 
-/// The oldest calendar year a stage may start in: positions stay in modern coordinates, which
-/// hold to 26 ka ([`crate::region::fine_relief::FINE_RELIEF_MAX_YEARS`]), which takes in the
-/// ice-age stop at 21 ka for the oldest rock art.
-pub const OLDEST_YEAR: CalendarYear = match CalendarYear::from_chronology(-23974) {
+/// The oldest calendar year a stage may start in: widened to 315 ka so Paleolithic hominin caves
+/// (Denisova, Liang Bua, Carmel, Shanidar, Gorham's, Kaldar) stand in their inhabited eras.
+pub const OLDEST_YEAR: CalendarYear = match CalendarYear::from_chronology(-315000) {
     Some(year) => year,
     None => unreachable!(),
 };
@@ -730,7 +742,7 @@ impl Relief {
 fn check_stages(stages: &[Stage]) -> Result<(), &'static str> {
     for (i, s) in stages.iter().enumerate() {
         if s.from < OLDEST_YEAR {
-            return Err("a stage starts before 26 ka");
+            return Err("a stage starts before 315 ka");
         }
         if s.from > CalendarYear::PRESENT {
             return Err("a stage starts after the present");

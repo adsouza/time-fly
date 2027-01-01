@@ -12,6 +12,7 @@
 //! Some companies have a model of their own: bathers ([`bathers`], [`bathing`]), the caulkers of
 //! ships ([`caulkers`]) and children on swings ([`swings`]).
 mod baby;
+pub mod band;
 pub mod bathers;
 pub mod bathing;
 mod beard;
@@ -42,6 +43,7 @@ pub use look::{
     TONE_COUNT, roll,
 };
 pub use paint::{Layers, Logo, Rgb, Surface, mix};
+pub use timefly_core::culture::hominins::Hominin;
 
 use bevy_math::prelude::*;
 use bevy_mesh::Mesh;

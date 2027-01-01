@@ -12,8 +12,8 @@ use timefly_wording::street_signs::has_canvas_canopies;
 
 use super::dice;
 use super::walls::{Outline, Wall};
-use crate::street_detail::Piece;
 use crate::street_kit::{Ground, turn, yaw};
+use crate::survey_types::Piece;
 
 /// The least height (m) of a building with one: some seven floors.
 const TALL_M: f32 = 22.0;
@@ -41,14 +41,7 @@ const LIT: [u8; 3] = [250, 238, 204];
 const DOOR: [u8; 3] = [70, 86, 92];
 const FRAME: [u8; 3] = [44, 46, 50];
 
-/// What an awning is made of.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum Make {
-    /// Canvas over a frame, in one of [`CANVAS`]'s colours.
-    Canvas(u8),
-    /// A flat roof of metal with lights along its edge.
-    Marquee,
-}
+pub use crate::survey_types::{Canopy, CanopyMake as Make};
 
 impl Make {
     pub fn all() -> impl Iterator<Item = Self> {
@@ -56,16 +49,6 @@ impl Make {
             .map(Self::Canvas)
             .chain([Self::Marquee])
     }
-}
-
-/// An awning over the door at `at`, on the wall that faces `facing` (yaw).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Canopy {
-    pub at: Vec3,
-    pub facing: f32,
-    pub width: f32,
-    pub depth: f32,
-    pub make: Make,
 }
 
 impl Canopy {

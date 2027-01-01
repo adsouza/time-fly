@@ -33,7 +33,6 @@ north, each west to east. Cell (i, j) of the tile at (south, west) is centred at
 
 import json
 import os
-import pickle
 import struct
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -89,9 +88,10 @@ def scan_file(key):
 
 @traced
 def fetch_group(key, group, path):
-    """One row group's mangrove polygons as WKB, pickled at `path`."""
+    """One row group's mangrove polygons as WKB, cached as tagged JSON at `path`."""
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
+    from timefly_bake.cache import save_cache
 
     if os.path.exists(path):
         return path
@@ -99,15 +99,15 @@ def fetch_group(key, group, path):
     t = f.read_row_group(group, columns=["subtype", "geometry"])
     t = t.filter(pc.equal(t.column("subtype"), "mangrove"))
     rows = t.column("geometry").to_pylist()
-    with open(path + ".tmp", "wb") as out:
-        pickle.dump(rows, out)
-    os.rename(path + ".tmp", path)
+    save_cache(path, rows)
     return path
 
 
 @traced
 def mangrove_polygons(cache, release=RELEASE, workers=8):
     """Every mangrove polygon of the release (shapely), scanning and fetching into `cache`."""
+    from timefly_bake.cache import load_cache
+
     os.makedirs(os.path.join(cache, "raw"), exist_ok=True)
     scan_path = os.path.join(cache, f"scan-{release}.json")
     if os.path.exists(scan_path):
@@ -120,7 +120,7 @@ def mangrove_polygons(cache, release=RELEASE, workers=8):
         with open(scan_path, "w") as f:
             json.dump(scan, f)
     jobs = [
-        (key, g, os.path.join(cache, "raw", f"{key.split('/')[-1][:10]}-{g:04d}.pkl"))
+        (key, g, os.path.join(cache, "raw", f"{key.split('/')[-1][:10]}-{g:04d}.json"))
         for key, groups in sorted(scan.items())
         for g, *_ in groups
     ]
@@ -128,8 +128,7 @@ def mangrove_polygons(cache, release=RELEASE, workers=8):
         paths = list(ex.map(lambda j: fetch_group(*j), jobs))
     out = []
     for path in paths:
-        with open(path, "rb") as f:
-            rows = pickle.load(f)
+        rows = load_cache(path)
         for wkb in rows:
             # The fetch of a first draft kept the sources beside the geometry.
             g = shapely.from_wkb(wkb[0] if isinstance(wkb, tuple) else wkb)

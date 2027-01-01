@@ -7,17 +7,8 @@
 use crate::prelude::*;
 
 use super::doors::{Door, Lamp, distance_to_rooms};
+pub use super::models::WayIn;
 use super::models::{Collider, Model};
-
-/// An entrance from outside: a doorway, or the open end of a hall that has no doors.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct WayIn {
-    /// Its middle (`x`, `z`), and the unit vector in through it.
-    pub at: Vec2,
-    pub inward: Vec2,
-    /// Its foot and head (m).
-    pub y: [f32; 2],
-}
 
 impl WayIn {
     fn middle(&self) -> Vec3 {

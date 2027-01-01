@@ -195,6 +195,19 @@ fn new_zealand_empty_before_1280_ce() {
 }
 
 #[test]
+fn africa_inhabited_at_1ma_but_not_3ma() {
+    let olduvai = latlon_to_geo(-2.99, 35.35);
+    assert_eq!(
+        arrival().inhabited(olduvai, YearsBp(1_000_000.0)),
+        Some(true)
+    );
+    assert_eq!(
+        arrival().inhabited(olduvai, YearsBp(3_000_000.0)),
+        Some(false)
+    );
+}
+
+#[test]
 fn the_open_ocean_and_antarctica_are_unknown() {
     for (lat, lon) in [(-45.0, -20.0), (0.0, -140.0), (-80.0, 0.0)] {
         assert_eq!(

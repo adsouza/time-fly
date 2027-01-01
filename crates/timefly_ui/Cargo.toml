@@ -11,7 +11,6 @@ webgl = ["timefly_shell/webgl"]
 
 [dependencies]
 timefly_shell = { path = "../timefly_shell" }
-timefly_settlement_scene = { path = "../timefly_settlement_scene" }
 timefly_materials = { path = "../timefly_materials" }
 timefly_core = { path = "../timefly_core" }
 timefly_flow = { path = "../timefly_flow" }

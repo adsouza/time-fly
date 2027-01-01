@@ -15,7 +15,7 @@ use crate::settlement::layout::{
     Building, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED, MATERIAL_STONE, MaterialId,
     OrientedRect,
 };
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 
 /// First calendar year CE elevated wooden rooftop tanks and steel municipal water towers appear.
 pub const WATER_TOWERS_FROM_CE: YearCe = YearCe(1880.0);

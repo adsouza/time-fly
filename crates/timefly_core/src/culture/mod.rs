@@ -24,6 +24,7 @@ pub mod epochs;
 mod eras;
 mod gaps;
 mod homelands;
+pub mod hominins;
 mod isles;
 pub mod kites;
 mod occupations;
@@ -51,6 +52,7 @@ pub use captions::{
 };
 pub use entries::{Chronology, ChronologyError, Convention, Entry, EntryId, EntryKind};
 pub use epochs::{EPOCHS, Epoch, epoch_at, epoch_caption};
+pub use hominins::Hominin;
 pub use regions::{Region, RegionError, RegionId, Regions, SphericalPolygon};
 pub use territories::province_names;
 

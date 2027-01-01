@@ -436,3 +436,52 @@ fn fronts(
     parts.place(axes, Finish::Matte, trim, &frames);
     parts.place(axes, Finish::Gloss, GLASS, &panes);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use timefly_core::geo::GeoDir;
+
+    fn build_house(look: HouseLook, size_m: [f64; 2]) -> (Parts, Vec<Obstacle>) {
+        let mut parts = Parts::default();
+        let mut obstacles = Vec::new();
+        let axes = Axes {
+            at: Vec2::ZERO,
+            ahead: Vec2::X,
+        };
+        let spec = House {
+            at: GeoDir(bevy_math::DVec3::X),
+            heading_deg: 0.0,
+            size_m,
+            look,
+        };
+        house(&mut parts, &mut obstacles, &axes, &spec, 2.5, &[-4.0, 4.0]);
+        (parts, obstacles)
+    }
+
+    fn glass_vertices(parts: &Parts) -> usize {
+        parts
+            .meshes()
+            .into_iter()
+            .filter(|(f, _)| *f == Finish::Gloss)
+            .map(|(_, m)| m.count_vertices())
+            .sum()
+    }
+
+    #[test]
+    fn house_and_fronts_build_shed_timber_and_terminal() {
+        let (shed_parts, shed_obs) = build_house(HouseLook::Shed, [14.0, 8.0]);
+        assert_eq!(shed_obs.len(), 1);
+        assert_eq!(glass_vertices(&shed_parts), 0);
+
+        let (timber_parts, timber_obs) = build_house(HouseLook::Timber, [22.0, 12.0]);
+        assert_eq!(timber_obs.len(), 2);
+        let timber_glass = glass_vertices(&timber_parts);
+        assert!(timber_glass > 0);
+
+        let (term_parts, term_obs) = build_house(HouseLook::Terminal, [36.0, 16.0]);
+        assert_eq!(term_obs.len(), 2);
+        let term_glass = glass_vertices(&term_parts);
+        assert!(term_glass > timber_glass, "{term_glass} <= {timber_glass}");
+    }
+}

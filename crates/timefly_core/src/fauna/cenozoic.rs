@@ -1,63 +1,12 @@
 //! Representative fossil assemblages for the Cenozoic stops (50 Ma to the last glacial). The
 //! continent follows the crust; the table's boxes (`data/ecology/animals.json`) subdivide it
 //! into broad ranges, not fossil localities.
+pub use super::kinds::Species;
 use super::ranges;
 use crate::deep_time::YearsBp;
 use crate::region::biome::BiomeClass;
 use crate::vegetation::continent::Continent;
 use Species::*;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
-pub enum Species {
-    Gastornis,
-    Megacerops,
-    Daeodon,
-    Moropus,
-    Deinotherium,
-    GroundSloth,
-    TerrorBird,
-    EarlyMammoth,
-    SteppeMammoth,
-    StraightTusk,
-    GiantDeer,
-    Woolly,
-    Rhino,
-    CaveLion,
-    Diprotodon,
-    Kangaroo,
-    Smilodon,
-    Glyptodont,
-    Aurochs,
-    Bison,
-    Mastodon,
-    Columbian,
-    CaveBear,
-    Buffalo,
-    MarsupialLion,
-    Megalania,
-    Uintatherium,
-    Coryphodon,
-    Numidotherium,
-    Carodnia,
-    Notiolofos,
-    GiantRhino,
-    Embolotherium,
-    Arsinoitherium,
-    Palaeotherium,
-    Astrapothere,
-    Gomphotherium,
-    Stegodon,
-    Dromornis,
-    Moa,
-    ElephantBird,
-    Elasmotherium,
-    Yak,
-    Muskox,
-    MammothBones,
-    HornedBones,
-    BirdBones,
-    CatBones,
-}
 pub const ALL: &[Species] = &[
     Gastornis,
     Megacerops,

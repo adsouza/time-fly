@@ -26,7 +26,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import pickle
 import re
 import struct
 import sys
@@ -210,11 +209,11 @@ def _parts(g):
 
 
 def _load_data(cache: Path | None):
-    if cache and (cache / "suzhou_water.pkl").exists() and (cache / "suzhou_walls.pkl").exists():
-        with open(cache / "suzhou_water.pkl", "rb") as fh:
-            water = pickle.load(fh)
-        with open(cache / "suzhou_walls.pkl", "rb") as fh:
-            walls = pickle.load(fh)
+    from timefly_bake.cache import load_cache, save_cache
+
+    if cache and (cache / "suzhou_water.json").exists() and (cache / "suzhou_walls.json").exists():
+        water = load_cache(cache / "suzhou_water.json")
+        walls = load_cache(cache / "suzhou_walls.json")
         return water, walls
     water = made.overture("base", "water", ["names", "class", "subtype", "geometry"], BOX)
     infra = made.overture(
@@ -222,11 +221,8 @@ def _load_data(cache: Path | None):
     )
     walls = [r for r in infra if r.get("class") == "city_wall"]
     if cache:
-        cache.mkdir(parents=True, exist_ok=True)
-        with open(cache / "suzhou_water.pkl", "wb") as fh:
-            pickle.dump(water, fh)
-        with open(cache / "suzhou_walls.pkl", "wb") as fh:
-            pickle.dump(walls, fh)
+        save_cache(cache / "suzhou_water.json", water)
+        save_cache(cache / "suzhou_walls.json", walls)
     return water, walls
 
 

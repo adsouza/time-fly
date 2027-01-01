@@ -1,6 +1,5 @@
 //! In-game UI plugin suite.
 
-pub(crate) use timefly_settlement_scene::settlement;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use timefly_shell::usage;
 #[cfg(target_arch = "wasm32")]

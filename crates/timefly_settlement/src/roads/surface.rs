@@ -3,8 +3,8 @@
 use std::collections::HashMap;
 
 use crate::prelude::*;
-use crate::street_detail::Piece;
-use crate::survey::Chunk;
+use crate::survey_types::Chunk;
+use crate::survey_types::Piece;
 use timefly_core::lookup::examined;
 
 /// The side (m) of the squares the strips are filed under.

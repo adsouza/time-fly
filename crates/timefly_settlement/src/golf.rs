@@ -14,8 +14,8 @@ use timefly_core::settlement::sites::drawn_water;
 use timefly_core::terrain::drawn_ground_m;
 
 use crate::reach::SITE_REACH_M;
-use crate::street_detail::Piece;
-use crate::survey::Survey;
+use crate::survey_types::Piece;
+use crate::survey_types::Survey;
 use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 /// How far (m) past a course's mown ground and hazards trees and crops keep off.
@@ -154,8 +154,10 @@ mod tests {
     }
 
     fn laid(source: &SettlementSource, key: SettlementTileKey, courses: &[Course]) -> Survey {
-        let mut survey = Survey::default();
-        survey.detail = TileDetail::Street;
+        let mut survey = Survey {
+            detail: TileDetail::Street,
+            ..Default::default()
+        };
         lay(source, key, &mut survey, courses);
         survey
     }
@@ -220,8 +222,10 @@ mod tests {
             (near[0] - Vec3::new(704., 30., 1_000.)).length() < 3.,
             "{near:?}"
         );
-        let mut survey = Survey::default();
-        survey.detail = TileDetail::Chunks;
+        let mut survey = Survey {
+            detail: TileDetail::Chunks,
+            ..Default::default()
+        };
         lay(&source, KEY, &mut survey, &hole(1990));
         assert!(flags(&survey).is_empty());
         let old = flat_source_in(0., 0., 30., CalendarYear(1600));

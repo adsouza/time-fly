@@ -9,7 +9,7 @@
 use super::*;
 use timefly_core::settlement::city::street_detail::{KERB_M, Style};
 
-use crate::frontages::StreetFrontages;
+use crate::survey_types::StreetFrontages;
 use street_detail::{MARK_RISE, PAINT, PAINT_RISE, Piece, lane_paint, paint_at, symbols, v3};
 
 /// The width (m) of a path for both directions, and of a one-way track.

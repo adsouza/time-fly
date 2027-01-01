@@ -1,12 +1,9 @@
 //! Terrain paint from the dated OHM cap triangles and skyline footprints used by the meshes.
 //! A 12 m survey cell holds sixteen 3 m roof samples. Only occupied 192 m pages are uploaded.
-use timefly_core::cell_map::{CellMap, CellSet};
-
 use crate::prelude::*;
 use timefly_core::region::land_cover::Cover;
 use timefly_core::settlement::city::survey::MAPPED_CELL_M;
 
-const PAGE: i32 = 16;
 const SAMPLES: i32 = 4;
 const MAPPED: u32 = 1 << 28;
 // Measured skyline pieces share an entity pool. Keep their projected roofs at all distances
@@ -19,45 +16,7 @@ const POOLED: u32 = 1 << 29;
 const PAVED: u32 = 1 << 30;
 const PAVED_REACH: i32 = 2;
 const PAVED_ROOF_SHARE: f64 = 0.3;
-pub type PageKey = (i32, i32);
-pub type Page = [u32; (PAGE * PAGE) as usize];
-
-#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
-pub struct RoofPages {
-    #[serde(with = "packed_pages")]
-    pub pages: CellMap<PageKey, Box<Page>>,
-    // Only a directory flag per 192 m page. Streets need no roof samples
-    // and must not claim a roof cell or evict crops from open countryside.
-    streets: CellSet<PageKey>,
-}
-
-/// [`RoofPages::pages`] as a list: serde has no arrays as long as a [`Page`].
-mod packed_pages {
-    use super::{CellMap, Page, PageKey};
-    use serde::{Deserialize, Deserializer, Serializer, de::Error};
-
-    pub fn serialize<S: Serializer>(
-        pages: &CellMap<PageKey, Box<Page>>,
-        s: S,
-    ) -> Result<S::Ok, S::Error> {
-        s.collect_seq(pages.iter().map(|(key, page)| (key, page.as_slice())))
-    }
-
-    pub fn deserialize<'de, D: Deserializer<'de>>(
-        d: D,
-    ) -> Result<CellMap<PageKey, Box<Page>>, D::Error> {
-        Vec::<(PageKey, Vec<u32>)>::deserialize(d)?
-            .into_iter()
-            .map(|(key, page)| {
-                let page = page
-                    .into_boxed_slice()
-                    .try_into()
-                    .map_err(|_| D::Error::custom("a roof page's length"))?;
-                Ok((key, page))
-            })
-            .collect()
-    }
-}
+pub use crate::survey_types::{Page, PageKey, ROOF_PAGE as PAGE, RoofPages};
 
 impl RoofPages {
     fn cell(&mut self, x: i32, z: i32) -> &mut u32 {
@@ -82,7 +41,7 @@ impl RoofPages {
         })
     }
 
-    pub fn mark_streets(&mut self, streets: &crate::frontages::StreetFrontages) {
+    pub fn mark_streets(&mut self, streets: &crate::survey_types::StreetFrontages) {
         self.streets.extend(streets.occupied_cells().map(|p| {
             let page = (p / (PAGE as f64 * MAPPED_CELL_M)).floor().as_ivec2();
             (page.x, page.y)
@@ -278,7 +237,7 @@ mod tests {
 
     #[test]
     fn street_pages_preserve_neighbouring_roofs_and_open_land() {
-        let mut streets = crate::frontages::StreetFrontages::default();
+        let mut streets = crate::survey_types::StreetFrontages::default();
         streets.insert(1, DVec2::new(-80., 10.), DVec2::new(20., 10.), 3.);
         let mut roads = RoofPages::default();
         roads.mark_streets(&streets);

@@ -283,6 +283,7 @@ fn add_settlement_systems(app: &mut App) {
         .init_resource::<SettlementTiles>()
         .init_resource::<crate::scene::DrawnSettlements>()
         .init_resource::<crate::scene::BuildingConstruction>()
+        .init_resource::<crate::scene::NearbySettlement>()
         .init_resource::<pools::CapState>()
         .init_resource::<crate::scene::obstacles::BoxObstacles>()
         .init_resource::<crate::scene::RegionAssetTurn>()
@@ -314,7 +315,7 @@ fn add_settlement_systems(app: &mut App) {
                 pools::apply_caps,
                 pools::detail_street_blocks,
                 pools::fade_blocks_at_cap,
-                tiles::publish_drawn,
+                pools::publish_drawn,
             )
                 .chain()
                 .in_set(SettlementTileSystems),

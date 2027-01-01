@@ -72,6 +72,152 @@ pub(super) fn load(
     }
 }
 
+#[derive(Debug, PartialEq)]
+enum Toggle {
+    None,
+    Pause,
+    Resume,
+}
+
+#[derive(Debug, PartialEq)]
+enum TakeStep {
+    Keep,
+    Stop,
+    Play { toggle: Toggle, db: f32, pan: f32 },
+}
+
+fn step_playing(
+    playing: &mut Playing,
+    level: Option<(f32, f32)>,
+    take: Option<&SoundTake>,
+    state: PlaybackState,
+) -> TakeStep {
+    let (Some((db, pan)), Some(take)) = (level, take) else {
+        return TakeStep::Stop;
+    };
+    if take.voice.cue != playing.cue {
+        return TakeStep::Stop;
+    }
+    let last_s = std::mem::replace(&mut playing.since_s, take.since_s);
+    // One that has played to its end stays here, so that it doesn't begin again.
+    let (position_s, held) = match state {
+        PlaybackState::Playing { position } => (position, false),
+        PlaybackState::Paused { position } | PlaybackState::Pausing { position } => {
+            (position, true)
+        }
+        _ => return TakeStep::Keep,
+    };
+    let toggle = match (next(position_s, last_s, take.since_s), held) {
+        (Next::Stop, _) => return TakeStep::Stop,
+        (Next::Hold, false) => Toggle::Pause,
+        (Next::Go, true) => Toggle::Resume,
+        _ => Toggle::None,
+    };
+    TakeStep::Play { toggle, db, pan }
+}
+
+fn apply_toggle(instance: &mut AudioInstance, toggle: Toggle, steady: AudioTween) {
+    match toggle {
+        Toggle::Pause => {
+            instance.pause(steady);
+        }
+        Toggle::Resume => {
+            instance.resume(steady);
+        }
+        Toggle::None => {}
+    }
+}
+
+fn apply_step(
+    instance: &mut AudioInstance,
+    step: TakeStep,
+    fade: AudioTween,
+    steady: AudioTween,
+) -> bool {
+    match step {
+        TakeStep::Keep => true,
+        TakeStep::Stop => {
+            instance.stop(fade);
+            false
+        }
+        TakeStep::Play { toggle, db, pan } => {
+            apply_toggle(instance, toggle, steady);
+            instance.set_decibels(db, steady);
+            instance.set_panning(pan, steady);
+            true
+        }
+    }
+}
+
+fn update_playing(
+    takes: &mut Takes,
+    heard: &[(Entity, f32, f32)],
+    near: &Query<(Entity, &SoundTake)>,
+    instances: &mut Assets<AudioInstance>,
+    fade: AudioTween,
+    steady: AudioTween,
+) {
+    takes.0.retain(|entity, playing| {
+        let level = heard
+            .iter()
+            .find(|(e, ..)| e == entity)
+            .map(|&(_, d, p)| (d, p));
+        let take = near.get(*entity).ok().map(|(_, take)| take);
+        let Some(mut instance) = instances.get_mut(playing.handle.id()) else {
+            // Not begun yet.
+            return take.is_some_and(|t| t.voice.cue == playing.cue);
+        };
+        let step = step_playing(playing, level, take, instance.state());
+        apply_step(&mut instance, step, fade, steady)
+    });
+}
+
+#[expect(clippy::too_many_arguments, reason = "helper for a Bevy system")]
+fn start_take(
+    (entity, db, pan): (Entity, f32, f32),
+    near: &Query<(Entity, &SoundTake)>,
+    sources: &Assets<AudioSource>,
+    bank: &CueBank,
+    takes: &mut Takes,
+    channel: &AudioChannel<PlacedLoops>,
+    fade: AudioTween,
+    steady: AudioTween,
+) {
+    let Ok((_, take)) = near.get(entity) else {
+        return;
+    };
+    let cue = take.voice.cue;
+    if takes.0.contains_key(&entity) {
+        return;
+    }
+    let Some(file) = bank.first(cue) else {
+        return;
+    };
+    let Some(length_s) = sources.get(file).map(|s| s.sound.duration().as_secs_f64()) else {
+        return;
+    };
+    if !(0.0..length_s - 0.3).contains(&take.since_s) {
+        return;
+    }
+    // From its very start it has its own beginning.
+    let start = if take.since_s < 0.1 { steady } else { fade };
+    let handle = channel
+        .play(file.clone())
+        .start_from(take.since_s)
+        .with_volume(db)
+        .with_panning(pan)
+        .fade_in(start)
+        .handle();
+    takes.0.insert(
+        entity,
+        Playing {
+            cue,
+            handle,
+            since_s: take.since_s,
+        },
+    );
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn run(
     near: Query<(Entity, &SoundTake)>,
@@ -94,80 +240,10 @@ pub(super) fn run(
     });
     let fade = AudioTween::linear(Duration::from_millis(250));
     let steady = AudioTween::linear(Duration::from_millis(120));
-    takes.0.retain(|entity, playing| {
-        let level = heard.iter().find(|(e, ..)| e == entity);
-        let take = near.get(*entity).ok().map(|(_, take)| take);
-        let Some(mut instance) = instances.get_mut(playing.handle.id()) else {
-            // Not begun yet.
-            return take.is_some_and(|t| t.voice.cue == playing.cue);
-        };
-        let (Some((_, db, pan)), Some(take)) = (level, take) else {
-            instance.stop(fade);
-            return false;
-        };
-        if take.voice.cue != playing.cue {
-            instance.stop(fade);
-            return false;
-        }
-        let last_s = std::mem::replace(&mut playing.since_s, take.since_s);
-        // One that has played to its end stays here, so that it doesn't begin again.
-        let (position_s, held) = match instance.state() {
-            PlaybackState::Playing { position } => (position, false),
-            PlaybackState::Paused { position } | PlaybackState::Pausing { position } => {
-                (position, true)
-            }
-            _ => return true,
-        };
-        match next(position_s, last_s, take.since_s) {
-            Next::Stop => {
-                instance.stop(fade);
-                return false;
-            }
-            Next::Hold if !held => {
-                instance.pause(steady);
-            }
-            Next::Go if held => {
-                instance.resume(steady);
-            }
-            Next::Hold | Next::Go => {}
-        }
-        instance.set_decibels(*db, steady);
-        instance.set_panning(*pan, steady);
-        true
-    });
-    for (entity, db, pan) in heard {
-        let Ok((_, take)) = near.get(entity) else {
-            continue;
-        };
-        let cue = take.voice.cue;
-        if takes.0.contains_key(&entity) {
-            continue;
-        }
-        let Some(file) = bank.first(cue) else {
-            continue;
-        };
-        let Some(length_s) = sources.get(file).map(|s| s.sound.duration().as_secs_f64()) else {
-            continue;
-        };
-        if !(0.0..length_s - 0.3).contains(&take.since_s) {
-            continue;
-        }
-        // From its very start it has its own beginning.
-        let start = if take.since_s < 0.1 { steady } else { fade };
-        let handle = channel
-            .play(file.clone())
-            .start_from(take.since_s)
-            .with_volume(db)
-            .with_panning(pan)
-            .fade_in(start)
-            .handle();
-        takes.0.insert(
-            entity,
-            Playing {
-                cue,
-                handle,
-                since_s: take.since_s,
-            },
+    update_playing(&mut takes, &heard, &near, &mut instances, fade, steady);
+    for hit in heard {
+        start_take(
+            hit, &near, &sources, &bank, &mut takes, &channel, fade, steady,
         );
     }
 }
@@ -190,5 +266,223 @@ mod tests {
         assert_eq!(next(5.0, 3.9, 3.9), Next::Hold);
         assert_eq!(next(4.0, 6.0, 6.1), Next::Stop);
         assert_eq!(next(4.0, 1.0, 1.1), Next::Stop);
+    }
+
+    #[test]
+    fn step_playing_covers_every_state_and_transition() {
+        let take = |cue, since_s| SoundTake {
+            voice: Voice {
+                cue,
+                level_db: 0.0,
+                rate: 1.0,
+            },
+            at_m: DVec3::ZERO,
+            since_s,
+        };
+        let mut p = Playing {
+            cue: Cue::SubwayArrive,
+            handle: Handle::default(),
+            since_s: 3.98,
+        };
+        // Missing level or take, or cue changed -> Stop.
+        assert_eq!(
+            step_playing(
+                &mut p,
+                None,
+                Some(&take(Cue::SubwayArrive, 4.0)),
+                PlaybackState::Playing { position: 4.0 }
+            ),
+            TakeStep::Stop
+        );
+        assert_eq!(
+            step_playing(
+                &mut p,
+                Some((-3.0, 0.2)),
+                None,
+                PlaybackState::Playing { position: 4.0 }
+            ),
+            TakeStep::Stop
+        );
+        assert_eq!(
+            step_playing(
+                &mut p,
+                Some((-3.0, 0.2)),
+                Some(&take(Cue::Duck, 4.0)),
+                PlaybackState::Playing { position: 4.0 }
+            ),
+            TakeStep::Stop
+        );
+        // Stopped / Queued -> Keep.
+        assert_eq!(
+            step_playing(
+                &mut p,
+                Some((-3.0, 0.2)),
+                Some(&take(Cue::SubwayArrive, 4.0)),
+                PlaybackState::Stopped
+            ),
+            TakeStep::Keep
+        );
+        // Playing + Go -> None; Playing + Hold -> Pause; Paused + Go -> Resume; Paused + Hold -> None.
+        p.since_s = 3.98;
+        assert_eq!(
+            step_playing(
+                &mut p,
+                Some((-3.0, 0.2)),
+                Some(&take(Cue::SubwayArrive, 4.1)),
+                PlaybackState::Playing { position: 4.0 }
+            ),
+            TakeStep::Play {
+                toggle: Toggle::None,
+                db: -3.0,
+                pan: 0.2
+            }
+        );
+        p.since_s = 3.9;
+        assert_eq!(
+            step_playing(
+                &mut p,
+                Some((-3.0, 0.2)),
+                Some(&take(Cue::SubwayArrive, 3.9)),
+                PlaybackState::Playing { position: 4.0 }
+            ),
+            TakeStep::Play {
+                toggle: Toggle::Pause,
+                db: -3.0,
+                pan: 0.2
+            }
+        );
+        p.since_s = 3.98;
+        assert_eq!(
+            step_playing(
+                &mut p,
+                Some((-3.0, 0.2)),
+                Some(&take(Cue::SubwayArrive, 4.1)),
+                PlaybackState::Paused { position: 4.0 }
+            ),
+            TakeStep::Play {
+                toggle: Toggle::Resume,
+                db: -3.0,
+                pan: 0.2
+            }
+        );
+        p.since_s = 3.9;
+        assert_eq!(
+            step_playing(
+                &mut p,
+                Some((-3.0, 0.2)),
+                Some(&take(Cue::SubwayArrive, 3.9)),
+                PlaybackState::Pausing { position: 4.0 }
+            ),
+            TakeStep::Play {
+                toggle: Toggle::None,
+                db: -3.0,
+                pan: 0.2
+            }
+        );
+        // Jump too far -> Stop.
+        p.since_s = 1.0;
+        assert_eq!(
+            step_playing(
+                &mut p,
+                Some((-3.0, 0.2)),
+                Some(&take(Cue::SubwayArrive, 1.1)),
+                PlaybackState::Playing { position: 4.0 }
+            ),
+            TakeStep::Stop
+        );
+    }
+
+    #[test]
+    fn run_starts_and_retains_takes_without_an_audio_device() {
+        use bevy::asset::AssetPlugin;
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::region::biome::BiomeClass;
+        use timefly_core::terrain::LodSettings;
+        use timefly_core::vegetation::continent::Continent;
+        use timefly_core::vegetation::place::fixtures::grid_with;
+
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<AudioSource>()
+            .init_asset::<AudioInstance>()
+            .init_resource::<Takes>()
+            .init_resource::<CueBank>()
+            .init_resource::<AudioChannel<PlacedLoops>>()
+            .add_systems(Update, run);
+
+        // Empty near and takes -> early return.
+        app.update();
+
+        let source = super::super::source_from(&vec![0.0_f32; 44_100 * 5]);
+        let handle = app
+            .world_mut()
+            .resource_mut::<Assets<AudioSource>>()
+            .add(source);
+        app.world_mut()
+            .resource_mut::<CueBank>()
+            .insert(Cue::SubwayArrive, handle);
+        let grid = std::sync::Arc::new(grid_with(
+            geo_to_render(latlon_to_geo(40.75, -73.99)),
+            YearsBp(0.0),
+            BiomeClass::TemperateBroadleaf,
+            Continent::Americas,
+            0,
+            |_, _| 0.0,
+        ));
+        app.insert_resource(PlantView {
+            grid,
+            camera_local_m: DVec3::ZERO,
+            heading: bevy::math::DVec2::NEG_Y,
+            settings: LodSettings::region(),
+        });
+        app.world_mut()
+            .spawn((RegionCamera, Camera::default(), GlobalTransform::IDENTITY));
+        let voice = |cue| Voice {
+            cue,
+            level_db: 0.0,
+            rate: 1.0,
+        };
+        let e_early = app
+            .world_mut()
+            .spawn(SoundTake {
+                voice: voice(Cue::SubwayArrive),
+                at_m: DVec3::ZERO,
+                since_s: 0.05,
+            })
+            .id();
+        let e_mid = app
+            .world_mut()
+            .spawn(SoundTake {
+                voice: voice(Cue::SubwayArrive),
+                at_m: DVec3::new(1.0, 0.0, 0.0),
+                since_s: 1.5,
+            })
+            .id();
+        // Out-of-range since_s and unloaded cue are skipped.
+        app.world_mut().spawn(SoundTake {
+            voice: voice(Cue::SubwayArrive),
+            at_m: DVec3::ZERO,
+            since_s: 99.0,
+        });
+        app.world_mut().spawn(SoundTake {
+            voice: voice(Cue::Duck),
+            at_m: DVec3::ZERO,
+            since_s: 0.2,
+        });
+
+        app.update();
+        assert!(app.world().resource::<Takes>().0.contains_key(&e_early));
+        assert!(app.world().resource::<Takes>().0.contains_key(&e_mid));
+
+        // Second tick keeps same cue while unbegun, drops changed cue.
+        app.world_mut().entity_mut(e_mid).insert(SoundTake {
+            voice: voice(Cue::Duck),
+            at_m: DVec3::ZERO,
+            since_s: 1.6,
+        });
+        app.update();
+        assert!(app.world().resource::<Takes>().0.contains_key(&e_early));
+        assert!(!app.world().resource::<Takes>().0.contains_key(&e_mid));
     }
 }

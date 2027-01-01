@@ -482,6 +482,21 @@ impl PlantAssets {
         self.close.get(&kind).map(|m| &m[variant])
     }
 
+    #[cfg(test)]
+    pub(super) fn test_close_assets(kind: PlantKind, mesh: Handle<Mesh>) -> Self {
+        Self {
+            canopy: Handle::default(),
+            meshes: HashMap::new(),
+            close: HashMap::from([(kind, std::array::from_fn(|_| mesh.clone()))]),
+            materials: HashMap::from([((kind.class(), PlantSurface::Solid), Handle::default())]),
+            crowd_materials: HashMap::new(),
+            boulder_meshes: [Vec::new(), Vec::new()],
+            boulder_material: Handle::default(),
+            boulder_stand_in: ScatterWater::default(),
+            boulder_bound: ScatterWater::default(),
+        }
+    }
+
     /// The material of a class's surface.
     pub fn material(&self, class: SizeClass, surface: PlantSurface) -> &Handle<PlantMaterial> {
         &self.materials[&(class, surface)]

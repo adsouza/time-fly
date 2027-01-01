@@ -64,6 +64,13 @@ pub(super) struct CueBank {
     played: HashMap<Cue, (u32, f64)>,
 }
 
+#[cfg(test)]
+impl CueBank {
+    pub(super) fn insert(&mut self, cue: Cue, handle: Handle<AudioSource>) {
+        self.handles.entry(cue).or_default().push(handle);
+    }
+}
+
 /// Where the sounds are heard from: the region camera, in region-local metres, and its right.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Listener {

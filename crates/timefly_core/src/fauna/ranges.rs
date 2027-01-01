@@ -1,7 +1,7 @@
 //! The animal range tables in `data/ecology/animals.json`. The code decides
 //! how often and where on a tile an animal turns up; the table says where on
 //! Earth and when it lived.
-use super::{cenozoic::Species, ducks::Duck, hippos::Hippo, modern::Animal, monkeys::Monkey};
+use super::kinds::{Animal, Colony, Duck, Hippo, Monkey, Species};
 use crate::table_read::{Fault, ReadError};
 use crate::{
     deep_time::YearsBp,
@@ -118,7 +118,7 @@ pub struct Tables {
     pub monkeys: Vec<Rule<Monkey>>,
     pub penguin: Vec<Area>,
     /// Real breeding colonies, where a large group always gathers ([`super::colonies`]).
-    pub penguin_colonies: Vec<super::colonies::Colony>,
+    pub penguin_colonies: Vec<Colony>,
     pub polar_bear: Vec<Area>,
     pub walrus: Vec<Area>,
     pub bactrian_camel: Vec<Area>,

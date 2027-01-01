@@ -6,6 +6,7 @@ use super::look::{Build, Look};
 use super::paint::{Layers, Logo, Rgb, Surface, mix};
 use super::pelt;
 use super::shape::{Limb, Print, Sleeve, Torso, arm, arm_between, ball, hand as palm};
+use timefly_core::culture::hominins::Hominin;
 
 /// What someone wears below the neck.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -64,6 +65,14 @@ impl Clothes {
         }
     }
 
+    /// True when the figure is covered in natural body hair rather than garments.
+    pub fn is_bare_fur(&self) -> bool {
+        self.top == FUR
+            && self.belt == self.shirt
+            && self.trousers == self.shirt
+            && self.fur.is_none()
+    }
+
     fn sleeve(&self) -> Sleeve {
         Sleeve {
             cloth: (self.top, self.shirt),
@@ -97,6 +106,38 @@ const ARM_THICK_M: [f32; 3] = [0.057, 0.05, 0.036];
 /// How thick (m) a leg is at the hip, the knee and the ankle.
 const LEG_THICK_M: [f32; 3] = [0.09, 0.072, 0.054];
 
+/// Arm length (m) at `size == 1.0` for `kind`.
+pub fn arm_m(kind: Hominin) -> f32 {
+    match kind {
+        Hominin::Neanderthal => 0.58,
+        Hominin::Floresiensis => 0.64,
+        Hominin::Australopithecus => 0.72,
+        Hominin::Sapiens | Hominin::Denisovan | Hominin::Erectus => ARM_M,
+    }
+}
+
+/// Leg length (m) at `size == 1.0` for `kind`.
+pub fn leg_m(kind: Hominin) -> f32 {
+    match kind {
+        Hominin::Neanderthal => 0.76,
+        Hominin::Denisovan => 0.80,
+        Hominin::Floresiensis => 0.78,
+        Hominin::Australopithecus => 0.68,
+        Hominin::Sapiens | Hominin::Erectus => LEG_M,
+    }
+}
+
+/// Limb thickness multiplier for `kind`.
+pub fn limb_bulk(kind: Hominin) -> f32 {
+    match kind {
+        Hominin::Neanderthal => 1.18,
+        Hominin::Denisovan => 1.14,
+        Hominin::Erectus | Hominin::Floresiensis => 1.05,
+        Hominin::Australopithecus => 0.96,
+        Hominin::Sapiens => 1.0,
+    }
+}
+
 /// How far off the straight line between two ends the joint of a limb this long is, toward `way`.
 pub fn bend(from: Vec3, to: Vec3, long: f32, way: Vec3) -> Vec3 {
     let line = to - from;
@@ -108,6 +149,10 @@ pub fn bend(from: Vec3, to: Vec3, long: f32, way: Vec3) -> Vec3 {
 impl Pose {
     pub fn torso(&self, build: Build) -> Torso {
         Torso::new(self.hips, self.neck, self.size, build)
+    }
+
+    pub fn torso_of(&self, build: Build, kind: Hominin) -> Torso {
+        Torso::of(self.hips, self.neck, self.size, build, kind)
     }
 }
 
@@ -135,6 +180,10 @@ pub fn trunk(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
 
 /// The trunk in its clothes.
 fn clad(l: &mut Layers, torso: &Torso, clothes: &Clothes) {
+    if clothes.is_bare_fur() {
+        torso.draw(l.on(FUR, clothes.shirt), [0.0, 1.0], clothes.bulk);
+        return;
+    }
     let bulk = clothes.bulk;
     if let Some(fur) = clothes.fur {
         // A coat over the hips, with a hem of fur.
@@ -178,7 +227,12 @@ pub fn leg(l: &mut Layers, hip: Vec3, ankle: Vec3, way: Vec3, size: f32, dress: 
         bend: bend(hip, ankle, LEG_M * size, way),
         thick: LEG_THICK_M.map(|r| r * size),
     };
-    let cover = (cloth, clothes.legs, clothes.bulk);
+    let leg_surface = if clothes.is_bare_fur() {
+        FUR
+    } else {
+        Surface::Weave
+    };
+    let cover = (leg_surface, cloth, clothes.legs, clothes.bulk);
     leg_between(l, &limb, cover, skin, [0.0, 1.0]);
     if clothes.boots > 0.0 {
         let top = 1.0 - clothes.boots;
@@ -192,16 +246,16 @@ pub fn leg(l: &mut Layers, hip: Vec3, ankle: Vec3, way: Vec3, size: f32, dress: 
     shoe(l, ankle, limb.at(0.8), size, clothes.shoes);
 }
 
-/// A leg between two shares of it, in a `cloth` that covers a share and is so thick (m).
+/// A leg between two shares of it, in a `surface` and `cloth` that covers a share and is so thick (m).
 fn leg_between(
     l: &mut Layers,
     limb: &Limb,
-    (cloth, share, bulk): (Rgb, f32, f32),
+    (surface, cloth, share, bulk): (Surface, Rgb, f32, f32),
     skin: Rgb,
     [from, to]: [f32; 2],
 ) {
     if share > from {
-        limb.draw(l.of(cloth), [from, share.min(to)], bulk);
+        limb.draw(l.on(surface, cloth), [from, share.min(to)], bulk);
     }
     if share < to {
         let bare = l.on(Surface::Skin, skin);
@@ -234,6 +288,25 @@ pub fn shoe(l: &mut Layers, ankle: Vec3, shin: Vec3, size: f32, colour: Rgb) {
     let put = |p: Vec3| ankle + turn * p * size;
     l.of(colour).append_with(&upper, put);
     l.of(mix(colour, [0, 0, 0], 0.4)).append_with(&sole, put);
+}
+
+/// A bare foot on level ground, about the ankle, its toes along `+x`.
+pub fn bare_foot(l: &mut Layers, size: f32, skin: Rgb) {
+    let ring = Vec3::Y * 0.075 * size;
+    timefly_geom::taper(
+        l.on(Surface::Skin, skin),
+        ring,
+        Vec3::ZERO,
+        0.048 * size,
+        0.044 * size,
+    );
+    let foot = l.on(Surface::Skin, skin);
+    ball(
+        foot,
+        Vec3::new(0.05 * size, -0.032 * size, 0.0),
+        Vec3::new(0.115 * size, 0.04 * size, 0.054 * size),
+        [5, 9],
+    );
 }
 
 /// The arm on `side` of a trunk, from its shoulder to a `hand`.
@@ -272,11 +345,23 @@ pub const BONES: [Bone; 2] = [Bone::Upper, Bone::Fore];
 
 /// Half an arm, along `+x` from the joint it turns about: [`Elbow::place`] puts it on someone.
 pub fn bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, Rgb)) {
+    bone_of(l, which, size, (clothes, skin), Hominin::Sapiens);
+}
+
+/// Half an arm sized for `kind`.
+pub fn bone_of(
+    l: &mut Layers,
+    which: Bone,
+    size: f32,
+    (clothes, skin): (&Clothes, Rgb),
+    kind: Hominin,
+) {
+    let bulk = limb_bulk(kind);
     let limb = Limb {
         from: Vec3::ZERO,
-        to: Vec3::X * ARM_M * size,
+        to: Vec3::X * arm_m(kind) * size,
         bend: Vec3::ZERO,
-        thick: ARM_THICK_M.map(|r| r * size),
+        thick: ARM_THICK_M.map(|r| r * size * bulk),
     };
     let sleeve = clothes.sleeve();
     let mut half = Layers::default();
@@ -288,7 +373,7 @@ pub fn bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, 
         Bone::Fore => {
             arm_between(&mut half, &limb, sleeve, skin, [0.5, 1.0]);
             palm(&mut half, limb.to, Vec3::X, skin);
-            let (joint, thick) = (limb.to / 2.0, ARM_THICK_M[1] * size);
+            let (joint, thick) = (limb.to / 2.0, ARM_THICK_M[1] * size * bulk);
             if sleeve.share > 0.5 {
                 let (surface, colour) = sleeve.cloth;
                 let round = Vec3::splat(thick + sleeve.bulk);
@@ -306,13 +391,30 @@ pub fn bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, 
 /// Half a leg, along `+x` from the joint it turns about: [`Elbow::place`] puts it on someone. The
 /// foot is apart: it lies on the ground however the shin is turned ([`flat_shoe`]). It has no boots.
 pub fn leg_bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Clothes, Rgb)) {
+    leg_bone_of(l, which, size, (clothes, skin), Hominin::Sapiens);
+}
+
+/// Half a leg sized for `kind`, using fur strands when `clothes.is_bare_fur()`.
+pub fn leg_bone_of(
+    l: &mut Layers,
+    which: Bone,
+    size: f32,
+    (clothes, skin): (&Clothes, Rgb),
+    kind: Hominin,
+) {
+    let bulk = limb_bulk(kind);
     let limb = Limb {
         from: Vec3::ZERO,
-        to: Vec3::X * LEG_M * size,
+        to: Vec3::X * leg_m(kind) * size,
         bend: Vec3::ZERO,
-        thick: LEG_THICK_M.map(|r| r * size),
+        thick: LEG_THICK_M.map(|r| r * size * bulk),
     };
-    let dress = (clothes.trousers, clothes.legs, clothes.bulk);
+    let surface = if clothes.is_bare_fur() {
+        FUR
+    } else {
+        Surface::Weave
+    };
+    let dress = (surface, clothes.trousers, clothes.legs, clothes.bulk);
     let mut half = Layers::default();
     let from = match which {
         Bone::Upper => {
@@ -321,10 +423,10 @@ pub fn leg_bone(l: &mut Layers, which: Bone, size: f32, (clothes, skin): (&Cloth
         }
         Bone::Fore => {
             leg_between(&mut half, &limb, dress, skin, [0.5, 1.0]);
-            let (joint, thick) = (limb.to / 2.0, LEG_THICK_M[1] * size);
+            let (joint, thick) = (limb.to / 2.0, LEG_THICK_M[1] * size * bulk);
             if clothes.legs > 0.5 {
                 let round = Vec3::splat(thick + clothes.bulk);
-                ball(half.of(clothes.trousers), joint, round, [5, 9]);
+                ball(half.on(surface, clothes.trousers), joint, round, [5, 9]);
             } else {
                 let bare = half.on(Surface::Skin, skin);
                 ball(bare, joint, Vec3::splat(thick - 0.008), [5, 9]);

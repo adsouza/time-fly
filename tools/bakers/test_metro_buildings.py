@@ -320,6 +320,12 @@ OIL_RIG_SITES = {
     "hibernia",
     "thunder-horse",
 }
+# Remote Paleolithic cave sites outside modern city building surveys.
+HOMININ_CAVE_SITES = {
+    "denisova-cave",
+    "liang-bua",
+    "shanidar-cave",
+}
 
 
 def test_model_windows_cover_every_catalog_anchor():
@@ -363,7 +369,7 @@ def test_model_windows_cover_every_catalog_anchor():
     by_id = {}
     for entry in entries:
         by_id.setdefault(entry["id"], []).append(entry["anchor"])
-        if entry["id"] in UNDER_THE_SEA | OIL_RIG_SITES:
+        if entry["id"] in UNDER_THE_SEA | OIL_RIG_SITES | HOMININ_CAVE_SITES:
             continue
         assert surveyed(entry["anchor"]), entry["id"]
 
@@ -378,7 +384,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 2010
+    assert len(assigned) == 2134
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -550,7 +556,7 @@ def test_mapped_buildings_around_models():
             north = (data["lat"] - y[i]) / dy
             found[i] = np.any(east**2 + north**2 <= 1)
     # No mapped parent >= 36 square metres within 1 km in this release.
-    assert {sites[i]["id"] for i in np.flatnonzero(~found)} == UNDER_THE_SEA | OIL_RIG_SITES | {
+    assert {sites[i]["id"] for i in np.flatnonzero(~found)} == UNDER_THE_SEA | OIL_RIG_SITES | HOMININ_CAVE_SITES | {
         "stonehenge",
         "delta-oesterdam",
         # In the middle of the St. Lawrence.
@@ -704,6 +710,14 @@ def test_mapped_buildings_around_models():
         # No house for a kilometre: Latvia, Lithuania, Denmark and Greenland.
         "aasivissuit-camp",
         "hvalsey-church",
+        # No house for a kilometre: peaks, falls and caves from the Jungfrau to Lapland.
+        "gavarnie-falls",
+        "manpupuner",
+        "laponia-reindeer",
+        # No house for a kilometre: old woods, dunes and wetlands of Europe.
+        "srebarna-pelicans",
+        "bialowieza-bison",
+        "fisht-wisent",
     }
 
 
@@ -722,7 +736,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 2122
+    assert len(routes) == len(audit["approaches"]) == 2244
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

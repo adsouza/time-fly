@@ -17,7 +17,7 @@ use std::sync::Arc;
 use bevy_math::{DVec2, Quat, Vec3};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::city::bike_racks::{
-    Bike, Cycling, KERB_GAP_M, Lay, Rack, TRY_EVERY_M, bike_in, filled, rack_chance, rack_in,
+    Bike, KERB_GAP_M, Lay, Rack, TRY_EVERY_M, bike_in, filled, rack_chance, rack_in,
 };
 use timefly_core::settlement::city::street_detail::sidewalk_m;
 use timefly_core::works::RailClearance;
@@ -30,7 +30,7 @@ use super::bicycles::{
 use super::generic::{CrossingSpot, GenericSpec, clear_of, hash_at, on_any_road};
 use crate::street_signs::canopies::Canopy;
 use crate::street_signs::seat::stands;
-use crate::survey::Survey;
+use crate::survey_types::Survey;
 
 use super::{CANAL_CLEAR_M, CYCLE_TRACK_M, Cycle, Ground, KERB_M, Piece, Street, v3};
 
@@ -56,17 +56,7 @@ const SALT_RACK: u32 = 0xB1CE_0001;
 const SALT_DESIGN: u32 = 0xB1CE_0002;
 const SALT_VARIANT: u32 = 0xB1CE_0003;
 
-/// All that decides a rack's mesh: racks alike in it share one.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub struct RackKind {
-    pub rack: Rack,
-    pub lay: Lay,
-    pub cycling: Cycling,
-    /// The calendar year (CE), which its bicycles are of.
-    pub year: i16,
-    /// Which arrangement, below [`VARIANTS`].
-    pub variant: u8,
-}
+pub use crate::survey_types::RackKind;
 
 impl RackKind {
     /// How many places it has: hoops, posts or slots along it.
@@ -510,6 +500,7 @@ mod tests {
     use super::*;
     use crate::street_signs::canopies::Make;
     use std::collections::HashSet;
+    use timefly_core::settlement::city::bike_racks::Cycling;
     use timefly_core::settlement::city::street_detail::country_style;
 
     struct Flat;

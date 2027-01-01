@@ -18,7 +18,7 @@ use super::playgrounds::{Era, Playground};
 use crate::deep_time::{CalendarYear, YearCe};
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::FrameBasis;
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 use crate::table_read::{Fault, ReadError, packed_rows};
 
 const MAGIC: &str = "TSP1";

@@ -12,7 +12,7 @@ use timefly_core::{
 };
 
 use crate::reach::SITE_REACH_M;
-use crate::survey::{CHUNK_M, Survey};
+use crate::survey_types::{CHUNK_M, Survey};
 use crate::tile_types::{SettlementSource, SettlementTileKey};
 use timefly_core::settlement::Style;
 use timefly_core::settlement::city::dated_bridges::dated_bridge;
@@ -130,11 +130,7 @@ pub fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
     Ok(roads)
 }
 
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Strip {
-    pub corners: [Vec3; 4],
-    pub colour: [u8; 3],
-}
+pub use crate::survey_types::Strip;
 
 /// Short conjectural access roads, already split at the survey boundary and
 /// water-fitted. They never feed the measured street index or displace a roof.

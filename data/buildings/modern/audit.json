@@ -39901,17 +39901,2336 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-canterbury": {
+      "first_pack": 5340,
+      "packs": 2,
+      "buildings": 23162,
+      "heights": {
+        "reported": 9238,
+        "floors": 2304,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11571,
+        "default": 138,
+        "podium": 3,
+        "part_height": 52,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 109,
+        "conflicts": 40,
+        "fitted": 24,
+        "wings": 120
+      }
+    },
+    "model-durham": {
+      "first_pack": 5342,
+      "packs": 2,
+      "buildings": 29891,
+      "heights": {
+        "reported": 11229,
+        "floors": 990,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17720,
+        "default": 42,
+        "part_height": 194,
+        "part_floors": 4,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 94,
+        "conflicts": 30,
+        "fitted": 23,
+        "wings": 117
+      }
+    },
+    "model-fountains-abbey": {
+      "first_pack": 5344,
+      "packs": 1,
+      "buildings": 8463,
+      "heights": {
+        "reported": 4749,
+        "floors": 15,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3682,
+        "default": 40
+      },
+      "street_fits": {
+        "large": 17,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 29
+      }
+    },
+    "model-blenheim": {
+      "first_pack": 5345,
+      "packs": 1,
+      "buildings": 9238,
+      "heights": {
+        "reported": 6712,
+        "floors": 83,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2446,
+        "default": 13,
+        "podium": 1,
+        "part_height": 30
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 7,
+        "fitted": 5,
+        "wings": 22
+      }
+    },
+    "model-bath": {
+      "first_pack": 5346,
+      "packs": 3,
+      "buildings": 36537,
+      "heights": {
+        "reported": 8044,
+        "floors": 4767,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23802,
+        "default": 14,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 62,
+        "conflicts": 35,
+        "fitted": 22,
+        "wings": 115
+      }
+    },
+    "model-jodrell-bank": {
+      "first_pack": 5349,
+      "packs": 1,
+      "buildings": 8257,
+      "heights": {
+        "reported": 4580,
+        "floors": 264,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3404,
+        "default": 24
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 9,
+        "fitted": 6,
+        "wings": 21
+      }
+    },
+    "model-brodgar": {
+      "first_pack": 5350,
+      "packs": 1,
+      "buildings": 3012,
+      "heights": {
+        "reported": 1337,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1606,
+        "default": 72
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 7
+      }
+    },
+    "model-skellig": {
+      "first_pack": 5351,
+      "packs": 1,
+      "buildings": 7,
+      "heights": {
+        "reported": 0,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-st-kilda": {
+      "first_pack": 5352,
+      "packs": 1,
+      "buildings": 46,
+      "heights": {
+        "reported": 0,
+        "floors": 19,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 19,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-conwy": {
+      "first_pack": 5353,
+      "packs": 1,
+      "buildings": 13867,
+      "heights": {
+        "reported": 8576,
+        "floors": 596,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4623,
+        "default": 54,
+        "part_floors": 92,
+        "podium": 22,
+        "part_height": 7
+      },
+      "street_fits": {
+        "large": 42,
+        "conflicts": 19,
+        "fitted": 12,
+        "wings": 49
+      }
+    },
+    "model-pontcysyllte": {
+      "first_pack": 5354,
+      "packs": 1,
+      "buildings": 8465,
+      "heights": {
+        "reported": 6340,
+        "floors": 9,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2151,
+        "default": 19,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 11,
+        "fitted": 10,
+        "wings": 65
+      }
+    },
+    "model-ironbridge": {
+      "first_pack": 5355,
+      "packs": 2,
+      "buildings": 16422,
+      "heights": {
+        "reported": 14662,
+        "floors": 39,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1780,
+        "default": 15,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 100,
+        "conflicts": 24,
+        "fitted": 21,
+        "wings": 96
+      }
+    },
+    "model-blaenavon": {
+      "first_pack": 5357,
+      "packs": 1,
+      "buildings": 8247,
+      "heights": {
+        "reported": 5112,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3124,
+        "default": 27
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 29
+      }
+    },
+    "model-botallack": {
+      "first_pack": 5358,
+      "packs": 1,
+      "buildings": 2731,
+      "heights": {
+        "reported": 1567,
+        "floors": 514,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 642,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 12
+      }
+    },
+    "model-saltaire": {
+      "first_pack": 5359,
+      "packs": 3,
+      "buildings": 48083,
+      "heights": {
+        "reported": 32216,
+        "floors": 1932,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14184,
+        "default": 22,
+        "part_height": 3,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 183,
+        "conflicts": 86,
+        "fitted": 72,
+        "wings": 346
+      }
+    },
+    "model-cromford": {
+      "first_pack": 5362,
+      "packs": 1,
+      "buildings": 11980,
+      "heights": {
+        "reported": 5814,
+        "floors": 385,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5756,
+        "default": 51
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 7,
+        "fitted": 7,
+        "wings": 33
+      }
+    },
+    "model-new-lanark": {
+      "first_pack": 5363,
+      "packs": 1,
+      "buildings": 5382,
+      "heights": {
+        "reported": 2384,
+        "floors": 12,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2986,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 26,
+        "conflicts": 7,
+        "fitted": 7,
+        "wings": 26
+      }
+    },
+    "model-near-sawrey": {
+      "first_pack": 5364,
+      "packs": 1,
+      "buildings": 5831,
+      "heights": {
+        "reported": 3067,
+        "floors": 85,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2671,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 5,
+        "fitted": 3,
+        "wings": 12
+      }
+    },
+    "model-modena": {
+      "first_pack": 5365,
+      "packs": 2,
+      "buildings": 23397,
+      "heights": {
+        "reported": 6561,
+        "floors": 349,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16654,
+        "default": 7,
+        "podium": 2,
+        "part_height": 82,
+        "part_floors": 12
+      },
+      "street_fits": {
+        "large": 477,
+        "conflicts": 67,
+        "fitted": 51,
+        "wings": 235
+      }
+    },
+    "model-bologna": {
+      "first_pack": 5367,
+      "packs": 1,
+      "buildings": 5200,
+      "heights": {
+        "reported": 1910,
+        "floors": 444,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2872,
+        "default": 1,
+        "podium": 12,
+        "part_floors": 88
+      },
+      "street_fits": {
+        "large": 118,
+        "conflicts": 23,
+        "fitted": 17,
+        "wings": 71
+      }
+    },
+    "model-genoa": {
+      "first_pack": 5368,
+      "packs": 2,
+      "buildings": 17268,
+      "heights": {
+        "reported": 139,
+        "floors": 11235,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4793,
+        "default": 17,
+        "part_floors": 3816,
+        "part_height": 113,
+        "podium": 51
+      },
+      "street_fits": {
+        "large": 178,
+        "conflicts": 88,
+        "fitted": 64,
+        "wings": 283
+      }
+    },
+    "model-ferrara": {
+      "first_pack": 5370,
+      "packs": 2,
+      "buildings": 16809,
+      "heights": {
+        "reported": 8663,
+        "floors": 107,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8113,
+        "default": 14,
+        "part_height": 160,
+        "podium": 15,
+        "part_floors": 23
+      },
+      "street_fits": {
+        "large": 346,
+        "conflicts": 137,
+        "fitted": 31,
+        "wings": 158
+      }
+    },
+    "model-mantua": {
+      "first_pack": 5372,
+      "packs": 2,
+      "buildings": 18461,
+      "heights": {
+        "reported": 10660,
+        "floors": 74,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7814,
+        "default": 6,
+        "part_floors": 5,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 235,
+        "conflicts": 39,
+        "fitted": 33,
+        "wings": 128
+      }
+    },
+    "model-vicenza": {
+      "first_pack": 5374,
+      "packs": 3,
+      "buildings": 34292,
+      "heights": {
+        "reported": 9010,
+        "floors": 127,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 25252,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 239,
+        "conflicts": 43,
+        "fitted": 35,
+        "wings": 140
+      }
+    },
+    "model-stupinigi": {
+      "first_pack": 5377,
+      "packs": 2,
+      "buildings": 16892,
+      "heights": {
+        "reported": 11808,
+        "floors": 1177,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4182,
+        "default": 14,
+        "part_floors": 12,
+        "podium": 2,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 536,
+        "conflicts": 107,
+        "fitted": 83,
+        "wings": 376
+      }
+    },
+    "model-padua": {
+      "first_pack": 5379,
+      "packs": 1,
+      "buildings": 1989,
+      "heights": {
+        "reported": 469,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1522,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 7
+      }
+    },
+    "model-crespi-dadda": {
+      "first_pack": 5380,
+      "packs": 2,
+      "buildings": 19023,
+      "heights": {
+        "reported": 13713,
+        "floors": 455,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4950,
+        "default": 26,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 429,
+        "conflicts": 53,
+        "fitted": 42,
+        "wings": 164
+      }
+    },
+    "model-ivrea": {
+      "first_pack": 5382,
+      "packs": 1,
+      "buildings": 11751,
+      "heights": {
+        "reported": 7217,
+        "floors": 34,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4575,
+        "default": 43
+      },
+      "street_fits": {
+        "large": 116,
+        "conflicts": 49,
+        "fitted": 29,
+        "wings": 147
+      }
+    },
+    "model-san-gimignano": {
+      "first_pack": 5383,
+      "packs": 1,
+      "buildings": 2734,
+      "heights": {
+        "reported": 1727,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 983,
+        "default": 23,
+        "podium": 1,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 9
+      }
+    },
+    "model-pienza": {
+      "first_pack": 5384,
+      "packs": 1,
+      "buildings": 1958,
+      "heights": {
+        "reported": 1422,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 526,
+        "default": 10
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 5,
+        "fitted": 1,
+        "wings": 6
+      }
+    },
+    "model-assisi-san-francesco": {
+      "first_pack": 5385,
+      "packs": 1,
+      "buildings": 8913,
+      "heights": {
+        "reported": 7110,
+        "floors": 29,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1828,
+        "default": 10,
+        "podium": 1,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 103,
+        "conflicts": 19,
+        "fitted": 15,
+        "wings": 80
+      }
+    },
+    "model-urbino-ducal-palace": {
+      "first_pack": 5386,
+      "packs": 1,
+      "buildings": 4562,
+      "heights": {
+        "reported": 3514,
+        "floors": 39,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1040,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 57,
+        "conflicts": 25,
+        "fitted": 16,
+        "wings": 64
+      }
+    },
+    "model-poggio-a-caiano": {
+      "first_pack": 5387,
+      "packs": 1,
+      "buildings": 13911,
+      "heights": {
+        "reported": 7442,
+        "floors": 106,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6506,
+        "default": 28
+      },
+      "street_fits": {
+        "large": 420,
+        "conflicts": 85,
+        "fitted": 72,
+        "wings": 243
+      }
+    },
+    "model-teatro-della-concordia": {
+      "first_pack": 5388,
+      "packs": 1,
+      "buildings": 4524,
+      "heights": {
+        "reported": 3600,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 919,
+        "default": 13
+      },
+      "street_fits": {
+        "large": 29,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 11
+      }
+    },
+    "model-varallo-sacro-monte": {
+      "first_pack": 5389,
+      "packs": 1,
+      "buildings": 4962,
+      "heights": {
+        "reported": 2541,
+        "floors": 28,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2138,
+        "default": 269
+      },
+      "street_fits": {
+        "large": 14,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 18
+      }
+    },
+    "model-grinzane-cavour": {
+      "first_pack": 5390,
+      "packs": 1,
+      "buildings": 10552,
+      "heights": {
+        "reported": 4641,
+        "floors": 34,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5911,
+        "default": 21
+      },
+      "street_fits": {
+        "large": 80,
+        "conflicts": 12,
+        "fitted": 12,
+        "wings": 67
+      }
+    },
+    "model-villa-d-este": {
+      "first_pack": 5391,
+      "packs": 1,
+      "buildings": 2347,
+      "heights": {
+        "reported": 1337,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 979,
+        "default": 31
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-vernazza": {
+      "first_pack": 5392,
+      "packs": 1,
+      "buildings": 2711,
+      "heights": {
+        "reported": 903,
+        "floors": 111,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1653,
+        "default": 43,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-molinetto-della-croda": {
+      "first_pack": 5393,
+      "packs": 2,
+      "buildings": 16717,
+      "heights": {
+        "reported": 4323,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12298,
+        "default": 113
+      },
+      "street_fits": {
+        "large": 83,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 30
+      }
+    },
+    "model-caserta-palace": {
+      "first_pack": 5395,
+      "packs": 1,
+      "buildings": 13079,
+      "heights": {
+        "reported": 10342,
+        "floors": 124,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2811,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 276,
+        "conflicts": 74,
+        "fitted": 52,
+        "wings": 255
+      }
+    },
+    "model-noto-cathedral": {
+      "first_pack": 5396,
+      "packs": 1,
+      "buildings": 11847,
+      "heights": {
+        "reported": 4051,
+        "floors": 195,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7582,
+        "default": 34,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 6,
+        "fitted": 4,
+        "wings": 20
+      }
+    },
+    "model-amalfi-cathedral": {
+      "first_pack": 5397,
+      "packs": 1,
+      "buildings": 6125,
+      "heights": {
+        "reported": 2545,
+        "floors": 16,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3516,
+        "default": 50
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-paestum-hera": {
+      "first_pack": 5398,
+      "packs": 1,
+      "buildings": 9003,
+      "heights": {
+        "reported": 7777,
+        "floors": 9,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1226,
+        "default": 8,
+        "part_height": 272
+      },
+      "street_fits": {
+        "large": 171,
+        "conflicts": 11,
+        "fitted": 10,
+        "wings": 29
+      }
+    },
+    "model-san-giovanni-degli-eremiti": {
+      "first_pack": 5399,
+      "packs": 3,
+      "buildings": 43619,
+      "heights": {
+        "reported": 12383,
+        "floors": 1343,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 30130,
+        "default": 9,
+        "part_floors": 71,
+        "podium": 17
+      },
+      "street_fits": {
+        "large": 332,
+        "conflicts": 131,
+        "fitted": 63,
+        "wings": 339
+      }
+    },
+    "model-matera-sassi": {
+      "first_pack": 5402,
+      "packs": 1,
+      "buildings": 7451,
+      "heights": {
+        "reported": 2638,
+        "floors": 125,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4713,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 58,
+        "conflicts": 22,
+        "fitted": 12,
+        "wings": 54
+      }
+    },
+    "model-castel-del-monte": {
+      "first_pack": 5403,
+      "packs": 1,
+      "buildings": 2746,
+      "heights": {
+        "reported": 938,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1796,
+        "default": 11,
+        "part_height": 31
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-alberobello-trulli": {
+      "first_pack": 5404,
+      "packs": 1,
+      "buildings": 7804,
+      "heights": {
+        "reported": 1039,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6736,
+        "default": 33
+      },
+      "street_fits": {
+        "large": 21,
+        "conflicts": 10,
+        "fitted": 1,
+        "wings": 6
+      }
+    },
+    "model-el-escorial": {
+      "first_pack": 5405,
+      "packs": 1,
+      "buildings": 7165,
+      "heights": {
+        "reported": 2980,
+        "floors": 2073,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 778,
+        "default": 34,
+        "part_floors": 3562,
+        "podium": 342,
+        "part_height": 550
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 36
+      }
+    },
+    "model-burgos-cathedral": {
+      "first_pack": 5406,
+      "packs": 2,
+      "buildings": 14247,
+      "heights": {
+        "reported": 3390,
+        "floors": 5580,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5397,
+        "default": 9,
+        "part_height": 922,
+        "part_floors": 1311,
+        "podium": 190
+      },
+      "street_fits": {
+        "large": 523,
+        "conflicts": 258,
+        "fitted": 207,
+        "wings": 866
+      }
+    },
+    "model-casa-de-las-conchas": {
+      "first_pack": 5408,
+      "packs": 2,
+      "buildings": 22990,
+      "heights": {
+        "reported": 2024,
+        "floors": 16459,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1936,
+        "default": 9,
+        "podium": 1723,
+        "part_floors": 5537,
+        "part_height": 243
+      },
+      "street_fits": {
+        "large": 259,
+        "conflicts": 99,
+        "fitted": 75,
+        "wings": 340
+      }
+    },
+    "model-cuenca-hanging-houses": {
+      "first_pack": 5410,
+      "packs": 1,
+      "buildings": 5303,
+      "heights": {
+        "reported": 1675,
+        "floors": 364,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3387,
+        "default": 25
+      },
+      "street_fits": {
+        "large": 133,
+        "conflicts": 47,
+        "fitted": 40,
+        "wings": 188
+      }
+    },
+    "model-alcala-san-ildefonso": {
+      "first_pack": 5411,
+      "packs": 1,
+      "buildings": 14531,
+      "heights": {
+        "reported": 3074,
+        "floors": 3694,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7656,
+        "default": 25,
+        "podium": 305,
+        "part_floors": 623,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 402,
+        "conflicts": 93,
+        "fitted": 75,
+        "wings": 316
+      }
+    },
+    "model-aranjuez-palace": {
+      "first_pack": 5412,
+      "packs": 1,
+      "buildings": 10436,
+      "heights": {
+        "reported": 4677,
+        "floors": 2836,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2988,
+        "default": 28,
+        "podium": 12,
+        "part_floors": 14
+      },
+      "street_fits": {
+        "large": 107,
+        "conflicts": 36,
+        "fitted": 30,
+        "wings": 135
+      }
+    },
+    "model-santiago-cathedral": {
+      "first_pack": 5413,
+      "packs": 2,
+      "buildings": 22314,
+      "heights": {
+        "reported": 1964,
+        "floors": 11576,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8308,
+        "default": 22,
+        "part_floors": 1252,
+        "podium": 245,
+        "part_height": 51
+      },
+      "street_fits": {
+        "large": 195,
+        "conflicts": 75,
+        "fitted": 56,
+        "wings": 271
+      }
+    },
+    "model-puente-la-reina": {
+      "first_pack": 5415,
+      "packs": 1,
+      "buildings": 3438,
+      "heights": {
+        "reported": 952,
+        "floors": 525,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1954,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 15,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 16
+      }
+    },
+    "model-santa-maria-del-naranco": {
+      "first_pack": 5416,
+      "packs": 2,
+      "buildings": 15892,
+      "heights": {
+        "reported": 4922,
+        "floors": 1557,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9404,
+        "default": 93,
+        "part_floors": 433,
+        "podium": 25,
+        "part_height": 158
+      },
+      "street_fits": {
+        "large": 221,
+        "conflicts": 79,
+        "fitted": 65,
+        "wings": 315
+      }
+    },
+    "model-tower-of-hercules": {
+      "first_pack": 5418,
+      "packs": 2,
+      "buildings": 14628,
+      "heights": {
+        "reported": 2248,
+        "floors": 3944,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1319,
+        "default": 14,
+        "part_floors": 18774,
+        "podium": 3024,
+        "part_height": 51
+      },
+      "street_fits": {
+        "large": 203,
+        "conflicts": 72,
+        "fitted": 60,
+        "wings": 283
+      }
+    },
+    "model-san-millan-suso": {
+      "first_pack": 5420,
+      "packs": 1,
+      "buildings": 1595,
+      "heights": {
+        "reported": 0,
+        "floors": 1289,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 275,
+        "default": 43
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 14
+      }
+    },
+    "model-sant-climent-de-taull": {
+      "first_pack": 5421,
+      "packs": 1,
+      "buildings": 630,
+      "heights": {
+        "reported": 0,
+        "floors": 137,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 482,
+        "default": 11
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-giralda-seville": {
+      "first_pack": 5422,
+      "packs": 1,
+      "buildings": 4170,
+      "heights": {
+        "reported": 10,
+        "floors": 1524,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2709,
+        "default": 1,
+        "podium": 2,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 57,
+        "conflicts": 30,
+        "fitted": 21,
+        "wings": 97
+      }
+    },
+    "model-teruel-san-martin": {
+      "first_pack": 5423,
+      "packs": 1,
+      "buildings": 8076,
+      "heights": {
+        "reported": 2653,
+        "floors": 3343,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2040,
+        "default": 66,
+        "podium": 24,
+        "part_floors": 38
+      },
+      "street_fits": {
+        "large": 82,
+        "conflicts": 21,
+        "fitted": 15,
+        "wings": 65
+      }
+    },
+    "model-caceres-bujaco": {
+      "first_pack": 5424,
+      "packs": 1,
+      "buildings": 9642,
+      "heights": {
+        "reported": 1277,
+        "floors": 1794,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6696,
+        "default": 79
+      },
+      "street_fits": {
+        "large": 221,
+        "conflicts": 73,
+        "fitted": 58,
+        "wings": 262
+      }
+    },
+    "model-llotja-valencia": {
+      "first_pack": 5425,
+      "packs": 1,
+      "buildings": 7911,
+      "heights": {
+        "reported": 5,
+        "floors": 4568,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2815,
+        "default": 2,
+        "part_floors": 1634,
+        "podium": 132
+      },
+      "street_fits": {
+        "large": 92,
+        "conflicts": 33,
+        "fitted": 27,
+        "wings": 94
+      }
+    },
+    "model-medina-azahara": {
+      "first_pack": 5426,
+      "packs": 1,
+      "buildings": 8035,
+      "heights": {
+        "reported": 37,
+        "floors": 7170,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 847,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 56,
+        "conflicts": 22,
+        "fitted": 17,
+        "wings": 53
+      }
+    },
+    "model-poblet-monastery": {
+      "first_pack": 5427,
+      "packs": 1,
+      "buildings": 3265,
+      "heights": {
+        "reported": 57,
+        "floors": 2031,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 418,
+        "default": 136,
+        "part_floors": 1367,
+        "podium": 71
+      },
+      "street_fits": {
+        "large": 10,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 11
+      }
+    },
+    "model-guadalupe-monastery": {
+      "first_pack": 5428,
+      "packs": 1,
+      "buildings": 2098,
+      "heights": {
+        "reported": 0,
+        "floors": 1706,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 233,
+        "default": 132,
+        "podium": 27,
+        "part_floors": 28
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ubeda-el-salvador": {
+      "first_pack": 5429,
+      "packs": 1,
+      "buildings": 8587,
+      "heights": {
+        "reported": 387,
+        "floors": 7123,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1088,
+        "default": 76,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 83,
+        "conflicts": 37,
+        "fitted": 30,
+        "wings": 120
+      }
+    },
+    "model-dolmen-of-menga": {
+      "first_pack": 5430,
+      "packs": 1,
+      "buildings": 9533,
+      "heights": {
+        "reported": 393,
+        "floors": 7380,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1741,
+        "default": 84,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 105,
+        "conflicts": 21,
+        "fitted": 16,
+        "wings": 82
+      }
+    },
+    "model-naveta-des-tudons": {
+      "first_pack": 5431,
+      "packs": 1,
+      "buildings": 9186,
+      "heights": {
+        "reported": 0,
+        "floors": 4072,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 371,
+        "default": 85,
+        "part_floors": 10067,
+        "podium": 812,
+        "part_height": 18
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 1
+      }
+    },
+    "model-elche-imperial-palm": {
+      "first_pack": 5432,
+      "packs": 2,
+      "buildings": 23509,
+      "heights": {
+        "reported": 2412,
+        "floors": 9611,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11737,
+        "default": 14,
+        "part_floors": 5,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 366,
+        "conflicts": 135,
+        "fitted": 112,
+        "wings": 380
+      }
+    },
+    "model-almaden-bullring": {
+      "first_pack": 5434,
+      "packs": 1,
+      "buildings": 5914,
+      "heights": {
+        "reported": 0,
+        "floors": 5198,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 616,
+        "default": 108
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 11
+      }
+    },
+    "model-altamira-cave": {
+      "first_pack": 5435,
+      "packs": 1,
+      "buildings": 9040,
+      "heights": {
+        "reported": 3727,
+        "floors": 3657,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1303,
+        "default": 74,
+        "part_floors": 681,
+        "podium": 57
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 12,
+        "fitted": 12,
+        "wings": 61
+      }
+    },
+    "model-atapuerca-cutting": {
+      "first_pack": 5436,
+      "packs": 1,
+      "buildings": 3012,
+      "heights": {
+        "reported": 0,
+        "floors": 1028,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1621,
+        "default": 46,
+        "podium": 59,
+        "part_floors": 674
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cogul-dancers": {
+      "first_pack": 5437,
+      "packs": 1,
+      "buildings": 1598,
+      "heights": {
+        "reported": 1,
+        "floors": 702,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 204,
+        "default": 93,
+        "part_floors": 1328,
+        "podium": 67
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-risco-caido": {
+      "first_pack": 5438,
+      "packs": 1,
+      "buildings": 3275,
+      "heights": {
+        "reported": 0,
+        "floors": 1934,
+        "open_buildings_2023": 1322,
+        "ghsl_2018": 7,
+        "default": 4,
+        "part_floors": 33,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gorhams-cave": {
+      "first_pack": 5439,
+      "packs": 1,
+      "buildings": 4558,
+      "heights": {
+        "reported": 13,
+        "floors": 183,
+        "open_buildings_2023": 4476,
+        "ghsl_2018": 45,
+        "default": 1,
+        "podium": 10,
+        "part_height": 37,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 81,
+        "conflicts": 62,
+        "fitted": 45,
+        "wings": 215
+      }
+    },
+    "model-la-laguna-concepcion": {
+      "first_pack": 5440,
+      "packs": 2,
+      "buildings": 29344,
+      "heights": {
+        "reported": 3996,
+        "floors": 12261,
+        "open_buildings_2023": 12933,
+        "ghsl_2018": 298,
+        "default": 11,
+        "podium": 116,
+        "part_floors": 1685,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 639,
+        "conflicts": 372,
+        "fitted": 329,
+        "wings": 1276
+      }
+    },
+    "model-ibiza-dalt-vila": {
+      "first_pack": 5442,
+      "packs": 1,
+      "buildings": 11657,
+      "heights": {
+        "reported": 4775,
+        "floors": 1326,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5601,
+        "default": 19,
+        "podium": 10,
+        "part_floors": 162,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 116,
+        "conflicts": 37,
+        "fitted": 27,
+        "wings": 118
+      }
+    },
+    "model-torre-des-verger": {
+      "first_pack": 5443,
+      "packs": 1,
+      "buildings": 1038,
+      "heights": {
+        "reported": 327,
+        "floors": 83,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 617,
+        "default": 11
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-batalha-monastery": {
+      "first_pack": 5444,
+      "packs": 2,
+      "buildings": 16772,
+      "heights": {
+        "reported": 1,
+        "floors": 22,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16666,
+        "default": 132
+      },
+      "street_fits": {
+        "large": 96,
+        "conflicts": 14,
+        "fitted": 10,
+        "wings": 59
+      }
+    },
+    "model-tomar-convent-of-christ": {
+      "first_pack": 5446,
+      "packs": 1,
+      "buildings": 13420,
+      "heights": {
+        "reported": 10,
+        "floors": 142,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13211,
+        "default": 124,
+        "podium": 2,
+        "part_floors": 19
+      },
+      "street_fits": {
+        "large": 66,
+        "conflicts": 34,
+        "fitted": 24,
+        "wings": 94
+      }
+    },
+    "model-alcobaca-monastery": {
+      "first_pack": 5447,
+      "packs": 1,
+      "buildings": 13865,
+      "heights": {
+        "reported": 2,
+        "floors": 20,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13729,
+        "default": 171
+      },
+      "street_fits": {
+        "large": 55,
+        "conflicts": 17,
+        "fitted": 16,
+        "wings": 73
+      }
+    },
+    "model-mafra-palace": {
+      "first_pack": 5448,
+      "packs": 1,
+      "buildings": 12455,
+      "heights": {
+        "reported": 3,
+        "floors": 64,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12268,
+        "default": 132,
+        "podium": 2,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 11,
+        "fitted": 5,
+        "wings": 19
+      }
+    },
+    "model-bom-jesus-do-monte": {
+      "first_pack": 5449,
+      "packs": 2,
+      "buildings": 27018,
+      "heights": {
+        "reported": 52,
+        "floors": 3221,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23682,
+        "default": 84,
+        "part_floors": 487,
+        "podium": 15,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 169,
+        "conflicts": 60,
+        "fitted": 43,
+        "wings": 194
+      }
+    },
+    "model-evora-temple": {
+      "first_pack": 5451,
+      "packs": 2,
+      "buildings": 18217,
+      "heights": {
+        "reported": 1,
+        "floors": 229,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17914,
+        "default": 148
+      },
+      "street_fits": {
+        "large": 96,
+        "conflicts": 25,
+        "fitted": 20,
+        "wings": 95
+      }
+    },
+    "model-guimaraes-castle": {
+      "first_pack": 5453,
+      "packs": 2,
+      "buildings": 23933,
+      "heights": {
+        "reported": 24,
+        "floors": 232,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23869,
+        "default": 63
+      },
+      "street_fits": {
+        "large": 225,
+        "conflicts": 76,
+        "fitted": 55,
+        "wings": 310
+      }
+    },
+    "model-elvas-amoreira": {
+      "first_pack": 5455,
+      "packs": 1,
+      "buildings": 7205,
+      "heights": {
+        "reported": 0,
+        "floors": 17,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7045,
+        "default": 194
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 13,
+        "fitted": 11,
+        "wings": 62
+      }
+    },
+    "model-douro-rabelo": {
+      "first_pack": 5456,
+      "packs": 1,
+      "buildings": 3422,
+      "heights": {
+        "reported": 1,
+        "floors": 45,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3207,
+        "default": 168,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-angra-cathedral": {
+      "first_pack": 5457,
+      "packs": 1,
+      "buildings": 9354,
+      "heights": {
+        "reported": 0,
+        "floors": 510,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8846,
+        "default": 27
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 8,
+        "fitted": 6,
+        "wings": 35
+      }
+    },
+    "model-pico-vineyards": {
+      "first_pack": 5458,
+      "packs": 1,
+      "buildings": 3307,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3233,
+        "default": 73
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 4,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-giants-causeway": {
+      "first_pack": 5459,
+      "packs": 1,
+      "buildings": 2766,
+      "heights": {
+        "reported": 946,
+        "floors": 112,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1696,
+        "default": 16
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 5
+      }
+    },
+    "model-durdle-door": {
+      "first_pack": 5460,
+      "packs": 1,
+      "buildings": 1283,
+      "heights": {
+        "reported": 437,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 845,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 11
+      }
+    },
+    "model-hojerup-old-church": {
+      "first_pack": 5461,
+      "packs": 1,
+      "buildings": 3649,
+      "heights": {
+        "reported": 2330,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1335,
+        "default": 20
+      },
+      "street_fits": {
+        "large": 18,
+        "conflicts": 11,
+        "fitted": 8,
+        "wings": 45
+      }
+    },
+    "model-mons-klint": {
+      "first_pack": 5462,
+      "packs": 1,
+      "buildings": 651,
+      "heights": {
+        "reported": 184,
+        "floors": 18,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 426,
+        "default": 23
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-calanche-dogs-head": {
+      "first_pack": 5463,
+      "packs": 1,
+      "buildings": 865,
+      "heights": {
+        "reported": 370,
+        "floors": 14,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 457,
+        "default": 23,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-meride-monte-san-giorgio": {
+      "first_pack": 5464,
+      "packs": 2,
+      "buildings": 19421,
+      "heights": {
+        "reported": 11477,
+        "floors": 100,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7804,
+        "default": 81,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 63,
+        "conflicts": 16,
+        "fitted": 12,
+        "wings": 54
+      }
+    },
+    "model-knudeklint-fur": {
+      "first_pack": 5466,
+      "packs": 1,
+      "buildings": 1438,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1331,
+        "default": 107
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-skagefla-farm": {
+      "first_pack": 5467,
+      "packs": 1,
+      "buildings": 328,
+      "heights": {
+        "reported": 0,
+        "floors": 62,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 143,
+        "default": 129
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 7
+      }
+    },
+    "model-skuleberget": {
+      "first_pack": 5468,
+      "packs": 1,
+      "buildings": 1409,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 943,
+        "default": 463
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-forsinard-flows": {
+      "first_pack": 5469,
+      "packs": 1,
+      "buildings": 23,
+      "heights": {
+        "reported": 8,
+        "floors": 8,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-jungfraujoch-sphinx": {
+      "first_pack": 5470,
+      "packs": 1,
+      "buildings": 150,
+      "heights": {
+        "reported": 66,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 60,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tre-cime-di-lavaredo": {
+      "first_pack": 5471,
+      "packs": 1,
+      "buildings": 122,
+      "heights": {
+        "reported": 0,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 106,
+        "default": 8,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gavarnie-falls": {
+      "first_pack": 5472,
+      "packs": 1,
+      "buildings": 158,
+      "heights": {
+        "reported": 69,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 65,
+        "default": 18
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-martinsloch": {
+      "first_pack": 5473,
+      "packs": 1,
+      "buildings": 749,
+      "heights": {
+        "reported": 433,
+        "floors": 33,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 220,
+        "default": 66
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-manpupuner": {
+      "first_pack": 5474,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-skocjan-cerkvenik-bridge": {
+      "first_pack": 5475,
+      "packs": 1,
+      "buildings": 2975,
+      "heights": {
+        "reported": 3,
+        "floors": 62,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2860,
+        "default": 50,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-baradla-cave": {
+      "first_pack": 5476,
+      "packs": 1,
+      "buildings": 1566,
+      "heights": {
+        "reported": 0,
+        "floors": 18,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1527,
+        "default": 21
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-vjetrenica-cave": {
+      "first_pack": 5477,
+      "packs": 1,
+      "buildings": 735,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 726,
+        "default": 9
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tana-del-re-tiberio": {
+      "first_pack": 5478,
+      "packs": 1,
+      "buildings": 3877,
+      "heights": {
+        "reported": 2145,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1679,
+        "default": 58
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 6,
+        "fitted": 3,
+        "wings": 13
+      }
+    },
+    "model-madriu-orri": {
+      "first_pack": 5479,
+      "packs": 1,
+      "buildings": 3429,
+      "heights": {
+        "reported": 1783,
+        "floors": 263,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1440,
+        "default": 53,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 52,
+        "conflicts": 42,
+        "fitted": 29,
+        "wings": 140
+      }
+    },
+    "model-laponia-reindeer": {
+      "first_pack": 5480,
+      "packs": 1,
+      "buildings": 9,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-rothwald-beeches": {
+      "first_pack": 5481,
+      "packs": 1,
+      "buildings": 69,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 55,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-parnidis-dune": {
+      "first_pack": 5482,
+      "packs": 1,
+      "buildings": 470,
+      "heights": {
+        "reported": 3,
+        "floors": 94,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 370,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bialowieza-bison": {
+      "first_pack": 5483,
+      "packs": 1,
+      "buildings": 2253,
+      "heights": {
+        "reported": 0,
+        "floors": 659,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1578,
+        "default": 15,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-baikushev-pine": {
+      "first_pack": 5484,
+      "packs": 1,
+      "buildings": 62,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 58,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-madeira-levada": {
+      "first_pack": 5485,
+      "packs": 1,
+      "buildings": 4138,
+      "heights": {
+        "reported": 0,
+        "floors": 106,
+        "open_buildings_2023": 4023,
+        "ghsl_2018": 7,
+        "default": 1,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-garajonay-whistle": {
+      "first_pack": 5486,
+      "packs": 1,
+      "buildings": 1934,
+      "heights": {
+        "reported": 0,
+        "floors": 245,
+        "open_buildings_2023": 1681,
+        "ghsl_2018": 5,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-wadden-walk": {
+      "first_pack": 5487,
+      "packs": 1,
+      "buildings": 2607,
+      "heights": {
+        "reported": 0,
+        "floors": 175,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2424,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 2,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-sulina-old-lighthouse": {
+      "first_pack": 5488,
+      "packs": 1,
+      "buildings": 2288,
+      "heights": {
+        "reported": 0,
+        "floors": 9,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2253,
+        "default": 26
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-srebarna-pelicans": {
+      "first_pack": 5489,
+      "packs": 1,
+      "buildings": 1906,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1894,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-donana-lynx": {
+      "first_pack": 5490,
+      "packs": 1,
+      "buildings": 101,
+      "heights": {
+        "reported": 0,
+        "floors": 14,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 98,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 38,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 28
+      }
+    },
+    "model-fisht-wisent": {
+      "first_pack": 5491,
+      "packs": 1,
+      "buildings": 39,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 27,
+        "default": 11
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 65599707,
-  "records": 66695760,
-  "bytes": 577148768,
+  "buildings": 66687031,
+  "records": 67833007,
+  "bytes": 587185562,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 378537,
-    "conflicts": 133644,
-    "fitted": 101618,
-    "wings": 474269
+    "large": 388768,
+    "conflicts": 136953,
+    "fitted": 104091,
+    "wings": 485189
   }
 }
