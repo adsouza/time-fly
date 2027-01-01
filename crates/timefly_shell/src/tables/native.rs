@@ -82,6 +82,7 @@ pub fn prepare(session: &Session) -> Result<&'static InstalledTables, TablesErro
         "Time Fly is downloading {:.0} MB of world data.",
         total as f64 / 1e6
     ));
+    crate::usage::native::launch_waits();
     // A player who ends the game during the wait has not seen a crash.
     session.set_waiting(true);
     let window = crate::gpu::shows_dialog(session.probe()).then(ProgressWindow::open);

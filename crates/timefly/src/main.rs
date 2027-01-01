@@ -24,6 +24,7 @@ fn main() -> AppExit {
     if std::env::args().nth(1).as_deref() == Some(timefly::tables::native::progress::WINDOW_FLAG) {
         return timefly::tables::native::progress::run_window();
     }
+    timefly_shell::usage::native::launched();
     // Diagnostics start before the App exists, so a crash during startup is still recorded.
     let session = diagnostics::start(launch_args());
     if let Some(mode) = session.probe().filter(|m| m.is_headless()) {
