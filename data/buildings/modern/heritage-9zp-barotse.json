@@ -1,0 +1,12 @@
+[{"id": "kalambo-camp", "center": [-8.6005, 31.2365], "half_width_m": 5000, "sheds": true, "models": ["kalambo-camp"]},
+ {"id": "lealui", "center": [-15.2233, 23.019], "half_width_m": 5000, "sheds": true, "models": ["lealui"]},
+ {"id": "chirundu-fossil-forest", "center": [-16.04, 28.67], "half_width_m": 5000, "sheds": true, "models": ["chirundu-fossil-forest"]},
+ {"id": "ingombe-ilede", "center": [-16.1603, 28.8028], "half_width_m": 5000, "sheds": true, "models": ["ingombe-ilede"]},
+ {"id": "mwela-rocks", "center": [-10.1905, 31.2165], "half_width_m": 5000, "sheds": true, "models": ["mwela-rocks"]},
+ {"id": "zambezi-source", "center": [-11.3696, 24.3093], "half_width_m": 5000, "sheds": true, "models": ["zambezi-source"]},
+ {"id": "bangweulu", "center": [-11.9546, 30.2354], "half_width_m": 5000, "sheds": true, "models": ["bangweulu"]},
+ {"id": "kafue-flats", "center": [-15.83, 27.243], "half_width_m": 5000, "sheds": true, "models": ["kafue-flats"], "bare": true},
+ {"id": "kasanka-bat-forest", "center": [-12.588, 30.242], "half_width_m": 5000, "sheds": true, "models": ["kasanka-bat-forest"]},
+ {"id": "lower-zambezi", "center": [-15.677, 29.47], "half_width_m": 5000, "sheds": true, "models": ["lower-zambezi"]},
+ {"id": "mutinondo", "center": [-12.465, 31.292], "half_width_m": 5000, "sheds": true, "models": ["mutinondo"]},
+ {"id": "hammarskjold-memorial", "center": [-12.9746, 28.5223], "half_width_m": 5000, "sheds": true, "models": ["hammarskjold-memorial"]}]

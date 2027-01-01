@@ -266911,6 +266911,716 @@
           ]
         }
       ]
+    },
+    {
+      "id": "kalambo-camp",
+      "outside_city": true,
+      "rank": 2782,
+      "group": "kalambo-camp",
+      "name": "The Old Camp at Kalambo Falls",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -8.6005,
+        31.2365
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kalambo-camp",
+            "phase": "camp"
+          },
+          "caption": "people have always stopped here. It's nice, there's a river. And just round the corner the river falls off the edge of everything, and nobody's put a sign up",
+          "top_m": 37.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6993 (the two logs, the notch, four hundred and seventy-six thousand years, and who's stopped here since)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, this being the bend, the grass houses, and how many people"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kalambo-camp",
+            "phase": "dig"
+          },
+          "caption": "there's two logs, and somebody cut a notch so one sits on the other one. It was four hundred and seventy-six thousand years ago. It wasn't even us. It was somebody before us, and they'd done a shelf",
+          "top_m": 37.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6993 (the two logs, the notch, four hundred and seventy-six thousand years, and who's stopped here since)",
+            "https://www.nature.com/articles/s41586-023-06557-9.pdf (the digging, and how old)",
+            "Builder's estimates: it being a shelf, the hole's shape, and the tents"
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kalambo-camp",
+            "phase": "now"
+          },
+          "caption": "they've covered it up again so it doesn't dry out. So there's nothing to see, and it's the oldest nothing to see that anybody's got",
+          "top_m": 37.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6993 (the two logs, the notch, four hundred and seventy-six thousand years, and who's stopped here since)",
+            "Builder's estimates: the covering up, the sign, and the cows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lealui",
+      "outside_city": true,
+      "rank": 2783,
+      "group": "lealui",
+      "name": "Lealui, the King's Mound",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -15.2233,
+        23.019
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          602,
+          502
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lealui",
+            "phase": "palace"
+          },
+          "caption": "the king lives on a lump. Somebody carried all that lump here, in baskets. And his fence has got points on. I asked if I could have points and there's a rule",
+          "top_m": 16.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5428 (the palace, 1878, the flood, the canal, and the king getting in the boat)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the baskets, the rule, the fence's shape, and which house is where"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lealui",
+            "phase": "flood"
+          },
+          "caption": "it's all gone under, and it does it every year, and everybody's pleased! So the king gets in a stripy boat with an elephant on the roof, and he goes to his other house. And when it dries up he comes back and he doesn't make a fuss",
+          "top_m": 16.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5428 (the palace, 1878, the flood, the canal, and the king getting in the boat)",
+            "https://en.wikipedia.org/wiki/Kuomboka (the boat, the elephant, the hundred paddlers and their red hats)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, and which house is where, and I only did some of the paddlers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chirundu-fossil-forest",
+      "outside_city": true,
+      "rank": 2784,
+      "group": "chirundu-fossil-forest",
+      "name": "The Chirundu Fossil Forest",
+      "category": "Natural landmarks",
+      "anchor": [
+        -16.04,
+        28.67
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chirundu-fossil-forest",
+            "phase": "now"
+          },
+          "caption": "those were trees, and they fell over in a river, and they lay there for two hundred and fifty million years and now they're stone. You can still see the rings. I had a little nibble. I don't know what I expected",
+          "top_m": 9.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6990 (trees that are stones, and when)",
+            "Builder's estimates: exactly where, how many, how long they are, and the sign"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ingombe-ilede",
+      "outside_city": true,
+      "rank": 2785,
+      "group": "ingombe-ilede",
+      "name": "Ing'ombe Ilede, the Sleeping Cow",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -16.1603,
+        28.8028
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ingombe-ilede",
+            "phase": "market"
+          },
+          "caption": "that's copper, and those beads have come all the way from the sea. And somebody's folding cloth. Everybody meets at the tree that's lying down, because you can't say meet me at the tree, there's lots of trees",
+          "top_m": 18.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6991 (the tree lying down, the gold, the copper, the beads, and when)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the tree being there yet, how many houses, and the mats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ingombe-ilede",
+            "phase": "now"
+          },
+          "caption": "they called it the sleeping cow, and it's not a cow, it's a tree that had a lie down and liked it. It's still growing. I've told my mum about this tree",
+          "top_m": 18.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6991 (the tree lying down, the gold, the copper, the beads, and when)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how big the tree is, the sign, and the houses round it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mwela-rocks",
+      "outside_city": true,
+      "rank": 2786,
+      "group": "mwela-rocks",
+      "name": "The Mwela Rock Paintings",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -10.1905,
+        31.2165
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mwela-rocks",
+            "phase": "painted"
+          },
+          "caption": "they've done an animal, and a ladder, and a square with a square in it. I said what's that one, and they said it's a square with a square in it",
+          "top_m": 17.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6998 (more than a thousand paintings, and who did them)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the rocks' shape, what's in the pictures, and what they said"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mwela-rocks",
+            "phase": "now"
+          },
+          "caption": "there's a thousand of them, and they're all in this one wood, on all the rocks. You walk about and you find another one. Nobody's painted over anybody. Well, they have a bit",
+          "top_m": 17.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6998 (more than a thousand paintings, and who did them)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the rocks' shape, what's in the pictures, the painting over, and the sign"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zambezi-source",
+      "outside_city": true,
+      "rank": 2787,
+      "group": "zambezi-source",
+      "name": "The Source of the Zambezi",
+      "category": "Natural landmarks",
+      "anchor": [
+        -11.36958,
+        24.30932
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zambezi-source",
+            "phase": "wild"
+          },
+          "caption": "that puddle's the Zambezi. It's going to go three and a half thousand kilometres and fall off Victoria Falls and everything. I said good luck. I didn't tell it about the falling off",
+          "top_m": 30.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7001 (the spring, the wood, how far it goes, and the pangolin)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the puddle's shape, and the monkeys"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zambezi-source",
+            "phase": "now"
+          },
+          "caption": "they've done a path and a stone with writing on. And you can stand with a foot each side of the whole Zambezi. I've got six, so I did three and three",
+          "top_m": 30.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7001 (the spring, the wood, how far it goes, and the pangolin)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the path, the stone's shape, and the puddle's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bangweulu",
+      "outside_city": true,
+      "rank": 2788,
+      "group": "bangweulu",
+      "name": "The Bangweulu Swamp",
+      "category": "Natural landmarks",
+      "anchor": [
+        -11.9546,
+        30.2354
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bangweulu",
+            "phase": "wild"
+          },
+          "caption": "that grey one's a shoebill and he's got a shoe for a mouth. He stands still for hours. And then a fish comes, and it's very quick, and then he stands still again with a fish in",
+          "top_m": 10.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6989 (what the name means, the shoebill, the black lechwe and the fishing)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, which island's where, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bangweulu",
+            "phase": "now"
+          },
+          "caption": "there's three months when nobody's allowed to fish, so the fish can have babies in peace. I think that's lovely. And then it's the fourth month",
+          "top_m": 10.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6989 (what the name means, the shoebill, the black lechwe and the fishing)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the tents, which island's where, and how many of everybody"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kafue-flats",
+      "outside_city": true,
+      "rank": 2789,
+      "group": "kafue-flats",
+      "name": "The Kafue Flats",
+      "category": "Natural landmarks",
+      "anchor": [
+        -15.83,
+        27.243
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          382,
+          334
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kafue-flats",
+            "phase": "wild"
+          },
+          "caption": "those are lechwe and they only live here. They eat standing up in the water. It's so flat that when the river gets up it doesn't know where to stop, so it just goes and lies on everything",
+          "top_m": 10.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6992 (the lechwe, the cranes, the flamingos and the cattle)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kafue-flats",
+            "phase": "now"
+          },
+          "caption": "the cows come down when the water's gone, and the lechwe budge up. And the flamingos eat upside down. They've got the whole lake and they put their heads in it like that",
+          "top_m": 10.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6992 (the lechwe, the cranes, the flamingos and the cattle)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many of everybody, and who's standing where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kasanka-bat-forest",
+      "outside_city": true,
+      "rank": 2790,
+      "group": "kasanka-bat-forest",
+      "name": "The Bat Forest, Kasanka",
+      "category": "Natural landmarks",
+      "anchor": [
+        -12.588,
+        30.242
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kasanka-bat-forest",
+            "phase": "wild"
+          },
+          "caption": "there's ten million bats, and they've all come to the same little wood, and it's the biggest lot of anybody with fur that there is. They're not after flies. I did ask. It's fruit",
+          "top_m": 56.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6994 (the bats, how many, when, and how small the wood is)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, and there's a lot more bats than that, really"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kasanka-bat-forest",
+            "phase": "now"
+          },
+          "caption": "somebody's built a thing to sit up in and watch. It goes on for half an hour, just bats going past. And then it's November and then it's nearly Christmas and they've gone",
+          "top_m": 56.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6994 (the bats, how many, when, and how small the wood is)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the ladder place's shape, the half an hour, and the bats, I've run out of bats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lower-zambezi",
+      "outside_city": true,
+      "rank": 2791,
+      "group": "lower-zambezi",
+      "name": "The Lower Zambezi",
+      "category": "Natural landmarks",
+      "anchor": [
+        -15.677,
+        29.47
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          334
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lower-zambezi",
+            "phase": "wild"
+          },
+          "caption": "the river's gone every way at once, so there's islands. And those trees have their leaves in the dry bit and take them off in the wet bit. Everybody else does it the other way. They must get all the sun to themselves",
+          "top_m": 23.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6995 (the islands, the thorn trees, and who lives here)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the islands' shapes, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lower-zambezi",
+            "phase": "now"
+          },
+          "caption": "the elephants swim over to the islands for their dinner. They put their noses up like a straw. It's a whole elephant, and all you see is a bit of hose",
+          "top_m": 23.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6995 (the islands, the thorn trees, and who lives here)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the swimming, the tents, the islands' shapes, and how many of everybody"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mutinondo",
+      "outside_city": true,
+      "rank": 2792,
+      "group": "mutinondo",
+      "name": "The Mutinondo Rocks",
+      "category": "Natural landmarks",
+      "anchor": [
+        -12.465,
+        31.292
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          582,
+          662
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mutinondo",
+            "phase": "wild"
+          },
+          "caption": "they look like whales. They look like somebody's poured green all over the world and there were some whales in the way",
+          "top_m": 78.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6997 (the rocks, the plants and the butterflies)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, how high they are, and who's grazing"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mutinondo",
+            "phase": "now"
+          },
+          "caption": "there's seven hundred and fifty-eight sorts of butterfly here. And how many sorts of fly? Nobody's counted. I'm not upset. I said I wasn't upset",
+          "top_m": 78.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6997 (the rocks, the plants and the butterflies)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how high they are, the huts, and where they are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hammarskjold-memorial",
+      "outside_city": true,
+      "rank": 2793,
+      "group": "hammarskjold-memorial",
+      "name": "The Dag Hammarskjöld Memorial",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -12.9746,
+        28.52233
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          214
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hammarskjold-memorial",
+            "phase": "now"
+          },
+          "caption": "Mr Hammarskjöld was in an aeroplane, and he was going to ask some people to please stop fighting. And it came down here in the night, and nobody got home. So they've planted a ring of trees, and put a stone on a stone on a stone",
+          "top_m": 18.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dag_Hammarskj%C3%B6ld_Crash_Site_Memorial (the cairn, the lawn, the trees, 1964 and the museum)",
+            "https://whc.unesco.org/en/tentativelists/7000 (it's on the list with the other freedom places)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the museum's shape, the flags, how high the stones are, and there's more trees than that"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1968,6 +1968,12 @@ Welwitschia Plains; The Succulent Karoo; The Okaukuejo Waterhole, Etosha; Decept
 Nyae; Toutswemogala Hill; and The Gcwihaba Caves. All twelve are in one module. The models are in
 [`world/linyanti/`](../../crates/timefly_landmarks_africa/src/world/linyanti/mod.rs).
 
+**Rivers, swamps and old places of Zambia (ranks 2782 to 2793)** is the one hundred and twenty-second group: The Old
+Camp at Kalambo Falls; Lealui, the King's Mound; The Chirundu Fossil Forest; Ing'ombe Ilede, the Sleeping Cow; The
+Mwela Rock Paintings; The Source of the Zambezi; The Bangweulu Swamp; The Kafue Flats; The Bat Forest, Kasanka; The
+Lower Zambezi; The Mutinondo Rocks; and The Dag Hammarskjöld Memorial. All twelve are in one module. The models are in
+[`world/barotse/`](../../crates/timefly_landmarks_africa/src/world/barotse/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

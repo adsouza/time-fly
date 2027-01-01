@@ -6481,6 +6481,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1932, the year, and I've taken the front off so you can see in; at 2018, the sign, the people, which cave the roots are in, and the front's still off.
 
+### The Old Camp at Kalambo Falls (rank 2782)
+
+* Guesses and notes: at 8000 BCE, the year, this being the bend, the grass houses, and how many people; at 2019, it being a shelf, the hole's shape, and the tents; at 2024, the covering up, the sign, and the cows.
+
+### Lealui, the King's Mound (rank 2783)
+
+* Guesses and notes: at 1890, the baskets, the rule, the fence's shape, and which house is where; at 2018, the year, and which house is where, and I only did some of the paddlers.
+
+### The Chirundu Fossil Forest (rank 2784)
+
+* Guesses and notes: at 2018, exactly where, how many, how long they are, and the sign.
+
+### Ing'ombe Ilede, the Sleeping Cow (rank 2785)
+
+* Guesses and notes: at 1450, the year, the tree being there yet, how many houses, and the mats; at 2018, how big the tree is, the sign, and the houses round it.
+
+### The Mwela Rock Paintings (rank 2786)
+
+* Guesses and notes: at 1 CE, the year, the rocks' shape, what's in the pictures, and what they said; at 2018, the rocks' shape, what's in the pictures, the painting over, and the sign.
+
+### The Source of the Zambezi (rank 2787)
+
+* Guesses and notes: at 1850, the year, the puddle's shape, and the monkeys; at 2018, the path, the stone's shape, and the puddle's shape.
+
+### The Bangweulu Swamp (rank 2788)
+
+* Guesses and notes: at 1900, the year, which island's where, and how many of everybody; at 2018, the tents, which island's where, and how many of everybody.
+
+### The Kafue Flats (rank 2789)
+
+* Guesses and notes: at 1900, the year, and how many of everybody; at 2018, how many of everybody, and who's standing where.
+
+### The Bat Forest, Kasanka (rank 2790)
+
+* Guesses and notes: at 1950, the year, and there's a lot more bats than that, really; at 2018, the ladder place's shape, the half an hour, and the bats, I've run out of bats.
+
+### The Lower Zambezi (rank 2791)
+
+* Guesses and notes: at 1900, the year, the islands' shapes, and how many of everybody; at 2018, the swimming, the tents, the islands' shapes, and how many of everybody.
+
+### The Mutinondo Rocks (rank 2792)
+
+* Guesses and notes: at 1900, the year, how high they are, and who's grazing; at 2018, how high they are, the huts, and where they are.
+
+### The Dag Hammarskjöld Memorial (rank 2793)
+
+* Guesses and notes: at 2018, the museum's shape, the flags, how high the stones are, and there's more trees than that.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

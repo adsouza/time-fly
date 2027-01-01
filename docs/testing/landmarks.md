@@ -1680,6 +1680,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2779 | Nyae Nyae, -19.66, 20.52 | From 1950: a ring of grass houses round fires, a baobab and giraffes. From 2018: some square houses, and cattle. |
 | 2780 | Toutswemogala Hill, -22.2324, 27.199 | From 1000: a flat-topped hill with a round cattle yard, huts and a wall. From 2018: a pale disc, round floors and a broken wall. |
 | 2781 | The Gcwihaba Caves, -20.02427, 21.3543 | From 1932: a cave full of dripstone with roots from the roof and people. From 2018: a sign and visitors. |
+| 2782 | The Old Camp at Kalambo Falls, -8.6005, 31.2365 | From 8000 BCE: grass shelters and a fire by a bend of a river in a wood. From 2019: a square dig with two old logs, one notched on the other, and tents. From 2024: a sign and cattle. |
+| 2783 | Lealui, the King's Mound, -15.2233, 23.019 | From 1890: a big thatched palace inside a reed fence with points, on a mound in a grass plain with a canal. From 2018: the same mound in a lake, with a black and white striped royal barge and canoes. |
+| 2784 | The Chirundu Fossil Forest, -16.04, 28.67 | From 2018: stone tree trunks broken into rounds on red gravel. |
+| 2785 | Ing'ombe Ilede, the Sleeping Cow, -16.1603, 28.8028 | From 1450: a baobab lying on its side, with huts, cattle and mats of copper, beads and gold. From 2018: the same tree with a sign, visitors and huts further off. |
+| 2786 | The Mwela Rock Paintings, -10.1905, 31.2165 | From 1 CE: a leaning rock wall with red paintings in a wood, and people round a fire. From 2018: a sign and visitors. |
+| 2787 | The Source of the Zambezi, -11.36958, 24.30932 | From 1850: a small pool with a stream running off through tall forest, and monkeys. From 2018: a path and a stone with a plaque. |
+| 2788 | The Bangweulu Swamp, -11.9546, 30.2354 | From 1900: reed islands in a swamp with shoebills, black lechwe, huts and canoes. From 2018: a few tents. |
+| 2789 | The Kafue Flats, -15.83, 27.243 | From 1900: hundreds of lechwe by a wide lake with flamingos, cranes and hippos. From 2018: fewer lechwe, and cattle. |
+| 2790 | The Bat Forest, Kasanka, -12.588, 30.242 | From 1950: a small dark wood with a long ribbon of bats over it. From 2018: a wooden platform on posts. |
+| 2791 | The Lower Zambezi, -15.677, 29.47 | From 1900: a river with sand islands, crocodiles, hippos and elephants under tall trees. From 2018: a canoe and tents on decks. |
+| 2792 | The Mutinondo Rocks, -12.465, 31.292 | From 1900: three great bare granite domes in woodland with antelopes. From 2018: huts and walkers. |
+| 2793 | The Dag Hammarskjöld Memorial, -12.9746, 28.52233 | From 2018: a stone cairn in a ring of shrubs, a small museum, three flags and a belt of pines. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
