@@ -1205,6 +1205,7 @@ pub(super) fn advance_frames(
         &mut tile_fallbacks,
         &mut commands,
     );
+    cache.pin(&needed);
     job.stage = Stage::Tiles {
         frames,
         needed,
@@ -1294,7 +1295,10 @@ pub(super) fn advance_tiles(
     cached_fill: Option<Res<CachedLatticeFill>>,
 ) {
     let now_s = clock.elapsed_s;
-    let Some(mut job) = job else { return };
+    let Some(mut job) = job else {
+        cache.clear_pins();
+        return;
+    };
     let spec = job.spec;
     let id = job.id;
     let purpose = job.purpose;
@@ -1314,6 +1318,7 @@ pub(super) fn advance_tiles(
         early,
     } = &mut job.stage
     else {
+        cache.clear_pins();
         return;
     };
     // The climate grids and the land-use steps load alongside the tiles and the era's pass
@@ -1460,6 +1465,7 @@ pub(super) fn advance_tiles(
                         commands
                             .write_message(RegionJobProgress::LakeTilesQueued { tiles: new.len() });
                         needed.extend(new.iter().copied());
+                        cache.pin(needed);
                         *pending = queue_tiles(
                             &server,
                             &index,
@@ -1483,6 +1489,7 @@ pub(super) fn advance_tiles(
         }
     }
     let tiles = cache.tile_set(needed);
+    cache.clear_pins();
     let missing = tiles.missing(needed);
     let fallback = !missing.is_empty();
     commands.write_message(RegionJobProgress::TilesReady(TilesReady {

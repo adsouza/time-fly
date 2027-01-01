@@ -228,17 +228,107 @@ pub enum Params {
 impl Params {
     /// The model's name, as the table writes it.
     pub fn model(&self) -> &'static str {
-        self.model_part_1()
-            .or_else(|| self.model_part_2())
-            .or_else(|| self.model_part_3())
-            .or_else(|| self.model_part_4())
-            .or_else(|| self.model_part_5())
-            .or_else(|| self.model_part_6())
-            .expect("every Params variant has a model name")
+        use Params as P;
+        match self {
+            P::AbbeyMount(_)
+            | P::Monastery(_)
+            | P::ArchBridge(_)
+            | P::BasculeBridge(_)
+            | P::CantileverBridge(_)
+            | P::Carthage(_)
+            | P::Causeway(_)
+            | P::ChannelTerminal(_)
+            | P::Chrysler(_)
+            | P::CliffBuddha(_)
+            | P::CliffNiches(_)
+            | P::CnTower(_)
+            | P::Colosseum(_)
+            | P::CulturalSite(_)
+            | P::Daibutsu(_)
+            | P::Dam(_) => self.model_part_1(),
+            P::DoricTemple(_)
+            | P::Etoile(_)
+            | P::EuropeanMonument(_)
+            | P::FootprintBlocks(_)
+            | P::FormalGarden(_)
+            | P::ForthBridge(_)
+            | P::FortifiedHalls(_)
+            | P::GravityDam(_)
+            | P::GuggenheimAbuDhabi(_)
+            | P::GuggenheimNy(_)
+            | P::HistoricPrecinct(_)
+            | P::HistoricSanctuary(_)
+            | P::KansaiTerminal(_)
+            | P::KhmerTemple(_)
+            | P::Kofun(_) => self.model_part_2(),
+            P::LatticeTower(_)
+            | P::Liberty(_)
+            | P::Lighthouse(_)
+            | P::LockFlight(_)
+            | P::HighRoller(_)
+            | P::LondonEye(_)
+            | P::LujiazuiTower(_)
+            | P::MarinaBaySands(_)
+            | P::MillauViaduct(_)
+            | P::MoaiRow(_)
+            | P::MonksMound(_)
+            | P::Mughal(_)
+            | P::NarrowIsland(_)
+            | P::NationalMall(_)
+            | P::Neuschwanstein(_)
+            | P::NubianCemetery(_) => self.model_part_3(),
+            P::OilRig(_)
+            | P::OpenPit(_)
+            | P::PowerPlant(_)
+            | P::PalaceHalls(_)
+            | P::Park(_)
+            | P::Petronas(_)
+            | P::PillarEnclosures(_)
+            | P::PonteVecchio(_)
+            | P::PotalaPalace(_)
+            | P::PovertyPoint(_)
+            | P::PudongWaterfront(_)
+            | P::PuebloGreatHouse(_)
+            | P::Pyramid(_)
+            | P::ReclaimedShores(_)
+            | P::Reflector(_)
+            | P::RiverMonument(_)
+            | P::RockCitadel(_) => self.model_part_4(),
+            P::RockTemple(_)
+            | P::RomanMilecastle(_)
+            | P::SagradaFamilia(_)
+            | P::SemucChampey(_)
+            | P::SetbackTower(_)
+            | P::ShellHouse(_)
+            | P::ShipLift(_)
+            | P::Sphinx(_)
+            | P::StPeters(_)
+            | P::Armory(_)
+            | P::Stadium(_)
+            | P::SteppedEarthwork(_)
+            | P::StoneCircle(_)
+            | P::StoneMonument(_)
+            | P::SultanahmetPrecinct(_)
+            | P::SummitHeads(_) => self.model_part_5(),
+            P::SummitStatue(_)
+            | P::SurveyedLandscape(_)
+            | P::SurveyedMound(_)
+            | P::SurveyedParts(_)
+            | P::SuspensionBridge(_)
+            | P::Taipei101(_)
+            | P::TaludTablero(_)
+            | P::TempleField(_)
+            | P::TerracedWater(_)
+            | P::Terraces(_)
+            | P::TokyoSkytree(_)
+            | P::UnityStatue(_)
+            | P::Westminster(_)
+            | P::WorldSite(_) => self.model_part_6(),
+        }
     }
 
-    fn model_part_1(&self) -> Option<&'static str> {
-        Some(match self {
+    fn model_part_1(&self) -> &'static str {
+        match self {
             Params::AbbeyMount(_) | Params::Monastery(_) => self.abbey_model(),
             Params::ArchBridge(_) => "arch_bridge",
             Params::BasculeBridge(_) => "bascule_bridge",
@@ -254,12 +344,12 @@ impl Params {
             Params::CulturalSite(_) => "cultural_site",
             Params::Daibutsu(_) => "daibutsu",
             Params::Dam(_) => "dam",
-            _ => return None,
-        })
+            _ => unreachable!("routed by Params::model"),
+        }
     }
 
-    fn model_part_2(&self) -> Option<&'static str> {
-        Some(match self {
+    fn model_part_2(&self) -> &'static str {
+        match self {
             Params::DoricTemple(_) => "doric_temple",
             Params::Etoile(_) => "etoile",
             Params::EuropeanMonument(_) => "european_monument",
@@ -275,12 +365,12 @@ impl Params {
             Params::KansaiTerminal(_) => "kansai_terminal",
             Params::KhmerTemple(_) => "khmer_temple",
             Params::Kofun(_) => "kofun",
-            _ => return None,
-        })
+            _ => unreachable!("routed by Params::model"),
+        }
     }
 
-    fn model_part_3(&self) -> Option<&'static str> {
-        Some(match self {
+    fn model_part_3(&self) -> &'static str {
+        match self {
             Params::LatticeTower(_) => "lattice_tower",
             Params::Liberty(_) => "liberty",
             Params::Lighthouse(_) => "lighthouse",
@@ -296,12 +386,12 @@ impl Params {
             Params::NationalMall(_) => "national_mall",
             Params::Neuschwanstein(_) => "neuschwanstein",
             Params::NubianCemetery(_) => "nubian_cemetery",
-            _ => return None,
-        })
+            _ => unreachable!("routed by Params::model"),
+        }
     }
 
-    fn model_part_4(&self) -> Option<&'static str> {
-        Some(match self {
+    fn model_part_4(&self) -> &'static str {
+        match self {
             Params::OilRig(_) | Params::OpenPit(_) | Params::PowerPlant(_) => self.energy_model(),
             Params::PalaceHalls(_) => "palace_halls",
             Params::Park(_) => "park",
@@ -317,12 +407,12 @@ impl Params {
             Params::Reflector(_) => "reflector",
             Params::RiverMonument(_) => "river_monument",
             Params::RockCitadel(_) => "rock_citadel",
-            _ => return None,
-        })
+            _ => unreachable!("routed by Params::model"),
+        }
     }
 
-    fn model_part_5(&self) -> Option<&'static str> {
-        Some(match self {
+    fn model_part_5(&self) -> &'static str {
+        match self {
             Params::RockTemple(_) => "rock_temple",
             Params::RomanMilecastle(_) => "roman_milecastle",
             Params::SagradaFamilia(_) => "sagrada_familia",
@@ -338,12 +428,12 @@ impl Params {
             Params::StoneMonument(_) => "stone_monument",
             Params::SultanahmetPrecinct(_) => "sultanahmet_precinct",
             Params::SummitHeads(_) => "summit_heads",
-            _ => return None,
-        })
+            _ => unreachable!("routed by Params::model"),
+        }
     }
 
-    fn model_part_6(&self) -> Option<&'static str> {
-        Some(match self {
+    fn model_part_6(&self) -> &'static str {
+        match self {
             Params::SummitStatue(_) => "summit_statue",
             Params::SurveyedLandscape(_) => "surveyed_landscape",
             Params::SurveyedMound(_) => "surveyed_mound",
@@ -358,8 +448,8 @@ impl Params {
             Params::UnityStatue(_) => "unity_statue",
             Params::Westminster(_) => "westminster",
             Params::WorldSite(_) => "world_site",
-            _ => return None,
-        })
+            _ => unreachable!("routed by Params::model"),
+        }
     }
 
     /// [`Params::model`] of the two kinds of abbey.

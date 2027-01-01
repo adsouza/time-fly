@@ -2006,6 +2006,18 @@ def check_negative_examples():
         ]
         if prop_got != prop_expected:
             sys.exit(f"Architecture check fixture mismatch (proptest): {prop_got} != {prop_expected}")
+        magic_core = Path(temp) / "magic_core"
+        (magic_core / "src").mkdir(parents=True)
+        (magic_core / "src/a.rs").write_text('const MAGIC: &[u8; 4] = b"TFX1";')
+        (magic_core / "src/b.rs").write_text('const MAGIC: &[u8; 4] = b"TFX1";')
+        (magic_core / "src/c.rs").write_text('const MAGIC: &[u8; 4] = b"TFO1";')
+        magic_got = list(magic_header_violations(magic_core, {"TFO1": {"c.rs", "gone.rs"}}))
+        magic_expected = [
+            "binary magic header 'TFX1' collides across a.rs, b.rs; pick an unused TF* tag",
+            "LEGACY_MAGIC_COLLISIONS['TFO1'] no longer collides (['c.rs', 'gone.rs']); remove it",
+        ]
+        if magic_got != magic_expected:
+            sys.exit(f"Architecture check fixture mismatch (magic): {magic_got} != {magic_expected}")
 
 
 def proptest_regression_violations(crates_root=ROOT):
@@ -2036,6 +2048,40 @@ def proptest_regression_violations(crates_root=ROOT):
             yield f"{rel.as_posix()}: orphaned proptest regression file ({src_label} missing or has no proptest)"
 
 
+MAGIC_HEADER = re.compile(r'\bconst\s+\w*MAGIC\w*\s*:\s*&\s*\[\s*u8\s*(?:;\s*\d+\s*)?\]\s*=\s*b"(TF[^"]+)"')
+# Existing binary header collisions kept until their pinned files in time-fly-data are migrated.
+# (`TFC2` also collides in tools/bake/timefly_bake/{canal_sources,coastmask}.py, outside const MAGIC.)
+LEGACY_MAGIC_COLLISIONS = {
+    "TFC1": {"hydrology/coastmask/cities.rs", "landmarks/canals.rs"},
+    "TFH1": {"hydrology/coastmask.rs", "vegetation/tree_heights.rs"},
+    "TFI1": {"hydrology/coastmask.rs", "region/glaciers.rs"},
+    "TFS1": {"hydrology/lakemap.rs", "region/shore.rs"},
+}
+
+
+def magic_header_violations(core_root=CORE, legacy=None):
+    """Refuse new TF* binary magic-header collisions in timefly_core and ratchet down legacy ones."""
+    legacy = LEGACY_MAGIC_COLLISIONS if legacy is None else legacy
+    by_magic = {}
+    for path in sorted((core_root / "src").rglob("*.rs")):
+        relative = path.relative_to(core_root / "src")
+        if "tests" in relative.parts or path.stem in ("tests", "testkit", "fixtures"):
+            continue
+        source = production(path)
+        for match in MAGIC_HEADER.finditer(source):
+            by_magic.setdefault(match.group(1), set()).add(relative.as_posix())
+    for magic, files in sorted(by_magic.items()):
+        if len(files) > 1 and legacy.get(magic) != files:
+            yield (
+                f"binary magic header {magic!r} collides across {', '.join(sorted(files))}; "
+                "pick an unused TF* tag"
+            )
+    for magic, expected in sorted(legacy.items()):
+        actual = by_magic.get(magic, set())
+        if len(actual) <= 1:
+            yield f"LEGACY_MAGIC_COLLISIONS[{magic!r}] no longer collides ({sorted(expected)}); remove it"
+
+
 if __name__ == "__main__":
     if "--context-table" in sys.argv:
         print(context_table())
@@ -2044,7 +2090,7 @@ if __name__ == "__main__":
         write_context_table()
     errors = (list(violations()) + list(spec_violations()) + list(architecture_violations())
               + list(packaging_bake_violations()) + list(script_path_violations()) + list(link_violations())
-              + list(proptest_regression_violations()))
+              + list(proptest_regression_violations()) + list(magic_header_violations()))
     if errors:
         sys.exit("\n".join(errors))
     check_negative_examples()

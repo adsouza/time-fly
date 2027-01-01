@@ -468,24 +468,83 @@ impl Model {
         }
     }
 
-    /// Lift every part and collider by `y`. Its doors and lamps stay: hang them afterwards.
+    /// Lift every part, collider, and spatial attachment by `y`.
     pub fn raise(&mut self, y: f32) {
-        for (b, ..) in &mut self.parts {
+        let Model {
+            parts,
+            colliders,
+            doors,
+            lamps,
+            ways_in,
+            paintings,
+            logos,
+            plumes,
+            jets,
+            swings,
+            crew,
+            bathers,
+            infields,
+            engines,
+            whirls,
+            rooms,
+            dusk,
+            tomb: _,
+            finish: _,
+        } = self;
+        for (b, ..) in parts {
             let mut t = Builder::default();
             t.append_shifted(b, Vec3::Y * y);
             *b = t;
         }
-        for c in &mut self.colliders {
+        for c in colliders {
             c.centre.y += y;
         }
-        for one in &mut self.infields {
+        for d in doors {
+            d.y = d.y.map(|at| at + y);
+        }
+        for l in lamps {
+            l.at.y += y;
+            l.room.centre.y += y;
+        }
+        for w in ways_in {
+            w.y = w.y.map(|at| at + y);
+        }
+        for p in paintings.iter_mut().chain(logos.iter_mut()) {
+            for c in &mut p.corners {
+                c.at.y += y;
+            }
+        }
+        for p in plumes {
+            p.foot.y += y;
+        }
+        for j in jets {
+            j.foot.y += y;
+        }
+        for one in swings {
+            one.pivot.y += y;
+        }
+        for one in crew {
+            one.feet.y += y;
+        }
+        for one in bathers {
+            one.at.y += y;
+        }
+        for one in infields {
             one.y += y;
         }
-        for one in &mut self.whirls {
+        for e in engines {
+            e.at.y += y;
+        }
+        for one in whirls {
             one.at.y += y;
         }
-        for one in &mut self.bathers {
-            one.at.y += y;
+        for r in rooms {
+            for e in &mut r.ends {
+                e.y += f64::from(y);
+            }
+        }
+        if let Some(d) = dusk {
+            d.mouth.y += y;
         }
     }
 
@@ -659,4 +718,156 @@ pub fn jitter([r, g, b]: [u8; 3], seed: u32, amount: i32) -> [u8; 3] {
 pub fn compact(mut model: Model) -> Option<Model> {
     model.batch_flat_parts();
     model.has_parts().then_some(model)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fountains::Nozzle;
+    use crate::paintings::Corner;
+    use crate::whirls::Make;
+    use bevy_math::DVec3;
+
+    #[test]
+    fn raise_shifts_every_spatial_field() {
+        let mut m = Model::default();
+        cap(m.part([200, 180, 160]), 0.5, Vec2::ONE, true);
+        m.colliders.push(Collider {
+            centre: Vec3::new(0.0, 1.0, 0.0),
+            half: Vec3::ONE,
+            yaw: 0.0,
+            shell: None,
+        });
+        m.doors.push(Door {
+            at: Vec2::ZERO,
+            inward: Vec2::X,
+            half_m: 1.0,
+            y: [0.0, 2.0],
+            colour: [1, 2, 3],
+        });
+        m.lamps.push(Lamp {
+            at: Vec3::new(0.0, 3.0, 0.0),
+            reach_m: 5.0,
+            room: Collider {
+                centre: Vec3::new(0.0, 2.0, 0.0),
+                half: Vec3::ONE,
+                yaw: 0.0,
+                shell: None,
+            },
+            colour: Vec3::ONE,
+        });
+        m.ways_in.push(WayIn {
+            at: Vec2::ZERO,
+            inward: Vec2::X,
+            y: [0.0, 2.5],
+        });
+        let painting = || Painting {
+            picture: "p",
+            corners: vec![Corner {
+                at: Vec3::new(0.0, 4.0, 0.0),
+                out: Vec3::Z,
+                uv: Vec2::ZERO,
+            }],
+            triangles: vec![],
+        };
+        m.paintings.push(painting());
+        m.logos.push(painting());
+        m.plumes.push(Plume {
+            foot: Vec3::new(0.0, 5.0, 0.0),
+            width_m: 1.0,
+            height_m: 2.0,
+            thick: 0.5,
+        });
+        m.jets.push(Jet {
+            foot: Vec3::new(0.0, 6.0, 0.0),
+            nozzle: Nozzle::Fan,
+            order: 0.0,
+            sways: Vec2::X,
+        });
+        m.swings.push(Swing {
+            pivot: Vec3::new(0.0, 7.0, 0.0),
+            yaw: 0.0,
+            drop_m: 1.0,
+            seat: timefly_people::swings::Seat::Plank,
+            wardrobe: timefly_people::swings::Wardrobe::New,
+            skins: timefly_people::Skins::EVERYONE,
+            seed: 1,
+        });
+        m.crew.push(Caulker {
+            feet: Vec3::new(0.0, 8.0, 0.0),
+            yaw: 0.0,
+            task: timefly_people::caulkers::Task::Caulk,
+            era: timefly_people::caulkers::Era::Today,
+            seed: 1,
+        });
+        m.bathers.push(Bather {
+            at: Vec3::new(0.0, 9.0, 0.0),
+            yaw: 0.0,
+            act: timefly_people::bathers::Act::Tread,
+            kind: timefly_people::bathers::Kind::Adult,
+            seed: 1,
+            since: timefly_people::bathers::Fashion::Now,
+        });
+        m.infields.push(Infield {
+            field: BallField {
+                plate: Vec2::ZERO,
+                out: Vec2::X,
+                scale: 1.0,
+                foul_m: 100.0,
+            },
+            y: 10.0,
+            drop_m: 0.0,
+        });
+        m.engines.push(Engine {
+            at: Vec3::new(0.0, 11.0, 0.0),
+            yaw: 0.0,
+        });
+        m.whirls.push(Whirl {
+            make: Make::Wheel { radius: 1.0 },
+            at: Vec3::new(0.0, 12.0, 0.0),
+            held: bevy_math::Quat::IDENTITY,
+            turn_s: 1.0,
+            starts: 0.0,
+        });
+        m.rooms.push(Room {
+            ends: [DVec3::new(0.0, 13.0, 0.0), DVec3::new(1.0, 14.0, 0.0)],
+            half_width_m: 2.0,
+            height_m: 3.0,
+        });
+        m.dusk = Some(Dusk {
+            mouth: Vec3::new(0.0, 15.0, 0.0),
+            inward: Vec3::Z,
+            fade_m: 5.0,
+        });
+
+        let dy = 3.5;
+        m.raise(dy);
+
+        let meshes = m.meshes();
+        let Some(bevy_mesh::VertexAttributeValues::Float32x3(positions)) =
+            meshes[0].1.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("expected Float32x3 positions");
+        };
+        assert!(!positions.is_empty());
+        assert!(positions.iter().all(|pos| pos[1] == 0.5 + dy));
+        assert_eq!(m.colliders[0].centre.y, 1.0 + dy);
+        assert_eq!(m.doors[0].y, [dy, 2.0 + dy]);
+        assert_eq!(m.lamps[0].at.y, 3.0 + dy);
+        assert_eq!(m.lamps[0].room.centre.y, 2.0 + dy);
+        assert_eq!(m.ways_in[0].y, [dy, 2.5 + dy]);
+        assert_eq!(m.paintings[0].corners[0].at.y, 4.0 + dy);
+        assert_eq!(m.logos[0].corners[0].at.y, 4.0 + dy);
+        assert_eq!(m.plumes[0].foot.y, 5.0 + dy);
+        assert_eq!(m.jets[0].foot.y, 6.0 + dy);
+        assert_eq!(m.swings[0].pivot.y, 7.0 + dy);
+        assert_eq!(m.crew[0].feet.y, 8.0 + dy);
+        assert_eq!(m.bathers[0].at.y, 9.0 + dy);
+        assert_eq!(m.infields[0].y, 10.0 + dy);
+        assert_eq!(m.engines[0].at.y, 11.0 + dy);
+        assert_eq!(m.whirls[0].at.y, 12.0 + dy);
+        assert_eq!(m.rooms[0].ends[0].y, 13.0 + f64::from(dy));
+        assert_eq!(m.rooms[0].ends[1].y, 14.0 + f64::from(dy));
+        assert_eq!(m.dusk.unwrap().mouth.y, 15.0 + dy);
+    }
 }

@@ -69,6 +69,12 @@ jobs:
             -p timefly_core -p timefly_wording -p timefly_worldgen -p timefly_flow -p timefly_worker \
             -p timefly_geom -p timefly_people -p timefly_texgen -p timefly_score -p timefly_railways \
             -p timefly_settlement -p timefly_homes -p timefly_ships -p timefly_underwater_models -p timefly_plant_models \
+            -p timefly_materials -p timefly_landmarks_kit \
+            -p timefly_landmarks_castles -p timefly_landmarks_mines -p timefly_landmarks_sacred \
+            -p timefly_landmarks_frangistan -p timefly_landmarks_west_asia -p timefly_landmarks_central_asia \
+            -p timefly_landmarks_africa -p timefly_landmarks_south_asia -p timefly_landmarks_east_asia \
+            -p timefly_landmarks_southeast_asia -p timefly_landmarks_americas -p timefly_landmarks_art \
+            -p timefly_landmarks_engineering -p timefly_landmarks_civic \
             -p timefly_landmarks -p timefly_wildlife \
             --lib --tests
 

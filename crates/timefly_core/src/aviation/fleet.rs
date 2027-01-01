@@ -293,17 +293,25 @@ impl Model {
     };
     /// Dimensions from the manufacturers' published data for the named variant.
     pub fn airframe(self) -> Airframe {
-        self.airframe_part_1()
-            .or_else(|| self.airframe_part_2())
-            .or_else(|| self.airframe_part_3())
-            .or_else(|| self.airframe_part_4())
-            .expect("every Model variant has an airframe")
+        use Model::*;
+        match self {
+            FordTrimotor | RyanM1 | Boeing40 | HandleyPageW10 | JunkersF13 | FokkerF7
+            | Latecoere26 | SikorskyS38 | Dc3 | Il14 | Dc6 | Viscount | Il18 | B707 => {
+                self.airframe_part_1()
+            }
+            Caravelle | Cessna172 | Caravan | Beaver | TwinOtter | Citation | An24 | Dash8
+            | Q400 | Atr72 | Crj900 | E175 | A220 | Superjet => self.airframe_part_2(),
+            Arj21 | B727 | B737Original | B737Classic | B737Ng | B737Max | Md80 | B757 | A320
+            | A320neo | A321neo | C919 | Tu134 | Tu154 => self.airframe_part_3(),
+            Yak42 | A300 | B767 | A330 | B777 | B787 | A350 | B747 | A380 | Dc10 | Il62
+            | Concorde => self.airframe_part_4(),
+        }
     }
 
-    fn airframe_part_1(self) -> Option<Airframe> {
+    fn airframe_part_1(self) -> Airframe {
         use {Engines::*, Gear::*, Model::*, Wake::*, Wing::*};
         let grass = PAVED | GRASS;
-        Some(match self {
+        match self {
             FordTrimotor => prop(
                 "Ford 5-AT Trimotor",
                 (15.2, 23.7, 1.8),
@@ -513,15 +521,15 @@ impl Model {
                 Heavy,
                 BLUE,
             ),
-            _ => return None,
-        })
+            _ => unreachable!("routed by Model::airframe"),
+        }
     }
 
-    fn airframe_part_2(self) -> Option<Airframe> {
+    fn airframe_part_2(self) -> Airframe {
         use {Engines::*, Gear::*, Model::*, Tail::T, Wake::*, Wing::*};
         const OPEN: i32 = 9999;
         let grass = PAVED | GRASS;
-        Some(match self {
+        match self {
             Caravelle => jet(
                 "Sud Aviation Caravelle III",
                 (32.0, 34.3, 3.2),
@@ -724,14 +732,14 @@ impl Model {
                 Medium,
                 AEROFLOT,
             ),
-            _ => return None,
-        })
+            _ => unreachable!("routed by Model::airframe"),
+        }
     }
 
-    fn airframe_part_3(self) -> Option<Airframe> {
+    fn airframe_part_3(self) -> Airframe {
         use {Engines::*, Model::*, Tail::T, Wake::*};
         const OPEN: i32 = 9999;
-        Some(match self {
+        match self {
             Arj21 => jet(
                 "COMAC ARJ21-700",
                 (33.5, 27.3, 3.1),
@@ -915,14 +923,14 @@ impl Model {
                 Medium,
                 AEROFLOT,
             ),
-            _ => return None,
-        })
+            _ => unreachable!("routed by Model::airframe"),
+        }
     }
 
-    fn airframe_part_4(self) -> Option<Airframe> {
+    fn airframe_part_4(self) -> Airframe {
         use {Engines::*, Model::*, Tail::T, Wake::*, Wing::*};
         const OPEN: i32 = 9999;
-        Some(match self {
+        match self {
             Yak42 => jet(
                 "Yakovlev Yak-42",
                 (36.4, 34.9, 3.8),
@@ -1083,8 +1091,8 @@ impl Model {
                     WHITE,
                 )
             },
-            _ => return None,
-        })
+            _ => unreachable!("routed by Model::airframe"),
+        }
     }
 
     pub fn size(self) -> (f64, f64) {

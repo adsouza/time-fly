@@ -946,11 +946,15 @@ impl Scene {
         }
         self.airports.clear();
         self.schedules.clear();
+        self.fleet.clear();
         self.grid = Weak::new();
-        if let Some(v) = scene {
-            self.grid = Arc::downgrade(&v.grid);
-            self.airports = aviation::airports(&v.grid.spec);
-        }
+        let Some(v) = scene else {
+            self.rotor = None;
+            self.material = None;
+            return;
+        };
+        self.grid = Arc::downgrade(&v.grid);
+        self.airports = aviation::airports(&v.grid.spec);
     }
 
     /// Draws strip `key` within 14 km and inside the region, with its buildings' obstacles
@@ -1285,5 +1289,17 @@ mod tests {
                 assert!(pavement(&strip).count_vertices() > 0);
             }
         }
+    }
+    #[test]
+    fn enter_none_clears_cached_handles() {
+        let mut world = World::new();
+        let mut scene = Scene::default();
+        scene.fleet.insert((Model::A320, true), Handle::default());
+        scene.rotor = Some(Handle::default());
+        scene.material = Some(Handle::default());
+        scene.enter(None, &mut world.commands());
+        assert!(scene.fleet.is_empty());
+        assert!(scene.rotor.is_none());
+        assert!(scene.material.is_none());
     }
 }

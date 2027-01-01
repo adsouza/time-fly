@@ -33,9 +33,17 @@ pub static SILBURY: LazyLock<Grid> = LazyLock::new(|| {
     ))
     .expect("Silbury's surveyed ground")
 });
-/// Linear interpolation over the two triangles used by the full-detail mound renderer.
+/// Linear interpolation over the two triangles used by the full-detail mound renderer for `site`.
+pub fn surface_for(site: &str, x: f32, z: f32) -> Option<f32> {
+    match site {
+        "silbury" => SILBURY.surface(x, z),
+        _ => None,
+    }
+}
+
+/// Linear interpolation over the two triangles used by the full-detail Silbury mound renderer.
 pub fn surface(x: f32, z: f32) -> Option<f32> {
-    SILBURY.surface(x, z)
+    surface_for("silbury", x, z)
 }
 
 impl Grid {
@@ -112,5 +120,16 @@ pub fn portal(site: &str) -> Option<&'static PortalGround> {
         "folkestone" => Some(&UK),
         "coquelles" => Some(&FR),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn surface_for_dispatches_by_site_name() {
+        assert_eq!(surface_for("silbury", 0.0, 0.0), surface(0.0, 0.0));
+        assert!(surface_for("other-mound", 0.0, 0.0).is_none());
     }
 }

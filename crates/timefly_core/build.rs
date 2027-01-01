@@ -13,8 +13,10 @@ use std::path::Path;
 /// Embed exactly the plans, era snapshots and footprint surveys in the skyline manifest.
 fn skyline_assets(data: &Path, out: &Path) {
     let culture = data.join("culture");
+    let manifest_path = culture.join("skylines.json");
+    println!("cargo::rerun-if-changed={}", manifest_path.display());
     let manifest: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(culture.join("skylines.json")).unwrap()).unwrap();
+        serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).unwrap();
     let mut code = String::from("fn baked(id: &str) -> &'static str { match id {\n");
     for group in ["skylines", "surveys"] {
         for plan in manifest[group].as_array().expect("skyline manifest group") {
@@ -26,6 +28,7 @@ fn skyline_assets(data: &Path, out: &Path) {
                 .map(|era| format!("{id}-{}", era["year"].as_i64().expect("era year")));
             for key in std::iter::once(id.to_string()).chain(eras) {
                 let path = culture.join("skylines").join(format!("{key}.json"));
+                println!("cargo::rerun-if-changed={}", path.display());
                 writeln!(code, "{key:?} => include_str!({path:?}),").unwrap();
             }
         }

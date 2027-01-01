@@ -15,9 +15,10 @@ set -euo pipefail
 # The Rust sources region_gpu compares the shaders with, and its own.
 GROUND=(
     'crates/timefly/tests/region_gpu*'
-    'crates/timefly/src/terrain/*'
-    'crates/timefly/src/water*'
-    'crates/timefly/src/plants/material.rs'
+    'crates/timefly_shell/src/terrain/*'
+    'crates/timefly_shell/src/water*'
+    'crates/timefly_plants/src/plants/material.rs'
+    'crates/timefly_materials/src/*'
     'crates/timefly_core/src/terrain/*'
     'crates/timefly_core/src/region/*'
     'crates/timefly_core/src/landuse/parcels.rs'
@@ -45,7 +46,7 @@ run() {
 printf 'pre-commit: staged\n'
 printf '  %s\n' $ground
 if [ -n "$shaders" ]; then
-    run 'the water:: tests' cargo test -p timefly --lib water:: --quiet
+    run 'the water:: tests' cargo test -p timefly_shell --lib water:: --quiet
 fi
 if [ "$(uname)" = Darwin ]; then
     run 'the GPU tests' cargo test -p timefly --test region_gpu --quiet -- --ignored --test-threads=1
