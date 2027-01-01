@@ -1885,6 +1885,12 @@ Tighmert Oasis; Our Lady of Victories, Tetouan; Aghem n'Draa; Augustine's Olive 
 Boussemghoun; The Medracen; and The Balconies of Ghoufi. All twelve are in one module. The models are in
 [`world/oases/`](../../crates/timefly_landmarks_africa/src/world/oases/mod.rs).
 
+**Mountains, gardens and a salt lake of Algeria and Tunisia (ranks 2616 to 2627)** is the one hundred and eighth
+group: Garet el Djenoun; The Great Mosque of Nedroma; Lake Tonga; Tikjda, the Djurdjura; The Arch of Caracalla,
+Tebessa; Taghit; The Sunk Gardens of the Souf; The Stags of El Feija; The Oryx of Bou Hedma; Chott el Djerid; The
+Oasis of Gabes; and Kbor Klib. All twelve are in one module. The models are in
+[`world/mirages/`](../../crates/timefly_landmarks_africa/src/world/mirages/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

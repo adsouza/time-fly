@@ -1,0 +1,12 @@
+[{"id": "garet-el-djenoun", "center": [25.0809, 5.4162], "half_width_m": 5000, "sheds": true, "models": ["garet-el-djenoun"], "bare": true},
+ {"id": "nedroma", "center": [35.0082, -1.7471], "half_width_m": 5000, "sheds": true, "models": ["nedroma-mosque"]},
+ {"id": "lake-tonga", "center": [36.8399, 8.508], "half_width_m": 5000, "sheds": true, "models": ["lake-tonga"]},
+ {"id": "tikjda", "center": [36.4495, 4.124], "half_width_m": 5000, "sheds": true, "models": ["tikjda"]},
+ {"id": "tebessa", "center": [35.4049, 8.1228], "half_width_m": 5000, "sheds": true, "models": ["tebessa-arch"]},
+ {"id": "taghit", "center": [30.9186, -2.0324], "half_width_m": 5000, "sheds": true, "models": ["taghit"]},
+ {"id": "el-oued-ghouts", "center": [33.345, 6.899], "half_width_m": 5000, "sheds": true, "models": ["souf-ghouts"]},
+ {"id": "el-feija", "center": [36.498, 8.325], "half_width_m": 5000, "sheds": true, "models": ["el-feija"]},
+ {"id": "bou-hedma", "center": [34.466, 9.655], "half_width_m": 5000, "sheds": true, "models": ["bou-hedma"]},
+ {"id": "chott-el-djerid", "center": [33.9507, 8.42], "half_width_m": 5000, "sheds": true, "models": ["chott-el-djerid"]},
+ {"id": "gabes", "center": [33.879, 10.0742], "half_width_m": 5000, "sheds": true, "models": ["gabes-oasis"]},
+ {"id": "kbor-klib", "center": [36.0125, 9.2187], "half_width_m": 5000, "sheds": true, "models": ["kbor-klib"]}]

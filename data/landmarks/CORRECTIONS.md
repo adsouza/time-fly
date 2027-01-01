@@ -5817,6 +5817,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1400, each house and the shelves of rock; the lock; the year; at 1975, how much has fallen, the white house; who leans on the wall.
 
+### Garet el Djenoun (rank 2616)
+
+* Guesses and notes: at 1500, the trees on top, the noise and the fire; the real one is seven hundred metres of rock, and this is a small one; the year; at 1935, the way they went and how many are on the rope; what the spirits were doing.
+
+### The Great Mosque of Nedroma (rank 2617)
+
+* Guesses and notes: at 1145, the size of the court, the doors and the houses; at 1348, the tower's height, its pattern and which corner it's in.
+
+### Lake Tonga (rank 2618)
+
+* Guesses and notes: at 3000 BCE, this corner of the lake, which is really two and a half kilometres across; the year; at 1930, where the ditch is, and who's digging; the year; at 1983, the hut; how the lake felt; the year is about right.
+
+### Tikjda, the Djurdjura (rank 2619)
+
+* Guesses and notes: at 8000 BCE, which cedars, and how many apes; the year; at 1950, the houses' look and how many; the year; the sandwiches.
+
+### The Arch of Caracalla, Tebessa (rank 2620)
+
+* Guesses and notes: at 214 CE, the little shrines' look, the roof and the houses; people still argue about what was on top; at 535 CE, how much wall, the two towers and the door itself; the year is about right; at 1850, the trees and the houses; the year.
+
+### Taghit (rank 2621)
+
+* Guesses and notes: at 1300, each house and how high the dune is; the year; how long it takes; at 1903, where the tents were, and the fort's look; at 1904, what's been built since isn't drawn; the humming.
+
+### The Sunk Gardens of the Souf (rank 2622)
+
+* Guesses and notes: at 1450, how many people and the way up; the year; at 1850, how many holes here, and the houses with domes; the year; at 1990, which one drowned and which dried; the year is about right.
+
+### The Stags of El Feija (rank 2623)
+
+* Guesses and notes: at 5000 BCE, this clearing, and how many; the year; at 1990, the fence, the house and how many; which side's the good one.
+
+### The Oryx of Bou Hedma (rank 2624)
+
+* Guesses and notes: at 3000 BCE, how many, and each tree; the year; at 1906, the goats, and how many trees were left; at 1985, the boxes and how many; the aeroplane; what it's thinking.
+
+### Chott el Djerid (rank 2625)
+
+* Guesses and notes: at 450 BCE, the boat, the birds and the island that isn't there; the year; the headache is from another story about the same goddess; at 1878, the camp, the camels and the flags; at 1985, the stalls, the boat and the heaps of salt; the year; the bank is straighter than the real one.
+
+### The Oasis of Gabes (rank 2626)
+
+* Guesses and notes: at 77 CE, each bed, the jar for timing, and the man with it; the year is the book's; at 1985, the pump house and how many trees have gone; the year is about right.
+
+### Kbor Klib (rank 2627)
+
+* Guesses and notes: at 100 BCE, how high it was, which way the stairs go, the shields' size and the altars; the year, which is anybody's guess; at 1850, how the stones lie, and the sheep; the year.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -187,6 +187,7 @@ use std::sync::LazyLock;
 /// Caves, walls and apes of Nigeria, Tanzania and South Africa: 2581–2592.
 /// Woods, mosques and ruins of Tanzania and Morocco: 2593–2603.
 /// Oases, towers and tombs of Morocco and Algeria: 2604–2615.
+/// Mountains, gardens and a salt lake of Algeria and Tunisia: 2616–2627.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

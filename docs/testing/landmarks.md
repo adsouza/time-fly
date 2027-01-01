@@ -1514,6 +1514,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2613 | The Old Town of Boussemghoun, 32.86275, 0.0203 | From 1781: a heap of mud houses with a white tower, a gate and a big jar. From 1982: some of the houses without roofs. |
 | 2614 | The Medracen, 35.7071, 6.4346 | From 300 BCE: a big round stepped tomb with columns, and a line of people. From 1850: the same, browner, with fallen stones. |
 | 2615 | The Balconies of Ghoufi, 35.0526, 6.1673 | From 1400: three rows of houses on shelves in a gorge, with palms. From 1975: half of them fallen, and people on the other edge. |
+| 2616 | Garet el Djenoun, 25.08086, 5.41624 | From 1500: a big red rock in sand with a few trees on top, and people by a fire. From 1935: people on a white rope up the front. |
+| 2617 | The Great Mosque of Nedroma, 35.00819, -1.74706 | From 1145: a white mosque with nine red roofs and a yard. From 1348: the same with a square brown tower. |
+| 2618 | Lake Tonga, 36.8399, 8.508 | From 3000 BCE: a blue lake with lily pads and ducks. From 1930: half of it mud, with a wide ditch. From 1983: lilies again, and a hut on legs. |
+| 2619 | Tikjda, the Djurdjura, 36.4495, 4.124 | From 8000 BCE: cedars under a row of snowy peaks, and apes on the grass. From 1950: three houses with red roofs. |
+| 2620 | The Arch of Caracalla, Tebessa, 35.404889, 8.122806 | From 214 CE: a square arch with four small shrines on top. From 535 CE: a wall on both sides and a door. From 1850: the wall, and the arch open. |
+| 2621 | Taghit, 30.91856, -2.03239 | From 1300: a heap of red houses between palms and a big orange dune. From 1903: tents all round, and a small fort. From 1904: people walking up the dune. |
+| 2622 | The Sunk Gardens of the Souf, 33.345, 6.899 | From 1450: one big hole in the sand with small palms and a line of people with baskets. From 1850: five holes full of palms, and white houses with domes. From 1990: one hole full of water, with dead trunks. |
+| 2623 | The Stags of El Feija, 36.498, 8.325 | From 5000 BCE: red deer in a clearing in a wood. From 1990: a round fence, and a white house. |
+| 2624 | The Oryx of Bou Hedma, 34.466, 9.655 | From 3000 BCE: white oryx under flat thorn trees. From 1906: no oryx, and some goats. From 1985: a few oryx, some ostriches and boxes. |
+| 2625 | Chott el Djerid, 33.9507, 8.42 | From 450 BCE: a shallow lake with a sailing boat and pink birds. From 1878: white salt with camels and people with instruments. From 1985: a bank across it, stalls, a pink pool and a left boat. |
+| 2626 | The Oasis of Gabes, 33.879, 10.0742 | From 77 CE: green beds with blue channels under palms. From 1985: brown beds, fewer palms and a pump house. |
+| 2627 | Kbor Klib, 36.012524, 9.218704 | From 100 BCE: three pale stone blocks with round shields and stairs between. From 1850: the same, low and broken. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

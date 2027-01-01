@@ -256050,6 +256050,831 @@
           ]
         }
       ]
+    },
+    {
+      "id": "garet-el-djenoun",
+      "outside_city": true,
+      "rank": 2616,
+      "group": "garet-el-djenoun",
+      "name": "Garet el Djenoun",
+      "category": "Natural landmarks",
+      "anchor": [
+        25.08086,
+        5.41624
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "garet-el-djenoun",
+            "phase": "spirits"
+          },
+          "caption": "it's called the Mountain of the Spirits. They've got a garden on the top, and nobody's invited. At night it makes a noise. That might be the rock getting cold, and it might be them, and these people aren't going to ask",
+          "top_m": 66.2,
+          "sources": [
+            "https://www.montagna.tv/?p=254488 (the name, the three tries before, the camels, April 1935, the chimney and the tree on the ledge)",
+            "https://en.wikipedia.org/wiki/Teffedest_Mountains (the height)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the trees on top, the noise and the fire; the real one is seven hundred metres of rock, and this is a small one; the year"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "garet-el-djenoun",
+            "phase": "rope"
+          },
+          "caption": "two men have gone up to have a look. They found a tree halfway, on a shelf, all by itself. They got to the top and it was flat and there wasn't anybody in. Perhaps they'd gone out",
+          "top_m": 66.2,
+          "sources": [
+            "https://www.montagna.tv/?p=254488 (the name, the three tries before, the camels, April 1935, the chimney and the tree on the ledge)",
+            "https://en.wikipedia.org/wiki/Teffedest_Mountains (the height)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the way they went and how many are on the rope; what the spirits were doing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nedroma-mosque",
+      "outside_city": true,
+      "rank": 2617,
+      "group": "nedroma-mosque",
+      "name": "The Great Mosque of Nedroma",
+      "category": "Religious buildings",
+      "anchor": [
+        35.00819,
+        -1.74706
+      ],
+      "yaw_deg": 64,
+      "footprint": {
+        "rect": [
+          146,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1145,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nedroma-mosque",
+            "phase": "hall"
+          },
+          "caption": "it's got nine roofs, all in a row, like a book that's been left face down. There isn't a tower. People come anyway. They know when it is",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Nedroma (1145, the nine aisles, the court, the roofs and the old pulpit)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the size of the court, the doors and the houses"
+          ]
+        },
+        {
+          "from": 1348,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nedroma-mosque",
+            "phase": "minaret"
+          },
+          "caption": "they've all paid for a tower, everybody in the town, and they did it in fifty days. It says so, on a bit of marble. They wanted you to know about the fifty days",
+          "top_m": 25.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Nedroma (1145, the nine aisles, the court, the roofs and the old pulpit)",
+            "https://www.techno-science.net/fr/definitions/grande-mosquee-de-nedroma (the words on the marble: who paid, and the fifty days)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the tower's height, its pattern and which corner it's in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-tonga",
+      "outside_city": true,
+      "rank": 2618,
+      "group": "lake-tonga",
+      "name": "Lake Tonga",
+      "category": "Natural landmarks",
+      "anchor": [
+        36.8399,
+        8.508
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lake-tonga",
+            "phase": "lake"
+          },
+          "caption": "it's mostly lilies. There are ducks with blue noses, and they're nesting on the lilies, and if you're a duck that's the whole world, and it's floating",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Tonga (the channel, the lilies and the birds)",
+            "Builder's estimates: this corner of the lake, which is really two and a half kilometres across; the year"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-tonga",
+            "phase": "ditch"
+          },
+          "caption": "somebody thought it'd be better as a field. They've dug a ditch and it's running out into the sea. The ducks are having a meeting",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Tonga (the channel, the lilies and the birds)",
+            "Builder's estimates: where the ditch is, and who's digging; the year"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-tonga",
+            "phase": "lilies"
+          },
+          "caption": "it didn't work. It never got to be a field, it just went on being a lake, a bit crossly, and now it's allowed to. There's a hut for looking out of. Shh",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Tonga (the channel, the lilies and the birds)",
+            "https://en.wikipedia.org/wiki/El_Kala_National_Park (the park)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the hut; how the lake felt; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tikjda",
+      "outside_city": true,
+      "rank": 2619,
+      "group": "tikjda",
+      "name": "Tikjda, the Djurdjura",
+      "category": "Natural landmarks",
+      "anchor": [
+        36.4495,
+        4.124
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tikjda",
+            "phase": "troop"
+          },
+          "caption": "they're apes, and they haven't got tails, and that one on the rock's in charge until somebody says he isn't. It snows here. It's Africa and it snows. They sit on each other",
+          "top_m": 51.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Djurdjura_National_Park (the apes, the cedars and the mountains)",
+            "https://takeyourbackpack.com/backpacking-in-algeria/visit-djurdjura-national-park/ (Tikjda, and the snow)",
+            "Builder's estimates: which cedars, and how many apes; the year"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tikjda",
+            "phase": "chalet"
+          },
+          "caption": "people have come to slide down it. They've brought sandwiches. Those are somebody's sandwiches, and now they're somebody else's",
+          "top_m": 51.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Djurdjura_National_Park (the apes, the cedars and the mountains)",
+            "https://takeyourbackpack.com/backpacking-in-algeria/visit-djurdjura-national-park/ (Tikjda, and the snow)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the houses' look and how many; the year; the sandwiches"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tebessa-arch",
+      "outside_city": true,
+      "rank": 2620,
+      "group": "tebessa-arch",
+      "name": "The Arch of Caracalla, Tebessa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.404889,
+        8.122806
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          146,
+          134
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 214,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tebessa-arch",
+            "phase": "new"
+          },
+          "caption": "a soldier died, and he'd saved up, and he'd written down that they should build this. It's got a way through on every side. He put the emperor on the top, and the emperor's mum and dad. He didn't put himself",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arch_of_Caracalla_(Thebeste) (the will, 211 to 214, the four sides, the shrines on top, the wall, and who opened it again)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the little shrines' look, the roof and the houses; people still argue about what was on top"
+          ]
+        },
+        {
+          "from": 535,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tebessa-arch",
+            "phase": "gate"
+          },
+          "caption": "it's got a wall on each side now and it's a door. Three of the ways through are shut. If you've built a thing with four doors and there's somebody coming, that's what you do",
+          "top_m": 15.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arch_of_Caracalla_(Thebeste) (the will, 211 to 214, the four sides, the shrines on top, the wall, and who opened it again)",
+            "https://en.wikipedia.org/wiki/T%C3%A9bessa (the later wall and its towers)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how much wall, the two towers and the door itself; the year is about right"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tebessa-arch",
+            "phase": "open"
+          },
+          "caption": "they've taken the bricks out. It's an arch again. You can go in by any side you like, and everybody's in a hurry, so they go round",
+          "top_m": 15.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arch_of_Caracalla_(Thebeste) (the will, 211 to 214, the four sides, the shrines on top, the wall, and who opened it again)",
+            "https://en.wikipedia.org/wiki/T%C3%A9bessa (the later wall and its towers)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the trees and the houses; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taghit",
+      "outside_city": true,
+      "rank": 2621,
+      "group": "taghit",
+      "name": "Taghit",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        30.91856,
+        -2.03239
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "taghit",
+            "phase": "quiet"
+          },
+          "caption": "it's between a river that isn't there and a hill that isn't staying. You can go up the hill. It takes an hour, because every time you go up one you come down a half",
+          "top_m": 40.0,
+          "sources": [
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: each house and how high the dune is; the year; how long it takes"
+          ]
+        },
+        {
+          "from": 1903,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "taghit",
+            "phase": "siege"
+          },
+          "caption": "there are four thousand people outside, and four hundred and seventy inside, and it's August. It went on for four days. Then the four thousand got up and went home. The dune watched both lots",
+          "top_m": 40.0,
+          "sources": [
+            "https://military-history.fandom.com/wiki/Battle_of_Taghit (August 1903, and how many there were on each side)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: where the tents were, and the fort's look"
+          ]
+        },
+        {
+          "from": 1904,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "taghit",
+            "phase": "after"
+          },
+          "caption": "you can hear it again now. If the sand slides it hums. People come and sit on the top and wait for the sun to go, and it does",
+          "top_m": 40.0,
+          "sources": [
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: what's been built since isn't drawn; the humming"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "souf-ghouts",
+      "outside_city": true,
+      "rank": 2622,
+      "group": "souf-ghouts",
+      "name": "The Sunk Gardens of the Souf",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.345,
+        6.899
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "souf-ghouts",
+            "phase": "dig"
+          },
+          "caption": "the water's down there, and it won't come up. So they're taking the trees down to it. It's all got to go out in baskets. It's a very big hole and it's a very small basket",
+          "top_m": 15.3,
+          "sources": [
+            "https://www.fao.org/giahs/giahs-around-the-world/algeria-ghout-oasis-system/en (how a ghout works, how deep, how old, how many, and the water going up and down)",
+            "Builder's estimates: how many people and the way up; the year"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "souf-ghouts",
+            "phase": "gardens"
+          },
+          "caption": "they never have to water them. The trees have got their feet in it. The wind puts the sand back, every night, and somebody takes it out again, every morning, and that's been going on for four hundred years",
+          "top_m": 19.0,
+          "sources": [
+            "https://www.fao.org/giahs/giahs-around-the-world/algeria-ghout-oasis-system/en (how a ghout works, how deep, how old, how many, and the water going up and down)",
+            "https://whc.unesco.org/en/tentativelists/6839/ (the gardens and the domes)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many holes here, and the houses with domes; the year"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "souf-ghouts",
+            "phase": "drowned"
+          },
+          "caption": "everybody got a tap, and then the water had nowhere to go, so it went here. They'd only wanted a bit. The ones over there dried up. You can't tell water anything",
+          "top_m": 19.0,
+          "sources": [
+            "https://www.fao.org/giahs/giahs-around-the-world/algeria-ghout-oasis-system/en (how a ghout works, how deep, how old, how many, and the water going up and down)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which one drowned and which dried; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "el-feija",
+      "outside_city": true,
+      "rank": 2623,
+      "group": "el-feija",
+      "name": "The Stags of El Feija",
+      "category": "Natural landmarks",
+      "anchor": [
+        36.498,
+        8.325
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "el-feija",
+            "phase": "bell"
+          },
+          "caption": "it's autumn, so they're shouting. It means I'm the biggest. They all say it. The ladies are eating some grass",
+          "top_m": 21.3,
+          "sources": [
+            "https://allafrica.com/stories/202512120726.html (the Forest House, the deer and the deer from Spain)",
+            "https://en.wikipedia.org/wiki/El_Feidja_National_Park (the park of 1990, and the rule about antlers)",
+            "Builder's estimates: this clearing, and how many; the year"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "el-feija",
+            "phase": "fence"
+          },
+          "caption": "there were nearly none. So there's a fence, with the deer on the good side. Their horns fall off every year, all by themselves, and there's a rule now that you've got to leave them where they are",
+          "top_m": 21.3,
+          "sources": [
+            "https://allafrica.com/stories/202512120726.html (the Forest House, the deer and the deer from Spain)",
+            "https://en.wikipedia.org/wiki/El_Feidja_National_Park (the park of 1990, and the rule about antlers)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the fence, the house and how many; which side's the good one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bou-hedma",
+      "outside_city": true,
+      "rank": 2624,
+      "group": "bou-hedma",
+      "name": "The Oryx of Bou Hedma",
+      "category": "Natural landmarks",
+      "anchor": [
+        34.466,
+        9.655
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bou-hedma",
+            "phase": "herd"
+          },
+          "caption": "they've got a horn each side, like brackets, with an oryx in the middle. They can go for months without a drink. They don't show off about it",
+          "top_m": 22.0,
+          "sources": [
+            "https://www.dublinzoo.ie/conservation/oryx-reintroduction-project/ (gone by 1906, and back from zoos in the 1980s)",
+            "https://en.wikipedia.org/wiki/Bou-Hedma_National_Park (the park and the other animals)",
+            "Builder's estimates: how many, and each tree; the year"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bou-hedma",
+            "phase": "none"
+          },
+          "caption": "there aren't any. Somebody counted, and it didn't take long. There are some goats",
+          "top_m": 22.0,
+          "sources": [
+            "https://www.dublinzoo.ie/conservation/oryx-reintroduction-project/ (gone by 1906, and back from zoos in the 1980s)",
+            "Builder's estimates: the goats, and how many trees were left"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bou-hedma",
+            "phase": "back"
+          },
+          "caption": "they went all the way to some zoos and had babies, and the babies' babies have come home on an aeroplane. That one's just got out of the box. It's looking at a tree like it remembers it. It can't. But it is",
+          "top_m": 22.0,
+          "sources": [
+            "https://www.dublinzoo.ie/conservation/oryx-reintroduction-project/ (gone by 1906, and back from zoos in the 1980s)",
+            "https://en.wikipedia.org/wiki/Bou-Hedma_National_Park (the park and the other animals)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the boxes and how many; the aeroplane; what it's thinking"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chott-el-djerid",
+      "outside_city": true,
+      "rank": 2625,
+      "group": "chott-el-djerid",
+      "name": "Chott el Djerid",
+      "category": "Natural landmarks",
+      "anchor": [
+        33.9507,
+        8.42
+      ],
+      "yaw_deg": 114,
+      "footprint": {
+        "rect": [
+          234,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -450,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "chott-el-djerid",
+            "phase": "lake"
+          },
+          "caption": "there's a boat on it, because it's winter. In summer it's salt and you can walk. People say a goddess was born here, and her dad was a headache. You can see some trees over there, and there aren't any",
+          "top_m": 12.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chott_el_Djerid (the size, the colours, the mirages, the winter boats and Athena)",
+            "Builder's estimates: the boat, the birds and the island that isn't there; the year; the headache is from another story about the same goddess"
+          ]
+        },
+        {
+          "from": 1878,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chott-el-djerid",
+            "phase": "plan"
+          },
+          "caption": "they're going to let the sea in. They've written to everybody. Then that man looked down his tube, and wrote a number, and looked again. It's too high up. The sea would've had to climb",
+          "top_m": 4.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chott_el_Djerid (the size, the colours, the mirages, the winter boats and Athena)",
+            "https://en.wikipedia.org/wiki/Sahara_Sea (the canal, and why it wasn't dug)",
+            "Builder's estimates: the camp, the camels and the flags"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chott-el-djerid",
+            "phase": "road"
+          },
+          "caption": "there's a bank across it now, and a pink puddle on one side and a green puddle on the other. They were the same puddle. Somebody's left a boat out. They're selling a flower made of sand, and it's a stone, and it's lovely",
+          "top_m": 4.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chott_el_Djerid (the size, the colours, the mirages, the winter boats and Athena)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the stalls, the boat and the heaps of salt; the year; the bank is straighter than the real one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gabes-oasis",
+      "outside_city": true,
+      "rank": 2626,
+      "group": "gabes-oasis",
+      "name": "The Oasis of Gabes",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.879,
+        10.0742
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 77,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gabes-oasis",
+            "phase": "shares"
+          },
+          "caption": "it's got three floors. There's dates, and under the dates there's pomegranates, and under those it's beans. Everybody gets the water for a bit and then it's the next person. A man in Rome's written it all down. He can't get over it",
+          "top_m": 13.0,
+          "sources": [
+            "https://www.medomed.org/?p=13340 (the palms, and the three layers)",
+            "Pliny, Natural History 18.22 (water by the hour, and what grows under what)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: each bed, the jar for timing, and the man with it; the year is the book's"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gabes-oasis",
+            "phase": "dry"
+          },
+          "caption": "there used to be a hundred and fifty springs. The factories needed a drink, and they were thirstier. There's a pump now. The pump says it's doing its best",
+          "top_m": 13.0,
+          "sources": [
+            "https://www.medomed.org/?p=13340 (the palms, and the three layers)",
+            "https://digital.newint.com.au/issues/231/articles/5319 (the springs, and where the water went)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the pump house and how many trees have gone; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kbor-klib",
+      "outside_city": true,
+      "rank": 2627,
+      "group": "kbor-klib",
+      "name": "Kbor Klib",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.012524,
+        9.218704
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          186,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kbor-klib",
+            "phase": "shields"
+          },
+          "caption": "it's three big blocks and two lots of stairs. It's got shields on, so perhaps somebody won. They didn't write who. They thought you'd know",
+          "top_m": 10.8,
+          "sources": [
+            "https://www.lonelyplanet.com/points-of-interest/kbor-klib/1599046 (the three blocks, the length, the height now, and that nobody knows)",
+            "https://www.researchgate.net/publication/391590935 (shields in its frieze)",
+            "https://mapcarta.com/W268663020 (where it is)",
+            "Builder's estimates: how high it was, which way the stairs go, the shields' size and the altars; the year, which is anybody's guess"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kbor-klib",
+            "phase": "fallen"
+          },
+          "caption": "there's a farm here now, and a lot of people have been, and measured it, and gone home and had an argument. The sheep think it's for standing behind when it's windy. Nobody's asked the sheep",
+          "top_m": 7.2,
+          "sources": [
+            "https://www.lonelyplanet.com/points-of-interest/kbor-klib/1599046 (the three blocks, the length, the height now, and that nobody knows)",
+            "https://mapcarta.com/W268663020 (where it is)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how the stones lie, and the sheep; the year"
+          ]
+        }
+      ]
     }
   ]
 }
