@@ -462,9 +462,7 @@ impl Swimmer {
                     let areas = &RANGES.electric_eel;
                     ranges::any(areas, here.age, here.lat_deg, here.lon_deg)
                 }
-                Swimmer::Manatee => {
-                    ranges::any(&RANGES.manatee, here.age, here.lat_deg, here.lon_deg)
-                }
+                Swimmer::Manatee => RANGES.manatee_at(here.age, here.lat_deg, here.lon_deg),
                 Swimmer::Platypus => {
                     ranges::any(&RANGES.platypus, here.age, here.lat_deg, here.lon_deg)
                 }

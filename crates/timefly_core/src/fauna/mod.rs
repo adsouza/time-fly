@@ -19,6 +19,7 @@ pub mod hippos;
 pub mod modern;
 pub mod monkeys;
 pub mod paddocks;
+pub mod phylacine;
 pub mod ranges;
 pub mod sightings;
 pub mod swimmers;
