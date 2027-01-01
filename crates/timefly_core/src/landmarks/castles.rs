@@ -307,6 +307,80 @@ fn taken(e: &Entry, named: &table::Table) -> bool {
     })
 }
 
+struct CanalSpan {
+    lat_lo: f64,
+    lat_hi: f64,
+    lon_lo: f64,
+    lon_hi: f64,
+    half_w: f64,
+    points: &'static [[f64; 2]],
+}
+
+fn canal_spans() -> Vec<CanalSpan> {
+    let reaches = super::canals::table();
+    super::canals::shipped_courses()
+        .courses()
+        .iter()
+        .filter(|c| c.points.len() >= 2)
+        .map(|course| {
+            let (mut lat_lo, mut lat_hi) = (f64::INFINITY, f64::NEG_INFINITY);
+            let (mut lon_lo, mut lon_hi) = (f64::INFINITY, f64::NEG_INFINITY);
+            for &[lat, lon] in &course.points {
+                lat_lo = lat_lo.min(lat);
+                lat_hi = lat_hi.max(lat);
+                lon_lo = lon_lo.min(lon);
+                lon_hi = lon_hi.max(lon);
+            }
+            let half_w = reaches
+                .reach(&course.id)
+                .map_or(0.0, |(_, r)| 0.5 * r.width_m);
+            CanalSpan {
+                lat_lo,
+                lat_hi,
+                lon_lo,
+                lon_hi,
+                half_w,
+                points: &course.points,
+            }
+        })
+        .collect()
+}
+
+fn seg_dist_m(anchor: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
+    let cos_lat = anchor[0].to_radians().cos();
+    let project = |[lat, lon]: [f64; 2]| {
+        let dlon = (lon - anchor[1] + 180.0).rem_euclid(360.0) - 180.0;
+        DVec2::new(dlon * cos_lat, lat - anchor[0]) * 111_195.0
+    };
+    let (pa, pb) = (project(a), project(b));
+    let ab = pb - pa;
+    let len2 = ab.length_squared();
+    let t = if len2 < 1e-9 {
+        0.0
+    } else {
+        (-pa.dot(ab) / len2).clamp(0.0, 1.0)
+    };
+    (pa + ab * t).length()
+}
+
+fn on_canal(e: &Entry, spans: &[CanalSpan]) -> bool {
+    let pad_r = 0.5 * e.footprint.rect[0].hypot(e.footprint.rect[1]);
+    let cos_lat = e.anchor[0].to_radians().cos().abs().max(0.1);
+    spans.iter().any(|span| {
+        let reach = pad_r + span.half_w;
+        let lat_pad = reach / 111_195.0 + 0.002;
+        let lon_pad = lat_pad / cos_lat;
+        e.anchor[0] >= span.lat_lo - lat_pad
+            && e.anchor[0] <= span.lat_hi + lat_pad
+            && e.anchor[1] >= span.lon_lo - lon_pad
+            && e.anchor[1] <= span.lon_hi + lon_pad
+            && span
+                .points
+                .windows(2)
+                .any(|w| seg_dist_m(e.anchor, w[0], w[1]) <= reach)
+    })
+}
+
 /// The shipped table's text.
 pub fn shipped_text() -> &'static str {
     crate::packed::packed_text!("landmarks/castles/castles.json")
@@ -314,17 +388,19 @@ pub fn shipped_text() -> &'static str {
 
 static SHIPPED: LazyLock<table::Table> = LazyLock::new(|| {
     let rows = parse(shipped_text()).expect("the shipped castles table validates");
+    let canals = canal_spans();
     table::Table {
         version: 1,
         entries: rows
             .iter()
             .map(entry)
-            .filter(|e| !taken(e, table::shipped()))
+            .filter(|e| !taken(e, table::shipped()) && !on_canal(e, &canals))
             .collect(),
     }
 });
 
-/// The shipped Castles of the World entries, less any covered by a curated landmark.
+/// The shipped Castles of the World entries, less any covered by a curated landmark or overlapping
+/// a shipped canal.
 pub fn shipped() -> &'static table::Table {
     &SHIPPED
 }

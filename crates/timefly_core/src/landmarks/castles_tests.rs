@@ -91,15 +91,29 @@ fn shipped_table_validates_has_all_styles_and_deduplicates_named_landmarks() {
             other => panic!("unexpected category {other}"),
         }
     }
-    // Covered named landmarks and Great Wall / Hadrian's Wall stay out.
+    // Covered named landmarks, Great Wall / Hadrian's Wall, and Venetian canal-side palazzi stay out.
     for absent in [
         "castle-q12501",
         "castle-q57357",
         "castle-q201428",
         "castle-q62378",
+        "castle-q615079",
+        "castle-q1265593",
     ] {
         assert!(entries.iter().all(|e| e.id != absent), "{absent} leaked in");
     }
+    let venice = RegionSpec::new(
+        geo_to_render(latlon_to_geo(45.4372, 12.3320)),
+        CalendarYear::PRESENT.age(),
+        0,
+    );
+    assert!(
+        for_region(&venice)
+            .iter()
+            .filter(|p| is_generic(p.entry))
+            .all(|p| p.centre.length() > 300.0),
+        "generic castle overlapped Venice's surveyed canal houses"
+    );
     // Windsor Castle is present from 1070 CE.
     let windsor = entries
         .iter()
