@@ -22,6 +22,7 @@ use timefly_core::transport::buses::lights::Lights;
 use timefly_settlement::buses::cars::TURNS_A_SECOND;
 
 use super::cyclists::Cyclists;
+use super::skateboards::Skateboards;
 use super::tiles::SettlementTiles;
 use crate::application::flight::FlyEye;
 use crate::audio::{Cue, SoundLoop, Voice};
@@ -68,6 +69,17 @@ impl Buses {
     pub fn poses(&self) -> impl Iterator<Item = (u32, Pose)> + Clone {
         let buses = self.local.iter().flat_map(|t| &t.fleet.buses);
         buses.map(|b| (b.id, b.pose()))
+    }
+
+    /// Active motor vehicles (excluding horse-drawn carts/omnibuses) for sidewalk skateboarders.
+    pub(super) fn motor_vehicles(
+        &self,
+    ) -> impl Iterator<Item = timefly_core::transport::bikes::Vehicle> + '_ {
+        self.local
+            .iter()
+            .flat_map(|t| &t.fleet.buses)
+            .filter(|b| !b.kind.is_drawn())
+            .map(Bus::vehicle)
     }
 
     fn clear(&mut self, commands: &mut Commands) {
@@ -156,6 +168,7 @@ pub(super) fn drive(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut buses: ResMut<Buses>,
     mut cyclists: ResMut<Cyclists>,
+    skateboards: Option<Res<Skateboards>>,
 ) {
     let over = scene.as_deref().zip(fly.spot()).and_then(|(scene, fly)| {
         let DVec3 { x, y, z } = fly.pos_m;
@@ -189,6 +202,9 @@ pub(super) fn drive(
     });
     // They mind the people on bicycles, who mind them.
     local.fleet.riders = cyclists.meet(local.fleet.buses.iter().map(Bus::vehicle));
+    if let Some(skateboards) = skateboards.as_deref() {
+        local.fleet.riders.extend(skateboards.crossing_vehicles());
+    }
     local.step(time.delta_secs_f64(), fly.pos_m, &tiles, scene);
     let mut paintshop = Paintshop {
         looks,
