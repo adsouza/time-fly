@@ -876,17 +876,7 @@ pub(crate) fn bucket(x: f64, z: f64) -> (i64, i64) {
     ((x / BUCKET_M).floor() as i64, (z / BUCKET_M).floor() as i64)
 }
 
-/// The distance from `p` to the segment `ab`.
-pub(crate) fn segment_distance(a: [f64; 2], b: [f64; 2], p: [f64; 2]) -> f64 {
-    let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
-    let len2 = dx * dx + dz * dz;
-    let t = if len2 > 0.0 {
-        (((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / len2).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    (p[0] - a[0] - t * dx).hypot(p[1] - a[1] - t * dz)
-}
+pub(crate) use super::model::segment_distance;
 
 /// Adds `ring` to `rings`, or widens the one already centred within a metre of it (a ringed
 /// city's districts each reach their own part of it).

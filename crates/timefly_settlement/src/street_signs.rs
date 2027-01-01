@@ -18,51 +18,9 @@ pub mod walls;
 use bevy_math::{DVec2, Vec3};
 use timefly_wording::street_signs::{HighwayPaint, StreetPaint, StreetVoice};
 
-use crate::street_detail::Piece;
+use crate::survey_types::Piece;
 
-/// A sign's plate: which way it faces (yaw), its middle's height over the sign's foot (m), what
-/// it says and its paint; a `finger` ends in a point.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Plate {
-    pub facing: f32,
-    pub up: f32,
-    pub cell: u8,
-    pub paint: StreetPaint,
-    pub finger: bool,
-}
-
-/// What holds a street sign.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum Stand {
-    /// A post, its plates lettered on both sides.
-    Post,
-    /// Two short legs.
-    Board,
-    /// A house's wall.
-    Wall,
-}
-
-/// A street sign with its foot (or its place on the wall) at `at`.
-#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StreetSign {
-    pub at: Vec3,
-    pub stand: Stand,
-    pub plates: Vec<Plate>,
-    pub voice: StreetVoice,
-}
-
-/// A sign on a beam across a highway: `at` is the middle of the road under it, `facing` the
-/// yaw toward the traffic it is read by, `legs` how far (m) out from the middle its legs stand
-/// on the reader's right and left, where they do, and how far (m) below the road their feet are.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct HighwaySign {
-    pub at: Vec3,
-    pub facing: f32,
-    pub legs: [Option<[f32; 2]>; 2],
-    pub cell: u8,
-    pub voice: StreetVoice,
-    pub paint: HighwayPaint,
-}
+pub use crate::survey_types::{HighwaySign, Plate, Stand, StreetSign};
 
 /// An awning of every make and a sign of each kind: all the colours they come in.
 pub fn one_of_each() -> Vec<Piece> {

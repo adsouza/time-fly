@@ -18,22 +18,20 @@ use timefly_core::lookup::examined;
 use timefly_core::region::biome::BiomeClass;
 use timefly_core::settlement::SiteTile;
 use timefly_core::settlement::city::street_detail::{CYCLE_TRACK_M, Cycle, KERB_M};
-use timefly_core::settlement::city::street_trees::{
-    COMMON_FROM_CE, Guard, StreetTreeKind, StreetTrees,
-};
+use timefly_core::settlement::city::street_trees::{COMMON_FROM_CE, Guard, StreetTrees};
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::{biome_at, drawn_water};
 use timefly_core::works::Work;
 use timefly_geom::Builder;
 
 use crate::courts::PlacedCourts;
-use crate::street_detail::Piece;
-use crate::street_detail::shop_props::{PATIO_OUT_M, patio_ends};
 use crate::street_kit::{Ground, Kerbs, Street, turn, v3, yaw};
 use crate::street_signs::dice;
 use crate::street_signs::seat::{BlockEdge, by_square, stands};
 use crate::street_signs::walls::each_outline;
-use crate::survey::Survey;
+use crate::survey_types::Piece;
+use crate::survey_types::Survey;
+use crate::survey_types::{PATIO_OUT_M, patio_ends};
 use crate::tile_types::{PlacedBuilding, SettlementSource};
 
 /// The narrowest pavement (m) with room for a tree's bed and a person beside it: a side
@@ -88,52 +86,8 @@ fn unit_dice(p: DVec2, salt: u64) -> f64 {
     (dice(p, salt) >> 11) as f64 / (1u64 << 53) as f64
 }
 
-/// A street tree, standing at `at` (the pavement's top) in a railed bed along the street
-/// (`facing`, yaw).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StreetTree {
-    pub at: Vec3,
-    pub facing: f32,
-    pub kind: StreetTreeKind,
-    pub height: f32,
-    pub seed: u32,
-    pub guard: Guard,
-    /// The biome round it.
-    pub biome: BiomeClass,
-}
-
-/// What a row's trees stand on.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub(crate) enum Footing {
-    /// The raised sidewalk of a mapped street, or of a generated block.
-    Sidewalk,
-    BlockSidewalk,
-    /// The ground beside the carriageway.
-    Ground,
-    /// The ground by a canal's stone edge.
-    Quay,
-}
-
-/// A stretch of kerb: from `a` to `b`, `out` pointing off the carriageway (unit), with `walk_m`
-/// of pavement.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-struct Kerb {
-    a: DVec2,
-    b: DVec2,
-    out: DVec2,
-    walk_m: f64,
-}
-
-/// One side of a street from corner to corner, where trees could stand.
-#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Row {
-    kerbs: Vec<Kerb>,
-    footing: Footing,
-    wide: bool,
-    corner_m: f64,
-    /// Tells its street from others, the same for both sides of a straight one.
-    line: DVec2,
-}
+pub(crate) use crate::survey_types::{Footing, Kerb};
+pub use crate::survey_types::{Row, StreetTree};
 
 impl Row {
     fn length_m(&self) -> f64 {
@@ -901,6 +855,7 @@ mod tests {
     use super::*;
     use crate::test_support::flat_source_in;
     use timefly_core::deep_time::CalendarYear;
+    use timefly_core::settlement::city::street_trees::StreetTreeKind;
 
     fn street(a: [f64; 2], b: [f64; 2], sidewalk_m: [f64; 2]) -> Street {
         Street {
@@ -926,9 +881,11 @@ mod tests {
         let mut source = flat_source_in(48.86, 2.35, 30.0, CalendarYear(year));
         // The streets are made up, and the city's real stairs to the Métro would lie across them.
         source.works = Default::default();
-        let mut survey = Survey::default();
-        survey.detail = crate::reach::TileDetail::Street;
-        survey.tree_rows = rows;
+        let mut survey = Survey {
+            detail: crate::reach::TileDetail::Street,
+            tree_rows: rows,
+            ..Default::default()
+        };
         for piece in pieces {
             survey.lay_street_piece(piece);
         }

@@ -50,14 +50,7 @@ const SALT_SIDE: u32 = 0x4D41_0004;
 
 const DEGREE_M: f64 = 111_195.0;
 
-/// A mailbox with its foot at `at`, its slot toward `facing` (yaw).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Mailbox {
-    pub at: Vec3,
-    pub facing: f32,
-    pub design: MailboxDesign,
-    pub paint: MailPaint,
-}
+pub use crate::survey_types::Mailbox;
 
 /// A square's row, north from the equator, and its place in the row, east from Greenwich.
 pub(super) type Square = (i64, i64);

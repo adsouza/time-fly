@@ -55,9 +55,9 @@ use crate::region::grid::{
     Field, LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE, LANDUSE_UNKNOWN,
     RegionGrid, decode_landuse_share, encode_landuse_share,
 };
+use crate::settlement::model::seed_unit_at;
 use crate::settlement::params::city_fabric_min_people;
 use crate::settlement::recorded::{RecordedCity, cities_near};
-use crate::settlement::sites::seed_unit_at;
 use crate::settlement::styles::style_at;
 use crate::settlement::{Style, Tier};
 use crate::terrain::{blended_height_m, water_stands_over};
@@ -258,12 +258,7 @@ impl CityFootprint {
     }
 }
 
-pub(in crate::settlement) fn cell_centre(cell_m: f64, half: u32, i: u32, j: u32) -> (f64, f64) {
-    (
-        (f64::from(i) - f64::from(half) + 0.5) * cell_m,
-        (f64::from(j) - f64::from(half) + 0.5) * cell_m,
-    )
-}
+pub(in crate::settlement) use crate::settlement::model::cell_centre;
 
 /// The cell side (m) for a city of `hectares`: [`CELL_M`], or a whole multiple of it for the
 /// biggest cities, so no city's growth takes more than about [`MAX_CELLS`] cells.
@@ -723,7 +718,7 @@ async fn footprints_sliced(
         if modern.is_none() {
             existing.retain(|other| {
                 !(other.name.eq_ignore_ascii_case(&fp.name)
-                    && crate::settlement::sites::angle_m(other.frame.center, fp.frame.center)
+                    && crate::settlement::model::angle_m(other.frame.center, fp.frame.center)
                         < 5000.0)
             });
         }
@@ -986,7 +981,7 @@ pub fn garden_suburb_region(grid: &RegionGrid) -> bool {
         .filter(|city| reaches(grid, city.at, city.cell_m, city.half, reach, false))
         .min_by(|a, b| {
             let angle = |at: [f64; 2]| {
-                crate::settlement::sites::angle_m(
+                crate::settlement::model::angle_m(
                     geo_to_render(latlon_to_geo(at[0], at[1])).0,
                     centre,
                 )
@@ -1024,7 +1019,7 @@ fn uncovered(placed: &[CityFootprint], mut fp: CityFootprint) -> Option<CityFoot
     let nearby: Vec<_> = placed
         .iter()
         .filter(|other| {
-            crate::settlement::sites::angle_m(other.frame.center, fp.frame.center)
+            crate::settlement::model::angle_m(other.frame.center, fp.frame.center)
                 <= radius(other) + radius(&fp)
         })
         .collect();
@@ -1228,7 +1223,7 @@ fn documented_holds(city: &RecordedCity, age: YearsBp) -> bool {
         .iter()
         .any(|s| {
             s.occupied(age)
-                && crate::settlement::sites::angle_m(here, geo_to_render(s.centre).0.normalize())
+                && crate::settlement::model::angle_m(here, geo_to_render(s.centre).0.normalize())
                     < s.radius_m() + DOCUMENTED_SAME_M
         })
 }

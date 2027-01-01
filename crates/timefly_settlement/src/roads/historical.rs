@@ -160,7 +160,7 @@ pub fn routes(
         .flat_map(|p| ROUTES.get(&p.entry.id).into_iter().flatten())
         .filter(|road| YearCe(road.start) <= year && year < YearCe(road.end))
         .collect();
-    let (lat, lon, dy, _) = crate::survey::neighbourhood(source, key);
+    let (lat, lon, dy, _) = crate::survey_types::neighbourhood(source, key);
     let dx = dy / lat.to_radians().cos().max(0.1);
     let tile = [
         ((lon - dx) * 1e7).floor() as i32,

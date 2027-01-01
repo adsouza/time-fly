@@ -19,7 +19,7 @@ use timefly_core::terrain::blended_water;
 use timefly_geom::Builder;
 
 use crate::prelude::*;
-use crate::survey::{CHUNK_M, Inputs, Survey};
+use crate::survey_types::{CHUNK_M, Survey};
 use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 /// Boats are drawn in full within this distance (m) of a chunk's middle, and plainly out to the
@@ -51,16 +51,7 @@ const ALUMINIUM: Colour = [190, 194, 198];
 const GLASS: Colour = [40, 50, 58];
 
 /// A boat moored in region-local metres, on the still water at `at.y`.
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Moored {
-    pub at: Vec3,
-    /// The bow's bearing about the vertical, from `+x`.
-    pub yaw: f32,
-    pub length_m: f32,
-    pub beam_m: f32,
-    pub craft: Craft,
-    pub seed: u32,
-}
+pub use crate::survey_types::Moored;
 
 /// A tile's berths being worked out, a few dock sides a step.
 #[derive(Clone, Default)]
@@ -78,11 +69,11 @@ impl Moorings {
         &mut self,
         source: &SettlementSource,
         key: SettlementTileKey,
-        inputs: &Inputs,
+        docks: &marinas::Basin,
+        marinas: &[Vec<DVec2>],
         survey: &mut Survey,
     ) -> bool {
-        let basin = &inputs.docks;
-        if self.done || basin.sides() == 0 {
+        if self.done || docks.sides() == 0 {
             return true;
         }
         let outlines = self
@@ -91,18 +82,18 @@ impl Moorings {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
-        let end = (self.next + SIDES_PER_STEP).min(basin.sides());
+        let end = (self.next + SIDES_PER_STEP).min(docks.sides());
         for side in self.next..end {
-            let berths = basin.berths(side).into_iter().filter(|b| {
+            let berths = docks.berths(side).into_iter().filter(|b| {
                 b.at.cmpge(lo - SEAM_M).all()
                     && b.at.cmple(hi + SEAM_M).all()
-                    && in_marina(source, outlines.iter().chain(&inputs.marinas), b)
+                    && in_marina(source, outlines.iter().chain(marinas), b)
                     && afloat(source, survey, b)
             });
             self.found.extend(berths);
         }
         self.next = end;
-        if end < basin.sides() {
+        if end < docks.sides() {
             return false;
         }
         self.done = true;
@@ -140,7 +131,7 @@ fn in_marina<'a>(
     berth: &Berth,
 ) -> bool {
     outlines.any(|ring| marinas::inside(ring, berth.at))
-        || berth.comb && !crate::survey::in_canal_city(source, berth.at)
+        || berth.comb && !crate::survey_types::in_canal_city(source, berth.at)
 }
 
 /// Whether a boat at `berth` floats clear of docks, buildings and land.

@@ -10,9 +10,9 @@ use timefly_wording::street_signs::{highway_signs, street_signs};
 use super::canopies::{self, Canopy};
 use super::walls::{Wall, WallEnd, WallEnds, each_outline};
 use super::{corners, highways};
-use crate::frontages::StreetFrontages;
 use crate::street_kit::{CANAL_CLEAR_M, Ground};
-use crate::survey::Survey;
+use crate::survey_types::StreetFrontages;
+use crate::survey_types::Survey;
 use crate::tile_types::{PlacedBuilding, SettlementSource};
 
 /// A place's signs are looked up once for each square of this side (m).

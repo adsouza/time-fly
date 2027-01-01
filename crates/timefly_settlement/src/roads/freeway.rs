@@ -1,6 +1,6 @@
 //! Present-day motorway and trunk profiles. The bake solves relative heights
 //! on connected ways. Clip only afterwards so streaming can't reset a grade.
-use super::openings::{Carriageway, Opening, standing};
+use super::openings::{Carriageway, standing};
 use super::*;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_core::settlement::OrientedRect;
@@ -59,31 +59,7 @@ pub fn read_profiles(mut bytes: &[u8], roads: &mut [Road]) -> std::io::Result<()
     Ok(())
 }
 
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Span {
-    pub corners: [Vec3; 4],
-    pub(crate) lanes: u8,
-    pub(crate) colour: [u8; 3],
-    pub(crate) two_way: bool,
-    pub(crate) station: f32,
-    pub(crate) length: f32,
-    pub(crate) deck: bool,
-    pub(crate) parapets: bool,
-    /// Where its parapets and edge lines are left out: on another road's surface.
-    pub(crate) openings: Vec<Opening>,
-    /// The lifts over the ground at its start and end.
-    pub(crate) lifts: [f32; 2],
-    pub(crate) column: Option<Column>,
-}
-
-// The shaft extends to the bed, but the level used to reject columns
-// crossing a lower road is measured above the surface (including water).
-#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Column {
-    pub top: Vec3,
-    pub floor: f32,
-    pub lift: f32,
-}
+pub use crate::survey_types::{Column, Span};
 
 // Intersect the two offset edges at a bend. Limit the mitre at hairpins.
 pub fn join(axis: DVec2, neighbour: Option<DVec2>, cut: i8) -> DVec2 {

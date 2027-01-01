@@ -16,7 +16,7 @@ use timefly_core::terrain::drawn_ground_m;
 use crate::prelude::*;
 use crate::pylons::{GANTRY_BOARD, GANTRY_SHARE, Hold, gantry_holds, holds, pad_box, solid};
 use crate::reach::SITE_REACH_M;
-use crate::survey::Survey;
+use crate::survey_types::Survey;
 use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 const STREAM_HEIGHT: u32 = 0x5051;
@@ -37,17 +37,7 @@ const TREES_M: [f64; 5] = [8., 15., 19., 26., 36.];
 /// The ground of a yard may rise or fall by this (m) at most; on a steeper place there is none.
 const YARD_SLOPE_M: f32 = 2.4;
 
-/// How a pylon stands.
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Stood {
-    /// Its foot on the drawn ground, or the water's level (region-local).
-    pub at: Vec3,
-    pub height: f32,
-    /// Turned by this about y, its +X looks along the line.
-    pub yaw: f32,
-    /// It is the gantry of a yard at the line's end, and no pylon.
-    pub gantry: bool,
-}
+pub use crate::survey_types::{Line, PowerPlaced as Placed, Stood, Yard};
 
 impl Stood {
     fn turn(&self) -> Quat {
@@ -65,37 +55,6 @@ impl Stood {
         held.into_iter()
             .map(move |h| (at + turn * h.at * height, h.ground))
     }
-}
-
-/// What all of a line's pylons share.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub struct Line {
-    pub pylon: Pylon,
-    pub voltage: Voltage,
-    pub one_side: bool,
-}
-
-/// A pylon of the tile.
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Placed {
-    pub line: Line,
-    pub stood: Stood,
-    /// Another line's pylon stands here and holds these wires too.
-    pub shared: bool,
-    /// The next one, if wires go on to it.
-    pub next: Option<Stood>,
-    /// The yard behind it, if it is a gantry.
-    pub yard: Option<Yard>,
-}
-
-/// The end of a line in a substation.
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Yard {
-    /// Turned by this about y, its +X looks away from the line.
-    pub yaw: f32,
-    /// How far (m) its gravel lies over the gantry's foot, if the ground is level enough for more
-    /// of it than the gantry.
-    pub level: Option<f32>,
 }
 
 /// A wire's two ends and how far (m) it hangs below the straight line between them.

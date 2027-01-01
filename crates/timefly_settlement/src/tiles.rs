@@ -1410,8 +1410,10 @@ impl TileJob {
         detail: TileDetail,
     ) -> TileJob {
         let scan = with_inputs(source, |inputs| SiteScan::new(inputs, key.rect()));
-        let mut survey = crate::survey::Survey::default();
-        survey.detail = detail;
+        let survey = crate::survey::Survey {
+            detail,
+            ..Default::default()
+        };
         TileJob {
             inputs: Default::default(),
             survey,
@@ -1534,9 +1536,13 @@ impl TileJob {
         }
         // The marinas' boats last, when all they keep off stands.
         matches!(self.stage, Stage::Done)
-            && self
-                .moorings
-                .step(source, self.key, &self.inputs, &mut self.survey)
+            && self.moorings.step(
+                source,
+                self.key,
+                &self.inputs.docks,
+                &self.inputs.marinas,
+                &mut self.survey,
+            )
     }
 
     /// One batch of a street fit's frontages; the water fit next once they are all placed.

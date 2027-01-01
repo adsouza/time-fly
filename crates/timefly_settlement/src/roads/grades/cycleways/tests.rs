@@ -97,8 +97,10 @@ fn laid(
     edge: &Edge,
     ends: Option<[Vec<street_detail::Arm>; 2]>,
 ) -> Survey {
-    let mut survey = Survey::default();
-    survey.streets = std::sync::Arc::new(street());
+    let mut survey = Survey {
+        streets: std::sync::Arc::new(street()),
+        ..Default::default()
+    };
     let network = (&CellMap::default(), &mouths::Mouths::default());
     let key = SettlementTileKey { ix: 0, iz: 0 };
     edge.draw(source, key, &mut survey, network, ends);

@@ -22,14 +22,7 @@ const ROUNDS: usize = 4;
 /// The farthest a sharp corner moves in, over the distance of its walls.
 const MITRE: f64 = 4.;
 
-/// A sloping roof round a house's outline.
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub(super) struct Attic {
-    mansard: bool,
-    /// How far in each point of its rings moves on the way up (m); empty until it is cut
-    /// ([`cut_all`]) and where the outline has no room.
-    shifts: Vec<Vec2>,
-}
+pub(crate) use crate::survey_types::Attic;
 
 impl Batch<'_> {
     /// The roof of an ordinary house of France's towns, of `seed`, before it is cut; `None` for

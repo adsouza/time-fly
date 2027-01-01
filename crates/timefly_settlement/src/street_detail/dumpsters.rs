@@ -23,7 +23,7 @@ use super::{Ground, Piece, turn, yaw};
 use crate::courts::PlacedCourts;
 use crate::street_signs::seat::{BlockEdge, by_square, pavement_m, stands};
 use crate::street_signs::walls::{Wall, each_outline};
-use crate::survey::Survey;
+use crate::survey_types::Survey;
 use crate::tile_types::{PlacedBuilding, SettlementSource};
 
 /// A dumpster stands at most one to a square of this side (m).
@@ -60,15 +60,7 @@ const WIDE_M: f32 = 1.83;
 /// How high (m) the rubbish lies.
 const FILLED_M: f32 = 0.92;
 
-/// A dumpster with its middle at `at` on the ground, its front toward `facing` (yaw).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Dumpster {
-    pub at: Vec3,
-    pub facing: f32,
-    pub paint: DumpsterPaint,
-    /// A number (0 to 1) of its own: whether raccoons are in it, and how many.
-    pub own: f32,
-}
+pub use crate::survey_types::Dumpster;
 
 /// What a raccoon does in a dumpster.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]

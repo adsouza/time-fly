@@ -59,6 +59,7 @@ pub mod street_signs;
 pub mod street_trees;
 pub mod suburbs;
 pub mod survey;
+pub mod survey_types;
 pub mod surveyed_city;
 pub mod tank_circuits;
 pub mod tennis;

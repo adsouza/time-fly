@@ -14,7 +14,7 @@
 
 use crate::deep_time::YearCe;
 use crate::geo::{EARTH_RADIUS_KM, GeoDir, geo_to_latlon, latlon_to_geo};
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 
 /// The first year with a play animal.
 pub const STATUES_FROM_CE: YearCe = YearCe(1984.0);

@@ -24,7 +24,7 @@ use super::fabric::{STREET_OVER, Surface};
 use crate::deep_time::YearCe;
 use crate::settlement::Style;
 use crate::settlement::layout::OrientedRect;
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 
 /// The first year a city has public playgrounds.
 pub const PLAYGROUNDS_FROM_CE: YearCe = YearCe(1890.0);

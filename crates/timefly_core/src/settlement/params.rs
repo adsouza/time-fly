@@ -95,13 +95,17 @@ pub const CROWN_CLEARANCE_M: f64 = 10.0;
 /// 2026-12-16). The terrain shader's `TOWN_PARCEL_MARGIN_M`.
 pub const TOWN_PARCEL_MARGIN_M: f64 = 30.0;
 
+/// How far a track runs out from the village into its fields (m), before the
+/// seeded spread and the hamlet scale: the painted fields gather within a
+/// kilometre or two (`timefly_worldgen::generate::landuse::GATHER_REACH_M`).
+pub const TRACK_LENGTH_M: [f64; 2] = [900., 1600.];
+
 /// The farthest (m) a lattice site looks for its nearest neighbour ([`Site::room_m`]): twice
 /// the longest field track ([`TRACK_LENGTH_M`]) plus a market town's reach. A site with none
 /// nearer has room for its longest tracks.
 ///
 /// [`Site::room_m`]: super::Site::room_m
-/// [`TRACK_LENGTH_M`]: super::farms::TRACK_LENGTH_M
-pub const ROOM_REACH_M: f64 = 2.0 * (super::farms::TRACK_LENGTH_M[1] + MAX_LATTICE_RADIUS_M);
+pub const ROOM_REACH_M: f64 = 2.0 * (TRACK_LENGTH_M[1] + MAX_LATTICE_RADIUS_M);
 
 /// Farms lay field tracks before this year (CE); from it on a farm is reached by the roads,
 /// which the game does not draw (the owner's Sydney 1991 view: tracks from every suburban

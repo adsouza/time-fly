@@ -1045,7 +1045,7 @@ fn boats_at(
     }
     let mut moorings = crate::marina::Moorings::default();
     let mut steps = 0;
-    while !moorings.step(&source, key, &inputs, &mut survey) {
+    while !moorings.step(&source, key, &inputs.docks, &inputs.marinas, &mut survey) {
         steps += 1;
         assert!(steps < 100, "the moorings never finish");
     }

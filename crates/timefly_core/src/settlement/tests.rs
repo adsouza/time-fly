@@ -1438,7 +1438,7 @@ fn historical_markers_follow_the_documented_settlement_phases() {
 fn historical_markers_highlight_saint_louis_with_the_island_quarter() {
     let centre = latlon_to_geo(16.026, -16.50485);
     for (year, detailed) in [(1749, false), (1750, true)] {
-        let markers = documented::historical_markers(YearsBp::of_year(year));
+        let markers = markers::historical_markers(YearsBp::of_year(year));
         let dot = markers.iter().find(|m| m.centre == centre).unwrap();
         assert_eq!(dot.detailed, detailed, "{year}");
     }
@@ -1457,7 +1457,7 @@ fn historical_markers_follow_mesa_verde_occupation() {
         (1290, None),
     ] {
         let age = YearsBp::of_year(year);
-        let dots: Vec<_> = documented::historical_markers(age)
+        let dots: Vec<_> = markers::historical_markers(age)
             .into_iter()
             .filter(|m| m.centre == palace || m.centre == spruce)
             .map(|m| (m.centre, m.detailed))
@@ -1510,7 +1510,7 @@ fn historical_markers_highlight_modelled_city_centres() {
             .unwrap();
         let markers = by_year
             .entry(year)
-            .or_insert_with(|| documented::historical_markers(YearsBp::of_year(year)));
+            .or_insert_with(|| markers::historical_markers(YearsBp::of_year(year)));
         assert!(
             markers
                 .iter()
@@ -1524,14 +1524,14 @@ fn historical_markers_highlight_modelled_city_centres() {
 fn historical_markers_mark_detailed_historic_cities_by_era() {
     let is_detailed = |year: i32, lat: f64, lon: f64| {
         let target = geo_to_render(latlon_to_geo(lat, lon)).0;
-        documented::historical_markers(YearsBp::of_year(year))
+        markers::historical_markers(YearsBp::of_year(year))
             .into_iter()
             .filter(|m| sites::angle_m(target, geo_to_render(m.centre).0) < 12_000.)
             .any(|m| m.detailed)
     };
     let has_any = |year: i32, lat: f64, lon: f64| {
         let target = geo_to_render(latlon_to_geo(lat, lon)).0;
-        documented::historical_markers(YearsBp::of_year(year))
+        markers::historical_markers(YearsBp::of_year(year))
             .into_iter()
             .any(|m| sites::angle_m(target, geo_to_render(m.centre).0) < 12_000.)
     };
@@ -1550,7 +1550,7 @@ fn historical_markers_mark_detailed_historic_cities_by_era() {
     assert!(is_detailed(1500, 45.4375, 12.3358));
     assert!(is_detailed(-2260, 27.3242, 68.1357));
     // Generic recorded city without traced walls, painted canals, badgirs, or urban landmarks.
-    let ordinary = documented::historical_markers(YearsBp::of_year(1500))
+    let ordinary = markers::historical_markers(YearsBp::of_year(1500))
         .into_iter()
         .find(|m| m.priority > 0 && !m.detailed);
     assert!(ordinary.is_some(), "expected ordinary pre-1820 cities too");

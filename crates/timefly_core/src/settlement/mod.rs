@@ -53,6 +53,7 @@ pub mod languages;
 pub mod layout;
 pub mod madagascar;
 pub mod marinas;
+pub mod markers;
 pub mod maya;
 pub mod model;
 mod ohm;

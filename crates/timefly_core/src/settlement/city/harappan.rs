@@ -25,7 +25,7 @@ use crate::settlement::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FieldPatch, Layout,
     MATERIAL_BAKED_BRICK, OrientedRect, Path,
 };
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 use std::f64::consts::{FRAC_PI_2, PI};
 
 /// The fewest buildings a city's plan needs; a smaller "city" takes the town grid.

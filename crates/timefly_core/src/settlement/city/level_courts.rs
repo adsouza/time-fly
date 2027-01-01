@@ -16,7 +16,7 @@ use crate::region::level_ground::LevelGround;
 use crate::settlement::city::civic::{Ground, Marks};
 use crate::settlement::city::courts::{DECK_M, FREEBOARD_M};
 use crate::settlement::layout::OrientedRect;
-use crate::settlement::sites::drawn_water;
+use crate::settlement::model::drawn_water;
 use crate::terrain::blended_height_m;
 
 /// How far (m) level ground goes on past the courts where there is room: the terrain is drawn in

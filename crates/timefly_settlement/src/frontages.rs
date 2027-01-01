@@ -23,19 +23,8 @@ use crate::street_fronts::{StreetFronts, lines_streets};
 const CELL: f64 = 64.;
 const FRONT_YARD: f64 = 19.;
 const SETBACK: f64 = 1.;
-#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
-struct Street {
-    a: DVec2,
-    b: DVec2,
-    half: f64,
-    id: u64,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct StreetFrontages {
-    streets: Vec<Street>,
-    cells: CellMap<(i32, i32), Vec<usize>>,
-}
+pub(crate) use crate::survey_types::Street;
+pub use crate::survey_types::StreetFrontages;
 fn cells(a: DVec2, b: DVec2) -> impl Iterator<Item = (i32, i32)> {
     let lo = (a.min(b) / CELL).floor().as_ivec2();
     let hi = (a.max(b) / CELL).floor().as_ivec2();
@@ -540,7 +529,7 @@ impl StreetFit {
     }
     pub fn step(
         &mut self,
-        survey: &crate::survey::Survey,
+        survey: &crate::survey_types::Survey,
         basis: &FrameBasis,
         budget: usize,
     ) -> bool {
@@ -622,7 +611,7 @@ impl StreetFit {
     /// [`SCHOOL_REACH_M`] of where its district laid it, turned to that spot's street, before
     /// any house is placed. Laid out blind, most stood across a mapped street and were left out.
     /// One with no lot stays where it was laid, for the seating to judge.
-    fn settle_schools(&mut self, survey: &crate::survey::Survey, basis: &FrameBasis) {
+    fn settle_schools(&mut self, survey: &crate::survey_types::Survey, basis: &FrameBasis) {
         for k in 0..self.houses.len() {
             let b = self.houses[k];
             if !schools::is_school(b.form) {
@@ -657,7 +646,7 @@ impl StreetFit {
     /// The nearest lot to `laid` with room for a school, and how wide (m) its yard is there.
     fn school_lot(
         &self,
-        survey: &crate::survey::Survey,
+        survey: &crate::survey_types::Survey,
         basis: &FrameBasis,
         laid: OrientedRect,
     ) -> Option<(OrientedRect, f64)> {
@@ -701,7 +690,7 @@ impl StreetFit {
     /// that runs furthest through it, or else in quarters ([`block_pieces`]).
     fn pieces(
         &self,
-        survey: &crate::survey::Survey,
+        survey: &crate::survey_types::Survey,
         basis: &FrameBasis,
         b: &Building,
         original: &OrientedRect,
@@ -736,7 +725,7 @@ impl StreetFit {
     /// street; `None` where it has no room, or the rows along the streets stand in its place.
     fn house_fit(
         &self,
-        survey: &crate::survey::Survey,
+        survey: &crate::survey_types::Survey,
         grounds: &[&SurveyGround],
         b: &Building,
         original: OrientedRect,
@@ -795,7 +784,7 @@ impl StreetFit {
     /// One batch of the rows along the streets; whether there are more.
     fn step_fronts(
         &mut self,
-        survey: &crate::survey::Survey,
+        survey: &crate::survey_types::Survey,
         basis: &FrameBasis,
         budget: usize,
     ) -> bool {
@@ -844,7 +833,7 @@ impl StreetFit {
     /// in pieces, if at all.
     fn block_fit(
         &self,
-        survey: &crate::survey::Survey,
+        survey: &crate::survey_types::Survey,
         basis: &FrameBasis,
         grounds: &[&SurveyGround],
         original: OrientedRect,
@@ -1092,7 +1081,7 @@ mod tests {
         let centre = DVec2::from(block_at.centre);
         let turned = (along + across * 0.1).normalize();
         let mid = centre + across * 16.;
-        let mut survey = crate::survey::Survey::default();
+        let mut survey = crate::survey_types::Survey::default();
         std::sync::Arc::make_mut(&mut survey.streets).insert(
             1,
             mid - turned * 200.,
@@ -1153,7 +1142,7 @@ mod tests {
         let (mut fit, basis) = street_fit(layout);
         let carry = fit.carry;
         let region = |b: &Building| carry.building(&basis, b).unwrap().footprint;
-        let mut survey = crate::survey::Survey::default();
+        let mut survey = crate::survey_types::Survey::default();
         let at = region(&long[0]);
         let along = DVec2::new(at.yaw.cos(), -at.yaw.sin());
         let slant = (along + along.perp() * 0.1).normalize();
@@ -1194,7 +1183,7 @@ mod tests {
         });
         let carry = fit.carry;
         let region = |b: &Building| carry.building(&basis, b).unwrap().footprint;
-        let mut survey = crate::survey::Survey::default();
+        let mut survey = crate::survey_types::Survey::default();
         let streets = std::sync::Arc::make_mut(&mut survey.streets);
         for (k, b) in laid.iter().enumerate() {
             let at = DVec2::from(region(b).centre);
@@ -1232,7 +1221,7 @@ mod tests {
             .building(&basis, &building([39., 0.], [2., 60.], 1))
             .unwrap();
         let [a, b, c, d] = edge.footprint.corners().map(DVec2::from);
-        let mut survey = crate::survey::Survey::default();
+        let mut survey = crate::survey_types::Survey::default();
         let ground = std::sync::Arc::make_mut(&mut survey.ground);
         ground.insert([a, b, c]);
         ground.insert([a, c, d]);
@@ -1262,7 +1251,7 @@ mod tests {
         let along = DVec2::new(block_at.yaw.cos(), -block_at.yaw.sin());
         let across = along.perp();
         let centre = DVec2::from(block_at.centre);
-        let mut survey = crate::survey::Survey::default();
+        let mut survey = crate::survey_types::Survey::default();
         // The street along its long side, at its curb already.
         let kerb = centre + across * 14.;
         std::sync::Arc::make_mut(&mut survey.streets).insert(

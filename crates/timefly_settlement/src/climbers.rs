@@ -14,12 +14,12 @@ use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::vegetation::flowers::{Climber, on_walls};
 use timefly_geom::Builder;
 
-use crate::street_detail::Piece;
-use crate::street_detail::shop_props::PATIO_OUT_M;
 use crate::street_kit::{Ground, turn, v3, yaw};
 use crate::street_signs::dice;
 use crate::street_signs::walls::{Outline, Wall};
-use crate::survey::Survey;
+use crate::survey_types::PATIO_OUT_M;
+use crate::survey_types::Piece;
+use crate::survey_types::Survey;
 use crate::tile_types::{BUILDING_EMBED_M, PlacedBuilding, SettlementSource};
 use crate::troughs;
 
@@ -53,16 +53,7 @@ const BRACTS: [[[u8; 3]; 2]; 3] = [
     [[236, 126, 62], [208, 92, 48]],
 ];
 
-/// A climber on a wall: its foot at the wall's at `at`, facing out from it (`facing`, yaw).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct WallClimber {
-    pub at: Vec3,
-    pub facing: f32,
-    pub width: f32,
-    pub height: f32,
-    pub kind: Climber,
-    pub seed: u32,
-}
+pub use crate::survey_types::WallClimber;
 
 /// `dice` in 0..1.
 fn unit_dice(p: DVec2, salt: u64) -> f64 {

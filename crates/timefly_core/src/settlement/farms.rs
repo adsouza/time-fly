@@ -354,10 +354,7 @@ impl FarmGround<'_> {
     }
 }
 
-/// How far a track runs out from the village into its fields (m), before the
-/// seeded spread and the hamlet scale: the painted fields gather within a
-/// kilometre or two (`timefly_worldgen::generate::landuse::GATHER_REACH_M`).
-pub const TRACK_LENGTH_M: [f64; 2] = [900., 1600.];
+pub use super::params::TRACK_LENGTH_M;
 
 /// A field track's width (m): a cart or a herd's way, wider than a farm's own
 /// footpath lane so it still reads from a few hundred metres up (the paint

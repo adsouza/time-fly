@@ -50,13 +50,7 @@ const STEP_M: f64 = 1.5;
 /// What a spot without a mapped pavement counts for, as so many metres farther off.
 const UNPAVED_M: f64 = 10.0;
 
-/// A kiosk with its foot at `at`, its tablet toward `facing` (yaw).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct LinkKiosk {
-    pub at: Vec3,
-    pub facing: f32,
-    pub make: LinkMake,
-}
+pub use crate::survey_types::LinkKiosk;
 
 /// One of a kiosk's screens: the middle of its picture and which way it looks (yaw of +z).
 #[derive(Copy, Clone, Debug, PartialEq)]
