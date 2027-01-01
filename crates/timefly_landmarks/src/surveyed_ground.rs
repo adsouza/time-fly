@@ -5,7 +5,7 @@ use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::params::modern::PowerPlant;
 use timefly_core::landmarks::params::phases::ChannelWorks;
 use timefly_core::landmarks::park_trees::CENTRAL_PARK_SIGHTS;
-use timefly_core::landmarks::{self, Placed, surveyed_mound::surface};
+use timefly_core::landmarks::{self, Placed, surveyed_mound::surface_for};
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::terrain::drawn::sounding;
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
@@ -99,8 +99,9 @@ pub fn plant_seat_m(
 /// How near (m) the drawn ground at an analytic pad's centre must lie to its surveyed height for
 /// the pad to seat at that height ([`seat_m`]).
 const SURVEYED_SEAT_M: f64 = 0.25;
+type PlacementCache = (RegionSpec, LodSettings, Vec<(Placed, Option<f64>)>);
 thread_local! {
-    static PLACEMENT:RefCell<Option<(RegionSpec,Vec<Placed>)>>=const {RefCell::new(None)};
+    static PLACEMENT: RefCell<Option<PlacementCache>> = const { RefCell::new(None) };
 }
 fn has_surveyed_ground(stage: &landmarks::Stage) -> bool {
     matches!(stage.params, Params::SurveyedMound(_))
@@ -109,7 +110,9 @@ fn has_surveyed_ground(stage: &landmarks::Stage) -> bool {
 
 pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<f64> {
     PLACEMENT.with_borrow_mut(|cache| {
-        if cache.as_ref().is_none_or(|(spec, _)| *spec != grid.spec) {
+        if cache.as_ref().is_none_or(|(spec, cached_settings, _)| {
+            *spec != grid.spec || cached_settings != settings
+        }) {
             // Most scenes need only this once-per-region distance check.
             static SITES: LazyLock<Vec<timefly_core::geo::RenderDir>> = LazyLock::new(|| {
                 use timefly_core::geo::{geo_to_render, latlon_to_geo};
@@ -127,24 +130,34 @@ pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<
                 landmarks::for_region_in(landmarks::table::shipped(), &grid.spec)
                     .into_iter()
                     .filter(|p| has_surveyed_ground(p.stage))
+                    .map(|p| {
+                        let seat = matches!(p.stage.params, Params::SurveyedMound(_))
+                            .then(|| seat_m(grid, settings, &p));
+                        (p, seat)
+                    })
                     .collect::<Vec<_>>()
             } else {
                 Vec::new()
             };
-            *cache = Some((grid.spec, placements));
+            *cache = Some((grid.spec, *settings, placements));
         }
-        cache.as_ref()?.1.iter().find_map(|p| {
+        cache.as_ref()?.2.iter().find_map(|(p, seat)| {
             let d = point - p.centre;
             let x = d.dot(p.axis) as f32;
             let z = d.dot(p.axis.perp()) as f32;
-            if let Params::ChannelTerminal(terminal) = &p.stage.params {
-                let portal = timefly_core::landmarks::surveyed_mound::portal(&terminal.site)?;
-                let relief = portal.rise(bevy_math::Vec2::new(x, z))?;
-                let ground = drawn_ground_m(grid, settings, point.x, point.y, 0);
-                return Some(f64::from(ground + relief));
+            match &p.stage.params {
+                Params::ChannelTerminal(terminal) => {
+                    let portal = timefly_core::landmarks::surveyed_mound::portal(&terminal.site)?;
+                    let relief = portal.rise(bevy_math::Vec2::new(x, z))?;
+                    let ground = drawn_ground_m(grid, settings, point.x, point.y, 0);
+                    Some(f64::from(ground + relief))
+                }
+                Params::SurveyedMound(mound) => {
+                    let h = surface_for(&mound.site, x, z)?;
+                    Some(seat.unwrap_or_else(|| seat_m(grid, settings, p)) + f64::from(h))
+                }
+                _ => None,
             }
-            let h = surface(x, z)?;
-            Some(seat_m(grid, settings, p) + f64::from(h))
         })
     })
 }

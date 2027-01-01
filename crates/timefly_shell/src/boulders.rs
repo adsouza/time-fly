@@ -1251,7 +1251,7 @@ mod tests {
             f.elevation_m_mut().fill(-500.);
             f.water_level_m_mut().fill(0.);
         }
-        for (lat, lon, berg) in [(70., -25., 6), (-67., 30., 4)] {
+        for (lat, lon, berg) in [(78., -14., 6), (-70., -50., 4)] {
             g.spec.center = geo_to_render(latlon_to_geo(lat, lon));
             let ice = ice::field(&g, IVec2::ZERO, 0.);
             assert!(ice.iter().any(|i| i.shape(8) < 4));

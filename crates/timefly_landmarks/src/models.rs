@@ -32,19 +32,107 @@ fn generic(params: &Params, lod: Lod) -> Option<Model> {
 /// (`seat`: the street ends and drawn ground some models fit to), or `None` where the
 /// parameters don't describe a drawable landmark.
 pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
-    build_part_1(params, seat, lod)
-        .or_else(|| build_part_2(params, seat, lod))
-        .or_else(|| build_part_3(params, seat, lod))
-        .or_else(|| build_part_4(params, seat, lod))
-        .or_else(|| build_part_5(params, seat, lod))
-        .or_else(|| build_part_6(params, seat, lod))
-        .or_else(|| build_part_7(params, seat, lod))
-        .flatten()
+    use Params as P;
+    match params {
+        P::Pyramid(_)
+        | P::Sphinx(_)
+        | P::RockTemple(_)
+        | P::Carthage(_)
+        | P::NubianCemetery(_)
+        | P::Terraces(_)
+        | P::TaludTablero(_)
+        | P::PuebloGreatHouse(_)
+        | P::PovertyPoint(_)
+        | P::SteppedEarthwork(_)
+        | P::StoneCircle(_)
+        | P::DoricTemple(_)
+        | P::PillarEnclosures(_)
+        | P::RiverMonument(_)
+        | P::Mughal(_) => build_part_1(params, seat, lod),
+        P::RockCitadel(_)
+        | P::PalaceHalls(_)
+        | P::Kofun(_)
+        | P::MonksMound(_)
+        | P::SurveyedMound(_)
+        | P::PotalaPalace(_)
+        | P::CliffBuddha(_)
+        | P::KhmerTemple(_)
+        | P::TempleField(_)
+        | P::FortifiedHalls(_)
+        | P::EuropeanMonument(_)
+        | P::RomanMilecastle(_)
+        | P::OpenPit(_)
+        | P::AbbeyMount(_)
+        | P::Monastery(_) => build_part_2(params, seat, lod),
+        P::StPeters(_)
+        | P::SagradaFamilia(_)
+        | P::SurveyedParts(_)
+        | P::SultanahmetPrecinct(_)
+        | P::HistoricSanctuary(_)
+        | P::StoneMonument(_)
+        | P::GuggenheimNy(_)
+        | P::GuggenheimAbuDhabi(_)
+        | P::ShellHouse(_)
+        | P::Liberty(_)
+        | P::UnityStatue(_)
+        | P::SummitStatue(_)
+        | P::CliffNiches(_)
+        | P::SummitHeads(_)
+        | P::MoaiRow(_) => build_part_3(params, seat, lod),
+        P::Park(_)
+        | P::FormalGarden(_)
+        | P::TerracedWater(_)
+        | P::SemucChampey(_)
+        | P::SurveyedLandscape(_)
+        | P::ChannelTerminal(_)
+        | P::ArchBridge(_)
+        | P::SuspensionBridge(_)
+        | P::CantileverBridge(_)
+        | P::BasculeBridge(_)
+        | P::Lighthouse(_)
+        | P::LockFlight(_)
+        | P::HighRoller(_)
+        | P::LondonEye(_)
+        | P::LatticeTower(_) => build_part_4(params, seat, lod),
+        P::Causeway(_)
+        | P::Dam(_)
+        | P::GravityDam(_)
+        | P::ShipLift(_)
+        | P::ForthBridge(_)
+        | P::MillauViaduct(_)
+        | P::Reflector(_)
+        | P::ReclaimedShores(_)
+        | P::KansaiTerminal(_)
+        | P::OilRig(_)
+        | P::Armory(_)
+        | P::PowerPlant(_)
+        | P::Stadium(_)
+        | P::Colosseum(_)
+        | P::SetbackTower(_)
+        | P::FootprintBlocks(_)
+        | P::NarrowIsland(_) => build_part_5(params, seat, lod),
+        P::Chrysler(_)
+        | P::Petronas(_)
+        | P::CnTower(_)
+        | P::Taipei101(_)
+        | P::TokyoSkytree(_)
+        | P::LujiazuiTower(_)
+        | P::PudongWaterfront(_)
+        | P::CulturalSite(_)
+        | P::Daibutsu(_)
+        | P::PonteVecchio(_)
+        | P::Neuschwanstein(_)
+        | P::MarinaBaySands(_)
+        | P::HistoricPrecinct(_)
+        | P::Westminster(_)
+        | P::NationalMall(_) => build_part_6(params, seat, lod),
+        P::Etoile(_) | P::WorldSite(_) => build_part_7(params, seat, lod),
+    }
 }
 
-fn build_part_1(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>> {
+fn build_part_1(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
     use Params as P;
-    Some(match params {
+    match params {
         // Africa
         P::Pyramid(p) => timefly_landmarks_africa::giza::pyramid(p, lod),
         P::Sphinx(p) => timefly_landmarks_africa::giza::sphinx(p, lod),
@@ -67,13 +155,13 @@ fn build_part_1(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>>
         P::RiverMonument(p) => timefly_landmarks_west_asia::river_temples::build(p, seat, lod),
         // South Asia
         P::Mughal(p) => timefly_landmarks_south_asia::mughal::mughal(p, lod),
-        _ => return None,
-    })
+        _ => unreachable!("routed by models::build"),
+    }
 }
 
-fn build_part_2(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>> {
+fn build_part_2(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
     use Params as P;
-    Some(match params {
+    match params {
         P::RockCitadel(p) => timefly_landmarks_south_asia::sinhala::rock_citadel(p, lod),
         // East Asia
         P::PalaceHalls(p) => timefly_landmarks_east_asia::imperial::palace_halls(p, lod),
@@ -96,13 +184,13 @@ fn build_part_2(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>>
         // Sacred
         P::AbbeyMount(p) => timefly_landmarks_sacred::abbey::abbey_mount(p, lod),
         P::Monastery(p) => super::world::abbey(p, lod),
-        _ => return None,
-    })
+        _ => unreachable!("routed by models::build"),
+    }
 }
 
-fn build_part_3(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>> {
+fn build_part_3(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
     use Params as P;
-    Some(match params {
+    match params {
         P::StPeters(p) => timefly_landmarks_sacred::basilica::st_peters(p, lod),
         P::SagradaFamilia(p) => timefly_landmarks_sacred::gaudi::sagrada_familia(p, lod),
         P::SurveyedParts(p) => timefly_landmarks_sacred::domes::surveyed_parts(p, lod),
@@ -123,13 +211,13 @@ fn build_part_3(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>>
         P::CliffNiches(p) => timefly_landmarks_art::carvings::cliff_niches(p, lod),
         P::SummitHeads(p) => timefly_landmarks_art::carvings::summit_heads(p, lod),
         P::MoaiRow(p) => timefly_landmarks_art::moai::moai_row(p, lod),
-        _ => return None,
-    })
+        _ => unreachable!("routed by models::build"),
+    }
 }
 
-fn build_part_4(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>> {
+fn build_part_4(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
     use Params as P;
-    Some(match params {
+    match params {
         P::Park(p) => timefly_landmarks_art::park::park(p, lod),
         P::FormalGarden(p) => timefly_landmarks_art::baroque::formal_garden(p, lod),
         P::TerracedWater(p) => {
@@ -156,13 +244,13 @@ fn build_part_4(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>>
         P::HighRoller(_) => Some(Wheel::HighRoller.build(lod)),
         P::LondonEye(_) => Some(Wheel::LondonEye.build(lod)),
         P::LatticeTower(p) => timefly_landmarks_engineering::lattice::lattice_tower(p, lod),
-        _ => return None,
-    })
+        _ => unreachable!("routed by models::build"),
+    }
 }
 
-fn build_part_5(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>> {
+fn build_part_5(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
     use Params as P;
-    Some(match params {
+    match params {
         P::Causeway(p) => timefly_landmarks_engineering::causeways::causeway(p, seat, lod),
         P::Dam(p) => timefly_landmarks_engineering::dams::dam(p, lod),
         P::GravityDam(p) => timefly_landmarks_engineering::gorges::gravity_dam(p, lod),
@@ -179,13 +267,13 @@ fn build_part_5(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>>
         P::SetbackTower(p) => timefly_landmarks_civic::towers::setback_tower(p, lod),
         P::FootprintBlocks(p) => timefly_landmarks_civic::blocks::footprint_blocks(p, lod),
         P::NarrowIsland(p) => timefly_landmarks_civic::blocks::narrow_island(p),
-        _ => return None,
-    })
+        _ => unreachable!("routed by models::build"),
+    }
 }
 
-fn build_part_6(params: &Params, _seat: &Seat, lod: Lod) -> Option<Option<Model>> {
+fn build_part_6(params: &Params, _seat: &Seat, lod: Lod) -> Option<Model> {
     use Params as P;
-    Some(match params {
+    match params {
         P::Chrysler(p) => compact(timefly_landmarks_civic::city_towers::chrysler(
             lod,
             p.completed,
@@ -211,21 +299,21 @@ fn build_part_6(params: &Params, _seat: &Seat, lod: Lod) -> Option<Option<Model>
         P::HistoricPrecinct(p) => timefly_landmarks_civic::precincts::precinct(p, lod),
         P::Westminster(p) => timefly_landmarks_civic::civic_monuments::westminster(p, lod),
         P::NationalMall(p) => timefly_landmarks_civic::civic_monuments::mall(p, lod),
-        _ => return None,
-    })
+        _ => unreachable!("routed by models::build"),
+    }
 }
 
-fn build_part_7(params: &Params, seat: &Seat, lod: Lod) -> Option<Option<Model>> {
+fn build_part_7(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
     use Params as P;
-    Some(match params {
+    match params {
         P::Etoile(p) => timefly_landmarks_civic::civic_monuments::etoile(p, lod),
         // World sites
         P::WorldSite(p) => {
             super::world::build(&p.site, p.phase.as_deref(), seat.approach_end_m, lod)
                 .and_then(compact)
         }
-        _ => return None,
-    })
+        _ => unreachable!("routed by models::build"),
+    }
 }
 
 #[cfg(test)]

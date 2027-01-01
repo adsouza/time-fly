@@ -916,22 +916,39 @@ fn tiers(design: Design) -> (usize, f32, f32) {
 
 pub fn mesh(design: Design) -> Mesh {
     use Design::*;
+    let mut b = Builder::default();
     match design {
         Brownstone | MarbleRowhouse => return super::brownstone(design, false),
         TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
         | ParishChurch | BayHouse | BayPair => return super::town_house(design, false),
-        _ => {}
+        StripMall | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
+        | WardHospital | Friary | Greyfriars | Mosque | Synagogue | FireStation | PoliceStation
+        | WaterTower | RoofWaterTower | RoofBadgir | SlabFlats | School | BoardSchool
+        | WoodenSchool | SchoolFront | SchoolWing | ChurchWall | ChurchHall | ChurchTower
+        | ChurchSpire | ChurchDome | Factory | Barn | Granary | Silo | Hayrick | Stockyard
+        | Pagoda | Pavilion | StonePagoda | Meru | CastleKeep | Minka | Hanok | ChineseHouse
+        | Shrine | TempleHall | Palace | PalaceGate | Gatehouse => mesh_part_1(design, &mut b),
+        Torii | SplitGate | Stupa | Bagan | Borobudur | Khmer | Shikhara | Gopuram | Vimana
+        | Pyramid | Obelisk | Stele | Pylon | Maya | Aztec | MayaHouse => {
+            mesh_part_2(design, &mut b)
+        }
+        MayaRange | EarthHouse | ShopHouse | FalseFront | FrontierHotel | Saloon | Livery
+        | HitchingRail | BallCourt | Kancha | Enclosure | Pueblo | Terrace | Mound
+        | GreekTemple | Basilica | Aqueduct | Arena | Theatre => {
+            mesh_part_3_classical(design, &mut b)
+        }
+        Pantheon | Byzantine | Ottoman | Mughal | Iwan | WindTower => {
+            mesh_part_3_domed(design, &mut b)
+        }
+        SahelHouse | Banco | Gothic | Romanesque | Stave | TimberFrame | Turf | Longhouse
+        | WoodlandHouse | Castle | EarthLodge | RoundChurch | ConicalTower | RockChurch => {
+            mesh_part_4(design, &mut b)
+        }
     }
-    let mut b = Builder::default();
-    let _ = mesh_part_1(design, &mut b)
-        || mesh_part_2(design, &mut b)
-        || mesh_part_3(design, &mut b)
-        || mesh_part_4(design, &mut b);
-
     b.mesh()
 }
 
-fn mesh_part_1(design: Design, b: &mut Builder) -> bool {
+fn mesh_part_1(design: Design, b: &mut Builder) {
     use Design::*;
     match design {
         StripMall | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
@@ -1040,12 +1057,11 @@ fn mesh_part_1(design: Design, b: &mut Builder) -> bool {
                 }
             }
         }
-        _ => return false,
+        _ => unreachable!("routed by regional::mesh"),
     }
-    true
 }
 
-fn mesh_part_2(design: Design, b: &mut Builder) -> bool {
+fn mesh_part_2(design: Design, b: &mut Builder) {
     use Design::*;
     match design {
         Torii => {
@@ -1149,19 +1165,11 @@ fn mesh_part_2(design: Design, b: &mut Builder) -> bool {
             }
         }
         MayaHouse => maya_house(b),
-        _ => return false,
+        _ => unreachable!("routed by regional::mesh"),
     }
-    true
 }
 
-fn mesh_part_3(design: Design, b: &mut Builder) -> bool {
-    if mesh_part_3_classical(design, b) {
-        return true;
-    }
-    mesh_part_3_domed(design, b)
-}
-
-fn mesh_part_3_classical(design: Design, b: &mut Builder) -> bool {
+fn mesh_part_3_classical(design: Design, b: &mut Builder) {
     use Design::*;
     match design {
         MayaRange => maya_range(b),
@@ -1227,12 +1235,11 @@ fn mesh_part_3_classical(design: Design, b: &mut Builder) -> bool {
                 b.append(segment, 0., 0.);
             }
         }
-        _ => return false,
+        _ => unreachable!("routed by regional::mesh"),
     }
-    true
 }
 
-fn mesh_part_3_domed(design: Design, b: &mut Builder) -> bool {
+fn mesh_part_3_domed(design: Design, b: &mut Builder) {
     use Design::*;
     match design {
         Pantheon | Byzantine | Ottoman | Mughal | Iwan => {
@@ -1275,9 +1282,8 @@ fn mesh_part_3_domed(design: Design, b: &mut Builder) -> bool {
             b.block([0.22, 0.93, 0.22], [0.40, 0.07, 0.40], Roof);
             b.drum(-0.18, -0.16, 0.42, 0.56, 0.24, 0.08, Roof);
         }
-        _ => return false,
+        _ => unreachable!("routed by regional::mesh"),
     }
-    true
 }
 
 fn european_hall(design: Design, b: &mut Builder) {
@@ -1336,7 +1342,7 @@ fn european_hall(design: Design, b: &mut Builder) {
     }
 }
 
-fn mesh_part_4(design: Design, b: &mut Builder) -> bool {
+fn mesh_part_4(design: Design, b: &mut Builder) {
     use Design::*;
     match design {
         SahelHouse | Banco => {
@@ -1401,7 +1407,6 @@ fn mesh_part_4(design: Design, b: &mut Builder) -> bool {
             b.block([0.; 3], [1., 1., 0.38], Wall);
             b.block([0.; 3], [0.39, 0.99, 1.], Wall);
         }
-        _ => return false,
+        _ => unreachable!("routed by regional::mesh"),
     }
-    true
 }

@@ -157,7 +157,10 @@ impl Grounds {
             commands.entity(crew.hull).despawn();
         }
         self.grid = Weak::new();
-        let Some(scene) = scene else { return };
+        let Some(scene) = scene else {
+            self.models.clear();
+            return;
+        };
         self.grid = Arc::downgrade(&scene.grid);
         self.convoys = tanks::drives(&scene.grid.spec)
             .into_iter()

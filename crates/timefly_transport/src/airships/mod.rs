@@ -131,7 +131,12 @@ impl Fleet {
             commands.entity(e).despawn();
         }
         self.grid = Weak::new();
-        let Some(scene) = scene else { return };
+        let Some(scene) = scene else {
+            self.models.clear();
+            self.rotor = None;
+            self.material = None;
+            return;
+        };
         self.grid = Arc::downgrade(&scene.grid);
         self.aloft = airships::rounds(&scene.grid.spec)
             .into_iter()
@@ -141,6 +146,12 @@ impl Fleet {
                 drawn: None,
             })
             .collect();
+        let aloft = &self.aloft;
+        self.models.retain(|had, _| {
+            aloft
+                .iter()
+                .any(|a| (a.round.ship.class, a.round.ship.accent) == *had)
+        });
     }
 
     /// A new airship, with its propellers and the stretches of its hull the fly can hit.

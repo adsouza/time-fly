@@ -3,6 +3,9 @@
 //! longest: on a phone the first region's first frame waited for it so long that the browser took
 //! the page's graphics away.
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use bevy::ecs::system::StaticSystemParam;
 use bevy::prelude::*;
 use bevy::render::render_resource::*;
@@ -21,10 +24,15 @@ use super::select::{BIAS, Tile};
 use super::{GroundWarmUp, SAVED_FORMATS};
 use crate::terrain::material::GroundPaint;
 
+/// Marker resource inserted in the main world when the render app's `first_draw` system is active.
+#[derive(Resource, Default, Debug)]
+pub struct GroundFirstDrawInstalled;
+
 /// The paint to draw with, until it has been.
 #[derive(Resource, Default)]
 struct FirstDraw {
     paint: Option<GroundPaint>,
+    done: Option<Arc<AtomicBool>>,
     drawn: bool,
 }
 
@@ -40,6 +48,7 @@ pub(super) fn add_first_draw(app: &mut App) {
             draw.in_set(RenderGraphSystems::Begin)
                 .run_if(|first: Res<FirstDraw>| first.paint.is_some()),
         );
+    app.init_resource::<GroundFirstDrawInstalled>();
 }
 
 fn extract(mut first: ResMut<FirstDraw>, warm_up: Extract<Option<Res<GroundWarmUp>>>) {
@@ -48,6 +57,7 @@ fn extract(mut first: ResMut<FirstDraw>, warm_up: Extract<Option<Res<GroundWarmU
         .filter(|warm_up| warm_up.due && !first.drawn);
     if first.paint.is_some() || due.is_some() {
         first.paint = due.map(|warm_up| warm_up.paint.clone());
+        first.done = due.map(|warm_up| warm_up.drawn.clone());
     }
 }
 
@@ -128,8 +138,12 @@ fn draw(
     pass.draw(0..3, 0..1);
     drop(pass);
     debug!("the ground's shader drawn once");
+    if let Some(done) = first.done.take() {
+        done.store(true, Ordering::Release);
+    }
     *first = FirstDraw {
         paint: None,
+        done: None,
         drawn: true,
     };
 }
@@ -149,12 +163,18 @@ mod tests {
             let mut main = MainWorld::default();
             if let Some(due) = due {
                 let paint = crate::terrain::material::default_ground_paint();
-                main.insert_resource(GroundWarmUp { paint, due });
+                main.insert_resource(GroundWarmUp {
+                    paint,
+                    due,
+                    drawn: Arc::new(AtomicBool::new(false)),
+                });
             }
             render.insert_resource(main);
             render.resource_mut::<FirstDraw>().drawn = drawn;
             render.run_system_once(extract).unwrap();
-            render.resource::<FirstDraw>().paint.is_some()
+            let first = render.resource::<FirstDraw>();
+            assert_eq!(first.paint.is_some(), first.done.is_some());
+            first.paint.is_some()
         };
         assert!(!taken(None, false));
         assert!(!taken(Some(false), false), "the line isn't up yet");

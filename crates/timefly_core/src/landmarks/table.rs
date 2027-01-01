@@ -153,6 +153,13 @@ use std::sync::LazyLock;
 /// Forests of East Asia and Oceania: 2363–2372.
 /// Asian steppe, mountains and Caspian forest: 2373–2384.
 /// The cold north and North American forests: 2385–2393.
+/// Southern Germany: 1750–1757.
+/// Austria and Switzerland: 1758–1769.
+/// Bohemia and Moravia: 1770–1781.
+/// Poland's World Heritage towns: 1782–1792.
+/// The Carpathians: 1793–1803.
+/// Hungary, Romania and Slovenia: 1804–1815.
+/// Bulgaria, Greece and Cyprus: 1816–1826.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

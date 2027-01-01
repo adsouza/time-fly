@@ -3209,6 +3209,331 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The hall stands for the German one of the Moravian settlements. What stood of it in 1945 is a guess, and so is the shape of its roof before.
 * The burial ground on the hill isn't modelled. The fly can't go in.
 
+### Würzburg Residence (rank 1750)
+
+* The heights are guesses, and so are the pattern of the lost gates and how high the walls stood in 1945. The garden is in the first stage already, though it is of 1759 to 1770.
+* The painted stairs and halls aren't modelled, and the fly can't go in.
+
+### Old Town Hall, Bamberg (rank 1751)
+
+* It stands for the whole old town. How the hall of 1467 looked is a guess, and so are the heights.
+* The painted walls are only coloured arches between pillars, with the one leg that sticks out.
+
+### Stone Bridge, Regensburg (rank 1752)
+
+* It stands for the whole old town. The arches all have nearly the same width; the real ones differ more. The two lost towers' shapes, the wooden part of 1633 and the planks of 1945 are guesses.
+* The little man is there from 1810, though in this shape he is of 1854.
+
+### Margravial Opera House, Bayreuth (rank 1753)
+
+* The front has less carving than the real one. The painted wooden theatre inside isn't modelled, and the fly can't go in.
+
+### Wieskirche, Steingaden (rank 1754)
+
+* The heights and the tower's cap are guesses, and the windows are plainer than the real curly ones. The paintings inside aren't modelled, and the fly can't go in.
+
+### Water Towers, Augsburg (rank 1755)
+
+* They stand for the whole water system: the canals, the fountains and the power stations aren't modelled.
+* The look of the wooden tower and the heights are guesses. The gate's round top is in the stage of 1599 already, though it is of 1622, and the wheel still stands today, though the pumps stopped in 1879.
+
+### Hercules, Kassel (rank 1756)
+
+* It stands for the whole hill park; the castle, the aqueduct and the great fountain aren't modelled.
+* The cascades follow the height map's hill, so their steps are the model's own. Water always runs in them here; the real water runs only on some days in summer.
+
+### Völklingen Ironworks (rank 1757)
+
+* How the first two furnaces looked is a guess, and four more came between 1885 and 1893, before the next stage. The pipes, the lift, the chimneys and the smoke are simpler than the real ones.
+* The blowing hall, the sintering plant and the coking plant aren't modelled. The monument of the forced labourers isn't either.
+
+### Hohensalzburg Fortress (rank 1758)
+
+* It stands for the whole old town. What the castle of 1077 looked like is a guess, and so are the heights of the towers.
+* The rock is raised with the height map, and the model adds its steepest part. The golden hall inside isn't modelled, and the fly can't go in.
+
+### Schönbrunn Palace, Vienna (rank 1759)
+
+* The front has less ornament than the real one, and the colour of 1749 is a guess. The house of 1700 has the same wings as today's.
+* Only the first beds of the garden are drawn; the Gloriette, the palm house and the zoo aren't modelled, and the fly can't go in.
+
+### Clock Tower, Graz (rank 1760)
+
+* It stands for the whole old town and for Eggenberg Castle. The first stage is dated 1569 where the source says about 1560, and the fortress wall behind it is a guess.
+
+### Melk Abbey (rank 1761)
+
+* It stands for the whole Wachau: Dürnstein, Krems and the vineyards aren't modelled.
+* The castle of 1089 is a guess. The towers' tops are today's, though the first ones burned in 1738. The library and the marble hall aren't modelled, and the fly can't go in.
+
+### Kalte Rinne Viaduct, Semmering (rank 1762)
+
+* It stands for the whole railway. The gully is raised with the height map and is smoother than the real one, so the piers' feet stand at guessed heights.
+* The train stands still.
+
+### Berne Minster (rank 1763)
+
+* It stands for the whole old city. How far the walls had come in 1455 and the lid on the tower are guesses. The spire's stone lace is ribs and rings only, and the Last Judgement over the door is four golden spots.
+
+### Abbey of St Gall (rank 1764)
+
+* The church and houses of 837 are guesses. The wings of the abbey are drawn as today's in 1766 already, though the north wing is of 1838 to 1841. The library isn't modelled inside, and the fly can't go in.
+
+### Castelgrande, Bellinzona (rank 1765)
+
+* It stands for all three castles; Montebello and Sasso Corbaro aren't modelled.
+* How much stood in 1250, the year 1490 and the long wall's height are guesses. The rock is raised with the height map, and the model adds its steepest part.
+
+### Convent of St John, Müstair (rank 1766)
+
+* The heights and the yards of 780 and 960 are guesses. The Planta Tower has its teeth from the start, though they are later. The wall paintings inside aren't modelled, and the fly can't go in.
+
+### Great Fountain, La Chaux-de-Fonds (rank 1767)
+
+* It stands for the watchmaking towns of La Chaux-de-Fonds and Le Locle; their streets are the survey's. The figures, the bowls and the heights are guesses.
+
+### Marsens Tower, Lavaux (rank 1768)
+
+* It stands for the whole of the terraces, which run on for 30 km. The years of the first two stages, the turrets, the vintner's house and the size of the terraces are guesses. The slope is raised with the height map.
+
+### Pile Dwellings, Unteruhldingen (rank 1769)
+
+* It stands for the 111 places with pile dwellings round the Alps, most of which can't be seen above water. The village is a guess from the museum's houses: the number of houses, their places and the fence.
+* The museum has houses of the Stone Age too, which aren't told apart here.
+
+### Castle Tower, Český Krumlov (rank 1770)
+
+* It stands for the whole old town and the rest of the castle. What the first tower and its walls looked like is a guess.
+* The painted pattern is far simpler than the real one, and the rock under the castle is really much higher.
+
+### Zacharias of Hradec Square, Telč (rank 1771)
+
+* Only the row of houses on one side is modelled; the castle and the other rows are the survey's. The Gothic houses are guesses, and so is which house had which gable at 1600.
+* The colours and gables are only like the real ones, and the years 1450, 1560 and 1720 are rounded.
+
+### Church of St John of Nepomuk, Zelená hora (rank 1772)
+
+* The roofs are those of after the fire of 1784. The heights and the size of the walk round it are guesses. The hill is raised with the height map.
+
+### St Barbara's Church, Kutná Hora (rank 1773)
+
+* It stands for the whole old town and for the cathedral at Sedlec. How far the nave had come in 1499, the first roofs and the year the tents came down are guesses.
+* The stone lace is far simpler than the real one, and the fly can't go in.
+
+### Holy Trinity Column, Olomouc (rank 1774)
+
+* The saints and torch-bearers are plain figures, and the levels' heights are guesses. The fly can't go into the chapel.
+
+### Flower Garden, Kroměříž (rank 1775)
+
+* It stands for the castle and its other garden too. The beds, mazes and hills are only like the real ones, and the rotunda's height is a guess.
+
+### Holašovice Village (rank 1776)
+
+* The farms are all one size and the forge is a guess. The log houses of 1755 are guesses, and the colours and curls of today's fronts are only like the real ones.
+
+### Litomyšl Castle (rank 1777)
+
+* The 8,000 scratched pictures are plain squares in two shades. The heights and the number of gables are guesses, and the theatre inside isn't modelled.
+
+### Villa Tugendhat, Brno (rank 1778)
+
+* The garden slopes far less than the real one. The rooms behind the glass aren't modelled apart from the onyx wall, and the fly can't go in. Its shutting and later uses between 1938 and 1967 aren't shown.
+
+### St Procopius's Basilica, Třebíč (rank 1779)
+
+* It stands for the Jewish quarter and its cemetery too; their streets are the survey's. The first towers, how much of them fell in 1468 and the year 1730 are guesses.
+
+### Minaret, Lednice (rank 1780)
+
+* It stands for the whole of the Lednice and Valtice park: the two palaces and the other follies aren't modelled. The heights of its floors and the ornament are guesses.
+
+### Hop Warehouse, Žatec (rank 1781)
+
+* It stands for all the hop stores of the Prague Suburb and for the hop gardens round the town. The year 1890 and the stores' shapes are guesses, and the small hop garden isn't in the real place.
+
+### St Mary's, Kraków (rank 1782)
+
+* It stands for the whole old town and for Wawel Hill, which isn't modelled. The bell tower's first roof and the heights of the walls are guesses. The altar inside isn't modelled, and the fly can't go in.
+* The bugle call itself isn't played.
+
+### Royal Castle, Warsaw (rank 1783)
+
+* It stands for the whole old town. The colour, the heights of the wings and the north end are guesses. The heaps of 1944 and the piece of wall left standing are guesses too.
+* It is dated 1984, when it opened; the walls were up by 1974.
+
+### Old Town Hall, Toruń (rank 1784)
+
+* It stands for the whole old and new town and the ruined castle. The heights of the spire that burned in 1703 and of the first roof are guesses, and so are the gables' shapes.
+
+### Town Hall, Zamość (rank 1785)
+
+* It stands for the whole ideal town; the coloured houses beside it are the survey's. The first tower, the colour and the attic's curls are guesses.
+
+### Centennial Hall, Wrocław (rank 1786)
+
+* The steps' heights are guesses. The pergola, the fountain and the needle in front aren't modelled, and the fly can't go in.
+
+### Church of Peace, Świdnica (rank 1787)
+
+* It stands for the church at Jawor too. The side rooms are today's from the start, though some came later, and the bell tower of 1708 isn't modelled. The galleries inside aren't modelled, and the fly can't go in.
+
+### Kalwaria Zebrzydowska (rank 1788)
+
+* Only the church and the monastery are modelled, not the 42 chapels in the hills. The first church's size and the year 1720 are guesses. The hill is raised with the height map, and is lower than the real one.
+
+### Memorial at Birkenau (rank 1789)
+
+* Only the memorial of 1967 is modelled. The camp, its huts, its fences and the killing that was done there are deliberately not shown. The stones' number and heights and the places of the plates are guesses.
+
+### Silver Mine, Tarnowskie Góry (rank 1790)
+
+* The mine yard of 1788 is a guess, and the engine stood at another shaft nearby. The tunnels under the ground and the boats in them aren't modelled.
+
+### Flint Mines, Krzemionki (rank 1791)
+
+* The place is right within some 300 m. The pits' number and size, the roofs over them and the huts are guesses. The tunnels aren't modelled, and the visitors' hut among the trees is of today though it stands at every date from 1600 BCE.
+
+### Insurance Building, Gdynia (rank 1792)
+
+* It stands for the whole of the new town centre of the 1920s and 1930s. The heights, the flagpole and the number of windows are guesses.
+
+### St Michael's, Dębno (rank 1793)
+
+* It stands for the six wooden churches of southern Lesser Poland. The year 1490, the heights and the first tower's roof are guesses. The painted ceiling isn't modelled, and the fly can't go in.
+
+### St George's, Drohobych (rank 1794)
+
+* It stands for the sixteen wooden churches of the Carpathians in Poland and Ukraine. The heights are guesses. The top of the bell tower is a little younger than the church, and is drawn from the start.
+
+### Wooden Church, Hronsek (rank 1795)
+
+* It stands for the eight wooden churches of the Slovak Carpathians. The height of the roof, the bell tower's place and size, and the gable that carries the cockerel are guesses.
+
+### Wooden Church, Șurdești (rank 1796)
+
+* It stands for the eight wooden churches of Maramureș. Its date is disputed: 1721 is drawn, and another source has the middle of the century. The heights of the walls and the roof are guesses; the 54 m of the tower are not.
+
+### Town Hall, Bardejov (rank 1797)
+
+* It stands for the whole old town, its walls and its Jewish quarter. The heights, the gables' shape and the windows' number are guesses.
+
+### Spiš Castle (rank 1798)
+
+* Levoča, Spišská Kapitula and Žehra aren't modelled. The years 1170, 1240 and 1440, the rock's shape, the walls' heights, the huts and how much is left of each wall are guesses. The hill is raised with the height map, and is lower than the real one.
+
+### New Castle, Banská Štiavnica (rank 1799)
+
+* It stands for the whole mining town and its lakes. The heights, the roofs and the colour are guesses, and so is the year in which the other two round towers came.
+
+### Vlkolínec (rank 1800)
+
+* Only the middle of the village is modelled. The houses' heights, their colours and the date of the paint are guesses. The bell tower's height is a guess too.
+
+### Korniakt Tower, Lviv (rank 1801)
+
+* It stands for the whole old town. The first top, the floors' heights and the church's heights are guesses. The height of 65 m since 1695 is not.
+
+### Metropolitans' Residence, Chernivtsi (rank 1802)
+
+* The heights, the roofs' pattern and the gate are guesses. The pattern is of plain stripes, where the real roofs have zigzags and diamonds.
+
+### Stud Farm, Kladruby nad Labem (rank 1803)
+
+* The avenues and meadows round it aren't modelled. The wings of 1770, the heights and the yards inside the stables are guesses. The horses in the ring are for the fly.
+
+### Hollókő (rank 1804)
+
+* The castle on its hill isn't modelled. The houses' heights, which of them stood at each date and the patterns of the porches are guesses.
+
+### Pannonhalma Archabbey (rank 1805)
+
+* The two west towers and the wings before 1832 are guesses, and so are all the heights but the tower's, about 55 m. The library's books aren't modelled, and the fly can't go in.
+
+### Cellar Rows, Hercegkút (rank 1806)
+
+* They stand for the whole wine country of Tokaj. The years, the number of cellars at first, the size of the fronts and the way they look are guesses. The cellars themselves aren't modelled.
+
+### Eszterháza (rank 1807)
+
+* It stands for the whole land round Lake Fertő, in Hungary and Austria. The hunting lodge of 1720, the heights and the pattern of the gate are guesses. The opera house and the park aren't modelled.
+
+### Nine-arched Bridge, Hortobágy (rank 1808)
+
+* It stands for the whole of the Hortobágy plain. The wooden bridge before it, the heights and the curve of the spreading walls are guesses. The herds aren't modelled.
+
+### Fortified Church, Biertan (rank 1809)
+
+* It stands for the seven villages with fortified churches. The lines and heights of the three walls and the year 1600 are guesses.
+
+### Clock Tower, Sighișoara (rank 1810)
+
+* It stands for the whole citadel. The first tower, the roof before the fire of 1676 and the outline of today's roof are guesses. The figures in the clock don't move.
+
+### Voroneț Monastery (rank 1811)
+
+* It stands for the eight painted churches of Moldavia. The painted people are rows of plain figures, not the real scenes. The heights and the wall round the yard are guesses.
+
+### Hurezi Monastery (rank 1812)
+
+* The number of arches, the heights of the wings and the first wall are guesses. The stair porch came a little later than it is drawn.
+
+### Endless Column, Târgu Jiu (rank 1813)
+
+* The Table of Silence and the Gate of the Kiss aren't modelled. The width of a bead and the trees are guesses.
+
+### Gold Mine, Roșia Montană (rank 1814)
+
+* The place of the Roman gallery, the huts, and the places and sizes of the stamp mills are guesses. People dug here in the Middle Ages too, which isn't shown. The galleries aren't modelled inside.
+
+### Triple Bridge, Ljubljana (rank 1815)
+
+* It stands for all of Plečnik's works in Ljubljana. The heights and the number of balusters on each rail are guesses. The stairs down to the water aren't modelled.
+
+### Rila Monastery (rank 1816)
+
+* How the house looked before the fire of 1833, the first church, the number of arches, the heights of the domes and the pictures are guesses. The bell porch of 1844 is drawn from 1837.
+
+### Boyana Church (rank 1817)
+
+* The heights, the arches, the first church's drum and the year 1850 are guesses. The famous paintings inside aren't modelled.
+
+### Rock Church of Ivanovo (rank 1818)
+
+* It stands for all the rock churches of the valley. The cliff's shape, which way it looks, the ladders, the balcony and the steps are guesses. The painted room inside isn't modelled.
+
+### Christ Pantocrator, Nessebar (rank 1819)
+
+* It stands for the whole old town. The heights, the top of the belfry, how much of it is left and the number of ornaments are guesses.
+
+### Simonopetra, Mount Athos (rank 1820)
+
+* It stands for the twenty monasteries of Mount Athos. The rock is drawn far lower than the real cliff. The balconies, the first monastery and the arches of the aqueduct are guesses.
+
+### Holy Trinity, Meteora (rank 1821)
+
+* It stands for all the monasteries of Meteora. The rock's shape and height, the place of the net, the line of the steps and the younger wings are guesses. The porch of 1689 is drawn from the start.
+
+### Rotunda, Thessaloniki (rank 1822)
+
+* It stands for the early Christian and Byzantine monuments of the whole city. The outside heights, the walk round the church, the hole in the roof and the height of the minaret are guesses.
+
+### Pantanassa, Mystras (rank 1823)
+
+* It stands for the whole ruined town. The heights, the place of the belfry, the arches of the porch and the nuns' house are guesses.
+
+### Hosios Loukas (rank 1824)
+
+* It stands for Daphni and Nea Moni too. The heights, the cells and the number of windows are guesses. The bell tower is younger than the big church but is drawn with it. The mosaics aren't modelled.
+
+### Monastery of St John, Patmos (rank 1825)
+
+* The wall's height, the rooms inside it, the domes and the white houses are guesses. The Cave of the Apocalypse isn't modelled.
+
+### Asinou Church (rank 1826)
+
+* It stands for the ten painted churches of the Troodos. The heights and the date of the steep roof are guesses. The paintings inside aren't modelled.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

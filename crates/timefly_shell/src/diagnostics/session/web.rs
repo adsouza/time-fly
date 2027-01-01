@@ -380,10 +380,12 @@ pub(crate) fn install_webgpu_capture(shared: Arc<Shared>) {
     install_capture(report.unchecked_ref());
 }
 
-/// Saves the log every 2 s while running, with a line whenever the game's memory has grown.
+/// Saves the log every 2 real seconds while running, with a line whenever the game's memory has
+/// grown. Uses `Time<Real>` (not `Time<Virtual>`, clamped to 0.25 s/frame) so multi-second
+/// shader-compile stalls do not hide memory growth.
 pub fn save_log_periodically(
     handle: Res<DiagnosticsHandle>,
-    time: Res<Time>,
+    time: Res<Time<Real>>,
     mut timer: Local<Option<Timer>>,
     mut known: Local<u64>,
 ) {

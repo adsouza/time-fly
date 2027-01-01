@@ -147,7 +147,10 @@ impl Sky {
             commands.entity(e).despawn();
         }
         self.grid = Weak::new();
-        let Some(scene) = scene else { return };
+        let Some(scene) = scene else {
+            self.models.clear();
+            return;
+        };
         self.grid = Arc::downgrade(&scene.grid);
         self.flights = warplanes::circuits(&scene.grid.spec)
             .into_iter()
@@ -157,6 +160,12 @@ impl Sky {
                 drawn: Vec::new(),
             })
             .collect();
+        let flights = &self.flights;
+        self.models.retain(|had, _| {
+            flights
+                .iter()
+                .any(|f| (f.circuit.sortie.class, f.circuit.sortie.paint) == *had)
+        });
     }
 
     /// A new aircraft, with its blades and the boxes the fly can hit. The leader sounds.

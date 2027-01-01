@@ -43,8 +43,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 const LAWN: Colour = [112, 142, 78];
-const WATER: Colour = [84, 110, 118];
-const WHITE: Colour = [236, 232, 222];
+pub(super) const WATER: Colour = [84, 110, 118];
+pub(super) const WHITE: Colour = [236, 232, 222];
 const SOOT: Colour = [74, 66, 60];
 
 /// A box with one row of plain windows on each of its long sides, `n` of them, on each floor in `rows`.
@@ -63,7 +63,7 @@ fn windows(s: &mut Site, [x, z, l, w]: [f32; 4], rows: &[[f32; 2]], n: usize, wi
 }
 
 /// Smoke in round puffs, blown a little to one side.
-fn smoke(s: &mut Site, c: Colour, at: Vec3, high: f32) {
+pub(super) fn smoke(s: &mut Site, c: Colour, at: Vec3, high: f32) {
     let n = s.steps(7, 5, 3);
     for i in 0..n {
         let t = (i as f32 + 0.5) / n as f32;
@@ -85,7 +85,7 @@ fn smoke(s: &mut Site, c: Colour, at: Vec3, high: f32) {
 }
 
 /// Broken teeth of wall round `[x, z, l, w]`, over blackened floors: a roofless building seen from above.
-fn burnt(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], top: f32) {
+pub(super) fn burnt(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], top: f32) {
     s.block(SOOT, [x, z, l - 1.8, w - 1.8], top - 0.4, top + 0.06);
     if !s.near() {
         return;

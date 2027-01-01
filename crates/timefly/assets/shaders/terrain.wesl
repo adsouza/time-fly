@@ -37,12 +37,13 @@
 //   main streets between quarters, fading to their mean colour from afar.
 
 import package::terrain_cdlod::{
-    BANK_SLOPE, FieldWater, SIDES, TAP_RIBBON_NONE_M, TerrainLook, TerrainParams, across_span_m,
-    bank_rise, beside_gorge_water, blend_fields, cell_octave_noise, detail_coarse_weight,
-    detail_relief_gradient, falls_water, field_spot, field_uv, field_water, ground_feature,
-    last_feature, normal_between, normal_step, origin_cells, origin_local, strata_datum, strata_rock,
-    strata_terrace, strata_wander, strata_wander_gradient, strata_weight, strata_zone,
-    surveyed_hills, surveyed_land_at, surveyed_roof_cell, surveyed_shares, surveyed_streets, to_local,
+    BANK_SLOPE, FallsAt, FieldWater, SIDES, TAP_RIBBON_NONE_M, TerrainLook, TerrainParams,
+    across_span_m, bank_rise, beside_gorge_water, blend_fields, cell_octave_noise,
+    detail_coarse_weight, detail_relief_gradient, falls_at, field_spot, field_uv, field_water,
+    ground_feature, last_feature, normal_between, normal_step_with, origin_cells, origin_local,
+    strata_datum, strata_rock, strata_terrace, strata_wander, strata_wander_gradient,
+    strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares,
+    surveyed_streets, texel_step, to_local,
     vertex_ecology,
 };
 import package::terrain_table::{patch_cell, terrain_params, terrain_patch};
@@ -762,12 +763,19 @@ fn texel_surface(code: vec4<f32>) -> Surface {
     let classes = u32(round(code.x * 255.0));
     let mix_era = u32(round(code.y * 255.0));
     let era = min(mix_era & 7u, 5u);
-    let dominant = palette_surface(code, min(classes & 15u, 11u), era);
     let fraction = mix_era >> 3u;
-    if fraction == 0u {
-        return dominant;
+    let count = select(1u, 2u, fraction != 0u);
+    var out: Surface;
+    for (var i = 0u; i < count; i += 1u) {
+        let shift = select(0u, 4u, i == 1u);
+        let s = palette_surface(code, min((classes >> shift) & 15u, 11u), era);
+        if i == 0u {
+            out = s;
+        } else {
+            out = mix_surface(out, s, f32(fraction) / 62.0);
+        }
     }
-    return mix_surface(dominant, palette_surface(code, min(classes >> 4u, 11u), era), f32(fraction) / 62.0);
+    return out;
 }
 
 // The surface at xz: the four texels round it in each field, their colours blended bilinearly
@@ -825,11 +833,14 @@ fn field_shore_shares(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> 
     let c0 = min(floor(uv), vec2<f32>(last - 1.0));
     let f = uv - c0;
     let i = vec2<i32>(c0);
-    let s00 = shore_shares(textureLoad(tex, i, 0));
-    let s10 = shore_shares(textureLoad(tex, i + vec2<i32>(1, 0), 0));
-    let s01 = shore_shares(textureLoad(tex, i + vec2<i32>(0, 1), 0));
-    let s11 = shore_shares(textureLoad(tex, i + vec2<i32>(1, 1), 0));
-    return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
+    var out = vec3<f32>(0.0);
+    for (var c = 0u; c < 4u; c += 1u) {
+        let corner = vec2<i32>(i32(c & 1u), i32(c >> 1u));
+        let wx = select(1.0 - f.x, f.x, (c & 1u) != 0u);
+        let wy = select(1.0 - f.y, f.y, (c >> 1u) != 0u);
+        out += wx * wy * shore_shares(textureLoad(tex, i + corner, 0));
+    }
+    return out;
 }
 
 // The shares of rock and shingle in the shore at xz, by the texels round it that record them
@@ -855,11 +866,14 @@ fn field_tints(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> vec2<f3
     let c0 = min(floor(uv), vec2<f32>(last - 1.0));
     let f = uv - c0;
     let i = vec2<i32>(c0);
-    let r00 = ecology_tints(textureLoad(tex, i, 0));
-    let r10 = ecology_tints(textureLoad(tex, i + vec2<i32>(1, 0), 0));
-    let r01 = ecology_tints(textureLoad(tex, i + vec2<i32>(0, 1), 0));
-    let r11 = ecology_tints(textureLoad(tex, i + vec2<i32>(1, 1), 0));
-    return mix(mix(r00, r10, f.x), mix(r01, r11, f.x), f.y);
+    var out = vec2<f32>(0.0);
+    for (var c = 0u; c < 4u; c += 1u) {
+        let corner = vec2<i32>(i32(c & 1u), i32(c >> 1u));
+        let wx = select(1.0 - f.x, f.x, (c & 1u) != 0u);
+        let wy = select(1.0 - f.y, f.y, (c >> 1u) != 0u);
+        out += wx * wy * ecology_tints(textureLoad(tex, i + corner, 0));
+    }
+    return out;
 }
 
 // The riparian weight and the mangrove share at xz, blended between the fields exactly as
@@ -867,14 +881,14 @@ fn field_tints(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> vec2<f3
 fn tints_at(params: TerrainParams, xz: vec2<f32>) -> vec2<f32> {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
-    if s <= 0.0 {
-        return field_tints(inner_ecology, params.inner, xz);
+    var out = vec2<f32>(0.0);
+    if s < 1.0 {
+        out += (1.0 - s) * field_tints(inner_ecology, params.inner, xz);
     }
-    let outer = field_tints(apron_ecology, params.apron, xz);
-    if s >= 1.0 {
-        return outer;
+    if s > 0.0 {
+        out += s * field_tints(apron_ecology, params.apron, xz);
     }
-    return mix(field_tints(inner_ecology, params.inner, xz), outer, s);
+    return out;
 }
 
 // Bilinear share of the four texels round xz in one field carrying the shore flag
@@ -901,17 +915,14 @@ fn field_shore_weight(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> 
 fn shore_weight(params: TerrainParams, xz: vec2<f32>) -> f32 {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
-    if s <= 0.0 {
-        return field_shore_weight(inner_surface, params.inner, xz);
+    var out = 0.0;
+    if s < 1.0 {
+        out += (1.0 - s) * field_shore_weight(inner_surface, params.inner, xz);
     }
-    if s >= 1.0 {
-        return field_shore_weight(apron_surface, params.apron, xz);
+    if s > 0.0 {
+        out += s * field_shore_weight(apron_surface, params.apron, xz);
     }
-    return mix(
-        field_shore_weight(inner_surface, params.inner, xz),
-        field_shore_weight(apron_surface, params.apron, xz),
-        s,
-    );
+    return out;
 }
 
 // The ground at xz as a tile draws it, before its detail relief.
@@ -927,13 +938,18 @@ struct GroundHeights {
     // FIELD_SEA_PROBE_M west, east, north and south of it. The landmark pads are left out: they
     // stand on dry ground, never on the shore.
     sea_margin: f32,
+    // The falls surveys at xz, computed once for normal_step_with, river_near, and ground_at.
+    falls: FallsAt,
 }
 
 // All of them in one loop, the ground itself first, then the four sides the normal is taken from,
 // then the shore's five: reading the ground is long, and drivers write it out at each call.
 fn ground_heights(params: TerrainParams, xz: vec2<f32>) -> GroundHeights {
-    let e = normal_step(params, xz);
+    let coarse = texel_step(params, xz);
+    let falls = falls_at(xz, coarse);
+    let e = normal_step_with(params, xz, coarse, falls.step);
     var out: GroundHeights;
+    out.falls = falls;
     out.shore = shore_weight(params, xz);
     out.sea_margin = 1.0;
     var sides = vec4<f32>(0.0);
@@ -984,7 +1000,7 @@ struct RiverNear {
 // FALLS_RELIEF_RISE_M.
 const FALLS_BED_RISE = vec2<f32>(0.3, 0.6);
 
-fn river_near(params: TerrainParams, render_xz: vec2<f32>) -> RiverNear {
+fn river_near(params: TerrainParams, render_xz: vec2<f32>, falls: FallsAt) -> RiverNear {
     var out: RiverNear;
     let origin = origin_local(params);
     let xz = origin + render_xz;
@@ -992,9 +1008,7 @@ fn river_near(params: TerrainParams, render_xz: vec2<f32>) -> RiverNear {
     if inner > 0.0 && textureDimensions(inner_water).x == u32(params.inner.z) {
         out.water = field_water(inner_water, params.inner, field_spot(params.inner, origin, render_xz));
         out.inner = inner;
-        let falls = falls_water(xz);
-        out.bed = 1.0
-            - f32(falls.found) * smoothstep(FALLS_BED_RISE.x, FALLS_BED_RISE.y, falls.relief);
+        out.bed = 1.0 - f32(falls.found) * smoothstep(FALLS_BED_RISE.x, FALLS_BED_RISE.y, falls.relief);
     }
     return out;
 }
@@ -1215,28 +1229,59 @@ fn glacier_at(xz: vec2<f32>, share: f32, height: f32, slope: f32, footprint: f32
     if share <= 0.2 {
         return vec4<f32>(0.0);
     }
-    let n = stand_noises(
-        xz, vec4<f32>(420.0, 90.0, 21.0, 0.0), footprint, vec4<u32>(1101u, 1102u, 1103u, 0u),
-    );
+    var n = vec3<f32>(0.0);
+    var close = vec4<f32>(0.0);
+    var crevasse = 0.0;
+    let steep = smoothstep(0.05, 0.28, slope);
+    let seen = steep * octave_weight(footprint * slope, CREVASSE_FALL_M);
+    let n_scales = vec4<f32>(420.0, 90.0, 21.0, 6.5);
+    let n_seeds = vec4<u32>(1101u, 1102u, 1103u, 1105u);
+    let c_scales = vec4<f32>(1.8, 0.5, MELT_CHANNEL_M, 1.0);
+    let c_seeds = vec4<u32>(1106u, 1107u, 1108u, 1104u);
+    for (var i = 0u; i < 8u; i += 1u) {
+        var scale = 1.0;
+        var seed = 1104u;
+        var q = xz;
+        var weight = 0.0;
+        if i < 4u {
+            scale = n_scales[i];
+            seed = n_seeds[i];
+            weight = octave_weight(footprint, scale);
+            q = xz / scale;
+        } else if i < 7u {
+            let j = i - 4u;
+            scale = c_scales[j];
+            seed = c_seeds[j];
+            weight = octave_weight(footprint, scale);
+            q = xz / scale;
+        } else if seen > 0.0 {
+            weight = 1.0;
+            q = vec2<f32>((height + 9.0 * n.y + 3.0 * n.z) / CREVASSE_FALL_M, xz.x / 160.0 + xz.y / 210.0);
+        }
+        var sample = 0.0;
+        if weight > 0.0 {
+            sample = gradient_noise2(vec2<i32>(floor(q)), fract(q), seed) * weight;
+        }
+        if i < 3u {
+            n[i] = sample;
+        } else if i < 7u {
+            close[i - 3u] = sample;
+        } else {
+            crevasse = sample;
+        }
+    }
     let ragged = share + 0.10 * n.x + 0.08 * n.y + 0.03 * n.z;
     let cover = smoothstep(0.46, 0.54, ragged);
     let stones = (1.0 - smoothstep(0.58, 0.78, ragged + 0.14 * n.x)) * (0.7 + 0.5 * n.z);
     var ice = mix(GLACIER_ICE, GLACIER_BLUE, clamp(0.4 + 0.9 * n.x + 0.5 * n.y, 0.0, 1.0));
     // Close by, grit and melted hollows roughen the ice, and meltwater runs in narrow channels.
-    let close = stand_noises(
-        xz, vec4<f32>(6.5, 1.8, 0.5, MELT_CHANNEL_M), footprint,
-        vec4<u32>(1105u, 1106u, 1107u, 1108u),
-    );
     let grit = 0.12 * n.y + 0.22 * n.z + 0.32 * close.x + 0.42 * close.y + 0.35 * close.z;
     ice *= clamp(1.0 + grit, 0.55, 1.4);
     let channel = (1.0 - smoothstep(0.02, 0.07, abs(close.w + 0.25 * close.x)))
         * octave_weight(footprint, 0.1 * MELT_CHANNEL_M);
     ice = mix(ice, MELTWATER, 0.6 * channel);
-    let steep = smoothstep(0.05, 0.28, slope);
-    let seen = steep * octave_weight(footprint * slope, CREVASSE_FALL_M);
     if seen > 0.0 {
-        let q = vec2<f32>((height + 9.0 * n.y + 3.0 * n.z) / CREVASSE_FALL_M, xz.x / 160.0 + xz.y / 210.0);
-        let open = smoothstep(0.16, 0.42, gradient_noise2(vec2<i32>(floor(q)), fract(q), 1104u));
+        let open = smoothstep(0.16, 0.42, crevasse);
         ice = mix(ice, CREVASSE, 0.75 * seen * open);
     }
     return vec4<f32>(mix(ice, MORAINE, clamp(stones, 0.0, 1.0)), cover);
@@ -1255,11 +1300,14 @@ fn field_landuse(field: vec4<f32>, column: i32, xz: vec2<f32>) -> vec4<f32> {
     let c0 = min(floor(uv), vec2<f32>(last - 1.0));
     let f = uv - c0;
     let i = vec2<i32>(c0) + vec2<i32>(column, 0);
-    let l00 = landuse_texel(i);
-    let l10 = landuse_texel(i + vec2<i32>(1, 0));
-    let l01 = landuse_texel(i + vec2<i32>(0, 1));
-    let l11 = landuse_texel(i + vec2<i32>(1, 1));
-    return mix(mix(l00, l10, f.x), mix(l01, l11, f.x), f.y);
+    var out = vec4<f32>(0.0);
+    for (var c = 0u; c < 4u; c += 1u) {
+        let corner = vec2<i32>(i32(c & 1u), i32(c >> 1u));
+        let wx = select(1.0 - f.x, f.x, (c & 1u) != 0u);
+        let wy = select(1.0 - f.y, f.y, (c >> 1u) != 0u);
+        out += wx * wy * landuse_texel(i + corner);
+    }
+    return out;
 }
 
 // The land-use shares `[cropland, pasture, built, clearing]` at xz, blended between the fields
@@ -1267,14 +1315,18 @@ fn field_landuse(field: vec4<f32>, column: i32, xz: vec2<f32>) -> vec4<f32> {
 fn landuse_at(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
-    if s <= 0.0 {
-        return field_landuse(params.inner, 0, xz);
+    var out = vec4<f32>(0.0);
+    for (var k = 0u; k < 2u; k += 1u) {
+        let weight = select(1.0 - s, s, k == 1u);
+        if weight > 0.0 {
+            out += weight * field_landuse(
+                select(params.inner, params.apron, k == 1u),
+                select(0, i32(params.inner.z), k == 1u),
+                xz,
+            );
+        }
     }
-    let outer = field_landuse(params.apron, i32(params.inner.z), xz);
-    if s >= 1.0 {
-        return outer;
-    }
-    return mix(field_landuse(params.inner, 0, xz), outer, s);
+    return out;
 }
 
 // One forest texel's packed kind and cover (`material::forest_kind_byte`,
@@ -1777,12 +1829,18 @@ fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
     let strokes = refs + GOLF_REF_SLOTS;
     let aa = max(0.5 * footprint, 0.15);
     // The rough's edge wanders, so a course doesn't lie in the land as a row of capsules.
-    let wander = 9.0 * brush(xz, 31.0, 0x601fu);
+    let rough_n = brushes(
+        xz, vec4<f32>(31.0, 6.0, 1.0, 1.0), vec4<u32>(0x601fu, 0x601eu, 0u, 0u),
+        vec4<f32>(9.0, 0.10 * octave_weight(footprint, 6.0), 0.0, 0.0),
+    );
+    let wander = rough_n.x;
     var collar = 0.0;
     var fairway = 0.0;
     var band = 0.0;
     var fine = vec2<f32>(0.0);
     var tracks = 1e6;
+    var dirt_ready = false;
+    var dirt_n = vec4<f32>(0.0);
     var k = 0u;
     while k < count {
         let r = start + k;
@@ -1816,7 +1874,14 @@ fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
             case 4u: { out.water = max(out.water, share); }
             case 6u: {
                 // Its edge is ragged, where tanks swung wide.
-                let ragged = d + 1.6 * brush(xz, 7.0, 0x6020u) + 0.5 * brush(xz, 1.7, 0x6021u);
+                if !dirt_ready {
+                    dirt_n = brushes(
+                        xz, vec4<f32>(7.0, 1.7, 23.0, 1.0), vec4<u32>(0x6020u, 0x6021u, 0x6022u, 0u),
+                        vec4<f32>(1.6, 0.5, 1.5, 0.0),
+                    );
+                    dirt_ready = true;
+                }
+                let ragged = d + dirt_n.x + dirt_n.y;
                 out.dirt = max(out.dirt, clamp((aa + 0.5 - ragged) / (2.0 * aa + 1.0), 0.0, 1.0));
                 tracks = min(tracks, length(off));
             }
@@ -1826,7 +1891,7 @@ fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
     }
     let seen = octave_weight(footprint, GOLF_BAND_M) * f32(head.cells.z);
     let mown = GOLF_FAIRWAY * (1.0 + GOLF_BAND_TONE * clamp(3.0 * band, -1.0, 1.0) * seen);
-    var c = GOLF_ROUGH * (1.0 + 0.10 * brush(xz, 6.0, 0x601eu) * octave_weight(footprint, 6.0));
+    var c = GOLF_ROUGH * (1.0 + rough_n.y);
     c = mix(c, mown, fairway);
     c = mix(c, mix(GOLF_FAIRWAY, GOLF_GREEN, 0.35), fine.y);
     // A green lies over its fairway, inside a fringe of it; the hazards lie over both.
@@ -1836,7 +1901,7 @@ fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
     c = mix(c, GOLF_SAND, out.sand);
     if out.dirt > 0.0 {
         // A pair of ruts under the column's tracks, and older ones that wander beside them.
-        let old = tracks + 1.5 * brush(xz, 23.0, 0x6022u);
+        let old = tracks + dirt_n.z;
         let fresh = smoothstep(0.42, 0.24, abs(tracks - DIRT_RUT_M));
         let worn = smoothstep(0.4, 0.15, abs(old - 2.0 * DIRT_RUT_M));
         out.rut = max(fresh, 0.55 * worn) * octave_weight(footprint, 1.5);
@@ -1948,11 +2013,24 @@ struct TownBrushes {
 }
 
 fn town_brushes(xz: vec2<f32>) -> TownBrushes {
-    let once = vec4<f32>(1.0, 1.0, 1.0, 0.0);
-    return TownBrushes(
-        brushes(xz, vec4<f32>(180.0, 900.0, 44.0, 1.0), vec4<u32>(0x70a1u, 0x70a7u, 0x70b2u, 0u), once).xyz,
-        brushes(xz, vec4<f32>(7.0, 40.0, 6.0, 1.0), vec4<u32>(0x5ab5u, 0x5ab4u, 0x57e7u, 0u), once).xyz,
-    );
+    let roof_scales = vec3<f32>(180.0, 900.0, 44.0);
+    let roof_seeds = vec3<u32>(0x70a1u, 0x70a7u, 0x70b2u);
+    let lawn_scales = vec3<f32>(7.0, 40.0, 6.0);
+    let lawn_seeds = vec3<u32>(0x5ab5u, 0x5ab4u, 0x57e7u);
+    var roofs = vec3<f32>(0.0);
+    var lawns = vec3<f32>(0.0);
+    for (var i = 0u; i < 6u; i += 1u) {
+        let j = select(i - 3u, i, i < 3u);
+        let scale = select(lawn_scales[j], roof_scales[j], i < 3u);
+        let seed = select(lawn_seeds[j], roof_seeds[j], i < 3u);
+        let v = brush(xz, scale, seed);
+        if i < 3u {
+            roofs[i] = v;
+        } else {
+            lawns[i - 3u] = v;
+        }
+    }
+    return TownBrushes(roofs, lawns);
 }
 
 fn town_weight(roofs: vec3<f32>, built: f32) -> f32 {
@@ -2004,18 +2082,24 @@ fn town_at(
         // leave them, and the temple's court open (`fabric::rings`).
         let d = xz - ring.xy;
         let rc = ring_cell(vec2<f32>(d.x * ring.z - d.y * ring.w, d.x * ring.w + d.y * ring.z), footprint);
-        let bh = unit_hash(rc.block, 0x70c1u);
+        // Two rows of houses back to back, each its frontage along the street.
+        let back = select(0, 1, rc.across > RING_HOUSE_DEPTH_M);
+        let house = vec2<i32>(i32(floor(rc.along / RING_HOUSE_M)), back);
+        let house_cell = rc.block * 64 + house;
+        let ring_seeds = vec4<u32>(0x70c1u, 0x70c2u, 0x70c3u, 0x70c4u);
+        var rh = vec4<f32>(0.0);
+        for (var i = 0u; i < 4u; i += 1u) {
+            rh[i] = unit_hash(select(house_cell, rc.block, i < 2u), ring_seeds[i]);
+        }
+        let bh = rh.x;
         let block_roof = mix(
             select(select(roof_brown, roof_slate, bh < 0.7), roof_tile, bh < 0.4),
             mean_roof,
             0.45,
-        ) * (0.88 + 0.22 * unit_hash(rc.block, 0x70c2u)) * quarter;
-        // Two rows of houses back to back, each its frontage along the street.
-        let back = select(0, 1, rc.across > RING_HOUSE_DEPTH_M);
-        let house = vec2<i32>(i32(floor(rc.along / RING_HOUSE_M)), back);
-        let h = unit_hash(rc.block * 64 + house, 0x70c3u);
+        ) * (0.88 + 0.22 * rh.y) * quarter;
+        let h = rh.z;
         var roof = select(select(roof_brown, roof_slate, h < 0.75), roof_tile, h < 0.5);
-        roof = mix(roof, block_roof, 0.5) * (0.8 + 0.35 * unit_hash(rc.block * 64 + house, 0x70c4u)) * quarter;
+        roof = mix(roof, block_roof, 0.5) * (0.8 + 0.35 * rh.w) * quarter;
         var colour = mix(block_roof, roof, octave_weight(footprint, RING_HOUSE_M));
         colour = mix(mean, colour, octave_weight(footprint, 2.0 * RING_HOUSE_DEPTH_M));
         colour = mix(colour, street_tone, rc.street * TOWN_STREET_STRENGTH);
@@ -2041,48 +2125,88 @@ fn town_at(
     let dp = fract(p / TOWN_DISTRICT_M) * TOWN_DISTRICT_M;
     let to_x = min(dp.x, TOWN_DISTRICT_M - dp.x);
     let to_z = min(dp.y, TOWN_DISTRICT_M - dp.y);
-    let keep_x = select(0.0, 1.0, unit_hash(district + vec2<i32>(select(0, 1, dp.x > 0.5 * TOWN_DISTRICT_M), 0), 0x70adu) < 0.7);
-    let keep_z = select(0.0, 1.0, unit_hash(district + vec2<i32>(0, select(0, 1, dp.y > 0.5 * TOWN_DISTRICT_M)), 0x70aeu) < 0.7);
-    let main = max(
-        aa_line(to_x, TOWN_MAIN_STREET_M, footprint) * keep_x,
-        aa_line(to_z, TOWN_MAIN_STREET_M, footprint) * keep_z,
-    ) * street_strength;
     let blocks_seen = octave_weight(footprint, TOWN_BLOCK_M.y);
+    var keep = vec2<f32>(0.0);
+    var angle_h = 0.0;
+    let dist_count = select(2u, 3u, blocks_seen > 0.0);
+    for (var i = 0u; i < dist_count; i += 1u) {
+        var cell = district;
+        var seed = 0x70a4u;
+        if i == 0u {
+            cell += vec2<i32>(select(0, 1, dp.x > 0.5 * TOWN_DISTRICT_M), 0);
+            seed = 0x70adu;
+        } else if i == 1u {
+            cell += vec2<i32>(0, select(0, 1, dp.y > 0.5 * TOWN_DISTRICT_M));
+            seed = 0x70aeu;
+        }
+        let v = unit_hash(cell, seed);
+        if i == 0u {
+            keep.x = select(0.0, 1.0, v < 0.7);
+        } else if i == 1u {
+            keep.y = select(0.0, 1.0, v < 0.7);
+        } else {
+            angle_h = v;
+        }
+    }
+    let main = max(
+        aa_line(to_x, TOWN_MAIN_STREET_M, footprint) * keep.x,
+        aa_line(to_z, TOWN_MAIN_STREET_M, footprint) * keep.y,
+    ) * street_strength;
     if blocks_seen <= 0.0 {
         return vec4<f32>(mix(mix(mean, street_tone, main), ground, streets), weight);
     }
-    let angle = (unit_hash(district, 0x70a4u) - 0.5) * 1.2;
+    let angle = (angle_h - 0.5) * 1.2;
     let axis = vec2<f32>(cos(angle), sin(angle));
     let q = vec2<f32>(dot(p, axis), dot(p, vec2<f32>(-axis.y, axis.x)));
     // Rows of blocks, each row's blocks their own length and set off from the next row's, so
     // the cross lanes jog instead of running straight through.
     let row = i32(floor(q.y / TOWN_BLOCK_M.y));
     let row_key = vec2<i32>(row, district.x * 977 + district.y);
-    let block_len = TOWN_BLOCK_M.x * (0.6 + 0.8 * unit_hash(row_key, 0x70afu));
-    let shift = block_len * unit_hash(row_key, 0x70b0u);
+    let row_seeds = vec3<u32>(0x70afu, 0x70b0u, 0x70b1u);
+    var row_hash = vec3<f32>(0.0);
+    for (var i = 0u; i < 3u; i += 1u) {
+        row_hash[i] = unit_hash(row_key, row_seeds[i]);
+    }
+    let block_len = TOWN_BLOCK_M.x * (0.6 + 0.8 * row_hash.x);
+    let shift = block_len * row_hash.y;
     let size = vec2<f32>(block_len, TOWN_BLOCK_M.y);
     let bq = vec2<f32>((q.x + shift) / block_len, q.y / TOWN_BLOCK_M.y);
     let block = vec2<i32>(floor(bq)) + vec2<i32>(0, district.x * 7919 + district.y * 104729);
     let f = fract(bq) * size;
-    let lane = TOWN_STREET_M * (0.6 + 0.6 * unit_hash(row_key, 0x70b1u));
+    let lane = TOWN_STREET_M * (0.6 + 0.6 * row_hash.z);
     let to_street = min(min(f.x, size.x - f.x), min(f.y, size.y - f.y));
     let street = aa_line(to_street, lane, footprint) * street_strength;
+    // Two rows of houses back to back along the block's long sides.
+    let back = select(0, 1, f.y > 0.5 * TOWN_BLOCK_M.y);
+    let house = vec2<i32>(i32(floor(f.x / TOWN_HOUSE_M)), back);
+    let house_cell = block * 64 + house;
+    let block_seeds = vec3<u32>(0x70a9u, 0x70aau, 0x70a8u);
+    let house_seeds = vec2<u32>(0x70a5u, 0x70a6u);
+    var block_hash = vec3<f32>(0.0);
+    var house_hash = vec2<f32>(0.0);
+    for (var i = 0u; i < 5u; i += 1u) {
+        let cell = select(house_cell, block, i < 3u);
+        let seed = select(house_seeds[select(0u, i - 3u, i >= 3u)], block_seeds[min(i, 2u)], i < 3u);
+        let v = unit_hash(cell, seed);
+        if i < 3u {
+            block_hash[i] = v;
+        } else {
+            house_hash[i - 3u] = v;
+        }
+    }
     // Each block's roofs lean to one material (a row rebuilt at once, a parish of slate), so
     // blocks read apart before their houses do.
-    let bh = unit_hash(block, 0x70a9u);
+    let bh = block_hash.x;
     let block_roof = mix(
         select(select(roof_brown, roof_slate, bh < 0.7), roof_tile, bh < 0.4),
         mean_roof,
         0.45,
-    ) * (0.88 + 0.22 * unit_hash(block, 0x70aau)) * quarter;
-    let garden = select(0.0, 1.0, unit_hash(block, 0x70a8u) < 0.7);
+    ) * (0.88 + 0.22 * block_hash.y) * quarter;
+    let garden = select(0.0, 1.0, block_hash.z < 0.7);
     var block_mean = mix(mix(block_roof, mean_roof * quarter, 0.35), yard_tone * quarter, yard_share * garden);
-    // Two rows of houses back to back along the block's long sides.
-    let back = select(0, 1, f.y > 0.5 * TOWN_BLOCK_M.y);
-    let house = vec2<i32>(i32(floor(f.x / TOWN_HOUSE_M)), back);
-    let h = unit_hash(block * 64 + house, 0x70a5u);
+    let h = house_hash.x;
     var roof = select(select(roof_brown, roof_slate, h < 0.75), roof_tile, h < 0.5);
-    roof = mix(roof, block_roof, 0.5) * (0.8 + 0.35 * unit_hash(block * 64 + house, 0x70a6u)) * quarter;
+    roof = mix(roof, block_roof, 0.5) * (0.8 + 0.35 * house_hash.y) * quarter;
     // Each row's ridge runs along the middle of its houses; the roof's two slopes catch the
     // light differently, which reads before the ridge line does.
     let row_mid = select(0.25, 0.75, back == 1) * TOWN_BLOCK_M.y;
@@ -2413,7 +2537,17 @@ fn graves(patches: f32, wear: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
     let plot = vec2<i32>(floor(sp / GRAVE_PLOT_M));
     let key = plot + section * 997;
     let f = sp - (vec2<f32>(plot) + 0.5) * GRAVE_PLOT_M;
-    let jitter = (vec2<f32>(unit_hash(key, 0x6a71u), unit_hash(key, 0x6a72u)) - 0.5) * vec2<f32>(0.3, 0.2);
+    var gh = vec4<f32>(0.0);
+    var gh4 = 0.0;
+    for (var i = 0u; i < 5u; i += 1u) {
+        let v = unit_hash(key, 0x6a71u + i);
+        if i < 4u {
+            gh[i] = v;
+        } else {
+            gh4 = v;
+        }
+    }
+    let jitter = (gh.xy - 0.5) * vec2<f32>(0.3, 0.2);
     // The stone stands at the head of its plot, its shadow a stone's depth behind it.
     let stone_c = (vec2<f32>(plot) + 0.5) * GRAVE_PLOT_M + jitter + vec2<f32>(0.0, 0.3 * GRAVE_PLOT_M.y);
     let at = f - jitter - vec2<f32>(0.0, 0.3 * GRAVE_PLOT_M.y);
@@ -2424,10 +2558,10 @@ fn graves(patches: f32, wear: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
         && stone_c.x + 0.5 * GRAVE_STONE_M.x <= GRAVE_SECTION_M.x - GRAVE_PATH_M
         && stone_c.y - 0.5 * GRAVE_STONE_M.y >= GRAVE_PATH_M
         && stone_c.y + 1.5 * GRAVE_STONE_M.y <= GRAVE_SECTION_M.y - GRAVE_PATH_M;
-    let present = select(0.0, 1.0, stone_in && unit_hash(key, 0x6a73u) >= GRAVE_EMPTY);
+    let present = select(0.0, 1.0, stone_in && gh.z >= GRAVE_EMPTY);
     let stone = (1.0 - smoothstep(-soft, soft, max(q.x, q.y))) * present;
     let shadow = (1.0 - smoothstep(-soft, soft, max(qs.x, qs.y))) * present;
-    let tone = mix(GRAVE_GRANITE, GRAVE_MARBLE, unit_hash(key, 0x6a74u)) * (0.9 + 0.2 * unit_hash(key, 0x6a75u));
+    let tone = mix(GRAVE_GRANITE, GRAVE_MARBLE, gh.w) * (0.9 + 0.2 * gh4);
     var near = mix(lawn * (1.0 - GRAVE_SHADOW * shadow * (1.0 - stone)), tone, stone);
     // The sections' grass walks: plain lawn (the mapped drives are the roads'; painted grey,
     // the walks read as a street grid laid over the cemetery in the second renders).
@@ -2546,10 +2680,13 @@ const DRIFT_EDGE: f32 = 0.08;
 // `canopy` of the ground.
 fn bloom_over(xz: vec2<f32>, height: f32, canopy: f32, footprint: f32) -> vec4<f32> {
     var out = vec4<f32>(0.0);
-    for (var i = 0u; i < BLOOMS; i += 1u) {
-        let box = look.blooms[3u * i];
-        let bloom = look.blooms[3u * i + 1u];
-        let grows = look.blooms[3u * i + 2u];
+    var i = 0u;
+    while i < BLOOMS {
+        let idx = i;
+        i += 1u;
+        let box = look.blooms[3u * idx];
+        let bloom = look.blooms[3u * idx + 1u];
+        let grows = look.blooms[3u * idx + 2u];
         if bloom.w <= 0.0 { break; }
         if any(xz < box.xy) || any(xz >= box.zw) { continue; }
         var share = canopy;
@@ -2598,10 +2735,13 @@ fn unpacked(code: f32) -> vec3<f32> {
 // `q` is xz along and across the rows (m).
 fn orchard_at(xz: vec2<f32>, key: vec2<i32>, q: vec2<f32>, footprint: f32) -> vec4<f32> {
     let roll = unit_hash(key, SEED_CROP);
-    for (var i = 0u; i < FLOWER_FIELDS; i += 1u) {
-        let field = look.flowers[2u * i + 1u];
+    var i = 0u;
+    while i < FLOWER_FIELDS {
+        let idx = i;
+        i += 1u;
+        let field = look.flowers[2u * idx + 1u];
         if field.y <= 0.0 { break; }
-        if field.z != FLOWER_ORCHARD || roll >= field.y || !in_flower_box(i, xz) { continue; }
+        if field.z != FLOWER_ORCHARD || roll >= field.y || !in_flower_box(idx, xz) { continue; }
         let off = length((fract(q / ORCHARD_ROW_M) - 0.5) * ORCHARD_ROW_M);
         let crown = 1.0 - smoothstep(ORCHARD_CROWN_M - 0.7, ORCHARD_CROWN_M + 0.5, off);
         let crowns = mix(ORCHARD_SHARE, crown, octave_weight(footprint, ORCHARD_ROW_M));
@@ -2614,10 +2754,13 @@ fn orchard_at(xz: vec2<f32>, key: vec2<i32>, q: vec2<f32>, footprint: f32) -> ve
 // flowers where the CPU plants some (`crops::choose`).
 fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> vec3<f32> {
     let roll = unit_hash(key, SEED_CROP);
-    for (var i = 0u; i < FLOWER_FIELDS; i += 1u) {
-        let field = look.flowers[2u * i + 1u];
+    var i = 0u;
+    while i < FLOWER_FIELDS {
+        let idx = i;
+        i += 1u;
+        let field = look.flowers[2u * idx + 1u];
         if field.y <= 0.0 { break; }
-        if roll < field.x || roll >= field.y || !in_flower_box(i, xz) { continue; }
+        if roll < field.x || roll >= field.y || !in_flower_box(idx, xz) { continue; }
         if field.z == FLOWER_ORCHARD { continue; }
         if field.z == FLOWER_POPPY {
             let patches = weighted_brush(xz, POPPY_PATCH_M, 0x70b1u, footprint, 1.0);
@@ -2641,10 +2784,13 @@ fn grown_colour(xz: vec2<f32>, key: vec2<i32>, across: f32, footprint: f32) -> v
 fn mean_crop_colour(xz: vec2<f32>) -> vec3<f32> {
     var mean = RIPE_CROP;
     var orchard = vec4<f32>(0.0);
-    for (var i = 0u; i < FLOWER_FIELDS; i += 1u) {
-        let field = look.flowers[2u * i + 1u];
+    var i = 0u;
+    while i < FLOWER_FIELDS {
+        let idx = i;
+        i += 1u;
+        let field = look.flowers[2u * idx + 1u];
         if field.y <= 0.0 { break; }
-        if !in_flower_box(i, xz) { continue; }
+        if !in_flower_box(idx, xz) { continue; }
         if field.z == FLOWER_ORCHARD {
             orchard = vec4<f32>(mix(ORCHARD_GRASS, unpacked(field.w), ORCHARD_SHARE), field.y);
             continue;
@@ -2669,8 +2815,12 @@ fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> 
         out.tilled = select(0.0, 1.0, tint < 0.25);
         out.crop = 1.0;
         // The planted rows' key (`crops::surveyed_key`).
-        let grown = grown_colour(xz, vec2<i32>(i32(code >> 11u), 0), across, footprint);
-        let crop = select(select(grown, YOUNG_CROP, tint < 0.66), TILLED_SOIL, tint < 0.25);
+        var crop = TILLED_SOIL;
+        if tint >= 0.66 {
+            crop = grown_colour(xz, vec2<i32>(i32(code >> 11u), 0), across, footprint);
+        } else if tint >= 0.25 {
+            crop = YOUNG_CROP;
+        }
         out.colour = crop * (1.0 + 0.12 * rows);
     }
     out.colour *= 1.0 + 0.09 * weighted_brush(xz, 38.0, 0x6d33u, footprint, 1.0);
@@ -2696,9 +2846,17 @@ const SOLAR_MIRROR: vec3<f32> = vec3<f32>(0.11, 0.2, 0.34);
 const SOLAR_FIELD_SHARE: f32 = 0.34;
 fn solar_ground(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32, near: f32) -> vec3<f32> {
     let kind = (code >> 11u) & 3u;
-    let graded = ground * (1.0 + 0.07 * weighted_brush(xz, 21.0, 0x501au, footprint, 1.0));
+    let solar_n = brushes(
+        xz, vec4<f32>(21.0, 160.0, 1.0, 1.0), vec4<u32>(0x501au, 0x501bu, 0u, 0u),
+        vec4<f32>(
+            0.07 * octave_weight(footprint, 21.0),
+            select(0.0, 0.25 * octave_weight(footprint, 160.0), kind == 3u),
+            0.0, 0.0,
+        ),
+    );
+    let graded = ground * (1.0 + solar_n.x);
     if kind == 3u {
-        let mottle = 1.0 + 0.25 * weighted_brush(xz, 160.0, 0x501bu, footprint, 1.0);
+        let mottle = 1.0 + solar_n.y;
         return mix(graded, SOLAR_MIRROR, SOLAR_FIELD_SHARE * mottle);
     }
     var pitches = SOLAR_PITCH_M;
@@ -2908,12 +3066,14 @@ fn cached_brush_corner(
 fn cached_brush_slice(
     corners: vec4<u32>, shift: vec2<u32>, frac: vec2<f32>, uv: vec2<f32>, z: f32,
 ) -> vec2<f32> {
-    let a = cached_brush_corner(corners.x, shift, vec3<f32>(frac, z));
-    let b = cached_brush_corner(corners.y, shift, vec3<f32>(frac - vec2<f32>(1.0, 0.0), z));
-    let c = cached_brush_corner(corners.z, shift, vec3<f32>(frac - vec2<f32>(0.0, 1.0), z));
-    let d = cached_brush_corner(corners.w, shift, vec3<f32>(frac - vec2<f32>(1.0), z));
-    let row_a = a + (b - a) * uv.x;
-    let row_b = c + (d - c) * uv.x;
+    var vals = mat4x2<f32>();
+    for (var c = 0u; c < 4u; c += 1u) {
+        vals[c] = cached_brush_corner(
+            corners[c], shift, vec3<f32>(frac - vec2<f32>(f32(c & 1u), f32(c >> 1u)), z),
+        );
+    }
+    let row_a = vals[0] + (vals[1] - vals[0]) * uv.x;
+    let row_b = vals[2] + (vals[3] - vals[2]) * uv.x;
     return row_a + (row_b - row_a) * uv.y;
 }
 
@@ -2927,15 +3087,21 @@ fn cached_brush(xz: vec2<f32>, scale_m: f32, shift: vec2<u32>) -> vec2<f32> {
     let width = coarse_noise(0u);
     let cell = vec2<u32>(vec2<i32>(base) + vec2<i32>(i32(width / 2u)));
     let i = 1u + cell.y * width + cell.x;
-    let corners = vec4<u32>(
-        coarse_noise(i),
-        coarse_noise(i + 1u),
-        coarse_noise(i + width),
-        coarse_noise(i + width + 1u),
-    );
+    var corners = vec4<u32>(0u);
+    for (var c = 0u; c < 4u; c += 1u) {
+        corners[c] = coarse_noise(i + (c & 1u) + (c >> 1u) * width);
+    }
     let uv = vec2<f32>(fade(frac.x), fade(frac.y));
-    let lower = cached_brush_slice(corners, shift, frac, uv, 0.37);
-    let upper = cached_brush_slice(corners, shift + vec2<u32>(4u), frac, uv, 0.37 - 1.0);
+    var lower = vec2<f32>(0.0);
+    var upper = vec2<f32>(0.0);
+    for (var k = 0u; k < 2u; k += 1u) {
+        let slice = cached_brush_slice(corners, shift + vec2<u32>(4u * k), frac, uv, 0.37 - f32(k));
+        if k == 0u {
+            lower = slice;
+        } else {
+            upper = slice;
+        }
+    }
     return (lower + (upper - lower) * fade(0.37)) * NOISE_SCALE;
 }
 
@@ -3008,9 +3174,11 @@ const BAND_FULL_SLOPE: f32 = 0.2;
 // (`vertical_m`) approaches its thickness, so the bands never alias.
 fn band_layer(h: f32, thickness_m: f32, seed: u32, vertical_m: f32) -> vec2<f32> {
     let cell = i32(floor(h / thickness_m));
-    let a = f32(hash3(vec3<i32>(cell, 0, 0), seed) >> 8u) / 8388608.0 - 1.0;
-    let b = f32(hash3(vec3<i32>(cell, 1, 0), seed + 1u) >> 8u) / 8388608.0 - 1.0;
-    return vec2<f32>(a, b) * octave_weight(vertical_m, thickness_m);
+    var ab = vec2<f32>(0.0);
+    for (var k = 0u; k < 2u; k += 1u) {
+        ab[k] = f32(hash3(vec3<i32>(cell, i32(k), 0), seed + k) >> 8u) / 8388608.0 - 1.0;
+    }
+    return ab * octave_weight(vertical_m, thickness_m);
 }
 
 // The strata's colour factor at the planet position p and true height: value +-20 % and a
@@ -3278,10 +3446,13 @@ fn close_range(
     if noise_fade <= 0.0 {
         return CloseRange(vec3<f32>(1.0), shade);
     }
-    let n64 = cell_octave_noise(cell, offset, CLOSE_RANGE_SHIFTS.x, CLOSE_RANGE_SEEDS.x);
     let fine_cell = f32(1u << CLOSE_RANGE_SHIFTS.y) * quad;
-    let n16 = cell_octave_noise(cell, offset, CLOSE_RANGE_SHIFTS.y, CLOSE_RANGE_SEEDS.y)
-        * octave_weight(footprint, fine_cell);
+    var cn = vec2<f32>(0.0);
+    for (var i = 0u; i < 2u; i += 1u) {
+        cn[i] = cell_octave_noise(cell, offset, CLOSE_RANGE_SHIFTS[i], CLOSE_RANGE_SEEDS[i]);
+    }
+    let n64 = cn.x;
+    let n16 = cn.y * octave_weight(footprint, fine_cell);
     let litter = cover * (0.65 * n64 + 0.35 * n16);
     let value = sand * CLOSE_GRAIN * (0.35 * n64 + 0.65 * n16)
         + rock * CLOSE_SPECKLE * (0.3 * n64 + 0.7 * n16)
@@ -3334,16 +3505,45 @@ fn paint(
     // The class boundaries come from 1.85 km climate data and read as stair-steps; warping the
     // lookup with two noise scales turns them into ragged, brushy edges (the heights are not
     // warped, so the land and sea stay where the data put them).
-    var warp = cached_brush(xz, 3000.0, vec2<u32>(0u, 8u)) * 1100.0;
+    let coarse_brush_weight = octave_weight(footprint, 2500.0);
+    let cb_count = select(1u, 2u, coarse_brush_weight > 0.0);
+    var warp = vec2<f32>(0.0);
+    var n2k = 0.0;
+    for (var cb_i = 0u; cb_i < cb_count; cb_i += 1u) {
+        let cb_scale = select(3000.0, 2500.0, cb_i == 1u);
+        let cb_shift = select(vec2<u32>(0u, 8u), vec2<u32>(16u), cb_i == 1u);
+        let cb_val = cached_brush(xz, cb_scale, cb_shift);
+        if cb_i == 0u {
+            warp = cb_val * 1100.0;
+        } else {
+            n2k = cb_val.x * coarse_brush_weight;
+        }
+    }
     let fine_warp_weight = octave_weight(footprint, 600.0) * medium_detail;
-    // With the two tones the paint is brushed with below.
-    let strokes = brushes(
-        xz, vec4<f32>(600.0, 600.0, 400.0, 60.0), vec4<u32>(107u, 109u, 11u, 23u),
-        vec4<f32>(
-            vec2<f32>(280.0 * fine_warp_weight), octave_weight(footprint, 400.0) * medium_detail,
-            octave_weight(footprint, 60.0) * fine_detail,
-        ),
+    // With the two tones the paint is brushed with below, plus the fine canopy grain.
+    let stroke_scales = vec4<f32>(600.0, 600.0, 400.0, 60.0);
+    let stroke_seeds = vec4<u32>(107u, 109u, 11u, 23u);
+    let stroke_weights = vec4<f32>(
+        vec2<f32>(280.0 * fine_warp_weight),
+        octave_weight(footprint, 400.0) * medium_detail,
+        octave_weight(footprint, 60.0) * fine_detail,
     );
+    var strokes = vec4<f32>(0.0);
+    var n9 = 0.0;
+    for (var si = 0u; si < 5u; si += 1u) {
+        let idx = min(si, 3u);
+        let w = select(stroke_weights[idx], octave_weight(footprint, 9.0) * fine_detail, si == 4u);
+        if w > 0.0 {
+            let scale = select(stroke_scales[idx], 9.0, si == 4u);
+            let seed = select(stroke_seeds[idx], 37u, si == 4u);
+            let val = brush(xz, scale, seed) * w;
+            if si < 4u {
+                strokes[si] = val;
+            } else {
+                n9 = val;
+            }
+        }
+    }
     warp += strokes.xy;
     var surf = surface_at(params, xz + warp);
     // A canyon's rock layers colour its rock (`strata_rock`, premultiplied by the zone's weight).
@@ -3475,14 +3675,8 @@ fn paint(
     let shore = surf.flags.z;
     let barren = surf.flags.w;
 
-    let coarse_brush_weight = octave_weight(footprint, 2500.0);
-    var n2k = 0.0;
-    if coarse_brush_weight > 0.0 {
-        n2k = cached_brush(xz, 2500.0, vec2<u32>(16u)).x * coarse_brush_weight;
-    }
     let n400 = strokes.z;
     let n60 = strokes.w;
-    let n9 = weighted_brush(xz, 9.0, 37u, footprint, fine_detail);
 
     // Canopy over ground in brushy patches: where the patch noise falls under the cover.
     // The mask stays soft and never quite closes, so forests keep a few glades and light.
@@ -3957,7 +4151,9 @@ fn geothermal_ground(xz: vec2<f32>, footprint: f32, base: vec3<f32>) -> vec4<f32
     if start == 0u || footprint > 60.0 { return vec4<f32>(base, 0.0); }
     let count = u32(ground_feature(start).x);
     var h = start + 1u;
-    for (var i = 0u; i < count; i += 1u) {
+    var i = 0u;
+    while i < count {
+        i += 1u;
         let field = ground_feature(h);
         let data = u32(field.z);
         let east = ground_feature(h + 1u).xy;
@@ -3969,11 +4165,17 @@ fn geothermal_ground(xz: vec2<f32>, footprint: f32, base: vec3<f32>) -> vec4<f32
             h = data + 2048u;
             continue;
         }
-        let tones = stand_noises(p, vec4<f32>(29.0, 6.3, 1.3, 0.0), footprint, vec4<u32>(435u, 739u, 73u, 0u));
+        let tone_scales = vec4<f32>(29.0, 6.3, 1.3, 0.21);
+        let tone_seeds = vec4<u32>(435u, 739u, 73u, 136u);
+        var tones = vec4<f32>(0.0);
+        for (var ti = 0u; ti < 4u; ti += 1u) {
+            let pos = select(p, p + vec2<f32>(tones.z, tones.y) * 0.22, ti == 3u);
+            tones[ti] = stand_noise(pos, tone_scales[ti], footprint, tone_seeds[ti]);
+        }
         let broad = tones.x;
         let streak = tones.y;
         let fleck = tones.z;
-        let grain = stand_noise(p + vec2<f32>(fleck, streak) * 0.22, 0.21, footprint, 136u);
+        let grain = tones.w;
         let q = p * 0.1 + 128.0 + vec2<f32>(streak, fleck) * 0.47;
         let c = vec2<u32>(floor(q));
         let w = smoothstep(vec2<f32>(0.0), vec2<f32>(1.0), fract(q));
@@ -3989,9 +4191,12 @@ fn geothermal_ground(xz: vec2<f32>, footprint: f32, base: vec3<f32>) -> vec4<f32
             + base * max(0.0, 1.0 - dot(cover, vec3<f32>(1.0)));
         color *= 1.0 + 0.42 * broad + 0.18 * streak;
         var sinter = 0.0;
-        for (var j = 0u; j < u32(field.w); j += 1u) {
-            let vent = ground_feature(h + 4u + 2u * j);
-            let shape = ground_feature(h + 5u + 2u * j);
+        var j = 0u;
+        while j < u32(field.w) {
+            let idx = j;
+            j += 1u;
+            let vent = ground_feature(h + 4u + 2u * idx);
+            let shape = ground_feature(h + 5u + 2u * idx);
             let v = xz - vent.xy;
             let r = vec2<f32>(dot(v, east), dot(v, south));
             let uv = vec2<f32>(r.x - shape.x * r.y, r.y) / vent.zw;
@@ -4125,7 +4330,7 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     let heights = ground_heights(params, xz);
     let height = heights.height;
     let normal = heights.normal;
-    let river = river_near(params, render_xz);
+    let river = river_near(params, render_xz, heights.falls);
     let gradient = normal.xz / max(normal.y, 1e-3) - curve;
     let slope = length(gradient);
     let lod_quad = relief_quad(away, quad);
@@ -4169,7 +4374,7 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     // minus the rise over run).
     // A city's surveyed hills are as steep as they are: exaggerated, every street that climbs away
     // from the sun would lie in deep shade.
-    let bold = mix(look.relief.x, 1.0, surveyed_hills(xz));
+    let bold = mix(look.relief.x, 1.0, heights.falls.hills);
     let base_shading = gradient * bold - relief_gradient;
     let shading = base_shading + bound_dune_tilt(base_shading, painted.dune_gradient);
     // Still water lies flat, whatever the ground it is painted on does.
@@ -4214,12 +4419,14 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     // streaks, which run down them as the noise varies along a wall alone.
     let shaded = 1.0 - smoothstep(-0.3, 0.1, dot(shading_normal, look.sun.xyz));
     let thrown = shaded * smoothstep(0.6, 1.5, slope) * (1.0 - painted.snow);
-    if thrown > 0.0 && falls_water(xz).found {
-        let fine = xz / 9.0;
-        let broad = xz / 37.0;
-        let streak = smoothstep(-0.3, 0.3,
-            0.5 * gradient_noise2(vec2<i32>(floor(fine)), fract(fine), 71u)
-            + gradient_noise2(vec2<i32>(floor(broad)), fract(broad), 72u));
+    if thrown > 0.0 && heights.falls.found {
+        var streak_sum = 0.0;
+        for (var si = 0u; si < 2u; si += 1u) {
+            let q = xz / select(9.0, 37.0, si == 1u);
+            streak_sum += select(0.5, 1.0, si == 1u)
+                * gradient_noise2(vec2<i32>(floor(q)), fract(q), 71u + si);
+        }
+        let streak = smoothstep(-0.3, 0.3, streak_sum);
         let dry = mix(0.6, streak, smoothstep(1.4, 3.5, slope));
         let lit = FALLS_THROWN_LIGHT * mix(SEEP_STAIN, vec3<f32>(1.0), dry);
         albedo *= mix(vec3<f32>(1.0), lit, thrown);

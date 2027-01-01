@@ -128,6 +128,7 @@ struct CachedTile {
 pub struct TileCache {
     manifest: Option<Arc<TileManifest>>,
     tiles: HashMap<(u8, u8), CachedTile>,
+    pinned: Vec<(u8, u8)>,
     overview: Option<Arc<Grid>>,
     clock: u64,
 }
@@ -148,6 +149,18 @@ impl TileCache {
             self.overview = None;
         }
         changed
+    }
+
+    /// Marks `keys` as pinned so unrelated writers (such as the globe stream) cannot evict them
+    /// while a region job is loading.
+    pub fn set_pinned(&mut self, keys: &[(u8, u8)]) {
+        self.pinned.clear();
+        self.pinned.extend_from_slice(keys);
+    }
+
+    /// Releases any previously pinned region-job tiles.
+    pub fn clear_pinned(&mut self) {
+        self.pinned.clear();
     }
 
     /// The limit while a region needing `needed` tiles is current.
@@ -182,7 +195,7 @@ impl TileCache {
     }
 
     /// Adds a tile after checking its shape ([`TileSet::insert`]), then evicts the least
-    /// recently used tiles outside `needed` (the current region's set) down to
+    /// recently used tiles outside `needed` and the pinned set down to
     /// [`capacity_for`](Self::capacity_for).
     pub fn insert(
         &mut self,
@@ -204,12 +217,19 @@ impl TileCache {
     }
 
     fn evict(&mut self, needed: &[(u8, u8)]) {
-        let capacity = Self::capacity_for(needed.len());
+        let protected = self
+            .tiles
+            .keys()
+            .filter(|key| needed.contains(key) || self.pinned.contains(key))
+            .count()
+            .max(needed.len())
+            .max(self.pinned.len());
+        let capacity = Self::capacity_for(protected);
         while self.tiles.len() > capacity {
             let victim = self
                 .tiles
                 .iter()
-                .filter(|(key, _)| !needed.contains(key))
+                .filter(|(key, _)| !needed.contains(key) && !self.pinned.contains(key))
                 .min_by_key(|(_, tile)| tile.last_used)
                 .map(|(key, _)| *key);
             match victim {
@@ -288,6 +308,14 @@ impl TileCacheWriter<'_> {
         self.cache.reconcile(next)
     }
 
+    pub fn pin(&mut self, keys: &[(u8, u8)]) {
+        self.cache.set_pinned(keys);
+    }
+
+    pub fn clear_pins(&mut self) {
+        self.cache.clear_pinned();
+    }
+
     pub fn set_overview(
         &mut self,
         grid: Arc<Grid>,
@@ -324,8 +352,10 @@ pub fn preload_into_world(
         if cache.contains(key) {
             continue;
         }
-        if let Some(grid) = load(key) {
-            let _ = cache.insert(key, grid, keys);
+        if let Some(grid) = load(key)
+            && let Err(error) = cache.insert(key, grid, keys)
+        {
+            tracing::warn!(?key, %error, "failed to cache preloaded tile");
         }
     }
 }
@@ -534,5 +564,20 @@ mod tests {
             TileManifest::parse(b"{"),
             Err(TileManifestError::Json(_))
         ));
+    }
+
+    #[test]
+    fn pinned_tiles_survive_small_writer_eviction() {
+        let mut cache = TileCache::default();
+        let grid = tile_grid();
+        let pinned: Vec<(u8, u8)> = (0..110u8).map(|i| (i / 36, i % 36)).collect();
+        cache.set_pinned(&pinned);
+        for &key in &pinned {
+            cache.insert(key, grid.clone(), &pinned).unwrap();
+        }
+        let small_globe_wants: Vec<(u8, u8)> = (0..12u8).map(|i| (10, i)).collect();
+        cache.insert((20, 0), grid, &small_globe_wants).unwrap();
+        assert!(pinned.iter().all(|&k| cache.contains(k)));
+        assert!(cache.contains((20, 0)));
     }
 }

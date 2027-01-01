@@ -20,6 +20,7 @@ pub mod glaciers;
 pub mod grid;
 pub mod grid_codec;
 pub mod ground_feature;
+pub mod ice_shelves;
 pub mod land_cover;
 pub mod level_ground;
 pub mod noise;

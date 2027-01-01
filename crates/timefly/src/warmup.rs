@@ -33,8 +33,8 @@
 //! - **The ground's tiles.** Their pass has no camera, so it gets the stand-in's paint
 //!   ([`GroundWarmUp`]) and draws one texel with it. Its shader is the longest of all: on a phone
 //!   it held the first region frame until the browser took the page's graphics away. It is drawn
-//!   in the shadow phase, so the globe shows seconds sooner there, [`GROUND_LINE_FRAMES`] after
-//!   the line that explains the wait.
+//!   in its own [`WarmupPhase::Ground`] phase once the globe is interactive, [`GROUND_LINE_FRAMES`]
+//!   after the line that explains the wait, and clears before secondary stand-ins and shadows start.
 //! - **The cloud.** The transition cloud (`crate::cloud`) draws in the region camera too, at
 //!   density 0 here (it outputs nothing), so a snapshot change never waits on its pipeline
 //!   while the views must be covered.
@@ -103,7 +103,7 @@ use crate::settlement::material::{
 use crate::settlement::meshes::block_mesh;
 use crate::settlement::textures::ensure_kit_textures;
 use crate::sky::{SkyMaterial, distance_fog, sky_params};
-use crate::terrain::ground_tiles::{GroundWarmUp, SavedImages};
+use crate::terrain::ground_tiles::{GroundFirstDrawInstalled, GroundWarmUp, SavedImages};
 use crate::terrain::material::{
     GroundPaint, TerrainMaterial, TerrainParams, palette_image, patch_instances, terrain_look,
     terrain_material,
@@ -140,11 +140,17 @@ pub const WARMUP_CAMERA_ORDER: isize = -10;
 /// WebGPU windows are 8-bit sRGB, so this is the format in every case this game runs.
 pub const WARMUP_TARGET_FORMAT: TextureFormat = TextureFormat::Rgba8UnormSrgb;
 
+/// Frames the ground's shader may hold the warm-up before moving on (about 10 s at 60 Hz).
+pub const GROUND_MAX_FRAMES: u32 = 600;
+/// Frames between secondary warm-up batches when staggered on WebGL2.
+pub const SECONDARY_BATCH_GAP_FRAMES: u32 = 2;
+/// Number of batches secondary stand-ins are split into.
+const SECONDARY_BATCH_COUNT: u8 = 4;
 /// Frames the shadow phase lasts at least, and at most (about 10 s at 60 Hz: a pipeline that
 /// never finishes compiling must not keep the stand-in forever).
 pub const SHADOW_MIN_FRAMES: u32 = 6;
 pub const SHADOW_MAX_FRAMES: u32 = 600;
-/// Frames of the shadow phase before the ground's shader is drawn, fewer than
+/// Frames of the ground phase before the ground's shader is drawn, fewer than
 /// [`SHADOW_MIN_FRAMES`].
 pub const GROUND_LINE_FRAMES: u32 = 3;
 /// Frames without a pending pipeline that end the shadow phase.
@@ -171,10 +177,11 @@ pub enum WarmupPhase {
     /// Behind the loading screen, until the globe is interactive: the main-pass pipelines,
     /// the sun's shadows off.
     MainPass,
-    /// The globe is interactive: the sun casts shadows, so the shadow pass's pipelines compile,
-    /// `frames` so far. It waits for the interactive globe because the shadow map is shared by
-    /// every view: while the globe's offscreen bridge cameras render (they do during loading),
-    /// a four-cascade map bound by them stays resident (about 100 MiB measured).
+    /// The globe is interactive: the ground shader compiles alone via [`GroundWarmUp`] so the
+    /// caption clears before secondary stand-ins start.
+    Ground { frames: u32 },
+    /// After the ground shader finishes: the sun casts shadows and secondary stand-ins spawn
+    /// (staggered on WebGL2) so their main and shadow pipelines compile, `frames` so far.
     Shadows { frames: u32 },
     /// The camera and the shadows are off, `frames` so far; then the entities go.
     Retiring { frames: u32 },
@@ -191,14 +198,16 @@ pub enum WarmupAction {
 }
 
 /// The warm-up's decision. `phase` is `None` while it is not running; `done` once it has run;
-/// `clean_streak` is the render probe's frames without a pending pipeline. It starts once while
-/// the globe loads or its pipelines compile, takes the shadow phase once the globe is interactive
-/// (none if the globe failed), and never starts again.
+/// `clean_streak` is the render probe's frames without a pending pipeline; `ground_done` signals
+/// that the ground shader does not need to hold the warm-up (either skipped or drawn);
+/// `secondary_done` signals that every secondary stand-in batch has been spawned.
 pub fn warmup_action(
     status: &GlobeRenderStatus,
     phase: Option<WarmupPhase>,
     done: bool,
     clean_streak: u32,
+    ground_done: bool,
+    secondary_done: bool,
 ) -> WarmupAction {
     use WarmupPhase as P;
     match phase {
@@ -210,12 +219,24 @@ pub fn warmup_action(
             _ => WarmupAction::Start,
         },
         Some(P::MainPass) => WarmupAction::Phase(match status {
-            GlobeRenderStatus::Interactive { .. } => P::Shadows { frames: 0 },
+            GlobeRenderStatus::Interactive { .. } if ground_done => P::Shadows { frames: 0 },
+            GlobeRenderStatus::Interactive { .. } => P::Ground { frames: 0 },
             GlobeRenderStatus::Failed(_) => P::Retiring { frames: 0 },
             _ => P::MainPass,
         }),
+        Some(P::Ground { frames }) => {
+            let failed = matches!(status, GlobeRenderStatus::Failed(_));
+            WarmupAction::Phase(if failed {
+                P::Retiring { frames: 0 }
+            } else if ground_done || frames >= GROUND_MAX_FRAMES {
+                P::Shadows { frames: 0 }
+            } else {
+                P::Ground { frames: frames + 1 }
+            })
+        }
         Some(P::Shadows { frames }) => {
-            let compiled = frames >= SHADOW_MIN_FRAMES && clean_streak >= CLEAN_FRAMES;
+            let compiled =
+                secondary_done && frames >= SHADOW_MIN_FRAMES && clean_streak >= CLEAN_FRAMES;
             let failed = matches!(status, GlobeRenderStatus::Failed(_));
             WarmupAction::Phase(if compiled || failed || frames >= SHADOW_MAX_FRAMES {
                 P::Retiring { frames: 0 }
@@ -229,7 +250,7 @@ pub fn warmup_action(
 }
 
 /// Inputs kept until [`WarmupPhase::Shadows`] so secondary region pipelines warm after the
-/// globe is already visible and interactive.
+/// globe is interactive and the ground shader has finished.
 #[derive(Debug)]
 struct SecondaryWarmup {
     grid: RegionGrid,
@@ -238,6 +259,10 @@ struct SecondaryWarmup {
     inner_water: Handle<Image>,
     apron_water: Handle<Image>,
     drawn_at_once: bool,
+    next_batch: u8,
+    last_batch_frame: Option<u32>,
+    stagger: bool,
+    boulder_mesh: Option<Handle<Mesh>>,
 }
 
 /// The warm-up's entities while it runs (they hold every asset it made).
@@ -247,11 +272,36 @@ pub struct RegionWarmup {
     pub camera: Entity,
     pub sun: Entity,
     pub phase: WarmupPhase,
-    /// The stand-in's paint, until the shadow phase draws the ground with it ([`GroundWarmUp`]).
+    /// The stand-in's paint, until the ground phase draws the ground with it ([`GroundWarmUp`]).
     /// None where nothing is drawn.
     ground: Option<GroundPaint>,
     /// Secondary stand-ins deferred until [`WarmupPhase::Shadows`].
     secondary: Option<SecondaryWarmup>,
+    /// The `Shadows` frame on which the final secondary batch spawned.
+    last_secondary_frame: u32,
+}
+
+impl RegionWarmup {
+    fn ground_done(&self, first_draw_installed: bool, ground: Option<&GroundWarmUp>) -> bool {
+        match self.phase {
+            WarmupPhase::MainPass => self.ground.is_none(),
+            WarmupPhase::Ground { frames } => {
+                frames >= GROUND_LINE_FRAMES
+                    && (!first_draw_installed || ground.is_none_or(GroundWarmUp::is_drawn))
+            }
+            _ => true,
+        }
+    }
+
+    fn secondary_done(&self) -> bool {
+        self.secondary.is_none()
+            && match self.phase {
+                WarmupPhase::Shadows { frames } => {
+                    frames >= self.last_secondary_frame + SHADOW_MIN_FRAMES
+                }
+                _ => true,
+            }
+    }
 }
 
 /// Set once the warm-up has run.
@@ -315,6 +365,67 @@ struct WarmupAssets<'w> {
     surface: ResMut<'w, Assets<SurfaceMaterial>>,
 }
 
+fn apply_phase_entry(
+    commands: &mut Commands,
+    warmup: &RegionWarmup,
+    prev: WarmupPhase,
+    next: WarmupPhase,
+    cameras: &mut Query<&mut Camera>,
+    suns: &mut Query<&mut DirectionalLight>,
+) {
+    let shadows = matches!(next, WarmupPhase::Shadows { .. }) && region_shadows_enabled();
+    if let Ok(mut sun) = suns.get_mut(warmup.sun) {
+        sun.shadow_maps_enabled = shadows;
+    }
+    if matches!(next, WarmupPhase::Retiring { .. })
+        && let Ok(mut camera) = cameras.get_mut(warmup.camera)
+    {
+        camera.is_active = false;
+    }
+    if matches!(prev, WarmupPhase::Ground { .. }) {
+        commands.remove_resource::<GroundWarmUp>();
+    }
+    info!(phase = ?next, "region pipeline warm-up phase");
+}
+
+fn advance_secondary_warmup(
+    commands: &mut Commands,
+    assets: &mut WarmupAssets,
+    warmup: &mut RegionWarmup,
+    frames: u32,
+    clean_streak: u32,
+) {
+    let spawn_now = warmup.secondary.as_ref().is_some_and(|s| {
+        !s.stagger
+            || s.last_batch_frame
+                .is_none_or(|last| frames >= last + SECONDARY_BATCH_GAP_FRAMES && clean_streak >= 1)
+    });
+    if !spawn_now {
+        return;
+    }
+    let Some(secondary) = warmup.secondary.as_mut() else {
+        return;
+    };
+    if secondary.stagger {
+        let batch = secondary.next_batch;
+        let extra = spawn_secondary_batch(commands, assets, secondary, batch);
+        warmup.entities.extend(extra);
+        secondary.next_batch += 1;
+        secondary.last_batch_frame = Some(frames);
+    } else {
+        while secondary.next_batch < SECONDARY_BATCH_COUNT {
+            let batch = secondary.next_batch;
+            let extra = spawn_secondary_batch(commands, assets, secondary, batch);
+            warmup.entities.extend(extra);
+            secondary.next_batch += 1;
+        }
+    }
+    if secondary.next_batch >= SECONDARY_BATCH_COUNT {
+        warmup.secondary = None;
+        warmup.last_secondary_frame = frames;
+    }
+}
+
 /// Gathers the globe's status and the render probe, decides with [`warmup_action`], and
 /// spawns, switches or removes the stand-in region.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -323,6 +434,7 @@ fn region_warmup(
     status: Option<Res<GlobeRenderStatus>>,
     probe: Option<Res<RenderProbe>>,
     adapter: Option<Res<RenderAdapterInfo>>,
+    first_draw: Option<Res<GroundFirstDrawInstalled>>,
     warmup: Option<ResMut<RegionWarmup>>,
     mut ground: Option<ResMut<GroundWarmUp>>,
     mut done: ResMut<WarmupDone>,
@@ -335,7 +447,18 @@ fn region_warmup(
         .and_then(|p| p.0.lock().ok().map(|r| r.clean_streak))
         .unwrap_or(u32::MAX);
     let phase = warmup.as_ref().map(|w| w.phase);
-    match warmup_action(&status, phase, done.0, clean_streak) {
+    let ground_done = warmup
+        .as_deref()
+        .is_none_or(|w| w.ground_done(first_draw.is_some(), ground.as_deref()));
+    let secondary_done = warmup.as_deref().is_none_or(RegionWarmup::secondary_done);
+    match warmup_action(
+        &status,
+        phase,
+        done.0,
+        clean_streak,
+        ground_done,
+        secondary_done,
+    ) {
         WarmupAction::Wait => {}
         WarmupAction::Start => {
             let drawn_at_once = !adapter.is_some_and(|a| builds_shaders_slowly_at_first_draw(&a));
@@ -348,33 +471,28 @@ fn region_warmup(
         }
         WarmupAction::Phase(next) => {
             let Some(mut warmup) = warmup else { return };
-            let entered = std::mem::discriminant(&next) != std::mem::discriminant(&warmup.phase);
-            if entered {
-                let shadows =
-                    matches!(next, WarmupPhase::Shadows { .. }) && region_shadows_enabled();
-                if let Ok(mut sun) = suns.get_mut(warmup.sun) {
-                    sun.shadow_maps_enabled = shadows;
-                }
-                if matches!(next, WarmupPhase::Retiring { .. })
-                    && let Ok(mut camera) = cameras.get_mut(warmup.camera)
-                {
-                    camera.is_active = false;
-                }
-                info!(phase = ?next, "region pipeline warm-up phase");
+            let prev = warmup.phase;
+            if std::mem::discriminant(&next) != std::mem::discriminant(&prev) {
+                apply_phase_entry(&mut commands, &warmup, prev, next, &mut cameras, &mut suns);
             }
-            if let WarmupPhase::Shadows { frames } = next {
-                if let Some(secondary) = warmup.secondary.take() {
-                    let extra = spawn_secondary_warmup(&mut commands, &mut assets, secondary);
-                    warmup.entities.extend(extra);
-                }
+            if let WarmupPhase::Ground { frames } = next {
                 if let Some(paint) = warmup.ground.take() {
-                    commands.insert_resource(GroundWarmUp { paint, due: false });
+                    commands.insert_resource(GroundWarmUp::new(paint));
                 }
                 if let Some(ground) = &mut ground
                     && frames >= GROUND_LINE_FRAMES
                 {
                     ground.due = true;
                 }
+            }
+            if let WarmupPhase::Shadows { frames } = next {
+                advance_secondary_warmup(
+                    &mut commands,
+                    &mut assets,
+                    &mut warmup,
+                    frames,
+                    clean_streak,
+                );
             }
             warmup.phase = next;
         }
@@ -557,15 +675,21 @@ fn spawn_warmup(
             inner_water: fields.inner_water,
             apron_water: fields.apron_water,
             drawn_at_once,
+            next_batch: 0,
+            last_batch_frame: None,
+            stagger: cfg!(all(feature = "webgl", target_arch = "wasm32")),
+            boulder_mesh: None,
         }),
+        last_secondary_frame: 0,
     }
 }
 
 #[instrument(level = "debug", skip_all)]
-fn spawn_secondary_warmup(
+fn spawn_secondary_batch(
     commands: &mut Commands,
     assets: &mut WarmupAssets,
-    secondary: SecondaryWarmup,
+    secondary: &mut SecondaryWarmup,
+    batch: u8,
 ) -> Vec<Entity> {
     let WarmupAssets {
         images,
@@ -580,14 +704,7 @@ fn spawn_secondary_warmup(
         surface: surface_m,
         ..
     } = assets;
-    let SecondaryWarmup {
-        grid,
-        palette,
-        buffer,
-        inner_water,
-        apron_water,
-        drawn_at_once,
-    } = secondary;
+    let drawn_at_once = secondary.drawn_at_once;
     let mut stand_in = |mesh: Mesh| {
         meshes.add(if drawn_at_once {
             mesh
@@ -596,194 +713,222 @@ fn spawn_secondary_warmup(
         })
     };
     let layer = RenderLayers::layer(WARMUP_LAYER);
-    let under_mesh = stand_in(surface_mesh());
-    let mut under = |name: &'static str, part: UnderwaterPart| {
-        (
-            Name::new(name),
-            Mesh3d(under_mesh.clone()),
-            MeshMaterial3d(underwater_m.add(UnderwaterMaterial::unseen(part))),
-            Transform::IDENTITY,
-            NoFrustumCulling,
-            NotShadowCaster,
-            layer.clone(),
-        )
-    };
-    let under = [
-        under("Warm-up water from below", UnderwaterPart::Surface),
-        under("Warm-up specks in the water", UnderwaterPart::Specks),
-    ];
-    let bed_mesh = stand_in(stand_in_mesh());
-    let submerged = [
-        ("Warm-up stone on the bed", submerged_material(0.7)),
-        ("Warm-up growth on the bed", growth_material()),
-        ("Warm-up jelly in the water", clear_material(0.45)),
-    ]
-    .map(|(name, material)| {
-        (
-            Name::new(name),
-            Mesh3d(bed_mesh.clone()),
-            MeshMaterial3d(submerged_m.add(material)),
-            Transform::IDENTITY,
-            NoFrustumCulling,
-            NotShadowCaster,
-            layer.clone(),
-        )
-    });
-    let fly_mesh = stand_in(dragonfly_mesh());
-    let fly = |name: &'static str, material: Handle<DragonflyMaterial>| {
-        (
-            Name::new(name),
-            Mesh3d(fly_mesh.clone()),
-            MeshMaterial3d(material),
-            Transform::IDENTITY,
-            NoFrustumCulling,
-            NotShadowCaster,
-            layer.clone(),
-        )
-    };
-    let scatter_water = crate::scatter::ScatterWater::of(&buffer, &inner_water, &apron_water);
-    let [boulder_mesh, ..] = boulder_meshes();
-    let boulder_mesh = stand_in(boulder_mesh);
-    let boulder = (
-        Name::new("Warm-up boulder"),
-        Mesh3d(boulder_mesh.clone()),
-        MeshMaterial3d(scatter_m.add(scatter_material(
-            &palette,
-            boulder_look(&grid),
-            &scatter_water,
-        ))),
-        MeshTag::new(0),
-        Transform::IDENTITY,
-        NoFrustumCulling,
-        NotShadowCaster,
-        layer.clone(),
-    );
-    let field_boulder = (
-        Name::new("Warm-up field boulder"),
-        Mesh3d(stand_in(boulder_meshes_fine()[0].clone())),
-        MeshMaterial3d(scatter_m.add(field_boulder_material(&palette, &scatter_water))),
-        MeshTag::new(0),
-        PLANT_WARMUP_RANGE.visibility_range(),
-        Transform::IDENTITY,
-        NoFrustumCulling,
-        NotShadowCaster,
-        layer.clone(),
-    );
-    let collar = (
-        Name::new("Warm-up foam collar"),
-        Mesh3d(stand_in(foam_collar_mesh())),
-        MeshMaterial3d(scatter_m.add(foam_collar_material(&palette, &scatter_water))),
-        MeshTag::new(0),
-        Transform::IDENTITY,
-        NoFrustumCulling,
-        NotShadowCaster,
-        layer.clone(),
-    );
-    let card = stand_in(plant_card_mesh());
-    let mut plant = |name: &'static str, surface: PlantSurface| {
-        (
-            Name::new(name),
-            Mesh3d(card.clone()),
-            MeshMaterial3d(plant_m.add(plant_material(&palette, surface))),
-            MeshTag::new(0),
-            PLANT_WARMUP_RANGE.visibility_range(),
-            Transform::IDENTITY,
-            NoFrustumCulling,
-            NotShadowCaster,
-            layer.clone(),
-        )
-    };
-    let plants = [
-        plant("Warm-up plant trunk", PlantSurface::Solid),
-        plant("Warm-up plant foliage", PlantSurface::Foliage),
-    ];
-    let crowds = [PlantSurface::Solid, PlantSurface::Foliage]
-        .into_iter()
-        .map(|surface| {
-            let mut material = plant_material(&palette, surface);
-            material.extension.crowd = true;
-            let material = MeshMaterial3d(plant_m.add(material));
-            let mut stand_in = commands.spawn(plants[0].clone());
-            stand_in
-                .insert((Name::new("Warm-up plant crowd"), material, LoneCrowd))
-                .remove::<VisibilityRange>()
-                .id()
-        })
-        .collect::<Vec<_>>();
-    // The game's own: what is on them doesn't change a pipeline, and a second pair would take a
-    // browser a second to work out.
-    let (kit_colour, kit_normal) = ensure_kit_textures(images);
-    let settlement_mesh = stand_in(block_mesh());
-    let family = &shipped_kits().families[0];
-    let block_crowd = commands
-        .spawn((
-            Name::new("Warm-up building crowd"),
-            Mesh3d(settlement_mesh.clone()),
-            MeshMaterial3d(settlement_m.add(settlement_crowd_material(
-                family,
-                &kit_colour,
-                &kit_normal,
-            ))),
-            MeshTag::new(0),
-            Transform::IDENTITY,
-            NoFrustumCulling,
-            NotShadowCaster,
-            LoneBuildingCrowd,
-            layer.clone(),
-        ))
-        .id();
-    let full_building = commands
-        .spawn((
-            Name::new("Warm-up full building"),
-            Mesh3d(settlement_mesh),
-            MeshMaterial3d(settlement_m.add(settlement_material(family, &kit_colour, &kit_normal))),
-            MeshTag::new(0),
-            PLANT_WARMUP_RANGE.visibility_range(),
-            Transform::IDENTITY,
-            NoFrustumCulling,
-            layer.clone(),
-        ))
-        .id();
-    #[cfg(any(test, all(feature = "webgl", target_arch = "wasm32")))]
-    let standard = {
-        let uv_mesh = stand_in(Mesh::from(Cuboid::from_length(1.0)));
-        let tar_mesh = stand_in(crate::landmarks::surface::road_mesh(Mesh::from(
-            Cuboid::from_length(1.0),
-        )));
-        spawn_standard_warmup(
-            commands,
-            images,
-            (standard_m, surface_m),
-            &boulder_mesh,
-            &uv_mesh,
-            &tar_mesh,
-            &layer,
-        )
-    };
-    #[cfg(not(any(test, all(feature = "webgl", target_arch = "wasm32"))))]
-    let standard: [Entity; 0] = {
-        let _ = (standard_m, surface_m);
-        []
-    };
-    let mut entities = vec![
-        commands
-            .spawn(fly("Warm-up dragonfly body", fly_m.add(body_material())))
-            .id(),
-        commands
-            .spawn(fly("Warm-up dragonfly wings", fly_m.add(wing_material())))
-            .id(),
-        commands.spawn(boulder).id(),
-        commands.spawn(field_boulder).id(),
-        commands.spawn(collar).id(),
-        block_crowd,
-        full_building,
-    ];
-    entities.extend(standard);
-    entities.extend(under.map(|p| commands.spawn(p).id()));
-    entities.extend(submerged.map(|part| commands.spawn(part).id()));
-    entities.extend(plants.map(|p| commands.spawn(p).id()));
-    entities.extend(crowds);
-    entities
+    match batch {
+        0 => {
+            let fly_mesh = stand_in(dragonfly_mesh());
+            let fly = |name: &'static str, material: Handle<DragonflyMaterial>| {
+                (
+                    Name::new(name),
+                    Mesh3d(fly_mesh.clone()),
+                    MeshMaterial3d(material),
+                    Transform::IDENTITY,
+                    NoFrustumCulling,
+                    NotShadowCaster,
+                    layer.clone(),
+                )
+            };
+            let scatter_water = crate::scatter::ScatterWater::of(
+                &secondary.buffer,
+                &secondary.inner_water,
+                &secondary.apron_water,
+            );
+            let [boulder_mesh, ..] = boulder_meshes();
+            let boulder_mesh = stand_in(boulder_mesh);
+            secondary.boulder_mesh = Some(boulder_mesh.clone());
+            let boulder = (
+                Name::new("Warm-up boulder"),
+                Mesh3d(boulder_mesh),
+                MeshMaterial3d(scatter_m.add(scatter_material(
+                    &secondary.palette,
+                    boulder_look(&secondary.grid),
+                    &scatter_water,
+                ))),
+                MeshTag::new(0),
+                Transform::IDENTITY,
+                NoFrustumCulling,
+                NotShadowCaster,
+                layer.clone(),
+            );
+            let field_boulder = (
+                Name::new("Warm-up field boulder"),
+                Mesh3d(stand_in(boulder_meshes_fine()[0].clone())),
+                MeshMaterial3d(
+                    scatter_m.add(field_boulder_material(&secondary.palette, &scatter_water)),
+                ),
+                MeshTag::new(0),
+                PLANT_WARMUP_RANGE.visibility_range(),
+                Transform::IDENTITY,
+                NoFrustumCulling,
+                NotShadowCaster,
+                layer.clone(),
+            );
+            let collar = (
+                Name::new("Warm-up foam collar"),
+                Mesh3d(stand_in(foam_collar_mesh())),
+                MeshMaterial3d(
+                    scatter_m.add(foam_collar_material(&secondary.palette, &scatter_water)),
+                ),
+                MeshTag::new(0),
+                Transform::IDENTITY,
+                NoFrustumCulling,
+                NotShadowCaster,
+                layer.clone(),
+            );
+            vec![
+                commands
+                    .spawn(fly("Warm-up dragonfly body", fly_m.add(body_material())))
+                    .id(),
+                commands
+                    .spawn(fly("Warm-up dragonfly wings", fly_m.add(wing_material())))
+                    .id(),
+                commands.spawn(boulder).id(),
+                commands.spawn(field_boulder).id(),
+                commands.spawn(collar).id(),
+            ]
+        }
+        1 => {
+            let card = stand_in(plant_card_mesh());
+            let mut plant = |name: &'static str, surface: PlantSurface| {
+                (
+                    Name::new(name),
+                    Mesh3d(card.clone()),
+                    MeshMaterial3d(plant_m.add(plant_material(&secondary.palette, surface))),
+                    MeshTag::new(0),
+                    PLANT_WARMUP_RANGE.visibility_range(),
+                    Transform::IDENTITY,
+                    NoFrustumCulling,
+                    NotShadowCaster,
+                    layer.clone(),
+                )
+            };
+            let plants = [
+                plant("Warm-up plant trunk", PlantSurface::Solid),
+                plant("Warm-up plant foliage", PlantSurface::Foliage),
+            ];
+            let crowds = [PlantSurface::Solid, PlantSurface::Foliage]
+                .into_iter()
+                .map(|surface| {
+                    let mut material = plant_material(&secondary.palette, surface);
+                    material.extension.crowd = true;
+                    let material = MeshMaterial3d(plant_m.add(material));
+                    let mut stand_in = commands.spawn(plants[0].clone());
+                    stand_in
+                        .insert((Name::new("Warm-up plant crowd"), material, LoneCrowd))
+                        .remove::<VisibilityRange>()
+                        .id()
+                })
+                .collect::<Vec<_>>();
+            let mut entities = Vec::with_capacity(4);
+            entities.extend(plants.map(|p| commands.spawn(p).id()));
+            entities.extend(crowds);
+            entities
+        }
+        2 => {
+            // The game's own: what is on them doesn't change a pipeline, and a second pair would
+            // take a browser a second to work out.
+            let (kit_colour, kit_normal) = ensure_kit_textures(images);
+            let settlement_mesh = stand_in(block_mesh());
+            let family = &shipped_kits().families[0];
+            let block_crowd = commands
+                .spawn((
+                    Name::new("Warm-up building crowd"),
+                    Mesh3d(settlement_mesh.clone()),
+                    MeshMaterial3d(settlement_m.add(settlement_crowd_material(
+                        family,
+                        &kit_colour,
+                        &kit_normal,
+                    ))),
+                    MeshTag::new(0),
+                    Transform::IDENTITY,
+                    NoFrustumCulling,
+                    NotShadowCaster,
+                    LoneBuildingCrowd,
+                    layer.clone(),
+                ))
+                .id();
+            let full_building = commands
+                .spawn((
+                    Name::new("Warm-up full building"),
+                    Mesh3d(settlement_mesh),
+                    MeshMaterial3d(settlement_m.add(settlement_material(
+                        family,
+                        &kit_colour,
+                        &kit_normal,
+                    ))),
+                    MeshTag::new(0),
+                    PLANT_WARMUP_RANGE.visibility_range(),
+                    Transform::IDENTITY,
+                    NoFrustumCulling,
+                    layer.clone(),
+                ))
+                .id();
+            let under_mesh = stand_in(surface_mesh());
+            let mut under = |name: &'static str, part: UnderwaterPart| {
+                (
+                    Name::new(name),
+                    Mesh3d(under_mesh.clone()),
+                    MeshMaterial3d(underwater_m.add(UnderwaterMaterial::unseen(part))),
+                    Transform::IDENTITY,
+                    NoFrustumCulling,
+                    NotShadowCaster,
+                    layer.clone(),
+                )
+            };
+            let under = [
+                under("Warm-up water from below", UnderwaterPart::Surface),
+                under("Warm-up specks in the water", UnderwaterPart::Specks),
+            ];
+            let bed_mesh = stand_in(stand_in_mesh());
+            let submerged = [
+                ("Warm-up stone on the bed", submerged_material(0.7)),
+                ("Warm-up growth on the bed", growth_material()),
+                ("Warm-up jelly in the water", clear_material(0.45)),
+            ]
+            .map(|(name, material)| {
+                (
+                    Name::new(name),
+                    Mesh3d(bed_mesh.clone()),
+                    MeshMaterial3d(submerged_m.add(material)),
+                    Transform::IDENTITY,
+                    NoFrustumCulling,
+                    NotShadowCaster,
+                    layer.clone(),
+                )
+            });
+            let mut entities = vec![block_crowd, full_building];
+            entities.extend(under.map(|p| commands.spawn(p).id()));
+            entities.extend(submerged.map(|part| commands.spawn(part).id()));
+            entities
+        }
+        _ => {
+            #[cfg(any(test, all(feature = "webgl", target_arch = "wasm32")))]
+            {
+                let boulder_mesh = secondary
+                    .boulder_mesh
+                    .as_ref()
+                    .expect("batch 0 spawns before batch 3");
+                let uv_mesh = stand_in(Mesh::from(Cuboid::from_length(1.0)));
+                let tar_mesh = stand_in(crate::landmarks::surface::road_mesh(Mesh::from(
+                    Cuboid::from_length(1.0),
+                )));
+                spawn_standard_warmup(
+                    commands,
+                    images,
+                    (standard_m, surface_m),
+                    boulder_mesh,
+                    &uv_mesh,
+                    &tar_mesh,
+                    &layer,
+                )
+                .to_vec()
+            }
+            #[cfg(not(any(test, all(feature = "webgl", target_arch = "wasm32"))))]
+            {
+                let _ = (standard_m, surface_m);
+                Vec::new()
+            }
+        }
+    }
 }
 
 /// Stand-ins for Bevy's `StandardMaterial` pipelines used in regions (landmarks, ground roads,
@@ -905,43 +1050,119 @@ mod tests {
         use WarmupPhase as P;
         let interactive = S::Interactive { first_frame: 9 };
         let failed = S::Failed("no adapter".into());
-        let act = |status: &S, phase, done, clean| warmup_action(status, phase, done, clean);
+        let act = |status: &S, phase, done, clean, ground_done, secondary_done| {
+            warmup_action(status, phase, done, clean, ground_done, secondary_done)
+        };
         // Starts only behind the loading screen, and only once.
-        assert_eq!(act(&S::LoadingData, None, false, 0), A::Start);
-        assert_eq!(act(&S::PreparingGpu, None, false, 0), A::Start);
-        assert_eq!(act(&S::PreparingGpu, None, true, 0), A::Wait);
-        assert_eq!(act(&interactive, None, false, 9), A::Wait);
-        assert_eq!(act(&interactive, None, true, 9), A::Wait);
+        assert_eq!(act(&S::LoadingData, None, false, 0, false, false), A::Start);
+        assert_eq!(
+            act(&S::PreparingGpu, None, false, 0, false, false),
+            A::Start
+        );
+        assert_eq!(act(&S::PreparingGpu, None, true, 0, false, false), A::Wait);
+        assert_eq!(act(&interactive, None, false, 9, false, false), A::Wait);
+        assert_eq!(act(&interactive, None, true, 9, false, false), A::Wait);
         // The main pass holds behind the loading screen.
         assert_eq!(
-            act(&S::PreparingGpu, Some(P::MainPass), false, 9),
+            act(&S::PreparingGpu, Some(P::MainPass), false, 9, false, false),
             A::Phase(P::MainPass)
         );
-        // Shadows once the globe is interactive, never on a failed one.
+        // Ground phase once the globe is interactive (unless skipped), never on a failed one.
         assert_eq!(
-            act(&interactive, Some(P::MainPass), false, 9),
+            act(&interactive, Some(P::MainPass), false, 9, false, false),
+            A::Phase(P::Ground { frames: 0 })
+        );
+        assert_eq!(
+            act(&interactive, Some(P::MainPass), false, 9, true, false),
             A::Phase(P::Shadows { frames: 0 })
         );
         assert_eq!(
-            act(&failed, Some(P::MainPass), false, 9),
+            act(&failed, Some(P::MainPass), false, 9, false, false),
             A::Phase(P::Retiring { frames: 0 })
         );
-        // The shadow phase waits for its pipelines: a few frames, then a clean probe.
+        // The ground phase holds until ground_done or GROUND_MAX_FRAMES, or retires on failure.
         assert_eq!(
-            act(&interactive, Some(P::Shadows { frames: 0 }), false, 99),
+            act(
+                &interactive,
+                Some(P::Ground { frames: 0 }),
+                false,
+                99,
+                false,
+                false
+            ),
+            A::Phase(P::Ground { frames: 1 })
+        );
+        assert_eq!(
+            act(
+                &interactive,
+                Some(P::Ground { frames: 3 }),
+                false,
+                99,
+                true,
+                false
+            ),
+            A::Phase(P::Shadows { frames: 0 })
+        );
+        assert_eq!(
+            act(
+                &interactive,
+                Some(P::Ground {
+                    frames: GROUND_MAX_FRAMES
+                }),
+                false,
+                0,
+                false,
+                false
+            ),
+            A::Phase(P::Shadows { frames: 0 })
+        );
+        assert_eq!(
+            act(
+                &failed,
+                Some(P::Ground { frames: 1 }),
+                false,
+                0,
+                false,
+                false
+            ),
+            A::Phase(P::Retiring { frames: 0 })
+        );
+        // The shadow phase waits for its secondary batches, minimum frames, and a clean probe.
+        assert_eq!(
+            act(
+                &interactive,
+                Some(P::Shadows { frames: 0 }),
+                false,
+                99,
+                true,
+                true
+            ),
             A::Phase(P::Shadows { frames: 1 })
         );
         let late = P::Shadows {
             frames: SHADOW_MIN_FRAMES,
         };
         assert_eq!(
-            act(&interactive, Some(late), false, CLEAN_FRAMES - 1),
+            act(
+                &interactive,
+                Some(late),
+                false,
+                CLEAN_FRAMES - 1,
+                true,
+                true
+            ),
             A::Phase(P::Shadows {
                 frames: SHADOW_MIN_FRAMES + 1
             })
         );
         assert_eq!(
-            act(&interactive, Some(late), false, CLEAN_FRAMES),
+            act(&interactive, Some(late), false, CLEAN_FRAMES, true, false),
+            A::Phase(P::Shadows {
+                frames: SHADOW_MIN_FRAMES + 1
+            })
+        );
+        assert_eq!(
+            act(&interactive, Some(late), false, CLEAN_FRAMES, true, true),
             A::Phase(P::Retiring { frames: 0 })
         );
         // ...but not forever.
@@ -949,12 +1170,19 @@ mod tests {
             frames: SHADOW_MAX_FRAMES,
         };
         assert_eq!(
-            act(&interactive, Some(stuck), false, 0),
+            act(&interactive, Some(stuck), false, 0, true, false),
             A::Phase(P::Retiring { frames: 0 })
         );
         // Retiring: a few frames with everything off, then despawned.
         assert_eq!(
-            act(&interactive, Some(P::Retiring { frames: 0 }), false, 0),
+            act(
+                &interactive,
+                Some(P::Retiring { frames: 0 }),
+                false,
+                0,
+                true,
+                true
+            ),
             A::Phase(P::Retiring { frames: 1 })
         );
         assert_eq!(
@@ -964,7 +1192,9 @@ mod tests {
                     frames: RETIRE_FRAMES
                 }),
                 false,
-                0
+                0,
+                true,
+                true
             ),
             A::Despawn
         );
@@ -990,6 +1220,22 @@ mod tests {
             .init_asset::<SurfaceMaterial>()
             .add_plugins(RegionWarmupPlugin);
         app
+    }
+
+    fn advance_to_shadows(app: &mut App) {
+        for _ in 0..=GROUND_LINE_FRAMES + 4 {
+            if matches!(
+                app.world().resource::<RegionWarmup>().phase,
+                WarmupPhase::Shadows { .. }
+            ) {
+                return;
+            }
+            app.update();
+        }
+        panic!(
+            "warm-up did not reach Shadows phase; stuck at {:?}",
+            app.world().resource::<RegionWarmup>().phase
+        );
     }
 
     fn asset_counts(app: &App) -> [usize; 15] {
@@ -1046,6 +1292,7 @@ mod tests {
                 GlobeRenderStatus::Interactive { first_frame: 1 };
             app.update();
             let ground = app.world().contains_resource::<GroundWarmUp>();
+            advance_to_shadows(&mut app);
             let meshes = app.world().resource::<Assets<Mesh>>();
             let counts = meshes.iter().map(|(_, mesh)| {
                 assert!(mesh.count_vertices() > 0);
@@ -1122,8 +1369,25 @@ mod tests {
                     .shadow_maps_enabled,
             )
         };
-        // Shadows on for the shadow pass's pipelines (no render probe here: always clean),
-        // and secondary stand-ins spawn now that the globe is interactive.
+        // First, the ground phase runs alone with shadows still off.
+        app.update();
+        assert_eq!(
+            parts(&app),
+            (WarmupPhase::Ground { frames: 0 }, true, false)
+        );
+        assert_eq!(app.world().resource::<RegionWarmup>().entities.len(), 8);
+        // The ground's shader waits until its line has been on the screen.
+        let due = |app: &App| app.world().resource::<GroundWarmUp>().due;
+        assert!(!due(&app));
+        for frame in 1..=GROUND_LINE_FRAMES {
+            app.update();
+            assert_eq!(
+                parts(&app),
+                (WarmupPhase::Ground { frames: frame }, true, false)
+            );
+            assert_eq!(due(&app), frame >= GROUND_LINE_FRAMES);
+        }
+        // Then GroundWarmUp clears and Shadows starts with shadows on and secondary stand-ins.
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
         assert_eq!(entities.len(), 30);
@@ -1131,16 +1395,13 @@ mod tests {
             asset_counts(&app),
             [17, 12, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4, 2, 4, 2]
         );
+        assert!(!app.world().contains_resource::<GroundWarmUp>());
         assert_eq!(
             parts(&app),
             (WarmupPhase::Shadows { frames: 0 }, true, true)
         );
-        // The ground's shader waits until its line has been on the screen.
-        let due = |app: &App| app.world().resource::<GroundWarmUp>().due;
-        assert!(!due(&app));
-        for frame in 1..=SHADOW_MIN_FRAMES + 1 {
+        for _ in 1..=SHADOW_MIN_FRAMES + 1 {
             app.update();
-            assert_eq!(due(&app), frame >= GROUND_LINE_FRAMES);
         }
         // Then the camera stops and the shadows go off, the entities still there.
         assert_eq!(
@@ -1167,6 +1428,105 @@ mod tests {
         assert!(app.world().get_resource::<RegionWarmup>().is_none());
     }
 
+    #[test]
+    fn ground_warmup_waits_for_first_draw_before_spawning_secondary_stand_ins() {
+        let mut app = warmup_app();
+        app.insert_resource(GroundFirstDrawInstalled);
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
+        app.update();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+            GlobeRenderStatus::Interactive { first_frame: 1 };
+        app.update();
+        assert_eq!(
+            app.world().resource::<RegionWarmup>().phase,
+            WarmupPhase::Ground { frames: 0 }
+        );
+        for _ in 0..GROUND_LINE_FRAMES + 5 {
+            app.update();
+        }
+        let warmup = app.world().resource::<RegionWarmup>();
+        assert!(matches!(warmup.phase, WarmupPhase::Ground { .. }));
+        assert_eq!(warmup.entities.len(), 8);
+        assert!(
+            !app.world()
+                .get::<DirectionalLight>(warmup.sun)
+                .unwrap()
+                .shadow_maps_enabled
+        );
+        let ground = app.world().resource::<GroundWarmUp>();
+        assert!(ground.due);
+        ground
+            .drawn
+            .store(true, std::sync::atomic::Ordering::Release);
+
+        app.update();
+        let warmup = app.world().resource::<RegionWarmup>();
+        assert_eq!(warmup.phase, WarmupPhase::Shadows { frames: 0 });
+        assert_eq!(warmup.entities.len(), 30);
+        assert!(!app.world().contains_resource::<GroundWarmUp>());
+        assert!(
+            app.world()
+                .get::<DirectionalLight>(warmup.sun)
+                .unwrap()
+                .shadow_maps_enabled
+        );
+    }
+
+    #[test]
+    fn staggered_secondary_warmup_spawns_batches_across_frames_and_retires_cleanly() {
+        let mut app = warmup_app();
+        app.insert_resource(GlobeRenderStatus::PreparingGpu);
+        app.update();
+        app.world_mut()
+            .resource_mut::<RegionWarmup>()
+            .secondary
+            .as_mut()
+            .unwrap()
+            .stagger = true;
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+            GlobeRenderStatus::Interactive { first_frame: 1 };
+        advance_to_shadows(&mut app);
+
+        let expected = [13, 17, 24, 30];
+        let count = |app: &App| app.world().resource::<RegionWarmup>().entities.len();
+        assert_eq!(count(&app), expected[0]);
+        for &target in &expected[1..] {
+            for _ in 1..SECONDARY_BATCH_GAP_FRAMES {
+                app.update();
+                assert!(count(&app) < target);
+            }
+            app.update();
+            assert_eq!(count(&app), target);
+        }
+        let last_frame = app.world().resource::<RegionWarmup>().last_secondary_frame;
+        assert_eq!(
+            last_frame,
+            (expected.len() as u32 - 1) * SECONDARY_BATCH_GAP_FRAMES
+        );
+        for step in 1..=SHADOW_MIN_FRAMES {
+            app.update();
+            assert_eq!(
+                app.world().resource::<RegionWarmup>().phase,
+                WarmupPhase::Shadows {
+                    frames: last_frame + step
+                }
+            );
+        }
+        app.update();
+        assert_eq!(
+            app.world().resource::<RegionWarmup>().phase,
+            WarmupPhase::Retiring { frames: 0 }
+        );
+        for _ in 0..RETIRE_FRAMES + 4 {
+            app.update();
+        }
+        assert!(app.world().get_resource::<RegionWarmup>().is_none());
+        assert!(!app.world().contains_resource::<GroundWarmUp>());
+        let mut left = [0; 15];
+        left[0] = 2;
+        assert_eq!(asset_counts(&app), left);
+    }
+
     /// The region camera draws the dragonfly too: its body (opaque) and wings (blended) must
     /// not compile on the first region frame (final review).
     #[test]
@@ -1176,7 +1536,7 @@ mod tests {
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };
-        app.update();
+        advance_to_shadows(&mut app);
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
         let world = app.world_mut();
         let mut flies = world.query::<(Entity, &Mesh3d, &MeshMaterial3d<DragonflyMaterial>)>();
@@ -1255,7 +1615,7 @@ mod tests {
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };
-        app.update();
+        advance_to_shadows(&mut app);
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
         let world = app.world_mut();
         let mut rocks = world.query::<(
@@ -1357,7 +1717,7 @@ mod tests {
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };
-        app.update();
+        advance_to_shadows(&mut app);
         let warmup = app.world().resource::<RegionWarmup>();
         let (entities, camera) = (warmup.entities.clone(), warmup.camera);
         let world = app.world_mut();
@@ -1444,7 +1804,7 @@ mod tests {
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };
-        app.update();
+        advance_to_shadows(&mut app);
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
         let world = app.world_mut();
         let mut crowds = world.query_filtered::<(
@@ -1488,7 +1848,7 @@ mod tests {
         app.update();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 1 };
-        app.update();
+        advance_to_shadows(&mut app);
         let world = app.world_mut();
         let mut settlements = world.query::<(
             &MeshMaterial3d<SettlementMaterial>,

@@ -1,6 +1,6 @@
 //! The generation digest (combined with the core pins by `generation_digest`): a fingerprint of the generation's sources,
-//! the core's, the shell's region and hydrology jobs, the shipped data and the lock file. A
-//! saved flight keeps its camera only while the digest matches.
+//! the core's, the shipped data and the lock file. A saved flight keeps its camera only while the
+//! digest matches.
 
 #[path = "src/generation_data.rs"]
 mod generation_data;
@@ -11,7 +11,8 @@ mod sha256;
 
 use std::path::Path;
 
-// Hash names and contents in canonical order. Directory watches include additions and deletions.
+// Hash names and contents in canonical order. Directory watches include additions and deletions;
+// file watches cover in-place edits inside subdirectories.
 // A conservative revision is appropriate here: a false mismatch only releases a saved camera.
 // `pinned` files are kept in Time Fly Data and may not be here: `generation_digest` counts the
 // tables among them by their pins, and generation doesn't read the rest.
@@ -22,6 +23,7 @@ fn fingerprint(path: &Path, pinned: &[String], entries: &mut Vec<u8>) {
         return;
     }
     if path.is_dir() {
+        println!("cargo::rerun-if-changed={}", path.display());
         let mut children: Vec<_> = path
             .read_dir()
             .unwrap()
@@ -32,6 +34,7 @@ fn fingerprint(path: &Path, pinned: &[String], entries: &mut Vec<u8>) {
             fingerprint(&child, pinned, entries);
         }
     } else if path.extension().is_some_and(|ext| ext != "md") {
+        println!("cargo::rerun-if-changed={}", path.display());
         for component in path.components() {
             entries.extend(component.as_os_str().to_str().unwrap().as_bytes());
             entries.push(b'/');
@@ -61,8 +64,6 @@ fn main() {
     for path in [
         "src",
         "../timefly_core/src",
-        "../timefly_shell/src/region/generate.rs",
-        "../timefly_shell/src/hydro/job.rs",
         "../../data/culture",
         "../../data/terrain",
         "../../data/hydrology",
@@ -71,7 +72,6 @@ fn main() {
         "../../data/aviation",
         "../../data/landuse",
         "../../data/ecology",
-        "../timefly/assets/landmarks",
         "../../Cargo.lock",
     ] {
         println!("cargo::rerun-if-changed={path}");

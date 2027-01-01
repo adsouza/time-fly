@@ -71,6 +71,7 @@ use timefly_core::region::biome::{
 use timefly_core::region::coarse::{CoarseField, KeyKind, LatticeKey};
 use timefly_core::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use timefly_core::region::glaciers::{self, GlacierIce};
+use timefly_core::region::ice_shelves;
 use timefly_core::region::tiles::SourceLevel;
 use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::vegetation::continent::{Continent, continent_of_key};
@@ -1855,6 +1856,12 @@ impl<F: CoarseField> Sampler<'_, F> {
         } else {
             h0
         };
+        let (h0, below_sea) = if h0 < ice_shelves::TOP_M && self.lost_shelf(dir, coarse.kind) {
+            coarse.ice = 1.0;
+            (ice_shelves::TOP_M, false)
+        } else {
+            (h0, below_sea)
+        };
         let stamp = if coarse.kind == KeyKind::Geographic && coarse.ice < 0.5 {
             timefly_core::region::volcano::stamp(
                 dir,
@@ -1876,6 +1883,12 @@ impl<F: CoarseField> Sampler<'_, F> {
             stamp,
             glacier,
         }
+    }
+
+    /// Whether an ice shelf that has since broken up floats at `dir`: the DEM has the sea there.
+    fn lost_shelf(&self, dir: RenderDir, kind: KeyKind) -> bool {
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        kind == KeyKind::Geographic && ice_shelves::stood(self.snapshot, lat, lon)
     }
 
     /// The mapped glacier's ice at `dir`: none on a deep age's own plates, nor on a volcano whose

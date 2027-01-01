@@ -127,6 +127,10 @@ pub(super) struct SupportNode {
     kind: KeyKind,
 }
 
+/// Bound on cached support nodes per field so long sessions across a bracket cannot grow memory
+/// without limit. Values are pure functions of their index, so clearing never changes a result.
+const MAX_SUPPORT_NODES: usize = 65_536;
+
 /// The support nodes computed so far, shared by clones of the field. Values are pure functions
 /// of their index, so the cache never changes a result.
 #[derive(Default)]
@@ -272,10 +276,14 @@ impl<'a> DeepField<'a> {
             return node;
         }
         let node = self.compute_support(face, col, row);
-        match self.support.0.write() {
-            Ok(mut map) => map.insert(key, node),
-            Err(poisoned) => poisoned.into_inner().insert(key, node),
+        let mut map = match self.support.0.write() {
+            Ok(map) => map,
+            Err(poisoned) => poisoned.into_inner(),
         };
+        if map.len() >= MAX_SUPPORT_NODES && !map.contains_key(&key) {
+            map.clear();
+        }
+        map.insert(key, node);
         node
     }
 
