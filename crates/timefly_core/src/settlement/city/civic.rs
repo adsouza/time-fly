@@ -158,6 +158,11 @@ impl Ground {
         matches!(self.marks, Some(Marks::Ball(_)))
     }
 
+    /// Whether it is a soccer field.
+    pub fn is_soccer_field(&self) -> bool {
+        matches!(self.marks, Some(Marks::Soccer))
+    }
+
     /// The same ground carried to another frame: its centre at `centre`, turned by `turn` more.
     pub fn moved(&self, centre: [f64; 2], turn: f64) -> Ground {
         Ground {

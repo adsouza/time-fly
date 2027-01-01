@@ -79,6 +79,8 @@ pub const MAPPED_PLAYGROUND_REACH_M: f64 = 200_000.0;
 pub const MAPPED_PLAYGROUND_CORE: f64 = 0.6;
 /// Two ball fields whose plates are nearer (m) are the same one.
 const DIAMONDS_APART_M: f64 = 12.0;
+/// Two soccer pitches whose centres are nearer (m) are the same one.
+const PITCHES_APART_M: f64 = 12.0;
 
 /// How near (m) a seated building's centre stands to where its layout laid it, for its
 /// grounds to count it as seated ([`TileJob::seat_grounds`]).
@@ -435,6 +437,8 @@ pub struct TileLayout {
     pub courts: Vec<crate::courts::PlacedCourts>,
     /// Its ball fields, mapped and of its schools ([`crate::baseball`]).
     pub diamonds: Vec<crate::baseball::Diamond>,
+    /// Its soccer fields, mapped and of its schools ([`crate::soccer`]).
+    pub pitches: Vec<crate::soccer::Pitch>,
     /// The advertisements round Times Square ([`crate::billboards`]).
     pub billboards: Vec<crate::billboards::Billboard>,
     /// Scattered onshore oilfield pads inside this tile ([`crate::oilfields`]).
@@ -746,6 +750,7 @@ pub struct TileJob {
     mapped_grounds: Vec<Ground>,
     courts: Vec<crate::courts::PlacedCourts>,
     diamonds: Vec<crate::baseball::Diamond>,
+    pitches: Vec<crate::soccer::Pitch>,
     billboards: Vec<crate::billboards::Billboard>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
@@ -1422,6 +1427,7 @@ impl TileJob {
             mapped_grounds: Vec::new(),
             courts: Vec::new(),
             diamonds: Vec::new(),
+            pitches: Vec::new(),
             billboards: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
@@ -2284,6 +2290,11 @@ impl TileJob {
         for g in kept.iter().filter(|g| g.is_ball_field()) {
             if let Some(rect) = region(g.rect) {
                 self.lay_diamond(&g.moved(rect.centre, seat.carry.turn));
+            }
+        }
+        for g in kept.iter().filter(|g| g.is_soccer_field()) {
+            if let Some(rect) = region(g.rect) {
+                self.lay_pitch(&g.moved(rect.centre, seat.carry.turn));
             }
         }
         self.sites[seat.index].1.grounds = kept;
@@ -3342,6 +3353,7 @@ impl TileJob {
             self.mapped_grounds.push(*g);
             self.stand_courts(source, g, &core);
             self.lay_diamond(g);
+            self.lay_pitch(g);
             // A city core's plaza (a mapped car park, `mapped_grounds::Kind::Plaza`) has its
             // trees and benches, unless a mapped building stands on it (a multi-storey car park).
             if g.surface == timefly_core::settlement::city::Surface::Plaza
@@ -3375,6 +3387,23 @@ impl TileJob {
             |d: &crate::baseball::Diamond| d.home.distance(diamond.home) < DIAMONDS_APART_M;
         if !self.survey.blocks.overlaps_outline(&middle) && !self.diamonds.iter().any(double) {
             self.diamonds.push(diamond);
+        }
+    }
+
+    /// Keeps `g` as a soccer field to play on, if it is one, unless a building of the survey
+    /// stands on its middle or it is another's double.
+    fn lay_pitch(&mut self, g: &Ground) {
+        let Some(pitch) = crate::soccer::Pitch::new(g) else {
+            return;
+        };
+        let middle = OrientedRect {
+            half: g.rect.half.map(|h| h * MAPPED_PLAYGROUND_CORE),
+            ..g.rect
+        };
+        let centre = pitch.centre();
+        let double = |p: &crate::soccer::Pitch| p.centre().distance(centre) < PITCHES_APART_M;
+        if !self.survey.blocks.overlaps_outline(&middle) && !self.pitches.iter().any(double) {
+            self.pitches.push(pitch);
         }
     }
 
@@ -3672,6 +3701,7 @@ impl TileJob {
             mapped_grounds: self.mapped_grounds,
             courts: self.courts,
             diamonds: self.diamonds,
+            pitches: self.pitches,
             billboards: self.billboards,
             oil_pads: self.oil_pads,
         }
@@ -5092,6 +5122,31 @@ mod stream_tests {
             job.diamonds,
             [crate::baseball::Diamond::new(&open).unwrap()]
         );
+    }
+
+    /// A mapped soccer field is kept once unless a building covers its middle.
+    #[test]
+    fn a_soccer_pitch_is_kept_unless_covered_or_doubled() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let field = |x: f64| Ground {
+            rect: OrientedRect {
+                centre: [x, 1_000.],
+                half: [52.5, 34.],
+                yaw: 0.25,
+            },
+            surface: timefly_core::settlement::city::Surface::Pitch,
+            verge_m: 0.,
+            marks: Some(Marks::Soccer),
+        };
+        let (open, again, covered) = (field(1_000.), field(1_005.), field(1_200.));
+        let all = vec![open, again, covered];
+        assert!(source.mapped_grounds.set(all.clone()).is_ok());
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        let hall = covered.rect.corners().map(DVec2::from);
+        Arc::make_mut(&mut job.survey.blocks).insert_outline(&hall);
+        job.seat_mapped_grounds(&source);
+        assert_eq!(job.mapped_grounds, all);
+        assert_eq!(job.pitches, [crate::soccer::Pitch::new(&open).unwrap()]);
     }
 
     /// A pool stands where its ground is dug out, also with a building over its edge.
