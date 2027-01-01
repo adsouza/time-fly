@@ -254601,6 +254601,731 @@
           ]
         }
       ]
+    },
+    {
+      "id": "jozani",
+      "outside_city": true,
+      "rank": 2593,
+      "group": "jozani",
+      "name": "Jozani Forest",
+      "category": "Natural landmarks",
+      "anchor": [
+        -6.2714,
+        39.4186
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "jozani",
+            "phase": "leopard"
+          },
+          "caption": "there's a leopard, over there, behind the monkeys. People say a witch is looking after it. They say that about everybody who's got a leopard",
+          "top_m": 18.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zanzibar_leopard (when one was last seen, and the witches)",
+            "https://www.nwf.org/Home/Magazines/National-Wildlife/2005/Zanzibars-Red-Daredevil (the charcoal, the leaves, the poison, the cape, the thumbs and how many there are)",
+            "Builder's estimates: who's in the clearing; the year"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jozani",
+            "phase": "charcoal"
+          },
+          "caption": "nobody's seen the leopard for a bit. The monkeys have got black faces and white hair and no thumbs. They eat charcoal. It's for their stomachs, after the mango leaves, and they take it off people's fires",
+          "top_m": 18.3,
+          "sources": [
+            "https://www.nwf.org/Home/Magazines/National-Wildlife/2005/Zanzibars-Red-Daredevil (the charcoal, the leaves, the poison, the cape, the thumbs and how many there are)",
+            "https://en.wikipedia.org/wiki/Zanzibar_leopard (when one was last seen, and the witches)",
+            "https://en.wikipedia.org/wiki/Jozani_Chwaka_Bay_National_Park (the park of 2004)",
+            "Builder's estimates: the charcoal heap's place; the sign; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amani",
+      "outside_city": true,
+      "rank": 2594,
+      "group": "amani",
+      "name": "Amani",
+      "category": "Natural landmarks",
+      "anchor": [
+        -5.1006,
+        38.6335
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          234,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1892,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "amani",
+            "phase": "violet"
+          },
+          "caption": "there's a Baron with his face in a rock. He's found a small purple flower, and he's sending it home to his father. In a hundred years it'll be on everybody's windowsill and nobody'll know his name. It's Walter",
+          "top_m": 31.9,
+          "sources": [
+            "https://altezzatravel.com/articles/amani-nature-forest-reserve (the violet and the Baron who found it, the library, the tea, and the name)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the rock, the tent; that it was for his father is the usual story, and isn't on this page; the year"
+          ]
+        },
+        {
+          "from": 1902,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amani",
+            "phase": "garden"
+          },
+          "caption": "they've built a place for looking at plants. They tried all the plants there are, in rows. Then they tried tea. Amani means peace, and it's very quiet, except for the frogs",
+          "top_m": 31.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amani_Nature_Reserve (the institute of 1902)",
+            "https://altezzatravel.com/articles/amani-nature-forest-reserve (the violet and the Baron who found it, the library, the tea, and the name)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the house's look; where the rows are; the frogs' noise"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bagamoyo-caravanserai",
+      "outside_city": true,
+      "rank": 2595,
+      "group": "bagamoyo-caravanserai",
+      "name": "The Caravanserai, Bagamoyo",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -6.44456,
+        38.90635
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1860,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bagamoyo-caravanserai",
+            "phase": "loads"
+          },
+          "caption": "it's the last stop. They've walked from the big lake, for months, with a tusk each, and they can smell the sea. Some of them are singing. Some of them are tied together, and they're not being let go",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bagamoyo_Historic_Town (the caravanserai's yard and its four wings, the ten shelters, the half rupee, the five thousand porters, the loads, and the sign that's wrong)",
+            "https://en.wikipedia.org/wiki/Bagamoyo (the name, and the end of the trade in 1873)",
+            "Builder's estimates: the huts and who's sitting where; the singing; the year"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bagamoyo-caravanserai",
+            "phase": "tax"
+          },
+          "caption": "there's a house for them now, with a yard, and ten long roofs, because there can be five thousand people. It's half a rupee to stay. You've carried seventy pounds across Africa, and there's a man at the gate who wants change",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bagamoyo_Historic_Town (the caravanserai's yard and its four wings, the ten shelters, the half rupee, the five thousand porters, the loads, and the sign that's wrong)",
+            "Builder's estimates: where the ten roofs stood; the building's year isn't known"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bagamoyo-caravanserai",
+            "phase": "still"
+          },
+          "caption": "there's a sign that says who built it and when. People who've looked it up say the sign's wrong. It's still up. It's a nice sign",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bagamoyo_Historic_Town (the caravanserai's yard and its four wings, the ten shelters, the half rupee, the five thousand porters, the loads, and the sign that's wrong)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the roof's colour; the sign's place; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tendaguru",
+      "outside_city": true,
+      "rank": 2596,
+      "group": "tendaguru",
+      "name": "Tendaguru",
+      "category": "Natural landmarks",
+      "anchor": [
+        -9.7,
+        39.2
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          246,
+          214
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1906,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tendaguru",
+            "phase": "bones"
+          },
+          "caption": "a man was looking for something else and he fell over a leg. It was bigger than him. He's told everybody it's a dinosaur, and the people who live here have been very polite, because they'd noticed it",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tendaguru_Formation (the years of each dig, and the animals)",
+            "https://dailynews.co.tz/did-you-know-how-bones-of-dinosaurs-of-tendaguru-were-ferried-to-germany/ (the workers, the carriers, the walk to Lindi and the loads)",
+            "Builder's estimates: the falling over; what people knew; where the bones lay"
+          ]
+        },
+        {
+          "from": 1909,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tendaguru",
+            "phase": "dig"
+          },
+          "caption": "five hundred people are digging it up. Then somebody has to carry it to the boat, and it's four days' walk, and it's two hundred and fifty tons. They put it on their heads. It's in Berlin now, with its head on",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tendaguru_Formation (the years of each dig, and the animals)",
+            "https://dailynews.co.tz/did-you-know-how-bones-of-dinosaurs-of-tendaguru-were-ferried-to-germany/ (the workers, the carriers, the walk to Lindi and the loads)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the pits' places and sizes; the roofs over them"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tendaguru",
+            "phase": "left"
+          },
+          "caption": "they've all gone home. The holes have got grass in. There are still bones down there, and nobody's told them it's finished",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tendaguru_Formation (the years of each dig, and the animals)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how the pits look; that bones are left is a guess from the later digs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moulay-idriss",
+      "outside_city": true,
+      "rank": 2597,
+      "group": "moulay-idriss",
+      "name": "Moulay Idriss Zerhoun",
+      "category": "Religious buildings",
+      "anchor": [
+        34.0545,
+        -5.5226
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          134
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 791,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "moulay-idriss",
+            "phase": "tomb"
+          },
+          "caption": "Idris has died, and he was only here for three years. People say somebody sent him something to sniff. They've put him on the hill, where he can see everybody, and everybody's moved in next to him",
+          "top_m": 12.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moulay_Idriss_Zerhoun (791, the rebuilding of 1719 to 1721, the green roof, the minaret, and who may go in)",
+            "Builder's estimates: the first tomb's look; the houses; what he died of is the old story"
+          ]
+        },
+        {
+          "from": 1721,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moulay-idriss",
+            "phase": "town"
+          },
+          "caption": "the sultan's built it again, with a green hat on. There's a bar across the door, and if you're not a Muslim that's as far as you go. Until 2005 you couldn't stay the night either. You had to be sleepy somewhere else",
+          "top_m": 29.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moulay_Idriss_Zerhoun (791, the rebuilding of 1719 to 1721, the green roof, the minaret, and who may go in)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the roofs' plan; the town's houses; the minaret is drawn square, and the town also has a round one of 1939; the bar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taza-mosque",
+      "outside_city": true,
+      "rank": 2598,
+      "group": "taza-mosque",
+      "name": "The Great Mosque of Taza",
+      "category": "Religious buildings",
+      "anchor": [
+        34.21263,
+        -4.01868
+      ],
+      "yaw_deg": 65,
+      "footprint": {
+        "rect": [
+          130,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1142,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "taza-mosque",
+            "phase": "first"
+          },
+          "caption": "it's new. The tower's five times as tall as it's wide, and everyone's going to copy it, in Marrakesh, and in Seville, and in lots of places. They haven't said they're going to",
+          "top_m": 26.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Taza (1142, the enlargement of 1292, the minaret, the size, and the chandelier)",
+            "Builder's estimates: the first building's size; which corner the tower's on; the houses; who copied it"
+          ]
+        },
+        {
+          "from": 1292,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "taza-mosque",
+            "phase": "whole"
+          },
+          "caption": "they've made it longer, because of people. Inside there's a lamp with five hundred and fourteen lamps on it. It weighs three tons. Nobody sits underneath, or they do, and they think about it",
+          "top_m": 26.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Taza (1142, the enlargement of 1292, the minaret, the size, and the chandelier)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the domes' places and the yard's size; where people sit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tinmal-mosque",
+      "outside_city": true,
+      "rank": 2599,
+      "group": "tinmal-mosque",
+      "name": "The Mosque of Tinmal",
+      "category": "Religious buildings",
+      "anchor": [
+        30.98482,
+        -8.22839
+      ],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [
+          170,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1148,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tinmal-mosque",
+            "phase": "built"
+          },
+          "caption": "it's got walls like a castle, and it's a long way up. The tower's standing right on top of the special corner you pray at. It's fatter than it's tall. They look as if they'd run out, but they won't say",
+          "top_m": 16.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tinmel_Mosque (1148, the tower over the mihrab, the nine naves, the size, the repairs, and the earthquake)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the roofs and the points on the walls; the tower's first height"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tinmal-mosque",
+            "phase": "roofless"
+          },
+          "caption": "the roof's gone. All the arches are still here, with nothing to do. When you stand in the middle they line up, whichever way you turn round",
+          "top_m": 12.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tinmel_Mosque (1148, the tower over the mihrab, the nine naves, the size, the repairs, and the earthquake)",
+            "Builder's estimates: the year; how much had gone"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "tinmal-mosque",
+            "phase": "fallen"
+          },
+          "caption": "there was an earthquake, at night. They'd nearly finished mending it. They've picked up all the pieces and they're going to put it back, and they know where most of them go",
+          "top_m": 10.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tinmel_Mosque (1148, the tower over the mihrab, the nine naves, the size, the repairs, and the earthquake)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which walls stand, and the scaffold; that the pieces were kept, and how many they know"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lixus",
+      "outside_city": true,
+      "rank": 2600,
+      "group": "lixus",
+      "name": "Lixus",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.1978,
+        -6.111
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          234,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lixus",
+            "phase": "first"
+          },
+          "caption": "some people have sailed here from the other end of the sea. There's meant to be a tree with gold apples on it, and a dragon. Pliny came later and said the dragon was only the river, because it's wiggly. He didn't say about the apples",
+          "top_m": 22.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lixus_(ancient_city) (the Phoenicians, the Hesperides, and Pliny's dragon)",
+            "Builder's estimates: the houses, the ships and the shore; whether Pliny came himself"
+          ]
+        },
+        {
+          "from": 60,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lixus",
+            "phase": "vats"
+          },
+          "caption": "they're making fish sauce. You put in fish and salt and then you leave it in the sun till it stops being fish. There's a million litres of it. The town's on top of the hill, and I think that's why",
+          "top_m": 22.4,
+          "sources": [
+            "https://www.worldhistory.org/image/16804 (the vats, the years and the million litres)",
+            "https://en.wikipedia.org/wiki/Lixus_(ancient_city) (the Phoenicians, the Hesperides, and Pliny's dragon)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: where each tank is, how many are drawn, and the sheds; why the town's up there"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "lixus",
+            "phase": "quiet"
+          },
+          "caption": "the tanks are empty. The river's moved over a bit. A cow came and had a look in one, and then she went and stood somewhere else",
+          "top_m": 22.4,
+          "sources": [
+            "https://www.worldhistory.org/image/16804 (the vats, the years and the million litres)",
+            "https://en.wikipedia.org/wiki/Lixus_(ancient_city) (the Phoenicians, the Hesperides, and Pliny's dragon)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how high they stand; the river; the cows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "el-gour",
+      "outside_city": true,
+      "rank": 2601,
+      "group": "el-gour",
+      "name": "El Gour",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.85085,
+        -5.30948
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "el-gour",
+            "phase": "round"
+          },
+          "caption": "it's a grave, and it's forty metres across. It's round, so he can't be in the corner. There's a table at the side, and on the longest day the sun comes up exactly behind it",
+          "top_m": 10.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El_Gour,_Morocco (the size, the steps and the platform)",
+            "https://www.ancient-history-sites.com/sites/el-gour/ (the sunrise, and the height once and now)",
+            "Builder's estimates: the top's shape; who it's for isn't known; the people; the year"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "el-gour",
+            "phase": "worn"
+          },
+          "caption": "the top's come off and there's grass on. The sun still comes up in the right place. Nobody's told it that he's gone, or they have and it likes to be sure",
+          "top_m": 7.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El_Gour,_Morocco (the size, the steps and the platform)",
+            "https://www.ancient-history-sites.com/sites/el-gour/ (the sunrise, and the height once and now)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how it wore down, and when; the cows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taforalt",
+      "outside_city": true,
+      "rank": 2602,
+      "group": "taforalt",
+      "name": "The Cave of Pigeons, Taforalt",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.81383,
+        -2.40375
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -13000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "taforalt",
+            "phase": "camp"
+          },
+          "caption": "they've had snails again. They have acorns as well, and they're sticky, and everyone's got toothache. When you're big they take your front teeth out. They bury people at the back, close together, so nobody's on their own",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taforalt (the burials, the snails, the hearths, the teeth, and the years of each dig)",
+            "Builder's estimates: the cave's shape; the fires' places; why they're close together"
+          ]
+        },
+        {
+          "from": 1951,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "taforalt",
+            "phase": "dig"
+          },
+          "caption": "they've taken the floor up, very neatly, in squares. They found thirty-five people, or a hundred and eighty. It depends who's counting. They've got snails in boxes with labels on",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taforalt (the burials, the snails, the hearths, the teeth, and the years of each dig)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the squares, the tent and the boxes' labels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "akchour-bridge",
+      "outside_city": true,
+      "rank": 2603,
+      "group": "akchour-bridge",
+      "name": "God's Bridge, Akchour",
+      "category": "Natural landmarks",
+      "anchor": [
+        35.22838,
+        -5.17559
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          238,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "akchour-bridge",
+            "phase": "gorge"
+          },
+          "caption": "the river used to be up there. It went down and down, and it left a bit behind, and now it's a bridge. The monkeys use it. They didn't ask who it was for",
+          "top_m": 57.5,
+          "sources": [
+            "https://www.communesmaroc.com/en/ville/chefchaouen/spot/view/le-pont-de-dieu (the height, the river, and how it was made)",
+            "https://en.wikipedia.org/wiki/Talassemtane_National_Park (the park of 2004, the firs and the macaques)",
+            "Builder's estimates: the gorge's shape, the bridge's length; the year"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "akchour-bridge",
+            "phase": "walk"
+          },
+          "caption": "it's twenty-five metres up and everyone stops under it and looks. Somebody always says who built that, and somebody else says, well, it's on the sign",
+          "top_m": 57.5,
+          "sources": [
+            "https://www.communesmaroc.com/en/ville/chefchaouen/spot/view/le-pont-de-dieu (the height, the river, and how it was made)",
+            "https://en.wikipedia.org/wiki/Talassemtane_National_Park (the park of 2004, the firs and the macaques)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the path, the people and the sign; the year is the park's"
+          ]
+        }
+      ]
     }
   ]
 }

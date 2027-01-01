@@ -1873,6 +1873,12 @@ uMgungundlovu; Phoenix Settlement, Inanda; Lake Chad; Gombe Stream; Gorillas, Cr
 twelve are in one module. The models are in
 [`world/callers/`](../../crates/timefly_landmarks_africa/src/world/callers/mod.rs).
 
+**Woods, mosques and ruins of Tanzania and Morocco (ranks 2593 to 2603)** is the one hundred and sixth group: Jozani
+Forest; Amani; The Caravanserai, Bagamoyo; Tendaguru; Moulay Idriss Zerhoun; The Great Mosque of Taza; The Mosque of
+Tinmal; Lixus; El Gour; The Cave of Pigeons, Taforalt; and God's Bridge, Akchour. All eleven are in one module. The
+models are in
+[`world/stopovers/`](../../crates/timefly_landmarks_africa/src/world/stopovers/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

@@ -5725,6 +5725,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 3000 BCE, the tree, the sticks and who does what with them; the year; at 2000, the huts' look and place; the year is about right.
 
+### Jozani Forest (rank 2593)
+
+* Guesses and notes: at 3000 BCE, who's in the clearing; the year; at 1985, the charcoal heap's place; the sign; the year is about right.
+
+### Amani (rank 2594)
+
+* Guesses and notes: at 1892, the rock, the tent; that it was for his father is the usual story, and isn't on this page; the year; at 1902, the house's look; where the rows are; the frogs' noise.
+
+### The Caravanserai, Bagamoyo (rank 2595)
+
+* Guesses and notes: at 1860, the huts and who's sitting where; the singing; the year; at 1895, where the ten roofs stood; the building's year isn't known; at 1990, the roof's colour; the sign's place; the year.
+
+### Tendaguru (rank 2596)
+
+* Guesses and notes: at 1906, the falling over; what people knew; where the bones lay; at 1909, the pits' places and sizes; the roofs over them; at 1931, how the pits look; that bones are left is a guess from the later digs.
+
+### Moulay Idriss Zerhoun (rank 2597)
+
+* Guesses and notes: at 791 CE, the first tomb's look; the houses; what he died of is the old story; at 1721, the roofs' plan; the town's houses; the minaret is drawn square, and the town also has a round one of 1939; the bar.
+
+### The Great Mosque of Taza (rank 2598)
+
+* Guesses and notes: at 1142, the first building's size; which corner the tower's on; the houses; who copied it; at 1292, the domes' places and the yard's size; where people sit.
+
+### The Mosque of Tinmal (rank 2599)
+
+* Guesses and notes: at 1148, the roofs and the points on the walls; the tower's first height; at 1700, the year; how much had gone; at 2023, which walls stand, and the scaffold; that the pieces were kept, and how many they know.
+
+### Lixus (rank 2600)
+
+* Guesses and notes: at 700 BCE, the houses, the ships and the shore; whether Pliny came himself; at 60 CE, where each tank is, how many are drawn, and the sheds; why the town's up there; at 550 CE, how high they stand; the river; the cows.
+
+### El Gour (rank 2601)
+
+* Guesses and notes: at 300 BCE, the top's shape; who it's for isn't known; the people; the year; at 1000, how it wore down, and when; the cows.
+
+### The Cave of Pigeons, Taforalt (rank 2602)
+
+* Guesses and notes: at 13000 BCE, the cave's shape; the fires' places; why they're close together; at 1951, the squares, the tent and the boxes' labels.
+
+### God's Bridge, Akchour (rank 2603)
+
+* Guesses and notes: at 3000 BCE, the gorge's shape, the bridge's length; the year; at 2004, the path, the people and the sign; the year is the park's.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

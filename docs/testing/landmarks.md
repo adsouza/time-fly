@@ -1491,6 +1491,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2590 | Gombe Stream, -4.66958, 29.62333 | From 3000 BCE: chimpanzees at a termite hill by a lake. From 1960: two tents. From 1967: huts, and boxes of bananas. |
 | 2591 | Gorillas, Cross River, 6.28333, 9.23333 | From 3000 BCE: gorillas in beds of leaves on a wooded hill. From 2009: a line of them walking past a box on a tree. |
 | 2592 | Gashaka Gumti, 7.31, 11.58 | From 3000 BCE: chimpanzees at a hollow tree by a stream. From 2000: three huts, and people watching. |
+| 2593 | Jozani Forest, -6.2714, 39.4186 | From 3000 BCE: red monkeys with white hair in a clearing, and a leopard. From 1985: a dark heap of charcoal, and a yellow sign. |
+| 2594 | Amani, -5.1006, 38.6335 | From 1892: grey rocks with small purple flowers, and a tent. From 1902: a long white house with a balcony, and rows of plants. |
+| 2595 | The Caravanserai, Bagamoyo, -6.44456, 38.90635 | From 1860: people sitting with tusks, and a line tied together. From 1895: a square yard with red roofs and ten long thatched ones beside it. From 1990: only the yard, and a green sign. |
+| 2596 | Tendaguru, -9.7, 39.2 | From 1906: a few big bones and a tent. From 1909: four pink pits, and a line of people carrying parcels on their heads. From 1931: grassy hollows and trees. |
+| 2597 | Moulay Idriss Zerhoun, 34.0545, -5.5226 | From 791 CE: a small domed tomb on a slope. From 1721: a big white building with green roofs and a square tower, and white houses. |
+| 2598 | The Great Mosque of Taza, 34.21263, -4.01868 | From 1142: a mosque with green roofs and a tower behind. From 1292: a much longer one with two small domes. |
+| 2599 | The Mosque of Tinmal, 30.98482, -8.22839 | From 1148: a brown fort with a fat tower over the door. From 1700: white arches and no roof. From 2023: stumps and heaps, and a scaffold. |
+| 2600 | Lixus, 35.1978, -6.111 | From 700 BCE: seven houses, and two ships with horses' heads. From 60 CE: thirty square tanks and three red sheds. From 550 CE: tanks with grass in. |
+| 2601 | El Gour, 33.85085, -5.30948 | From 300 BCE: a round stepped mound with people round it. From 1000: the same, lower, with grass on top. |
+| 2602 | The Cave of Pigeons, Taforalt, 34.81383, -2.40375 | From 13000 BCE: a dark cave with fires and snail shells. From 1951: the floor in squares, a tent and boxes. |
+| 2603 | God's Bridge, Akchour, 35.22838, -5.17559 | From 3000 BCE: a rock arch high over a narrow river, with monkeys on it. From 2004: people on the path underneath. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

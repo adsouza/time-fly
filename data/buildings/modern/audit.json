@@ -43919,18 +43919,201 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-jozani": {
+      "first_pack": 5592,
+      "packs": 1,
+      "buildings": 3109,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 3097,
+        "ghsl_2018": 8,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-amani": {
+      "first_pack": 5593,
+      "packs": 1,
+      "buildings": 4224,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 4215,
+        "ghsl_2018": 9,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bagamoyo": {
+      "first_pack": 5594,
+      "packs": 2,
+      "buildings": 19706,
+      "heights": {
+        "reported": 0,
+        "floors": 26,
+        "open_buildings_2023": 19591,
+        "ghsl_2018": 77,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tendaguru": {
+      "first_pack": 5596,
+      "packs": 1,
+      "buildings": 99,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 99,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-taza": {
+      "first_pack": 5597,
+      "packs": 1,
+      "buildings": 8610,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6588,
+        "default": 2102
+      },
+      "street_fits": {
+        "large": 65,
+        "conflicts": 33,
+        "fitted": 25,
+        "wings": 106
+      }
+    },
+    "model-tinmal": {
+      "first_pack": 5598,
+      "packs": 1,
+      "buildings": 1950,
+      "heights": {
+        "reported": 0,
+        "floors": 43,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 891,
+        "default": 1016,
+        "podium": 5,
+        "part_height": 10,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 6
+      }
+    },
+    "model-larache": {
+      "first_pack": 5599,
+      "packs": 1,
+      "buildings": 11457,
+      "heights": {
+        "reported": 3,
+        "floors": 9,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10466,
+        "default": 1016
+      },
+      "street_fits": {
+        "large": 54,
+        "conflicts": 11,
+        "fitted": 8,
+        "wings": 45
+      }
+    },
+    "model-el-gour": {
+      "first_pack": 5600,
+      "packs": 1,
+      "buildings": 4063,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2429,
+        "default": 1634
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-taforalt": {
+      "first_pack": 5601,
+      "packs": 1,
+      "buildings": 1196,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 290,
+        "default": 912
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 9
+      }
+    },
+    "model-akchour": {
+      "first_pack": 5602,
+      "packs": 1,
+      "buildings": 747,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 18,
+        "default": 728
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 67481585,
-  "records": 68619332,
-  "bytes": 595998460,
+  "buildings": 67536746,
+  "records": 68674635,
+  "bytes": 596473411,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 390044,
-    "conflicts": 136269,
-    "fitted": 103643,
-    "wings": 483401
+    "large": 390184,
+    "conflicts": 136317,
+    "fitted": 103680,
+    "wings": 483567
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

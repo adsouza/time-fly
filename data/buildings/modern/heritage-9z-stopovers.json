@@ -1,0 +1,10 @@
+[{"id": "jozani", "center": [-6.2714, 39.4186], "half_width_m": 5000, "sheds": true, "models": ["jozani"]},
+ {"id": "amani", "center": [-5.1006, 38.6335], "half_width_m": 5000, "sheds": true, "models": ["amani"]},
+ {"id": "bagamoyo", "center": [-6.4446, 38.9064], "half_width_m": 5000, "sheds": true, "models": ["bagamoyo-caravanserai"]},
+ {"id": "tendaguru", "center": [-9.7, 39.2], "half_width_m": 5000, "sheds": true, "models": ["tendaguru"]},
+ {"id": "taza", "center": [34.2126, -4.0187], "half_width_m": 5000, "sheds": true, "models": ["taza-mosque"]},
+ {"id": "tinmal", "center": [30.9848, -8.2284], "half_width_m": 5000, "sheds": true, "models": ["tinmal-mosque"]},
+ {"id": "larache", "center": [35.1978, -6.111], "half_width_m": 5000, "sheds": true, "models": ["lixus"]},
+ {"id": "el-gour", "center": [33.8509, -5.3095], "half_width_m": 5000, "sheds": true, "models": ["el-gour"]},
+ {"id": "taforalt", "center": [34.8138, -2.4038], "half_width_m": 5000, "sheds": true, "models": ["taforalt"]},
+ {"id": "akchour", "center": [35.2284, -5.1756], "half_width_m": 5000, "sheds": true, "models": ["akchour-bridge"]}]

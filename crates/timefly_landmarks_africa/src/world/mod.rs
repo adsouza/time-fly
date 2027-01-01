@@ -43,6 +43,7 @@ mod royal_tombs;
 mod sands;
 mod savanna;
 mod stelae;
+mod stopovers;
 mod thebes;
 mod tides;
 mod zanj;
@@ -72,6 +73,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| rift::build(s, id))
         .or_else(|| lofty::build(s, id))
         .or_else(|| callers::build(s, id))
+        .or_else(|| stopovers::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))
