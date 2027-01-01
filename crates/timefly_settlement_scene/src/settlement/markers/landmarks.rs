@@ -337,11 +337,12 @@ mod tests {
                 "fariseu-aurochs",
                 "jebel-misma-camels",
                 "lascaux",
-                "qurta-aurochs"
+                "qurta-aurochs",
+                "shulgan-tash-cave"
             ]
         );
         // The panel of the Tsodilo Hills, painted about 900 CE, is the last to come.
-        for (age, count) in [(8_745., 11), (3_645., 26), (0., 33)] {
+        for (age, count) in [(8_745., 12), (3_645., 29), (0., 36)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }
