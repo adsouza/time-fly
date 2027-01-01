@@ -19,8 +19,10 @@ impl Checkpoint for () {
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(u8)]
 pub enum Step {
+    /// Downloading the world's tables: a web game's first region can be asked for before they are in.
+    World = 1,
     /// Loading the era's frames, climate and terrain tiles.
-    Maps = 1,
+    Maps,
     /// The era's continental pass: sampling its lattice.
     Continents,
     /// Straits and today's river courses.
@@ -48,7 +50,8 @@ pub enum Step {
 }
 
 impl Step {
-    pub const ALL: [Step; 13] = [
+    pub const ALL: [Step; 14] = [
+        Step::World,
         Step::Maps,
         Step::Continents,
         Step::Courses,
@@ -123,7 +126,7 @@ mod tests {
                 assert_eq!(Doing::from_code(last), Some(doing));
             }
         }
-        let first = Step::Maps as u32;
+        let first = Step::World as u32;
         for bad in [0, 1, first << 8 | 101, (last >> 8 | 0x80) << 8, u32::MAX] {
             assert_eq!(Doing::from_code(bad), None, "{bad}");
         }

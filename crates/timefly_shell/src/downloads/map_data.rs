@@ -282,6 +282,7 @@ impl MapData {
                 bytes: pin.bytes,
                 sha256: String::leak(pin.sha256.clone()),
                 data_repo: pin.data_repo,
+                for_globe: t.for_globe,
             }
         };
         Ok(Self {

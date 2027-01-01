@@ -3,7 +3,7 @@
 //! and names a part of the world that is arriving.
 
 use std::cell::{Cell, RefCell};
-use timefly_core::packed::{Table, fetched_tables};
+use timefly_core::packed::Table;
 
 /// How long a part's name stays, so that it can be read. The tables arrive together, a piece of
 /// one and then of another.
@@ -17,8 +17,9 @@ pub struct Shown {
     pub total: u64,
 }
 
-/// The bytes of each table that are here.
+/// The bytes of each of some tables that are here.
 pub struct Arrivals {
+    tables: Vec<&'static Table>,
     bytes: RefCell<Vec<u64>>,
     /// The part named, and since when.
     part: Cell<(&'static str, f64)>,
@@ -26,22 +27,20 @@ pub struct Arrivals {
     said: RefCell<Option<String>>,
 }
 
-impl Default for Arrivals {
-    fn default() -> Self {
-        let tables = fetched_tables();
+impl Arrivals {
+    pub fn of(tables: Vec<&'static Table>) -> Self {
         Self {
             bytes: RefCell::new(vec![0; tables.len()]),
             part: Cell::new((tables.first().map_or("", |t| part_of(t.path)), 0.)),
             said: RefCell::new(None),
+            tables,
         }
     }
-}
 
-impl Arrivals {
     /// The present try at `table` has `bytes` of it so far. Gives what to show if that changes
     /// the message: a page needn't be told of every piece.
     pub fn arrived(&self, table: &Table, bytes: u64, now_ms: f64) -> Option<Shown> {
-        let at = fetched_tables().iter().position(|t| t.path == table.path)?;
+        let at = self.tables.iter().position(|t| t.path == table.path)?;
         // Another deploy's table can be longer than this build's.
         self.bytes.borrow_mut()[at] = bytes.min(table.bytes);
         if bytes > 0 && now_ms - self.part.get().1 >= NAMED_FOR_MS {
@@ -64,9 +63,14 @@ impl Arrivals {
         shown
     }
 
+    /// The bytes that are here, of all the tables.
+    pub fn done(&self) -> u64 {
+        self.bytes.borrow().iter().sum()
+    }
+
     fn shown(&self) -> Shown {
-        let done = self.bytes.borrow().iter().sum();
-        let total = fetched_tables().iter().map(|t| t.bytes).sum();
+        let done = self.done();
+        let total = self.tables.iter().map(|t| t.bytes).sum();
         let mb = |bytes: u64| bytes as f64 / 1e6;
         let part = if done == total {
             "Checking it"
@@ -117,6 +121,11 @@ fn part_of(path: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::packed::fetched_tables;
+
+    fn all() -> Arrivals {
+        Arrivals::of(fetched_tables().iter().collect())
+    }
 
     fn table(path: &str) -> &'static Table {
         fetched_tables().iter().find(|t| t.path == path).unwrap()
@@ -139,7 +148,7 @@ mod tests {
 
     #[test]
     fn the_screen_hears_nothing_before_its_step_then_each_new_message_once() {
-        let arrivals = Arrivals::default();
+        let arrivals = all();
         let forests = table("vegetation/forests.bin");
         assert_eq!(arrivals.arrived(forests, 3_000_000, 0.), None);
         let first = arrivals.begin_showing();
@@ -156,7 +165,7 @@ mod tests {
 
     #[test]
     fn a_part_is_named_long_enough_to_read() {
-        let arrivals = Arrivals::default();
+        let arrivals = all();
         arrivals.begin_showing();
         let forests = table("vegetation/forests.bin");
         let grounds = table("buildings/modern/grounds.bin");
@@ -168,7 +177,7 @@ mod tests {
 
     #[test]
     fn a_new_try_counts_from_nothing_and_a_longer_table_as_whole() {
-        let arrivals = Arrivals::default();
+        let arrivals = all();
         arrivals.begin_showing();
         let forests = table("vegetation/forests.bin");
         let done = |bytes| arrivals.arrived(forests, bytes, 0.).unwrap().done;
@@ -179,7 +188,7 @@ mod tests {
 
     #[test]
     fn all_of_it_is_the_total() {
-        let arrivals = Arrivals::default();
+        let arrivals = all();
         for t in fetched_tables() {
             arrivals.arrived(t, t.bytes, 0.);
         }

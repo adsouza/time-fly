@@ -9,6 +9,7 @@ function fakePage({
     webdriver = false,
     storage = new Map(),
     files = [],
+    marks = [],
 } = {}) {
     const page = new EventTarget();
     const timers = [];
@@ -16,7 +17,11 @@ function fakePage({
     const document = Object.assign(new EventTarget(), { referrer, visibilityState });
     return Object.assign(page, {
         sent: [],
-        performance: { now: () => now, getEntriesByType: () => files },
+        performance: {
+            now: () => now,
+            getEntriesByType: () => files,
+            getEntriesByName: () => marks.map(startTime => ({ startTime })),
+        },
         setTimeout: (run, ms) => timers.push({ run, at: now + ms }),
         setInterval: (run, every) => timers.push({ run, at: now + every, every }),
         // Lets `ms` pass, running what falls due in turn.
@@ -150,6 +155,9 @@ test("counts how long the globe took, by what the browser already had", () => {
         ["startup/new-version/5-10-s", "startup/new-version/after-downloads/2-5-s"]);
     assert.deepEqual(startup([kept, keptTable], { seconds: 1.5 }),
         ["startup/return-visit/under-2-s", "startup/return-visit/after-downloads/under-2-s"]);
+    const late = file("assets/tables/b.bin.z", 20e6, 16_000);
+    assert.deepEqual(startup([engine, table, late], { marks: [12_000] }),
+        ["startup/first-visit/15-20-s", "startup/first-visit/after-downloads/5-10-s"]);
     assert.equal(startup([engine, table], { seconds: 4_000 })[0], "startup/first-visit/over-300-s");
     assert.deepEqual(startup([file("timefly_bg.wasm", undefined, 500)]), [], "an older browser");
     assert.deepEqual(startup([]), []);

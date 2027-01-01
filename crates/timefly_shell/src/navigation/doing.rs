@@ -7,6 +7,7 @@ use timefly_core::work::{Doing, Step};
 /// What `step` is called.
 pub const fn step_text(step: Step) -> &'static str {
     match step {
+        Step::World => "Downloading the world",
         Step::Maps => "Unrolling the maps",
         Step::Continents => "Measuring the continents",
         Step::Courses => "Tracing the great rivers",
