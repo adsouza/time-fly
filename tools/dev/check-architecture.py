@@ -318,10 +318,8 @@ WRITERS = {
     "FlyPlace": {"application/position.rs"},
     "FlyMotion": {"application/position.rs"},
     "MeasuredSpeeds": {"ui/measured_speed.rs"},
-    # The two jobs that load tiles share the cache: the region job (relief tiles, the
-    # overview) and the hydro job (river tiles); so do the globe's tile stream (tiles near the
-    # fly for the globe's clipmap) and the headless globe capture (which preloads a shot's).
-    "TileCache": {"region/job.rs", "hydro/job.rs", "region/globe_tiles.rs", "globe/capture.rs"},
+    # Present-day terrain tiles: written through `region::tiles::{TileCacheWriter, preload_into_world}`.
+    "TileCache": {"region/tiles.rs"},
     # The globe's clipmap names the tiles it can show; the region loader's stream loads them.
     "GlobeTileWants": {"globe/clip.rs"},
     # Region state moves only through the region job's outcomes.
@@ -401,8 +399,8 @@ WRITERS = {
     # by the session, called off with Esc.
     "ShotRestore": {"session/own_place.rs", "session/snapshot.rs", "ui/cancel_flight.rs", "lib.rs"},
     "HeldCamera": {"session/own_place.rs", "session/snapshot.rs"},
-    # Each ground paint marks what it changed; the ground's tiles take the marks.
-    "GroundChanges": {"settlement/golf.rs", "settlement/mapped_roofs.rs", "terrain/ground_tiles.rs", "terrain/mod.rs"},
+    # Each ground paint marks what it changed through `terrain::ground_tiles::GroundChangesWriter`.
+    "GroundChanges": {"terrain/ground_tiles/changes.rs"},
     "ChangedParts": {"terrain/mod.rs", "terrain/patch_upload.rs"},
     # The rooms the fly may enter: each kind has a field, written by what draws it.
     "Underground": {"landmarks/mod.rs", "settlement/homes.rs", "subway.rs"},

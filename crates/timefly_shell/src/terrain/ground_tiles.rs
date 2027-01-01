@@ -39,7 +39,7 @@ use timefly_core::region::biome::{BiomeClass, sand_sea_weight};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{blended_height_m, taps};
 
-pub use changes::GroundChanges;
+pub use changes::{GroundChanges, GroundChangesWriter};
 use select::{Eye, Sample, Tile, Wanted, finest_at, first_step, sample, select};
 
 use super::material::GroundPaint;
@@ -353,7 +353,7 @@ fn choose(
     time: Res<Time>,
     cameras: Query<(&Camera, &Transform, &Projection)>,
     mut images: ResMut<Assets<Image>>,
-    mut changes: ResMut<GroundChanges>,
+    mut changes: GroundChangesWriter,
     mut ground: ResMut<GroundTiles>,
     mut known: Local<Known>,
 ) {
@@ -362,7 +362,7 @@ fn choose(
     ground.changed.clear();
     let Some(scene) = scene else {
         ground.images = SavedImages::default();
-        changes.areas.clear();
+        changes.clear_areas();
         *known = Known::default();
         return;
     };
@@ -394,7 +394,7 @@ fn choose(
     if paint_changed || noise_spoiled {
         changes.everywhere();
     }
-    ground.changed.append(&mut changes.areas);
+    changes.drain_into(&mut ground.changed);
 
     let Ok((camera, transform, Projection::Perspective(lens))) = cameras.get(scene.camera) else {
         return;

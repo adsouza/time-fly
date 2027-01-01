@@ -270,6 +270,66 @@ impl TileCache {
     }
 }
 
+/// Single-owner writer for [`TileCache`].
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct TileCacheWriter<'w> {
+    cache: ResMut<'w, TileCache>,
+}
+
+impl std::ops::Deref for TileCacheWriter<'_> {
+    type Target = TileCache;
+    fn deref(&self) -> &TileCache {
+        &self.cache
+    }
+}
+
+impl TileCacheWriter<'_> {
+    pub(crate) fn reconcile(&mut self, next: Arc<TileManifest>) -> bool {
+        self.cache.reconcile(next)
+    }
+
+    pub fn set_overview(
+        &mut self,
+        grid: Arc<Grid>,
+    ) -> Result<(), timefly_core::region::tiles::TileError> {
+        self.cache.set_overview(grid)
+    }
+
+    pub fn insert(
+        &mut self,
+        key: (u8, u8),
+        grid: Arc<Grid>,
+        needed: &[(u8, u8)],
+    ) -> Result<(), timefly_core::region::tiles::TileError> {
+        self.cache.insert(key, grid, needed)
+    }
+
+    pub fn touch(&mut self, keys: &[(u8, u8)]) {
+        self.cache.touch(keys);
+    }
+
+    pub fn tile_set(&mut self, needed: &[(u8, u8)]) -> TileSet {
+        self.cache.tile_set(needed)
+    }
+}
+
+/// Loads any missing tiles from `keys` into the world's [`TileCache`] through its owner module.
+pub fn preload_into_world(
+    world: &mut World,
+    keys: &[(u8, u8)],
+    mut load: impl FnMut((u8, u8)) -> Option<Arc<Grid>>,
+) {
+    let mut cache = world.resource_mut::<TileCache>();
+    for &key in keys {
+        if cache.contains(key) {
+            continue;
+        }
+        if let Some(grid) = load(key) {
+            let _ = cache.insert(key, grid, keys);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use timefly_core::formats::{DType, GridKind};
