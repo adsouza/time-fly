@@ -964,10 +964,10 @@ only swell to 480 m past their edges, under the ICE-6G ice sheets and the lowere
 ## Sea ice
 
 `terrain/sea_ice.bin` has each hemisphere's sea ice in summer through the last two centuries. The
-game has no seasons and draws its land in summer, so the ice is the mean of July to September in the
-north and of January to March in the south, each over a decade or two: about 1857, 1900, 1930, 1960,
-1991 and 2013 in the north, and about 1985, 1998, 2010 and 2021 in the south. The game interpolates
-between them.
+game has no seasons and draws its land in summer, even where the polar night is dark, so the ice is
+the mean of July to September in the north and of January to March in the south, each over a decade or
+two: about 1857, 1900, 1930, 1960, 1991 and 2013 in the north, and about 1985, 1998, 2010 and 2021 in
+the south. The game interpolates between them.
 
 - North: Walsh, J. E., W. L. Chapman, F. Fetterer and J. S. Stewart (2019), *Gridded Monthly Sea Ice
   Extent and Concentration, 1850 Onward, Version 2*, G10010, National Snow and Ice Data Center,
