@@ -73690,17 +73690,20 @@
       "group": "toronto-city-hall",
       "name": "City Hall",
       "category": "government & civic",
-      "anchor": [43.65333, -79.38389],
-      "yaw_deg": 74,
+      "anchor": [43.653534, -79.383978],
+      "yaw_deg": 73.9,
       "footprint": {
-        "rect": [105, 87]
+        "rect": [116, 110],
+        "by_outline": true
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "height_m": 91.4,
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
-      "kind": "schematic",
+      "kind": "surveyed",
       "stages": [
         {
           "from": 1965,
@@ -73709,11 +73712,30 @@
           "params": {
             "site": "toronto-city-hall"
           },
-          "caption": "Toronto, 1965",
+          "caption": "two curved towers cup a flying saucer. The council meets inside it",
           "sources": [
-            "https://en.wikipedia.org/wiki/Toronto_City_Hall"
+            "https://en.wikipedia.org/wiki/Toronto_City_Hall (Viljo Revell; opened 13 September 1965; 27 and 20 floors, 99.5 and 79.4 m; the ribbed backs, the council chamber on twenty-three pairs of struts, the roof garden of 2010)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines",
+            "https://commons.wikimedia.org/wiki/Category:Toronto_City_Hall (photographs: the ribs, the bands of glass, the podium's roof)"
           ],
-          "top_m": 100.0
+          "top_m": 99.5
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-city-hall",
+            "phase": "green-roof"
+          },
+          "caption": "the saucer gets a garden to land in",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Toronto_City_Hall (Viljo Revell; opened 13 September 1965; 27 and 20 floors, 99.5 and 79.4 m; the ribbed backs, the council chamber on twenty-three pairs of struts, the roof garden of 2010)",
+            "https://tclf.org/landscapes/nathan-phillips-square (the podium's green roof, PLANT Architect and Hoerr Schaudt, 2010)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines",
+            "https://commons.wikimedia.org/wiki/Category:Toronto_City_Hall (photographs: the ribs, the bands of glass, the podium's roof)"
+          ],
+          "top_m": 99.5
         }
       ]
     },
@@ -73888,13 +73910,14 @@
       "group": "toronto-toronto-sign",
       "name": "Toronto Sign",
       "category": "monuments & public art",
-      "anchor": [43.6525, -79.38361],
-      "yaw_deg": 74,
+      "anchor": [43.652385, -79.383568],
+      "yaw_deg": 73.9,
       "footprint": {
         "rect": [25, 3]
       },
       "ground": {
         "kind": "pad",
+        "height_m": 91.4,
         "shoulder_m": 3
       },
       "tier": 2,
@@ -73911,7 +73934,7 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Toronto_Sign"
           ],
-          "top_m": 3.84
+          "top_m": 4.24
         }
       ]
     },
@@ -199671,6 +199694,117 @@
             "https://commons.wikimedia.org/wiki/Category:299_Queen_Street_West (photographs: the bays, the heights, the signs and the truck)"
           ],
           "top_m": 22.55
+        }
+      ]
+    },
+    {
+      "id": "toronto-nathan-phillips-square",
+      "rank": 2187,
+      "group": "toronto-nathan-phillips-square",
+      "name": "Nathan Phillips Square",
+      "category": "parks & gardens",
+      "anchor": [43.652459, -79.383772],
+      "yaw_deg": 73.9,
+      "footprint": {
+        "rect": [176, 132],
+        "by_outline": true
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 91.4,
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-nathan-phillips-square"
+          },
+          "caption": "a pool in summer, a rink in winter, and a walk in the air around it",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nathan_Phillips_Square (the pool and rink, the three arches, the raised walks, the Peace Garden)",
+            "https://tclf.org/landscapes/nathan-phillips-square (Viljo Revell and Richard Strong; the walk, the arches and the ramp)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines",
+            "https://commons.wikimedia.org/wiki/Category:Nathan_Phillips_Square (photographs: the heights, the arches, the ramp, the canopy)"
+          ],
+          "top_m": 12.65
+        },
+        {
+          "from": 1966,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-nathan-phillips-square",
+            "phase": "archer"
+          },
+          "caption": "Henry Moore's Archer arrives. The mayor who wanted it is voted out",
+          "sources": [
+            "https://www.toronto.ca/explore-enjoy/history-art-culture/online-exhibits/web-exhibits/web-exhibits-local-government/a-step-forward-in-time-torontos-new-city-hall/a-step-forward-in-time-public-art/ (unveiled 27 October 1966; paid for by the public)",
+            "https://en.wikipedia.org/wiki/Three_Way_Piece_No.2:_Archer (3.25 m high, 3.4 m long)",
+            "https://en.wikipedia.org/wiki/Philip_Givens (the mayor who lost the election of 1966)",
+            "https://en.wikipedia.org/wiki/Nathan_Phillips_Square (the pool and rink, the three arches, the raised walks, the Peace Garden)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines",
+            "https://commons.wikimedia.org/wiki/Category:Nathan_Phillips_Square (photographs: the heights, the arches, the ramp, the canopy)"
+          ],
+          "top_m": 12.65
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-nathan-phillips-square",
+            "phase": "peace-garden"
+          },
+          "caption": "a garden for peace, with one corner left in ruins on purpose",
+          "sources": [
+            "https://urbantoronto.ca/news/2016/05/relocated-peace-garden-rededicated-nathan-phillips-square.21109 (made in 1984 before City Hall; the flame lit by John Paul II)",
+            "https://en.wikipedia.org/wiki/Nathan_Phillips_Square (the pool and rink, the three arches, the raised walks, the Peace Garden)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines",
+            "https://commons.wikimedia.org/wiki/Category:Nathan_Phillips_Square (photographs: the heights, the arches, the ramp, the canopy)"
+          ],
+          "top_m": 12.65
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-nathan-phillips-square",
+            "phase": "rebuilt"
+          },
+          "caption": "a new stage, new skates to hire, and the Peace Garden finds a quieter corner",
+          "sources": [
+            "https://urbantoronto.ca/news/2016/05/relocated-peace-garden-rededicated-nathan-phillips-square.21109 (the garden's new place, rededicated in May 2016)",
+            "https://www.toronto.ca/services-payments/venues-facilities-bookings/booking-city-facilities/city-squares/nathan-phillips-square/whats-there-at-nathan-phillips-square/ (the pavilion, the stage, the arches, the sculpture)",
+            "https://en.wikipedia.org/wiki/Nathan_Phillips_Square (the pool and rink, the three arches, the raised walks, the Peace Garden)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines",
+            "https://commons.wikimedia.org/wiki/Category:Nathan_Phillips_Square (photographs: the heights, the arches, the ramp, the canopy)"
+          ],
+          "top_m": 12.65
+        },
+        {
+          "from": 2024,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-nathan-phillips-square",
+            "phase": "spirit-garden"
+          },
+          "caption": "a stone turtle looks north, for the survivors of the residential schools",
+          "sources": [
+            "https://urbantoronto.ca/news/2024/10/indigenous-spirit-garden-opens-nathan-phillips-square.57037 (opened 30 September 2024; the lodge, the turtle, the canoe, the two-row walk)",
+            "https://www.toronto.ca/services-payments/venues-facilities-bookings/booking-city-facilities/city-squares/nathan-phillips-square/whats-there-at-nathan-phillips-square/ (the pavilion, the stage, the arches, the sculpture)",
+            "https://en.wikipedia.org/wiki/Nathan_Phillips_Square (the pool and rink, the three arches, the raised walks, the Peace Garden)",
+            "OpenStreetMap contributors, via Overture Maps 2026-12-16 (ODbL): the outlines",
+            "https://commons.wikimedia.org/wiki/Category:Nathan_Phillips_Square (photographs: the heights, the arches, the ramp, the canopy)"
+          ],
+          "top_m": 11.9
         }
       ]
     },
