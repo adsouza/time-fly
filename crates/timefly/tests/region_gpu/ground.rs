@@ -791,6 +791,76 @@ fn wesl_shores_sink_as_in_rust() {
     check_lowered_vertices(&grid, &channel);
 }
 
+/// Where rivers meet, the ground beside their own courses (`joined_river`) is the CPU's: the cells
+/// of [`test_joins`] under fine quads, over texels that are all one river's.
+///
+/// [`test_joins`]: timefly_core::region::river_joins::test_joins
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_banks_where_rivers_meet_match_rust() {
+    use timefly_core::region::grid::encode_river;
+    use timefly_core::region::river_joins::test_joins;
+    use timefly_core::terrain::drawn_ground::vertex_ground_m;
+    let (mut grid, _) = gorge_grid();
+    let field = &mut grid.inner;
+    let (col, row, n) = (520u32, 516u32, field.res());
+    let spacing = field.spacing_m() as f32;
+    for (r, c) in (0..14u32).flat_map(|r| (0..22u32).map(move |c| (r, c))) {
+        let i = ((row + r - 2) * n + col + c - 2) as usize;
+        let offset = (r as f32 - 2.4) * spacing;
+        field.elevation_m_mut()[i] = 20.0 + 1.5 * offset.abs() / spacing;
+        field.water_level_m_mut()[i] = 23.0 + 0.01 * c as f32;
+        field.river_mut()[i] = encode_river(75.0 - offset.abs(), 1.0, 0.0, offset);
+    }
+    let texels = grid.clone();
+    grid.inner.set_river_joins(test_joins(col, row));
+    let settings = LodSettings::region();
+    let rig = MorphRig::new(&grid);
+    let (size, quad) = (grid.inner.size_m, settings.finest_quad_m());
+    let cells = settings.field_cells(size, grid.inner.spacing_m()).unwrap();
+    let root = -settings.extent_m() / 2.0;
+    let lod = 5u32;
+    let step = settings.patch_quads << lod;
+    let [x0, z0] = [col, row].map(|t| (cells.start + t * cells.per_texel) / step);
+    let patches: Vec<Patch> = (0..5)
+        .flat_map(|x| (0..3).map(move |z| [x0 + x, z0 + z]))
+        .map(|p| Patch {
+            origin_m: p.map(|p| root + f64::from(p * step) * quad),
+            size_m: settings.patch_size_m(lod),
+            lod,
+            morph_range_m: [1.0e9, 2.0e9],
+        })
+        .collect();
+    let n = settings.patch_quads + 1;
+    let queries: Vec<[u32; 4]> = (0..patches.len() as u32)
+        .flat_map(|slot| (0..n * n).map(move |v| [v % n, v / n, slot, 0]))
+        .collect();
+    let origin = render_origin([0.0, 0.0]);
+    let instances = patch_instances(&patches, &settings);
+    let params = TerrainParams::new(&grid, &settings)
+        .with_origin(origin.cells(&settings))
+        .with_camera(origin.to_render(DVec3::new(0.0, 3_000.0, 0.0)))
+        .with_ground(0.0);
+    let got = rig.run_full(
+        &terrain_buffer_bytes(&params, &instances, instances.len()),
+        &queries,
+    );
+    let mut moved = 0;
+    for (q, (g, _)) in queries.iter().zip(&got) {
+        let first = patches[q[2] as usize].origin_cells(&settings);
+        let cell = [first[0] + (q[0] << lod), first[1] + (q[1] << lod)];
+        let want = vertex_ground_m(&grid, &settings, cell, lod);
+        // The distance to a course rounds a few times more than a height does.
+        assert!(
+            (g[2] - want).abs() < 2e-3,
+            "{cell:?}: gpu {} vs {want}",
+            g[2]
+        );
+        moved += usize::from((vertex_ground_m(&texels, &settings, cell, lod) - want).abs() > 0.1);
+    }
+    assert!(moved > 300, "the courses move {moved} vertices");
+}
+
 /// Compares the GPU's vertices round the wet texels `river` with their CPU twins, unmorphed and
 /// partly morphed, where their height is the ground lowered to the water beside it.
 fn check_lowered_vertices(grid: &RegionGrid, river: &[(usize, usize)]) {

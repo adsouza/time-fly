@@ -961,6 +961,14 @@ fn held(f: &Field, i: usize) -> Option<f64> {
     }
 }
 
+/// Whether texel `i` draws a river beside it where rivers meet: a canal there would part them.
+fn joins_rivers(f: &Field, i: usize) -> bool {
+    let n = f.res() as usize;
+    f.is_river(i)
+        && f64::from(decode_river(f.river()[i])[0]) > -1.5 * f.spacing_m()
+        && f.river_joins().draws_texel((i % n) as u32, (i / n) as u32)
+}
+
 /// The course resampled every half texel of `step`.
 fn resample(points: &[DVec2], step: f64) -> Vec<DVec2> {
     let mut course = vec![points[0]];
@@ -1080,7 +1088,7 @@ impl Grader<'_> {
             for c in self.span(lo.x, hi.x) {
                 let i = r * self.n + c;
                 let held = held(self.f, i);
-                if held.is_some_and(|river| river < 0.0) {
+                if held.is_some_and(|river| river < 0.0) || joins_rivers(self.f, i) {
                     continue;
                 }
                 let (x, z) = self.f.local_of(r as u32, c as u32);
@@ -1125,7 +1133,8 @@ fn write_claim(f: &mut Field, i: usize, c: &Claim, speed: f64, update_water_fade
     f.water_level_m_mut()[i] = level;
     // Region-local `+x` is east and `-z` north.
     let flow = c.along * speed;
-    f.river_mut()[i] = encode_river(ribbon, flow.x as f32, -flow.y as f32, c.offset as f32);
+    let river = encode_river(ribbon, flow.x as f32, -flow.y as f32, c.offset as f32);
+    f.redraw_river(i, river);
     if update_water_fade {
         let distance = (-ribbon).max(0.);
         let fade = (distance / 600. * 255.).clamp(0., 255.) as u8;

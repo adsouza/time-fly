@@ -1284,6 +1284,50 @@ fn a_canal_texel_records_its_flow_and_fades_out_from_its_bank() {
     assert_eq!(texel(DVec2::X, 900.0, 255).1, 255);
 }
 
+/// A canal takes a river's texels where it passes nearer than the river, but not beside the water
+/// where rivers meet: the river would end short of the other.
+#[test]
+fn a_canal_leaves_the_texels_that_join_rivers() {
+    use crate::region::grid::encode_river;
+    use crate::region::river_joins::test_joins;
+    let (res, n) = (101, 101);
+    // Every texel's river runs 200 m off, its bank 180 m; the canal runs through row 50's.
+    let river = encode_river(-180.0, 1.0, 0.0, 200.0);
+    let canal = Piece {
+        reach: "test-canal".into(),
+        look: Look {
+            state: State::Water,
+            width_m: 30.0,
+            depth_m: 2.0,
+            level_m: Some(9.0),
+            embanked: false,
+            painted: false,
+            fields_m: 0.0,
+            caption: String::new(),
+        },
+        points: vec![DVec2::new(-2_000.0, 0.0), DVec2::new(2_000.0, 0.0)],
+        half_widths: Vec::new(),
+    };
+    let taken = |joined: bool, river: [u16; 4]| -> Vec<usize> {
+        let mut f = Field::dry(res, 29_300.0, vec![10.0; n * n], vec![[0; 4]; n * n]);
+        f.river_mut().fill(river);
+        if joined {
+            f.set_river_joins(test_joins(50, 50));
+        }
+        grade_pieces(&mut f, std::slice::from_ref(&canal));
+        (45..56)
+            .filter(|c| f.river()[50 * n + c] != river)
+            .collect()
+    };
+    assert_eq!(taken(false, river), (45..56).collect::<Vec<_>>());
+    // The listed cells draw the texels of columns 50 and 51 from the rivers' courses.
+    let left: Vec<usize> = (45..56).filter(|c| !(50..52).contains(c)).collect();
+    assert_eq!(taken(true, river), left);
+    // Far from the river's water, the canal keeps them.
+    let far = encode_river(-580.0, 1.0, 0.0, 600.0);
+    assert_eq!(taken(true, far), (45..56).collect::<Vec<_>>());
+}
+
 #[test]
 fn a_place_in_a_canal_knows_its_reach_and_when_that_held_water() {
     let courses = courses(&["li"]);

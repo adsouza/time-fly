@@ -227,6 +227,8 @@
 //!   are unchanged; only which sub-segments reach the texel test. Two streams meeting at one
 //!   lattice node often run side by side for kilometres before it, and drew two channels and
 //!   a loop where they crossed (the Fens near King's Lynn, 2026-12-04).
+//! Meetings (2027-01-01): a texel shows one river alone, so where two meet the cells list both
+//!   courses, and a tributary that stops early is led on to its river ([`joins`]).
 //! Texel: candidates are the sub-segments within their valley half-width V = max(4w,
 //!   w_eff/2 + 3·texel), w_eff = max(w, CHANNEL_MIN_TEXELS × texel), at great-circle distance
 //!   d; level and speed lerp along the sub-segment, w and depth are its start's.
@@ -280,6 +282,7 @@ use timefly_core::region::noise::fbm;
 use self::ledges::Ledges;
 
 mod channels;
+mod joins;
 mod ledges;
 
 /// Half the slope's baseline along the coarse path (m): the local slope, which decides a
@@ -1913,6 +1916,8 @@ struct RiverSeg {
     /// How many of its sub-segments are drawn (module docs, Early join): all of them unless it
     /// meets a larger sibling's course first.
     drawn: u32,
+    /// It stops being drawn short of a larger sibling ([`joins`] leads it there).
+    early: bool,
     /// The closing pair reaches one of the mouths of a multi-way junction.
     multi_join: bool,
     /// The sub-segments a mapped channel draws instead ([`channels`]).
@@ -3217,6 +3222,7 @@ impl<'a> RiverBuilder<'a> {
                     next: Some(head),
                     drawn: count,
                     channel: 0..0,
+                    early: false,
                     multi_join: false,
                     end_dir: head.dir,
                     end_level_m: seg.end_level_m,
@@ -3329,6 +3335,7 @@ impl<'a> RiverBuilder<'a> {
             count,
             next,
             drawn,
+            early: drawn + u32::from(seg.down_seg.is_none()) < count,
             multi_join: junction.is_some() && drawn == count,
             channel: 0..0,
             end_dir,
@@ -3393,6 +3400,7 @@ impl<'a> RiverBuilder<'a> {
                 (0..seg.count as usize).find(|&j| water(RenderDir(self.subpoints[first + j].dir)));
             if let Some(j) = wet {
                 seg.drawn = seg.drawn.min(j as u32);
+                seg.early = false;
                 seg.multi_join = false;
                 ended.push(seg.river);
             }
@@ -3415,6 +3423,7 @@ impl<'a> RiverBuilder<'a> {
         for seg in &mut self.out {
             if below.contains(&seg.river) {
                 seg.drawn = 0;
+                seg.early = false;
                 seg.multi_join = false;
             }
         }
@@ -3527,12 +3536,27 @@ struct SubSeg {
     canyon: bool,
 }
 
+/// The ends of sub-segment `j` of `seg`, whose sub-points lie in `subpoints`.
+fn ends<'a>(subpoints: &'a [SubPoint], seg: &'a RiverSeg, j: u32) -> (&'a SubPoint, &'a SubPoint) {
+    let a = &subpoints[(seg.first + j) as usize];
+    let b = if j + 1 < seg.count {
+        &subpoints[(seg.first + j + 1) as usize]
+    } else {
+        seg.next
+            .as_ref()
+            .expect("a closing sub-segment has a next point")
+    };
+    (a, b)
+}
+
 /// A region's refined rivers, queried texel by texel.
 #[derive(Clone, Debug)]
 pub struct RegionRivers {
     basis: FrameBasis,
     subpoint_m: f64,
     subpoints: Vec<SubPoint>,
+    /// How many of them are the segments' own; the rest start the leads ([`joins::lead_on`]).
+    own_points: usize,
     segs: Vec<RiverSeg>,
     subsegs: Vec<SubSeg>,
     /// A uniform grid over the sub-segments' reach, in local metres: cell `(cx, cz)` lists
@@ -3589,13 +3613,16 @@ impl RegionRivers {
     fn new(
         basis: FrameBasis,
         subpoint_m: f64,
-        subpoints: Vec<SubPoint>,
-        segs: Vec<RiverSeg>,
+        mut subpoints: Vec<SubPoint>,
+        mut segs: Vec<RiverSeg>,
     ) -> RegionRivers {
+        let own_points = subpoints.len();
+        joins::lead_on(&mut subpoints, &mut segs, subpoint_m);
         let mut rivers = RegionRivers {
             basis,
             subpoint_m,
             subpoints,
+            own_points,
             segs,
             subsegs: Vec::new(),
             origin: [0.0; 2],
@@ -3691,7 +3718,7 @@ impl RegionRivers {
 
     /// The sub-points of every segment that can touch the region, by river then `k`.
     pub fn subpoints(&self) -> &[SubPoint] {
-        &self.subpoints
+        &self.subpoints[..self.own_points]
     }
 
     /// The bytes the rivers hold, by capacity.
@@ -3713,16 +3740,7 @@ impl RegionRivers {
 
     /// The ends of sub-segment `j` of segment `seg`.
     fn pair(&self, seg: usize, j: u32) -> (&SubPoint, &SubPoint) {
-        let s = &self.segs[seg];
-        let a = &self.subpoints[(s.first + j) as usize];
-        let b = if j + 1 < s.count {
-            &self.subpoints[(s.first + j + 1) as usize]
-        } else {
-            s.next
-                .as_ref()
-                .expect("a closing sub-segment has a next point")
-        };
-        (a, b)
+        ends(&self.subpoints, &self.segs[seg], j)
     }
 
     /// The carved height and the river at a texel at `dir` whose height is `h_m`, for texels
@@ -5529,7 +5547,8 @@ mod tests {
             .collect();
         let bits = |v: DVec3| v.to_array().map(f64::to_bits);
         let (mut shared, mut swung, mut confluences) = (0, 0, 0);
-        for seg in &rr.segs {
+        // Not where a tributary is led on into a river's side.
+        for seg in rr.segs.iter().filter(|s| !s.early) {
             let Some(next) = seg.next else { continue };
             // The incoming segment's own t = 1 point is the outgoing one's start.
             assert_eq!(bits(seg.end_dir), bits(next.dir), "river {}", seg.river);
@@ -5687,7 +5706,8 @@ mod tests {
             .collect();
         let bits = |v: DVec3| v.to_array().map(f64::to_bits);
         let (mut joins, mut confluences) = (0, 0);
-        for seg in &rr.segs {
+        // Not where a tributary is led on into a river's side.
+        for seg in rr.segs.iter().filter(|s| !s.early) {
             let Some(next) = seg.next else { continue };
             let Down::River(v) = hydro.rivers.nodes()[seg.river as usize].down else {
                 panic!()

@@ -920,7 +920,9 @@ pub fn scene_scatter_water(
 ) -> ScatterWater {
     scene
         .and_then(|s| {
-            scene_water(s, images).map(|[inner, apron]| ScatterWater::of(&s.buffer, &inner, &apron))
+            scene_water(s, images).map(|[inner, apron]| {
+                ScatterWater::of(&s.buffer, &s.volcanic_features, &inner, &apron)
+            })
         })
         .unwrap_or_else(|| stand_in.clone())
 }
@@ -2547,7 +2549,12 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let materials = app.world().resource::<Assets<ScatterMaterial>>();
         [&b.material, &b.collar_material].map(|h| {
             let e = &materials.get(h).unwrap().extension;
-            ScatterWater::of(&e.patches, &e.inner_water, &e.apron_water)
+            ScatterWater::of(
+                &e.patches,
+                &e.volcanic_features,
+                &e.inner_water,
+                &e.apron_water,
+            )
         })
     }
 
@@ -2555,8 +2562,9 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
     fn ready_scene_water(app: &App) -> Option<ScatterWater> {
         let scene = app.world().get_resource::<TerrainScene>()?;
         let images = app.world().resource::<Assets<Image>>();
-        crate::water::scene_water(scene, images)
-            .map(|[inner, apron]| ScatterWater::of(&scene.buffer, &inner, &apron))
+        crate::water::scene_water(scene, images).map(|[inner, apron]| {
+            ScatterWater::of(&scene.buffer, &scene.volcanic_features, &inner, &apron)
+        })
     }
 
     /// A replace takes the scene's water on its swap frame and makes the new water a frame
