@@ -57,6 +57,7 @@ pub mod roads;
 mod shop_paint;
 mod shop_signs;
 pub mod shops;
+mod soccer;
 pub mod solar;
 mod stepped;
 mod street_detail;
@@ -153,6 +154,7 @@ impl Plugin for SettlementPlugin {
                     courts::draw,
                     courts::players::come_and_go,
                     (baseball::draw, baseball::open, baseball::come_and_go).chain(),
+                    (soccer::draw, soccer::come_and_go).chain(),
                     ads::billboards::draw,
                     kiosks::change,
                     marina::draw,
@@ -195,6 +197,7 @@ impl Plugin for SettlementPlugin {
                     ads::print_sheet,
                     courts::players::sound,
                     baseball::sound,
+                    soccer::sound,
                     prints::lay,
                 ),
             )
@@ -206,6 +209,7 @@ impl Plugin for SettlementPlugin {
                     wind::turn,
                     courts::players::play,
                     baseball::play,
+                    soccer::play,
                 )
                     .before(bevy::transform::TransformSystems::Propagate),
             );
