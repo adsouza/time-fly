@@ -781,8 +781,9 @@ fn recent_adds_ice_delta() {
 fn glacial_eras_lower_the_snowline() {
     // Ruling R18: 3,200 m ground at the Alps' latitude is below today's 3,645 m snowline and
     // above the Last Glacial Maximum's 2,645 m one (sea 120 m lower). A sea 220 km out keeps
-    // the dryness raise (ruling R27) at zero: near a coast, humid class.
-    let centre = dir(46.5, 10.0);
+    // the dryness raise (ruling R27) at zero: near a coast, humid class. The
+    // Hungarian plain has no mapped glacier.
+    let centre = dir(46.5, 19.0);
     let field = FnField {
         f: |d: RenderDir| {
             if d.0.dot(centre.0) > (2.0f64).to_radians().cos() {

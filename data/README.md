@@ -79,6 +79,7 @@ bundle check without `--remote-osm`.
 | City shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [City shores](#city-shores) | ODbL 1.0, separate database (`hydrology/city_shores.bin`) | [City shore bake](../tools/bakers/bake_city_shores.py) |
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../tools/bakers/bake_mangroves.py), fetched by the web build |
 | Shore ground (sand, shingle or rock, Holocene) | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Overture Maps](https://overturemaps.org) base theme `type=land`, release 2026-11-18.0; see [Shore ground](#shore-ground) | ODbL 1.0 ([`terrain/shore_ground.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/shore_ground.bin)) | [Shore ground bake](../tools/bakers/bake_shore_ground.py), fetched by the web build |
+| Glaciers (region terrain, the last 2.6 million years) | Randolph Glacier Inventory 7.0 (RGI Consortium 2023, NSIDC-0770, doi:10.5067/f6jmovy5navz), as rasterised with surface heights in IceBoost v2.0 (Maffezzoli et al. 2026, [doi:10.5281/zenodo.20463551](https://doi.org/10.5281/zenodo.20463551)); see [Glaciers](#glaciers) | CC BY 4.0, both (`terrain/glaciers.bin`) | [Glacier bake](../tools/bakers/bake_glaciers.py), fetched by the web build |
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
 | Stars and constellations (polar nights) | Yale Bright Star Catalogue, 5th revised edition (Hoffleit & Warren 1991), from [YaleBrightStarCatalog](https://github.com/brettonw/YaleBrightStarCatalog); constellation lines from [d3-celestial](https://github.com/ofrohn/d3-celestial); see [Stars](#stars) | MIT and BSD 3-Clause (notices in `credits.txt`; [`sky/stars.json`](sky/stars.json)) | [Star bake](../tools/bakers/bake_stars.py), compiled in |
 | Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../tools/bakers/bake_tree_heights.py), fetched by the web build |
@@ -925,6 +926,37 @@ Where nobody has mapped the shore, and in every other age once plants grow, a ru
 higher the land close behind, the more rock, and on cold coasts stones between the rocks, broken into
 headlands and coves by noise. Manhattan's bank of the Hudson, which the map lacks, is named by hand
 (boulders and schist ledges; its shares are the builder's estimate).
+
+## Glaciers
+
+The [glacier table](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/glaciers.bin) says where the world's glaciers and ice caps lie, all but the two ice
+sheets. The outlines are the Randolph Glacier Inventory's, version 7.0 (RGI Consortium 2023,
+*Randolph Glacier Inventory: A Dataset of Global Glacier Outlines*, National Snow and Ice Data
+Center, doi:10.5067/f6jmovy5navz, CC BY 4.0), which hold each glacier as it stood about the year 2000. NSIDC
+keeps the files behind a login, so the bake reads the outlines from IceBoost v2.0's 100 m rasters
+(Maffezzoli, Rignot, Barbante, Morlighem, Petersen and Vascon 2026,
+doi:10.5281/zenodo.20463551, CC BY 4.0), which were cut to them and carry each glacier's surface
+height (TanDEM-X): `IceBoostv20_complexes_RGI_7.zip`, 1,416,406,331 bytes, sha256
+78a2f381816877e56aa65504e3930534632c0a7caa9c26f9be30d708c2517b9d, downloaded 2027-01-01.
+
+The bake (`uv run --script tools/bakers/bake_glaciers.py data/terrain/glaciers.bin RASTERS ZIP`)
+keeps two bytes for each 15″ cell within 480 m of a glacier: its distance from the edge in 80 m
+steps, in or out, and the ice's height over the median of the ice round it in 60 m steps.
+Ground south of 60° S is left out: the ice sheet covers it. The result is 1,818 tiles with
+9,321,479 cells of ice, 4,882,802 bytes, sha256
+ecdbfd8e82228eaf38410ebe1105bc10b933a7c69943ad168038c3e28432566c, baked 2027-01-01.
+
+The region generator reads it at each texel's present-day position
+(`timefly_core::region::glaciers`). Below about the median height the ice is bare; above it, it is
+under snow that outlasts the summer. Each year cuts the distance at its own level, so glaciers
+grow and shrink. In the last two centuries the levels follow the Alps, whose ice covered
+4,474 km² in 1850, 2,909 km² in the 1970s and 2,272 km² in 2000 (Zemp et al. 2007) and 1,806 km²
+in 2015 (Paul et al. 2020, doi:10.5194/essd-12-1805-2020). Before that they are judgements after
+Solomina et al. (2015, 2016): the Little Ice Age's maximum from 1600 to 1860, glaciers about as
+small as in 2000 in the Middle Ages and the first millennium, and smaller ones in the north of the
+middle Holocene. One level serves a hemisphere, so a glacier that retreated tens of kilometres, as
+Glacier Bay's did after 1750, keeps too little of its old ice. In the ice ages today's glaciers
+only swell to 480 m past their edges, under the ICE-6G ice sheets and the lowered snowline.
 
 ## Forests
 

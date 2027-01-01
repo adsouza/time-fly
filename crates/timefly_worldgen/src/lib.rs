@@ -45,6 +45,7 @@ fn vegetation_pins_change_the_saved_world_but_survey_packs_do_not() {
         "vegetation/forests.bin",
         "vegetation/mangroves.bin",
         "vegetation/tree_heights.bin",
+        "terrain/glaciers.bin",
         "terrain/shore_ground.bin",
         "roads/modern/index.json",
         "railways/traffic.bin",

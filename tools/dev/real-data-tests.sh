@@ -29,6 +29,7 @@ RUN=(
   "timefly_worldgen real_bake_region dry_snowline_on_the_real_bake"
   "timefly_worldgen real_bake_region grand_canyon_relief"
   "timefly_worldgen real_bake_region listed_falls_stand_in_their_rivers"
+  "timefly_worldgen real_bake_region glaciers_lie_where_they_are_mapped"
   "timefly_worldgen real_bake_region churchill_falls_stands_in_its_river_before_the_power_station"
   "timefly_worldgen real_bake_region san_franciscos_hills_stand_at_their_surveyed_heights"
   "timefly_worldgen real_bake_region desert_band_share"
