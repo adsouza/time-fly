@@ -26,7 +26,10 @@ use timefly_core::{
     fauna::ranges::{PerchedAnimal, Spot, has_perched_animals},
     geo::{geo_to_latlon, render_to_geo},
     region::grid::RegionGrid,
-    vegetation::{continent::at_plant, kinds::plant_variant, place::Plant},
+    vegetation::{
+        kinds::plant_variant,
+        place::{Plant, continent_at_plant as at_plant},
+    },
 };
 use timefly_landmarks::geometry::{Builder, oval, taper};
 

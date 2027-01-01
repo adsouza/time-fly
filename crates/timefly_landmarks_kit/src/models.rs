@@ -15,17 +15,65 @@ use timefly_core::flight::underground::Room;
 
 use crate::geometry::Builder;
 
-use crate::beckon::WayIn;
 use crate::difference_engine::Engine;
 use crate::doors::{Door, Lamp};
 use crate::fountains::Jet;
-use crate::paintings::Painting;
 use crate::power::Plume;
-use crate::stadium::{BallField, Infield};
 use crate::whirls::Whirl;
 use timefly_people::bathers::Bather;
 use timefly_people::caulkers::Caulker;
 use timefly_people::swings::Swing;
+
+/// An entrance from outside: a doorway, or the open end of a hall that has no doors.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct WayIn {
+    /// Its middle (`x`, `z`), and the unit vector in through it.
+    pub at: Vec2,
+    pub inward: Vec2,
+    /// Its foot and head (m).
+    pub y: [f32; 2],
+}
+
+/// A picture on the surface it is painted on.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Painting {
+    /// Its name in [`crate::paintings::PICTURES`].
+    pub picture: &'static str,
+    pub corners: Vec<Corner>,
+    pub triangles: Vec<[u32; 3]>,
+}
+
+/// A point of a painted surface.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Corner {
+    pub at: Vec3,
+    /// The way the surface faces.
+    pub out: Vec3,
+    /// Where it lies on the picture, from its top left corner to (1, 1).
+    pub uv: Vec2,
+}
+
+/// A baseball infield by the rules' measures: home plate at `plate`, centre field towards the
+/// unit vector `out`, every length times `scale` where the ground is too small for it, and foul
+/// lines `foul_m` long.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BallField {
+    pub plate: Vec2,
+    pub out: Vec2,
+    pub scale: f32,
+    pub foul_m: f32,
+}
+
+/// A ball field as it was laid in a model, for those who play on it: they are drawn apart from the
+/// model's parts.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Infield {
+    pub field: BallField,
+    /// The height (m) in the model that it was laid at.
+    pub y: f32,
+    /// How much lower (m) the turf round it is.
+    pub drop_m: f32,
+}
 
 /// A level of detail (plan D5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -724,7 +772,6 @@ pub fn compact(mut model: Model) -> Option<Model> {
 mod tests {
     use super::*;
     use crate::fountains::Nozzle;
-    use crate::paintings::Corner;
     use crate::whirls::Make;
     use bevy_math::DVec3;
 

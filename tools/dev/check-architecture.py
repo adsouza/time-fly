@@ -488,11 +488,7 @@ LAYER_SEAMS = {
 # when you loosen one, lower its number. Move what the new part shares into a part below both.
 KNOT_LIMIT = 5
 KNOTS = {
-    "timefly_core/fauna": 7,
-    "timefly_core/hydrology": 9,
     "timefly_core/settlement": 14,
-    "timefly_core/vegetation": 11,
-    "timefly_landmarks_kit": 7,
     "timefly_settlement": 16,
 }
 # The web worker is a small shell of its own; all it keeps and reads for itself is here.
