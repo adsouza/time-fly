@@ -97,6 +97,7 @@ export function offerMusic({ url, hint, scope = globalThis }) {
         if (ended) return;
         ended = true;
         settle();
+        context.removeEventListener("statechange", play);
         scope.removeEventListener("keydown", wake, true);
         const close = () => context.close().catch(() => {});
         if (!playing) return close();

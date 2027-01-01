@@ -211,8 +211,10 @@ def _parts(g):
 
 def _load_data(cache: Path | None):
     if cache and (cache / "suzhou_water.pkl").exists() and (cache / "suzhou_walls.pkl").exists():
-        water = pickle.load(open(cache / "suzhou_water.pkl", "rb"))
-        walls = pickle.load(open(cache / "suzhou_walls.pkl", "rb"))
+        with open(cache / "suzhou_water.pkl", "rb") as fh:
+            water = pickle.load(fh)
+        with open(cache / "suzhou_walls.pkl", "rb") as fh:
+            walls = pickle.load(fh)
         return water, walls
     water = made.overture("base", "water", ["names", "class", "subtype", "geometry"], BOX)
     infra = made.overture(
@@ -221,8 +223,10 @@ def _load_data(cache: Path | None):
     walls = [r for r in infra if r.get("class") == "city_wall"]
     if cache:
         cache.mkdir(parents=True, exist_ok=True)
-        pickle.dump(water, open(cache / "suzhou_water.pkl", "wb"))
-        pickle.dump(walls, open(cache / "suzhou_walls.pkl", "wb"))
+        with open(cache / "suzhou_water.pkl", "wb") as fh:
+            pickle.dump(water, fh)
+        with open(cache / "suzhou_walls.pkl", "wb") as fh:
+            pickle.dump(walls, fh)
     return water, walls
 
 

@@ -227,84 +227,24 @@ pub struct GroundPaint {
 }
 
 #[cfg(feature = "webgl")]
-impl bevy_render::render_resource::AsBindGroup for GroundPaint {
-    type Data = ();
-    type Param = (
-        bevy_ecs::system::lifetimeless::SRes<
-            bevy_render::render_asset::RenderAssets<bevy_render::texture::GpuImage>,
-        >,
-        bevy_ecs::system::lifetimeless::SRes<
-            bevy_render::render_asset::RenderAssets<bevy_render::storage::GpuShaderBuffer>,
-        >,
-    );
-
-    fn label() -> &'static str {
-        "ground_paint"
-    }
-
-    fn bind_group_data(&self) -> Self::Data {}
-
-    fn build_bind_group(
-        &self,
-        _layout: &bevy_render::render_resource::BindGroupLayout,
-        render_device: &bevy_render::renderer::RenderDevice,
-        (images, buffers): &mut bevy_ecs::system::SystemParamItem<'_, '_, Self::Param>,
-        _force_no_bindless: bool,
-        output: &mut bevy_render::render_resource::BindGroupBuilder,
-    ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
-        use crate::gpu_table::{
-            encode_uniform, prepare_table_texture, prepare_texture, prepare_uniform_buffer,
-        };
-        use bevy_render::render_resource::TextureViewDimension;
-        let d2 = TextureViewDimension::D2;
-        output.push((100, prepare_table_texture(images, &self.patches)?));
-        output.push((101, prepare_texture(images, &self.inner_height, d2)?));
-        output.push((102, prepare_texture(images, &self.apron_height, d2)?));
-        output.push((103, prepare_texture(images, &self.inner_surface, d2)?));
-        output.push((104, prepare_texture(images, &self.apron_surface, d2)?));
-        output.push((105, prepare_texture(images, &self.palette, d2)?));
-        output.push((106, encode_uniform(render_device, &self.look)));
-        output.push((107, prepare_texture(images, &self.inner_ecology, d2)?));
-        output.push((108, prepare_texture(images, &self.apron_ecology, d2)?));
-        output.push((
-            109,
-            prepare_table_texture(images, &self.coarse_paint_noise)?,
-        ));
-        output.push((112, prepare_texture(images, &self.landuse, d2)?));
-        output.push((113, prepare_texture(images, &self.inner_water, d2)?));
-        output.push((115, prepare_table_texture(images, &self.volcanic_features)?));
-        output.push((121, prepare_uniform_buffer(buffers, self.patches.buffer())?));
-        Ok(())
-    }
-
-    fn bind_group_layout_entries(
-        _render_device: &bevy_render::renderer::RenderDevice,
-        _force_no_bindless: bool,
-    ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
-        use crate::gpu_table::{texture_layout_entry, uniform_buffer_layout_entry};
-        use bevy_render::render_resource::{ShaderStages, TextureSampleType, TextureViewDimension};
-        let f = ShaderStages::FRAGMENT;
-        let d2 = TextureViewDimension::D2;
-        let f_nf = TextureSampleType::Float { filterable: false };
-        let u = TextureSampleType::Uint;
-        vec![
-            texture_layout_entry(100, f, u, d2),
-            texture_layout_entry(101, f, f_nf, d2),
-            texture_layout_entry(102, f, f_nf, d2),
-            texture_layout_entry(103, f, f_nf, d2),
-            texture_layout_entry(104, f, f_nf, d2),
-            texture_layout_entry(105, f, f_nf, d2),
-            uniform_buffer_layout_entry(106, f),
-            texture_layout_entry(107, f, f_nf, d2),
-            texture_layout_entry(108, f, f_nf, d2),
-            texture_layout_entry(109, f, u, d2),
-            texture_layout_entry(112, f, f_nf, d2),
-            texture_layout_entry(113, f, u, d2),
-            texture_layout_entry(115, f, u, d2),
-            uniform_buffer_layout_entry(121, f),
-        ]
-    }
-}
+crate::gpu_table::webgl_bind_group!(
+    GroundPaint,
+    label = "ground_paint",
+    (table_tex 100, patches, f),
+    (tex 101, inner_height, f, f_nf, d2),
+    (tex 102, apron_height, f, f_nf, d2),
+    (tex 103, inner_surface, f, f_nf, d2),
+    (tex 104, apron_surface, f, f_nf, d2),
+    (tex 105, palette, f, f_nf, d2),
+    (uniform 106, look, f),
+    (tex 107, inner_ecology, f, f_nf, d2),
+    (tex 108, apron_ecology, f, f_nf, d2),
+    (table_tex 109, coarse_paint_noise, f),
+    (tex 112, landuse, f, f_nf, d2),
+    (tex 113, inner_water, f, u, d2),
+    (table_tex 115, volcanic_features, f),
+    (table_ubo 121, patches, f),
+);
 
 /// The CDLOD extension of the terrain's `StandardMaterial`.
 ///
@@ -372,100 +312,26 @@ pub struct TerrainExtension {
 }
 
 #[cfg(feature = "webgl")]
-impl bevy_render::render_resource::AsBindGroup for TerrainExtension {
-    type Data = ();
-    type Param = (
-        bevy_ecs::system::lifetimeless::SRes<
-            bevy_render::render_asset::RenderAssets<bevy_render::texture::GpuImage>,
-        >,
-        bevy_ecs::system::lifetimeless::SRes<
-            bevy_render::render_asset::RenderAssets<bevy_render::storage::GpuShaderBuffer>,
-        >,
-    );
-
-    fn label() -> &'static str {
-        "terrain_extension"
-    }
-
-    fn bind_group_data(&self) -> Self::Data {}
-
-    fn build_bind_group(
-        &self,
-        _layout: &bevy_render::render_resource::BindGroupLayout,
-        render_device: &bevy_render::renderer::RenderDevice,
-        (images, buffers): &mut bevy_ecs::system::SystemParamItem<'_, '_, Self::Param>,
-        _force_no_bindless: bool,
-        output: &mut bevy_render::render_resource::BindGroupBuilder,
-    ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
-        use crate::gpu_table::{
-            encode_uniform, prepare_sampler, prepare_table_texture, prepare_texture,
-            prepare_uniform_buffer,
-        };
-        use bevy_render::render_resource::{SamplerBindingType, TextureViewDimension};
-        let d2 = TextureViewDimension::D2;
-        let arr = TextureViewDimension::D2Array;
-        output.push((100, prepare_table_texture(images, &self.patches)?));
-        output.push((101, prepare_texture(images, &self.inner_height, d2)?));
-        output.push((102, prepare_texture(images, &self.apron_height, d2)?));
-        output.push((106, encode_uniform(render_device, &self.look)));
-        output.push((107, prepare_texture(images, &self.inner_ecology, d2)?));
-        output.push((108, prepare_texture(images, &self.apron_ecology, d2)?));
-        output.push((110, prepare_texture(images, &self.natural, arr)?));
-        output.push((
-            111,
-            prepare_sampler(images, &self.natural, SamplerBindingType::Filtering)?,
-        ));
-        output.push((114, prepare_table_texture(images, &self.rail_cuts)?));
-        output.push((115, prepare_table_texture(images, &self.volcanic_features)?));
-        output.push((116, prepare_texture(images, &self.saved_albedo, arr)?));
-        output.push((117, prepare_texture(images, &self.saved_shape, arr)?));
-        output.push((118, prepare_texture(images, &self.saved_kinds, arr)?));
-        output.push((
-            119,
-            prepare_sampler(images, &self.saved_albedo, SamplerBindingType::Filtering)?,
-        ));
-        output.push((121, prepare_uniform_buffer(buffers, self.patches.buffer())?));
-        Ok(())
-    }
-
-    fn bind_group_layout_entries(
-        _render_device: &bevy_render::renderer::RenderDevice,
-        _force_no_bindless: bool,
-    ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
-        use crate::gpu_table::{
-            sampler_layout_entry, texture_layout_entry, uniform_buffer_layout_entry,
-        };
-        use bevy_render::render_resource::{
-            SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,
-        };
-        let v = ShaderStages::VERTEX;
-        let f = ShaderStages::FRAGMENT;
-        let vf = ShaderStages::VERTEX_FRAGMENT;
-        let d2 = TextureViewDimension::D2;
-        let arr = TextureViewDimension::D2Array;
-        let f_nf = TextureSampleType::Float { filterable: false };
-        let f_lin = TextureSampleType::Float { filterable: true };
-        let u = TextureSampleType::Uint;
-        vec![
-            // Vertex-only on WebGL2: `ground.wesl` fragment reads `TerrainParams` from binding 121.
-            texture_layout_entry(100, v, u, d2),
-            texture_layout_entry(101, v, f_nf, d2),
-            texture_layout_entry(102, v, f_nf, d2),
-            uniform_buffer_layout_entry(106, vf),
-            texture_layout_entry(107, v, f_nf, d2),
-            texture_layout_entry(108, v, f_nf, d2),
-            texture_layout_entry(110, f, f_lin, arr),
-            sampler_layout_entry(111, f, SamplerBindingType::Filtering),
-            texture_layout_entry(114, f, u, d2),
-            texture_layout_entry(115, vf, u, d2),
-            texture_layout_entry(116, f, f_lin, arr),
-            texture_layout_entry(117, f, f_lin, arr),
-            texture_layout_entry(118, f, f_lin, arr),
-            sampler_layout_entry(119, f, SamplerBindingType::Filtering),
-            uniform_buffer_layout_entry(121, vf),
-        ]
-    }
-}
+crate::gpu_table::webgl_bind_group!(
+    TerrainExtension,
+    label = "terrain_extension",
+    // Vertex-only on WebGL2: `ground.wesl` fragment reads `TerrainParams` from binding 121.
+    (table_tex 100, patches, v),
+    (tex 101, inner_height, v, f_nf, d2),
+    (tex 102, apron_height, v, f_nf, d2),
+    (uniform 106, look, vf),
+    (tex 107, inner_ecology, v, f_nf, d2),
+    (tex 108, apron_ecology, v, f_nf, d2),
+    (tex 110, natural, f, f_lin, arr),
+    (sampler 111, natural, f, filtering),
+    (table_tex 114, rail_cuts, f),
+    (table_tex 115, volcanic_features, vf),
+    (tex 116, saved_albedo, f, f_lin, arr),
+    (tex 117, saved_shape, f, f_lin, arr),
+    (tex 118, saved_kinds, f, f_lin, arr),
+    (sampler 119, saved_albedo, f, filtering),
+    (table_ubo 121, patches, vf),
+);
 
 impl MaterialExtension for TerrainExtension {
     fn vertex_shader() -> ShaderRef {

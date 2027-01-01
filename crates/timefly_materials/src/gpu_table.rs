@@ -665,6 +665,163 @@ mod textures {
     }
 }
 
+/// Defines a WebGL2 `AsBindGroup` implementation from one list of bindings so binding numbers,
+/// stages, and resource kinds cannot drift between `build_bind_group` and
+/// `bind_group_layout_entries`.
+#[cfg(feature = "webgl")]
+macro_rules! webgl_bind_group {
+    (
+        $ty:ty,
+        label = $label:expr,
+        $( $entry:tt ),* $(,)?
+    ) => {
+        $crate::gpu_table::webgl_bind_group!(
+            $ty,
+            label = $label,
+            data = () => |_: &Self| {},
+            $( $entry ),*
+        );
+    };
+    (
+        $ty:ty,
+        label = $label:expr,
+        data = $data:ty => $data_fn:expr,
+        $( $entry:tt ),* $(,)?
+    ) => {
+        #[cfg(feature = "webgl")]
+        impl bevy_render::render_resource::AsBindGroup for $ty {
+            type Data = $data;
+            type Param = (
+                bevy_ecs::system::lifetimeless::SRes<
+                    bevy_render::render_asset::RenderAssets<bevy_render::texture::GpuImage>,
+                >,
+                bevy_ecs::system::lifetimeless::SRes<
+                    bevy_render::render_asset::RenderAssets<bevy_render::storage::GpuShaderBuffer>,
+                >,
+            );
+
+            fn label() -> &'static str {
+                $label
+            }
+
+            fn bind_group_data(&self) -> Self::Data {
+                ($data_fn)(self)
+            }
+
+            fn build_bind_group(
+                &self,
+                _layout: &bevy_render::render_resource::BindGroupLayout,
+                render_device: &bevy_render::renderer::RenderDevice,
+                (images, buffers): &mut bevy_ecs::system::SystemParamItem<'_, '_, Self::Param>,
+                _force_no_bindless: bool,
+                output: &mut bevy_render::render_resource::BindGroupBuilder,
+            ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
+                $(
+                    $crate::gpu_table::webgl_bind_group!(
+                        @push self, render_device, images, buffers, output, $entry
+                    );
+                )*
+                Ok(())
+            }
+
+            fn bind_group_layout_entries(
+                _render_device: &bevy_render::renderer::RenderDevice,
+                _force_no_bindless: bool,
+            ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
+                vec![
+                    $( $crate::gpu_table::webgl_bind_group!(@entry $entry) ),*
+                ]
+            }
+        }
+    };
+    (@stages v) => { bevy_render::render_resource::ShaderStages::VERTEX };
+    (@stages f) => { bevy_render::render_resource::ShaderStages::FRAGMENT };
+    (@stages vf) => { bevy_render::render_resource::ShaderStages::VERTEX_FRAGMENT };
+    (@sample u) => { bevy_render::render_resource::TextureSampleType::Uint };
+    (@sample f_nf) => { bevy_render::render_resource::TextureSampleType::Float { filterable: false } };
+    (@sample f_lin) => { bevy_render::render_resource::TextureSampleType::Float { filterable: true } };
+    (@dim d2) => { bevy_render::render_resource::TextureViewDimension::D2 };
+    (@dim arr) => { bevy_render::render_resource::TextureViewDimension::D2Array };
+    (@sampler filtering) => { bevy_render::render_resource::SamplerBindingType::Filtering };
+    (@push $self:ident, $dev:ident, $images:ident, $buffers:ident, $out:ident,
+        (table_tex $binding:expr, $field:ident, $vis:ident)
+    ) => {
+        $out.push(($binding, $crate::gpu_table::prepare_table_texture($images, &$self.$field)?));
+    };
+    (@push $self:ident, $dev:ident, $images:ident, $buffers:ident, $out:ident,
+        (table_ubo $binding:expr, $field:ident, $vis:ident)
+    ) => {
+        $out.push(($binding, $crate::gpu_table::prepare_uniform_buffer($buffers, $self.$field.buffer())?));
+    };
+    (@push $self:ident, $dev:ident, $images:ident, $buffers:ident, $out:ident,
+        (uniform $binding:expr, $field:ident, $vis:ident)
+    ) => {
+        $out.push(($binding, $crate::gpu_table::encode_uniform($dev, &$self.$field)));
+    };
+    (@push $self:ident, $dev:ident, $images:ident, $buffers:ident, $out:ident,
+        (tex $binding:expr, $field:ident, $vis:ident, $sample:ident, $dim:ident)
+    ) => {
+        $out.push((
+            $binding,
+            $crate::gpu_table::prepare_texture(
+                $images,
+                &$self.$field,
+                $crate::gpu_table::webgl_bind_group!(@dim $dim),
+            )?,
+        ));
+    };
+    (@push $self:ident, $dev:ident, $images:ident, $buffers:ident, $out:ident,
+        (sampler $binding:expr, $field:ident, $vis:ident, $sample:ident)
+    ) => {
+        $out.push((
+            $binding,
+            $crate::gpu_table::prepare_sampler(
+                $images,
+                &$self.$field,
+                $crate::gpu_table::webgl_bind_group!(@sampler $sample),
+            )?,
+        ));
+    };
+    (@entry (table_tex $binding:expr, $field:ident, $vis:ident)) => {
+        $crate::gpu_table::texture_layout_entry(
+            $binding,
+            $crate::gpu_table::webgl_bind_group!(@stages $vis),
+            bevy_render::render_resource::TextureSampleType::Uint,
+            bevy_render::render_resource::TextureViewDimension::D2,
+        )
+    };
+    (@entry (table_ubo $binding:expr, $field:ident, $vis:ident)) => {
+        $crate::gpu_table::uniform_buffer_layout_entry(
+            $binding,
+            $crate::gpu_table::webgl_bind_group!(@stages $vis),
+        )
+    };
+    (@entry (uniform $binding:expr, $field:ident, $vis:ident)) => {
+        $crate::gpu_table::uniform_buffer_layout_entry(
+            $binding,
+            $crate::gpu_table::webgl_bind_group!(@stages $vis),
+        )
+    };
+    (@entry (tex $binding:expr, $field:ident, $vis:ident, $sample:ident, $dim:ident)) => {
+        $crate::gpu_table::texture_layout_entry(
+            $binding,
+            $crate::gpu_table::webgl_bind_group!(@stages $vis),
+            $crate::gpu_table::webgl_bind_group!(@sample $sample),
+            $crate::gpu_table::webgl_bind_group!(@dim $dim),
+        )
+    };
+    (@entry (sampler $binding:expr, $field:ident, $vis:ident, $sample:ident)) => {
+        $crate::gpu_table::sampler_layout_entry(
+            $binding,
+            $crate::gpu_table::webgl_bind_group!(@stages $vis),
+            $crate::gpu_table::webgl_bind_group!(@sampler $sample),
+        )
+    };
+}
+
+#[cfg(feature = "webgl")]
+pub(crate) use webgl_bind_group;
+
 #[cfg(test)]
 mod tests {
     use super::*;

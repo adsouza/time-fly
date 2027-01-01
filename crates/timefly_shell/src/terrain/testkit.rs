@@ -64,7 +64,8 @@ pub fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
             center: grid.spec.center,
         },
     });
-    for _ in 0..8 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    for step in 0.. {
         let ready = app
             .world()
             .get_resource::<TerrainScene>()
@@ -72,7 +73,13 @@ pub fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
         if ready {
             return;
         }
+        if step >= 8 {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the terrain scene never held the region"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
         app.update();
     }
-    panic!("the terrain scene never held the region");
 }

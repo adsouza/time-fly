@@ -181,13 +181,15 @@ def features_for(box_id, release, w, s, e, n, cache):
 
     path = cache and os.path.join(cache, f"{box_id}-{release}-{w:.5f}-{s:.5f}-{e:.5f}-{n:.5f}.pkl")
     if path and os.path.exists(path):
-        return pickle.load(open(path, "rb"))
+        with open(path, "rb") as fh:
+            return pickle.load(fh)
     got = fetch(release, "land", w, s, e, n), fetch(release, "water", w, s, e, n)
     if not any(got):
         raise ValueError(f"{box_id}: Overture {release} has neither land nor water in the box")
     if path:
         os.makedirs(cache, exist_ok=True)
-        pickle.dump(got, open(path, "wb"))
+        with open(path, "wb") as fh:
+            pickle.dump(got, fh)
     return got
 
 

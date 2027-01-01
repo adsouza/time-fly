@@ -38,11 +38,13 @@ gh release create "$version" "$dist/time-fly-app.tar.xz" "$dist/time-fly-app.tar
   --prerelease --target "$commit" --title "Time Fly for Mac, ${version#mac-}" --notes "$notes"
 
 # The exact text players copy, the README's only zsh block, with this version for the latest.
+zsh_blocks=$(grep -c '^```zsh$' "$root/README.md")
+[ "$zsh_blocks" -eq 1 ] || { echo "publish.sh: expected 1 zsh block in README.md, found $zsh_blocks" >&2; exit 1; }
 awk '/^```$/ { on = 0 } on; /^```zsh$/ { on = 1 }' "$root/README.md" |
   sed "s#/releases/latest#/releases/tag/$version#" >"$work/install.zsh"
 grep -qF "/releases/tag/$version" "$work/install.zsh"
 mkdir "$work/home"
-HOME="$work/home" zsh "$work/install.zsh"
+HOME="$work/home" zsh -euo pipefail "$work/install.zsh"
 app="$work/home/Applications/Time Fly.app"
 grep -qF "$commit" "$app/Contents/Info.plist"
 test -x "$app/Contents/MacOS/time-fly"
