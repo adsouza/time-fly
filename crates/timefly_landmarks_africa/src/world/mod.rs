@@ -38,6 +38,7 @@ mod griots;
 mod gulfs;
 mod historic;
 mod horn;
+mod lekhubu;
 mod limpopo;
 mod linyanti;
 mod lofty;
@@ -106,6 +107,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| bangombe::build(s, id))
         .or_else(|| linyanti::build(s, id))
         .or_else(|| barotse::build(s, id))
+        .or_else(|| lekhubu::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

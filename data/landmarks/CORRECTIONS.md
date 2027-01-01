@@ -6529,6 +6529,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 2018, the museum's shape, the flags, how high the stones are, and there's more trees than that.
 
+### The Luangwa Fossil Beds (rank 2794)
+
+* Guesses and notes: at 2009, the year, which one it is, how he's lying, and the tents; at 2018, the bones still being there, the sign, and the bit about flies.
+
+### The Sitwe Fossil Beds (rank 2795)
+
+* Guesses and notes: at 2009, the year, how big he was, how he's lying, and there wasn't this much of him; at 2018, the bones still being there, and the sign.
+
+### Kubu Island (rank 2796)
+
+* Guesses and notes: at 1600, the year, which way the wall goes, the heaps being one each, and which tree's where; at 2018, the tents, and which tree's where.
+
+### Moremi Gorge (rank 2797)
+
+* Guesses and notes: at 1800, the year, how high the falls are, and the gorge's shape; at 2018, the path, how high the falls are, and the gorge's shape.
+
+### Manyikeni (rank 2798)
+
+* Guesses and notes: at 1300, how high it was when it was new, who lived inside, the gong's stand, and how many houses; at 2018, the sign, and the wood round it.
+
+### Chibuene (rank 2799)
+
+* Guesses and notes: at 800 CE, the year, the boats' shape, how many houses, how big the pot is, and the tongue; at 2018, the boats, the houses, and finding it just like that.
+
+### The Star Fort, Ibo (rank 2800)
+
+* Guesses and notes: at 1795, how big it is, how many points, the houses inside, and where the guns are; at 2019, the colours, and the same guesses as before.
+
+### Chinhamapere (rank 2801)
+
+* Guesses and notes: at 200 CE, the year, the dancing, the rock's shape, and who's where; at 2018, the rock's shape, and who's where.
+
+### The Nyika Plateau (rank 2802)
+
+* Guesses and notes: at 1900, the year, and how many of everybody; at 2018, the cabins, which flower's where, and how many of everybody.
+
+### The Fig Trees at Nkhotakota (rank 2803)
+
+* Guesses and notes: at 2018, how big the trees are, the stones round them, the houses, and sitting down.
+
+### The Malape Pillars (rank 2804)
+
+* Guesses and notes: at 1800, the year, how many, the hats, and which one's the biggest; at 2018, how many, the hats, the houses, and the sign.
+
+### Lake Chilwa (rank 2805)
+
+* Guesses and notes: at 2000, how many houses there are just here, their shape, and where the reeds are; at 2018, this being how dry it got, the boats, and the cows; at 2024, the eight, the birds being that quick, and the same guesses as before.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -267621,6 +267621,734 @@
           ]
         }
       ]
+    },
+    {
+      "id": "luangwa-fossil-beds",
+      "outside_city": true,
+      "rank": 2794,
+      "group": "luangwa-fossil-beds",
+      "name": "The Luangwa Fossil Beds",
+      "category": "Natural landmarks",
+      "anchor": [
+        -12.4542,
+        32.0466
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2009,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "luangwa-fossil-beds",
+            "phase": "found"
+          },
+          "caption": "he's got two teeth and that's all he ever had. He was about as big as a pig. He's nearer to you than to a lizard. I don't mean he's near you, he's in the floor",
+          "top_m": 17.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6996 (where, and how old)",
+            "https://en.wikipedia.org/wiki/Madumabisa_Mudstone_Formation (who's in it, and two hundred and fifty-five million years)",
+            "Builder's estimates: the year, which one it is, how he's lying, and the tents"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "luangwa-fossil-beds",
+            "phase": "now"
+          },
+          "caption": "there were loads of them, and then something happened, and there nearly wasn't anybody anywhere. That was two hundred and fifty million years ago. Flies hadn't even started. I looked it up",
+          "top_m": 17.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6996 (where, and how old)",
+            "https://en.wikipedia.org/wiki/Madumabisa_Mudstone_Formation (who's in it, and two hundred and fifty-five million years)",
+            "Builder's estimates: the bones still being there, the sign, and the bit about flies"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sitwe-fossil-beds",
+      "outside_city": true,
+      "rank": 2795,
+      "group": "sitwe-fossil-beds",
+      "name": "The Sitwe Fossil Beds",
+      "category": "Natural landmarks",
+      "anchor": [
+        -10.8277,
+        33.1876
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2009,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sitwe-fossil-beds",
+            "phase": "found"
+          },
+          "caption": "he's called Lutungutali and he's very nearly a dinosaur. He's the cousin. He's the one who was at the bus stop just before the bus",
+          "top_m": 17.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6999 (where, and that they're the dinosaurs' cousins)",
+            "https://en.wikipedia.org/wiki/Ntawere_Formation (Lutungutali, and the others)",
+            "Builder's estimates: the year, how big he was, how he's lying, and there wasn't this much of him"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sitwe-fossil-beds",
+            "phase": "now"
+          },
+          "caption": "everybody who was going to be a dinosaur was sort of this shape first. It's just legs and a long neck and seeing how it goes",
+          "top_m": 17.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6999 (where, and that they're the dinosaurs' cousins)",
+            "https://en.wikipedia.org/wiki/Ntawere_Formation (Lutungutali, and the others)",
+            "Builder's estimates: the bones still being there, and the sign"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kubu-island",
+      "outside_city": true,
+      "rank": 2796,
+      "group": "kubu-island",
+      "name": "Kubu Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        -20.8945,
+        25.824
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          334
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kubu-island",
+            "phase": "old"
+          },
+          "caption": "it's an island, but the sea's gone, so you can just walk. And somebody's made a wall, and it doesn't go round anything, it just goes round some of it. And lots of little heaps. I think everybody had to do one",
+          "top_m": 26.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5559 (the island, the baobabs, the walls and the piles of stones)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, which way the wall goes, the heaps being one each, and which tree's where"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kubu-island",
+            "phase": "now"
+          },
+          "caption": "when it rains a lot it's an island again for a bit. The trees have been waiting. They're full up with water, they're just big bottles. They don't trust it",
+          "top_m": 26.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5559 (the island, the baobabs, the walls and the piles of stones)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the tents, and which tree's where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moremi-gorge",
+      "outside_city": true,
+      "rank": 2797,
+      "group": "moremi-gorge",
+      "name": "Moremi Gorge",
+      "category": "Natural landmarks",
+      "anchor": [
+        -22.6075,
+        27.4395
+      ],
+      "yaw_deg": 300,
+      "footprint": {
+        "rect": [
+          222,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "moremi-gorge",
+            "phase": "wild"
+          },
+          "caption": "everything's brown for miles and then there's this. The hill soaks up the rain like a sponge, and lets it out here when nobody's looking. And there's vultures upstairs, and they're very quiet about it",
+          "top_m": 31.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5560 (the springs, the waterfalls, the moss and the vultures)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, how high the falls are, and the gorge's shape"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moremi-gorge",
+            "phase": "now"
+          },
+          "caption": "the people here say their great-great-grandparents are in the hills, and you've got to be polite. So I flew in politely. I wiped my feet, and that takes a while",
+          "top_m": 31.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5560 (the springs, the waterfalls, the moss and the vultures)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the path, how high the falls are, and the gorge's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manyikeni",
+      "outside_city": true,
+      "rank": 2798,
+      "group": "manyikeni",
+      "name": "Manyikeni",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -22.2333,
+        34.8083
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          214
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "manyikeni",
+            "phase": "town"
+          },
+          "caption": "the posh people live inside the wall and the wall comes up to your knee. And they get beef, and everybody outside gets goat. And there's a gong. I'd have wanted to be the gong",
+          "top_m": 12.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/919 (the wall, the beads, the gold and the gong)",
+            "https://en.wikipedia.org/wiki/Manyikeni (twenty metres, half a metre, who got the beef, and when)",
+            "Builder's estimates: how high it was when it was new, who lived inside, the gong's stand, and how many houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "manyikeni",
+            "phase": "now"
+          },
+          "caption": "it's twenty metres across. You could step over it. But nobody would have, that's what a wall is, it's mostly people not stepping over it",
+          "top_m": 12.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/919 (the wall, the beads, the gold and the gong)",
+            "https://en.wikipedia.org/wiki/Manyikeni (twenty metres, half a metre, who got the beef, and when)",
+            "Builder's estimates: the sign, and the wood round it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chibuene",
+      "outside_city": true,
+      "rank": 2799,
+      "group": "chibuene",
+      "name": "Chibuene",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -22.0345,
+        35.3265
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          282,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chibuene",
+            "phase": "trade"
+          },
+          "caption": "they've brought blue bowls and glass beads all the way from Arabia in a boat, and they're putting them out on the beach. And that man's melting gold in a pot, and the pot's no bigger than an egg cup. He's got his tongue out",
+          "top_m": 19.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/919 (the bowls, the beads, the gold in the pot, and when)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the boats' shape, how many houses, how big the pot is, and the tongue"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chibuene",
+            "phase": "now"
+          },
+          "caption": "it's fishing now. But if you look in the sand there's little bits of blue. It's the same blue. It's been here one thousand two hundred years and it's not even gone pale",
+          "top_m": 19.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/919 (the bowls, the beads, the gold in the pot, and when)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the boats, the houses, and finding it just like that"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibo-fort",
+      "outside_city": true,
+      "rank": 2800,
+      "group": "ibo-fort",
+      "name": "The Star Fort, Ibo",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -12.33861,
+        40.58194
+      ],
+      "yaw_deg": 210,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1795,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ibo-fort",
+            "phase": "built"
+          },
+          "caption": "it's a star. You can only see it's a star if you can fly, so they've done it for me. There's fifteen guns, and they all stick out of the points",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_S%C3%A3o_Jo%C3%A3o_Baptista_(Ibo) (the star, 1795, the fifteen guns, and who sheltered there in 2019)",
+            "https://whc.unesco.org/en/tentativelists/5380 (the town and the islands)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how big it is, how many points, the houses inside, and where the guns are"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ibo-fort",
+            "phase": "now"
+          },
+          "caption": "there was a great big storm, and it took everybody's roofs. And they all came and lived in here for a bit, because the walls are so fat. So it did keep something out",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_S%C3%A3o_Jo%C3%A3o_Baptista_(Ibo) (the star, 1795, the fifteen guns, and who sheltered there in 2019)",
+            "https://whc.unesco.org/en/tentativelists/5380 (the town and the islands)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the colours, and the same guesses as before"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chinhamapere",
+      "outside_city": true,
+      "rank": 2801,
+      "group": "chinhamapere",
+      "name": "Chinhamapere",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -18.96593,
+        32.84752
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chinhamapere",
+            "phase": "painted"
+          },
+          "caption": "some of them have got bows, and some of them are leaning over, and they're in a sort of dream. They've danced all night and now they're somebody else for a bit. And then somebody did them on a rock",
+          "top_m": 41.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5381 (the people with bows, the ones in a trance, and that it's still used)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the dancing, the rock's shape, and who's where"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chinhamapere",
+            "phase": "now"
+          },
+          "caption": "people come up here and ask it for rain. It's not a museum, it's on. So I asked if I could come in, and I kept my wings down",
+          "top_m": 41.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5381 (the people with bows, the ones in a trance, and that it's still used)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the rock's shape, and who's where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyika-plateau",
+      "outside_city": true,
+      "rank": 2802,
+      "group": "nyika-plateau",
+      "name": "The Nyika Plateau",
+      "category": "Natural landmarks",
+      "anchor": [
+        -10.59,
+        33.795
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          462,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nyika-plateau",
+            "phase": "wild"
+          },
+          "caption": "you go up and up and up, and then it's a lawn. With zebras on. And it's cold, it's proper cold, and it's Africa. There's four rivers start up here and they all go off without saying where",
+          "top_m": 26.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6910 (the orchids, and the rivers)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, and how many of everybody"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nyika-plateau",
+            "phase": "now"
+          },
+          "caption": "there's a hundred and twenty sorts of orchid, just standing in the grass like it's nothing. People have one of those in a pot and they put it on a windowsill and they cry when it dies",
+          "top_m": 26.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6910 (the orchids, and the rivers)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the cabins, which flower's where, and how many of everybody"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nkhotakota-fig-trees",
+      "outside_city": true,
+      "rank": 2803,
+      "group": "nkhotakota-fig-trees",
+      "name": "The Fig Trees at Nkhotakota",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -12.93149,
+        34.29802
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nkhotakota-fig-trees",
+            "phase": "now"
+          },
+          "caption": "this was where people got sold. Twenty thousand a year, and every one was somebody. Mr Livingstone sat under that tree with the man who was doing it, and asked him to stop. The trees heard all of it. I sat very still",
+          "top_m": 18.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6904 (the two trees, 1861 and 1864, and how many people were sold)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how big the trees are, the stones round them, the houses, and sitting down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "malape-pillars",
+      "outside_city": true,
+      "rank": 2804,
+      "group": "malape-pillars",
+      "name": "The Malape Pillars",
+      "category": "Natural landmarks",
+      "anchor": [
+        -15.09616,
+        35.36218
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          202,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "malape-pillars",
+            "phase": "wild"
+          },
+          "caption": "it used to be all ground, up to the top of the hats. And then the rain took the ground away and it missed some bits. I think the hats helped",
+          "top_m": 23.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6909 (how high, and what they're made of)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, how many, the hats, and which one's the biggest"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "malape-pillars",
+            "phase": "now"
+          },
+          "caption": "they're stripy because every stripe's a different old sandy afternoon. The biggest one's twenty metres. I landed on his hat. He didn't mind, he's ever so patient",
+          "top_m": 23.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6909 (how high, and what they're made of)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many, the hats, the houses, and the sign"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-chilwa",
+      "outside_city": true,
+      "rank": 2805,
+      "group": "lake-chilwa",
+      "name": "Lake Chilwa",
+      "category": "Natural landmarks",
+      "anchor": [
+        -15.33,
+        35.665
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          322,
+          286
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lake-chilwa",
+            "phase": "full"
+          },
+          "caption": "the houses float. They're sitting on a big mat of reeds, and the house is reeds, and there's two thousand people doing it. If you don't like next door you can push off",
+          "top_m": 9.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6906 (the birds, and drying up seven times)",
+            "https://en.wikipedia.org/wiki/Chisi_Island (the floating houses, and 2018)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many houses there are just here, their shape, and where the reeds are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-chilwa",
+            "phase": "dry"
+          },
+          "caption": "somebody's pulled the plug out. It's the whole lake! And everybody's still sitting in their boats. They're not worried, it's done it before. Well, they're a bit worried",
+          "top_m": 10.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6906 (the birds, and drying up seven times)",
+            "https://en.wikipedia.org/wiki/Chisi_Island (the floating houses, and 2018)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: this being how dry it got, the boats, and the cows"
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "lake-chilwa",
+            "phase": "now"
+          },
+          "caption": "it came back. It always comes back. That's eight times now if you count, and the birds turned up the same day, like they'd been round the corner",
+          "top_m": 9.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6906 (the birds, and drying up seven times)",
+            "https://en.wikipedia.org/wiki/Chisi_Island (the floating houses, and 2018)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the eight, the birds being that quick, and the same guesses as before"
+          ]
+        }
+      ]
     }
   ]
 }

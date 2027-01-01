@@ -47445,15 +47445,243 @@
         "fitted": 1,
         "wings": 3
       }
+    },
+    "model-luangwa-fossil-beds": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5828,
+      "packs": 1,
+      "buildings": 226,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 226,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-sitwe-fossil-beds": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5829,
+      "packs": 1,
+      "buildings": 470,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 470,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kubu-island": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5830,
+      "packs": 1,
+      "buildings": 5,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 5,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-moremi-gorge": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5831,
+      "packs": 1,
+      "buildings": 309,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 309,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-manyikeni": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5832,
+      "packs": 1,
+      "buildings": 131,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 130,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-chibuene": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5833,
+      "packs": 1,
+      "buildings": 9108,
+      "heights": {
+        "reported": 0,
+        "floors": 4,
+        "open_buildings_2023": 9092,
+        "ghsl_2018": 12,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ibo-fort": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5834,
+      "packs": 1,
+      "buildings": 1498,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1494,
+        "ghsl_2018": 4,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-chinhamapere": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5835,
+      "packs": 1,
+      "buildings": 15305,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 15295,
+        "ghsl_2018": 10,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-nyika-plateau": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5836,
+      "packs": 1,
+      "buildings": 187,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 186,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-nkhotakota-fig-trees": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5837,
+      "packs": 1,
+      "buildings": 15168,
+      "heights": {
+        "reported": 0,
+        "floors": 15,
+        "open_buildings_2023": 15110,
+        "ghsl_2018": 16,
+        "default": 27
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-malape-pillars": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5838,
+      "packs": 1,
+      "buildings": 2502,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2500,
+        "ghsl_2018": 2,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lake-chilwa": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5839,
+      "packs": 1,
+      "buildings": 96,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 96,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 68841203,
-  "records": 69980307,
-  "bytes": 607711471,
+  "buildings": 68886208,
+  "records": 70025312,
+  "bytes": 608088211,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 391799,
+    "large": 391804,
     "conflicts": 136804,
     "fitted": 104038,
     "wings": 485116

@@ -202,6 +202,7 @@ use std::sync::LazyLock;
 /// Caves, old rocks and forests of Angola, DR Congo and Gabon: 2758–2769.
 /// Beaches, deserts and waterholes of Gabon, Namibia and Botswana: 2770–2781.
 /// Rivers, swamps and old places of Zambia: 2782–2793.
+/// Bones, forts and hills from Zambia to the sea: 2794–2805.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

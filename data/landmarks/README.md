@@ -1974,6 +1974,12 @@ Mwela Rock Paintings; The Source of the Zambezi; The Bangweulu Swamp; The Kafue 
 Lower Zambezi; The Mutinondo Rocks; and The Dag Hammarskjöld Memorial. All twelve are in one module. The models are in
 [`world/barotse/`](../../crates/timefly_landmarks_africa/src/world/barotse/mod.rs).
 
+**Bones, forts and hills from Zambia to the sea (ranks 2794 to 2805)** is the one hundred and twenty-third group: The
+Luangwa Fossil Beds; The Sitwe Fossil Beds; Kubu Island; Moremi Gorge; Manyikeni; Chibuene; The Star Fort, Ibo;
+Chinhamapere; The Nyika Plateau; The Fig Trees at Nkhotakota; The Malape Pillars; and Lake Chilwa. All twelve are in
+one module. The models are in
+[`world/lekhubu/`](../../crates/timefly_landmarks_africa/src/world/lekhubu/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

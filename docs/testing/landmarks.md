@@ -1692,6 +1692,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2791 | The Lower Zambezi, -15.677, 29.47 | From 1900: a river with sand islands, crocodiles, hippos and elephants under tall trees. From 2018: a canoe and tents on decks. |
 | 2792 | The Mutinondo Rocks, -12.465, 31.292 | From 1900: three great bare granite domes in woodland with antelopes. From 2018: huts and walkers. |
 | 2793 | The Dag Hammarskjöld Memorial, -12.9746, 28.52233 | From 2018: a stone cairn in a ring of shrubs, a small museum, three flags and a belt of pines. |
+| 2794 | The Luangwa Fossil Beds, -12.4542, 32.0466 | From 2009: grey gullies with three two-tusked skeletons, diggers and tents. From 2018: a sign and visitors. |
+| 2795 | The Sitwe Fossil Beds, -10.8277, 33.1876 | From 2009: red gullies with a long thin skeleton and a stout one, diggers and tents. From 2018: a sign and visitors. |
+| 2796 | Kubu Island, -20.8945, 25.824 | From 1600: a rocky island with bare baobabs on a white pan, a curved stone wall and small cairns. From 2018: the wall lower, and tents. |
+| 2797 | Moremi Gorge, -22.6075, 27.4395 | From 1800: a red gorge with a thin waterfall, a green pool and vultures on the rim. From 2018: a path of slabs and visitors. |
+| 2798 | Manyikeni, -22.2333, 34.8083 | From 1300: a low stone ring with huts in it and many huts round it, a gong and cattle. From 2018: the ring alone in a clearing. |
+| 2799 | Chibuene, -22.0345, 35.3265 | From 800 CE: a palm beach with three dhows, huts, mats of bowls and a small furnace. From 2018: canoes, one dhow and houses. |
+| 2800 | The Star Fort, Ibo, -12.33861, 40.58194 | From 1795: a white five-pointed fort with guns, a chapel and low houses, by a beach. From 2019: the same, greyer, with Mozambique's green. |
+| 2801 | Chinhamapere, -18.96593, 32.84752 | From 200 CE: a rock wall under two boulders, painted with archers, in a hillside wood. From 2018: visitors. |
+| 2802 | The Nyika Plateau, -10.59, 33.795 | From 1900: rolling grass with zebra, roan, flowers, a stream and a small wood. From 2018: four wooden cabins. |
+| 2803 | The Fig Trees at Nkhotakota, -12.93149, 34.29802 | From 2018: two great fig trees with rings of white stones, among houses. |
+| 2804 | The Malape Pillars, -15.09616, 35.36218 | From 1800: a crowd of striped sandstone pillars with caps. From 2018: visitors, a sign and houses. |
+| 2805 | Lake Chilwa, -15.33, 35.665 | From 2000: grass houses on rafts, canoes, reeds and birds on a grey-green lake. From 2018: the same stranded on cracked mud, with cattle. From 2024: the lake back again. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
