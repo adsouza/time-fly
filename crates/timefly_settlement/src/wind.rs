@@ -623,7 +623,7 @@ mod tests {
     /// A row of villages of the Dutch country in `year`, laid out, and their mills.
     fn villages(year: i32) -> (Vec<(Site, Layout)>, Survey) {
         use timefly_core::geo::RenderDir;
-        use timefly_core::settlement::{KitId, Setting, Style, Tier, layout};
+        use timefly_core::settlement::{KitId, Setting, Style, Tier};
         let source = flat_source_in(52.35, 6.0, 12., CalendarYear(year));
         let frame = source.grid.spec.frame();
         let village = |k: u32| {
