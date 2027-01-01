@@ -80,9 +80,9 @@ fn digest(f: &Field) -> u64 {
 /// London's three were re-pinned the same day when the Great Pagoda at Kew joined the table.
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
-    (1929, 51.36, -0.12, 0x093ee4fbd109c659),
-    (1991, 51.4775, -0.4614, 0x5ff8fa3ecd05adda),
-    (2026, 51.4775, -0.4614, 0xe2795f311baa4d40),
+    (1929, 51.36, -0.12, 0x8d89bb87302f7209),
+    (1991, 51.4775, -0.4614, 0x847a9230aa8cccea),
+    (2026, 51.4775, -0.4614, 0x4e9fafcdc37af0c0),
     (1991, 22.31355, 114.2055, 0xa460c2494258c970),
     (2026, 22.308, 113.918, 0x652add30cf00a128),
     (1929, 40.69, -74.17, 0x4ae25014c9bbda63),
