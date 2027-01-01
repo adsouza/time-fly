@@ -122,4 +122,89 @@ impl Drawn<'_> {
             }
         }
     }
+
+    /// Notes a sidewalk stretch beside a kerbed street for kids on kick scooters.
+    pub(super) fn walk_street(
+        &self,
+        walks: &mut Vec<timefly_core::transport::scooters::Walk>,
+        (from, to): (f64, f64),
+        normals: &[DVec2; 2],
+        (k, sign): (usize, f64),
+        side: &street_detail::Kerbs,
+    ) {
+        use timefly_core::settlement::city::street_detail::KERB_M;
+        use timefly_core::transport::scooters::{
+            MIN_WALK_M, Over as WalkOver, Walk, clear_half_sep_m, clear_mid_m, ridden as scooted,
+        };
+        let year = self.source.grid.spec.snapshot.date();
+        let w = side.sidewalk_m[k];
+        if !scooted(year) || w < MIN_WALK_M {
+            return;
+        }
+        let track_w = if side.cycle[k] == Cycle::Track {
+            CYCLE_TRACK_M
+        } else {
+            0.0
+        };
+        let off = self.half + track_w + clear_mid_m(w);
+        let at = |t: f64| self.edge.a + self.axis * t;
+        let normal = |t: f64| normals[0].lerp(normals[1], t / self.length);
+        let ends = [from, to].map(|t| at(t) + normal(t) * (sign * off));
+        walks.push(Walk {
+            ends,
+            out: self.axis.perp() * sign,
+            half_sep: clear_half_sep_m(w) as f32,
+            over: WalkOver::Slab {
+                fallback_rise: ROAD_RISE + KERB_M as f32,
+                paved: true,
+            },
+            left_hand: self.edge.style.left_hand(),
+        });
+    }
+
+    /// Notes a separately mapped paved sidewalk footway running alongside a street for scooters.
+    pub(super) fn walk_footway(&self, survey: &mut Survey, (a, b): (DVec2, DVec2)) {
+        use timefly_core::transport::scooters::{Over as WalkOver, Walk, ridden as scooted};
+        let year = self.source.grid.spec.snapshot.date();
+        if !scooted(year) || a.distance(b) < 0.5 {
+            return;
+        }
+        let mid = (a + b) * 0.5;
+        if survey.streets.crosses(mid, self.axis) {
+            return;
+        }
+        let nearest = survey
+            .streets
+            .beside(mid, 6.0)
+            .filter_map(|(sa, sb, half)| {
+                if half < 2.5 {
+                    return None;
+                }
+                let d = sb - sa;
+                let len_sq = d.length_squared();
+                if len_sq < 0.01 {
+                    return None;
+                }
+                let along = (mid - sa).dot(d) / len_sq;
+                if !(0.0..=1.0).contains(&along) || d.normalize().perp_dot(self.axis).abs() >= 0.26
+                {
+                    return None;
+                }
+                let foot = sa + d * along;
+                let gap = foot.distance(mid) - half;
+                (0.3..6.0).contains(&gap).then_some((gap, foot))
+            })
+            .min_by(|p, q| p.0.total_cmp(&q.0));
+        let Some((_, foot)) = nearest else {
+            return;
+        };
+        let out = (mid - foot).reject_from(self.axis).normalize_or_zero();
+        Arc::make_mut(&mut survey.sidewalks).push(Walk {
+            ends: [a, b],
+            out,
+            half_sep: 0.26,
+            over: WalkOver::Path,
+            left_hand: self.edge.style.left_hand(),
+        });
+    }
 }

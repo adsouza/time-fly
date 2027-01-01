@@ -11,11 +11,11 @@ use timefly_core::settlement::city::bike_racks::Bike;
 use timefly_geom::Builder;
 use timefly_people::{Layers, Surface};
 
-pub(super) const BLACK_STEEL: [u8; 3] = [38, 40, 42];
-pub(super) const TYRE: [u8; 3] = [30, 30, 31];
-pub(super) const CHROME: [u8; 3] = [188, 192, 196];
+pub(crate) const BLACK_STEEL: [u8; 3] = [38, 40, 42];
+pub(crate) const TYRE: [u8; 3] = [30, 30, 31];
+pub(crate) const CHROME: [u8; 3] = [188, 192, 196];
 pub(super) const LEATHER: [u8; 3] = [92, 58, 38];
-pub(super) const BLACK_SEAT: [u8; 3] = [34, 34, 36];
+pub(crate) const BLACK_SEAT: [u8; 3] = [34, 34, 36];
 pub(super) const WICKER: [u8; 3] = [168, 128, 80];
 pub(super) const BOX_WOOD: [u8; 3] = [178, 138, 92];
 
@@ -49,7 +49,7 @@ impl Parts {
         }
     }
 
-    pub(super) fn of(&mut self, colour: [u8; 3]) -> &mut Builder {
+    pub(crate) fn of(&mut self, colour: [u8; 3]) -> &mut Builder {
         self.0.entry(colour).or_default()
     }
 
@@ -63,7 +63,7 @@ impl Parts {
 
 /// A thin square tube through `points`, open at its ends: bicycles are too small to need
 /// round ones.
-pub(super) fn tube(b: &mut Builder, points: &[Vec3], radius: f32) {
+pub(crate) fn tube(b: &mut Builder, points: &[Vec3], radius: f32) {
     for pair in points.windows(2) {
         let axis = (pair[1] - pair[0]).normalize_or(Vec3::Y);
         let (u, v) = axis.any_orthonormal_pair();
@@ -83,7 +83,7 @@ pub(super) fn tube(b: &mut Builder, points: &[Vec3], radius: f32) {
 }
 
 /// A circle of `radius` in the xy plane round `centre`, closed, in `n` steps.
-pub(super) fn circle(centre: Vec3, radius: f32, n: usize) -> Vec<Vec3> {
+pub(crate) fn circle(centre: Vec3, radius: f32, n: usize) -> Vec<Vec3> {
     (0..=n)
         .map(|i| centre + Vec2::from_angle(TAU * i as f32 / n as f32).extend(0.0) * radius)
         .collect()

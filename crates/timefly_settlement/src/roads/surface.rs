@@ -22,11 +22,24 @@ const ALONG: f64 = 0.8;
 #[derive(Clone, Debug, Default)]
 pub struct Surface {
     cells: HashMap<IVec2, Vec<[Vec3; 4]>>,
+    slabs: HashMap<IVec2, Vec<[Vec3; 4]>>,
     signals: Vec<DVec2>,
 }
 
 fn cell(at: DVec2) -> IVec2 {
     (at / CELL_M).floor().as_ivec2()
+}
+
+fn insert_quad(cells: &mut HashMap<IVec2, Vec<[Vec3; 4]>>, corners: [Vec3; 4]) {
+    let ground = corners.map(|p| p.as_dvec3().xz());
+    let low = ground.into_iter().fold(DVec2::MAX, DVec2::min);
+    let high = ground.into_iter().fold(DVec2::MIN, DVec2::max);
+    let (from, to) = (cell(low), cell(high));
+    for x in from.x..=to.x {
+        for z in from.y..=to.y {
+            cells.entry(IVec2::new(x, z)).or_default().push(corners);
+        }
+    }
 }
 
 impl Surface {
@@ -35,23 +48,37 @@ impl Surface {
         let spans = chunk.freeways.iter().map(|s| s.corners);
         let mut cells: HashMap<IVec2, Vec<[Vec3; 4]>> = HashMap::new();
         for corners in strips.chain(spans) {
-            let ground = corners.map(|p| p.as_dvec3().xz());
-            let low = ground.into_iter().fold(DVec2::MAX, DVec2::min);
-            let high = ground.into_iter().fold(DVec2::MIN, DVec2::max);
-            let (from, to) = (cell(low), cell(high));
-            for x in from.x..=to.x {
-                for z in from.y..=to.y {
-                    cells.entry(IVec2::new(x, z)).or_default().push(corners);
+            insert_quad(&mut cells, corners);
+        }
+        let mut slabs: HashMap<IVec2, Vec<[Vec3; 4]>> = HashMap::new();
+        let mut signals = Vec::new();
+        for piece in &chunk.street {
+            match piece {
+                Piece::Slab {
+                    edge,
+                    rise,
+                    outer,
+                    colour,
+                    ..
+                } if crate::paving::is_walk(*colour) => {
+                    insert_quad(
+                        &mut slabs,
+                        [
+                            edge[0] + Vec3::Y * *rise,
+                            edge[1] + Vec3::Y * *rise,
+                            outer[1],
+                            outer[0],
+                        ],
+                    );
                 }
+                Piece::Signal { at, .. } => signals.push(at.as_dvec3().xz()),
+                _ => {}
             }
         }
-        let signals = chunk.street.iter().filter_map(|piece| match piece {
-            Piece::Signal { at, .. } => Some(at.as_dvec3().xz()),
-            _ => None,
-        });
         Surface {
             cells,
-            signals: signals.collect(),
+            slabs,
+            signals,
         }
     }
 
@@ -87,6 +114,18 @@ impl Surface {
             .heights(at, way)
             .min_by(|a, b| off(a).total_cmp(&off(b)));
         nearest.map(|(h, _)| h)
+    }
+
+    /// The top height (m) of the sidewalk slab at `at`, nearest to `from` or else the highest.
+    pub fn slab_height_m(&self, at: DVec2, from: Option<f64>) -> Option<f64> {
+        let quads = self.slabs.get(&cell(at))?;
+        let off = |&h: &f64| match from {
+            Some(from) => (h - from).abs(),
+            None => -h,
+        };
+        examined("Surface::slab_height_m", quads)
+            .filter_map(|corners| Some(f64::from(height_on(corners, at)?)))
+            .min_by(|a, b| off(a).total_cmp(&off(b)))
     }
 }
 
@@ -173,5 +212,31 @@ mod tests {
         // Coming on, it takes the road that runs its way.
         assert_eq!(s.height_m(at, -DVec2::X, None), Some(1.0));
         assert_eq!(s.height_m(at, DVec2::Y, None), Some(7.0));
+    }
+
+    #[test]
+    fn walk_slabs_return_sloped_top_height_and_ignore_cycle_tracks() {
+        let mut chunk = Chunk::default();
+        chunk.street.push(Piece::Slab {
+            edge: [Vec3::new(0.0, 2.0, 0.0), Vec3::new(20.0, 4.0, 0.0)],
+            rise: 0.15,
+            outer: [Vec3::new(0.0, 2.15, 3.0), Vec3::new(20.0, 4.15, 3.0)],
+            back: 0.15,
+            quay: false,
+            colour: crate::paving::CONCRETE,
+        });
+        chunk.street.push(Piece::Slab {
+            edge: [Vec3::new(0.0, 2.0, 4.0), Vec3::new(20.0, 4.0, 4.0)],
+            rise: 0.08,
+            outer: [Vec3::new(0.0, 2.08, 6.0), Vec3::new(20.0, 4.08, 6.0)],
+            back: 0.0,
+            quay: false,
+            colour: crate::street_kit::CYCLE_PAVING[1],
+        });
+        let s = Surface::new(&chunk);
+        assert!((s.slab_height_m(DVec2::new(0.0, 1.5), None).unwrap() - 2.15).abs() < 1e-3);
+        assert!((s.slab_height_m(DVec2::new(10.0, 1.5), None).unwrap() - 3.15).abs() < 1e-3);
+        assert!((s.slab_height_m(DVec2::new(20.0, 1.5), None).unwrap() - 4.15).abs() < 1e-3);
+        assert_eq!(s.slab_height_m(DVec2::new(10.0, 5.0), None), None);
     }
 }

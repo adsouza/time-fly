@@ -949,6 +949,62 @@ pub fn block_sidewalks(
     }
 }
 
+/// Sidewalk stretches around a generated city block matching [`block_sidewalks`], for kids on
+/// kick scooters.
+pub fn block_walks(
+    ground: &impl Ground,
+    corners: [DVec2; 4],
+    sidewalk_m: [f32; 4],
+    left_hand: bool,
+) -> Vec<timefly_core::transport::scooters::Walk> {
+    use timefly_core::transport::scooters::{
+        MIN_WALK_M, Over, Walk, clear_half_sep_m, clear_mid_m,
+    };
+    let mut walks = Vec::new();
+    let centre = corners.iter().copied().sum::<DVec2>() / 4.0;
+    let widest = f64::from(sidewalk_m.into_iter().fold(0.0, f32::max));
+    let reach = centre.distance(corners[0]) + 2.0 * widest + CANAL_CLEAR_M;
+    let canal = ground.canal_within(centre, reach);
+    for k in 0..4 {
+        let w = f64::from(sidewalk_m[k]);
+        if w < MIN_WALK_M {
+            continue;
+        }
+        let (a, b) = (corners[k], corners[(k + 1) % 4]);
+        let Some(axis) = (b - a).try_normalize() else {
+            continue;
+        };
+        let mut n = axis.perp();
+        if n.dot((a + b) * 0.5 - centre) < 0.0 {
+            n = -n;
+        }
+        let (a, b) = (a - axis * w, b + axis * w);
+        let shift = n * (w - clear_mid_m(w));
+        let half_sep = clear_half_sep_m(w) as f32;
+        let over = Over::Slab {
+            fallback_rise: 0.02 + KERB_M as f32,
+            paved: false,
+        };
+        let mut push = |(p, q): (DVec2, DVec2)| {
+            walks.push(Walk {
+                ends: [p + shift, q + shift],
+                out: -n,
+                half_sep,
+                over,
+                left_hand,
+            });
+        };
+        if !canal {
+            push((a, b));
+        } else {
+            for run in dry_runs(ground, (a, b), n * w) {
+                push(run);
+            }
+        }
+    }
+    walks
+}
+
 /// How finely (m) a pavement near a canal is tried for its water, and the shortest left of one.
 const CANAL_STEP_M: f64 = 1.0;
 const SHORTEST_RUN_M: f64 = 2.0;
@@ -1687,6 +1743,24 @@ mod tests {
                 .iter()
                 .all(|s| s.0[0].x > -0.5 || s.0[0].z < -0.5 || s.0[0].z > 20.5)
         );
+    }
+
+    #[test]
+    fn block_walks_ring_wide_sides_and_stop_at_canals() {
+        let corners = [
+            DVec2::new(0.0, 0.0),
+            DVec2::new(40.0, 0.0),
+            DVec2::new(40.0, 20.0),
+            DVec2::new(0.0, 20.0),
+        ];
+        let walks = block_walks(&Flat, corners, [2.0, 1.0, 2.0, 0.0], false);
+        assert_eq!(walks.len(), 2, "only >= 1.4 m sides emit walks");
+        let cut = block_walks(&Canal, corners, [2.0; 4], false);
+        assert!(cut.len() > 4, "canal splits crossing sides: {}", cut.len());
+        for w in &cut {
+            let mid = w.ends[0].midpoint(w.ends[1]);
+            assert!(!Canal.canal_within(mid, CANAL_CLEAR_M - 0.1), "{w:?}");
+        }
     }
 
     /// North America's, Australia's and New Zealand's lanes are painted green, the Netherlands'

@@ -1050,11 +1050,17 @@ impl Road {
                                 style: town(a, b).1,
                                 from_m: along_m + start.distance(a),
                             }))
+                        } else if let Some(sides) = street {
+                            let (urban, style) = town(a, b);
+                            self.street_detail(sides, urban, style, walk)
+                        } else if self.footway(year)
+                            && self.surface <= 1
+                            && walk == Walk::Concrete
+                            && self.crossing == 0
+                        {
+                            Some(grades::Detail::Footway(town(a, b).1))
                         } else {
-                            street.and_then(|sides| {
-                                let (urban, style) = town(a, b);
-                                self.street_detail(sides, urban, style, walk)
-                            })
+                            None
                         },
                     };
                     self.project_segment(source, survey, network, edge);

@@ -2584,6 +2584,15 @@ impl TileJob {
                     block.sidewalk_m,
                     paint,
                 );
+                if timefly_core::transport::scooters::ridden(year) {
+                    let walks = crate::street_detail::block_walks(
+                        &ground,
+                        [a, b, c, e],
+                        block.sidewalk_m,
+                        style.left_hand(),
+                    );
+                    Arc::make_mut(&mut self.survey.sidewalks).extend(walks);
+                }
                 crate::street_detail::furnish_block(
                     &mut pieces,
                     &ground,

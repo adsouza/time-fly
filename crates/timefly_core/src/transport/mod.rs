@@ -10,6 +10,7 @@ pub mod elevated;
 pub mod escalator;
 pub mod historical;
 pub mod routes;
+pub mod scooters;
 pub mod stock;
 pub mod subway;
 pub mod tanks;

@@ -46,6 +46,7 @@ pub mod ranking;
 pub mod reach;
 pub mod remote;
 pub mod roads;
+pub mod scooters;
 mod shop_runs;
 pub mod sitters;
 pub mod soccer;

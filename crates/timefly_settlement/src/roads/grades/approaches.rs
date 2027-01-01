@@ -664,6 +664,7 @@ mod tests {
             kerbs: None,
             one_way: None,
             cycleway: None,
+            footway: false,
             style: Style::default(),
         };
         network
@@ -694,6 +695,7 @@ mod tests {
             kerbs: None,
             one_way: None,
             cycleway: None,
+            footway: false,
             style: Style::default(),
         });
     }

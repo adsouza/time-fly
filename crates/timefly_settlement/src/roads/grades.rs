@@ -113,6 +113,8 @@ pub enum Detail {
     Street(street_detail::Kerbs, Option<bool>, Style),
     /// A cycleway apart from the streets.
     Cycleway(cycleways::Cycleway),
+    /// A separately mapped paved footway that may be a sidewalk alongside a street.
+    Footway(Style),
 }
 
 #[derive(Clone)]
@@ -130,6 +132,7 @@ struct Edge {
     kerbs: Option<street_detail::Kerbs>,
     one_way: Option<bool>,
     cycleway: Option<cycleways::Cycleway>,
+    footway: bool,
     style: Style,
 }
 
@@ -229,10 +232,13 @@ impl Network {
                 [lift.max(clearance.at(0.)), lift.max(clearance.at(1.))],
             );
         }
-        let (kerbs, one_way, cycleway, style) = match detail {
-            Some(Detail::Street(kerbs, one_way, style)) => (Some(kerbs), one_way, None, style),
-            Some(Detail::Cycleway(way)) => (None, None, Some(way), way.style),
-            None => (None, None, None, Style::default()),
+        let (kerbs, one_way, cycleway, footway, style) = match detail {
+            Some(Detail::Street(kerbs, one_way, style)) => {
+                (Some(kerbs), one_way, None, false, style)
+            }
+            Some(Detail::Cycleway(way)) => (None, None, Some(way), false, way.style),
+            Some(Detail::Footway(style)) => (None, None, None, true, style),
+            None => (None, None, None, false, Style::default()),
         };
         if kerbs.is_some() {
             let half = road.width * 0.5;
@@ -258,6 +264,7 @@ impl Network {
             kerbs,
             one_way,
             cycleway,
+            footway,
             style,
         });
     }
@@ -843,6 +850,9 @@ impl Edge {
                 drawn.ride_path(survey, (drawn.along(a), drawn.along(b)), &look, Over::Deck);
             }
         }
+        if survey.detail.street() && self.footway && !raised && self.crossing == 0 {
+            drawn.walk_footway(survey, (a, b));
+        }
     }
 }
 
@@ -912,6 +922,7 @@ impl Drawn<'_> {
         let at = |t: f64| self.edge.a + self.axis * t;
         let normal = |t: f64| normals[0].lerp(normals[1], t / self.length);
         let mut pieces = Vec::new();
+        let mut walks = Vec::new();
         let ground = StreetGround::new(self, &survey.shore);
         let bends = [0, 1].map(|k| ends[k].len() == 1);
         for (k, sign) in [(0, -1.), (1, 1.)] {
@@ -921,6 +932,7 @@ impl Drawn<'_> {
             }
             let reach = [self.half, self.half + side.width_m()].map(|m| m * sign);
             for (from, to) in mouths.kept([self.edge.a, self.edge.b], bends, reach, (ta, tb)) {
+                self.walk_street(&mut walks, (from, to), &normals, (k, sign), &side);
                 // Strips of at most 8 m, so the kerbs follow the ground.
                 let steps = ((to - from) / 8.).ceil().max(1.) as usize;
                 for j in 0..steps {
@@ -937,6 +949,9 @@ impl Drawn<'_> {
                     );
                 }
             }
+        }
+        if !walks.is_empty() {
+            Arc::make_mut(&mut survey.sidewalks).extend(walks);
         }
         for piece in pieces {
             survey.lay_street_piece(piece);
@@ -1474,6 +1489,7 @@ fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
             kerbs: None,
             one_way: None,
             cycleway: None,
+            footway: false,
             style: Style::default(),
         };
         let mut survey = Survey::default();
@@ -1512,6 +1528,7 @@ fn level_ways_end_on_the_ground_not_on_a_deck() {
                 kerbs: None,
                 one_way: None,
                 cycleway: None,
+                footway: false,
                 style: Style::default(),
             };
             let mut survey = Survey::default();
@@ -1646,6 +1663,47 @@ fn a_signalled_crossroads_gets_its_kerbs_and_furniture() {
         .filter(|p| matches!(p, street_detail::Piece::Paint { .. }))
         .count();
     assert_eq!(paint, 6 + 3 * 2, "{paint}");
+    assert!(
+        survey.sidewalks.len() >= 8,
+        "expected sidewalks on all kerbed stretches, got {}",
+        survey.sidewalks.len()
+    );
+    for w in survey.sidewalks.iter() {
+        assert!(w.ends[0].distance(w.ends[1]) >= 0.5);
+        assert!(w.out.length() > 0.99);
+    }
+}
+
+#[test]
+fn kerbed_streets_emit_no_sidewalks_before_1920() {
+    use crate::test_support::flat_source_in;
+    use timefly_core::settlement::city::street_detail::Sides;
+    let source = flat_source_in(40.75, -73.99, 10., CalendarYear(1900));
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let o = DVec2::from(key.rect().min_m) + DVec2::splat(500.);
+    let both = Sides(1 | 1 << 2);
+    let mut network = Network::default();
+    network.detail.sides.insert(1, both);
+    let basis = source.grid.spec.frame().basis();
+    let point = |dx: f64, dz: f64| {
+        let p = o + DVec2::new(dx, dz);
+        let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
+            basis.local_to_dir(p.x, p.y),
+        ));
+        format!("[{},{}]", (lon * 1e7).round(), (lat * 1e7).round())
+    };
+    let r = format!(
+        r#"{{"id":12,"start":1900,"end":2027,"width":8.0,"surface":1,"crossing":0,"conjectural":0,"path":0,"points":[{},{}]}}"#,
+        point(-60., 0.),
+        point(60., 0.)
+    );
+    let mut survey = Survey::default();
+    let road: Road = serde_json::from_str(&r).unwrap();
+    road.project(&source, key, &mut survey, &mut network, false, None);
+    while network.pending() {
+        network.step(&source, key, &mut survey);
+    }
+    assert!(survey.sidewalks.is_empty());
 }
 
 #[test]
