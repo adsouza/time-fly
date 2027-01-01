@@ -263961,6 +263961,753 @@
           ]
         }
       ]
+    },
+    {
+      "id": "suakin",
+      "outside_city": true,
+      "rank": 2734,
+      "group": "suakin",
+      "name": "Suakin",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        19.111,
+        37.3372
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          474,
+          494
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "suakin",
+            "phase": "busy"
+          },
+          "caption": "they needed some houses, and there weren't any trees, so they went in the sea and got some coral and built it out of that. It's like living in a fish tank only you're outside the fish. Everybody came here, with camels at that end and boats at this end",
+          "top_m": 19.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suakin (coral from the sea bed, white plaster, four storeys, the two big mosques, the ruins, and Port Sudan)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, which house is where, how high each one is, and the gate"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "suakin",
+            "phase": "left"
+          },
+          "caption": "they made a new port up the road, for bigger boats, and everybody moved. And coral falls down if you don't keep painting it. Nobody'd mentioned that",
+          "top_m": 19.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suakin (coral from the sea bed, white plaster, four storeys, the two big mosques, the ruins, and Port Sudan)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which houses were still up"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "suakin",
+            "phase": "now"
+          },
+          "caption": "it's mostly bits. They've mended the mosques. And there's cats. I don't know who told the cats",
+          "top_m": 19.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suakin (coral from the sea bed, white plaster, four storeys, the two big mosques, the ruins, and Port Sudan)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which ones are mended, and the cats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerma-deffufa",
+      "outside_city": true,
+      "rank": 2735,
+      "group": "kerma-deffufa",
+      "name": "The Deffufa of Kerma",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        19.6007,
+        30.4097
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          266,
+          246
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kerma-deffufa",
+            "phase": "busy"
+          },
+          "caption": "it's a big lump of mud, and it's solid. It hasn't got an inside. You go up the stairs and you're on top of it, and that was the best place in the whole country. Everybody else has got a hut",
+          "top_m": 19.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kerma (52.3 by 26.7 metres, and after 1750 BC)",
+            "https://whc.unesco.org/en/tentativelists/6594 (18 metres high, and the big round hall)",
+            "Builder's estimates: the year, the round hall, and where the houses and the wall are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kerma-deffufa",
+            "phase": "now"
+          },
+          "caption": "it's nearly four thousand years old and it's made of mud, and it's only gone a bit soft. I've seen biscuits do worse in an afternoon. Those lines on the ground are people's kitchens",
+          "top_m": 19.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kerma (52.3 by 26.7 metres, and after 1750 BC)",
+            "https://whc.unesco.org/en/tentativelists/6594 (18 metres high, and the big round hall)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: its shape now, and where the walls are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-dongola",
+      "outside_city": true,
+      "rank": 2736,
+      "group": "old-dongola",
+      "name": "Old Dongola",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        18.2231,
+        30.7439
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          246,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "old-dongola",
+            "phase": "kings"
+          },
+          "caption": "the king's upstairs. You've got to go up all those steps to see him, so by the time you get there you're too puffed out to ask for anything. And that's the big church. It's got sixteen stone legs",
+          "top_m": 19.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Dongola (the throne hall's size and years, 1317, 1969, the sixteen granite columns, and the domed tombs)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the church's outside, the houses, and that they're this close together, because really it's a walk"
+          ]
+        },
+        {
+          "from": 1317,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "old-dongola",
+            "phase": "mosque"
+          },
+          "caption": "it's a mosque now. Same house, same stairs, same view. They just changed what it was for. And the church has lost its hat",
+          "top_m": 19.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Dongola (the throne hall's size and years, 1317, 1969, the sixteen granite columns, and the domed tombs)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the little tower, and that the church had gone by then. The round tombs came later, really"
+          ]
+        },
+        {
+          "from": 1969,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "old-dongola",
+            "phase": "now"
+          },
+          "caption": "it was a mosque for six hundred and fifty years, and then they stopped, and it's just for looking at. Those round things are where holy people are. It's all sand otherwise. The sand's doing really well",
+          "top_m": 19.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Dongola (the throne hall's size and years, 1317, 1969, the sixteen granite columns, and the domed tombs)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: which bits of wall have gone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ouara",
+      "outside_city": true,
+      "rank": 2737,
+      "group": "ouara",
+      "name": "The Ruins of Ouara",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.1833,
+        20.7
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          370,
+          354
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1640,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ouara",
+            "phase": "court"
+          },
+          "caption": "the king's got a wall all the way round, and a tower to look over it. So he made a wall so he couldn't see out and then a tower so he could",
+          "top_m": 15.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2052 (the wall 325 metres across, the tower, the hall, the mosque, the fired brick, and why they left)",
+            "Builder's estimates: the year, where things are inside, and how high the tower is"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ouara",
+            "phase": "now"
+          },
+          "caption": "one year the water stopped. So the king said we're going, and they all went, and they took everything except the walls. You can't really fold a wall",
+          "top_m": 15.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2052 (the wall 325 metres across, the tower, the hall, the mosque, the fired brick, and why they left)",
+            "Builder's estimates: the year, which is some time in the eighteen hundreds, and which bits have fallen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "begon",
+      "outside_city": true,
+      "rank": 2738,
+      "group": "begon",
+      "name": "The Iron Ovens of Begon",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        8.083,
+        16.262
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          186,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "begon",
+            "phase": "lit"
+          },
+          "caption": "fifty-three ovens, and not one of them's for dinner. You put a red stone in and a lot of charcoal and you blow on it all day, and a bit of iron comes out the bottom. I'd have given up and had a stick",
+          "top_m": 15.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2049 (fifty-three furnaces, the valley, the ninth to the eleventh century, and the tree)",
+            "Builder's estimates: the year, which could be any time in two hundred years, the ovens' shape, and which were lit at once"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "begon",
+            "phase": "now"
+          },
+          "caption": "somebody counted them. And the black lumps are the bits they didn't want. And the tree they made the charcoal from is still growing here, and it's being very grown-up about it",
+          "top_m": 15.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2049 (fifty-three furnaces, the valley, the ninth to the eleventh century, and the tree)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: where each one is, and how much is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tele-nugar",
+      "outside_city": true,
+      "rank": 2739,
+      "group": "tele-nugar",
+      "name": "The Iron Mines of Télé-Nugar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        10.0,
+        18.5833
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          214,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tele-nugar",
+            "phase": "busy"
+          },
+          "caption": "they dug the iron out, and they left some of it in to hold the ceiling up. You've got to stop at the right moment. And they did holes in the roof so you could see what you were doing and breathe as well, which is two things",
+          "top_m": 21.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2054 (the gallery, the pillars, the holes for air and light, 1911, and the people hiding in it)",
+            "Builder's estimates: the year, how big it is, and how many pillars and holes"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tele-nugar",
+            "phase": "now"
+          },
+          "caption": "when the soldiers came to take people away, everybody came and hid in here. It worked. It's bats now. They think it was dug for them, and nobody's said",
+          "top_m": 21.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2054 (the gallery, the pillars, the holes for air and light, 1911, and the people hiding in it)",
+            "Builder's estimates: the bats, and the same guesses as before"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "djourab",
+      "outside_city": true,
+      "rank": 2740,
+      "group": "djourab",
+      "name": "Toumaï's Desert",
+      "category": "Natural landmarks",
+      "anchor": [
+        16.2417,
+        17.4833
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          246,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2001,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "djourab",
+            "phase": "found"
+          },
+          "caption": "that's somebody's head. He's called Toumaï, and he's seven million years old, and he might be everybody's great great great grandad. He was having a walk by a lake. It's not a lake now. He'd be ever so surprised",
+          "top_m": 11.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2050 (the four places, Abel and Toumai, the lake, the hippos and the wind)",
+            "Builder's estimates: which bone's where, and the camels"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "djourab",
+            "phase": "now"
+          },
+          "caption": "the wind does the digging. Every time it blows there's another bit of hippo. So you put your tent up, and you wait, and you get sand in your sandwiches",
+          "top_m": 11.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2050 (the four places, Abel and Toumai, the lake, the hippos and the wind)",
+            "Builder's estimates: the tents, and how many people"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "korup",
+      "outside_city": true,
+      "rank": 2741,
+      "group": "korup",
+      "name": "Korup",
+      "category": "Natural landmarks",
+      "anchor": [
+        4.974,
+        8.869
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          238,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "korup",
+            "phase": "wild"
+          },
+          "caption": "it's been the same wood since before there was anybody to go in it. There's a thousand sorts of butterfly. And those are drills. They've got a very serious face at one end and a very cheerful bottom at the other",
+          "top_m": 37.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6451 (Korup, the drills, the forest elephants and the butterflies)",
+            "Builder's estimates: the year, and who'd be by the river at once"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "korup",
+            "phase": "now"
+          },
+          "caption": "they've put a bridge in. It's planks and wire, and it wobbles, and you're not allowed to run, and you wouldn't want to. On this side it's now and on that side it's just trees",
+          "top_m": 37.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6451 (Korup, the drills, the forest elephants and the butterflies)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, and the bridge's shape and place, because I've only heard about it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bimbia",
+      "outside_city": true,
+      "rank": 2742,
+      "group": "bimbia",
+      "name": "Bimbia",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        3.9638,
+        9.2575
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          234,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bimbia",
+            "phase": "now"
+          },
+          "caption": "people were kept here, and then they were put on ships. That's the island where the ships waited. Nobody's mended it, and I think that's right. They've put some steps in so you can come and be quiet. You can hold my leg if you like. I've got six",
+          "top_m": 36.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6478 (the port, the island, the ruins, and the stairs and the small bridge)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the walls and the posts, where the steps are, and the gun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zakouma",
+      "outside_city": true,
+      "rank": 2743,
+      "group": "zakouma",
+      "name": "Zakouma",
+      "category": "Natural landmarks",
+      "anchor": [
+        10.9,
+        19.8
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          266,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zakouma",
+            "phase": "herd"
+          },
+          "caption": "it's the biggest lot of elephants you've ever seen, and they all go about together. All of them. You'd never find your mum. I mean they do. It's very clever",
+          "top_m": 11.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2056 (1963, and how many sorts of animal)",
+            "https://en.wikipedia.org/wiki/Zakouma_National_Park (the elephants)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many, and just which pond it is"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zakouma",
+            "phase": "few"
+          },
+          "caption": "there used to be four thousand. Some people came for their teeth. And the ones who were left stopped having babies, because they were too worried. I didn't know you could be that worried",
+          "top_m": 11.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2056 (1963, and how many sorts of animal)",
+            "https://en.wikipedia.org/wiki/Zakouma_National_Park (the elephants)",
+            "Builder's estimates: how many are by the pond"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zakouma",
+            "phase": "now"
+          },
+          "caption": "somebody looked after them, properly, all day and all night. And then one day there was a small one. And then there was another small one. There's loads of small ones. I've got something in my eye. I've got four thousand eyes, so it's not surprising",
+          "top_m": 11.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/2056 (1963, and how many sorts of animal)",
+            "https://en.wikipedia.org/wiki/Zakouma_National_Park (the elephants)",
+            "Builder's estimates: how many, and the huts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-chad-bol",
+      "outside_city": true,
+      "rank": 2744,
+      "group": "lake-chad-bol",
+      "name": "The Islands of Lake Chad",
+      "category": "Natural landmarks",
+      "anchor": [
+        13.47,
+        14.745
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          266
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lake-chad-bol",
+            "phase": "old"
+          },
+          "caption": "those are sand hills, only somebody's poured a lake in. So if you're a cow and the good grass is on the next one, you swim. They've got great big fat horns, and they're hollow. They're armbands. They've got armbands on their heads",
+          "top_m": 13.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6361 (the islands, the Kouri cattle, and the boats)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the year, the boats made of reeds, how many cows, and that it's the horns that do it"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-chad-bol",
+            "phase": "now"
+          },
+          "caption": "they've put a wall in and let the water out of that bit, and it's the best mud there is, so it's all beans. The cows are still swimming. They've got used to it",
+          "top_m": 13.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6361 (the islands, the Kouri cattle, and the boats)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the fields' shape, and what's in them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadi-howar",
+      "outside_city": true,
+      "rank": 2745,
+      "group": "wadi-howar",
+      "name": "Wadi Howar",
+      "category": "Natural landmarks",
+      "anchor": [
+        17.33,
+        27.3
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          266,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-howar",
+            "phase": "wet"
+          },
+          "caption": "this is the Sahara. Honestly. It's a river, and it goes all the way to the Nile, and there's hippos in it, and people with cows. Nobody here's ever said the word desert",
+          "top_m": 11.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1951 (the biggest river into the Nile from the Sahara, when it stopped, the old lakes, and 18 July 2001)",
+            "Builder's estimates: the year, and the hippos, the cows and the huts"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-howar",
+            "phase": "now"
+          },
+          "caption": "it just sort of stopped. It took a very long time. That flat bit's where the river was, and that tree's still standing next to it, waiting. I haven't told it",
+          "top_m": 11.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1951 (the biggest river into the Nile from the Sahara, when it stopped, the old lakes, and 18 July 2001)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the tree, and just where along it we are"
+          ]
+        }
+      ]
     }
   ]
 }

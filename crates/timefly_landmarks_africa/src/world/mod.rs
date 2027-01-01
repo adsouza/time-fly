@@ -28,6 +28,7 @@ mod catherine;
 mod classical_africa;
 mod coast;
 mod congo;
+mod deffufa;
 mod echoes;
 mod grassland;
 mod griots;
@@ -96,6 +97,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| mares::build(s, id))
         .or_else(|| parley::build(s, id))
         .or_else(|| tazunu::build(s, id))
+        .or_else(|| deffufa::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

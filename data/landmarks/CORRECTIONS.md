@@ -6289,6 +6289,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1985, the year, how many houses, and that it was under water before; at 2018, the houses, the smoking ovens, and how many boats.
 
+### Suakin (rank 2734)
+
+* Guesses and notes: at 1750, the year, which house is where, how high each one is, and the gate; at 1922, which houses were still up; at 2018, which ones are mended, and the cats.
+
+### The Deffufa of Kerma (rank 2735)
+
+* Guesses and notes: at 1700 BCE, the year, the round hall, and where the houses and the wall are; at 2018, its shape now, and where the walls are.
+
+### Old Dongola (rank 2736)
+
+* Guesses and notes: at 850 CE, the year, the church's outside, the houses, and that they're this close together, because really it's a walk; at 1317, the little tower, and that the church had gone by then. The round tombs came later, really; at 1969, which bits of wall have gone.
+
+### The Ruins of Ouara (rank 2737)
+
+* Guesses and notes: at 1640, the year, where things are inside, and how high the tower is; at 1850, the year, which is some time in the eighteen hundreds, and which bits have fallen.
+
+### The Iron Ovens of Begon (rank 2738)
+
+* Guesses and notes: at 950 CE, the year, which could be any time in two hundred years, the ovens' shape, and which were lit at once; at 2003, where each one is, and how much is left.
+
+### The Iron Mines of Télé-Nugar (rank 2739)
+
+* Guesses and notes: at 1500, the year, how big it is, and how many pillars and holes; at 1911, the bats, and the same guesses as before.
+
+### Toumaï's Desert (rank 2740)
+
+* Guesses and notes: at 2001, which bone's where, and the camels; at 2018, the tents, and how many people.
+
+### Korup (rank 2741)
+
+* Guesses and notes: at 1950, the year, and who'd be by the river at once; at 1989, the year, and the bridge's shape and place, because I've only heard about it.
+
+### Bimbia (rank 2742)
+
+* Guesses and notes: at 2018, the walls and the posts, where the steps are, and the gun.
+
+### Zakouma (rank 2743)
+
+* Guesses and notes: at 1963, how many, and just which pond it is; at 2010, how many are by the pond; at 2018, how many, and the huts.
+
+### The Islands of Lake Chad (rank 2744)
+
+* Guesses and notes: at 1900, the year, the boats made of reeds, how many cows, and that it's the horns that do it; at 2018, the fields' shape, and what's in them.
+
+### Wadi Howar (rank 2745)
+
+* Guesses and notes: at 4000 BCE, the year, and the hippos, the cows and the huts; at 2001, the tree, and just where along it we are.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

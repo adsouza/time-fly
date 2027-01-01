@@ -1632,6 +1632,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2731 | The Lobé Falls, 2.88285, 9.8973 | From 1900: a river falling into the sea in four streams, with canoes. From 2018: straw shelters on the beach. |
 | 2732 | Shum Laka, 5.8586, 10.0778 | From 20000 BCE: a wide rock shelter with a fire in it, in a forest. From 5500 BCE: graves at the back. From 2018: string squares, grass and cows. |
 | 2733 | Darak, Lake Chad, 12.87768, 14.29698 | From 1985: a few huts on a low island, with canoes. From 2018: a crowded village with smoking ovens and more canoes. |
+| 2734 | Suakin, 19.111, 37.3372 | From 1750: an island full of white coral houses, with ships and camels. From 1922: most of the houses in heaps. From 2018: two mended mosques and a few houses among the heaps. |
+| 2735 | The Deffufa of Kerma, 19.6007, 30.4097 | From 1700 BCE: a huge mud-brick block with steps, in a walled town of huts. From 2018: the worn block with the lines of walls round it. |
+| 2736 | Old Dongola, 18.2231, 30.7439 | From 850 CE: a two-storey hall on a hill and a white church. From 1317: the hall as a mosque, and granite columns. From 1969: the hall broken at the top, domed tombs and the columns. |
+| 2737 | The Ruins of Ouara, 14.1833, 20.7 | From 1640: a round brick wall with a palace, a tower and huts inside, and a mosque outside. From 1850: the same walls broken. |
+| 2738 | The Iron Ovens of Begon, 8.083, 16.262 | From 950 CE: fifty-three clay furnaces along a stream, some alight. From 2003: rings of clay and heaps of slag. |
+| 2739 | The Iron Mines of Télé-Nugar, 10.0, 18.5833 | From 1500: a wide mine opening held up by rock pillars, with people digging. From 1911: the same opening, with bats. |
+| 2740 | Toumaï's Desert, 16.2417, 17.4833 | From 2001: a dark skull and bones on sand, with four people and camels. From 2018: tents and more people. |
+| 2741 | Korup, 4.974, 8.869 | From 1950: a rainforest river with monkeys and elephants. From 1989: a hanging footbridge over it. |
+| 2742 | Bimbia, 3.9638, 9.2575 | From 2018: broken brick walls in a wood by the sea, steps, a small jetty and an island. |
+| 2743 | Zakouma, 10.9, 19.8 | From 1963: a great herd of elephants by a pond. From 2010: a small herd with no calves. From 2018: a bigger herd with many calves. |
+| 2744 | The Islands of Lake Chad, 13.47, 14.745 | From 1900: sandy islands with huts, papyrus, and big-horned cattle swimming. From 2018: green fields between two islands. |
+| 2745 | Wadi Howar, 17.33, 27.3 | From 4000 BCE: a river with hippos, cattle and huts. From 2001: a dry sandy bed with gazelles and camels. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

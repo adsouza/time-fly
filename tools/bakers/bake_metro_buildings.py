@@ -55,6 +55,8 @@ METRES = math.pi * 6371000 / 180
 LATER_TOWNS_AFTER = "heritage-43b-mines.json"
 # The last heritage group whose packs come before the second list of metro downtowns.
 SECOND_DOWNTOWNS_AFTER = "heritage-44-pools.json"
+# The last heritage group whose packs come before Jersey City's.
+JERSEY_CITY_AFTER = "heritage-9zk-tazunu.json"
 
 
 @traced
@@ -110,8 +112,13 @@ def windows(*, include_models=True):
                     if LATER_TOWNS_AFTER < name <= SECOND_DOWNTOWNS_AFTER
                 ),
                 ("metro-downtowns-2.json", "downtown-"),
-                *((name, "model-") for name in heritage if name > SECOND_DOWNTOWNS_AFTER),
+                *(
+                    (name, "model-")
+                    for name in heritage
+                    if SECOND_DOWNTOWNS_AFTER < name <= JERSEY_CITY_AFTER
+                ),
                 ("jersey-city.json", "gap-"),
+                *((name, "model-") for name in heritage if name > JERSEY_CITY_AFTER),
             ]
         )
     for filename, prefix in files:

@@ -1,0 +1,12 @@
+[{"id": "suakin", "center": [19.111, 37.3372], "half_width_m": 5000, "sheds": true, "models": ["suakin"]},
+ {"id": "kerma", "center": [19.6007, 30.4097], "half_width_m": 5000, "sheds": true, "models": ["kerma-deffufa"]},
+ {"id": "old-dongola", "center": [18.2231, 30.7439], "half_width_m": 5000, "sheds": true, "models": ["old-dongola"]},
+ {"id": "ouara", "center": [14.1833, 20.7], "half_width_m": 5000, "sheds": true, "models": ["ouara"]},
+ {"id": "begon", "center": [8.083, 16.262], "half_width_m": 5000, "sheds": true, "models": ["begon"]},
+ {"id": "tele-nugar", "center": [10.0, 18.5833], "half_width_m": 5000, "sheds": true, "models": ["tele-nugar"]},
+ {"id": "djourab", "center": [16.2417, 17.4833], "half_width_m": 5000, "sheds": true, "models": ["djourab"], "bare": true},
+ {"id": "korup", "center": [4.974, 8.869], "half_width_m": 5000, "sheds": true, "models": ["korup"]},
+ {"id": "bimbia", "center": [3.9638, 9.2575], "half_width_m": 5000, "sheds": true, "models": ["bimbia"]},
+ {"id": "zakouma", "center": [10.9, 19.8], "half_width_m": 5000, "sheds": true, "models": ["zakouma"]},
+ {"id": "bol", "center": [13.47, 14.745], "half_width_m": 5000, "sheds": true, "models": ["lake-chad-bol"]},
+ {"id": "wadi-howar", "center": [17.33, 27.3], "half_width_m": 5000, "sheds": true, "models": ["wadi-howar"]}]
