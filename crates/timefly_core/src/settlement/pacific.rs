@@ -36,8 +36,6 @@ pub use super::families::pacific::{
     VILLAGE_FAMILY, family_for,
 };
 
-/// Whether (`lat`, `lon`) in degrees lies in New Zealand.
-
 /// Whether (`lat`, `lon`) in degrees lies where houses stood on stilts over the shore and the
 /// swamp: New Guinea and Island Melanesia (the Papuan Gulf, the Sepik, Manus, the Solomons).
 pub fn on_stilts(lat: f64, lon: f64) -> bool {

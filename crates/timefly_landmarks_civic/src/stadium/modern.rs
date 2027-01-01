@@ -63,6 +63,7 @@ impl Seats {
     }
 }
 
+#[derive(Copy, Clone)]
 pub(super) struct Plan(
     pub Field,
     pub Roof,

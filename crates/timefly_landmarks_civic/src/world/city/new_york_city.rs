@@ -1,5 +1,12 @@
 use super::*;
 pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
+    build_part_1(s, name)
+        .or_else(|| build_part_2(s, name))
+        .or_else(|| build_part_3(s, name))
+        .or_else(|| grand(s, name).or_else(|| gantry_plaza::build(s, name)))
+}
+
+fn build_part_1(s: &mut Site, name: &str) -> Option<()> {
     match name {
         "4-world-trade-center" => {
             s.curtain(GLASS, [0., 0., 60., 55.], 0., 187.);
@@ -50,6 +57,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "little-island" => {
             s.island();
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_2(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "madison-square-garden" => {
             s.drum(STONE, [0., 0., 136., 136.], 0., 39.);
             s.vault(METAL, [0., 0., 136., 136.], 39., 46.);
@@ -123,6 +137,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.masonry(WHITE, [0., 39., 99., 45.], 0., 18.);
             s.sail(WHITE, [16., 38., 66., 43.], 16., 31.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_3(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "verrazzanonarrows-bridge" => {
             s.suspension(METAL, [0., 0., 2039., 32.], 73., 211.);
             s.block(TILE, [0., 0., 2039., 29.], 61., 65.);
@@ -150,7 +171,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.oval(GLASS, [0., 0., 98., 32.], 11., 14.);
             s.oculus();
         }
-        _ => return grand(s, name).or_else(|| gantry_plaza::build(s, name)),
+        _ => return None,
     }
     Some(())
 }

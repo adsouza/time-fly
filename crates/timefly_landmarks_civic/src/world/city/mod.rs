@@ -357,6 +357,13 @@ mod vancouver;
 mod washington_d_c;
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     let (city, name) = id.split_once('-')?;
+    build_part_1(s, city, name)
+        .or_else(|| build_part_2(s, city, name))
+        .or_else(|| build_part_3(s, city, name))
+        .or_else(|| build_part_4(s, city, name))
+}
+
+fn build_part_1(s: &mut Site, city: &str, name: &str) -> Option<()> {
     match city {
         "losangeles" => los_angeles::build(s, name),
         "newyorkcity" => new_york_city::build(s, name),
@@ -370,6 +377,12 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "vancouver" => vancouver::build(s, name),
         "atlanta" => atlanta::build(s, name),
         "chicago" => chicago::build(s, name),
+        _ => None,
+    }
+}
+
+fn build_part_2(s: &mut Site, city: &str, name: &str) -> Option<()> {
+    match city {
         "miami" => miami::build(s, name),
         "seattle" => seattle::build(s, name),
         "lasvegas" => las_vegas::build(s, name),
@@ -382,6 +395,12 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "paris" => paris::build(s, name),
         "dallas" => dallas::build(s, name),
         "houston" => houston::build(s, name),
+        _ => None,
+    }
+}
+
+fn build_part_3(s: &mut Site, city: &str, name: &str) -> Option<()> {
+    match city {
         "lisbon" => lisbon::build(s, name),
         "barcelona" => barcelona::build(s, name),
         "madrid" => madrid::build(s, name),
@@ -394,16 +413,16 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "kansascity" => kansas_city::build(s, name),
         "milan" => milan::build(s, name),
         "naples" => naples::build(s, name),
+        _ => None,
+    }
+}
+
+fn build_part_4(s: &mut Site, city: &str, name: &str) -> Option<()> {
+    match city {
         "rome" => rome::build(s, name),
         "detroit" => detroit::build(s, name),
         "austin" => austin::build(s, name),
         "phoenix" => phoenix::build(s, name),
-        _ => build_more(s, city, name),
-    }
-}
-
-fn build_more(s: &mut Site, city: &str, name: &str) -> Option<()> {
-    match city {
         "istanbul" => istanbul::build(s, name),
         "albany" => albany::build(s, name),
         "baltimore" => baltimore::build(s, name),
