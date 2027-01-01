@@ -23,6 +23,7 @@ mod khmer_cham;
 mod moana;
 mod mossy;
 mod nusantara;
+mod pines;
 mod pyu;
 mod rain_forest;
 mod siam_viet;
@@ -56,6 +57,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| chill::build(s, id))
         .or_else(|| mossy::build(s, id))
         .or_else(|| windy::build(s, id))
+        .or_else(|| pines::build(s, id))
         .or_else(|| summits::build(s, id))
         .or_else(|| crags::build(s, id))
         .or_else(|| rain_forest::build(s, id))
