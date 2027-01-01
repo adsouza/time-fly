@@ -1,7 +1,7 @@
 //! Pin the external data tables for every target. The shell loads them before play
 //! and the core checks the entire set against these sizes and SHA-256 digests. Those of the
-//! tables kept in Time Fly Data come from `data/tables/packs.json`. Also embeds the
-//! skyline plans. (The generation digest is `timefly_worldgen`'s build script.)
+//! tables kept in Time Fly Data come from `data/tables/packs.json`. Also generates runtime lookups
+//! for the skyline plans. (The generation digest is `timefly_worldgen`'s build script.)
 
 #[path = "src/sha256.rs"]
 #[allow(dead_code)]
@@ -10,11 +10,14 @@ mod sha256;
 use std::fmt::Write as _;
 use std::path::Path;
 
-/// Embed exactly the plans, era snapshots and footprint surveys in the skyline manifest.
-fn skyline_assets(data: &Path, out: &Path) {
+/// Map every plan, era snapshot and footprint survey in the skyline manifest to its fetched table.
+fn skyline_assets(data: &Path, out: &Path, fetched: &std::collections::BTreeSet<&str>) {
     let culture = data.join("culture");
     let manifest_path = culture.join("skylines.json");
-    println!("cargo::rerun-if-changed={}", manifest_path.display());
+    assert!(
+        fetched.contains("culture/skylines.json"),
+        "data/fetched_tables.txt must list culture/skylines.json"
+    );
     let manifest: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).unwrap();
     let mut code = String::from("fn baked(id: &str) -> &'static str { match id {\n");
@@ -27,9 +30,12 @@ fn skyline_assets(data: &Path, out: &Path) {
                 .flatten()
                 .map(|era| format!("{id}-{}", era["year"].as_i64().expect("era year")));
             for key in std::iter::once(id.to_string()).chain(eras) {
-                let path = culture.join("skylines").join(format!("{key}.json"));
-                println!("cargo::rerun-if-changed={}", path.display());
-                writeln!(code, "{key:?} => include_str!({path:?}),").unwrap();
+                let table = format!("culture/skylines/{key}.json");
+                assert!(
+                    fetched.contains(table.as_str()),
+                    "data/fetched_tables.txt must list {table}"
+                );
+                writeln!(code, "{key:?} => crate::packed::text({table:?}),").unwrap();
             }
         }
     }
@@ -65,15 +71,17 @@ fn pinned_table(data: &Path, path: &str, pin: &serde_json::Value) -> (u64, Strin
 }
 
 fn main() {
-    // The skyline plans embedded below.
     println!("cargo::rerun-if-changed=../../data/culture");
     let data = Path::new(&std::env::var_os("CARGO_MANIFEST_DIR").expect("crate directory"))
         .join("../../data");
     let list = data.join("fetched_tables.txt");
     println!("cargo::rerun-if-changed={}", list.display());
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
-    skyline_assets(&data, &out);
     let text = std::fs::read_to_string(&list).expect("reading data/fetched_tables.txt");
+    let listed = |line: &&str| !line.is_empty() && !line.starts_with('#');
+    let fetched: std::collections::BTreeSet<&str> =
+        text.lines().map(str::trim).filter(listed).collect();
+    skyline_assets(&data, &out, &fetched);
     let pins = data.join("tables/packs.json");
     let revision = data.join("tables/revision.txt");
     println!("cargo::rerun-if-changed={}", pins.display());
@@ -92,7 +100,6 @@ fn main() {
          pub const TABLES_REVISION: &str = {revision:?};\n\
          pub(crate) const TABLES: &[Table] = &[\n"
     );
-    let listed = |line: &&str| !line.is_empty() && !line.starts_with('#');
     let globe_list = data.join("globe_tables.txt");
     println!("cargo::rerun-if-changed={}", globe_list.display());
     let globe = std::fs::read_to_string(globe_list).expect("reading data/globe_tables.txt");
