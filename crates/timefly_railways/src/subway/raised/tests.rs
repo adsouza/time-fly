@@ -177,3 +177,26 @@ fn clocks_hang_clear_over_the_elevated_platforms() {
     }
     assert!(without.len() < 8, "{without:?}");
 }
+
+#[test]
+fn elevated_platforms_have_benches_and_waiters_when_near() {
+    for year in [1950, 2026] {
+        let mut with_people = 0usize;
+        let mut total_heads = 0usize;
+        for (station, raised) in all(year) {
+            let (far, _) = raised.build(station, era(year), false, Vec3::Y);
+            assert!(far.people.is_none(), "{}", station.name);
+            let (near, _) = raised.build(station, era(year), true, Vec3::Y);
+            let Some(people) = near.people else {
+                continue;
+            };
+            with_people += 1;
+            total_heads += people.heads.len();
+            assert!(people.bodies.count_vertices() > 0);
+        }
+        assert!(
+            with_people > 100 && total_heads > 200,
+            "{year}: {with_people} stations, {total_heads} heads"
+        );
+    }
+}

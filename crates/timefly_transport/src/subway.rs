@@ -50,10 +50,11 @@ use crate::application::flight::{Carry, FlyCarry, FlyEye};
 use crate::application::schedule::CarrySystems;
 use crate::application::view::Underground;
 use crate::landmarks::eyes::SubwayBeckons;
+use crate::people::{head_on, lamplit};
 use crate::railways::ElevatedLines;
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::SubwayObstacles;
-use crate::scene::{AdSheet, REGION_SUN_DIRECTION, TERRAIN_LAYER, TUNNEL_LAYER};
+use crate::scene::{AdSheet, PrintedPage, REGION_SUN_DIRECTION, TERRAIN_LAYER, TUNNEL_LAYER};
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// How far (m) from the fly the entrances on the street are drawn.
@@ -118,6 +119,9 @@ struct Paints {
     /// The words of the newspapers that are read on the trains, and the covers of the books.
     news: Handle<StandardMaterial>,
     covers: Handle<StandardMaterial>,
+    /// Lit variants for printed newspapers and book covers on open elevated platforms.
+    open_news: Handle<StandardMaterial>,
+    open_covers: Handle<StandardMaterial>,
     cars: CarPaints,
 }
 
@@ -541,6 +545,41 @@ fn spawn_inside(
             ChildOf(inside),
         ));
     }
+    if let Some(people) = built.people {
+        let look = (
+            lamplit(),
+            RenderLayers::layer(TERRAIN_LAYER),
+            NotShadowCaster,
+        );
+        let bodies = commands
+            .spawn((
+                Mesh3d(meshes.add(people.bodies)),
+                look.clone(),
+                Transform::default(),
+                Visibility::Inherited,
+                ChildOf(inside),
+            ))
+            .id();
+        for head in people.heads {
+            commands.spawn((head_on(bodies, head), look.clone()));
+        }
+        if let Some((print, mesh)) = people.news {
+            commands.spawn((
+                part(meshes.add(mesh), &paints.news),
+                PrintedPage(print),
+                NotShadowCaster,
+                ChildOf(inside),
+            ));
+        }
+        if let Some((print, mesh)) = people.covers {
+            commands.spawn((
+                part(meshes.add(mesh), &paints.covers),
+                PrintedPage(print),
+                NotShadowCaster,
+                ChildOf(inside),
+            ));
+        }
+    }
     (inside, ends)
 }
 
@@ -561,6 +600,12 @@ impl Paints {
         // Under the street there is no sun: the colours are as bright as the lamps leave them.
         let unlit = StandardMaterial {
             unlit: true,
+            ..default()
+        };
+        let open_print = StandardMaterial {
+            perceptual_roughness: 0.7,
+            reflectance: 0.1,
+            emissive: LinearRgba::rgb(0.05, 0.05, 0.048),
             ..default()
         };
         Self {
@@ -585,6 +630,8 @@ impl Paints {
             }),
             news: materials.add(unlit.clone()),
             covers: materials.add(unlit.clone()),
+            open_news: materials.add(open_print.clone()),
+            open_covers: materials.add(open_print),
             plain: materials.add(unlit),
             ads: assets.ads.material(materials),
             cars: CarPaints::new(materials),
@@ -655,11 +702,25 @@ mod tests {
         let count =
             |app: &mut App, q: &mut QueryState<(), With<Mesh3d>>| q.iter(app.world()).count();
         assert!(count(&mut app, &mut drawn) >= 5);
+        let mut faces = app
+            .world_mut()
+            .query_filtered::<(), With<crate::people::Face>>();
+        let waiters = (0..600).any(|_| {
+            app.update();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            faces.iter(app.world()).next().is_some()
+        });
+        assert!(waiters, "expected platform waiters");
 
         // Far from every station nothing is left.
         app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(30_000., 60., 30_000.);
         assert!(run_until(&mut app, |w| rooms(w) == 0), "the fly left");
         assert!(app.world().resource::<SubwayObstacles>().inside.is_empty());
+        assert_eq!(
+            faces.iter(app.world()).count(),
+            0,
+            "expected waiters despawned"
+        );
 
         app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 60., 0.);
         assert!(run_until(&mut app, |w| rooms(w) > 50), "and came back");

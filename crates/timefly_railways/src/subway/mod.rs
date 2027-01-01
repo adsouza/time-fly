@@ -23,6 +23,7 @@ mod seoul;
 mod street;
 pub mod trains;
 mod vault;
+mod waiters;
 
 use bevy_math::{DVec2, DVec3, Vec2, Vec3, Vec3Swizzles};
 use timefly_core::deep_time::CalendarYear;
@@ -41,6 +42,7 @@ pub use interior::{Interior, interior};
 pub use paint::{herringbone_texture, tile_texture};
 use street::SIDEWALK_M;
 pub use street::{Street, street};
+pub use waiters::PlatformPeople;
 
 /// Half a stair's width with its walls (m).
 const BODY_HALF_M: f32 = (STAIR_HALF_M + STAIR_WALL_M) as f32;

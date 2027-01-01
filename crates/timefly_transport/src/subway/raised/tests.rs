@@ -44,6 +44,13 @@ fn a_station_stands_by_the_fly_and_its_trains_run() {
     let mut app = bronx(1950);
     let solid = |app: &mut App| app.world().resource::<SubwayObstacles>().street.len();
     assert!(steps(&mut app, 2_000, |a| solid(a) > 300), "no station");
+    let faces = |app: &mut App| {
+        let mut q = app
+            .world_mut()
+            .query_filtered::<(), With<crate::people::Face>>();
+        q.iter(app.world()).count()
+    };
+    assert!(faces(&mut app) > 0, "expected elevated platform waiters");
     let cars = |app: &mut App| {
         let mut cars = app.world_mut().query::<(&Body, &Transform)>();
         let at = cars.iter(app.world()).map(|(_, t)| t.translation);
@@ -65,7 +72,10 @@ fn a_station_stands_by_the_fly_and_its_trains_run() {
     // From far off there is nothing left of either.
     app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(90_000., 25., 0.);
     steps(&mut app, 1, |_| true);
-    assert_eq!((solid(&mut app), cars(&mut app).len()), (0, 0));
+    assert_eq!(
+        (solid(&mut app), cars(&mut app).len(), faces(&mut app)),
+        (0, 0, 0)
+    );
 }
 
 #[test]

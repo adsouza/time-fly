@@ -22,12 +22,12 @@ use super::shape::{SKIN_M, Shape};
 pub const SEAT_M: f32 = 0.48;
 pub const SEAT_HIGH_M: f32 = 0.46;
 
-struct Dress {
-    coat: u32,
-    legs: u32,
-    skirt: bool,
-    shoes: u32,
-    hat: (Hat, u32),
+pub(in crate::subway) struct Dress {
+    pub coat: u32,
+    pub legs: u32,
+    pub skirt: bool,
+    pub shoes: u32,
+    pub hat: (Hat, u32),
 }
 
 const fn dress(coat: u32, legs: u32, skirt: bool, shoes: u32, hat: (Hat, u32)) -> Dress {
@@ -160,15 +160,15 @@ pub(super) fn seat(shape: &Shape, cab: bool, variant: usize, era: Era) -> Reader
 }
 
 /// Who sits in a car.
-struct Rider {
-    seed: u64,
-    dress: &'static Dress,
-    look: Look,
-    baby: Option<Baby>,
+pub(in crate::subway) struct Rider {
+    pub seed: u64,
+    pub dress: &'static Dress,
+    pub look: Look,
+    pub baby: Option<Baby>,
 }
 
 impl Rider {
-    fn new(n: usize, era: Era, city: City) -> Self {
+    pub(in crate::subway) fn new(n: usize, era: Era, city: City) -> Self {
         let year = era.year.get();
         let wardrobe = match year {
             ..=1965 => &HATTED,
@@ -292,7 +292,7 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
 }
 
 /// A colour written `0xrrggbb`.
-fn hex(colour: u32) -> Rgb {
+pub(in crate::subway) fn hex(colour: u32) -> Rgb {
     let [_, r, g, b] = colour.to_be_bytes();
     [r, g, b]
 }
@@ -331,7 +331,7 @@ fn leaves(
 }
 
 /// Who prints what they read, and writes it.
-pub(super) fn press(city: City) -> StreetVoice {
+pub(in crate::subway) fn press(city: City) -> StreetVoice {
     match city {
         City::NewYork => StreetVoice::AmericanEnglish,
         City::Beijing | City::Shanghai => StreetVoice::ChineseSimplified,

@@ -45,6 +45,7 @@ pub mod signals;
 pub mod street_bins;
 mod transformers;
 mod trough_model;
+pub mod waiters;
 pub mod wire_birds;
 pub use crate::street_kit::{
     Arm, CANAL_CLEAR_M, CYCLE_PAVING, Ground, Junction, Kerbs, Street, kerbs, trim_m,
@@ -103,6 +104,15 @@ const GLASS: [u8; 3] = [150, 176, 182];
 const SIGN: [u8; 3] = [210, 214, 216];
 const SIGN_FACE: [u8; 3] = [40, 90, 160];
 const BENCH: [u8; 3] = [96, 74, 54];
+/// Bus shelter and bench dimensions (m), shared with [`waiters`].
+pub(crate) const SHELTER_LEN_M: f32 = 3.6;
+pub(crate) const SHELTER_DEPTH_M: f32 = 1.4;
+pub(crate) const SHELTER_HEIGHT_M: f32 = 2.4;
+pub(crate) const BENCH_X_M: f32 = -SHELTER_DEPTH_M * 0.5 + 0.3;
+pub(crate) const BENCH_SEAT_Y_M: f32 = 0.45;
+pub(crate) const BENCH_THICK_M: f32 = 0.05;
+pub(crate) const BENCH_TOP_Y_M: f32 = BENCH_SEAT_Y_M + BENCH_THICK_M * 0.5;
+pub(crate) const BENCH_LEN_M: f32 = SHELTER_LEN_M * 0.7;
 /// A flagstick's height (m): the rules of golf ask at least 2.13.
 const FLAG_M: f32 = 2.2;
 
@@ -527,7 +537,9 @@ pub fn bus_stop(
         side = if style.left_hand() { -1.0 } else { 1.0 };
     }
     // Its sidewalk's width on that side (the way's right is +perp).
-    let walk = street.kerbs.sidewalk_m[usize::from(side > 0.0)].max(2.0);
+    let side_idx = usize::from(side > 0.0);
+    let walk_m = street.kerbs.sidewalk_m[side_idx];
+    let walk = walk_m.max(2.0);
     let out = street.half
         + if shelter {
             (walk * 0.6).clamp(1.2, 2.4)
@@ -535,8 +547,13 @@ pub fn bus_stop(
             0.5
         };
     let p = q + n * side * out;
+    let y = if walk_m > 0.0 {
+        ground.road(p) + KERB_M as f32
+    } else {
+        ground.ground(p)
+    };
     pieces.push(Piece::BusStop {
-        at: v3(p, ground.ground(p)),
+        at: v3(p, y),
         facing: yaw(-n * side),
         shelter,
         bench,
@@ -1177,7 +1194,7 @@ fn stop_model(
         return;
     }
     // A glass box open toward the street: roof, back and two ends, posts at the corners.
-    let (len, depth, height) = (3.6f32, 1.4f32, 2.4f32);
+    let (len, depth, height) = (SHELTER_LEN_M, SHELTER_DEPTH_M, SHELTER_HEIGHT_M);
     let frame = out.entry(SHELTER_FRAME).or_default();
     for (x, z) in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)] {
         let p = local(x * depth * 0.5, 0.0, z * len * 0.5);
@@ -1204,10 +1221,19 @@ fn stop_model(
     if bench {
         let seat = out.entry(BENCH).or_default();
         seat.cuboid(
-            local(-depth * 0.5 + 0.3, 0.45, 0.0),
-            Vec3::new(0.4, 0.05, len * 0.7),
+            local(BENCH_X_M, BENCH_SEAT_Y_M, 0.0),
+            Vec3::new(0.4, BENCH_THICK_M, BENCH_LEN_M),
             rot,
         );
+        let leg_h = BENCH_SEAT_Y_M - BENCH_THICK_M * 0.5;
+        let frame = out.entry(SHELTER_FRAME).or_default();
+        for z in [-1.06f32, 1.06] {
+            frame.cuboid(
+                local(BENCH_X_M, leg_h * 0.5, z),
+                Vec3::new(0.30, leg_h, 0.05),
+                rot,
+            );
+        }
     }
 }
 
@@ -1473,12 +1499,32 @@ mod tests {
             panic!()
         };
         assert!(at.z < -5.0 && at.z > -7.0, "{at}");
+        let on_walk = Flat.road(DVec2::new(f64::from(at.x), f64::from(at.z))) + KERB_M as f32;
+        assert!((at.y - on_walk).abs() < 1e-4, "{at} vs {on_walk}");
         // It faces the street (+z from the north side).
         assert!(
             (heading(facing).z - 1.0).abs() < 1e-5,
             "{}",
             heading(facing)
         );
+
+        let mut bare = street;
+        bare.kerbs.sidewalk_m = [0.0, 0.0];
+        let mut unkerbed = Vec::new();
+        bus_stop(
+            &mut unkerbed,
+            &Flat,
+            &bare,
+            DVec2::new(3.0, -9.0),
+            true,
+            true,
+            Style::default(),
+        );
+        let Piece::BusStop { at, .. } = unkerbed[0] else {
+            panic!()
+        };
+        let on_ground = Flat.ground(DVec2::new(f64::from(at.x), f64::from(at.z)));
+        assert!((at.y - on_ground).abs() < 1e-4, "{at} vs {on_ground}");
     }
 
     /// Flat ground with a canal 5 m wide from north to south at x = 20.

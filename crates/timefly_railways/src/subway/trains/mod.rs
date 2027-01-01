@@ -9,7 +9,7 @@ mod cabin;
 mod cars;
 mod gates;
 mod open;
-mod riders;
+pub(super) mod riders;
 mod shape;
 #[cfg(test)]
 mod tests;

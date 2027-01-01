@@ -4,9 +4,11 @@ use bevy_math::Vec3;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::transport::arrivals::has_clocks;
 use timefly_core::transport::elevated::Station;
+use timefly_core::transport::subway::City;
 
 use super::super::Era;
 use super::super::paint::Paint;
+use super::super::waiters;
 use super::works::{Look, Works};
 use super::{Raised, RaisedModel, house, top};
 
@@ -31,8 +33,9 @@ pub(super) fn build(
         origin: raised.origin,
     };
     let levels = raised.levels.len();
+    let mut benches = Vec::new();
     for (i, level) in raised.levels.iter().enumerate() {
-        top::level(&mut works, level, station, i + 1 < levels);
+        benches.extend(top::level(&mut works, level, station, i + 1 < levels));
     }
     for house in &raised.houses {
         house::house(&mut works, &raised.levels[0], house);
@@ -48,11 +51,19 @@ pub(super) fn build(
             clocks.cases(&mut works.body);
         }
     }
+    let people = if near && !benches.is_empty() {
+        waiters::seat(&benches, &station.stop, City::NewYork, era, 1.0, |_, _| {
+            true
+        })
+    } else {
+        None
+    };
     works.body.part_from_sun(sun, SHADE, &mut works.glow);
     let model = RaisedModel {
         body: works.body.mesh(),
         glow: (!works.glow.is_empty()).then(|| works.glow.mesh()),
         ads: (!works.ads.is_empty()).then(|| works.ads.mesh()),
+        people,
     };
     (model, works.solid)
 }
