@@ -18,6 +18,7 @@ mod albion;
 mod alps;
 mod athos;
 mod blue_lagoon;
+mod chianti;
 mod danube;
 mod elbe;
 mod france;
@@ -71,6 +72,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| albion::build(s, id))
         .or_else(|| mills::build(s, id))
         .or_else(|| portico::build(s, id))
+        .or_else(|| chianti::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

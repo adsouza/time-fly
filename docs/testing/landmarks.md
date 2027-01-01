@@ -1325,6 +1325,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2423 | Santa Maria delle Grazie, Milan, 45.46594, 9.17122 | From 1469: a brick church with a long low roof. From 1498: a big many-sided dome at its end. From 1943: the dining room's walls down and one held up by sandbags. From 1999: the whole church again. |
 | 2424 | Crespi d'Adda, 45.5958, 9.53533 | From 1878: a cotton mill with a chimney. From 1908: rows of small houses beside it. From 2003: the mill with no smoke. |
 | 2425 | Talponia, Ivrea, 45.45905, 7.86742 | From 1971: a half circle of glass fronts under grass. |
+| 2426 | San Gimignano, 43.46789, 11.04292 | From 1311: a hill town full of tall towers. From 1348: the same with empty streets. From 1990: fourteen towers left. |
+| 2427 | Pienza, 43.07637, 11.6788 | From 1405: a small village on a ridge. From 1462: a pale church and palace round a square. From 2023: the same with visitors. |
+| 2428 | St Francis at Assisi, 43.07484, 12.60583 | From 1230: a lower church on a slope. From 1253: a two-floor church on tall arches. From 1997: a hole in its roof and dust. From 1999: the roof whole. |
+| 2429 | The Ducal Palace, Urbino, 43.7242, 12.63626 | From 1465: a brick palace with no turrets. From 1482: two thin round turrets with balconies between. |
+| 2430 | The Medici Villa at Poggio a Caiano, 43.81744, 11.05624 | From 1487: a villa being built with a giraffe beside it. From 1520: a white villa on an arcade. From 1807: the same with curved stairs. |
+| 2431 | The Chapel of Vitaleta, Val d'Orcia, 43.07085, 11.63438 | From 1533: a plain chapel between two groups of cypresses. From 1884: a chapel with a white stone front. |
+| 2432 | The Teatro della Concordia, Umbria, 42.84083, 12.35194 | From 1808: a tiny theatre with people going in. From 1951: the same, shut. From 1993: open again. |
+| 2433 | The Sacred Mountain of Varallo, 45.81834, 8.25673 | From 1493: a few chapels on a hill. From 1640: many chapels with a path between them. |
+| 2434 | Grinzane Cavour, 44.65317, 7.99487 | From 1832: a square brick castle among vines. From 2014: a stage for the truffle sale. |
+| 2435 | The Villa d'Este, Tivoli, 41.96246, 12.79633 | From 1572: a villa over rows of fountains. From 1751: the fountains dry and the garden wild. From 2003: the fountains going. |
+| 2436 | Vernazza, 44.13464, 9.68222 | From 1318: a harbour village with a church and a round tower. From 1997: painted houses and boats. From 2011: mud to the first floor. From 2014: clean streets and bathers. |
+| 2437 | The Mill of the Croda, Prosecco Hills, 45.93792, 12.19172 | From 1630: a small mill on a rock under a waterfall. From 1953: the mill with a hole in its roof. From 1991: mended, with visitors. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

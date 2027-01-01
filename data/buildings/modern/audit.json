@@ -40439,17 +40439,221 @@
         "fitted": 29,
         "wings": 147
       }
+    },
+    "model-san-gimignano": {
+      "first_pack": 5383,
+      "packs": 1,
+      "buildings": 2734,
+      "heights": {
+        "reported": 1727,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 983,
+        "default": 23,
+        "podium": 1,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 9
+      }
+    },
+    "model-pienza": {
+      "first_pack": 5384,
+      "packs": 1,
+      "buildings": 1958,
+      "heights": {
+        "reported": 1422,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 526,
+        "default": 10
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 5,
+        "fitted": 1,
+        "wings": 6
+      }
+    },
+    "model-assisi-san-francesco": {
+      "first_pack": 5385,
+      "packs": 1,
+      "buildings": 8913,
+      "heights": {
+        "reported": 7110,
+        "floors": 29,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1828,
+        "default": 10,
+        "podium": 1,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 103,
+        "conflicts": 19,
+        "fitted": 15,
+        "wings": 80
+      }
+    },
+    "model-urbino-ducal-palace": {
+      "first_pack": 5386,
+      "packs": 1,
+      "buildings": 4562,
+      "heights": {
+        "reported": 3514,
+        "floors": 39,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1040,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 57,
+        "conflicts": 25,
+        "fitted": 16,
+        "wings": 64
+      }
+    },
+    "model-poggio-a-caiano": {
+      "first_pack": 5387,
+      "packs": 1,
+      "buildings": 13911,
+      "heights": {
+        "reported": 7442,
+        "floors": 106,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6506,
+        "default": 28
+      },
+      "street_fits": {
+        "large": 420,
+        "conflicts": 85,
+        "fitted": 72,
+        "wings": 243
+      }
+    },
+    "model-teatro-della-concordia": {
+      "first_pack": 5388,
+      "packs": 1,
+      "buildings": 4524,
+      "heights": {
+        "reported": 3600,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 919,
+        "default": 13
+      },
+      "street_fits": {
+        "large": 29,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 11
+      }
+    },
+    "model-varallo-sacro-monte": {
+      "first_pack": 5389,
+      "packs": 1,
+      "buildings": 4962,
+      "heights": {
+        "reported": 2541,
+        "floors": 28,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2138,
+        "default": 269
+      },
+      "street_fits": {
+        "large": 14,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 18
+      }
+    },
+    "model-grinzane-cavour": {
+      "first_pack": 5390,
+      "packs": 1,
+      "buildings": 10552,
+      "heights": {
+        "reported": 4641,
+        "floors": 34,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5911,
+        "default": 21
+      },
+      "street_fits": {
+        "large": 80,
+        "conflicts": 12,
+        "fitted": 12,
+        "wings": 67
+      }
+    },
+    "model-villa-d-este": {
+      "first_pack": 5391,
+      "packs": 1,
+      "buildings": 2347,
+      "heights": {
+        "reported": 1337,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 979,
+        "default": 31
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-vernazza": {
+      "first_pack": 5392,
+      "packs": 1,
+      "buildings": 2711,
+      "heights": {
+        "reported": 903,
+        "floors": 111,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1653,
+        "default": 43,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-molinetto-della-croda": {
+      "first_pack": 5393,
+      "packs": 2,
+      "buildings": 16717,
+      "heights": {
+        "reported": 4323,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12298,
+        "default": 113
+      },
+      "street_fits": {
+        "large": 83,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 30
+      }
     }
   },
-  "buildings": 66004410,
-  "records": 67106037,
-  "bytes": 580782317,
+  "buildings": 66078301,
+  "records": 67180333,
+  "bytes": 581457308,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 382000,
-    "conflicts": 134549,
-    "fitted": 102230,
-    "wings": 477077
+    "large": 382809,
+    "conflicts": 134712,
+    "fitted": 102361,
+    "wings": 477605
   }
 }

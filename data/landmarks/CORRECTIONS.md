@@ -5061,6 +5061,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1971, the date it was finished, the trees and the little domes.
 
+### San Gimignano (rank 2426)
+
+* Guesses and notes: at 1311, where the lost towers stood; the pair is the Salvucci twins'; at 1348, how the towers fell, which took much longer; at 1990, the exact places of the smaller towers.
+
+### Pienza (rank 2427)
+
+* Guesses and notes: at 1405, the village and the pigs; at 1462, the garden's beds; at 2023, the people who can't sleep are only said to miss them.
+
+### St Francis at Assisi (rank 2428)
+
+* Guesses and notes: at 1230, how the lower church looked by itself; at 1253, the pictures are a little later; the friars' house was still growing; at 1997, the number of bits, and the yellow poles.
+
+### The Ducal Palace, Urbino (rank 2429)
+
+* Guesses and notes: at 1465, how far it had got; the eye and the wars; at 1482, the squirrel, which is in the pictures.
+
+### The Medici Villa at Poggio a Caiano (rank 2430)
+
+* Guesses and notes: at 1487, the giraffe did come to Florence that year; that it visited the villa is my guess; at 1520, the first stairs; the date is about when his son, the pope, went on with it; at 1807, the date of the stairs, and who had them made.
+
+### The Chapel of Vitaleta, Val d'Orcia (rank 2431)
+
+* Guesses and notes: at 1533, the date and how it looked; the page only has the statue of 1533; at 1884, the year of the new front.
+
+### The Teatro della Concordia, Umbria (rank 2432)
+
+* Guesses and notes: at 1808, I've left the roof off; at 1951, the chair, and what had fallen; at 1993, the hat.
+
+### The Sacred Mountain of Varallo (rank 2433)
+
+* Guesses and notes: at 1493, which huts came first; at 1640, the glass eyes and the dog; the front of the church is of 1896.
+
+### Grinzane Cavour (rank 2434)
+
+* Guesses and notes: at 1832, the castle is much older; why he was sent; at 2014, the table outside, and the biscuit.
+
+### The Villa d'Este, Tivoli (rank 2435)
+
+* Guesses and notes: at 1572, how often he tried; the garden was young; at 1751, how dry it was; at 2003, how often it plays.
+
+### Vernazza (rank 2436)
+
+* Guesses and notes: at 1318, the round tower is of the next century, and the bell tower later than that; at 1997, why they're painted; which colour is whose; at 2011, when they'd finished; at 2014, the lemons.
+
+### The Mill of the Croda, Prosecco Hills (rank 2437)
+
+* Guesses and notes: at 1630, the date is about right; how the first house looked; at 1953, the year, and the broken wheel; at 1991, the year, and the legs.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

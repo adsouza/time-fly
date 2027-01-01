@@ -1783,6 +1783,12 @@ Vicenza; Stupinigi; The Scrovegni Chapel, Padua; The Botanical Garden, Padua; Sa
 d'Adda; and Talponia, Ivrea. All twelve are in one module. The models are in
 [`world/portico/`](../../crates/timefly_landmarks_frangistan/src/world/portico/mod.rs).
 
+**Hill towns, villas and theatres of central Italy (ranks 2426 to 2437)** is the ninety-first group: San Gimignano;
+Pienza; St Francis at Assisi; The Ducal Palace, Urbino; The Medici Villa at Poggio a Caiano; The Chapel of Vitaleta,
+Val d'Orcia; The Teatro della Concordia, Umbria; The Sacred Mountain of Varallo; Grinzane Cavour; The Villa d'Este,
+Tivoli; Vernazza; and The Mill of the Croda, Prosecco Hills. All twelve are in one module. The models are in
+[`world/chianti/`](../../crates/timefly_landmarks_frangistan/src/world/chianti/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

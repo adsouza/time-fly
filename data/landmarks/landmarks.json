@@ -242545,6 +242545,867 @@
           ]
         }
       ]
+    },
+    {
+      "id": "san-gimignano",
+      "rank": 2426,
+      "group": "san-gimignano",
+      "name": "San Gimignano",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        43.46789,
+        11.04292
+      ],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [
+          114,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1311,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-gimignano",
+            "phase": "many"
+          },
+          "caption": "there are seventy-two towers, and it's quite a small town. You couldn't have a palace, there wasn't room, so you had one of these. There's a rule that nobody's can be higher than the town's. So one family built two",
+          "top_m": 51.0,
+          "sources": [
+            "https://www.atlasobscura.com/places/towers-san-gimignano (72 towers then and 15 now, the rule about the height, the plague)",
+            "https://en.wikipedia.org/wiki/Torre_Grossa (54 metres, begun 1311, beside the big church)",
+            "https://whc.unesco.org/en/list/550",
+            "Builder's estimates: where the lost towers stood; the pair is the Salvucci twins'"
+          ]
+        },
+        {
+          "from": 1348,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-gimignano",
+            "phase": "plague"
+          },
+          "caption": "it's gone quiet. They'd been going up and up, and now there's nobody to look down on",
+          "top_m": 54.0,
+          "sources": [
+            "https://www.atlasobscura.com/places/towers-san-gimignano (72 towers then and 15 now, the rule about the height, the plague)",
+            "https://whc.unesco.org/en/list/550",
+            "Builder's estimates: how the towers fell, which took much longer"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-gimignano",
+            "phase": "now"
+          },
+          "caption": "they were too poor to knock the rest down, for about six hundred years, and now everyone comes to see what they couldn't afford to get rid of. There are fourteen, or fifteen. It depends who's a tower",
+          "top_m": 54.0,
+          "sources": [
+            "https://www.atlasobscura.com/places/towers-san-gimignano (72 towers then and 15 now, the rule about the height, the plague)",
+            "https://en.wikipedia.org/wiki/Torre_Grossa (54 metres, begun 1311, beside the big church)",
+            "https://whc.unesco.org/en/list/550",
+            "Builder's estimates: the exact places of the smaller towers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pienza",
+      "rank": 2427,
+      "group": "pienza",
+      "name": "Pienza",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        43.07637,
+        11.6788
+      ],
+      "yaw_deg": 282,
+      "footprint": {
+        "rect": [
+          82,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1405,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pienza",
+            "phase": "village"
+          },
+          "caption": "it's called Corsignano. A baby's been born, called Aeneas. There are pigs",
+          "top_m": 8.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pienza (the pope's village, 29 August 1462, the hall churches, the hundred horses and the bells of 2023)",
+            "Builder's estimates: the village and the pigs"
+          ]
+        },
+        {
+          "from": 1462,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pienza",
+            "phase": "new"
+          },
+          "caption": "the baby's the pope! He's come back, and he's had it all taken down and done again, properly, with a square. He's called it after himself. They've got a hundred horses in the cellar, and his windows look at a mountain",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pienza (the pope's village, 29 August 1462, the hall churches, the hundred horses and the bells of 2023)",
+            "https://whc.unesco.org/en/list/789",
+            "Builder's estimates: the garden's beds"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pienza",
+            "phase": "now"
+          },
+          "caption": "the town hall's tower had to be shorter than the church's, so everybody'd know. They've turned its bells off at night, because the visitors said. Now there are people who can't sleep because it's so quiet",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pienza (the pope's village, 29 August 1462, the hall churches, the hundred horses and the bells of 2023)",
+            "https://whc.unesco.org/en/list/789",
+            "Builder's estimates: the people who can't sleep are only said to miss them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assisi-san-francesco",
+      "rank": 2428,
+      "group": "assisi-san-francesco",
+      "name": "St Francis at Assisi",
+      "category": "Religious buildings",
+      "anchor": [
+        43.07484,
+        12.60583
+      ],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [
+          158,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1230,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "assisi-san-francesco",
+            "phase": "tomb"
+          },
+          "caption": "he didn't want anything. He'd said, put me on the hill where they hang people. So they have, and they've put a church on him, and they're about to put another one on that. Then Brother Elias hid him, and didn't say where",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Saint_Francis_of_Assisi (the sizes, the dates, the hidden grave and 26 September 1997)",
+            "Builder's estimates: how the lower church looked by itself"
+          ]
+        },
+        {
+          "from": 1253,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "assisi-san-francesco",
+            "phase": "whole"
+          },
+          "caption": "that's two churches, one standing on the other's head. The bottom one's dark, and it's for being sorry in. The top one's all pictures, and in one of them he's talking to birds. I went and looked. There wasn't a fly",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Saint_Francis_of_Assisi (the sizes, the dates, the hidden grave and 26 September 1997)",
+            "https://whc.unesco.org/en/list/990",
+            "Builder's estimates: the pictures are a little later; the friars' house was still growing"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "assisi-san-francesco",
+            "phase": "quake"
+          },
+          "caption": "the ground shook, and then it did it again while they were in there looking, and the ceiling came down on four people. There are three hundred thousand bits of painting on the floor. Somebody's started picking them up",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Saint_Francis_of_Assisi (the sizes, the dates, the hidden grave and 26 September 1997)",
+            "Builder's estimates: the number of bits, and the yellow poles"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "assisi-san-francesco",
+            "phase": "now"
+          },
+          "caption": "they found him, by the way. He'd been under the floor for six hundred years, and they'd been walking about saying where is he. They've stuck the ceiling back, except for the bits that were dust",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Saint_Francis_of_Assisi (the sizes, the dates, the hidden grave and 26 September 1997)",
+            "https://whc.unesco.org/en/list/990"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "urbino-ducal-palace",
+      "rank": 2429,
+      "group": "urbino-ducal-palace",
+      "name": "The Ducal Palace, Urbino",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        43.7242,
+        12.63626
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          110,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1465,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "urbino-ducal-palace",
+            "phase": "new"
+          },
+          "caption": "he's a soldier, and other people pay him to have their wars. He's only got one eye, so he's always painted from that side. He's spending it all on books",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ducal_Palace,_Urbino (Laurana, 1454, and the study)",
+            "Builder's estimates: how far it had got; the eye and the wars"
+          ]
+        },
+        {
+          "from": 1482,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "urbino-ducal-palace",
+            "phase": "now"
+          },
+          "caption": "he's got a tiny room where the cupboards are all pretend. It's wood. There's a parrot in a cage, and a squirrel, and they're wood. He sat in there. If you went out of the door you were on a porch between two towers, and you could see who was coming",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ducal_Palace,_Urbino (Laurana, 1454, and the study)",
+            "https://romeartlover.it/Urbino1.html (the two thin towers and the three loggias)",
+            "https://whc.unesco.org/en/list/828",
+            "Builder's estimates: the squirrel, which is in the pictures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poggio-a-caiano",
+      "rank": 2430,
+      "group": "poggio-a-caiano",
+      "name": "The Medici Villa at Poggio a Caiano",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        43.81744,
+        11.05624
+      ],
+      "yaw_deg": 39,
+      "footprint": {
+        "rect": [
+          98,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1487,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "poggio-a-caiano",
+            "phase": "giraffe"
+          },
+          "caption": "someone in Egypt's sent Lorenzo a giraffe. It goes for walks, and ladies feed it from upstairs. It's the only one anybody's got. I don't think it's going to be very careful with its head",
+          "top_m": 20.2,
+          "sources": [
+            "https://www.visittuscany.com/en/ideas/a-journey-to-the-medici-villas-a-unesco-world-heritage-site/ (the villas, and Sangallo's for Lorenzo)",
+            "Builder's estimates: the giraffe did come to Florence that year; that it visited the villa is my guess"
+          ]
+        },
+        {
+          "from": 1520,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "poggio-a-caiano",
+            "phase": "new"
+          },
+          "caption": "it's a house with a temple on the front. You go up the stairs and you feel like someone. That was new. After this everybody had one, and banks",
+          "top_m": 20.2,
+          "sources": [
+            "https://www.visittuscany.com/en/ideas/a-journey-to-the-medici-villas-a-unesco-world-heritage-site/ (the villas, and Sangallo's for Lorenzo)",
+            "https://whc.unesco.org/en/list/175",
+            "Builder's estimates: the first stairs; the date is about when his son, the pope, went on with it"
+          ]
+        },
+        {
+          "from": 1807,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "poggio-a-caiano",
+            "phase": "now"
+          },
+          "caption": "they've given it curly stairs, and a clock. There's a museum upstairs that's just pictures of fruit, two hundred of them. I've been",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.visittuscany.com/en/ideas/a-journey-to-the-medici-villas-a-unesco-world-heritage-site/ (the villas, and Sangallo's for Lorenzo)",
+            "https://whc.unesco.org/en/list/175",
+            "Builder's estimates: the date of the stairs, and who had them made"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vitaleta-chapel",
+      "rank": 2431,
+      "group": "vitaleta-chapel",
+      "name": "The Chapel of Vitaleta, Val d'Orcia",
+      "category": "Religious buildings",
+      "anchor": [
+        43.07085,
+        11.63438
+      ],
+      "yaw_deg": 287,
+      "footprint": {
+        "rect": [
+          126,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1533,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vitaleta-chapel",
+            "phase": "new"
+          },
+          "caption": "a girl was looking after sheep, and she saw someone. So they built this where she was standing. You walk up, and you ask for something, and you walk down",
+          "top_m": 10.5,
+          "sources": [
+            "https://visittuscany.com/en/attractions/chapel-madonna-vitaleta (the shepherdess, the statue of 1533 and Partini's front)",
+            "https://whc.unesco.org/en/list/1026",
+            "Builder's estimates: the date and how it looked; the page only has the statue of 1533"
+          ]
+        },
+        {
+          "from": 1884,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vitaleta-chapel",
+            "phase": "now"
+          },
+          "caption": "they've done the front again, in white. The lady inside's moved to town. There's nothing here at all, just the trees, and everyone who comes takes a picture of that",
+          "top_m": 11.5,
+          "sources": [
+            "https://visittuscany.com/en/attractions/chapel-madonna-vitaleta (the shepherdess, the statue of 1533 and Partini's front)",
+            "https://whc.unesco.org/en/list/1026",
+            "Builder's estimates: the year of the new front"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teatro-della-concordia",
+      "rank": 2432,
+      "group": "teatro-della-concordia",
+      "name": "The Teatro della Concordia, Umbria",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        42.84083,
+        12.35194
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          48,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1808,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "teatro-della-concordia",
+            "phase": "new"
+          },
+          "caption": "nine families built it, and it's got ninety-nine seats. They called it Concord, because of the French, and because they'd agreed about it. If everybody comes there's nobody left in the village",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Teatro_della_Concordia_(Monte_Castello_di_Vibio,_Italy) (99 seats, the nine families, 1808, 1951 and 1993)",
+            "https://whc.unesco.org/en/list/1762",
+            "Builder's estimates: I've left the roof off"
+          ]
+        },
+        {
+          "from": 1951,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "teatro-della-concordia",
+            "phase": "shut"
+          },
+          "caption": "the roof's bad, and there's been a war. It's shut. There's a chair on the stage facing the wrong way",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Teatro_della_Concordia_(Monte_Castello_di_Vibio,_Italy) (99 seats, the nine families, 1808, 1951 and 1993)",
+            "Builder's estimates: the chair, and what had fallen"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "teatro-della-concordia",
+            "phase": "now"
+          },
+          "caption": "it's open again! It's still got ninety-nine. She's singing, and the man at the back could reach her hat",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Teatro_della_Concordia_(Monte_Castello_di_Vibio,_Italy) (99 seats, the nine families, 1808, 1951 and 1993)",
+            "https://whc.unesco.org/en/list/1762",
+            "Builder's estimates: the hat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varallo-sacro-monte",
+      "rank": 2433,
+      "group": "varallo-sacro-monte",
+      "name": "The Sacred Mountain of Varallo",
+      "category": "Religious buildings",
+      "anchor": [
+        45.81834,
+        8.25673
+      ],
+      "yaw_deg": 286,
+      "footprint": {
+        "rect": [
+          134,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1493,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "varallo-sacro-monte",
+            "phase": "new"
+          },
+          "caption": "there's a friar who used to look after the places in Jerusalem. It's a long way, and there are pirates. So he's making it here. You can do it in an afternoon",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sacro_Monte_di_Varallo (the friar, 1491, 45 chapels and 800 figures)",
+            "Builder's estimates: which huts came first"
+          ]
+        },
+        {
+          "from": 1640,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "varallo-sacro-monte",
+            "phase": "now"
+          },
+          "caption": "there are eight hundred people up here, in forty-five rooms, and you look at them through a hole. They've got real hair, and glass eyes, and a dog. They're all in the middle of something terrible. I sat on one and he didn't mind",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sacro_Monte_di_Varallo (the friar, 1491, 45 chapels and 800 figures)",
+            "https://whc.unesco.org/en/list/1068",
+            "Builder's estimates: the glass eyes and the dog; the front of the church is of 1896"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grinzane-cavour",
+      "rank": 2434,
+      "group": "grinzane-cavour",
+      "name": "Grinzane Cavour",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        44.65317,
+        7.99487
+      ],
+      "yaw_deg": 16,
+      "footprint": {
+        "rect": [
+          154,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1832,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "grinzane-cavour",
+            "phase": "mayor"
+          },
+          "caption": "he's twenty-two, and his family's sent him here to be the mayor, because he'd been saying things. He's bored. So he's put in new vines. Later he does Italy",
+          "top_m": 29.4,
+          "sources": [
+            "https://www.castellogrinzane.com/en/the-castle/ (the tower, the turrets, the mayor of 22, the masks and the auction)",
+            "https://whc.unesco.org/en/list/1390",
+            "Builder's estimates: the castle is much older; why he was sent"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "grinzane-cavour",
+            "phase": "truffle"
+          },
+          "caption": "they're all sitting in there with their hands up, for a lump. It's a truffle. A dog found it, and he gets a biscuit. There's a ceiling with a hundred and fifty-seven faces on it, and they look like they know what it went for",
+          "top_m": 29.4,
+          "sources": [
+            "https://www.castellogrinzane.com/en/the-castle/ (the tower, the turrets, the mayor of 22, the masks and the auction)",
+            "https://en.wikipedia.org/wiki/Grinzane_Cavour_Castle",
+            "https://whc.unesco.org/en/list/1390",
+            "Builder's estimates: the table outside, and the biscuit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "villa-d-este",
+      "rank": 2435,
+      "group": "villa-d-este",
+      "name": "The Villa d'Este, Tivoli",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.96246,
+        12.79633
+      ],
+      "yaw_deg": 244,
+      "footprint": {
+        "rect": [
+          116,
+          168
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1572,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "villa-d-este",
+            "phase": "new"
+          },
+          "caption": "he wanted to be the pope, and he tried five times. So he's got this. There's an organ that plays by itself, and the real pope came, and he looked inside it for the man. It's the river. It's just come to do that",
+          "top_m": 48.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Villa_d%27Este (the fountains, the organ, the pope who looked inside, and what came after)",
+            "https://whc.unesco.org/en/list/1025",
+            "Builder's estimates: how often he tried; the garden was young"
+          ]
+        },
+        {
+          "from": 1751,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "villa-d-este",
+            "phase": "empty"
+          },
+          "caption": "they've taken all the statues, and somebody's turned it off. There's an owl that used to frighten twenty metal birds, and they'd stop singing. They've stopped",
+          "top_m": 48.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Villa_d%27Este (the fountains, the organ, the pope who looked inside, and what came after)",
+            "Builder's estimates: how dry it was"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "villa-d-este",
+            "phase": "now"
+          },
+          "caption": "it's all back on! It's got fifty-one fountains, and three hundred and ninety-eight spouts, and there isn't a pump. It's only falling. The organ's going again, every two hours, and everybody claps, and there's nobody there",
+          "top_m": 48.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Villa_d%27Este (the fountains, the organ, the pope who looked inside, and what came after)",
+            "https://whc.unesco.org/en/list/1025",
+            "Builder's estimates: how often it plays"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vernazza",
+      "outside_city": true,
+      "rank": 2436,
+      "group": "vernazza",
+      "name": "Vernazza",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        44.13464,
+        9.68222
+      ],
+      "yaw_deg": 210,
+      "footprint": {
+        "rect": [
+          134,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1318,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vernazza",
+            "phase": "new"
+          },
+          "caption": "it's the only one of the five with somewhere to put a boat. The church has got its door at the wrong end, because the sea was at the right one",
+          "top_m": 64.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vernazza (the harbour, the church, the tower and 25 October 2011)",
+            "Builder's estimates: the round tower is of the next century, and the bell tower later than that"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vernazza",
+            "phase": "now"
+          },
+          "caption": "there aren't any cars. They painted all the houses different, so you'd know your own from out at sea. There's a harbour the size of a big puddle, and it's got everybody in it",
+          "top_m": 64.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vernazza (the harbour, the church, the tower and 25 October 2011)",
+            "https://whc.unesco.org/en/list/826",
+            "Builder's estimates: why they're painted; which colour is whose"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "vernazza",
+            "phase": "mud"
+          },
+          "caption": "it rained for an afternoon, and the hill came down the street. It's four metres deep. The people are walking about level with upstairs, handing things out of windows. By summer they'd dug it all out",
+          "top_m": 64.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vernazza (the harbour, the church, the tower and 25 October 2011)",
+            "Builder's estimates: when they'd finished"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "vernazza",
+            "phase": "summer"
+          },
+          "caption": "somebody's opened a shop that only does lemons",
+          "top_m": 64.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vernazza (the harbour, the church, the tower and 25 October 2011)",
+            "https://whc.unesco.org/en/list/826",
+            "Builder's estimates: the lemons"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "molinetto-della-croda",
+      "rank": 2437,
+      "group": "molinetto-della-croda",
+      "name": "The Mill of the Croda, Prosecco Hills",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        45.93792,
+        12.19172
+      ],
+      "yaw_deg": 142,
+      "footprint": {
+        "rect": [
+          64,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1630,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "molinetto-della-croda",
+            "phase": "new"
+          },
+          "caption": "they cut a bit out of the rock and put a mill in it. The stream comes over the top, and it's got to go past the wheel anyway",
+          "top_m": 12.2,
+          "sources": [
+            "https://www.italia.it/en/veneto/treviso/refrontolo (the mill on the Lierza, mended and grinding)",
+            "Builder's estimates: the date is about right; how the first house looked"
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "molinetto-della-croda",
+            "phase": "shut"
+          },
+          "caption": "the last miller's gone. The stream's still going past, and there's nothing for it to do",
+          "top_m": 13.2,
+          "sources": [
+            "https://www.italia.it/en/veneto/treviso/refrontolo (the mill on the Lierza, mended and grinding)",
+            "Builder's estimates: the year, and the broken wheel"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "molinetto-della-croda",
+            "phase": "now"
+          },
+          "caption": "they mended the wheel! It does flour again, a bit. All the hills round here are for fizzy wine. They're so steep that you've got to pick the grapes with one leg shorter",
+          "top_m": 13.2,
+          "sources": [
+            "https://www.italia.it/en/veneto/treviso/refrontolo (the mill on the Lierza, mended and grinding)",
+            "https://whc.unesco.org/en/list/1571",
+            "Builder's estimates: the year, and the legs"
+          ]
+        }
+      ]
     }
   ]
 }
