@@ -4,6 +4,7 @@ mod crescent_town;
 mod distillery;
 mod fronts;
 mod liberty;
+mod muchmusic;
 #[cfg(test)]
 mod tests;
 
@@ -86,6 +87,7 @@ fn neighborhood(s: &mut Site, name: &str) -> Option<()> {
     let phase = s.phase.unwrap_or_default();
     match name {
         "casa-loma" => casa_loma::draw(s),
+        "muchmusic" => muchmusic::draw(s),
         "crescent-town" if !phase.is_empty() => crescent_town::farm(s, phase == "school"),
         "crescent-town" => crescent_town::massey_square(s),
         "crescent-place" => crescent_town::crescent_place(s),

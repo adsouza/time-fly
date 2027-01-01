@@ -1805,6 +1805,11 @@ the dining room and the study to the conservatory. The outline, the towers' plac
 The order of the rooms is the city's heritage report's. Their sizes are estimates from photographs, and so is the glass
 dome's outside.
 
+**The MuchMusic building (rank 2186)** (owner's request, 2026-12-31) is in `muchmusic/` there: 299 Queen Street West, the
+Methodists' terracotta offices of 1913, a television station from 1987. From 1993 Citytv's news truck sticks out of its
+east wall. The truck's front wheels turn and its beacons flash by the clock: they are `Whirl`s
+([`whirls.rs`](../../crates/timefly_landmarks_kit/src/whirls.rs)), which any model may hang on itself.
+
 An entry clears mapped houses only from the spots where its models stand (`spots_m`), so the streets, trees and houses
 between them stay.
 

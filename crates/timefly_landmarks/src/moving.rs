@@ -1,6 +1,6 @@
 //! Parts of a landmark that move: those that open as the fly comes near and close behind it
-//! (SkyDome's roof, and the doors of the buildings it may enter), and an engine that runs by the
-//! clock.
+//! (SkyDome's roof, and the doors of the buildings it may enter), and an engine and wheels that run
+//! by the clock.
 //!
 //! A landmark has any number of [`Mover`]s ([`movers`]), each with one opening from 0 (closed) to
 //! 1, which its [`Trigger`] eases by the fly's distance. A mover draws one or more parts; each part
@@ -11,7 +11,8 @@
 //!
 //! To add a kind: a variant of [`Kind`], its arms here, and its landmark in [`movers`]. A door
 //! ([`Door`]) needs only hanging in its model ([`Model::doors`]), and a difference engine
-//! ([`Engine`]) only standing in its ([`Model::engines`]).
+//! ([`Engine`]) only standing in its ([`Model::engines`]). So does what just turns
+//! ([`Whirl`], [`Model::whirls`]).
 
 use crate::prelude::*;
 use timefly_core::landmarks::params::Params;
@@ -20,6 +21,8 @@ use super::doors::{Door, Lamp};
 use super::models::{Collider, Lod, Model};
 use super::skydome;
 use timefly_landmarks_kit::difference_engine::Engine;
+use timefly_landmarks_kit::whirl_meshes;
+use timefly_landmarks_kit::whirls::Whirl;
 
 pub use timefly_landmarks_kit::moving::Trigger;
 
@@ -32,6 +35,8 @@ pub enum Kind {
     Door(Door),
     /// A difference engine, which runs whether or not the fly is near.
     Engine(Engine),
+    /// A wheel or a beacon, which turns all the time.
+    Whirl(Whirl),
 }
 
 /// One thing of a landmark's that opens.
@@ -43,15 +48,16 @@ pub struct Mover {
 
 impl Mover {
     /// The meshes of its parts at `lod`, each where it stands closed, in the landmark's model
-    /// space (an engine's, about its own axis).
+    /// space (what turns by the clock, about its own axis).
     pub fn parts(&self, lod: Lod) -> Vec<Model> {
         match self.kind {
             Kind::Roof(roof) => skydome::PANELS.map(|p| roof.panel(p, lod)).into(),
             // Far off the building is solid, and has no doors.
-            Kind::Door(_) if lod == Lod::Far => Vec::new(),
+            Kind::Door(_) | Kind::Whirl(_) if lod == Lod::Far => Vec::new(),
             Kind::Door(door) => (0..Door::LEAVES).map(|i| door.leaf(i, lod)).collect(),
             Kind::Engine(_) if lod == Lod::Full => Engine::parts(),
             Kind::Engine(_) => Vec::new(),
+            Kind::Whirl(whirl) => vec![whirl_meshes::part(whirl.make)],
         }
     }
 
@@ -76,6 +82,7 @@ impl Mover {
             Kind::Roof(roof) => roof.pose(skydome::PANELS[part], open),
             Kind::Door(door) => door.pose(part, open),
             Kind::Engine(engine) => engine.pose(part, clock_s),
+            Kind::Whirl(whirl) => whirl.pose(clock_s),
         }
     }
 
@@ -84,8 +91,8 @@ impl Mover {
         match self.kind {
             Kind::Roof(roof) => roof.colliders(open),
             Kind::Door(door) => door.colliders(open),
-            // The still parts' box holds it.
-            Kind::Engine(_) => Vec::new(),
+            // The still parts' boxes hold it.
+            Kind::Engine(_) | Kind::Whirl(_) => Vec::new(),
         }
     }
 }
@@ -117,7 +124,12 @@ pub fn movers(params: &Params, full: &Model) -> Vec<Mover> {
         trigger: NEVER,
         kind: Kind::Engine(engine),
     });
-    roof.into_iter().chain(doors).chain(engines).collect()
+    let whirls = full.whirls.iter().map(|&whirl| Mover {
+        trigger: NEVER,
+        kind: Kind::Whirl(whirl),
+    });
+    let clockwork = engines.chain(whirls);
+    roof.into_iter().chain(doors).chain(clockwork).collect()
 }
 
 #[cfg(test)]

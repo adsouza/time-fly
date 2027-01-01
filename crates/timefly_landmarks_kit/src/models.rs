@@ -21,6 +21,7 @@ use crate::doors::{Door, Lamp};
 use crate::fountains::Jet;
 use crate::paintings::Painting;
 use crate::stadium::{BallField, Infield};
+use crate::whirls::Whirl;
 use timefly_people::bathers::Bather;
 use timefly_people::caulkers::Caulker;
 use timefly_people::swings::Swing;
@@ -233,6 +234,8 @@ pub struct Model {
     /// Its calculating engines at work ([`crate::difference_engine`]), whose moving parts are
     /// drawn apart from the parts.
     pub engines: Vec<Engine>,
+    /// What turns by the clock ([`crate::whirls`]), drawn apart from the parts.
+    pub whirls: Vec<Whirl>,
     /// Its rooms under the ground, where the fly is held over their floors and not the hill
     /// ([`timefly_core::flight::underground`]), in model space.
     pub rooms: Vec<Room>,
@@ -342,6 +345,7 @@ impl Model {
         self.bathers.extend(other.bathers);
         self.infields.extend(other.infields);
         self.engines.extend(other.engines);
+        self.whirls.extend(other.whirls);
         self.rooms.extend(other.rooms);
         self.dusk = self.dusk.or(other.dusk);
         self.tomb |= other.tomb;
@@ -422,6 +426,8 @@ impl Model {
             }));
         self.engines
             .extend(other.engines.into_iter().map(|e| e.placed(place, yaw)));
+        self.whirls
+            .extend(other.whirls.into_iter().map(|w| w.placed(place, yaw)));
         self.rooms.extend(other.rooms.into_iter().map(|r| Room {
             ends: r.ends.map(|e| place(e.as_vec3()).as_dvec3()),
             ..r
@@ -461,6 +467,9 @@ impl Model {
         }
         for one in &mut self.infields {
             one.y += y;
+        }
+        for one in &mut self.whirls {
+            one.at.y += y;
         }
         for one in &mut self.bathers {
             one.at.y += y;
