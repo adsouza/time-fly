@@ -25,23 +25,7 @@ use crate::table_read::{Fault, ReadError, packed_rows};
 const MAGIC: &str = "TCT1";
 const ROW_BYTES: usize = 16;
 
-/// What is played on a block's courts.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum Layout {
-    Tennis = 0,
-    Basketball = 1,
-    /// Half a basketball court, its one hoop at the block's start.
-    HalfCourt = 2,
-    /// One-wall handball, its wall at the block's start.
-    Handball = 3,
-    /// Two one-wall courts back to back, the wall across the block's middle.
-    HandballPair = 4,
-    /// Team handball, with two goals.
-    TeamHandball = 5,
-    /// A swimming pool in its deck ([`DECK_M`]), and one for small children.
-    Pool = 6,
-    PaddlingPool = 7,
-}
+pub use crate::settlement::model::CourtLayout as Layout;
 
 /// How wide (m) a pool's deck is: a block's sides are the deck's outer ones.
 pub const DECK_M: f64 = 2.5;
@@ -85,20 +69,7 @@ impl Layout {
     }
 }
 
-/// The colours a court is painted in: inside its lines, and round them.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum Look {
-    Green = 0,
-    /// Blue in green, as the US Open's.
-    Blue = 1,
-    GreenOnRed = 2,
-    RedClay = 3,
-    /// The crushed green stone American clubs and Central Park call clay.
-    GreenClay = 4,
-    Grass = 5,
-    Asphalt = 6,
-    Concrete = 7,
-}
+pub use crate::settlement::model::CourtLook as Look;
 
 impl Look {
     pub const ALL: [Look; 8] = [
@@ -113,16 +84,7 @@ impl Look {
     ];
 }
 
-/// The courts of one block.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Courts {
-    pub layout: Layout,
-    pub look: Look,
-    /// How many there are end to end (at most 7), and side by side (at most 15).
-    pub count: [u8; 2],
-    /// Whether the map says a fence stands round them.
-    pub fenced: bool,
-}
+pub use crate::settlement::model::Courts;
 
 impl Courts {
     /// Whether a fence stands round them: always round tennis courts, else where the map says so.

@@ -14,11 +14,11 @@
 //! - **Dates.** The table's authors did not record when friaries closed: all but 19 of 2,979 are
 //!   written as still active. [`closed`] fills in the year their country or region shut them.
 
-use super::architecture::Design;
 use super::documented::{DocumentedSite, shipped_sites};
-use super::layout::{Building, Layout, MATERIAL_MONUMENT, OrientedRect};
+use super::model::Design;
+use super::model::seed_unit_at;
+use super::model::{Building, Layout, MATERIAL_MONUMENT, OrientedRect};
 use super::recorded::{RecordedCity, shipped_cities};
-use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin};
 use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{EARTH_RADIUS_KM, GeoDir, geo_to_render, latlon_to_geo, render_to_geo};

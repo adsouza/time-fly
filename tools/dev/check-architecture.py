@@ -493,7 +493,7 @@ KNOTS = {
     "timefly_core/fauna": 7,
     "timefly_core/hydrology": 9,
     "timefly_core/region": 6,
-    "timefly_core/settlement": 30,
+    "timefly_core/settlement": 14,
     "timefly_core/vegetation": 11,
     "timefly_landmarks_kit": 7,
     "timefly_settlement": 16,

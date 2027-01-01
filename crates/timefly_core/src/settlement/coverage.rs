@@ -394,7 +394,7 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
     let row = regional_family(geo, age, tier, style);
     if matches!(tier, Tier::MarketTown | Tier::Town) {
-        super::europe::family_for(row, geo, age, style)
+        super::families::europe::family_for(row, geo, age, style)
     } else {
         row
     }
@@ -403,7 +403,7 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
 /// [`family_at`] before Europe's towns take their own houses' ([`super::europe`]).
 fn regional_family(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
     if style == Style::Frontier {
-        return super::frontier_town::FAMILY;
+        return super::families::frontier_town::FAMILY;
     }
     if tier == Tier::Camp {
         let row = row_family(geo, age);
@@ -435,15 +435,15 @@ fn regional_family(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'sta
             "modern"
         };
     }
-    let row = super::south_asia::family_for(row_family(geo, age), geo, age);
-    let row = super::madagascar::family_for(row, geo, age);
-    let row = super::southeast_asia::family_for(row, geo, age);
-    let row = super::africa::family_for(row, geo);
+    let row = super::families::south_asia::family_for(row_family(geo, age), geo, age);
+    let row = super::families::madagascar::family_for(row, geo, age);
+    let row = super::families::southeast_asia::family_for(row, geo, age);
+    let row = super::families::africa::family_for(row, geo);
     let row = place_family(row, geo, age);
-    let row = super::steppe::family_for(row, geo, age);
-    let row = super::pacific::family_for(row, geo, age, style);
+    let row = super::families::steppe::family_for(row, geo, age);
+    let row = super::families::pacific::family_for(row, geo, age, style);
     let town = matches!(tier, Tier::MarketTown | Tier::Town);
-    let row = super::caribbean::family_for(row, geo, style, town);
+    let row = super::families::caribbean::family_for(row, geo, style, town);
     // Spanish colonial towns in Central Mexico, Mesoamerica and the Andes built whitewashed
     // masonry and tile roofs round the plaza, while pre-1521, Nahua plaza towns and rural
     // villages keep adobe and stone.

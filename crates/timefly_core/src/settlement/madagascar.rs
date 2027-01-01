@@ -33,174 +33,19 @@
 //! with the door to the west. [`mix`] then gives each house its way of building by the zone's
 //! and the date's [`Shares`].
 
-use super::layout::{
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK,
     MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED,
 };
-use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin, Tier};
 use crate::deep_time::YearsBp;
-use crate::geo::{GeoDir, geo_to_latlon, render_to_geo};
+use crate::geo::{geo_to_latlon, render_to_geo};
 
-/// The family the coverage table names for Madagascar: the highlands' earth and timber under
-/// thatch, before [`BRICK_FROM`].
-pub const HIGHLAND_FAMILY: &str = "malagasy-highland";
-/// The highlands from [`BRICK_FROM`]: brick houses with verandas under tile, later iron, and
-/// concrete in the towns.
-pub const BRICK_FAMILY: &str = "malagasy-highland-brick";
-/// The east coast's houses of traveller's palm on short piles.
-pub const EAST_FAMILY: &str = "malagasy-east";
-/// The west's and south's houses of cob, reed and planks under thatch.
-pub const WEST_FAMILY: &str = "malagasy-west";
-
-/// From 1869 (game years before present), when Ranavalona II's government had lifted the bans
-/// on building in brick and the highlands began to rebuild in it.
-pub const BRICK_FROM: YearsBp = YearsBp(157.0);
-/// From 1896, the French conquest: the first corrugated iron, on the towns' houses.
-pub const IRON_FROM: YearsBp = YearsBp(130.0);
-/// From 1950: corrugated iron in the villages and concrete in the towns.
-pub const LATER_FROM: YearsBp = YearsBp(76.0);
-
-/// The bearing the highlands' houses keep: their long axis (the layout's x, the gable's ridge)
-/// north–south, the door (the mesh's +z side) to the west. A yaw of −π/2 turns +x to +z (south)
-/// and +z to −x (west); see [`super::layout::OrientedRect`].
-pub const HIGHLAND_YAW: f64 = -std::f64::consts::FRAC_PI_2;
-
-/// How Madagascar's houses were built, by region. Bounded art directions by the island's
-/// ecology and peoples, not borders.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum Zone {
-    /// The central plateau above about 800 m: Imerina, the Vakinankaratra, the Betsileo country
-    /// and the plateau's northern and southern ends.
-    Highlands,
-    /// The rainforest and the coast east of the escarpment, from the Masoala to Taolagnaro.
-    East,
-    /// The west's savanna and dry forest, and the north.
-    West,
-    /// The far south's spiny thicket (the Mahafaly and Antandroy country).
-    South,
-}
-
-impl Zone {
-    /// The zone at (`lat`, `lon`) in degrees.
-    pub fn at(lat: f64, lon: f64) -> Zone {
-        let patch = |south: f64, north: f64, west: f64, east: f64| {
-            (south..=north).contains(&lat) && (west..=east).contains(&lon)
-        };
-        // The plateau: wide in Imerina and the Vakinankaratra, narrowing south through the
-        // Betsileo country to Ihosy, and north toward Mandritsara.
-        if patch(-20.0, -17.2, 46.1, 48.35)
-            || patch(-22.3, -20.0, 46.4, 47.55)
-            || patch(-17.2, -15.6, 47.6, 48.75)
-        {
-            return Zone::Highlands;
-        }
-        // The dry northern tip (the Antankarana's, Antsiranana): the west's.
-        if lat > -13.6 {
-            return Zone::West;
-        }
-        // East of the escarpment: the plateau's edge runs north–south about 48.4° E in the north
-        // and nears 47.6° E in the south, and the south-east coast curves west to Taolagnaro.
-        if (lat > -20.0 && lon > 48.35)
-            || (lat <= -20.0 && lat > -22.3 && lon > 47.55)
-            || (lat <= -22.3 && lon > 46.6)
-        {
-            return Zone::East;
-        }
-        if lat < -23.3 {
-            return Zone::South;
-        }
-        Zone::West
-    }
-}
-
-/// The share of a site's houses built each way, by [`mix`]; the rest keep the layout's
-/// house: the family's plain house (earth under thatch in the highlands, palm on piles on the
-/// east coast, cob under thatch in the west).
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Shares {
-    /// The better house: a noble's timber house before [`BRICK_FROM`]; the brick house with
-    /// its veranda under tile after; planks under thatch on the coasts (on piles in the south).
-    pub better: f64,
-    /// Under corrugated iron, weathered grey: the brick veranda house in the highlands, timber
-    /// on the coasts.
-    pub iron: f64,
-    /// A concrete house under a flat roof, painted (a town's after [`LATER_FROM`]).
-    pub concrete: f64,
-    /// A small hut of reed or palm under thatch (a granary, a kitchen, a poor family's).
-    pub hut: f64,
-}
-
-impl Shares {
-    /// The shares for a site of `tier` in `zone` at `age`.
-    pub fn at(zone: Zone, tier: Tier, age: YearsBp) -> Shares {
-        let town = tier >= Tier::MarketTown;
-        let later = age <= LATER_FROM;
-        let s = |better, iron, concrete, hut| Shares {
-            better,
-            iron,
-            concrete,
-            hut,
-        };
-        let shares = match zone {
-            Zone::Highlands if age > BRICK_FROM => {
-                if town {
-                    s(0.3, 0.0, 0.0, 0.05)
-                } else {
-                    s(0.08, 0.0, 0.0, 0.1)
-                }
-            }
-            // Brick and tile from 1869; thatch held on longest in the villages.
-            Zone::Highlands => match (later, town) {
-                (false, false) => s(0.4, 0.0, 0.0, 0.05),
-                (false, true) => s(0.8, 0.05, 0.0, 0.0),
-                (true, false) => s(0.3, 0.3, 0.02, 0.05),
-                (true, true) => s(0.35, 0.4, 0.15, 0.0),
-            },
-            Zone::East | Zone::West | Zone::South => {
-                let planks = if zone == Zone::South { 0.55 } else { 0.1 };
-                match (later, town) {
-                    (false, false) => s(planks, 0.0, 0.0, 0.1),
-                    (false, true) => s(planks.max(0.35), 0.1, 0.0, 0.05),
-                    (true, false) => s(planks, 0.2, 0.0, 0.1),
-                    (true, true) => s(planks.min(0.2), 0.45, 0.15, 0.0),
-                }
-            }
-        };
-        // Before the iron came, its houses were the better ones.
-        if age > IRON_FROM {
-            Shares {
-                better: shares.better + shares.iron,
-                iron: 0.0,
-                ..shares
-            }
-        } else {
-            shares
-        }
-    }
-}
-
-/// The family the coverage row `row` gives a site at `geo` and `age`: for the Madagascar rows
-/// ([`HIGHLAND_FAMILY`]) the [`Zone`]'s family, the highlands' [`BRICK_FAMILY`] from
-/// [`BRICK_FROM`]; else the row's.
-pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str {
-    if row != HIGHLAND_FAMILY {
-        return row;
-    }
-    let (lat, lon) = geo_to_latlon(geo);
-    match Zone::at(lat, lon) {
-        Zone::Highlands if age <= BRICK_FROM => BRICK_FAMILY,
-        Zone::Highlands => HIGHLAND_FAMILY,
-        Zone::East => EAST_FAMILY,
-        Zone::West | Zone::South => WEST_FAMILY,
-    }
-}
-
-/// Whether `site` lies in the highlands (its houses turned north–south).
-pub fn highland(site: &Site) -> bool {
-    let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
-    Zone::at(lat, lon) == Zone::Highlands
-}
+pub use super::families::madagascar::{
+    BRICK_FAMILY, BRICK_FROM, EAST_FAMILY, HIGHLAND_FAMILY, HIGHLAND_YAW, IRON_FROM, LATER_FROM,
+    Shares, WEST_FAMILY, Zone, family_for, highland,
+};
 
 const STREAM_HOUSE: u32 = 67;
 /// The golden ratio's fractional part.
@@ -274,7 +119,7 @@ fn concrete_centre(out: &mut Layout, share: f64) {
 /// - concrete: [`MATERIAL_MONUMENT`] on [`FORM_COURTYARD_HOUSE`], which every Malagasy family
 ///   but the oldest draws as a flat-roofed block;
 /// - a hut: [`MATERIAL_MUD_BRICK`] on [`FORM_SHELTER`], smaller and lower.
-fn house(b: &mut Building, roll: f64, s: Shares, better_form: super::layout::FormId) {
+fn house(b: &mut Building, roll: f64, s: Shares, better_form: super::model::FormId) {
     if b.form != FORM_HOUSE || b.material != MATERIAL_MUD_BRICK {
         return;
     }
