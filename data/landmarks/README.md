@@ -1837,6 +1837,42 @@ Gomera; Walking on the Wadden Sea; The Old Lighthouse, Sulina; The Pelicans of S
 Bison of Mount Fisht. All eleven are in one module. The models are in
 [`world/fern/`](../../crates/timefly_landmarks_frangistan/src/world/fern/mod.rs).
 
+**Forests, rivers and caves of Kenya (ranks 2521 to 2531)** is the one hundredth group: The Herons' Wood, Tana Delta;
+Noomotio Hill, Amboseli; Sheldrick Falls, Shimba Hills; Ngangao Forest, Taita Hills; Fischer's Tower, Hell's Gate;
+Mama Mutere, Kakamega Forest; Panga ya Saidi; The Marakwet Furrows, Tot; The Crossing, Mara River; Elsa's Grave, Meru;
+and Mawanga, Mfangano Island. All eleven are in one module. The models are in
+[`world/rift/`](../../crates/timefly_landmarks_africa/src/world/rift/mod.rs).
+
+**Lakes and temples of Kenya and Egypt (ranks 2532 to 2544)** is the one hundred and first group: Lake Paradise,
+Marsabit; Mount Kulal; Treetops; Olorgesailie; The Dancing Stones, Kalokol; Kakapel; The Oracle, Siwa; Shali, Siwa;
+Qasr Qarun; Serabit el-Khadim; The Bent Pyramid, Dahshur; Pelusium; and The Temple of Hathor, Dendera. All thirteen
+are in one module. The models are in
+[`world/stelae/`](../../crates/timefly_landmarks_africa/src/world/stelae/mod.rs).
+
+**Castles, tombs and birds of the deserts of Egypt (ranks 2545 to 2556)** is the one hundred and second group: El-
+Gindi Fortress; Pharaoh's Island; Nuweiba Castle; Raithu Monastery; Wadi Feiran; Sikait; Dahab; Beni Hasan; Al-Qasr,
+Dakhla Oasis; Ras Mohammed; Widan el-Faras; and Zaranik, Lake Bardawil. All twelve are in one module. The models are
+in
+[`world/gulfs/`](../../crates/timefly_landmarks_africa/src/world/gulfs/mod.rs).
+
+**Temples, monasteries and deserts of Egypt (ranks 2557 to 2568)** is the one hundred and third group: Cave of
+Swimmers; Regenfeld, Great Sand Sea; An-Nakhl Fortress; Monastery of Saint Anthony; Monastery of Saint Bishoi; Temple
+of Seti I, Abydos; Temple of Horus, Edfu; Temple of Kom Ombo; Tomb of Petosiris, Tuna el-Gebel; Roda Nilometer;
+Waterwheels of Fayoum; and Amasyali House, Rosetta. All twelve are in one module. The models are in
+[`world/pylons/`](../../crates/timefly_landmarks_africa/src/world/pylons/mod.rs).
+
+**Cliffs, churches and creeks of Egypt, Ethiopia and Nigeria (ranks 2569 to 2580)** is the one hundred and fourth
+group: Dababiya Quarry; Helwan Observatory; El Bagawat, Kharga; Dirre Sheikh Hussein; Sof Omar Caves; Abuna Yemata
+Guh, Tigray; Temple of Yeha; Ura Kidane Mehret, Lake Tana; The Iya, Benin City; Kwiambana; Niger Delta Mangroves; and
+Oke Idanre. All twelve are in one module. The models are in
+[`world/lofty/`](../../crates/timefly_landmarks_africa/src/world/lofty/mod.rs).
+
+**Caves, walls and apes of Nigeria, Tanzania and South Africa (ranks 2581 to 2592)** is the one hundred and fifth
+group: The Long Juju, Arochukwu; Ogbunike Caves; The Alok Stones, Ikom; Oldonyo Murwak; Kano City Walls; Surame;
+uMgungundlovu; Phoenix Settlement, Inanda; Lake Chad; Gombe Stream; Gorillas, Cross River; and Gashaka Gumti. All
+twelve are in one module. The models are in
+[`world/callers/`](../../crates/timefly_landmarks_africa/src/world/callers/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

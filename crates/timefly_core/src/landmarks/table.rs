@@ -179,6 +179,12 @@ use std::sync::LazyLock;
 /// Cliffs, rocks and bogs from Ireland to Corsica: 2489–2498.
 /// Peaks, falls and caves from the Jungfrau to Lapland: 2499–2509.
 /// Old woods, dunes and wetlands of Europe: 2510–2520.
+/// Forests, rivers and caves of Kenya: 2521–2531.
+/// Lakes and temples of Kenya and Egypt: 2532–2544.
+/// Castles, tombs and birds of the deserts of Egypt: 2545–2556.
+/// Temples, monasteries and deserts of Egypt: 2557–2568.
+/// Cliffs, churches and creeks of Egypt, Ethiopia and Nigeria: 2569–2580.
+/// Caves, walls and apes of Nigeria, Tanzania and South Africa: 2581–2592.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

@@ -1,0 +1,12 @@
+[{"id": "dababiya", "center": [25.5, 32.531], "half_width_m": 5000, "sheds": true, "models": ["dababiya"]},
+ {"id": "helwan", "center": [29.859, 31.343], "half_width_m": 5000, "sheds": true, "models": ["helwan-observatory"]},
+ {"id": "bagawat", "center": [25.4834, 30.5552], "half_width_m": 5000, "sheds": true, "models": ["bagawat"]},
+ {"id": "sheikh-hussein", "center": [7.7467, 40.7073], "half_width_m": 5000, "sheds": true, "models": ["sheikh-hussein"]},
+ {"id": "sof-omar", "center": [6.9065, 40.8454], "half_width_m": 5000, "sheds": true, "models": ["sof-omar"]},
+ {"id": "hawzen", "center": [13.9153, 39.3431], "half_width_m": 5000, "sheds": true, "models": ["abuna-yemata-guh"]},
+ {"id": "yeha", "center": [14.286, 39.019], "half_width_m": 5000, "sheds": true, "models": ["yeha"]},
+ {"id": "zege", "center": [11.6882, 37.338], "half_width_m": 5000, "sheds": true, "models": ["ura-kidane-mehret"]},
+ {"id": "benin-city", "center": [6.3286, 5.6189], "half_width_m": 5000, "sheds": true, "models": ["benin-iya"]},
+ {"id": "kwiambana", "center": [11.0867, 6.5608], "half_width_m": 5000, "sheds": true, "models": ["kwiambana"]},
+ {"id": "bodo", "center": [4.62, 7.27], "half_width_m": 5000, "sheds": true, "models": ["niger-delta"]},
+ {"id": "idanre", "center": [7.1035, 5.0945], "half_width_m": 5000, "sheds": true, "models": ["idanre"]}]

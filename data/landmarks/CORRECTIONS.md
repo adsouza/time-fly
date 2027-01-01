@@ -5437,6 +5437,294 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1908, the box; the place he was caught isn't known here; at 1927, that it was on this meadow; at 1999, the greats; the mountain is drawn much smaller than it is.
 
+### The Herons' Wood, Tana Delta (rank 2521)
+
+* Guesses and notes: at 3000 BCE, the trees, the pools and the animals; the year; at 1700, where the houses and fields are; the year; at 2012, the wood's place, the ladder and how many birds there are.
+
+### Noomotio Hill, Amboseli (rank 2522)
+
+* Guesses and notes: at 3000 BCE, the swamp's outline and the elephants' places; the year; at 1850, the cows, the people and the year; at 1974, the roof and the steps; when they were built; which one is Echo.
+
+### Sheldrick Falls, Shimba Hills (rank 2523)
+
+* Guesses and notes: at 3000 BCE, the cliff's shape, the trees and the animals; the year; at 1968, the plane; the year, which is the reserve's; at 1990, the people and the year.
+
+### Ngangao Forest, Taita Hills (rank 2524)
+
+* Guesses and notes: at 3000 BCE, the hill's shape and the trees; the year; at 1850, the fields, the huts and the year; at 1995, the houses, the people and the year.
+
+### Fischer's Tower, Hell's Gate (rank 2525)
+
+* Guesses and notes: at 3000 BCE, the rock's shape and the trees; the year; at 1700, the people, and when the story was first told; at 1883, the tents' places; at 1984, the track, the bicycles and the climber.
+
+### Mama Mutere, Kakamega Forest (rank 2526)
+
+* Guesses and notes: at 1714, the year, from the age people gave her: about 300; at 1900, her height and shape, the people and the year; at 2014, which way she fell, that it was at night, and the small trees.
+
+### Panga ya Saidi (rank 2527)
+
+* Guesses and notes: at 23974 BCE, the cave's shape, the people and the fire; that they walked round it; the year; at 1700, the pots and the flags; how you go out; the year; at 2013, the dig's place in the cave, and the table.
+
+### The Marakwet Furrows, Tot (rank 2528)
+
+* Guesses and notes: at 3000 BCE, the slope's shape and the trees; the year; at 1500, this furrow's line; how they set the slope; the year; at 1970, the houses; who has which turn; the year.
+
+### The Crossing, Mara River (rank 2529)
+
+* Guesses and notes: at 3000 BCE, the banks' shape; which crossing this is; how many animals there are; the year; at 1978, the balloons' places, and the eggs.
+
+### Elsa's Grave, Meru (rank 2530)
+
+* Guesses and notes: at 3000 BCE, the bank, the palms and the animals; the year; at 1959, the camp's look; only two of the cubs are drawn; the place, which is somewhere on this river; at 1961, the grave's exact place, which isn't on the map; its stones; the lion.
+
+### Mawanga, Mfangano Island (rank 2531)
+
+* Guesses and notes: at 3000 BCE, the rock's shape; the year; at 1000 BCE, each circle's place; how many of each there are; the year; at 2008, the sign and the rail; the year, which is the island museum's.
+
+### Lake Paradise, Marsabit (rank 2532)
+
+* Guesses and notes: at 3000 BCE, the crater, which is drawn smaller than it is; the trees and the animals; the year; at 1924, how many houses there were and where; the garden; where the camera stood; at 1970, where he's standing; the soldiers' manners.
+
+### Mount Kulal (rank 2533)
+
+* Guesses and notes: at 3000 BCE, the mountain, which is drawn far smaller than it is; the gorge's line; the year; at 1850, the huts, the goats and the year.
+
+### Treetops (rank 2534)
+
+* Guesses and notes: at 1932, the tree's shape and the house's look; the ladder; at 1952, the platform; where she stood; at 1954, how much of the tree was left; at 1957, the year the big one was finished, the windows and the roof; the bells are as visitors tell it.
+
+### Olorgesailie (rank 2535)
+
+* Guesses and notes: at 23974 BCE, where each axe lies; the bones; the year; at 1943, the tents and the people; at 1947, the walk's line and the roofs.
+
+### The Dancing Stones, Kalokol (rank 2536)
+
+* Guesses and notes: at 2400 BCE, where each stone stands and how it leans; the people; at 1700, when the pebbles began.
+
+### Kakapel (rank 2537)
+
+* Guesses and notes: at 3000 BCE, the rock's shape; the year; at 2000 BCE, each circle's place; the year; at 500 CE, each cow's place; the year; at 2004, the squares' places; the museum's look.
+
+### The Oracle, Siwa (rank 2538)
+
+* Guesses and notes: at 570 BCE, the walls in front; that the gap was for a voice is a guess people have often made; at 331 BCE, the soldiers and the horses; the birds are as his friends told it; at 1300, the houses, the year, and who lived where; the minaret's date; at 1972, which walls are left.
+
+### Shali, Siwa (rank 2539)
+
+* Guesses and notes: at 1203, where each house stands; the year, which is the one usually given; at 1926, which houses fell, and how far they melted; at 2020, the shops' places; the year.
+
+### Qasr Qarun (rank 2540)
+
+* Guesses and notes: at 250 BCE, the rooms; the houses; the couch, the earring and the cake are as they're told of his cousins in the next town; the year; at 1900, which way the door looks, to the degree; the people; the year.
+
+### Serabit el-Khadim (rank 2541)
+
+* Guesses and notes: at 1950 BCE, how many stones stood then, and where; at 1450 BCE, how many rooms there were and their roofs; the man and his sphinx are true, but the day isn't; the year; at 1905, which stones stand; the camp's place.
+
+### The Bent Pyramid, Dahshur (rank 2542)
+
+* Guesses and notes: at 2610 BCE, the year, the ramp, and how high it was when they thought again; at 2600 BCE, the wall round it is drawn simply; why it bends is still argued about; at 2019, how worn the corners are; the stair; the lady.
+
+### Pelusium (rank 2543)
+
+* Guesses and notes: at 525 BCE, the fort, the army's size, and that it was just here; the story's from long after; at 200 CE, the theatre's size and its stage wall; the houses; at 1700, how much is left standing; the year.
+
+### The Temple of Hathor, Dendera (rank 2544)
+
+* Guesses and notes: at 34 CE, the colours; the procession; the small houses' shapes; at 1799, how deep the sand was; the houses on the roof; at 1900, the year; the trees in the dry lake.
+
+### El-Gindi Fortress (rank 2545)
+
+* Guesses and notes: at 1187, the towers, and where each room stands; the hill is drawn lower than it is; at 1400, the year, and how much fell; which name is bigger.
+
+### Pharaoh's Island (rank 2546)
+
+* Guesses and notes: at 1200 BCE, the houses and the boat; the year; at 1171, the towers' number and height; the pigeons' tower; who built here before him is argued about; at 1320, how much fell; the onion; at 1986, the man.
+
+### Nuweiba Castle (rank 2547)
+
+* Guesses and notes: at 1893, the fort's size, which is a guess; where the yard's rooms are; the palms; at 2000, how worn it is; lunch.
+
+### Raithu Monastery (rank 2548)
+
+* Guesses and notes: at 550 CE, the plan, the number of rooms, and the church; the year; at 1995, which walls are left; the year.
+
+### Wadi Feiran (rank 2549)
+
+* Guesses and notes: at 500 CE, the houses; only one of the churches is drawn; the year; at 1000, how much is left standing; the year; at 1979, the convent's year and its walls; the basket.
+
+### Sikait (rank 2550)
+
+* Guesses and notes: at 400 CE, how many houses there are, and where; the year; what Rome knew; at 1817, how much was standing; what he said.
+
+### Dahab (rank 2551)
+
+* Guesses and notes: at 100 CE, the tower's shape and height, and the number of rooms; the year; at 1993, which walls are left; lunch.
+
+### Beni Hasan (rank 2552)
+
+* Guesses and notes: at 1900 BCE, the number of doors and which have columns; the colours; the year; at 1891, where he sat; the tents; the bird.
+
+### Al-Qasr, Dakhla Oasis (rank 2553)
+
+* Guesses and notes: at 1200, each house; the year; at 1518, where the roofed streets run; how tall the houses were; at 2006, which houses have fallen; the washing machine.
+
+### Ras Mohammed (rank 2554)
+
+* Guesses and notes: at 3000 BCE, each tree's place; the channel, which is drawn shorter than it is; the year; at 1971, the crack's place, which is drawn nearer the trees; its year is when it was seen; the fox.
+
+### Widan el-Faras (rank 2555)
+
+* Guesses and notes: at 2500 BCE, the road's line here, the huts and the sledge; the hills are drawn smaller than they are; at 2100 BCE, how many stones have gone; the year.
+
+### Zaranik, Lake Bardawil (rank 2556)
+
+* Guesses and notes: at 1200 BCE, where each bird is; the year; at 1118, that he stopped just here; the tents; he was taken ill in Egypt and died at El-Arish; at 1985, the shed and the heaps of salt.
+
+### Cave of Swimmers (rank 2557)
+
+* Guesses and notes: at 7000 BCE, the lake's place and size; whether they're swimming at all is argued about; the year; at 3000 BCE, when the lake went; the year; at 1933, the tents; the cliff's height; the miles; that people said don't be silly.
+
+### Regenfeld, Great Sand Sea (rank 2558)
+
+* Guesses and notes: at 1874, the place, which is only roughly known; the dunes' shapes; the tents and camels; what it's done since; at 1924, the place; who was there; how the stones looked; at 2000, the year it went.
+
+### An-Nakhl Fortress (rank 2559)
+
+* Guesses and notes: at 1516, the towers' shape, the rooms, and where the water was; the year is about when it was built; at 1917, the year; how much is left; the white house; what the other army wanted.
+
+### Monastery of Saint Anthony (rank 2560)
+
+* Guesses and notes: at 1300, the plan, which is squarer than it is; the year; the monks were here long before the wall; at 1500, how much was spoiled; the number of palms; who's in the basket; at 2002, the gate's towers; the seven hundred years.
+
+### Monastery of Saint Bishoi (rank 2561)
+
+* Guesses and notes: at 900 CE, the plan; the number of cells; the year; at 1980, the gate towers; the sandwiches; the taste.
+
+### Temple of Seti I, Abydos (rank 2562)
+
+* Guesses and notes: at 1280 BCE, the courts and the gate, which are drawn smaller than they were; the colours; the year; at 1956, the palms, the visitor, and how much of the courts is left; the year.
+
+### Temple of Horus, Edfu (rank 2563)
+
+* Guesses and notes: at 57 BCE, the flags' colours; the boat; the falcon's wife lived at Dendera; at 1700, where each house stood; the year; the spoon; at 1860, how long the digging took.
+
+### Temple of Kom Ombo (rank 2564)
+
+* Guesses and notes: at 100 BCE, the front gate and the steps; the year; at 1800, which columns stood; the year; at 1893, how much was put back then; the eyes and the feet.
+
+### Tomb of Petosiris, Tuna el-Gebel (rank 2565)
+
+* Guesses and notes: at 300 BCE, the colours and the paving; the ibises outside; the year; at 1919, where the other tombs are; the tent; the year.
+
+### Roda Nilometer (rank 2566)
+
+* Guesses and notes: at 861 CE, the palms; how the water got in isn't drawn; the stairs are drawn simpler than they are; at 1900, the roof's year and its shape; the dam came later, in 1970.
+
+### Waterwheels of Fayoum (rank 2567)
+
+* Guesses and notes: at 250 BCE, how many wheels stood just here; the trough, the cow and the year; at 1900, the walls; how often they're tarred; everybody waking up; the year.
+
+### Amasyali House, Rosetta (rank 2568)
+
+* Guesses and notes: at 1808, the houses next door, the windows' number, and the sacks; the year is about right; at 1985, the year; which house is missing; the wall.
+
+### Dababiya Quarry (rank 2569)
+
+* Guesses and notes: at 3000 BCE, the face's shape; the man and his bucket; the year; at 2004, the tents; how many people came; that they looked in every country.
+
+### Helwan Observatory (rank 2570)
+
+* Guesses and notes: at 1904, the second dome's place, the windows and the trees; the picture was taken in 1909; whether it was the first is argued about; at 1963, the buildings round it.
+
+### El Bagawat, Kharga (rank 2571)
+
+* Guesses and notes: at 400 CE, each chapel's place and size; fewer are drawn than there are; the year; at 1900, which ones have fallen; the year.
+
+### Dirre Sheikh Hussein (rank 2572)
+
+* Guesses and notes: at 1250, the first tomb's look; why the door is small; the year; at 1790, which tomb is whose, and the wall; the painting; where the shoes go; the year; at 2007, the tents' places; the year, which is the road's; some come by bus.
+
+### Sof Omar Caves (rank 2573)
+
+* Guesses and notes: at 1200, the front's shape; how far the river goes; the year; the fire; at 1900, where the market was, and its year; the camels; at 1972, the year and the boat; the string.
+
+### Abuna Yemata Guh, Tigray (rank 2574)
+
+* Guesses and notes: at 3000 BCE, the rocks' shapes; they're drawn lower than they are; the year; at 550 CE, the year is the legend's; the door and the footholds; what he wanted; at 1450, the year; the babies are well known, but this page doesn't say it; who checked.
+
+### Temple of Yeha (rank 2575)
+
+* Guesses and notes: at 700 BCE, the porch and the roof; the temple's size; which god it was for; the glue; at 550 CE, the roof; the year; at 1949, the new church's look; the piece of paper.
+
+### Ura Kidane Mehret, Lake Tana (rank 2576)
+
+* Guesses and notes: at 1550, the roof, the eggs on top of it and the landing place; the church's exact spot; the boats and how long they last; the year; at 1990, when the tin went on; the hut; how he shows them.
+
+### The Iya, Benin City (rank 2577)
+
+* Guesses and notes: at 1460, how many are digging here; the baskets; the slope; at 1600, the gate's look and the houses; the year; the giraffes are three, if they're tall ones; at 1961, the road and the houses here.
+
+### Kwiambana (rank 2578)
+
+* Guesses and notes: at 1500, the huts and where the gate was; the cattle; the year; at 1810, how much stood; the baboons; the year.
+
+### Niger Delta Mangroves (rank 2579)
+
+* Guesses and notes: at 3000 BCE, the creek's line and each tree; the mudskippers are well known, but this page doesn't say them; the year; at 1910, the village on posts; where the palms were first put; the year is about right; at 2009, where the oil lay; the pipe's line; which trees died.
+
+### Oke Idanre (rank 2580)
+
+* Guesses and notes: at 1700, where the town lies between the hills, which are drawn smaller than they are; the houses; the year; at 1896, the school's look; the steps are drawn larger and fewer; at 1923, which houses are left; why they moved.
+
+### The Long Juju, Arochukwu (rank 2581)
+
+* Guesses and notes: at 1750, the cave's shape and the trees; where each thing stood; the year; what the red was; at 1902, how much fell; when the statue was put up; the visitors.
+
+### Ogbunike Caves (rank 2582)
+
+* Guesses and notes: at 3000 BCE, the mouth's shape and the valley; the year; at 1995, the year is about right; the steps are drawn larger and fewer; the rail.
+
+### The Alok Stones, Ikom (rank 2583)
+
+* Guesses and notes: at 200 CE, how many stand here and how they're spaced; the year is one guess of several; the huts; at 1960, the year; the houses; where the yams go; the dancers.
+
+### Oldonyo Murwak (rank 2584)
+
+* Guesses and notes: at 1850, which of the hills here it is, and its shape; the year; the cattle; at 1990, the ring of houses and the pole; the year; how long it takes.
+
+### Kano City Walls (rank 2585)
+
+* Guesses and notes: at 1400, the points along the top and the houses; only this piece is drawn; the year; at 1810, the gatehouse's look; the year is from the emir's reign, which the page names; at 2010, which lumps are left; the donkeys' number.
+
+### Surame (rank 2586)
+
+* Guesses and notes: at 1530, the gate's look, the wall's height and the huts; the year; at 1715, how high it stands; where the thorn trees are; the year is about right.
+
+### uMgungundlovu (rank 2587)
+
+* Guesses and notes: at 1835, each house; it's drawn smaller than it was, with fewer houses; the people sitting; at 1838, which posts were left standing; at 1985, how many were put back, and where; the year; the floors' polish.
+
+### Phoenix Settlement, Inanda (rank 2588)
+
+* Guesses and notes: at 1904, where each house stood, and its size; the tents' places; at 1985, how much stood; the houses round it; at 2000, the colours; the houses round it.
+
+### Lake Chad (rank 2589)
+
+* Guesses and notes: at 1870, this island and its huts; whether the horns help; at 1985, how dry it was at this spot; the boats; the year is about right.
+
+### Gombe Stream (rank 2590)
+
+* Guesses and notes: at 3000 BCE, the termites' hill and who's at it; the year; at 1960, where the tents stood; at 1967, the huts and the banana boxes; what was changed is a well-known remark, and isn't on these pages.
+
+### Gorillas, Cross River (rank 2591)
+
+* Guesses and notes: at 3000 BCE, this hill, and who's in the family; the year; at 2009, the spot; the pictures of 2020 were taken on another hill; the office.
+
+### Gashaka Gumti (rank 2592)
+
+* Guesses and notes: at 3000 BCE, the tree, the sticks and who does what with them; the year; at 2000, the huts' look and place; the year is about right.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

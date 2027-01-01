@@ -1,0 +1,12 @@
+[{"id": "el-gindi", "center": [29.851, 33.13], "half_width_m": 5000, "sheds": true, "models": ["el-gindi"]},
+ {"id": "pharaohs-island", "center": [29.4629, 34.8601], "half_width_m": 5000, "sheds": true, "models": ["pharaohs-island"]},
+ {"id": "nuweiba", "center": [29.0462, 34.6636], "half_width_m": 5000, "sheds": true, "models": ["nuweiba-castle"]},
+ {"id": "el-tor", "center": [28.2778, 33.6386], "half_width_m": 5000, "sheds": true, "models": ["raithu"]},
+ {"id": "wadi-feiran", "center": [28.7049, 33.6352], "half_width_m": 5000, "sheds": true, "models": ["wadi-feiran"]},
+ {"id": "sikait", "center": [24.6308, 34.797], "half_width_m": 5000, "sheds": true, "models": ["sikait"]},
+ {"id": "dahab", "center": [28.4928, 34.516], "half_width_m": 5000, "sheds": true, "models": ["dahab-lighthouse"]},
+ {"id": "beni-hasan", "center": [27.9317, 30.8757], "half_width_m": 5000, "sheds": true, "models": ["beni-hasan"]},
+ {"id": "al-qasr-dakhla", "center": [25.6975, 28.8832], "half_width_m": 5000, "sheds": true, "models": ["al-qasr-dakhla"]},
+ {"id": "ras-mohammed", "center": [27.729, 34.247], "half_width_m": 5000, "sheds": true, "models": ["ras-mohammed"]},
+ {"id": "widan-el-faras", "center": [29.6522, 30.6268], "half_width_m": 5000, "sheds": true, "models": ["widan-el-faras"]},
+ {"id": "zaranik", "center": [31.1265, 33.479], "half_width_m": 5000, "sheds": true, "models": ["zaranik"]}]

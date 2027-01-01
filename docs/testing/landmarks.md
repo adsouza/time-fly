@@ -1419,6 +1419,78 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2518 | The Pelicans of Srebarna, 44.1144, 27.0781 | From 1948: a lake with pelicans on reed islands and a man counting. From 1983: the same with a platform for the birds. |
 | 2519 | The Lynx of Doñana, 37.07, -6.47 | From 1600: a long white house by a marsh. From 1994: a lynx under an old tree with nests. |
 | 2520 | The Bison of Mount Fisht, 43.97, 39.9 | From 1908: a white mountain with a bison calf. From 1927: one last bison. From 1999: a herd again. |
+| 2521 | The Herons' Wood, Tana Delta, -2.49572, 40.32914 | From 3000 BCE: a brown river, a pool with a small wood full of white birds, and hippos. From 1700: round huts, green fields and cows beside the river. From 2012: a hut on legs beside the pool. |
+| 2522 | Noomotio Hill, Amboseli, -2.67236, 37.2383 | From 3000 BCE: elephants in a green swamp under a round hill. From 1850: a line of cows by the swamp. From 1974: a thatched roof and people on top of the hill. |
+| 2523 | Sheldrick Falls, Shimba Hills, -4.28523, 39.43129 | From 3000 BCE: a waterfall in a forest, and elephants. From 1968: a small red and white plane over it. From 1990: people in the pool at the bottom. |
+| 2524 | Ngangao Forest, Taita Hills, -3.3626, 38.34294 | From 3000 BCE: a hill covered in forest, with clouds round it. From 1850: fields and round huts halfway up. From 1995: a small wood left on top, houses, and people planting trees. |
+| 2525 | Fischer's Tower, Hell's Gate, -0.85953, 36.36251 | From 3000 BCE: a tall brown rock with zebras near it. From 1700: people walking away from it. From 1883: two white tents beside it. From 1984: bicycles on a track, and a climber on the rock. |
+| 2526 | Mama Mutere, Kakamega Forest, 0.24097, 34.86605 | From 1714: a small tree in a gap in the forest. From 1900: a very big tree with people standing round it. From 2014: the big tree lying down, with small green trees round it. |
+| 2527 | Panga ya Saidi, -3.68476, 39.74867 | From 23974 BCE: a lump of pale rock with a cave in it that's open to the sky, and a fire. From 1700: pots and three flags in the cave. From 2013: a square hole with string round it. |
+| 2528 | The Marakwet Furrows, Tot, 1.19, 35.63 | From 3000 BCE: a dry slope with thorn trees. From 1500: a stone ditch of water along the slope, and green fields under it. From 1970: the same with some tin roofs. |
+| 2529 | The Crossing, Mara River, -1.52548, 35.0325 | From 3000 BCE: hundreds of wildebeest crossing a brown river. From 1978: two balloons over them. |
+| 2530 | Elsa's Grave, Meru, 0.0455, 38.34678 | From 3000 BCE: palms by a river, and an elephant. From 1959: two tents, a lioness and two cubs. From 1961: a low heap of stones with a headstone. |
+| 2531 | Mawanga, Mfangano Island, -0.4597, 34.0079 | From 3000 BCE: a big rock that leans over. From 1000 BCE: red and white circles painted under it, and a fire. From 2008: a green sign in front. |
+| 2532 | Lake Paradise, Marsabit, 2.26253, 37.93441 | From 3000 BCE: a round lake in a forested crater, with elephants. From 1924: four thatched houses on the rim. From 1970: an elephant with tusks down to the ground, and two guards. |
+| 2533 | Mount Kulal, 2.72917, 36.92333 | From 3000 BCE: a mountain split by a gorge, with woods and clouds on top. From 1850: round huts at its foot. |
+| 2534 | Treetops, -0.36004, 36.90063 | From 1932: a small house in a big fig tree by a pool. From 1952: a bigger one on posts, and two people on the balcony. From 1954: a burnt tree. From 1957: a long wooden hotel on legs. |
+| 2535 | Olorgesailie, -1.578, 36.447 | From 23974 BCE: dark stone axes all over pale ground, and some big bones. From 1943: tents and people digging. From 1947: a walkway and two roofs. |
+| 2536 | The Dancing Stones, Kalokol, 3.42278, 35.80278 | From 2400 BCE: nineteen leaning dark pillars in a ring of stones, people and cows. From 1700: heaps of pebbles at their feet. |
+| 2537 | Kakapel, 0.66956, 34.35837 | From 3000 BCE: a rounded grey hill with three hollows under it. From 2000 BCE: red and white circles in the middle one. From 500 CE: red and white cows over them. From 2004: white grids over those, and a small museum. |
+| 2538 | The Oracle, Siwa, 29.20528, 25.54333 | From 570 BCE: a small stone temple on a flat rock with palms round it. From 331 BCE: a crowd at the door, horses, and two ravens. From 1300: mud houses all over the rock, and a minaret. From 1972: low walls where the houses were. |
+| 2539 | Shali, Siwa, 29.2016, 25.5192 | From 1203: a heap of tall mud houses. From 1926: most of them melted to stumps. From 2020: the same with shops in front. |
+| 2540 | Qasr Qarun, 29.40583, 30.41833 | From 250 BCE: a plain stone temple among mud houses, with a crocodile carried on a couch. From 1900: the temple alone in the sand, with people waiting at the door. |
+| 2541 | Serabit el-Khadim, 29.0367, 33.45945 | From 1950 BCE: two cave doors and a few standing stones. From 1450 BCE: a long row of roofed rooms with red bands. From 1905: low walls with rows of standing stones, and tents. |
+| 2542 | The Bent Pyramid, Dahshur, 29.79046, 31.20936 | From 2610 BCE: a pyramid half built, with a ramp. From 2600 BCE: a pale pyramid that bends halfway up, in a wall. From 2019: the same, browner, with a wooden stair and visitors. |
+| 2543 | Pelusium, 31.04251, 32.54614 | From 525 BCE: a mud fort, an army and a lot of cats. From 200 CE: a round white theatre with a red wall. From 1700: the theatre in ruins on salty ground. |
+| 2544 | The Temple of Hathor, Dendera, 26.14195, 32.67022 | From 34 CE: a temple with blue and gold faces on its columns. From 1799: the same buried to its chins in sand, with houses on the roof. From 1900: the sand gone, and visitors. |
+| 2545 | El-Gindi Fortress, 29.851, 33.13 | From 1187: a walled fort with towers on a flat-topped hill. From 1400: the same with gaps in it. |
+| 2546 | Pharaoh's Island, 29.46293, 34.86008 | From 1200 BCE: a red island with a pool, three huts and a boat. From 1171: a castle on the hill, and a wall round the harbour. From 1320: both of them broken. From 1986: both mended. |
+| 2547 | Nuweiba Castle, 29.0462, 34.6636 | From 1893: a square fort with corner towers, and a row of camels. From 2000: the same, empty. |
+| 2548 | Raithu Monastery, 28.2778, 33.6386 | From 550 CE: a long walled yard with rows of small rooms and a church. From 1995: the bottoms of the walls. |
+| 2549 | Wadi Feiran, 28.7049, 33.6352 | From 500 CE: palms between red hills, and a mud town round a church. From 1000: low walls where the town was. From 1979: a white church and a lemon orchard by the palms. |
+| 2550 | Sikait, 24.63085, 34.79704 | From 400 CE: a temple front cut into dark rock, and houses on terraces. From 1817: the houses without their roofs, a tent and a camel. |
+| 2551 | Dahab, 28.4928, 34.516 | From 100 CE: a stepped tower with a fire on it, inside a fort. From 1993: low walls and palms. |
+| 2552 | Beni Hasan, 27.9317, 30.8757 | From 1900 BCE: a row of doors with columns halfway up a cliff, painted inside. From 1891: the same, plain, with two tents. |
+| 2553 | Al-Qasr, Dakhla Oasis, 25.6975, 28.8832 | From 1200: a low mud town round a tall thin tower. From 1518: taller houses, with rooms over the streets. From 2006: the same with some houses fallen. |
+| 2554 | Ras Mohammed, 27.729, 34.247 | From 3000 BCE: a green creek with small trees standing in it. From 1971: a crack in the sand with water at the bottom. |
+| 2555 | Widan el-Faras, 29.6522, 30.6268 | From 2500 BCE: two black hills, and a stone road with a block on a sledge. From 2100 BCE: the road with stones missing. |
+| 2556 | Zaranik, Lake Bardawil, 31.1265, 33.479 | From 1200 BCE: pink birds in a lagoon and small brown ones on the sand. From 1118: striped tents and a table with fish. From 1985: a wooden shed and heaps of salt. |
+| 2557 | Cave of Swimmers, 23.5947, 25.2335 | From 7000 BCE: a hollow under a cliff with small red swimmers on its wall, a lake and giraffes. From 3000 BCE: the same with no lake. From 1933: two tents in front. |
+| 2558 | Regenfeld, Great Sand Sea, 25.1861, 28.09 | From 1874: wet dunes with puddles, tents and camels. From 1924: a heap of stones on a dune, and three people with a bottle. From 2000: only the dunes. |
+| 2559 | An-Nakhl Fortress, 29.91192, 33.74604 | From 1516: a square fort with towers, three pools, and a line of camels. From 1917: low broken walls and dry pools. |
+| 2560 | Monastery of Saint Anthony, 28.9245, 32.3505 | From 1300: a long wall with no door, a tower, domes and a palm garden under a mountain. From 1500: a man going up the wall in a basket. From 2002: a gate with two towers. |
+| 2561 | Monastery of Saint Bishoi, 30.31903, 30.36006 | From 900 CE: a walled yard with a tower you enter by a bridge, and a domed church. From 1980: two tall gate towers and a crowd. |
+| 2562 | Temple of Seti I, Abydos, 26.1848, 31.919 | From 1280 BCE: a white temple with a gate, and a stone room standing in water behind it. From 1956: the temple without its gate, browner. |
+| 2563 | Temple of Horus, Edfu, 24.9778, 32.8735 | From 57 BCE: a very tall gate with four flags, and people carrying a golden boat. From 1700: sand up to the roof, with mud houses on it. From 1860: the sand gone. |
+| 2564 | Temple of Kom Ombo, 24.45215, 32.9284 | From 100 BCE: a temple with two doors by the river, and crocodiles. From 1800: a few columns and low walls. From 1893: the front half put back. |
+| 2565 | Tomb of Petosiris, Tuna el-Gebel, 27.738, 30.7044 | From 300 BCE: a small temple front and a stone path with white birds. From 1919: other tombs round it, and a tent. |
+| 2566 | Roda Nilometer, 30.00693, 31.225 | From 861 CE: a square pit with a marked column in water. From 1900: a pointed roof over it. |
+| 2567 | Waterwheels of Fayoum, 29.3085, 30.84 | From 250 BCE: four wooden wheels in a canal with palms. From 1900: the same, black with tar. |
+| 2568 | Amasyali House, Rosetta, 31.40364, 30.41968 | From 1808: three tall striped brick houses with wooden windows. From 1985: two of them. |
+| 2569 | Dababiya Quarry, 25.5, 32.531 | From 3000 BCE: a low grey face with a dark stripe and three pink ones, and a man with a pot. From 2004: the same with a small yellow label and two tents. |
+| 2570 | Helwan Observatory, 29.859, 31.343 | From 1904: a pale building round a courtyard with a silver dome and a square tower. From 1963: houses with lit windows all round it. |
+| 2571 | El Bagawat, Kharga, 25.4834, 30.5552 | From 400 CE: a hill of small domed houses with streets between them. From 1900: the same, browner, with some roofs gone. |
+| 2572 | Dirre Sheikh Hussein, 7.74666, 40.70735 | From 1250: one white tomb and two big trees. From 1790: five white tombs in a white wall. From 2007: a crowd with forked sticks, and tents. |
+| 2573 | Sof Omar Caves, 6.90653, 40.84536 | From 1200: a river going into a tall cave, and a fire. From 1900: camels and a market on top. From 1972: a rubber boat and a tent. |
+| 2574 | Abuna Yemata Guh, Tigray, 13.91528, 39.34306 | From 3000 BCE: tall red pillars of rock. From 550 CE: a door high up on the side of one. From 1450: people on the ledge. |
+| 2575 | Temple of Yeha, 14.286, 39.019 | From 700 BCE: a tall stone box with a porch. From 550 CE: a thatched roof on it. From 1949: no roof, and a church next door. |
+| 2576 | Ura Kidane Mehret, Lake Tana, 11.6882, 37.338 | From 1550: a big round thatched church by a lake, and narrow boats. From 1990: the same with a tin roof. |
+| 2577 | The Iya, Benin City, 6.3286, 5.6189 | From 1460: crowds digging a red ditch. From 1600: a gate through the bank, and long red houses. From 1961: trees on the bank, and a road through it. |
+| 2578 | Kwiambana, 11.0867, 6.5608 | From 1500: a hill with two tops, and round huts inside a wall. From 1810: the wall broken and the huts gone. |
+| 2579 | Niger Delta Mangroves, 4.62, 7.27 | From 3000 BCE: small trees standing on their roots along a creek. From 1910: houses on posts, and palms with no trunks. From 2009: dark oil on the water. |
+| 2580 | Oke Idanre, 7.1035, 5.0945 | From 1700: a long stair up to thatched houses between bald hills. From 1896: a school. From 1923: most of the houses gone. |
+| 2581 | The Long Juju, Arochukwu, 5.395, 7.9028 | From 1750: a stream coming red out of a cave in a wood, and a line of people. From 1902: the cave half fallen in, and a small pale statue. |
+| 2582 | Ogbunike Caves, 6.18586, 6.90608 | From 3000 BCE: a wide low cave with bats coming out. From 1995: a long stair down to it, and shoes in a row. |
+| 2583 | The Alok Stones, Ikom, 6.317, 8.648 | From 200 CE: thirteen small stones with faces in a ring. From 1960: the same painted orange, blue and white, with people round them. |
+| 2584 | Oldonyo Murwak, -3.363, 37.048 | From 1850: a hill on a plain with cows. From 1990: a ring of low houses and a crowd in red. |
+| 2585 | Kano City Walls, 11.98215, 8.5132 | From 1400: a very high mud wall with points on top. From 1810: a gate through it. From 2010: lumps of it with a road through, and donkeys. |
+| 2586 | Surame, 13.0892, 4.88985 | From 1530: a stone wall with a ditch of thorns and huts behind it. From 1715: low lines of stones and thorn trees. |
+| 2587 | uMgungundlovu, -28.42845, 31.26723 | From 1835: a big ring of round houses with cattle in the middle. From 1838: black rings on the ground. From 1985: red rings on the ground and a few houses. |
+| 2588 | Phoenix Settlement, Inanda, -29.70337, 30.97169 | From 1904: two iron houses, tents and bundles of paper. From 1985: burnt walls with small houses all round. From 2000: the two houses again. |
+| 2589 | Lake Chad, 13.05, 14.05 | From 1870: an island in wide water, with white cows swimming. From 1985: a pool, grass, and a boat on dry land. |
+| 2590 | Gombe Stream, -4.66958, 29.62333 | From 3000 BCE: chimpanzees at a termite hill by a lake. From 1960: two tents. From 1967: huts, and boxes of bananas. |
+| 2591 | Gorillas, Cross River, 6.28333, 9.23333 | From 3000 BCE: gorillas in beds of leaves on a wooded hill. From 2009: a line of them walking past a box on a tree. |
+| 2592 | Gashaka Gumti, 7.31, 11.58 | From 3000 BCE: chimpanzees at a hollow tree by a stream. From 2000: three huts, and people watching. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

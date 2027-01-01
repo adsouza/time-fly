@@ -1,0 +1,11 @@
+[{"id": "tana-delta", "center": [-2.4957, 40.3291], "half_width_m": 5000, "sheds": true, "models": ["tana-delta"]},
+ {"id": "amboseli", "center": [-2.6724, 37.2383], "half_width_m": 5000, "sheds": true, "models": ["amboseli-noomotio"]},
+ {"id": "shimba-hills", "center": [-4.2852, 39.4313], "half_width_m": 5000, "sheds": true, "models": ["sheldrick-falls"]},
+ {"id": "ngangao", "center": [-3.3626, 38.3429], "half_width_m": 5000, "sheds": true, "models": ["ngangao-forest"]},
+ {"id": "hells-gate", "center": [-0.8595, 36.3625], "half_width_m": 5000, "sheds": true, "models": ["fischers-tower"]},
+ {"id": "kakamega-forest", "center": [0.241, 34.8661], "half_width_m": 5000, "sheds": true, "models": ["mama-mutere"]},
+ {"id": "panga-ya-saidi", "center": [-3.6848, 39.7487], "half_width_m": 5000, "sheds": true, "models": ["panga-ya-saidi"]},
+ {"id": "tot", "center": [1.19, 35.63], "half_width_m": 5000, "sheds": true, "models": ["marakwet-furrows"]},
+ {"id": "lookout-hill", "center": [-1.5255, 35.0325], "half_width_m": 5000, "sheds": true, "models": ["mara-crossing"]},
+ {"id": "ura-river", "center": [0.0455, 38.3468], "half_width_m": 5000, "sheds": true, "models": ["elsas-grave"]},
+ {"id": "mfangano", "center": [-0.4597, 34.0079], "half_width_m": 5000, "sheds": true, "models": ["mfangano-mawanga"]}]
