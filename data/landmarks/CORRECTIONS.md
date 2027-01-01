@@ -3658,6 +3658,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It is the first point of the Struve Arc and stands for all 34. The first roof of the tower, the turning top, the heights, the windows, the stone in the garden and the year 1825 are guesses.
 
+### House of the Blackheads, Riga (rank 1858)
+
+* The first front, the heights, the figures on the gable, the year 1625 and how much of the walls showed after 1948 are guesses. The house beside it is drawn as it is today at both dates. The words over the door are told in several ways.
+
+### Old Bridge, Kuldīga (rank 1859)
+
+* It stands for the whole old town. The heights, the shape of the arches, which two were blown up, the lamps and the carts are guesses. The Venta Rapid next to it is only named, not modelled.
+
+### St Anne's Church, Vilnius (rank 1860)
+
+* It stands for the whole old town. The ribs of the front are simpler than the real ones. The heights and the exact place of the bell tower are guesses. What Napoleon said is a story.
+
+### Christ's Resurrection Church, Kaunas (rank 1861)
+
+* It stands for all the buildings of 1919 to 1939 in Kaunas. Which end the great tower stands on is a guess, and so are all the heights but the tower's 70 m, and the works' chimney, shed, mast and crates.
+
+### Kernavė (rank 1862)
+
+* Four of the five hills are drawn; the fifth is 400 m further on. Their sizes and heights, the castles, the town and the steps are guesses.
+
+### Roskilde Cathedral (rank 1863)
+
+* The heights but for the spires' 75.7 m, the crane, how far the towers had got by 1280, and the gables and shapes of the chapels are guesses. The third spire, burnt in 1968, isn't drawn.
+
+### Kronborg (rank 1864)
+
+* The year 1425, the houses of Krogen, the heights and hats of the towers, the small gables, the place of the guns and which beams the fire left are guesses. The bastions of 1558 to 1577 aren't modelled. Holger the Dane in the cellar is a statue and a story.
+
+### Jelling (rank 1865)
+
+* The mounds are placed from the churchyard's outline and may be ten metres off. The heights of the stones, Harald's church and halls, and the year 1100 are guesses. The fence of 1,440 m round it all isn't drawn.
+
+### Trelleborg (rank 1866)
+
+* It stands for all five ring forts. The heights of the houses, the roofs over the gates, the tents, how much was left by 1026 and the marks of today are guesses. The ditch and the outer yard with its houses aren't modelled.
+
+### Eremitage Palace, Dyrehaven (rank 1867)
+
+* It stands for the whole hunting landscape. The size and look of the Hubertus house, the heights, the carving, the dogs and the year 1900 are guesses.
+
+### Hvalsey Church (rank 1868)
+
+* It stands for all the farms of Kujataa. The wedding of 1408 is told at 1320. Which way the church looks, its roof, the houses near it, the sheep and the year 1450 are guesses.
+
+### Aasivissuit (rank 1869)
+
+* The camp stands at the property's own point, because no map shows where in the hills it was. The number of piled stones and how they stand, the tents, and the years 1300 and 1950 are guesses.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

@@ -1748,6 +1748,12 @@ and Nesvizh, the Opera of Odesa, and the Old Observatory of Tartu, the first poi
 in
 [`world/pomor/`](../../crates/timefly_landmarks_frangistan/src/world/pomor/mod.rs).
 
+**Round the Baltic and in Greenland (ranks 1858 to 1869)** is the eighty-fifth group: the House of the Blackheads in
+Riga, the brick bridge of Kuldīga, St Anne's in Vilnius, Christ's Resurrection in Kaunas, the hills of Kernavė,
+Roskilde Cathedral, Kronborg, the mounds of Jelling, the ring fort of Trelleborg, the Eremitage in Dyrehaven, Hvalsey
+Church and the hunters' camp of Aasivissuit. The models are in
+[`world/sund/`](../../crates/timefly_landmarks_frangistan/src/world/sund/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

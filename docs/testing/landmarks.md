@@ -959,6 +959,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1855 | Nesvizh Castle, 53.2228, 26.6917 | At 1600 to 1728 a white house with four corner towers, two wings and a gate tower, inside earth walls and water. From 1776 yellow, and all joined together. |
 | 1856 | Opera, Odesa, 46.4854, 30.7412 | At 1820 and 1857 a white house like a Greek temple. From 1900 a round building with a green dome and two rows of arches. |
 | 1857 | Old Observatory, Tartu, 58.37881, 26.720094 | At 1820 a small white house with a round tower. From 1857 a turning top on the tower with a telescope looking out. |
+| 1858 | House of the Blackheads, Riga, 56.947257, 24.106653 | At 1350 to 1600 a red house with a gable like stairs. From 1655 a high curly gable with a blue clock and white people on it. At 1950 to 1991 bare marks on the ground. At 2026 whole again. |
+| 1859 | Old Bridge, Kuldīga, 56.970085, 21.977616 | From 1900 a long brick bridge with seven arches over the river, with carts on it. From 1929 two arches a little paler, and lamps. |
+| 1860 | St Anne's Church, Vilnius, 54.683182, 25.292983 | From 1526 a small red church with three thin spires and curved ribs all over its front. From 1900 a red bell tower beside it. |
+| 1861 | Christ's Resurrection Church, Kaunas, 54.902631, 23.916994 | At 1950 white, with a tall tower and a cross. At 1974 and 1991 grey, with no cross, rows of windows and a chimney. At 2026 white again, with people on the roof. |
+| 1862 | Kernavė, 54.883255, 24.851845 | At 1350 four steep hills with log walls and houses on top, and a town below. From 1450 green hills with wooden steps. |
+| 1863 | Roskilde Cathedral, 55.642629, 12.080422 | At 1350 to 1600 a long red church with two towers that aren't finished. From 1655 two green spires, thin as needles, and chapels with gables. At 1991 a low house with eight sides on the lawn too. |
+| 1864 | Kronborg, 56.039011, 12.621718 | At 1450 and 1526 a square brick wall with a house in each corner. From 1600 a pale castle with green roofs and five towers. The fire of 1629 falls between two stops. |
+| 1865 | Jelling, 55.757234, 9.418822 | At 1026 two green mounds, a long ship of standing stones and a church of logs. From 1200 a white church. At 2026 white slabs where the stones stood. |
+| 1866 | Trelleborg, 55.3942, 11.2653 | At 1026 a round bank with broken posts and fallen roofs in it. From 1950 a green ring with sixteen houses marked in white. The whole fort falls between two stops. |
+| 1867 | Eremitage Palace, Dyrehaven, 55.795214, 12.571465 | At 1728 a small house of timber. From 1776 a pale palace on a terrace, with a steep dark roof. Deer at every date. |
+| 1868 | Hvalsey Church, 60.828743, -45.781736 | At 1350 a small grey church with a turf roof, and people outside it. From 1450 only its walls and two gables. |
+| 1869 | Aasivissuit, 67.0639, -51.4331 | At 1350 to 1929 tents of skins, two rows of piled stones, caribou and people. From 1950 the stones and nobody else. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

@@ -33,6 +33,7 @@ mod rhine;
 mod romans;
 mod rumelia;
 mod rus;
+mod sund;
 mod tatra;
 mod vistula;
 
@@ -59,6 +60,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| adria::build(s, id))
         .or_else(|| rus::build(s, id))
         .or_else(|| pomor::build(s, id))
+        .or_else(|| sund::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

@@ -39320,17 +39320,204 @@
         "fitted": 35,
         "wings": 150
       }
+    },
+    "model-kuldiga": {
+      "first_pack": 5306,
+      "packs": 1,
+      "buildings": 6348,
+      "heights": {
+        "reported": 187,
+        "floors": 122,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5911,
+        "default": 150,
+        "part_floors": 7
+      },
+      "street_fits": {
+        "large": 24,
+        "conflicts": 12,
+        "fitted": 11,
+        "wings": 35
+      }
+    },
+    "model-kaunas": {
+      "first_pack": 5307,
+      "packs": 3,
+      "buildings": 40363,
+      "heights": {
+        "reported": 30540,
+        "floors": 1040,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9207,
+        "default": 65,
+        "part_height": 34,
+        "part_floors": 15,
+        "podium": 7
+      },
+      "street_fits": {
+        "large": 372,
+        "conflicts": 166,
+        "fitted": 136,
+        "wings": 639
+      }
+    },
+    "model-kernave": {
+      "first_pack": 5310,
+      "packs": 1,
+      "buildings": 2081,
+      "heights": {
+        "reported": 1,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1911,
+        "default": 170
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-roskilde": {
+      "first_pack": 5311,
+      "packs": 2,
+      "buildings": 17912,
+      "heights": {
+        "reported": 13099,
+        "floors": 147,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4813,
+        "default": 44,
+        "part_height": 76,
+        "podium": 4,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 131,
+        "conflicts": 65,
+        "fitted": 46,
+        "wings": 251
+      }
+    },
+    "model-kronborg": {
+      "first_pack": 5313,
+      "packs": 1,
+      "buildings": 13853,
+      "heights": {
+        "reported": 9272,
+        "floors": 66,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4596,
+        "default": 27,
+        "podium": 1,
+        "part_floors": 14,
+        "part_height": 29
+      },
+      "street_fits": {
+        "large": 109,
+        "conflicts": 50,
+        "fitted": 25,
+        "wings": 141
+      }
+    },
+    "model-jelling": {
+      "first_pack": 5314,
+      "packs": 1,
+      "buildings": 5045,
+      "heights": {
+        "reported": 0,
+        "floors": 10,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4893,
+        "default": 185
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 12,
+        "fitted": 9,
+        "wings": 52
+      }
+    },
+    "model-trelleborg": {
+      "first_pack": 5315,
+      "packs": 1,
+      "buildings": 11279,
+      "heights": {
+        "reported": 7078,
+        "floors": 15,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4194,
+        "default": 95
+      },
+      "street_fits": {
+        "large": 55,
+        "conflicts": 23,
+        "fitted": 20,
+        "wings": 123
+      }
+    },
+    "model-eremitage": {
+      "first_pack": 5316,
+      "packs": 1,
+      "buildings": 16009,
+      "heights": {
+        "reported": 12764,
+        "floors": 60,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3316,
+        "default": 17,
+        "part_floors": 4,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 109,
+        "conflicts": 58,
+        "fitted": 34,
+        "wings": 185
+      }
+    },
+    "model-hvalsey": {
+      "first_pack": 5317,
+      "packs": 1,
+      "buildings": 3,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-aasivissuit": {
+      "first_pack": 5318,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 65370311,
-  "records": 66464070,
-  "bytes": 575088603,
+  "buildings": 65483204,
+  "records": 66578264,
+  "bytes": 576118948,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 377016,
-    "conflicts": 133037,
-    "fitted": 101181,
-    "wings": 472048
+    "large": 377855,
+    "conflicts": 133424,
+    "fitted": 101463,
+    "wings": 473478
   }
 }

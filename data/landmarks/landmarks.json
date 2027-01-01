@@ -237663,6 +237663,873 @@
           ]
         }
       ]
+    },
+    {
+      "id": "riga-blackheads",
+      "rank": 1858,
+      "group": "riga-blackheads",
+      "name": "House of the Blackheads, Riga",
+      "category": "government & civic",
+      "anchor": [
+        56.947257,
+        24.106653
+      ],
+      "yaw_deg": 63,
+      "footprint": {
+        "rect": [
+          62,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1334,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "riga-blackheads",
+            "phase": "first"
+          },
+          "caption": "a club for merchants with no wives. They've got a big room, a big stove and nobody to tell them to go home",
+          "top_m": 20.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_the_Blackheads_(Riga) (1334; the front of the early 17th century; bombed on 29 June 1941; the ruins cleared on 23 May 1948; built again from 1996 to 1999)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first front; the heights; the shed and the barrels"
+          ]
+        },
+        {
+          "from": 1625,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "riga-blackheads",
+            "phase": "rich"
+          },
+          "caption": "it's got a clock that tells the hour, the month and the moon. It doesn't tell you to go home either",
+          "top_m": 29.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_the_Blackheads_(Riga) (1334; the front of the early 17th century; bombed on 29 June 1941; the ruins cleared on 23 May 1948; built again from 1996 to 1999)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the gable's figures; the house beside it, drawn as it is today"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "riga-blackheads",
+            "phase": "gone"
+          },
+          "caption": "it was bombed, and then somebody took the last bits away. There's just the shape of it left on the ground",
+          "top_m": 2.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_the_Blackheads_(Riga) (1334; the front of the early 17th century; bombed on 29 June 1941; the ruins cleared on 23 May 1948; built again from 1996 to 1999)",
+            "Builder's estimates: how much of the walls showed"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "riga-blackheads",
+            "phase": "now"
+          },
+          "caption": "over the door it said: if I ever fall down, build me again. So they did. It took them fifty years",
+          "top_m": 29.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_the_Blackheads_(Riga) (1334; the front of the early 17th century; bombed on 29 June 1941; the ruins cleared on 23 May 1948; built again from 1996 to 1999)",
+            "https://whc.unesco.org/en/list/852",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the gable's figures; the words over the door, which people tell in several ways"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuldiga-bridge",
+      "outside_city": true,
+      "rank": 1859,
+      "group": "kuldiga-bridge",
+      "name": "Old Bridge, Kuldīga",
+      "category": "bridges",
+      "anchor": [
+        56.970085,
+        21.977616
+      ],
+      "yaw_deg": 60.3,
+      "footprint": {
+        "rect": [
+          178,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1874,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kuldiga-bridge",
+            "phase": "new"
+          },
+          "caption": "it's made so that two carriages can pass without anybody having to say sorry",
+          "top_m": 9.8,
+          "sources": [
+            "https://www.latvia.travel/en/sight/old-brick-bridge-across-venta-river (1874; 164 m long and 8 m wide; seven brick vaults on feet of boulders; two blown up in the First World War)",
+            "https://whc.unesco.org/en/list/1658",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the arches' shape; the carts"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kuldiga-bridge",
+            "phase": "now"
+          },
+          "caption": "two arches got blown up in a war, and two new ones went in. Next door there's a waterfall two metres high and as wide as two football pitches",
+          "top_m": 12.8,
+          "sources": [
+            "https://www.latvia.travel/en/sight/old-brick-bridge-across-venta-river (1874; 164 m long and 8 m wide; seven brick vaults on feet of boulders; two blown up in the First World War)",
+            "https://whc.unesco.org/en/list/1658",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which two arches; that they're a little paler; the lamps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vilnius-st-anne",
+      "rank": 1860,
+      "group": "vilnius-st-anne",
+      "name": "St Anne's Church, Vilnius",
+      "category": "Religious buildings",
+      "anchor": [
+        54.683182,
+        25.292983
+      ],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [
+          80,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vilnius-st-anne",
+            "phase": "new"
+          },
+          "caption": "there are thirty-three shapes of brick in it. I'd have run out of ideas after brick-shaped",
+          "top_m": 26.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_St._Anne,_Vilnius (about 1495 to 1500; one nave; 33 kinds of brick; the bell tower of the 1870s beside it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the ribs, which are simpler here; the shed"
+          ]
+        },
+        {
+          "from": 1874,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vilnius-st-anne",
+            "phase": "now"
+          },
+          "caption": "Napoleon said he wanted to carry it home to Paris in his hand. It's still here, so he can't have had a free one",
+          "top_m": 26.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_St._Anne,_Vilnius (about 1495 to 1500; one nave; 33 kinds of brick; the bell tower of the 1870s beside it)",
+            "https://whc.unesco.org/en/list/541",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the ribs, which are simpler here; where the bell tower stands; what Napoleon said, which is a story people tell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaunas-resurrection",
+      "rank": 1861,
+      "group": "kaunas-resurrection",
+      "name": "Christ's Resurrection Church, Kaunas",
+      "category": "Religious buildings",
+      "anchor": [
+        54.902631,
+        23.916994
+      ],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [
+          94,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1940,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaunas-resurrection",
+            "phase": "new"
+          },
+          "caption": "it's nearly ready. There's only the inside to do, and then a war came and nobody did it",
+          "top_m": 70.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Christ's_Resurrection_Church,_Kaunas (begun in 1934; nearly done in 1940; the tower of 70 m; a radio works from 1952; blessed in 2004; the terrace on the roof)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which end the great tower stands on; the heights but for the tower's"
+          ]
+        },
+        {
+          "from": 1952,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaunas-resurrection",
+            "phase": "works"
+          },
+          "caption": "it's a factory for wireless sets. The cross is off and the radio's on",
+          "top_m": 67.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Christ's_Resurrection_Church,_Kaunas (begun in 1934; nearly done in 1940; the tower of 70 m; a radio works from 1952; blessed in 2004; the terrace on the roof)",
+            "Builder's estimates: the floors' windows; the chimney, the shed, the mast and the crates"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kaunas-resurrection",
+            "phase": "now"
+          },
+          "caption": "it's a church at last, seventy years late. You can go up and stand on the roof, and I didn't even need the stairs",
+          "top_m": 70.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Christ's_Resurrection_Church,_Kaunas (begun in 1934; nearly done in 1940; the tower of 70 m; a radio works from 1952; blessed in 2004; the terrace on the roof)",
+            "https://whc.unesco.org/en/list/1661",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which end the great tower stands on; the heights but for the tower's"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kernave-mounds",
+      "outside_city": true,
+      "rank": 1862,
+      "group": "kernave-mounds",
+      "name": "Kernavė",
+      "category": "Ancient sites",
+      "anchor": [
+        54.883255,
+        24.851845
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          246,
+          174
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1279,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kernave-mounds",
+            "phase": "castles"
+          },
+          "caption": "five hills, and a duke with five castles. If somebody comes, he can say he's in one of the others",
+          "top_m": 28.0,
+          "sources": [
+            "https://kernave.lt/site-history (first named in 1279; the attack of 1365; burned in 1390 by the people who were defending it)",
+            "https://www.ancient-history-sites.com/?p=123979 (the hills' names and how they lie; the castles on Mindaugas' Throne)",
+            "Builder's estimates: four of the hills are drawn; their sizes and heights; the castles; the town's houses; the duke's plan"
+          ]
+        },
+        {
+          "from": 1390,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kernave-mounds",
+            "phase": "now"
+          },
+          "caption": "they burned it all down themselves, so that nobody else could have it. Now it's the best place in the country to roll down",
+          "top_m": 16.4,
+          "sources": [
+            "https://kernave.lt/site-history (first named in 1279; the attack of 1365; burned in 1390 by the people who were defending it)",
+            "https://www.ancient-history-sites.com/?p=123979 (the hills' names and how they lie; the castles on Mindaugas' Throne)",
+            "https://whc.unesco.org/en/list/1137",
+            "Builder's estimates: four of the hills are drawn; their sizes and heights; the wooden steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roskilde-cathedral",
+      "rank": 1863,
+      "group": "roskilde-cathedral",
+      "name": "Roskilde Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        55.642629,
+        12.080422
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          130,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1280,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "roskilde-cathedral",
+            "phase": "first"
+          },
+          "caption": "it's one of the first big churches made of brick. They had a go at the towers and then had a rest, for a hundred years",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roskilde_Cathedral (brick from the 1170s; finished by 1280 but for the towers; the spires of 1636, 75.7 m; the chapel of the Magi of the 1460s, Christian IV's of 1614 to 1641, Frederik V's of 1774 to 1825, the burial ground of 1985)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the crane; how far the towers had got"
+          ]
+        },
+        {
+          "from": 1641,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "roskilde-cathedral",
+            "phase": "kings"
+          },
+          "caption": "it's got two hats like pencils, and it's filling up with kings. One of them's built himself a room for his own box",
+          "top_m": 75.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roskilde_Cathedral (brick from the 1170s; finished by 1280 but for the towers; the spires of 1636, 75.7 m; the chapel of the Magi of the 1460s, Christian IV's of 1614 to 1641, Frederik V's of 1774 to 1825, the burial ground of 1985)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but for the spires'; the chapels' gables"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "roskilde-cathedral",
+            "phase": "now"
+          },
+          "caption": "forty kings and queens, and there's one more outside who asked for a view of the water",
+          "top_m": 75.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roskilde_Cathedral (brick from the 1170s; finished by 1280 but for the towers; the spires of 1636, 75.7 m; the chapel of the Magi of the 1460s, Christian IV's of 1614 to 1641, Frederik V's of 1774 to 1825, the burial ground of 1985)",
+            "https://whc.unesco.org/en/list/695",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but for the spires'; the chapels' shapes; the glass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kronborg",
+      "rank": 1864,
+      "group": "kronborg",
+      "name": "Kronborg",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        56.039011,
+        12.621718
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          96,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1425,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kronborg",
+            "phase": "krogen"
+          },
+          "caption": "a wall with a house in each corner. Every ship has to stop and pay, or it gets waved at with a cannon",
+          "top_m": 21.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kronborg (Krogen of the 1420s; Frederik II's castle of 1574 to 1585; the fire of 1629; built again by 1639)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the wall's height; the houses' sizes and places"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kronborg",
+            "phase": "palace"
+          },
+          "caption": "all that ship money went into the roof, and it's copper. A man in England wrote a play about it, and everybody dies",
+          "top_m": 59.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kronborg (Krogen of the 1420s; Frederik II's castle of 1574 to 1585; the fire of 1629; built again by 1639)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights and hats; the small gables; the guns' place"
+          ]
+        },
+        {
+          "from": 1629,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kronborg",
+            "phase": "burnt"
+          },
+          "caption": "two workmen left a candle on, and that was the roof",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kronborg (Krogen of the 1420s; Frederik II's castle of 1574 to 1585; the fire of 1629; built again by 1639)",
+            "Builder's estimates: which beams were left; the workmen and their candle, as it's often told"
+          ]
+        },
+        {
+          "from": 1639,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kronborg",
+            "phase": "now"
+          },
+          "caption": "it's all back, exactly the same, and there's a man asleep in the cellar who'll wake up if Denmark's in trouble. I tiptoed",
+          "top_m": 59.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kronborg (Krogen of the 1420s; Frederik II's castle of 1574 to 1585; the fire of 1629; built again by 1639)",
+            "https://whc.unesco.org/en/list/696",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights and hats; the small gables; the guns' place; the man in the cellar, who's a statue and a story"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jelling-mounds",
+      "outside_city": true,
+      "rank": 1865,
+      "group": "jelling-mounds",
+      "name": "Jelling",
+      "category": "funerary",
+      "anchor": [
+        55.757234,
+        9.418822
+      ],
+      "yaw_deg": 336,
+      "footprint": {
+        "rect": [
+          392,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 970,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jelling-mounds",
+            "phase": "harald"
+          },
+          "caption": "a king called Bluetooth made two hills and a boat of stones that isn't going anywhere",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jelling_stone_ship (the North Mound of 958 to 959; the South Mound of about 970; the ship of 354 m with the North Mound in its middle; the church is the fourth)",
+            "https://www.ancient-history-sites.com/sites/jelling-mounds/ (the North Mound, about 65 m across and 8.5 m high; the South Mound, 11 m high)",
+            "https://en.natmus.dk/museums-and-palaces/kongernes-jelling-home-of-the-viking-kings/the-monument-area (the ship, the fence of 1,440 m and the houses, marked out in white in 2013)",
+            "Builder's estimates: where the mounds lie, to some ten metres; the stones' heights; the church and the halls; there was a fence of 1,440 m round it all, which isn't drawn"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jelling-mounds",
+            "phase": "church"
+          },
+          "caption": "they've built a stone church between the hills, and the stone boat's losing its stones. I think they're in the church",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jelling_stone_ship (the North Mound of 958 to 959; the South Mound of about 970; the ship of 354 m with the North Mound in its middle; the church is the fourth)",
+            "https://www.ancient-history-sites.com/sites/jelling-mounds/ (the North Mound, about 65 m across and 8.5 m high; the South Mound, 11 m high)",
+            "Builder's estimates: the year; how many stones still stood; where they went"
+          ]
+        },
+        {
+          "from": 2013,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jelling-mounds",
+            "phase": "now"
+          },
+          "caption": "somebody's put a white slab where every stone was, so you can walk round the boat. They named a thing in telephones after him, and it can't do hills",
+          "top_m": 19.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jelling_stone_ship (the North Mound of 958 to 959; the South Mound of about 970; the ship of 354 m with the North Mound in its middle; the church is the fourth)",
+            "https://www.ancient-history-sites.com/sites/jelling-mounds/ (the North Mound, about 65 m across and 8.5 m high; the South Mound, 11 m high)",
+            "https://en.natmus.dk/museums-and-palaces/kongernes-jelling-home-of-the-viking-kings/the-monument-area (the ship, the fence of 1,440 m and the houses, marked out in white in 2013)",
+            "https://whc.unesco.org/en/list/697",
+            "Builder's estimates: where the mounds lie, to some ten metres; the boxes round the carved stones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trelleborg-fort",
+      "outside_city": true,
+      "rank": 1866,
+      "group": "trelleborg-fort",
+      "name": "Trelleborg",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        55.3942,
+        11.2653
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          212,
+          208
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 981,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trelleborg-fort",
+            "phase": "fort"
+          },
+          "caption": "somebody's drawn it with a compass. There are sixteen houses, and they're all the same, so you've got to count to get home",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trelleborg_(Slagelse) (the trees felled in the autumn of 980; the ring, 137 m across inside; a bank 5 m high and 17.5 m wide; sixteen houses of 29.42 m; used for some ten years; dug from 1934 to 1942)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' heights; the gates' roofs; the tents; the ditch and the outer yard, which aren't drawn"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "trelleborg-fort",
+            "phase": "ruin"
+          },
+          "caption": "they only used it for ten years, and then everybody went off and let the roofs fall in",
+          "top_m": 4.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trelleborg_(Slagelse) (the trees felled in the autumn of 980; the ring, 137 m across inside; a bank 5 m high and 17.5 m wide; sixteen houses of 29.42 m; used for some ten years; dug from 1934 to 1942)",
+            "Builder's estimates: the year; how much was left of each house"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "trelleborg-fort",
+            "phase": "now"
+          },
+          "caption": "the wall's grass and the houses are white dots. The sheep have moved in, and nobody's told them which one's theirs",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trelleborg_(Slagelse) (the trees felled in the autumn of 980; the ring, 137 m across inside; a bank 5 m high and 17.5 m wide; sixteen houses of 29.42 m; used for some ten years; dug from 1934 to 1942)",
+            "https://whc.unesco.org/en/list/1660",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the marks' shapes; the sheep, who were elsewhere when I came"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eremitage-lodge",
+      "outside_city": true,
+      "rank": 1867,
+      "group": "eremitage-lodge",
+      "name": "Eremitage Palace, Dyrehaven",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        55.795214,
+        12.571465
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          98,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1694,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "eremitage-lodge",
+            "phase": "hubertus"
+          },
+          "caption": "the king's got a little house for resting in between deer",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eremitage_Palace (the Hubertus house of 1694; the palace of 1734 to 1736 by Lauritz de Thurah; the table that comes up through the floor)",
+            "Builder's estimates: its size and its look; the deer"
+          ]
+        },
+        {
+          "from": 1736,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "eremitage-lodge",
+            "phase": "palace"
+          },
+          "caption": "the dinner comes up through the floor on its own table, so nobody has to say thank you",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eremitage_Palace (the Hubertus house of 1694; the palace of 1734 to 1736 by Lauritz de Thurah; the table that comes up through the floor)",
+            "https://lex.dk/Eremitagen (a cellar, two floors and a mansard)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the carving, which is simpler here; the dogs"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "eremitage-lodge",
+            "phase": "now"
+          },
+          "caption": "there are two thousand deer in the park and one palace, and they've never once been asked in",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eremitage_Palace (the Hubertus house of 1694; the palace of 1734 to 1736 by Lauritz de Thurah; the table that comes up through the floor)",
+            "https://lex.dk/Eremitagen (a cellar, two floors and a mansard)",
+            "https://whc.unesco.org/en/list/1469",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the carving, which is simpler here; how many deer there are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hvalsey-church",
+      "outside_city": true,
+      "rank": 1868,
+      "group": "hvalsey-church",
+      "name": "Hvalsey Church",
+      "category": "Religious buildings",
+      "anchor": [
+        60.828743,
+        -45.781736
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          108,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1320,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hvalsey-church",
+            "phase": "wedding"
+          },
+          "caption": "there's a wedding! Everybody's come by boat, and the sheep have been washed",
+          "top_m": 9.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hvalsey_Church (early 14th century; about 16 by 8 m, with walls 1.5 m thick; the wedding of September 1408, the last thing written down)",
+            "Builder's estimates: the year, and the wedding, which was in 1408; which way it looks; the roofs; the houses near it; the sheep"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hvalsey-church",
+            "phase": "now"
+          },
+          "caption": "they had a lovely wedding, and then everybody went away and nobody's ever found out where",
+          "top_m": 7.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hvalsey_Church (early 14th century; about 16 by 8 m, with walls 1.5 m thick; the wedding of September 1408, the last thing written down)",
+            "https://whc.unesco.org/en/list/1536",
+            "Builder's estimates: the year; which way it looks; the houses near it; the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aasivissuit-camp",
+      "outside_city": true,
+      "rank": 1869,
+      "group": "aasivissuit-camp",
+      "name": "Aasivissuit",
+      "category": "Ancient sites",
+      "anchor": [
+        67.0639,
+        -51.4331
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          158,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aasivissuit-camp",
+            "phase": "summer"
+          },
+          "caption": "they've made people out of stones, and the caribou think they're real. I did too, and I said good morning to nine of them",
+          "top_m": 3.4,
+          "sources": [
+            "https://whc.unesco.org/document/160525 (the summer camp of the caribou hunters; the drive with its rows of piled stones; the rings of the tents)",
+            "Builder's estimates: the year; where in the hills the camp lies; how many stone people there are, and how they stand; the tents"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aasivissuit-camp",
+            "phase": "now"
+          },
+          "caption": "everybody's gone home for good, but the stone people haven't noticed",
+          "top_m": 3.4,
+          "sources": [
+            "https://whc.unesco.org/document/160525 (the summer camp of the caribou hunters; the drive with its rows of piled stones; the rings of the tents)",
+            "https://whc.unesco.org/en/list/1557",
+            "Builder's estimates: the year; where in the hills the camp lies; how many stone people there are, and how they stand"
+          ]
+        }
+      ]
     }
   ]
 }
