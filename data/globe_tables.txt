@@ -7,6 +7,8 @@ culture/maritime.json
 culture/chronology.json
 culture/regions.json
 culture/political/regional-outlines.json
+culture/political/china-provinces.json
+culture/political/empires.json
 culture/cities/cities.json
 culture/cities/world_cities.json
 culture/sites/pleiades.json
