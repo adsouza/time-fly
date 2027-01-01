@@ -181,8 +181,54 @@ pub fn percent_encode(value: &str) -> String {
     out
 }
 
+/// Short user-facing notice shown on the web when the game panics while running.
+#[cfg(any(target_arch = "wasm32", test))]
+pub(crate) fn panic_notice_text(panic: &PanicSummary, home: &Home) -> String {
+    let first_line = panic
+        .message
+        .lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .unwrap_or("unexpected error");
+    let summary = redact(first_line, home);
+    let where_at = panic
+        .location
+        .as_deref()
+        .map(|loc| format!(" ({})", redact(loc, home)))
+        .unwrap_or_default();
+    format!(
+        "Time Fly stopped unexpectedly: {summary}{where_at}. \
+         A log of this session is saved in your browser's storage. \
+         Use Download log to save it, or Dismiss to reload the page."
+    )
+}
+
+#[cfg(target_arch = "wasm32")]
+fn show_web_panic_notice(
+    shared: &Arc<Shared>,
+    id: String,
+    platform: &PlatformInfo,
+    panic: &PanicSummary,
+) {
+    if super::session::web::mark_stopped() {
+        return;
+    }
+    crate::web_startup::fail_startup();
+    let notice = super::PendingNotice {
+        session_id: id,
+        platform_summary: platform.summary(),
+        text: panic_notice_text(panic, &shared.home),
+    };
+    super::notice::show_web_notice(Arc::clone(shared), notice, || {
+        if let Some(window) = web_sys::window() {
+            let _ = window.location().reload();
+        }
+    });
+}
+
 /// Installs the panic hook: it writes the crash report synchronously, marks the session
-/// crashed, then calls the previous hook (and, on the web, `console_error_panic_hook`).
+/// crashed, shows the web crash notice overlay on wasm, then calls the previous hook (and, on
+/// the web, `console_error_panic_hook`).
 pub(crate) fn install_panic_hook(shared: Arc<Shared>) {
     thread_local! {
         static IN_HOOK: Cell<bool> = const { Cell::new(false) };
@@ -196,14 +242,11 @@ pub(crate) fn install_panic_hook(shared: Arc<Shared>) {
         }
         previous(info);
         #[cfg(target_arch = "wasm32")]
-        {
-            crate::web_startup::fail_startup();
-            console_error_panic_hook::hook(info);
-        }
+        console_error_panic_hook::hook(info);
     }));
 }
 
-fn record_panic(shared: &Shared, info: &PanicHookInfo<'_>) {
+fn record_panic(shared: &Arc<Shared>, info: &PanicHookInfo<'_>) {
     let panic = PanicSummary {
         message: info
             .payload_as_str()
@@ -262,7 +305,7 @@ fn record_panic(shared: &Shared, info: &PanicHookInfo<'_>) {
             None => web::set(&key, &report),
             Some(_) => Ok(()),
         });
-        if let Err(e) = saved.and_then(|()| web::save_log(shared)) {
+        if let Err(e) = saved {
             shared.eprint(&format!(
                 "Time Fly crashed, and the report could not be saved: {e}"
             ));
@@ -283,6 +326,15 @@ fn record_panic(shared: &Shared, info: &PanicHookInfo<'_>) {
             "panic: {}",
             panic.message
         );
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        if let Err(e) = super::session::web::save_log(shared) {
+            shared.eprint(&format!(
+                "Time Fly crashed, and the log could not be saved: {e}"
+            ));
+        }
+        show_web_panic_notice(shared, id, &platform, &panic);
     }
 }
 
@@ -417,5 +469,45 @@ mod tests {
     fn percent_encoding() {
         assert_eq!(percent_encode("AZaz09-._~"), "AZaz09-._~");
         assert_eq!(percent_encode("a b(c)/é"), "a%20b%28c%29%2F%C3%A9");
+    }
+
+    #[test]
+    fn panic_notice_uses_first_line_and_redacts_home() {
+        let panic = PanicSummary {
+            message:
+                "\n  Requested resource does not exist in the `World`.\nDid you forget to add it?\n"
+                    .into(),
+            location: Some("/Users/ann/src/bevy_ecs/src/world/mod.rs:3922:24".into()),
+            ..Default::default()
+        };
+        let home = Home::new("/Users/ann", None);
+        let text = panic_notice_text(&panic, &home);
+        assert!(
+            text.contains("Requested resource does not exist in the `World`."),
+            "{text}"
+        );
+        assert!(
+            text.contains("(~/src/bevy_ecs/src/world/mod.rs:3922:24)"),
+            "{text}"
+        );
+        assert!(text.contains("Download log"), "{text}");
+        assert!(text.contains("Dismiss"), "{text}");
+        assert!(!text.contains("Did you forget"), "{text}");
+        assert!(!text.contains("/Users/ann"), "{text}");
+    }
+
+    #[test]
+    fn panic_notice_handles_empty_message_and_missing_location() {
+        let panic = PanicSummary {
+            message: "   \n\t  ".into(),
+            location: None,
+            ..Default::default()
+        };
+        let text = panic_notice_text(&panic, &Home::new("/Users/ann", None));
+        assert!(
+            text.contains("Time Fly stopped unexpectedly: unexpected error."),
+            "{text}"
+        );
+        assert!(!text.contains("()"), "{text}");
     }
 }

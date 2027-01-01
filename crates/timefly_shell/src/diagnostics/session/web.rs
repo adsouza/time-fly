@@ -305,12 +305,18 @@ fn record_crash(shared: &Shared) {
     }
 }
 
+/// Marks the page stopped and returns whether it had already been marked.
+/// Shared by render/context errors and the panic hook so at most one crash notice is shown.
+pub(crate) fn mark_stopped() -> bool {
+    STOPPED.replace(true)
+}
+
 /// Records that the game can't draw any more, saves the log and tells the player, once.
 /// `on_dismiss` runs when the player closes the notice.
 fn stop_with_notice(shared: &Arc<Shared>, text: String, on_dismiss: impl FnOnce() + 'static) {
     error!("{text}");
     record_crash(shared);
-    if STOPPED.replace(true) {
+    if mark_stopped() {
         return;
     }
     let notice = {
