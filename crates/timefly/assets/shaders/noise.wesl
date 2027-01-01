@@ -91,8 +91,16 @@ fn gradient_noise3(cell: vec3<i32>, frac: vec3<f32>, seed: u32) -> f32 {
     let z = zs * 1664525u + 1013904223u;
     let fx = frac.x - vec4<f32>(0.0, 1.0, 0.0, 1.0);
     let fy = frac.y - vec4<f32>(0.0, 0.0, 1.0, 1.0);
-    let near = four_corners(x, y, z.x, fx, fy, frac.z);
-    let far = four_corners(x, y, z.y, fx, fy, frac.z - 1.0);
+    var near = vec4<f32>(0.0);
+    var far = vec4<f32>(0.0);
+    for (var k = 0u; k < 2u; k++) {
+        let slice = four_corners(x, y, z[k], fx, fy, frac.z - f32(k));
+        if k == 0u {
+            near = slice;
+        } else {
+            far = slice;
+        }
+    }
     // Along x, then y, then z.
     let edges = vec4<f32>(near.xz, far.xz) + (vec4<f32>(near.yw, far.yw) - vec4<f32>(near.xz, far.xz)) * u;
     let faces = edges.xz + (edges.yw - edges.xz) * v;

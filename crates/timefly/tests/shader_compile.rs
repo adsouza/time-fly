@@ -518,6 +518,284 @@ fn every_wesl_shader_compiles_for_webgl() {
     assert!(compiled >= 20, "{compiled} compilations");
 }
 
+fn count_block_statements(
+    module: &naga::Module,
+    block: &naga::Block,
+    memo: &mut std::collections::HashMap<naga::Handle<naga::Function>, usize>,
+    stack: &mut Vec<naga::Handle<naga::Function>>,
+) -> usize {
+    let mut total = 0usize;
+    for stmt in block.iter() {
+        total += 1;
+        match stmt {
+            naga::Statement::Block(inner) => {
+                total += count_block_statements(module, inner, memo, stack);
+            }
+            naga::Statement::If { accept, reject, .. } => {
+                total += count_block_statements(module, accept, memo, stack);
+                total += count_block_statements(module, reject, memo, stack);
+            }
+            naga::Statement::Switch { cases, .. } => {
+                for case in cases {
+                    total += count_block_statements(module, &case.body, memo, stack);
+                }
+            }
+            naga::Statement::Loop {
+                body, continuing, ..
+            } => {
+                total += count_block_statements(module, body, memo, stack);
+                total += count_block_statements(module, continuing, memo, stack);
+            }
+            naga::Statement::Call { function, .. } => {
+                total += count_function_statements(module, *function, memo, stack);
+            }
+            _ => {}
+        }
+    }
+    total
+}
+
+fn count_function_statements(
+    module: &naga::Module,
+    handle: naga::Handle<naga::Function>,
+    memo: &mut std::collections::HashMap<naga::Handle<naga::Function>, usize>,
+    stack: &mut Vec<naga::Handle<naga::Function>>,
+) -> usize {
+    if let Some(&cached) = memo.get(&handle) {
+        return cached;
+    }
+    if stack.contains(&handle) {
+        return 0;
+    }
+    stack.push(handle);
+    let count = count_block_statements(module, &module.functions[handle].body, memo, stack);
+    stack.pop();
+    memo.insert(handle, count);
+    count
+}
+
+fn inlined_statements(module: &naga::Module, entry_name: &str) -> usize {
+    let entry = module
+        .entry_points
+        .iter()
+        .find(|e| e.name == entry_name)
+        .unwrap_or_else(|| panic!("missing entry point {entry_name}"));
+    let mut memo = std::collections::HashMap::new();
+    let mut stack = Vec::new();
+    count_block_statements(module, &entry.function.body, &mut memo, &mut stack)
+}
+
+fn block_has_direct_continue(block: &naga::Block) -> bool {
+    for stmt in block.iter() {
+        match stmt {
+            naga::Statement::Continue => return true,
+            naga::Statement::Block(inner) => {
+                if block_has_direct_continue(inner) {
+                    return true;
+                }
+            }
+            naga::Statement::If { accept, reject, .. } => {
+                if block_has_direct_continue(accept) || block_has_direct_continue(reject) {
+                    return true;
+                }
+            }
+            naga::Statement::Switch { cases, .. } => {
+                if cases.iter().any(|c| block_has_direct_continue(&c.body)) {
+                    return true;
+                }
+            }
+            // A nested loop catches its own `continue`.
+            naga::Statement::Loop { .. } => {}
+            _ => {}
+        }
+    }
+    false
+}
+
+fn block_has_continuing_continue(
+    module: &naga::Module,
+    block: &naga::Block,
+    visited: &mut std::collections::HashSet<naga::Handle<naga::Function>>,
+) -> Option<String> {
+    for stmt in block.iter() {
+        match stmt {
+            naga::Statement::Block(inner) => {
+                if let Some(name) = block_has_continuing_continue(module, inner, visited) {
+                    return Some(name);
+                }
+            }
+            naga::Statement::If { accept, reject, .. } => {
+                if let Some(name) = block_has_continuing_continue(module, accept, visited) {
+                    return Some(name);
+                }
+                if let Some(name) = block_has_continuing_continue(module, reject, visited) {
+                    return Some(name);
+                }
+            }
+            naga::Statement::Switch { cases, .. } => {
+                for case in cases {
+                    if let Some(name) = block_has_continuing_continue(module, &case.body, visited) {
+                        return Some(name);
+                    }
+                }
+            }
+            naga::Statement::Loop {
+                body, continuing, ..
+            } => {
+                if !continuing.is_empty() && block_has_direct_continue(body) {
+                    return Some(String::new());
+                }
+                if let Some(name) = block_has_continuing_continue(module, body, visited) {
+                    return Some(name);
+                }
+                if let Some(name) = block_has_continuing_continue(module, continuing, visited) {
+                    return Some(name);
+                }
+            }
+            naga::Statement::Call { function, .. } => {
+                if visited.insert(*function)
+                    && let Some(found) = block_has_continuing_continue(
+                        module,
+                        &module.functions[*function].body,
+                        visited,
+                    )
+                {
+                    let name = if found.is_empty() {
+                        module.functions[*function]
+                            .name
+                            .clone()
+                            .unwrap_or_else(|| format!("{function:?}"))
+                    } else {
+                        found
+                    };
+                    return Some(name);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn has_continuing_continue(module: &naga::Module, entry_name: &str) -> Option<String> {
+    let entry = module
+        .entry_points
+        .iter()
+        .find(|e| e.name == entry_name)
+        .unwrap_or_else(|| panic!("missing entry point {entry_name}"));
+    let mut visited = std::collections::HashSet::new();
+    block_has_continuing_continue(module, &entry.function.body, &mut visited).map(|name| {
+        if name.is_empty() {
+            entry_name.to_string()
+        } else {
+            name
+        }
+    })
+}
+
+/// Guards `terrain.wesl` against silent inlining growth and `for`+`continue` loops on WebGL2,
+/// which triggered Naga's `loop_init` wrapper and Pixel 11 / PowerVR compile hangs (#1570).
+/// Post-refactor count is 14,305 (down from 17,945, -20.3%); cap sits ~8% above it.
+const MAX_TERRAIN_FRAGMENT_INLINED_STATEMENTS: usize = 15_400;
+
+#[test]
+fn terrain_webgl_fragment_stays_within_compile_budget() {
+    let files: Vec<(String, String)> = app_shader_files().into_iter().collect();
+    let mut checked = false;
+    let (_, failures) = compile_all_collecting(
+        bevy_shaders(),
+        &files,
+        Backend::WebGl2,
+        &mut |name, _defs, wgsl| {
+            if name != "terrain.wesl" {
+                return;
+            }
+            checked = true;
+            let module = naga::front::wgsl::parse_str(wgsl)
+                .unwrap_or_else(|e| panic!("{}", e.emit_to_string(wgsl)));
+            naga::valid::Validator::new(
+                naga::valid::ValidationFlags::all(),
+                naga::valid::Capabilities::all(),
+            )
+            .validate(&module)
+            .unwrap_or_else(|e| panic!("{}", e.emit_to_string(wgsl)));
+            let stmts = inlined_statements(&module, "fragment");
+            let loop_fn = has_continuing_continue(&module, "fragment");
+            println!(
+                "terrain.wesl WebGL2 fragment: inlined_statements={stmts}, continuing_continue={loop_fn:?}"
+            );
+            assert!(
+                loop_fn.is_none(),
+                "for+continue loop reachable from terrain::fragment in {loop_fn:?}"
+            );
+            assert!(
+                stmts <= MAX_TERRAIN_FRAGMENT_INLINED_STATEMENTS,
+                "terrain::fragment inlined_statements {stmts} exceeds budget {MAX_TERRAIN_FRAGMENT_INLINED_STATEMENTS}"
+            );
+        },
+    );
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert!(checked, "terrain.wesl was not compiled");
+}
+
+#[test]
+fn continuing_continue_detector_is_not_vacuous() {
+    let parse = |wgsl: &str| {
+        naga::front::wgsl::parse_str(wgsl).unwrap_or_else(|e| panic!("{}", e.emit_to_string(wgsl)))
+    };
+    let bad = parse(
+        "fn helper(n: u32) -> u32 {
+            var sum = 0u;
+            for (var i = 0u; i < n; i++) {
+                if i == 1u { continue; }
+                sum += i;
+            }
+            return sum;
+        }
+        @fragment fn fragment() -> @location(0) vec4<f32> {
+            return vec4<f32>(f32(helper(4u)));
+        }",
+    );
+    assert_eq!(
+        has_continuing_continue(&bad, "fragment").as_deref(),
+        Some("helper")
+    );
+
+    let good = parse(
+        "fn helper(n: u32) -> u32 {
+            var sum = 0u;
+            var i = 0u;
+            while i < n {
+                let idx = i;
+                i += 1u;
+                if idx == 1u { continue; }
+                sum += idx;
+            }
+            return sum;
+        }
+        @fragment fn fragment() -> @location(0) vec4<f32> {
+            return vec4<f32>(f32(helper(4u)));
+        }",
+    );
+    assert_eq!(has_continuing_continue(&good, "fragment"), None);
+
+    let nested = parse(
+        "@fragment fn fragment() -> @location(0) vec4<f32> {
+            var sum = 0u;
+            for (var i = 0u; i < 4u; i++) {
+                var j = 0u;
+                while j < 4u {
+                    j += 1u;
+                    if j == 2u { continue; }
+                    sum += j;
+                }
+            }
+            return vec4<f32>(f32(sum));
+        }",
+    );
+    assert_eq!(has_continuing_continue(&nested, "fragment"), None);
+}
+
 /// What naga writes and a browser then refuses: the `select` the ground's noise had (2026-12-25).
 #[test]
 fn a_select_between_vectors_of_bools_fails_the_webgl_check() {
