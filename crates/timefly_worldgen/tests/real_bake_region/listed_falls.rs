@@ -4,6 +4,7 @@
 use serde::Deserialize;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use timefly_core::hydrology::surveyed_reaches::{self, Reach};
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{blended_height_m, blended_water};
@@ -11,6 +12,14 @@ use timefly_core::terrain::{blended_height_m, blended_water};
 const LISTED: &str = include_str!("../../../../data/terrain/listed_falls.json");
 /// The falls whose river the game doesn't draw at the Present: they have only their own stream.
 const NO_RIVER: [&str; 2] = ["casca-danta", "churchill-falls"];
+/// The falls whose river stops short past the patch: the Inkisi does, a kilometre before the Congo.
+const STOPS_SHORT: [&str; 1] = ["zongo"];
+/// How near (m) a falls its surveyed reach passes.
+const REACH_M: f64 = 150.0;
+/// How far (m) past a patch's end its river is looked for.
+const PAST_M: f64 = 250.0;
+const PAST_FAR_M: f64 = 1200.0;
+const STEP_M: f64 = 50.0;
 /// The falls whose river a power station has taken since.
 const TAKEN: &str = "churchill-falls";
 /// The level (m) of the station's reservoir, the West Forebay, 4 km from the falls and over them.
@@ -80,6 +89,19 @@ fn check_no_forebay(falls: &Listed, (grid, frame): &Region) {
     assert_eq!(drowned, 0, "the forebay stands over the gorge");
 }
 
+/// The places on a line [`STEP_M`] apart or less.
+fn in_steps(line: &[[f64; 2]]) -> Vec<[f64; 2]> {
+    let pieces = line.windows(2).flat_map(|w| {
+        let [x, z] = [0, 1].map(|k| w[1][k] - w[0][k]);
+        let n = (x.hypot(z) / STEP_M).ceil().max(1.0);
+        (0..n as u32).map(move |k| {
+            let t = f64::from(k) / n;
+            [w[0][0] + x * t, w[0][1] + z * t]
+        })
+    });
+    pieces.collect()
+}
+
 fn check_one(falls: &Listed, (grid, frame): &Region, river: bool) {
     let id = &falls.id;
     let local = |[lat, lon]: [f64; 2]| {
@@ -144,4 +166,30 @@ fn check_one(falls: &Listed, (grid, frame): &Region, river: bool) {
         first > falls.leaps[0].lip_m - 1.0,
         "{id}: the river comes to it at {first} m, under its lip"
     );
+    // Its reach goes on past both of the patch's ends, and so does its water: a falls on a river the
+    // game leaves out has only its own 2 km of it (eight of a batch of 28, 2026-12-31).
+    let near = |r: &&Reach| r.near_line(falls.leaps[0].at[0], falls.leaps[0].at[1], REACH_M);
+    let reach = surveyed_reaches::all().find(near).expect("a reach");
+    let course = in_steps(&reach.points.iter().copied().map(local).collect::<Vec<_>>());
+    let nearest = |p: [f64; 2]| {
+        let off = |k: &usize| apart(course[*k], p);
+        (0..course.len())
+            .min_by(|a, b| off(a).total_cmp(&off(b)))
+            .expect("a course")
+    };
+    let (from, to) = (nearest(corners[0]), nearest(corners[corners.len() - 1]));
+    for (side, end, past) in [
+        ("above", from, &course[..from]),
+        ("below", to, &course[to..]),
+    ] {
+        let past = past
+            .iter()
+            .filter(|p| (PAST_M..PAST_FAR_M).contains(&apart(**p, course[end])));
+        let wet: Vec<bool> = past.map(|p| level(*p, 8).is_some()).collect();
+        let some = wet.iter().filter(|w| **w).count();
+        assert!(
+            some * 2 >= wet.len() || STOPS_SHORT.contains(&id.as_str()),
+            "{id}: the river {side} it stops short"
+        );
+    }
 }

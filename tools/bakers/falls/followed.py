@@ -35,6 +35,13 @@ def off(line, p, at):
 
 
 @traced
+def mapped(row, p):
+    """The mapped lines a falls' river may follow: only those called `river`, where a side stream runs further."""
+    return [g for g, q in p.feats() if g.geom_type == "LineString" and q["class"] in ("river", "stream")
+            and row.get("river", q["name"]) == q["name"]]
+
+
+@traced
 def reach(row, T):
     first = row["leaps"][0]
     p = Patch(row["id"], (first["lat"], first["lon"], 0, 1000, 1000, 10))
@@ -43,7 +50,7 @@ def reach(row, T):
         P = np.column_stack(p.uv([c[1] for c in row["course"]], [c[0] for c in row["course"]]))
         P = along(P)
     else:
-        lines = [g for g, q in p.feats() if g.geom_type == "LineString" and q["class"] in ("river", "stream")]
+        lines = mapped(row, p)
         P = along(np.vstack([follow(lines, np.zeros(2), False)[::-1], follow(lines, np.zeros(2), True)[1:]]))
     P = P[::10]
     s = np.arange(len(P)) * 40.0

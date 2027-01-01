@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import scipy.ndimage as nd
 
-from followed import R, reach, tables, written
+from followed import R, mapped, reach, tables, written
 from frame import Patch
 from more import ALONG, along, follow, sample
 from reaches import thin
@@ -31,7 +31,7 @@ def course(row):
     """The river's line through a falls, each point ALONG from the last, with the survey's lowest ground at it."""
     la, lo = row["at"][len(row["at"]) // 2]
     p = Patch(row["id"], (la, lo, 0, 3600, 3600, 10))
-    lines = [g for g, q in p.feats() if g.geom_type == "LineString" and q["class"] in ("river", "stream")]
+    lines = mapped(row, p)
     P = along(np.vstack([follow(lines, np.zeros(2), False)[::-1], follow(lines, np.zeros(2), True)[1:]]))
     P = P[(abs(P) < 3580).all(1)]
     ground = glo(p)
@@ -59,7 +59,8 @@ def stretch(q, i, first, last):
 @traced
 def leaps(row, p, P, q):
     """Each leap's brink, its lip's level and its drop: the published one, stood on the survey's pool, or hung
-    from its lip where the survey has less of a fall, no lower than the river runs further on."""
+    from its lip where the survey has less of a fall, no lower than the river runs further on. `lip_m` is for a
+    river whose fall the survey has smoothed away."""
     at = [int(np.argmin(np.hypot(*(P - np.array(p.uv(lo, la))).T))) for la, lo in row["at"]]
     low = np.minimum.accumulate(q)
     out, cap = [], np.inf
@@ -67,7 +68,7 @@ def leaps(row, p, P, q):
         first = (at[k - 1] + i) // 2 if k else max(i - 100, 0)
         last = (at[k + 1] + i) // 2 if k + 1 < len(at) else min(i + 100, len(q) - 1)
         a, b = stretch(q, i, first, last)
-        lip, foot = min(low[a], cap), low[b]
+        lip, foot = row.get("lip_m", min(low[a], cap)), low[b]
         if lip - foot >= drop:
             lip = foot + drop
         else:
