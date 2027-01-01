@@ -33,6 +33,7 @@ mod mills;
 mod moravia;
 mod mycenae;
 mod norden;
+mod olive;
 mod pannonia;
 mod pomor;
 mod portico;
@@ -77,6 +78,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| chianti::build(s, id))
         .or_else(|| mezzo::build(s, id))
         .or_else(|| castile::build(s, id))
+        .or_else(|| olive::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

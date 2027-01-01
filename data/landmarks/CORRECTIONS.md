@@ -5189,6 +5189,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1123, the crowd; at 1922, the year, the mule and the cart.
 
+### La Giralda, Seville (rank 2458)
+
+* Guesses and notes: at 1200, the donkey; the page only says animals fitted; at 1568, the four gold balls had been down since the earthquake of 1356.
+
+### The Tower of San Martín, Teruel (rank 2459)
+
+* Guesses and notes: at 1316, it's a story, and who watched is made up; at 1550, how the new stone looked.
+
+### The Tower of Bujaco, Cáceres (rank 2460)
+
+* Guesses and notes: at 1173, the tents and the ladder; the forty men were killed; at 1776, the clock's look, and the coach; at 1991, which towers have a nest.
+
+### La Llotja de la Seda, Valencia (rank 2461)
+
+* Guesses and notes: at 1498, the tables outside; at 1548, whether you could see your shop; at 1996, the mostly.
+
+### Medina Azahara (rank 2462)
+
+* Guesses and notes: at 957 CE, the bowl is from an old book and nobody has found it; the almond trees are a story too; at 1010, where it burned, and the carts; at 1900, the farmer; how much showed is a guess.
+
+### Poblet Monastery (rank 2463)
+
+* Guesses and notes: at 1400, the front of the church as it came to be later; at 1835, the fires, the furniture, and the sacks; at 1950, how many there were at first.
+
+### The Monastery of Guadalupe (rank 2464)
+
+* Guesses and notes: at 1300, the cows and the first chapel; the finding is a legend; at 1493, the candle here, and what he wore; at 1991, the cloister is really on the north side.
+
+### The Chapel of El Salvador, Úbeda (rank 2465)
+
+* Guesses and notes: at 1550, how far it had got.
+
+### The Dolmen of Menga (rank 2466)
+
+* Guesses and notes: at 3700 BCE, the logs and the string; the biggest stone is given as anything from 150 to 180 tons; at 3600 BCE, the fire; at 1991, nobody knows how old the well is; it was found again in 2005.
+
+### The Naveta d'Es Tudons (rank 2467)
+
+* Guesses and notes: at 1100 BCE, the people outside; that it had healed isn't certain; at 1900, it's a story, and the goat is a guess.
+
+### The Imperial Palm, Elche (rank 2468)
+
+* Guesses and notes: at 1857, the tree was very young then, and that it had one stem; at 1894, what was said, and who stood where; at 2000, the listening.
+
+### The Bullring of Almadén (rank 2469)
+
+* Guesses and notes: at 1765, the crowd; at 1929, the washing; at 2003, the tables.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

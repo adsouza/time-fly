@@ -1800,6 +1800,13 @@ Palace of Aranjuez; Santiago de Compostela Cathedral; Puente la Reina; Santa Mar
 San Millán de Suso; and Sant Climent de Taüll. All twelve are in one module. The models are in
 [`world/castile/`](../../crates/timefly_landmarks_frangistan/src/world/castile/mod.rs).
 
+**Towers, palaces and tombs of southern and eastern Spain (ranks 2458 to 2469)** is the ninety-fourth group: La
+Giralda, Seville; The Tower of San Martín, Teruel; The Tower of Bujaco, Cáceres; La Llotja de la Seda, Valencia;
+Medina Azahara; Poblet Monastery; The Monastery of Guadalupe; The Chapel of El Salvador, Úbeda; The Dolmen of Menga;
+The Naveta d'Es Tudons; The Imperial Palm, Elche; and The Bullring of Almadén. All twelve are in one module. The
+models are in
+[`world/olive/`](../../crates/timefly_landmarks_frangistan/src/world/olive/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

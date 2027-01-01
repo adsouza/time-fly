@@ -1357,6 +1357,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2455 | The Tower of Hercules, 43.38594, -8.40652 | From 120 CE: a square lighthouse with a ramp round it and a fire. From 1600: a bare broken tower. From 1791: a grey tower with straight sides and a lamp. |
 | 2456 | San Millán de Suso, 42.32929, -2.87272 | From 550 CE: a hole in a cliff with a hermit. From 1000: a small church against the cliff. From 1991: the same with visitors. |
 | 2457 | Sant Climent de Taüll, 42.51745, 0.84867 | From 1123: a church with a tall thin tower. From 1922: people carrying its paintings off. From 2014: lights that show the paintings. |
+| 2458 | La Giralda, Seville, 37.38619, -5.99252 | From 1200: a tall brick minaret with gold balls. From 1568: bells and a turning figure on top. |
+| 2459 | The Tower of San Martín, Teruel, 40.344, -1.1099 | From 1316: a brick tower with green and white tiles. From 1550: its foot mended with stone. From 1991: the same with visitors. |
+| 2460 | The Tower of Bujaco, Cáceres, 39.47513, -6.37097 | From 1173: a square tower in a wall with soldiers. From 1776: a balcony, a clock and an arch beside it. From 1991: the same with a stork. |
+| 2461 | La Llotja de la Seda, Valencia, 39.47441, -0.37843 | From 1498: a hall with battlements. From 1548: a second hall beside it. From 1996: the same with visitors. |
+| 2462 | Medina Azahara, 37.8862, -4.8672 | From 957 CE: a white palace on terraces. From 1010: the palace burning. From 1900: grass and sheep. From 1991: arches put back up. |
+| 2463 | Poblet Monastery, 41.38088, 1.08331 | From 1400: a walled abbey. From 1835: burnt and with no roofs. From 1950: roofs again and monks. |
+| 2464 | The Monastery of Guadalupe, 39.4526, -5.32736 | From 1300: a small chapel and a cow. From 1493: a fortress church with towers. From 1991: the same with visitors. |
+| 2465 | The Chapel of El Salvador, Úbeda, 38.008, -3.3666 | From 1550: a chapel with no roof. From 1559: a golden chapel with a dome. |
+| 2466 | The Dolmen of Menga, 37.02459, -4.54629 | From 3700 BCE: huge stones being dragged. From 3600 BCE: a stone passage under a round hill. From 1991: the hill with a door and visitors. |
+| 2467 | The Naveta d'Es Tudons, 40.00309, 3.89165 | From 1100 BCE: a stone tomb like a boat upside down. From 1900: part of it fallen. From 1960: mended. |
+| 2468 | The Imperial Palm, Elche, 38.26397, -0.69159 | From 1857: a garden with a young palm. From 1894: one palm with seven more growing from it. From 2000: the same held by props. |
+| 2469 | The Bullring of Almadén, 38.77507, -4.82965 | From 1765: a six-sided ring of houses with a bullfight. From 1929: washing and families in it. From 2003: clean and painted. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

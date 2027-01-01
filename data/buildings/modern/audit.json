@@ -41032,17 +41032,251 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-giralda-seville": {
+      "first_pack": 5422,
+      "packs": 1,
+      "buildings": 4170,
+      "heights": {
+        "reported": 10,
+        "floors": 1524,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2709,
+        "default": 1,
+        "podium": 2,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 57,
+        "conflicts": 30,
+        "fitted": 21,
+        "wings": 97
+      }
+    },
+    "model-teruel-san-martin": {
+      "first_pack": 5423,
+      "packs": 1,
+      "buildings": 8076,
+      "heights": {
+        "reported": 2653,
+        "floors": 3343,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2040,
+        "default": 66,
+        "podium": 24,
+        "part_floors": 38
+      },
+      "street_fits": {
+        "large": 82,
+        "conflicts": 21,
+        "fitted": 15,
+        "wings": 65
+      }
+    },
+    "model-caceres-bujaco": {
+      "first_pack": 5424,
+      "packs": 1,
+      "buildings": 9642,
+      "heights": {
+        "reported": 1277,
+        "floors": 1794,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6696,
+        "default": 79
+      },
+      "street_fits": {
+        "large": 221,
+        "conflicts": 73,
+        "fitted": 58,
+        "wings": 262
+      }
+    },
+    "model-llotja-valencia": {
+      "first_pack": 5425,
+      "packs": 1,
+      "buildings": 7911,
+      "heights": {
+        "reported": 5,
+        "floors": 4568,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2815,
+        "default": 2,
+        "part_floors": 1634,
+        "podium": 132
+      },
+      "street_fits": {
+        "large": 92,
+        "conflicts": 33,
+        "fitted": 27,
+        "wings": 94
+      }
+    },
+    "model-medina-azahara": {
+      "first_pack": 5426,
+      "packs": 1,
+      "buildings": 8035,
+      "heights": {
+        "reported": 37,
+        "floors": 7170,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 847,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 56,
+        "conflicts": 22,
+        "fitted": 17,
+        "wings": 53
+      }
+    },
+    "model-poblet-monastery": {
+      "first_pack": 5427,
+      "packs": 1,
+      "buildings": 3265,
+      "heights": {
+        "reported": 57,
+        "floors": 2031,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 418,
+        "default": 136,
+        "part_floors": 1367,
+        "podium": 71
+      },
+      "street_fits": {
+        "large": 10,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 11
+      }
+    },
+    "model-guadalupe-monastery": {
+      "first_pack": 5428,
+      "packs": 1,
+      "buildings": 2098,
+      "heights": {
+        "reported": 0,
+        "floors": 1706,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 233,
+        "default": 132,
+        "podium": 27,
+        "part_floors": 28
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ubeda-el-salvador": {
+      "first_pack": 5429,
+      "packs": 1,
+      "buildings": 8587,
+      "heights": {
+        "reported": 387,
+        "floors": 7123,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1088,
+        "default": 76,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 83,
+        "conflicts": 37,
+        "fitted": 30,
+        "wings": 120
+      }
+    },
+    "model-dolmen-of-menga": {
+      "first_pack": 5430,
+      "packs": 1,
+      "buildings": 9533,
+      "heights": {
+        "reported": 393,
+        "floors": 7380,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1741,
+        "default": 84,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 105,
+        "conflicts": 21,
+        "fitted": 16,
+        "wings": 82
+      }
+    },
+    "model-naveta-des-tudons": {
+      "first_pack": 5431,
+      "packs": 1,
+      "buildings": 9186,
+      "heights": {
+        "reported": 0,
+        "floors": 4072,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 371,
+        "default": 85,
+        "part_floors": 10067,
+        "podium": 812,
+        "part_height": 18
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 1
+      }
+    },
+    "model-elche-imperial-palm": {
+      "first_pack": 5432,
+      "packs": 2,
+      "buildings": 23509,
+      "heights": {
+        "reported": 2412,
+        "floors": 9611,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11737,
+        "default": 14,
+        "part_floors": 5,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 366,
+        "conflicts": 135,
+        "fitted": 112,
+        "wings": 380
+      }
+    },
+    "model-almaden-bullring": {
+      "first_pack": 5434,
+      "packs": 1,
+      "buildings": 5914,
+      "heights": {
+        "reported": 0,
+        "floors": 5198,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 616,
+        "default": 108
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 11
+      }
     }
   },
-  "buildings": 66313144,
-  "records": 67444433,
-  "bytes": 583805110,
+  "buildings": 66413070,
+  "records": 67553534,
+  "bytes": 584740324,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 385757,
-    "conflicts": 135741,
-    "fitted": 103124,
-    "wings": 481091
+    "large": 386844,
+    "conflicts": 136119,
+    "fitted": 103426,
+    "wings": 482267
   }
 }

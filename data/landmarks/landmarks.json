@@ -244952,6 +244952,871 @@
           ]
         }
       ]
+    },
+    {
+      "id": "giralda-seville",
+      "rank": 2458,
+      "group": "giralda-seville",
+      "name": "La Giralda, Seville",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.38619,
+        -5.99252
+      ],
+      "yaw_deg": 265,
+      "footprint": {
+        "rect": [
+          54,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "giralda-seville",
+            "phase": "minaret"
+          },
+          "caption": "a man's got to go up it five times a day to shout. So they haven't put stairs, they've put a road, going round and round, and he can go on a donkey",
+          "top_m": 76.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Giralda (the ramps, the sizes, the balls that fell in 1356, the bells and the weathervane)",
+            "Builder's estimates: the donkey; the page only says animals fitted"
+          ]
+        },
+        {
+          "from": 1568,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "giralda-seville",
+            "phase": "now"
+          },
+          "caption": "it's got bells on it, and on top of that there's a lady holding a flag, and she turns round to see who's making the wind. They called her the Giralda, and then the tower wanted the name, so she's called something else",
+          "top_m": 94.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Giralda (the ramps, the sizes, the balls that fell in 1356, the bells and the weathervane)",
+            "https://whc.unesco.org/en/list/383",
+            "Builder's estimates: the four gold balls had been down since the earthquake of 1356"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teruel-san-martin",
+      "rank": 2459,
+      "group": "teruel-san-martin",
+      "name": "The Tower of San Martín, Teruel",
+      "category": "Religious buildings",
+      "anchor": [
+        40.344,
+        -1.1099
+      ],
+      "yaw_deg": 47,
+      "footprint": {
+        "rect": [
+          58,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1316,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "teruel-san-martin",
+            "phase": "built"
+          },
+          "caption": "there were two builders, and they both liked the same girl. So they each did a tower, and she was going to have the one who did the best one. She's called Zoraida. Nobody asked her which end of town she wanted to live",
+          "top_m": 32.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torre_de_San_Martín (1315, the road through it, the tower inside it and the mending of 1550)",
+            "https://www.esdiario.com/viajes/260903/196498/teruel-cuatro-formas-sentir-mudejar.html (the two builders and Zoraida)",
+            "Builder's estimates: it's a story, and who watched is made up"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "teruel-san-martin",
+            "phase": "mended"
+          },
+          "caption": "the bottom's gone soft, with the damp. They've changed the bottom, and left the top where it was. I wouldn't have stood there",
+          "top_m": 32.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torre_de_San_Martín (1315, the road through it, the tower inside it and the mending of 1550)",
+            "Builder's estimates: how the new stone looked"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "teruel-san-martin",
+            "phase": "now"
+          },
+          "caption": "there's a road through it, and another tower inside it. The stairs go up in the bit between, so you're in a tower, going round a tower",
+          "top_m": 32.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torre_de_San_Martín (1315, the road through it, the tower inside it and the mending of 1550)",
+            "https://whc.unesco.org/en/list/378"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caceres-bujaco",
+      "rank": 2460,
+      "group": "caceres-bujaco",
+      "name": "The Tower of Bujaco, Cáceres",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.47513,
+        -6.37097
+      ],
+      "yaw_deg": 185,
+      "footprint": {
+        "rect": [
+          74,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1173,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "caceres-bujaco",
+            "phase": "siege"
+          },
+          "caption": "there are forty knights in there, and a caliph out here, and he's waited for six months. He got in. They named it after him, but they'd never seen it written down",
+          "top_m": 26.3,
+          "sources": [
+            "https://www.barcelo.com/guia-turismo/en/spain/caceres/things-to-do/torre-de-bujaco/ (the size, the siege of 1173, the clock, the balcony and the name)",
+            "Builder's estimates: the tents and the ladder; the forty men were killed"
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "caceres-bujaco",
+            "phase": "clock"
+          },
+          "caption": "it's got a clock, and a balcony for shouting the rules off. A lady lives round the back, and her coach couldn't get in, so they've built the gate crooked",
+          "top_m": 29.0,
+          "sources": [
+            "https://www.barcelo.com/guia-turismo/en/spain/caceres/things-to-do/torre-de-bujaco/ (the size, the siege of 1173, the clock, the balcony and the name)",
+            "https://en.wikipedia.org/wiki/Cáceres,_Spain (the old town and the Arch of the Star)",
+            "Builder's estimates: the clock's look, and the coach"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "caceres-bujaco",
+            "phase": "now"
+          },
+          "caption": "they've moved the clock to a church, and they've put a Roman lady up there. She's holding corn. There are storks on nearly everything. When they're pleased they bang their beaks, like somebody dropping a box of rulers",
+          "top_m": 29.9,
+          "sources": [
+            "https://www.barcelo.com/guia-turismo/en/spain/caceres/things-to-do/torre-de-bujaco/ (the size, the siege of 1173, the clock, the balcony and the name)",
+            "https://whc.unesco.org/en/list/384",
+            "Builder's estimates: which towers have a nest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "llotja-valencia",
+      "rank": 2461,
+      "group": "llotja-valencia",
+      "name": "La Llotja de la Seda, Valencia",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.47441,
+        -0.37843
+      ],
+      "yaw_deg": 139,
+      "footprint": {
+        "rect": [
+          82,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1498,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "llotja-valencia",
+            "phase": "hall"
+          },
+          "caption": "it's a shop for silk, and that's all it is. It goes round the wall in gold letters that you mustn't tell lies in it, and it says how long it took to build. It took fifteen years",
+          "top_m": 27.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Llotja_de_la_Seda (the years, the twisted columns, the writing round the wall and the debtors)",
+            "Builder's estimates: the tables outside"
+          ]
+        },
+        {
+          "from": 1548,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "llotja-valencia",
+            "phase": "sea"
+          },
+          "caption": "that end's for people who've had an argument about a boat. And if you didn't pay you went up the tower. You could see your own shop",
+          "top_m": 27.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Llotja_de_la_Seda (the years, the twisted columns, the writing round the wall and the debtors)",
+            "Builder's estimates: whether you could see your shop"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "llotja-valencia",
+            "phase": "now"
+          },
+          "caption": "there are little stone people sticking out all along the roof, for the rain to come out of. It comes out of their mouths, mostly",
+          "top_m": 27.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Llotja_de_la_Seda (the years, the twisted columns, the writing round the wall and the debtors)",
+            "https://whc.unesco.org/en/list/782",
+            "Builder's estimates: the mostly"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medina-azahara",
+      "rank": 2462,
+      "group": "medina-azahara",
+      "name": "Medina Azahara",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.8862,
+        -4.8672
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          126,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 957,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "medina-azahara",
+            "phase": "new"
+          },
+          "caption": "he's got a bowl of quicksilver, as big as a pond. When somebody came to see him that he didn't like, he'd have a man give it a knock, and the light went all round the walls, and they thought the room had come off",
+          "top_m": 19.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Medina_Azahara (the hall, the bowl of quicksilver, the sack of 1010 and how much is dug)",
+            "Builder's estimates: the bowl is from an old book and nobody has found it; the almond trees are a story too"
+          ]
+        },
+        {
+          "from": 1010,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "medina-azahara",
+            "phase": "sack"
+          },
+          "caption": "it's seventy years old. His family fell out, and there are soldiers in it, and it's on fire. Now everybody's coming with a cart",
+          "top_m": 16.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Medina_Azahara (the hall, the bowl of quicksilver, the sack of 1010 and how much is dug)",
+            "Builder's estimates: where it burned, and the carts"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "medina-azahara",
+            "phase": "lost"
+          },
+          "caption": "that's a field with bumps in it. There's a farmer who keeps finding very good stones",
+          "top_m": 9.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Medina_Azahara (the hall, the bowl of quicksilver, the sack of 1010 and how much is dug)",
+            "Builder's estimates: the farmer; how much showed is a guess"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "medina-azahara",
+            "phase": "now"
+          },
+          "caption": "they've been digging since 1911, and they've done one tenth. They're putting the walls back, and it's a jigsaw, and it's only leaves. It's a picture of leaves, and there are thousands of bits",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Medina_Azahara (the hall, the bowl of quicksilver, the sack of 1010 and how much is dug)",
+            "https://whc.unesco.org/en/list/1560"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poblet-monastery",
+      "rank": 2463,
+      "group": "poblet-monastery",
+      "name": "Poblet Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        41.38088,
+        1.08331
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          158,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "poblet-monastery",
+            "phase": "new"
+          },
+          "caption": "the kings are in here, lying on their own lids. They've got a lion to put their feet on. The queens have got a dog",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Poblet_Monastery (the kings' and queens' tombs, 24 July 1835 and 1940)",
+            "Builder's estimates: the front of the church as it came to be later"
+          ]
+        },
+        {
+          "from": 1835,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "poblet-monastery",
+            "phase": "burnt"
+          },
+          "caption": "the monks have been told to go, and everybody else has come in. They've tipped the kings out, looking for rings. A priest from the village got them all in sacks. He couldn't tell who was who",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Poblet_Monastery (the kings' and queens' tombs, 24 July 1835 and 1940)",
+            "Builder's estimates: the fires, the furniture, and the sacks"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "poblet-monastery",
+            "phase": "now"
+          },
+          "caption": "the monks came back, there were four of them, and they're Italian. The kings are back as well. They've been put in the right boxes, more or less. It's mostly more or less",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Poblet_Monastery (the kings' and queens' tombs, 24 July 1835 and 1940)",
+            "https://whc.unesco.org/en/list/518",
+            "Builder's estimates: how many there were at first"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guadalupe-monastery",
+      "rank": 2464,
+      "group": "guadalupe-monastery",
+      "name": "The Monastery of Guadalupe",
+      "category": "Religious buildings",
+      "anchor": [
+        39.4526,
+        -5.32736
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          106,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "guadalupe-monastery",
+            "phase": "cow"
+          },
+          "caption": "he'd lost a cow. He found it, and it was dead, and then it got up. There was a lady under it, in a box, made of wood. She'd been there for six hundred years, so as not to be pinched",
+          "top_m": 10.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_Mary_of_Guadalupe (the cowherd, the cloister, Columbus and the room behind the altar)",
+            "Builder's estimates: the cows and the first chapel; the finding is a legend"
+          ]
+        },
+        {
+          "from": 1493,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "guadalupe-monastery",
+            "phase": "sailor"
+          },
+          "caption": "that's Columbus. There was a storm on the way back, and he'd said if it stopped he'd bring her a candle. He's called an island after her. It's still called it",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_Mary_of_Guadalupe (the cowherd, the cloister, Columbus and the room behind the altar)",
+            "https://en.wikipedia.org/wiki/Columbus%27s_vow (the storm and the candle)",
+            "Builder's estimates: the candle here, and what he wore"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "guadalupe-monastery",
+            "phase": "now"
+          },
+          "caption": "she's got a room behind the altar, with a floor that goes round. The monks turn her, so you can say hello from the back. She's only small. It's a big frock",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_Mary_of_Guadalupe (the cowherd, the cloister, Columbus and the room behind the altar)",
+            "https://whc.unesco.org/en/list/665",
+            "Builder's estimates: the cloister is really on the north side"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ubeda-el-salvador",
+      "rank": 2465,
+      "group": "ubeda-el-salvador",
+      "name": "The Chapel of El Salvador, Úbeda",
+      "category": "Religious buildings",
+      "anchor": [
+        38.008,
+        -3.3666
+      ],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [
+          110,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1550,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ubeda-el-salvador",
+            "phase": "roofless"
+          },
+          "caption": "he was the king's secretary, and he was ever so rich. He's having a whole church built, and it's just for him to be dead in. He's been dead for three years. It hasn't got a roof on yet",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Holy_Chapel_of_the_Savior (1536 to 1559, the two architects and the chaplain's palace)",
+            "https://en.wikipedia.org/wiki/Francisco_de_los_Cobos_y_Molina (the secretary, who died in 1547)",
+            "Builder's estimates: how far it had got"
+          ]
+        },
+        {
+          "from": 1559,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ubeda-el-salvador",
+            "phase": "now"
+          },
+          "caption": "it's finished, and he's in. That palace next door's for the man who says his prayers for him. In Spain if somebody goes on and on and it's not about anything, they say he's off round the hills of Úbeda",
+          "top_m": 28.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Holy_Chapel_of_the_Savior (1536 to 1559, the two architects and the chaplain's palace)",
+            "https://en.wikipedia.org/wiki/Úbeda (the saying about the hills)",
+            "https://whc.unesco.org/en/list/522"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dolmen-of-menga",
+      "rank": 2466,
+      "group": "dolmen-of-menga",
+      "name": "The Dolmen of Menga",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.02459,
+        -4.54629
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          106,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3700,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "dolmen-of-menga",
+            "phase": "building"
+          },
+          "caption": "that stone's a hundred and fifty tons. They haven't got wheels. They haven't got a horse, even. They've got string",
+          "top_m": 5.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dolmen_of_Menga (the size, the weight of the biggest stone, the bones, the well and the mountain it looks at)",
+            "Builder's estimates: the logs and the string; the biggest stone is given as anything from 150 to 180 tons"
+          ]
+        },
+        {
+          "from": -3600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dolmen-of-menga",
+            "phase": "used"
+          },
+          "caption": "everybody's in there, hundreds of them. It doesn't point at the sun, like you're supposed to. It points at that mountain, because that mountain looks like somebody asleep",
+          "top_m": 7.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dolmen_of_Menga (the size, the weight of the biggest stone, the bones, the well and the mountain it looks at)",
+            "Builder's estimates: the fire"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dolmen-of-menga",
+            "phase": "now"
+          },
+          "caption": "there's a well in the floor at the back, and it's really deep, and it isn't in any of the books. Nobody's looked. You put your head over and it's cold",
+          "top_m": 7.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dolmen_of_Menga (the size, the weight of the biggest stone, the bones, the well and the mountain it looks at)",
+            "https://whc.unesco.org/en/list/1501",
+            "Builder's estimates: nobody knows how old the well is; it was found again in 2005"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naveta-des-tudons",
+      "rank": 2467,
+      "group": "naveta-des-tudons",
+      "name": "The Naveta d'Es Tudons",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.00309,
+        3.89165
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          60,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naveta-des-tudons",
+            "phase": "new"
+          },
+          "caption": "it's for when you're dead. You go in the bottom, and when there's not much left of you, you go upstairs. There's about a hundred of them, and one's got a hole in his head, and it had healed",
+          "top_m": 5.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naveta_d'Es_Tudons (the size, the hundred people, the mending of 1960 and the two giants)",
+            "Builder's estimates: the people outside; that it had healed isn't certain"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "naveta-des-tudons",
+            "phase": "broken"
+          },
+          "caption": "there were two giants, and the same girl. One was building that and one was digging a well, and it was whoever finished first. The one with the well got water. So the other one threw his last stone down it, on him. That's why there's a stone missing",
+          "top_m": 5.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naveta_d'Es_Tudons (the size, the hundred people, the mending of 1960 and the two giants)",
+            "Builder's estimates: it's a story, and the goat is a guess"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "naveta-des-tudons",
+            "phase": "now"
+          },
+          "caption": "they've put the top back on. It's just stones on stones. It's older than Rome, and people say it's the oldest thing in Europe with a roof",
+          "top_m": 5.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naveta_d'Es_Tudons (the size, the hundred people, the mending of 1960 and the two giants)",
+            "https://whc.unesco.org/en/list/1528"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elche-imperial-palm",
+      "rank": 2468,
+      "group": "elche-imperial-palm",
+      "name": "The Imperial Palm, Elche",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.26397,
+        -0.69159
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          94,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1857,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "elche-imperial-palm",
+            "phase": "garden"
+          },
+          "caption": "there are more palm trees here than people. It's like that because it used to be Africa's. He goes up with a rope round him and ties the leaves shut in a bag, so they don't know it's sunny, and they come out white",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palmeral_of_Elche (the seven stems, the Empress in 1894, the white palms and the canals)",
+            "Builder's estimates: the tree was very young then, and that it had one stem"
+          ]
+        },
+        {
+          "from": 1894,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elche-imperial-palm",
+            "phase": "empress"
+          },
+          "caption": "the Empress of Austria came, and the gardener said, that tree's got seven arms, and it's yours. She said thank you. She didn't take it",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palmeral_of_Elche (the seven stems, the Empress in 1894, the white palms and the canals)",
+            "Builder's estimates: what was said, and who stood where"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elche-imperial-palm",
+            "phase": "now"
+          },
+          "caption": "it's got sticks to lean on, and a fence. There's a beetle that eats them from the inside, and you don't know until the top falls off. So a man comes and listens to it",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palmeral_of_Elche (the seven stems, the Empress in 1894, the white palms and the canals)",
+            "https://whc.unesco.org/en/list/930",
+            "Builder's estimates: the listening"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "almaden-bullring",
+      "rank": 2469,
+      "group": "almaden-bullring",
+      "name": "The Bullring of Almadén",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.77507,
+        -4.82965
+      ],
+      "yaw_deg": 71,
+      "footprint": {
+        "rect": [
+          106,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1765,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "almaden-bullring",
+            "phase": "bull"
+          },
+          "caption": "you could live in it. There were twenty-four houses, and your front door was in the bullring. It was to pay for a hospital, because of the mine. It's quicksilver, and it's bad for you, so they'd been sending prisoners",
+          "top_m": 11.8,
+          "sources": [
+            "https://digitalhistory.unite.it/en/?p=6427 (the six sides, the 24 homes and the hospital)",
+            "https://en.wikipedia.org/wiki/Almadén (the quicksilver and the convicts)",
+            "https://whc.unesco.org/en/list/1313",
+            "Builder's estimates: the crowd"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "almaden-bullring",
+            "phase": "homes"
+          },
+          "caption": "it's washing day",
+          "top_m": 11.8,
+          "sources": [
+            "https://digitalhistory.unite.it/en/?p=6427 (the six sides, the 24 homes and the hospital)",
+            "Builder's estimates: the washing"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "almaden-bullring",
+            "phase": "now"
+          },
+          "caption": "it's a hotel. The mine's shut. They'd dug out a third of all the quicksilver there's ever been, and now nobody wants it, it's not even in thermometers",
+          "top_m": 11.8,
+          "sources": [
+            "https://digitalhistory.unite.it/en/?p=6427 (the six sides, the 24 homes and the hospital)",
+            "https://en.wikipedia.org/wiki/Almadén (the quicksilver and the convicts)",
+            "https://whc.unesco.org/en/list/1313",
+            "Builder's estimates: the tables"
+          ]
+        }
+      ]
     }
   ]
 }
