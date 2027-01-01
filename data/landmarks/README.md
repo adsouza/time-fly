@@ -1921,6 +1921,12 @@ Banzena; Lake Débo; Bamako Cathedral; Mandiakuy Church; The Kamablon, Kangaba; 
 Azougui. All eleven are in one module. The models are in
 [`world/griots/`](../../crates/timefly_landmarks_africa/src/world/griots/mod.rs).
 
+**Gold towns, palaces and salt pans of Mauritania and Niger (ranks 2686 to 2697)** is the one hundred and fourteenth
+group: Kumbi Saleh; Tegdaoust; The Birni of Zinder; The Zarmakoye's Palace, Dosso; Yaama Mosque; The Salt Pans of
+Kalala, Bilma; Djado; Bura; Lougou, the Sarraounia's Village; The Giraffes of Kouré; Termit; and Gadabedji. All twelve
+are in one module. The models are in
+[`world/saltroad/`](../../crates/timefly_landmarks_africa/src/world/saltroad/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

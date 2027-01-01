@@ -47,6 +47,7 @@ mod pylons;
 mod ramparts;
 mod rift;
 mod royal_tombs;
+mod saltroad;
 mod sands;
 mod savanna;
 mod stelae;
@@ -88,6 +89,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| ramparts::build(s, id))
         .or_else(|| mudworks::build(s, id))
         .or_else(|| griots::build(s, id))
+        .or_else(|| saltroad::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

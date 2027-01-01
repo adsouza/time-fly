@@ -6097,6 +6097,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1050, that it's true, because it's an old story; the huts, and how many dogs; at 1068, the fort's plan and height, and how near the cliff is; at 2000, which walls are left, and where the tomb is from here; the huts; the year.
 
+### Kumbi Saleh (rank 2686)
+
+* Guesses and notes: at 1068, the tower, how high the houses are, and that it's only the middle of the town that's drawn; at 1980, which walls are dug out, and the tents; the year.
+
+### Tegdaoust (rank 2687)
+
+* Guesses and notes: at 990 CE, the houses' plan, the gardens' place, and the market; at 1055, which houses were burnt, and how many camels; at 1970, which rooms are dug out; the year.
+
+### The Birni of Zinder (rank 2688)
+
+* Guesses and notes: at 1856, where the gate is from the palace, which is drawn nearer than it was, and the palace's front; at 2006, the patterns and their paint, and which bits of wall are left here.
+
+### The Zarmakoye's Palace, Dosso (rank 2689)
+
+* Guesses and notes: at 1904, the front, the upstairs and the patterns, because I haven't found a picture from then; at 2006, the colours and patterns, and where the graves are.
+
+### Yaama Mosque (rank 2690)
+
+* Guesses and notes: at 1962, the doors, the corners, the yard wall and the houses; at 1982, the towers' and the dome's heights, and the stripes.
+
+### The Salt Pans of Kalala, Bilma (rank 2691)
+
+* Guesses and notes: at 1906, how many camels are drawn, which isn't twenty thousand, and where they waited; the year; at 2023, which pits are which colour, and how big they are.
+
+### Djado (rank 2692)
+
+* Guesses and notes: at 1500, the year, because nobody knows it, the houses, and the towers' places; at 2000, which walls still stand and how high, and the huts; the dates are true of the palms round here; the year.
+
+### Bura (rank 2693)
+
+* Guesses and notes: at 900 CE, the year, which is somewhere in a thousand, how many jars showed, and just where by the village it is; at 1983, the roof's height, the tents, and the holes, which mostly came ten years after.
+
+### Lougou, the Sarraounia's Village (rank 2694)
+
+* Guesses and notes: at 1899, who stood where, the huts and her house, the letter's rudeness, and the gun; at 2006, where the stone is in the village, and the houses.
+
+### The Giraffes of Kouré (rank 2695)
+
+* Guesses and notes: at 1996, which giraffes were here, the wood and the field; at 2016, how many you'd see at once, and the beans.
+
+### Termit (rank 2696)
+
+* Guesses and notes: at 1960, who was here together, and how many; the year; that they never drink, which is nearly true; at 2012, the camp and the camels, and who's in sight.
+
+### Gadabedji (rank 2697)
+
+* Guesses and notes: at 1955, how many there were, the pond's shape, and the unicorns; at 1990, the cows, the stumps and the year; at 2018, the pen, and how far they'd got.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

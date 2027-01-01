@@ -193,6 +193,7 @@ use std::sync::LazyLock;
 /// Walls, cliffs and roofs of Uganda, Zimbabwe and Senegal: 2651–2662.
 /// Mud mosques and a pink lake of Senegal, Ghana and Mali: 2663–2674.
 /// Mosques, churches, forts and lakes of Mali and Mauritania: 2675–2685.
+/// Gold towns, palaces and salt pans of Mauritania and Niger: 2686–2697.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

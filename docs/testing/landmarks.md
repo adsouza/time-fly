@@ -1584,6 +1584,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2683 | The Kamablon, Kangaba, 11.9386, -8.4062 | From 1235: people sitting in rings round a king by a tree. From 1653: a small round painted hut with a thick straw hat. From 2012: its bare rafters, and people carrying a new roof. |
 | 2684 | Kankou Moussa's Mosque, Gao, 16.2889, -0.0345 | From 1000: a long house with a row of pillars, and camels. From 1325: a mud mosque with a square tower. From 2005: rows of stumps, tents and people digging. |
 | 2685 | Azougui, 20.5683, -13.1059 | From 1050: huts and a great many dogs by a cliff. From 1068: a square stone fort among palms. From 2000: low walls, a small stone tomb and palms. |
+| 2686 | Kumbi Saleh, 15.76556, -7.96861 | From 1068: a crowded stone town round a mosque with a square tower. From 1980: low dug-out walls on a stony mound. |
+| 2687 | Tegdaoust, 17.42447, -10.40993 | From 990 CE: a mud town with palm gardens under a bare brown mountain. From 1055: burnt houses, and many camels in the street. From 1970: low walls in the sand. |
+| 2688 | The Birni of Zinder, 13.7934, 9.0004 | From 1856: a very thick town wall with a gate, and a palace among round boulders. From 2006: the palace with white patterns, and bits of the wall. |
+| 2689 | The Zarmakoye's Palace, Dosso, 13.04761, 3.19668 | From 1904: a brown palace with a gate, a well and huts round it. From 2006: the palace in yellow with red patterns, and seven white graves. |
+| 2690 | Yaama Mosque, 14.35958, 5.49922 | From 1962: a plain square mud mosque in a yard. From 1982: the same mosque with a dome and four striped corner towers. |
+| 2691 | The Salt Pans of Kalala, Bilma, 18.69345, 12.8925 | From 1906: coloured salt pits, rows of salt loaves and a great many camels. From 2023: the same pits with fewer loaves and camels. |
+| 2692 | Djado, 21.01592, 12.30841 | From 1500: a mud town going up a rock, with palms and a pool. From 2000: the town in ruins, with huts among the palms. |
+| 2693 | Bura, 13.9005, 1.0408 | From 900 CE: rows of clay jars with little figures on top. From 1983: a tin roof over a pit of jars, and holes round it. |
+| 2694 | Lougou, the Sarraounia's Village, 13.85741, 4.24265 | From 1899: a queen with spearmen in a village, and soldiers in lines. From 2006: a seated queen and people round a stone. |
+| 2695 | The Giraffes of Kouré, 13.318, 2.585 | From 1996: a few giraffes, and cut wood. From 2016: many giraffes near green bean rows. |
+| 2696 | Termit, 16.056, 11.257 | From 1960: white antelope in front of a black cliff. From 2012: a few antelope, tents and camels. |
+| 2697 | Gadabedji, 15.05, 7.3 | From 1955: giraffes, oryx and ostriches by a pond. From 1990: cattle and tree stumps. From 2018: giraffes walking out of a wooden pen. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
