@@ -12,6 +12,7 @@ use bevy_asset::RenderAssetUsages;
 use bevy_mesh::{Indices, PrimitiveTopology};
 
 use super::models::Model;
+use super::power::MEGAWATT_MOGUL;
 
 /// Every picture the models hang: the files `landmarks/paintings/<name>.fresco.jpg` of the
 /// shell's assets, each with its source and licence in `data/landmarks/paintings.json`.
@@ -255,5 +256,73 @@ impl Painting {
 impl Model {
     pub fn hang(&mut self, painting: Painting) {
         self.paintings.push(painting);
+    }
+
+    /// The logo, `size` metres square, on a wall through `at` that faces `out` (level).
+    pub fn logo(&mut self, at: Vec3, out: Vec3, size: f32) {
+        let right = Vec3::Y.cross(out).normalize() * size;
+        let top_left = at - right / 2. + Vec3::Y * size / 2.;
+        let down = Vec3::NEG_Y * size;
+        self.logos
+            .push(Painting::panel(MEGAWATT_MOGUL, top_left, right, down));
+    }
+
+    /// The logo, `size` metres square, round a tower that stands on `foot`, its middle at the
+    /// height `mid`, looking toward `facing` (radians from `+x` toward `+z`). `radius` is the
+    /// tower's at each height.
+    pub fn round_logo(
+        &mut self,
+        foot: Vec2,
+        mid: f32,
+        facing: f32,
+        size: f32,
+        radius: impl Fn(f32) -> f32,
+    ) {
+        // As fine as the tower's own facets, so it lies on them and not in them.
+        let turn = size / radius(mid);
+        let sheet = Painting::sheet(MEGAWATT_MOGUL, [12, 8], |u, v| {
+            let y = mid + size * (0.5 - v);
+            // From outside, the right is toward the lesser angle.
+            let a = facing + turn * (0.5 - u);
+            let out = Vec3::new(a.cos(), 0., a.sin());
+            let r = radius(y) + 8. * PROUD_M;
+            Corner {
+                at: Vec3::new(foot.x, y, foot.y) + out * r,
+                out,
+                uv: Vec2::new(u, v),
+            }
+        });
+        self.logos.push(sheet);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The right of a logo is the right of who reads it, and it lies just off its wall.
+    #[test]
+    fn a_logo_reads_from_outside() {
+        let mut m = Model::default();
+        for out in [Vec3::X, Vec3::NEG_X, Vec3::Z, Vec3::NEG_Z] {
+            m.logo(out * 5. + Vec3::Y * 20., out, 8.);
+        }
+        for k in 0..4 {
+            m.round_logo(Vec2::ZERO, 20., k as f32 * 1.3, 8., |_| 30.);
+        }
+        assert_eq!(m.logos.len(), 8);
+        for logo in &m.logos {
+            let (first, last) = (logo.corners[0], *logo.corners.last().unwrap());
+            let middle = (first.at + last.at) / 2.;
+            let out = (middle * Vec3::new(1., 0., 1.)).normalize();
+            let across = (last.at - first.at) * Vec3::new(1., 0., 1.);
+            // The reader looks along `-out`, and has the right hand there.
+            assert!(across.dot(Vec3::Y.cross(out)) > 7.5, "{logo:?}");
+            assert!(first.at.y > last.at.y && first.uv == Vec2::ZERO && last.uv == Vec2::ONE);
+            for c in &logo.corners {
+                let level = c.at * Vec3::new(1., 0., 1.);
+                assert!(level.dot(c.out) > 5. && c.out.dot(out) > 0.9);
+            }
+        }
     }
 }

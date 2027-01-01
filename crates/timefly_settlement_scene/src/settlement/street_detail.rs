@@ -519,23 +519,9 @@ impl Texture {
         let image = match self {
             Self::Shops(lang) => super::shop_signs::build_sign_atlas(lang),
             Self::Signs(lettering) => super::street_signs::build_atlas(lettering),
-            Self::Logo => return super::logo::material(materials, images),
+            Self::Logo => return crate::signs::megawatt_mogul(materials, images),
         };
-        materials.add(sign_look(images.add(image)))
-    }
-}
-
-/// What a lettered sign is drawn in. Its light in the shade takes its own colours too: a plain
-/// grey one hid the letters on every wall turned from the sun.
-pub(super) fn sign_look(texture: Handle<Image>) -> StandardMaterial {
-    StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(texture.clone()),
-        emissive: crate::scene::shade_floor_emissive(Color::WHITE),
-        emissive_texture: Some(texture),
-        perceptual_roughness: 0.78,
-        reflectance: 0.2,
-        ..default()
+        materials.add(crate::signs::sign_look(images.add(image)))
     }
 }
 
@@ -544,14 +530,6 @@ mod tests {
     use super::*;
     use bevy::asset::AssetPlugin;
     use timefly_settlement::street_detail::Piece;
-
-    #[test]
-    fn a_signs_letters_show_in_the_shade() {
-        let texture = Assets::<Image>::default().add(Image::default());
-        let sign = sign_look(texture.clone());
-        assert_eq!(sign.emissive_texture, Some(texture));
-        assert_eq!(sign.base_color_texture, sign.emissive_texture);
-    }
 
     #[test]
     fn street_detail_uses_abrupt_visibility_range() {

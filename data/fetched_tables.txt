@@ -75,6 +75,7 @@ landmarks/monasteries/cistercians.csv
 landmarks/monasteries/franciscans.csv
 landmarks/monasteries/places.json
 landmarks/oil_rigs/rigs.json
+landmarks/power_plants/plants.json
 landmarks/ohm/index.json
 buildings/modern/grounds.bin
 buildings/modern/courts.bin

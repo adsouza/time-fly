@@ -2,10 +2,7 @@
 //! ([`Lettering`]), drawn as the shops' signs are ([`super::shop_signs`]) when a sign with it
 //! first comes near.
 
-use bevy::asset::RenderAssetUsages;
-use bevy::image::{ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::prelude::*;
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use timefly_settlement::street_signs::faces::Lettering;
 use timefly_wording::shopfronts::SHOP_ATLAS_W;
 use timefly_wording::street_signs::{
@@ -13,6 +10,7 @@ use timefly_wording::street_signs::{
 };
 
 use super::shop_signs::{SignRenderer, put_px};
+use crate::signs::with_smaller_copies;
 
 // The shop signs' pixels are put down in rows this wide.
 const _: () = assert!(STREET_ATLAS.size()[0] == SHOP_ATLAS_W);
@@ -23,8 +21,6 @@ const STREET_SIZES: &[f32] = &[
     40.0, 36.0, 32.0, 28.0, 25.0, 23.0, 21.0, 19.0, 17.0, 15.0, 13.0,
 ];
 const HIGHWAY_SIZES: &[f32] = &[76.0, 68.0, 60.0, 54.0, 48.0, 43.0, 38.0, 34.0, 30.0, 26.0];
-/// Each half the size of the one before, so far signs do not flicker.
-const MIPS: u32 = 5;
 
 /// How a kind of sign is lettered.
 struct Style {
@@ -107,52 +103,9 @@ fn letter(lettering: Lettering) -> Vec<u8> {
     texels
 }
 
-/// `texels` (`w` by `h`) at half the size, each the mean of four.
-fn halved(texels: &[u8], [w, h]: [u32; 2]) -> Vec<u8> {
-    let at = |x: u32, y: u32, c: u32| u32::from(texels[((y * w + x) * 4 + c) as usize]);
-    let mut out = Vec::with_capacity(texels.len() / 4);
-    for (x, y) in (0..h / 2).flat_map(|y| (0..w / 2).map(move |x| (x * 2, y * 2))) {
-        for c in 0..4 {
-            let sum = at(x, y, c) + at(x + 1, y, c) + at(x, y + 1, c) + at(x + 1, y + 1, c);
-            out.push(((sum + 2) / 4) as u8);
-        }
-    }
-    out
-}
-
 /// The texture of `lettering`.
 pub(super) fn build_atlas(lettering: Lettering) -> Image {
     with_smaller_copies(letter(lettering), style(lettering).atlas.size())
-}
-
-/// A texture of the sRGB `texels` (`size` across and down), with its smaller copies.
-pub(super) fn with_smaller_copies(texels: Vec<u8>, size: [u32; 2]) -> Image {
-    let mut level = texels.clone();
-    let mut data = texels;
-    for k in 1..MIPS {
-        level = halved(&level, size.map(|n| n >> (k - 1)));
-        data.extend_from_slice(&level);
-    }
-    let mut image = Image::new_uninit(
-        Extent3d {
-            width: size[0],
-            height: size[1],
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        TextureFormat::Rgba8UnormSrgb,
-        RenderAssetUsages::RENDER_WORLD,
-    );
-    image.texture_descriptor.mip_level_count = MIPS;
-    image.data = Some(data);
-    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
-        mag_filter: ImageFilterMode::Linear,
-        min_filter: ImageFilterMode::Linear,
-        mipmap_filter: ImageFilterMode::Linear,
-        anisotropy_clamp: 8,
-        ..default()
-    });
-    image
 }
 
 #[cfg(test)]
@@ -221,7 +174,7 @@ mod tests {
         let lettering = Lettering::Street(StreetVoice::EuropeanFrench, StreetPaint::Paris);
         let image = build_atlas(lettering);
         let [w, h] = STREET_ATLAS.size();
-        let texels: u32 = (0..MIPS).map(|k| (w >> k) * (h >> k)).sum();
+        let texels: u32 = (0..crate::signs::MIPS).map(|k| (w >> k) * (h >> k)).sum();
         let data = image.data.expect("texels");
         assert_eq!(data.len(), texels as usize * 4);
         let [ground, ink, frame] = StreetPaint::Paris.colours();

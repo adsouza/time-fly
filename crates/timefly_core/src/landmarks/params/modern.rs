@@ -448,3 +448,72 @@ pub struct OilRig {
     #[serde(default)]
     pub seed: u32,
 }
+
+/// What a generic power plant is built as. The baked table numbers them in this order.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum PowerPlantStyle {
+    /// A brick hall with chimneys, as they were built before the Second World War.
+    Brick,
+    /// Coal: a turbine hall, tall boiler houses, filters, chimneys and the coal yard.
+    Coal,
+    /// Oil or gas under boilers: the same, lower, with tanks for the coal.
+    Steam,
+    /// Gas turbines whose exhaust makes steam for another.
+    CombinedCycle,
+    /// A row of gas turbines or engines by themselves.
+    GasTurbine,
+    /// Reactors under round domes.
+    Nuclear,
+    Geothermal,
+    /// Wood, straw or the town's rubbish.
+    Biomass,
+    /// The powerhouse of a dam or a river.
+    Hydro,
+    /// Reactors in tall square buildings: those that boil their water, or are cooled by gas.
+    Boxed,
+}
+
+impl PowerPlantStyle {
+    pub const ALL: [Self; 10] = [
+        Self::Brick,
+        Self::Coal,
+        Self::Steam,
+        Self::CombinedCycle,
+        Self::GasTurbine,
+        Self::Nuclear,
+        Self::Geothermal,
+        Self::Biomass,
+        Self::Hydro,
+        Self::Boxed,
+    ];
+}
+
+/// Typed parameters for a generic power plant (`power_plant`), in metres from the footprint's
+/// middle along and across its axes.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PowerPlant {
+    pub style: PowerPlantStyle,
+    /// The middle of the works, and their length and width.
+    pub at_m: [f32; 2],
+    pub works_m: [f32; 2],
+    /// Its capacity, and how many boilers, reactors or turbines share it.
+    pub mw: f32,
+    pub units: u8,
+    /// How many low cooling cells with fans stand beside it.
+    #[serde(default)]
+    pub cells: u8,
+    /// Its great cooling towers: where each stands and how wide its foot is.
+    #[serde(default)]
+    pub towers_m: Vec<[f32; 3]>,
+    #[serde(default)]
+    pub seed: u32,
+}
+
+impl PowerPlant {
+    /// How high the cooling tower whose foot is `across` metres wide stands.
+    pub fn tower_height_m(across: f32) -> f32 {
+        (1.25 * across).clamp(45., 190.)
+    }
+}

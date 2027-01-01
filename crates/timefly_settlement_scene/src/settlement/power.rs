@@ -146,7 +146,7 @@ fn wire_material() -> WireMaterial {
 
 impl Look {
     fn new((meshes, materials, wires, images): &mut Stores) -> Look {
-        let logo = super::logo::material(materials, images);
+        let logo = crate::signs::megawatt_mogul(materials, images);
         Look {
             gantry_logos: (meshes.add(models::gantry_logos()), logo.clone()),
             yard_logos: (meshes.add(models::yard_logos()), logo),

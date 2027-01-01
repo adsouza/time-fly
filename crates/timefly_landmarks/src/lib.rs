@@ -17,7 +17,7 @@ pub use timefly_landmarks_engineering::{arches, bridges, channel_terminals, oil_
 pub(crate) use timefly_landmarks_kit::interiors;
 pub use timefly_landmarks_kit::{
     EMBED_M, GroundGrid, Mouth, RIVER_FOOTING_M, Seat, aircraft, beckon, doors, fountains,
-    geometry, paintings, parts, sculpt, tanks,
+    geometry, paintings, parts, power, sculpt, tanks,
 };
 
 mod fit;
@@ -93,7 +93,13 @@ pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Opti
             {
                 return (f64::from(base.elevation_m) - EMBED_M, None);
             }
-            (seat_m(grid, settings, p), None)
+            let base = match &p.stage.params {
+                Params::PowerPlant(plant) => {
+                    surveyed_ground::plant_seat_m(grid, settings, p, plant)
+                }
+                _ => seat_m(grid, settings, p),
+            };
+            (base, None)
         }
         GroundKind::Fixed | GroundKind::River => {
             let reach = p.half.x - END_INSET_M;

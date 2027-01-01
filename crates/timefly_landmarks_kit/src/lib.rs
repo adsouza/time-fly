@@ -19,6 +19,7 @@ pub mod oil_rigs;
 pub mod ornament;
 pub mod paintings;
 pub mod parts;
+pub mod power;
 pub mod presidents;
 pub mod stadium;
 pub mod stained;
