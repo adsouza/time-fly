@@ -1134,7 +1134,11 @@ pub fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> Shad
     bytes.extend_from_slice(bytemuck::cast_slice(&marks::mark_slots(&[])));
     bytes.extend_from_slice(bytemuck::cast_slice(&golf::golf_slots(&[], DVec2::ZERO)));
     let mut buffer = ShaderBuffer::new(bytes, RenderAssetUsages::default());
-    buffer.buffer_usage = BufferUsages::STORAGE | BufferUsages::COPY_DST;
+    buffer.buffer_usage = if cfg!(feature = "webgl") {
+        BufferUsages::STORAGE | BufferUsages::UNIFORM | BufferUsages::COPY_DST
+    } else {
+        BufferUsages::STORAGE | BufferUsages::COPY_DST
+    };
     buffer.label = "terrain patches".into();
     buffer
 }

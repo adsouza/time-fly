@@ -105,15 +105,16 @@ fn write_parts(
     });
 }
 
-/// [`write_parts`] into the buffer's texture ([`crate::gpu_table`]).
+/// [`write_parts`] into the buffer's texture and header uniform buffer ([`crate::gpu_table`]).
 #[cfg(feature = "webgl")]
 fn write_parts(
     mut waiting: ResMut<PartsToWrite>,
     images: Res<RenderAssets<bevy::render::texture::GpuImage>>,
+    buffers: Res<RenderAssets<GpuShaderBuffer>>,
     queue: Res<RenderQueue>,
 ) {
     waiting.0.retain(|part| {
-        !crate::gpu_table::write_part(&queue, &images, part.buffer, part.at, &part.bytes)
+        !crate::gpu_table::write_part(&queue, &images, &buffers, part.buffer, part.at, &part.bytes)
     });
 }
 

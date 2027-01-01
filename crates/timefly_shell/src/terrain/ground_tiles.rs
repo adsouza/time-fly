@@ -191,14 +191,21 @@ fn page_image(side: u32, layers: u32, format: TextureFormat) -> Image {
         mipmap_filter: ImageFilterMode::Linear,
         // Twice `select::MOST_STRETCH`: the finer of the two levels a pixel reads has up to half the
         // texels' size it asks for.
-        anisotropy_clamp: if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
-            4
-        } else {
-            8
-        },
+        anisotropy_clamp: page_anisotropy(
+            cfg!(all(feature = "webgl", target_arch = "wasm32")),
+            crate::region::worker::on_mobile(),
+        ),
         ..default()
     });
     image
+}
+
+fn page_anisotropy(webgl: bool, mobile: bool) -> u16 {
+    match (webgl, mobile) {
+        (true, true) => 2,
+        (true, false) => 4,
+        (false, _) => 8,
+    }
 }
 
 /// The heights whose ground in view has all been drawn, told by the render world.
@@ -700,5 +707,13 @@ mod tests {
                 at: IVec2::new(i, 0),
             }));
         }
+    }
+
+    #[test]
+    fn page_anisotropy_clamps_by_backend_and_device() {
+        assert_eq!(page_anisotropy(true, true), 2);
+        assert_eq!(page_anisotropy(true, false), 4);
+        assert_eq!(page_anisotropy(false, true), 8);
+        assert_eq!(page_anisotropy(false, false), 8);
     }
 }

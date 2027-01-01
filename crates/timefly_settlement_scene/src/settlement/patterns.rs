@@ -116,7 +116,15 @@ fn image((side, levels, data): Texture) -> Image {
         mag_filter: ImageFilterMode::Linear,
         min_filter: ImageFilterMode::Linear,
         mipmap_filter: ImageFilterMode::Linear,
-        anisotropy_clamp: 8,
+        anisotropy_clamp: if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
+            if timefly_shell::region::worker::on_mobile() {
+                2
+            } else {
+                4
+            }
+        } else {
+            8
+        },
         ..default()
     });
     image

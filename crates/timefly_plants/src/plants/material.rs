@@ -152,10 +152,18 @@ pub fn add_plant_material_systems(app: &mut App) {
 
 /// [`PLANT_VIEW_BUFFER`] with no fly to see.
 pub fn plant_view_buffer() -> ShaderBuffer {
-    ShaderBuffer::new(
+    let buffer = ShaderBuffer::new(
         plant_view_look(None).to_array().to_vec(),
         bevy::asset::RenderAssetUsages::default(),
-    )
+    );
+    #[cfg(feature = "webgl")]
+    let buffer = {
+        let mut buffer = buffer;
+        buffer.buffer_usage = bevy::render::render_resource::BufferUsages::UNIFORM
+            | bevy::render::render_resource::BufferUsages::COPY_DST;
+        buffer
+    };
+    buffer
 }
 
 /// The view capsule (ruling R7-1, [`view_capsule_fade`]) for `fly` (render space; `None` with

@@ -10,8 +10,10 @@ use bevy_pbr::{
     MaterialPlugin, StandardMaterial,
 };
 use bevy_reflect::Reflect;
+#[cfg(not(feature = "webgl"))]
+use bevy_render::render_resource::AsBindGroup;
 use bevy_render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
+    RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
 };
 use bevy_shader::{Shader, ShaderRef};
 use bevy_utils::default;
@@ -60,23 +62,82 @@ pub type WaterMaterial = ExtendedMaterial<StandardMaterial, WaterExtension>;
 
 /// The water's extension of `StandardMaterial`: the terrain's patch buffer and the fields' water
 /// textures (shared, never copied) and its look.
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+#[derive(Asset, Reflect, Debug, Clone)]
+#[cfg_attr(not(feature = "webgl"), derive(AsBindGroup))]
 pub struct WaterExtension {
     #[cfg_attr(not(feature = "webgl"), storage(100, read_only))]
-    #[cfg_attr(feature = "webgl", texture(100, sample_type = "u_int"))]
     pub patches: Table,
     /// `TerrainScene::inner_water` (`Rgba32Uint`, read with `textureLoad`).
-    #[texture(101, sample_type = "u_int")]
+    #[cfg_attr(not(feature = "webgl"), texture(101, sample_type = "u_int"))]
     pub inner_water: Handle<Image>,
-    #[texture(102, sample_type = "u_int")]
+    #[cfg_attr(not(feature = "webgl"), texture(102, sample_type = "u_int"))]
     pub apron_water: Handle<Image>,
-    #[uniform(103)]
+    #[cfg_attr(not(feature = "webgl"), uniform(103))]
     pub look: WaterLook,
     /// The terrain's ground-feature records (`TerrainScene::volcanic_features`), at the
     /// terrain's own binding: a gorge's water and the ground cut under it.
     #[cfg_attr(not(feature = "webgl"), storage(115, read_only))]
-    #[cfg_attr(feature = "webgl", texture(115, sample_type = "u_int"))]
     pub volcanic_features: Table,
+}
+
+#[cfg(feature = "webgl")]
+impl bevy_render::render_resource::AsBindGroup for WaterExtension {
+    type Data = ();
+    type Param = (
+        bevy_ecs::system::lifetimeless::SRes<
+            bevy_render::render_asset::RenderAssets<bevy_render::texture::GpuImage>,
+        >,
+        bevy_ecs::system::lifetimeless::SRes<
+            bevy_render::render_asset::RenderAssets<bevy_render::storage::GpuShaderBuffer>,
+        >,
+    );
+
+    fn label() -> &'static str {
+        "water_extension"
+    }
+
+    fn bind_group_data(&self) -> Self::Data {}
+
+    fn build_bind_group(
+        &self,
+        _layout: &bevy_render::render_resource::BindGroupLayout,
+        render_device: &bevy_render::renderer::RenderDevice,
+        (images, buffers): &mut bevy_ecs::system::SystemParamItem<'_, '_, Self::Param>,
+        _force_no_bindless: bool,
+        output: &mut bevy_render::render_resource::BindGroupBuilder,
+    ) -> Result<(), bevy_render::render_resource::AsBindGroupError> {
+        use crate::gpu_table::{
+            encode_uniform, prepare_table_texture, prepare_texture, prepare_uniform_buffer,
+        };
+        use bevy_render::render_resource::TextureViewDimension;
+        let d2 = TextureViewDimension::D2;
+        output.push((100, prepare_table_texture(images, &self.patches)?));
+        output.push((101, prepare_texture(images, &self.inner_water, d2)?));
+        output.push((102, prepare_texture(images, &self.apron_water, d2)?));
+        output.push((103, encode_uniform(render_device, &self.look)));
+        output.push((115, prepare_table_texture(images, &self.volcanic_features)?));
+        output.push((121, prepare_uniform_buffer(buffers, self.patches.buffer())?));
+        Ok(())
+    }
+
+    fn bind_group_layout_entries(
+        _render_device: &bevy_render::renderer::RenderDevice,
+        _force_no_bindless: bool,
+    ) -> Vec<bevy_render::render_resource::BindGroupLayoutEntry> {
+        use crate::gpu_table::{texture_layout_entry, uniform_buffer_layout_entry};
+        use bevy_render::render_resource::{ShaderStages, TextureSampleType, TextureViewDimension};
+        let vf = ShaderStages::VERTEX_FRAGMENT;
+        let d2 = TextureViewDimension::D2;
+        let u = TextureSampleType::Uint;
+        vec![
+            texture_layout_entry(100, vf, u, d2),
+            texture_layout_entry(101, vf, u, d2),
+            texture_layout_entry(102, vf, u, d2),
+            uniform_buffer_layout_entry(103, vf),
+            texture_layout_entry(115, vf, u, d2),
+            uniform_buffer_layout_entry(121, vf),
+        ]
+    }
 }
 
 impl MaterialExtension for WaterExtension {

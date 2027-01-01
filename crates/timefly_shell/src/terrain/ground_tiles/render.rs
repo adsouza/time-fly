@@ -61,6 +61,8 @@ type TableGpuId = TextureViewId;
 struct PaintCacheKey {
     look: TerrainLook,
     tables: [TableGpuId; 3],
+    #[cfg(feature = "webgl")]
+    params_buffer: BufferId,
     images: [TextureViewId; 9],
 }
 
@@ -267,6 +269,8 @@ fn paint_cache_key(
     Some(PaintCacheKey {
         look: paint.look,
         tables,
+        #[cfg(feature = "webgl")]
+        params_buffer: buffers.get(paint.patches.buffer().id())?.buffer.id(),
         images: imgs,
     })
 }

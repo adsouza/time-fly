@@ -377,27 +377,77 @@ function noticePreparation(scope) {
 // way that runs them more often than once a pixel: with four samples an M4 took 126 ms over New York
 // at an iPad's 2360 by 1640 pixels in Safari with WebGPU, and 250 ms in Chrome with WebGL, against
 // 10 and 17 with one (2026-12-25). Chrome's WebGPU doesn't mind, and keeps them. True where the game
-// is to smooth its edges in the finished picture instead; `?edges=4x` keeps four samples anywhere.
+// is to draw with a single sample (and skip the depth prepass on WebGL2, smoothing with FXAA on
+// desktop WebGL2 and Safari WebGPU); `?edges=4x` keeps four samples anywhere.
 export function smoothsEdgesAfter(webgl, scope = globalThis) {
     const asked = new URLSearchParams(scope.location?.search).get("edges");
-    const after = asked !== "4x" && (webgl || memoryWaitsForGraphics(scope));
-    if (after && webgl) installSingleSamples(scope);
-    return after;
+    return asked !== "4x" && (webgl || memoryWaitsForGraphics(scope));
 }
 
-let singleSamplesInstalled = false;
+const cappedDprScopes = new WeakSet();
 
-// WebGL 2 draws into one sample a pixel where the game asks for more. The game itself can't ask for
-// one there: Bevy would then bind the plants' depth to every material, and the ground has no
-// texture slot left for it.
-function installSingleSamples(scope) {
-    const prototype = scope.WebGL2RenderingContext?.prototype;
-    if (singleSamplesInstalled || !prototype) return;
-    singleSamplesInstalled = true;
-    const store = prototype.renderbufferStorageMultisample;
-    prototype.renderbufferStorageMultisample = function (target, samples, ...rest) {
-        return store.call(this, target, 0, ...rest);
+// Caps devicePixelRatio on mobile WebGL2 to avoid oversized backing buffers (e.g. DPR 2.6-3.0 on
+// high-density phones). Deleting ResizeObserverEntry.prototype.devicePixelContentBoxSize makes
+// winit use its contentRect * devicePixelRatio fallback. `?dpr=native` keeps the native ratio.
+export function capMobileWebGlDpr(maxDpr = 2, scope = globalThis) {
+    try {
+        if (!scope || cappedDprScopes.has(scope)) return false;
+        const asked = new URLSearchParams(scope.location?.search).get("dpr");
+        if (asked === "native") return false;
+        const descriptor = Object.getOwnPropertyDescriptor(scope, "devicePixelRatio");
+        const protoDescriptor = descriptor
+            ? undefined
+            : Object.getOwnPropertyDescriptor(Object.getPrototypeOf(scope) ?? {}, "devicePixelRatio");
+        const existing = descriptor ?? protoDescriptor;
+        const readRealDpr = existing?.get
+            ? () => existing.get.call(scope)
+            : (() => {
+                const raw = existing && "value" in existing ? existing.value : scope.devicePixelRatio;
+                return () => raw;
+            })();
+        const dpr = readRealDpr();
+        if (!Number.isFinite(dpr) || dpr <= maxDpr) return false;
+        if (existing && existing.configurable === false) return false;
+        Object.defineProperty(scope, "devicePixelRatio", {
+            configurable: true,
+            enumerable: existing?.enumerable ?? true,
+            get: () => Math.min(readRealDpr(), maxDpr),
+        });
+        const entryProto = scope.ResizeObserverEntry?.prototype;
+        if (entryProto && "devicePixelContentBoxSize" in entryProto) {
+            const boxDesc = Object.getOwnPropertyDescriptor(entryProto, "devicePixelContentBoxSize");
+            if (!boxDesc || boxDesc.configurable) {
+                delete entryProto.devicePixelContentBoxSize;
+            }
+        }
+        cappedDprScopes.add(scope);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+const opaqueWebGlPrototypes = new WeakSet();
+
+// Defaults WebGL2 context options to `{ alpha: false, powerPreference: "high-performance" }` while
+// preserving any caller-supplied options and leaving other context types untouched.
+export function installOpaqueWebGlContext(scope = globalThis) {
+    const prototype = scope?.HTMLCanvasElement?.prototype;
+    const original = prototype?.getContext;
+    if (typeof original !== "function" || opaqueWebGlPrototypes.has(prototype)) return false;
+    opaqueWebGlPrototypes.add(prototype);
+    prototype.getContext = function (type, options, ...rest) {
+        if (type === "webgl2") {
+            const merged = {
+                alpha: false,
+                powerPreference: "high-performance",
+                ...(options && typeof options === "object" ? options : {}),
+            };
+            return original.call(this, type, merged, ...rest);
+        }
+        return original.call(this, type, options, ...rest);
     };
+    return true;
 }
 
 export function waitForStartupPaint() {

@@ -483,21 +483,23 @@ fn spawn_warmup(
             layer.clone(),
         )
     };
-    let camera = commands
-        .spawn((
-            Name::new("Warm-up camera"),
-            Camera {
-                is_active: true,
-                order: WARMUP_CAMERA_ORDER,
-                clear_color: ClearColorConfig::Custom(REGION_SKY),
-                ..default()
-            },
-            RenderTarget::Image(target.into()),
-            region_camera_parts(&grid),
-            distance_fog(era, biome),
-            layer.clone(),
-        ))
-        .id();
+    let mut camera_commands = commands.spawn((
+        Name::new("Warm-up camera"),
+        Camera {
+            is_active: true,
+            order: WARMUP_CAMERA_ORDER,
+            clear_color: ClearColorConfig::Custom(REGION_SKY),
+            ..default()
+        },
+        RenderTarget::Image(target.into()),
+        region_camera_parts(&grid),
+        distance_fog(era, biome),
+        layer.clone(),
+    ));
+    if crate::terrain::view::region_uses_depth_prepass() {
+        camera_commands.insert(bevy::core_pipeline::prepass::DepthPrepass);
+    }
+    let camera = camera_commands.id();
     // The region's sun, its shadows off until the shadow phase.
     let sun = commands
         .spawn((Name::new("Warm-up sun"), region_sun_parts(), layer.clone()))
