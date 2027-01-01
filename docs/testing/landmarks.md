@@ -690,6 +690,16 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2027 | Cerro Colorado, El Pinacate, 31.917, -113.3008 | A wide ring that's higher on the south, with cactuses in it. At 1974 and 1991 people on its floor. At 2026 people on its edge. |
 | 2028 | The Singing Dune, Altyn-Emel, 43.8577, 78.5724 | One tall dune at every stop. From 1728 riders below it. At 2026 people sliding. |
 | 2029 | The Maheno, K'gari, -25.26718, 153.23851 | At 1950 two halves of a ship with holes. From 1974 rusty ribs in three pieces. |
+| 2030 | Dinosaur Provincial Park, 50.7641, -111.4973 | Striped grey and brown hills at every stop. At 1929 and 1950 a barge with a tent on the river. From 1974 a path, a small cabin and a skeleton. |
+| 2031 | The Cliff, Miguasha, 48.10422, -66.3482 | A grey cliff by the sea at every stop. From 1857 people on the beach. From 1991 a museum, stairs and a metal fish. |
+| 2032 | The Fossil Cliffs, Joggins, 45.69456, -64.44969 | A sloping striped cliff with stone trees in it. At 1857 people with a hammer. From 1900 a pit and a wharf. At 2026 a museum and a windmill. |
+| 2033 | Cape Race Lighthouse, Mistaken Point, 46.658811, -53.073778 | At 1857 and 1900 a thin iron tower. From 1929 a tall white tower with a red top and a wireless hut. |
+| 2034 | Vauréal Falls, Anticosti, 49.56043, -62.69316 | A tall waterfall into a round bowl at every stop. From 1900 deer. At 2026 a lookout and people below. |
+| 2035 | The Bluff, Riversleigh, -18.999672, 138.691331 | A stepped grey bluff at every stop. At 1991 sacks and tents. At 2026 steps and a sign. |
+| 2036 | Mungo Woolshed, Willandra Lakes, -33.72158, 143.02474 | A long pale ridge at every stop. From 1900 a long shed with sheep. From 1991 emus and no sheep. |
+| 2037 | Maotianshan, Chengjiang, 24.65917, 102.96647 | A yellow bank in a green hill. At 1991 a heap of slabs. At 2026 a hall over it and a big stone animal. |
+| 2038 | Venterskroon, Vredefort Dome, -26.88775, 27.26816 | A ridge at every stop. At 1900 a hotel, tents and an ox wagon. From 1929 the hotel with trees. |
+| 2039 | The Cableway, Makhonjwa Mountains, -25.872, 31.093 | Green hills at every stop. From 1950 to 1991 pylons and many buckets. At 2026 fewer buckets. |
 | 1594 | Svetitskhoveli Cathedral, 41.842446, 44.72101 | At 520 to 940 a plain long church. At 1200 and 1350 a great church with a very tall pointed dome. At 1450 to 1655 no dome. From 1728 a shorter dome, and from 1820 a wall with eight towers. |
 | 1595 | Jvari Monastery, 41.838402, 44.733382 | At 640 to 1200 a stone church with an eight-sided dome on a hill over two rivers, and a small one beside it. From 1350 the small one is broken. |
 | 1596 | Gelati Monastery, 42.29466, 42.768046 | At 1200 one big church with a green roof and a long school. From 1350 three more small buildings. From 1776 to 1991 the school has no roof. |

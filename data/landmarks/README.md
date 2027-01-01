@@ -1611,6 +1611,13 @@ at Altyn-Emel and the wreck of the Maheno on K'gari. All eleven are in one modul
 are in
 [`world/sands/`](../../crates/timefly_landmarks_africa/src/world/sands/mod.rs).
 
+**Fossil beds (ranks 2030 to 2039)** is the sixty-second group: The badlands of Dinosaur Provincial Park, the cliffs
+of Miguasha and Joggins, the lighthouse of Cape Race beside Mistaken Point, Vauréal Falls on Anticosti, a limestone
+bluff at Riversleigh, the woolshed at Mungo in the Willandra Lakes, the first dig on Maotianshan at Chengjiang,
+Venterskroon in the Vredefort Dome and the cableway over the Makhonjwa mountains near Barberton. All ten are in one
+module. The models are in
+[`world/fossils/`](../../crates/timefly_landmarks_americas/src/world/fossils/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

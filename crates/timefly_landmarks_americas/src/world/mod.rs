@@ -21,6 +21,7 @@ mod boreal;
 mod brasil;
 mod caral;
 mod carib;
+mod fossils;
 mod historic;
 mod hollows;
 mod lima;
@@ -51,6 +52,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| spray::build(s, id))
         .or_else(|| rockies::build(s, id))
         .or_else(|| hollows::build(s, id))
+        .or_else(|| fossils::build(s, id))
         .or_else(|| historic::build(s, id))
 }
 
