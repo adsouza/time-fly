@@ -119,6 +119,17 @@ fn ones(bits: u32) -> u32 {
 
 // Linear colours.
 const SNOW: vec3<f32> = vec3<f32>(0.80, 0.84, 0.90);
+// Bare glacier ice, weathered and where it is clean; the dark of a crevasse; the stones on it. A
+// crevasse opens about every this many metres of fall.
+const GLACIER_ICE: vec3<f32> = vec3<f32>(0.50, 0.57, 0.62);
+const GLACIER_BLUE: vec3<f32> = vec3<f32>(0.46, 0.66, 0.77);
+const CREVASSE: vec3<f32> = vec3<f32>(0.10, 0.24, 0.34);
+const MORAINE: vec3<f32> = vec3<f32>(0.25, 0.235, 0.22);
+const CREVASSE_FALL_M: f32 = 6.0;
+// The meltwater on a glacier, and about how far apart its channels wind.
+const MELTWATER: vec3<f32> = vec3<f32>(0.14, 0.36, 0.48);
+const MELT_CHANNEL_M: f32 = 34.0;
+const GLACIER_ROUGHNESS: f32 = 0.55;
 const MICROBIAL_MAT: vec3<f32> = vec3<f32>(0.16, 0.19, 0.13);
 const BEACH_SAND: vec3<f32> = vec3<f32>(0.46, 0.38, 0.24);
 // A shingle beach's pebbles, and the wrack and weed that darken rock and stones the tide wets:
@@ -1149,11 +1160,12 @@ fn volcanic_at(params: TerrainParams, xz: vec2<f32>) -> u32 {
 fn deposit_tint(code: u32, snow: f32) -> vec4<f32> {
     let deposit = code & 7u;
     let stage = (code >> 3u) & 3u;
-    if deposit == 0u || (stage >= 2u && deposit != 7u) { return vec4<f32>(0.0); }
-        let colours = array<vec3<f32>, 8>(
+    // Ice (7) is painted on its own (`glacier_at`).
+    if deposit == 0u || deposit == 7u || stage >= 2u { return vec4<f32>(0.0); }
+        let colours = array<vec3<f32>, 7>(
             vec3<f32>(0.0), vec3<f32>(0.024, 0.021, 0.020), vec3<f32>(0.15, 0.142, 0.137),
             vec3<f32>(0.13, 0.108, 0.091), vec3<f32>(0.104, 0.079, 0.056),
-            vec3<f32>(0.63, 0.61, 0.55), vec3<f32>(0.69, 0.51, 0.067), vec3<f32>(0.59, 0.75, 0.85)
+            vec3<f32>(0.63, 0.61, 0.55), vec3<f32>(0.69, 0.51, 0.067)
         );
     // Exposed slopes and sparse scrub share the catalogue's material codes.
     // Keep the older basalt lighter than a newly emplaced flow.
@@ -1168,18 +1180,66 @@ fn deposit_tint(code: u32, snow: f32) -> vec4<f32> {
     return vec4<f32>(colours[deposit] * opacity, opacity);
 }
 
-fn volcanic_tint(params: TerrainParams, xz: vec2<f32>, snow: f32) -> vec4<f32> {
+// The deposits' colour at xz over its weight, and the share of the ground under glacier ice:
+// the ice's stage counts the quarters of its texel that are free of it
+// (`region::glaciers::GlacierIce::surface`).
+struct Deposits {
+    tint: vec4<f32>,
+    ice: f32,
+}
+
+fn deposits_at(params: TerrainParams, xz: vec2<f32>, snow: f32) -> Deposits {
     let outer = max(abs(xz.x), abs(xz.y)) > params.inner.x * 0.5;
     let field = select(params.inner, params.apron, outer);
     let uv = volcanic_uv(field, xz);
-    let corner = min(floor(uv), vec2<f32>(field.z - 2.0));
-    let i = vec2<i32>(corner);
-    let f = uv - corner;
-    let a = deposit_tint(volcanic_byte(params, i, outer), snow);
-    let b = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 0), outer), snow);
-    let c = deposit_tint(volcanic_byte(params, i + vec2<i32>(0, 1), outer), snow);
-    let d = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 1), outer), snow);
-    return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+    let first = min(floor(uv), vec2<f32>(field.z - 2.0));
+    var out: Deposits;
+    for (var i = 0u; i < 4u; i++) {
+        let corner = vec2<u32>(i & 1u, i >> 1u);
+        let near = select(1.0 - (uv - first), uv - first, corner == vec2<u32>(1u));
+        let share = near.x * near.y;
+        let code = volcanic_byte(params, vec2<i32>(first) + vec2<i32>(corner), outer);
+        out.tint += share * deposit_tint(code, snow);
+        if (code & 7u) == 7u {
+            out.ice += share * (1.0 - 0.25 * f32((code >> 3u) & 3u));
+        }
+    }
+    return out;
+}
+
+// Bare glacier ice: its colour, and in w how much of the ground it covers where `share` of the
+// land round it is ice. The edge follows the half share, ragged with noise; stones off the slopes
+// lie along it. Crevasses open across the flow, along the height contours, where the ice runs
+// over a steeper bed.
+fn glacier_at(xz: vec2<f32>, share: f32, height: f32, slope: f32, footprint: f32) -> vec4<f32> {
+    if share <= 0.2 {
+        return vec4<f32>(0.0);
+    }
+    let n = stand_noises(
+        xz, vec4<f32>(420.0, 90.0, 21.0, 0.0), footprint, vec4<u32>(1101u, 1102u, 1103u, 0u),
+    );
+    let ragged = share + 0.10 * n.x + 0.08 * n.y + 0.03 * n.z;
+    let cover = smoothstep(0.46, 0.54, ragged);
+    let stones = (1.0 - smoothstep(0.58, 0.78, ragged + 0.14 * n.x)) * (0.7 + 0.5 * n.z);
+    var ice = mix(GLACIER_ICE, GLACIER_BLUE, clamp(0.4 + 0.9 * n.x + 0.5 * n.y, 0.0, 1.0));
+    // Close by, grit and melted hollows roughen the ice, and meltwater runs in narrow channels.
+    let close = stand_noises(
+        xz, vec4<f32>(6.5, 1.8, 0.5, MELT_CHANNEL_M), footprint,
+        vec4<u32>(1105u, 1106u, 1107u, 1108u),
+    );
+    let grit = 0.12 * n.y + 0.22 * n.z + 0.32 * close.x + 0.42 * close.y + 0.35 * close.z;
+    ice *= clamp(1.0 + grit, 0.55, 1.4);
+    let channel = (1.0 - smoothstep(0.02, 0.07, abs(close.w + 0.25 * close.x)))
+        * octave_weight(footprint, 0.1 * MELT_CHANNEL_M);
+    ice = mix(ice, MELTWATER, 0.6 * channel);
+    let steep = smoothstep(0.05, 0.28, slope);
+    let seen = steep * octave_weight(footprint * slope, CREVASSE_FALL_M);
+    if seen > 0.0 {
+        let q = vec2<f32>((height + 9.0 * n.y + 3.0 * n.z) / CREVASSE_FALL_M, xz.x / 160.0 + xz.y / 210.0);
+        let open = smoothstep(0.16, 0.42, gradient_noise2(vec2<i32>(floor(q)), fract(q), 1104u));
+        ice = mix(ice, CREVASSE, 0.75 * seen * open);
+    }
+    return vec4<f32>(mix(ice, MORAINE, clamp(stones, 0.0, 1.0)), cover);
 }
 
 fn landuse_texel(at: vec2<i32>) -> vec4<f32> {
@@ -3374,7 +3434,10 @@ fn paint(
     // own ground, a dark band of red earth along Madagascar's banks.
     let headland = 1.0 - bank.y;
     lu = vec4<f32>(lu.x * bank.y, lu.y + lu.x * headland, lu.zw);
-    if (volcanic_at(params, xz) & 32u) != 0u {
+    // Under ice (7) the land keeps its neighbours' use: the ice covers it, and taking it away
+    // ringed a glacier in the texels' squares of closed forest.
+    let covered = volcanic_at(params, xz);
+    if (covered & 32u) != 0u && (covered & 7u) != 7u {
         lu = vec4<f32>(0.0);
     }
     var farm: Fields;
@@ -4118,12 +4181,12 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     let bare = max(0.9 * geothermal.a, painted.water);
     var albedo = geothermal.rgb;
     var roughness = GROUND_ROUGHNESS;
-    let tint = volcanic_tint(params, xz, painted.snow);
+    let deposits = deposits_at(params, xz, painted.snow);
+    let tint = deposits.tint;
     if tint.a > 0.0 {
         let code = volcanic_at(params, xz);
-        let ice = (code & 7u) == 7u;
         var deposit_colour = tint.rgb;
-        if (code & 128u) != 0u && !ice {
+        if (code & 128u) != 0u {
             // Break up ash and scoria at outcrop and gravel scales.
             let mottling = dot(vec4<f32>(1.0, 0.62, 0.45, 0.0), stand_noises(
                 xz, vec4<f32>(118.0, 26.0, 4.5, 0.0), footprint, vec4<u32>(1021u, 1024u, 1025u, 0u),
@@ -4131,8 +4194,12 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
             deposit_colour *= clamp(1.0 + 0.38 * mottling, 0.68, 1.35);
         }
         albedo = albedo * (1.0 - tint.a) + deposit_colour;
-        roughness = mix(roughness, select(0.94, 0.48, ice), tint.a);
+        roughness = mix(roughness, 0.94, tint.a);
     }
+    let glacier = glacier_at(xz, deposits.ice, height, slope, footprint);
+    let bare_ice = glacier.a * (1.0 - painted.snow);
+    albedo = mix(albedo, glacier.rgb, bare_ice);
+    roughness = mix(roughness, GLACIER_ROUGHNESS, bare_ice);
     let wet_bank = wet_bank_at(river)
         * (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);
     albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;
