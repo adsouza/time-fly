@@ -40,7 +40,10 @@
 
 use bevy_math::{DVec2, DVec3};
 
-use super::karst::{AREA_FLOOR, PRESENT_GEOGRAPHY_YEARS, area_at};
+use super::karst::{
+    AREA_FLOOR, MACROSTRAT_CARBONATE_FLOOR, PRESENT_GEOGRAPHY_YEARS, TowerKarstSite,
+    slope_rock_bias, tower_karst_site,
+};
 use super::{MAX_FEATURE_HEIGHT_M, RockFeature, RockKind};
 use crate::deep_time::YearsBp;
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
@@ -185,18 +188,19 @@ pub fn carbonate_province(dir: DVec3) -> f32 {
 }
 
 /// How strongly tower karst holds at era-frame direction `dir` at `age` (0 to 1): while the map
-/// is today's geography, the province inside a tower-karst district (at least [`AREA_FLOOR`])
-/// and none outside one; earlier, the province alone.
+/// is today's geography, the province inside a curated tower-karst district (at least
+/// [`AREA_FLOOR`]) or a tropical Macrostrat carbonate polygon (at least
+/// [`MACROSTRAT_CARBONATE_FLOOR`]), and none outside them; earlier, the province alone.
 pub fn tower_karst(dir: RenderDir, age: YearsBp) -> f32 {
     let province = carbonate_province(dir.0);
     if age.0 > PRESENT_GEOGRAPHY_YEARS {
         return province;
     }
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    if area_at(lat, lon).is_some() {
-        province.max(AREA_FLOOR)
-    } else {
-        0.0
+    match tower_karst_site(lat, lon) {
+        Some(TowerKarstSite::Curated) => province.max(AREA_FLOOR),
+        Some(TowerKarstSite::MacrostratCarbonate) => province.max(MACROSTRAT_CARBONATE_FLOOR),
+        None => 0.0,
     }
 }
 
@@ -479,15 +483,22 @@ impl<'f> Site<'f> {
         ) / SLOPE_SPAN_M;
         let slope = g.length() as f32;
         let overhang = self.kind == RockKind::Overhang;
-        let (min, top) = if overhang {
+        let (default_min, top) = if overhang {
             (OVERHANG_MIN_SLOPE, 0.4)
         } else {
             (LEDGE_MIN_SLOPE, 0.45)
         };
+        let (min, mult) = if self.field.age.0 <= PRESENT_GEOGRAPHY_YEARS {
+            let (lat, lon) = geo_to_latlon(render_to_geo(self.dir));
+            slope_rock_bias(lat, lon, overhang, default_min)
+        } else {
+            (default_min, 1.0)
+        };
         if slope < min {
             return None;
         }
-        let p = top * f64::from(((slope - min) / 0.5).clamp(0.2, 1.0));
+        let p = (top * f64::from(((slope - min) / 0.5).clamp(0.2, 1.0)) * mult)
+            .min(KIND_MAX_P[self.kind as usize]);
         if self.keep >= p {
             return None;
         }

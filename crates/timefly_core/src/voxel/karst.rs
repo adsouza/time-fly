@@ -55,11 +55,91 @@ pub const AREAS: [Area; 18] = [
     area("raja-ampat", [-2.4, 0.3], [129.7, 131.1]),
 ];
 
+use crate::region::bedrock::{self, BedrockCell, Lithology};
+
+/// Maximum absolute latitude (degrees) where Macrostrat carbonate polygons extend tower karst
+/// beyond the curated districts in [`AREAS`].
+pub const TROPICAL_KARST_MAX_LAT_DEG: f64 = 27.0;
+
+/// Minimum tower-karst province strength on extended tropical Macrostrat carbonate cells (lower
+/// than [`AREA_FLOOR`] so curated tower-karst districts remain fullest).
+pub const MACROSTRAT_CARBONATE_FLOOR: f32 = 0.25;
+
+/// Why today's geography permits tower karst at a point.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TowerKarstSite {
+    /// Inside one of the curated humid tower-karst districts in [`AREAS`].
+    Curated,
+    /// On a Macrostrat carbonate polygon within [`TROPICAL_KARST_MAX_LAT_DEG`].
+    MacrostratCarbonate,
+}
+
 /// The tower-karst district at `lat`, `lon` (degrees), if any.
 pub fn area_at(lat: f64, lon: f64) -> Option<&'static Area> {
     AREAS
         .iter()
         .find(|a| (a.lat[0]..=a.lat[1]).contains(&lat) && (a.lon[0]..=a.lon[1]).contains(&lon))
+}
+
+/// Whether today's geography permits tower karst at `(lat, lon)`, preserving all curated
+/// districts in [`AREAS`] (since SE Asia relies on generalized 1:35M Macrostrat geology) and
+/// extending tower karst to additional tropical/subtropical Macrostrat carbonate belts.
+pub fn tower_karst_site(lat: f64, lon: f64) -> Option<TowerKarstSite> {
+    if area_at(lat, lon).is_some() {
+        return Some(TowerKarstSite::Curated);
+    }
+    if lat.abs() <= TROPICAL_KARST_MAX_LAT_DEG
+        && bedrock::at(lat, lon).is_some_and(BedrockCell::is_carbonate)
+    {
+        return Some(TowerKarstSite::MacrostratCarbonate);
+    }
+    None
+}
+
+/// Whether `(lat, lon)` lies on carbonate bedrock (either a curated karst district or Macrostrat).
+pub fn is_carbonate(lat: f64, lon: f64) -> bool {
+    area_at(lat, lon).is_some() || bedrock::at(lat, lon).is_some_and(BedrockCell::is_carbonate)
+}
+
+/// Lithology-grounded `(min_slope, prob_multiplier)` for overhangs (`overhang = true`) and ledges
+/// (`overhang = false`) at `(lat, lon)`. Missing bedrock cells return neutral `(default, 1.0)`.
+pub fn slope_rock_bias(lat: f64, lon: f64, overhang: bool, default_min_slope: f32) -> (f32, f64) {
+    let Some(cell) = bedrock::at(lat, lon) else {
+        return (default_min_slope, 1.0);
+    };
+    if cell.is_carbonate() {
+        return if overhang { (0.45, 1.35) } else { (0.30, 1.20) };
+    }
+    match cell.lithology() {
+        Lithology::Sandstone
+        | Lithology::Shale
+        | Lithology::Sedimentary
+        | Lithology::Evaporite
+        | Lithology::MaficVolcanic
+        | Lithology::FelsicVolcanic
+        | Lithology::Volcanic => {
+            if overhang {
+                (default_min_slope, 1.0)
+            } else {
+                (0.32, 1.15)
+            }
+        }
+        Lithology::Granitic
+        | Lithology::MaficPlutonic
+        | Lithology::Gneiss
+        | Lithology::Metamorphic => {
+            if overhang {
+                (0.62, 0.70)
+            } else {
+                (0.42, 0.75)
+            }
+        }
+        Lithology::Unconsolidated => (0.75, 0.15),
+        Lithology::Carbonate => unreachable!("handled by cell.is_carbonate()"),
+        Lithology::SchistSlate | Lithology::QuartziteMarble | Lithology::None => {
+            (default_min_slope, 1.0)
+        }
+    }
 }
 
 #[cfg(test)]
@@ -77,9 +157,39 @@ mod tests {
             Some("northern-vietnam")
         );
         assert_eq!(area_at(22.62, -83.71).map(|a| a.name), Some("cuba-vinales"));
+        assert_eq!(
+            tower_karst_site(20.91, 107.18),
+            Some(TowerKarstSite::Curated)
+        );
         for (lat, lon) in [(40.737, -74.009), (43.0, 5.0), (51.5, -0.12), (-3.4, -60.0)] {
             assert_eq!(area_at(lat, lon), None, "{lat}, {lon}");
+            assert_eq!(tower_karst_site(lat, lon), None, "{lat}, {lon}");
         }
+    }
+
+    #[test]
+    fn macrostrat_grounds_temperate_overhangs_and_neutral_ocean() {
+        assert!(is_carbonate(46.54, 11.83), "Dolomites carbonate");
+        assert!(is_carbonate(43.78, 6.36), "Verdon carbonate");
+        assert_eq!(
+            tower_karst_site(46.54, 11.83),
+            None,
+            "Dolomites outside tropics"
+        );
+        assert_eq!(
+            tower_karst_site(43.78, 6.36),
+            None,
+            "Verdon outside tropics"
+        );
+
+        let (carb_min, carb_mul) = slope_rock_bias(43.78, 6.36, true, 0.55);
+        let (gran_min, gran_mul) = slope_rock_bias(37.74, -119.53, true, 0.55);
+        assert!(carb_min < 0.55 && carb_mul > 1.0, "{carb_min} {carb_mul}");
+        assert!(gran_min > 0.55 && gran_mul < 1.0, "{gran_min} {gran_mul}");
+
+        // Open Mediterranean Sea has no bedrock -> neutral bias.
+        assert_eq!(slope_rock_bias(43.0, 5.0, true, 0.55), (0.55, 1.0));
+        assert_eq!(slope_rock_bias(43.0, 5.0, false, 0.35), (0.35, 1.0));
     }
 
     #[test]

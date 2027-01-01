@@ -572,3 +572,120 @@ fn the_highest_ground_is_found_on_every_side() {
         assert!((round(60.0) - 20.0).abs() < 1.0, "{k}: {}", round(60.0));
     }
 }
+
+#[test]
+fn tropical_macrostrat_carbonate_outside_curated_areas_raises_karst_towers() {
+    let bambui = geo_to_render(latlon_to_geo(-19.31, -45.48));
+    assert!(crate::voxel::karst::area_at(-19.31, -45.48).is_none());
+    assert!(
+        tower_karst(bambui, YearsBp(0.0)) >= crate::voxel::karst::MACROSTRAT_CARBONATE_FLOOR,
+        "Bambui Brazil should qualify via Macrostrat carbonate"
+    );
+    let flat = |_: f64, _: f64| 120.0;
+    let t = tile(-1_500.0, -1_500.0, 3_000.0);
+    let karst = Ground {
+        biome: BiomeClass::TropicalRainforest,
+        roughness: 0,
+        water_m: None,
+        centre: bambui,
+        ..Ground::default()
+    };
+    let towers = of(&place(&grid(&karst, flat), t), RockKind::KarstTower);
+    assert!(!towers.is_empty(), "expected karst towers at Bambui Brazil");
+}
+
+#[test]
+fn temperate_carbonate_boosts_overhangs_without_karst_towers_and_unconsolidated_suppresses_them() {
+    let dolomites = geo_to_render(latlon_to_geo(46.54, 11.83));
+    let yosemite = geo_to_render(latlon_to_geo(37.74, -119.53));
+    let unconsolidated = geo_to_render(latlon_to_geo(-28.125, 148.125));
+    assert_eq!(tower_karst(dolomites, YearsBp(0.0)), 0.0);
+    let flat = |_: f64, _: f64| 120.0;
+    let humid = Ground {
+        biome: BiomeClass::TemperateBroadleaf,
+        roughness: 0,
+        water_m: None,
+        centre: dolomites,
+        ..Ground::default()
+    };
+    assert!(
+        of(
+            &place(&grid(&humid, flat), tile(-1_500.0, -1_500.0, 3_000.0)),
+            RockKind::KarstTower
+        )
+        .is_empty()
+    );
+
+    let slope_65 = |x: f64, _: f64| (1_500.0 - 0.65 * x) as f32;
+    let t = tile(-1_000.0, -1_000.0, 2_000.0);
+    let carb_over = of(
+        &place(
+            &grid(
+                &Ground {
+                    water_m: None,
+                    centre: dolomites,
+                    ..Ground::default()
+                },
+                slope_65,
+            ),
+            t,
+        ),
+        RockKind::Overhang,
+    );
+    let gran_over = of(
+        &place(
+            &grid(
+                &Ground {
+                    water_m: None,
+                    centre: yosemite,
+                    ..Ground::default()
+                },
+                slope_65,
+            ),
+            t,
+        ),
+        RockKind::Overhang,
+    );
+    assert!(
+        carb_over.len() > gran_over.len(),
+        "carbonate overhangs ({}) should exceed granite overhangs ({})",
+        carb_over.len(),
+        gran_over.len()
+    );
+
+    let slope_80 = |x: f64, _: f64| (1_500.0 - 0.80 * x) as f32;
+    let carb_80 = of(
+        &place(
+            &grid(
+                &Ground {
+                    water_m: None,
+                    centre: dolomites,
+                    ..Ground::default()
+                },
+                slope_80,
+            ),
+            t,
+        ),
+        RockKind::Overhang,
+    );
+    let drift_80 = of(
+        &place(
+            &grid(
+                &Ground {
+                    water_m: None,
+                    centre: unconsolidated,
+                    ..Ground::default()
+                },
+                slope_80,
+            ),
+            t,
+        ),
+        RockKind::Overhang,
+    );
+    assert!(
+        drift_80.len() * 4 < carb_80.len(),
+        "unconsolidated overhangs ({}) should be far fewer than carbonate ({})",
+        drift_80.len(),
+        carb_80.len()
+    );
+}

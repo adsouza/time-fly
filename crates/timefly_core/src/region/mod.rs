@@ -8,6 +8,7 @@
 //! types; only region generation (the `timefly_worldgen` crate) puts them together. Nothing here imports
 //! a feature context, so the dependency rules stay acyclic (`tools/dev/check-architecture.py`).
 
+pub mod bedrock;
 pub mod biome;
 pub mod clip;
 pub mod coarse;
