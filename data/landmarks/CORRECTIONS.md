@@ -3856,6 +3856,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The court before the door, the lamps, today's boards and rail, and where each thing lies in its room are guesses.
 * The hills are fitted as those round Nefertari's tomb are.
 
+### Gong Rock, Serengeti (rank 2261)
+
+* Where each boulder and tree stands is a guess. The Maasai paintings are moved here from another kopje 2.6 km to the south-east. The years 1857, 1980 and 2010 are guesses at when to show each thing.
+
+### Selous's Grave, Beho Beho (rank 2262)
+
+* The grave's place is real. The stone's look, when it was laid, and the trees are guesses.
+
+### The Great Nile Migration, Badingilo (rank 2263)
+
+* This is one place on a very long walk, chosen by eye, and so is the pool. The tents and the mast of 2007 are guesses: the count was made from planes.
+
+### Central Island, Lake Turkana (rank 2264)
+
+* The island's outline and its three lakes follow satellite pictures. The hills' shape, how much steam there is, the boats and the landing are guesses.
+
+### The Geysers, Lake Bogoria (rank 2265)
+
+* The springs' place is real. Each geyser's place and height, where Bishop Hannington's party stood, and which springs are under water now are guesses.
+
+### Koumbala, Manovo-Gounda St Floris (rank 2266)
+
+* The airstrip is on the map, where it's marked as closed. The round rock, the camp's huts and what is left of them are guesses, and so is the year (1984).
+
+### Mare Bali, Pendjari (rank 2267)
+
+* The pool's outline follows the map and satellite pictures. The hide on legs, its year (1996) and the numbers of animals are guesses.
+
+### The Research Station, Comoé (rank 2268)
+
+* The place is real, and so is the number of houses (14). Where each one stands, the tents of 1989 and the termite towers are guesses.
+
+### Simenti, Niokolo-Koba (rank 2269)
+
+* The river's bend and the hotel's place are real. The hotel's year (1960) and look, the hunters' tents and the huts are guesses.
+
+### The Pelican Island, Djoudj (rank 2270)
+
+* The island's place and the channel follow satellite pictures. That pelicans nested on this very island so early, its raised edge and the year (1990) are guesses.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

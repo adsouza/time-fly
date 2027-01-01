@@ -35310,11 +35310,185 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-moru": {
+      "first_pack": 5059,
+      "packs": 1,
+      "buildings": 69,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 67,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-beho-beho": {
+      "first_pack": 5060,
+      "packs": 1,
+      "buildings": 36,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 36,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-badingilo": {
+      "first_pack": 5061,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-central-island": {
+      "first_pack": 5062,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bogoria": {
+      "first_pack": 5062,
+      "packs": 1,
+      "buildings": 140,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 140,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-koumbala": {
+      "first_pack": 5063,
+      "packs": 1,
+      "buildings": 5,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 5,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-pendjari": {
+      "first_pack": 5064,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-comoe-station": {
+      "first_pack": 5065,
+      "packs": 1,
+      "buildings": 19,
+      "heights": {
+        "reported": 0,
+        "floors": 16,
+        "open_buildings_2023": 3,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-simenti": {
+      "first_pack": 5066,
+      "packs": 1,
+      "buildings": 24,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 23,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-djoudj": {
+      "first_pack": 5067,
+      "packs": 1,
+      "buildings": 7,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 7,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 63981922,
-  "records": 65048933,
-  "bytes": 562641334,
+  "buildings": 63982224,
+  "records": 65049235,
+  "bytes": 562645002,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,

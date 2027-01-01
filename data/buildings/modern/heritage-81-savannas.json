@@ -1,0 +1,10 @@
+[{"id": "moru", "center": [-2.72, 34.77], "half_width_m": 5000, "sheds": true, "models": ["moru-gong-rock"]},
+ {"id": "beho-beho", "center": [-7.6732, 37.9502], "half_width_m": 5000, "sheds": true, "models": ["selous-grave"]},
+ {"id": "badingilo", "center": [5.9, 32.1], "half_width_m": 5000, "sheds": true, "models": ["great-nile-migration"]},
+ {"id": "central-island", "center": [3.4961, 36.0365], "half_width_m": 5000, "sheds": true, "models": ["central-island-craters"], "bare": true},
+ {"id": "bogoria", "center": [0.2285, 36.0931], "half_width_m": 5000, "sheds": true, "models": ["bogoria-geysers"]},
+ {"id": "koumbala", "center": [8.4996, 21.2577], "half_width_m": 5000, "sheds": true, "models": ["manovo-koumbala"]},
+ {"id": "pendjari", "center": [11.2, 1.53], "half_width_m": 5000, "sheds": true, "models": ["pendjari-waterhole"]},
+ {"id": "comoe-station", "center": [8.7697, -3.7892], "half_width_m": 5000, "sheds": true, "models": ["comoe-station"]},
+ {"id": "simenti", "center": [13.0269, -13.2938], "half_width_m": 5000, "sheds": true, "models": ["niokolo-simenti"]},
+ {"id": "djoudj", "center": [16.4178, -16.27], "half_width_m": 5000, "sheds": true, "models": ["djoudj-pelicans"]}]

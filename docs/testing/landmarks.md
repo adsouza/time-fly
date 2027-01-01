@@ -1026,6 +1026,16 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2184 | Central Prison Chapel, 43.63878, -79.41447 | A small brick hall with a hipped roof and round-headed windows, alone since the prison round it came down. The stub at one corner is gone by 1929 |
 | 2185 | The Distillery District, 43.65030, -79.35960 | From 1900 red brick works round a brick street, with a round stack, a malt house with a green cupola, a still house with tall windows, a bridge over the street and a long grey stone mill of five floors to the south-west. In 1900 the lake lies just past the mill. At Present trees, red parasols and glass towers beside it. In 1857 only the brick tower of a windmill by the shore, without its sails |
 | 2198 | Lombard Street, 37.80211, -122.41881 | From 1929 eight bends of red brick down a steep block between hedged beds, with stairs up both sides; from 1950 the beds are full of blue, pink, purple and white hydrangeas. At 1900 the block is straight and cobbled, at 1857 an earth track. Fly down the bends from Hyde Street |
+| 2261 | Gong Rock, Serengeti, -2.71762, 34.79446 | A heap of round boulders with lions at every stop. From 1857 paintings on one side. At 1991 two rhinos. At 2026 more rhinos. |
+| 2262 | Selous's Grave, Beho Beho, -7.67321, 37.95024 | A tall tree and elephants at every stop. From 1929 a flat stone with a plaque. |
+| 2263 | The Great Nile Migration, Badingilo, 5.9, 32.1 | A long stream of antelopes at every stop, thinner elephants at 1991. At 2026 tents and a mast beside it. |
+| 2264 | Central Island, Lake Turkana, 3.49611, 36.0365 | A dark island with three lakes in it at every stop. From 1950 yellow ground and steam. At 2026 two boats. |
+| 2265 | The Geysers, Lake Bogoria, 0.2285, 36.0931 | White jets on a pale shore and pink birds at every stop. At 1900 people with loads. At 2026 the water covers part of the shore. |
+| 2266 | Koumbala, Manovo-Gounda St Floris, 8.4996, 21.2577 | A round rock with elephants at every stop. At 1991 an airstrip, huts and a plane. At 2026 roofless huts and few elephants. |
+| 2267 | Mare Bali, Pendjari, 11.20434, 1.50602 | A pool full of animals at every stop. At 2026 a hut on legs. |
+| 2268 | The Research Station, Comoé, 8.76969, -3.78944 | Tall termite towers at every stop. At 1991 tents. At 2026 white houses and a water tower. |
+| 2269 | Simenti, Niokolo-Koba, 13.02636, -13.29349 | A river bend with hippos at every stop. At 1929 and 1950 tents. From 1974 a hotel and round huts. |
+| 2270 | The Pelican Island, Djoudj, 16.4178, -16.27 | A small island full of white birds in a channel at every stop. From 1974 a boat. From 1991 a raised edge. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
