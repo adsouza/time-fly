@@ -166,7 +166,6 @@ impl Plugin for SoundPlugin {
                     apply_volume.run_if(resource_exists_and_changed::<SoundSettings>),
                     play_bumps,
                     (
-                        place::preload,
                         place::play_one_shots,
                         footfalls::play,
                         place::follow_carriers,
@@ -175,7 +174,6 @@ impl Plugin for SoundPlugin {
                         takes::run,
                     )
                         .chain(),
-                    beds::preload,
                     retry::retry_failed,
                     beds::sense,
                     beds::load_wanted,

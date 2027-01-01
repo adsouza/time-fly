@@ -58,16 +58,23 @@ pub struct Carried;
 /// At most this many loops sound at once, the loudest first.
 const MAX_LOOPS: usize = 6;
 
-/// The recorded cues' files, loaded once the first region is shown.
+/// Most cues kept decoded in memory at once.
+const MAX_BANKED_CUES: usize = 16;
+
+/// The recorded cues' files, loaded lazily on demand and evicted LRU when idle.
 #[derive(Resource, Default)]
 pub(super) struct CueBank {
     handles: HashMap<Cue, Vec<Handle<AudioSource>>>,
     played: HashMap<Cue, (u32, f64)>,
+    last_wanted: HashMap<Cue, u64>,
+    tick: u64,
 }
 
 #[cfg(test)]
 impl CueBank {
     pub(super) fn insert(&mut self, cue: Cue, handle: Handle<AudioSource>) {
+        self.tick = self.tick.wrapping_add(1);
+        self.last_wanted.insert(cue, self.tick);
         self.handles.entry(cue).or_default().push(handle);
     }
 }
@@ -124,27 +131,54 @@ pub(super) fn listener(
     })
 }
 
-pub(super) fn preload(
-    view: Option<Res<PlantView>>,
-    server: Res<AssetServer>,
-    mut bank: ResMut<CueBank>,
-) {
-    if view.is_none() || !bank.handles.is_empty() {
-        return;
-    }
-    bank.load(&server, |cue| !cue.is_subway());
-}
-
 impl CueBank {
+    /// Asks for `cue`'s files if missing, and marks it most recently wanted.
+    pub(super) fn request(&mut self, cue: Cue, server: &AssetServer) {
+        self.tick = self.tick.wrapping_add(1);
+        self.last_wanted.insert(cue, self.tick);
+        self.handles.entry(cue).or_insert_with(|| {
+            cue.files()
+                .iter()
+                .map(|f| server.load(format!("sounds/{f}")))
+                .collect()
+        });
+    }
+
     /// Asks for the files of the cues that are `wanted`, but for those it has.
     pub(super) fn load(&mut self, server: &AssetServer, wanted: impl Fn(Cue) -> bool) {
         for cue in Cue::ALL {
-            if wanted(cue) && !self.handles.contains_key(&cue) {
-                let files = cue.files().iter();
-                let handles = files.map(|f| server.load(format!("sounds/{f}")));
-                self.handles.insert(cue, handles.collect());
+            if wanted(cue) {
+                self.request(cue, server);
             }
         }
+    }
+
+    /// Evicts least-recently-wanted cues not in `keep` until at most `max` remain.
+    pub(super) fn trim(&mut self, keep: &[Cue], max: usize) {
+        while self.handles.len() > max {
+            let victim = self
+                .handles
+                .keys()
+                .copied()
+                .filter(|cue| !keep.contains(cue))
+                .min_by_key(|cue| (self.last_wanted.get(cue).copied().unwrap_or(0), *cue as u16));
+            let Some(cue) = victim else {
+                break;
+            };
+            self.handles.remove(&cue);
+            self.last_wanted.remove(&cue);
+        }
+    }
+
+    /// Evicts every cue not in `keep`.
+    pub(super) fn clear_except(&mut self, keep: &[Cue]) {
+        self.handles.retain(|cue, _| {
+            let kept = keep.contains(cue);
+            if !kept {
+                self.last_wanted.remove(cue);
+            }
+            kept
+        });
     }
 
     /// The file of a cue that has one, once it has been asked for.
@@ -199,6 +233,7 @@ pub(super) fn play_one_shots(
     view: Option<Res<PlantView>>,
     camera: Query<(&Camera, &GlobalTransform), With<RegionCamera>>,
     time: Res<Time<Real>>,
+    server: Res<AssetServer>,
     sources: Res<Assets<AudioSource>>,
     mut bank: ResMut<CueBank>,
     dive: Option<Res<DiveState>>,
@@ -221,6 +256,7 @@ pub(super) fn play_one_shots(
         let Some((db, pan)) = ear.hears_one_shot(request, through_water) else {
             continue;
         };
+        bank.request(request.voice.cue, &server);
         let Some(sound) = bank.next(request.voice.cue, now, &sources) else {
             continue;
         };
@@ -267,18 +303,28 @@ pub(super) fn loudest(mut heard: Vec<(Entity, f32, f32)>, most: usize) -> Vec<(E
     heard
 }
 
+fn push_unique(keep: &mut Vec<Cue>, cue: Cue) {
+    if !keep.contains(&cue) {
+        keep.push(cue);
+    }
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn run_loops(
     sources_near: Query<(Entity, &SoundLoop)>,
+    trains: Query<(), With<super::takes::SoundTake>>,
+    takes: Option<Res<super::takes::Takes>>,
     view: Option<Res<PlantView>>,
     camera: Query<(&Camera, &GlobalTransform), With<RegionCamera>>,
+    server: Res<AssetServer>,
     sources: Res<Assets<AudioSource>>,
-    bank: Res<CueBank>,
+    mut bank: ResMut<CueBank>,
     underground: Option<Res<Underground>>,
     mut instances: ResMut<Assets<AudioInstance>>,
     mut loops: ResMut<Loops>,
     channel: Res<AudioChannel<PlacedLoops>>,
 ) {
+    let in_region = view.is_some();
     let heard = listener(view, camera).map_or_else(Vec::new, |ear| {
         let under = listener_underground(underground.as_deref(), ear.at_m);
         choose_loops(
@@ -302,11 +348,25 @@ pub(super) fn run_loops(
         }
         false
     });
+    let mut keep = Vec::new();
+    if let Some(takes) = takes.as_deref() {
+        for cue in takes.active_cues() {
+            push_unique(&mut keep, cue);
+        }
+    }
+    if in_region && !trains.is_empty() {
+        for cue in Cue::ALL.into_iter().filter(|c| c.is_subway()) {
+            push_unique(&mut keep, cue);
+        }
+    }
     let steady = AudioTween::linear(Duration::from_millis(120));
     for (entity, db, pan) in heard {
         let Ok((_, source)) = sources_near.get(entity) else {
             continue;
         };
+        let cue = source.voice.cue;
+        bank.request(cue, &server);
+        push_unique(&mut keep, cue);
         if let Some(handle) = loops.0.get(&entity) {
             if let Some(mut instance) = instances.get_mut(handle.id()) {
                 if instance.state() == PlaybackState::Stopped {
@@ -319,7 +379,6 @@ pub(super) fn run_loops(
             }
             continue;
         }
-        let cue = source.voice.cue;
         let Some(files) = bank.handles.get(&cue) else {
             continue;
         };
@@ -343,6 +402,11 @@ pub(super) fn run_loops(
             .fade_in(fade)
             .handle();
         loops.0.insert(entity, handle);
+    }
+    if in_region {
+        bank.trim(&keep, MAX_BANKED_CUES);
+    } else {
+        bank.clear_except(&keep);
     }
 }
 
@@ -448,5 +512,60 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn cue_bank_loads_lazily_and_trims_lru_protecting_active_cues() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<AudioSource>()
+            .init_resource::<CueBank>();
+        let server = app.world().resource::<AssetServer>().clone();
+        let mut bank = app.world_mut().resource_mut::<CueBank>();
+        assert!(bank.handles.is_empty());
+
+        let cues: Vec<Cue> = Cue::ALL
+            .into_iter()
+            .filter(|c| !c.is_subway())
+            .take(4)
+            .collect();
+        for &cue in &cues {
+            bank.request(cue, &server);
+        }
+        assert_eq!(bank.handles.len(), 4);
+        // Protect the oldest cue and touch the second so cues[2] is evicted first.
+        bank.request(cues[1], &server);
+        bank.trim(&[cues[0]], 3);
+        assert!(bank.handles.contains_key(&cues[0]));
+        assert!(bank.handles.contains_key(&cues[1]));
+        assert!(!bank.handles.contains_key(&cues[2]));
+        assert!(bank.handles.contains_key(&cues[3]));
+
+        bank.clear_except(&[cues[0]]);
+        assert_eq!(bank.handles.len(), 1);
+        assert!(bank.handles.contains_key(&cues[0]));
+    }
+
+    #[test]
+    fn leaving_region_releases_idle_cues() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<AudioSource>()
+            .init_asset::<AudioInstance>()
+            .init_resource::<CueBank>()
+            .init_resource::<Loops>()
+            .init_resource::<AudioChannel<PlacedLoops>>()
+            .add_systems(Update, run_loops);
+
+        let handle = app
+            .world_mut()
+            .resource_mut::<Assets<AudioSource>>()
+            .add(super::super::source_from(&vec![0.0_f32; 1024]));
+        app.world_mut()
+            .resource_mut::<CueBank>()
+            .insert(Cue::Owl, handle);
+        // No PlantView in world -> run_loops clears idle cues.
+        app.update();
+        assert!(app.world().resource::<CueBank>().handles.is_empty());
     }
 }

@@ -39,6 +39,13 @@ struct Playing {
 #[derive(Resource, Default)]
 pub(super) struct Takes(HashMap<Entity, Playing>);
 
+impl Takes {
+    /// The cues currently playing as takes.
+    pub(super) fn active_cues(&self) -> impl Iterator<Item = Cue> + '_ {
+        self.0.values().map(|p| p.cue)
+    }
+}
+
 /// What to do with a take that is playing.
 #[derive(Debug, PartialEq)]
 enum Next {
