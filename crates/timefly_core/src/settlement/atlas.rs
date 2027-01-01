@@ -2,9 +2,7 @@
 //! 1929 stop uses, and those traced by hand from a dated plan (`traced_extents.json`). A period
 //! describes when the ground was built up, not the age of a house.
 
-use super::city::BlockSurvey;
-use super::city::ModernCity;
-use super::city::cell_centre;
+use super::model::{BlockSurvey, ModernCity, cell_centre};
 use crate::culture::regions::SphericalPolygon;
 use crate::deep_time::YearCe;
 use crate::geo::{geo_to_render, latlon_to_geo, render_to_geo};

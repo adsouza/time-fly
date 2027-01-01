@@ -23,10 +23,10 @@ use timefly_core::settlement::troughs::{
 use timefly_core::settlement::{Layout, OrientedRect, Site, SiteCarry};
 use timefly_core::terrain::drawn_ground_m;
 
-use crate::frontages::StreetFrontages;
-use crate::street_detail::Piece;
 use crate::street_kit::hash_at;
-use crate::survey::Survey;
+use crate::survey_types::Piece;
+use crate::survey_types::StreetFrontages;
+use crate::survey_types::Survey;
 use crate::tile_types::{
     BUILDING_EMBED_M, Band, PlacedBuilding, PlatformFace, SettlementSource, city_landmark,
 };

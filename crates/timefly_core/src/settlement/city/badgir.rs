@@ -4,7 +4,7 @@
 use crate::deep_time::YearCe;
 use crate::settlement::architecture::Design;
 use crate::settlement::layout::{Building, MATERIAL_MUD_BRICK, OrientedRect};
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 
 /// First calendar year CE rooftop windcatchers appear across Iranian desert towns.
 pub const BADGIRS_FROM_CE: YearCe = YearCe(1000.0);

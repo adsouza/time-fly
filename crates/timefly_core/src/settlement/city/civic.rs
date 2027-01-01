@@ -31,7 +31,7 @@ use crate::settlement::architecture::Design;
 use crate::settlement::layout::{
     Building, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
 };
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 
 /// The kinds of lot, in the order a district tries them.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]

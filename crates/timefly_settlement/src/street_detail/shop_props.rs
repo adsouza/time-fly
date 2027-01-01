@@ -2048,15 +2048,8 @@ fn restaurant_prop_b(
     }
 }
 
-/// How far (m) a patio's railing stands out from its shop's wall, and where it begins there.
-pub(crate) const PATIO_OUT_M: f32 = 1.92;
+pub(crate) use crate::survey_types::{PATIO_OUT_M, patio_ends};
 const PATIO_IN_M: f32 = 0.28;
-
-/// The ends of the patio of a shop `width` m wide, along its wall from the shop's middle.
-pub(crate) fn patio_ends(width: f32) -> [f32; 2] {
-    let lo = -width * 0.5 + 0.18;
-    [lo, (width * 0.5 - 1.26).max(lo + 1.2)]
-}
 
 /// Points of the pavement that the patio of the shopfront at `at` takes up, at most half a metre
 /// apart and its corners among them.

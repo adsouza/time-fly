@@ -534,3 +534,99 @@ pub struct Landing {
     pub out: [f64; 2],
     pub standing: bool,
 }
+
+/// Depth above terrain (m) counted as drawn water by settlement placement and level courts.
+pub(super) const WET_M: f32 = 0.05;
+
+/// Whether region-local `(x, z)` lies under drawn water, and the water's level there.
+pub fn drawn_water(grid: &crate::region::grid::RegionGrid, x: f64, z: f64) -> Option<f32> {
+    let level = crate::terrain::blended_surface_m(grid, x, z);
+    (level > crate::terrain::blended_height_m(grid, x, z) + WET_M).then_some(level)
+}
+
+/// The great-circle distance (m) between unit vectors.
+pub fn angle_m(a: bevy_math::DVec3, b: bevy_math::DVec3) -> f64 {
+    2.0 * (0.5 * (a - b).length()).min(1.0).asin() * crate::region::frame::EARTH_RADIUS_M
+}
+
+/// The distance from `p` to the segment `ab`.
+pub(crate) fn segment_distance(a: [f64; 2], b: [f64; 2], p: [f64; 2]) -> f64 {
+    let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
+    let len2 = dx * dx + dz * dz;
+    let t = if len2 > 0.0 {
+        (((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / len2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    (p[0] - a[0] - t * dx).hypot(p[1] - a[1] - t * dz)
+}
+
+/// Number of footprint cells per side of a city district.
+pub const DISTRICT_CELLS: u32 = 5;
+
+/// Whether `p` (in a district site's frame) lies on its half-open square of cells.
+pub fn on_square(turn: f32, cell_m: f32, p: [f64; 2]) -> bool {
+    let (s, c) = f64::from(turn).sin_cos();
+    let [u, v] = [p[0] * c - p[1] * s, p[0] * s + p[1] * c];
+    let half = f64::from(cell_m) * f64::from(DISTRICT_CELLS) / 2.0;
+    (-half..half).contains(&u) && (-half..half).contains(&v)
+}
+
+/// Block statistics for the period when this part of a city was developed.
+#[derive(Copy, Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct BlockSurvey {
+    pub hectares: f32,
+    pub grid_percent: u8,
+}
+
+/// How a block's houses stand.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum Fill {
+    /// In rows along the block's sides, wall to wall, the yards behind them open.
+    Rows,
+    /// Plots filling the whole block.
+    Packed,
+}
+
+/// A style's city grain: its blocks, streets and houses.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Grain {
+    /// A block's length along the city's east and its depth (m, before the district's span
+    /// spreads them evenly).
+    pub block_m: [f64; 2],
+    pub street_m: f64,
+    /// The main streets along the district's edges.
+    pub main_m: f64,
+    /// A house's frontage on its street and its depth (m).
+    pub house_m: [f64; 2],
+    pub fill: Fill,
+    /// The most a block turns off the grid (radians), and its row's cross lanes shift along it
+    /// (m): the crooked lanes.
+    pub block_turn: f64,
+    pub block_shift_m: f64,
+    pub height_m: [f32; 2],
+    pub form: FormId,
+    pub material: MaterialId,
+    /// Whether the core's houses rise above the edge's (`CORE_RISE`).
+    pub rises: bool,
+}
+
+/// One city's baked modern footprint.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ModernCity {
+    pub name: String,
+    /// Its recorded, regional or metro anchor, as `[lat, lon]` (degrees).
+    pub at: [f64; 2],
+    pub cell_m: f64,
+    pub half: u32,
+    /// Each cell's coreness, row by row (`j × 2 half + i`, `j` south, `i` east): 0 unbuilt.
+    pub cells: Vec<u8>,
+}
+
+/// Centre (m) of grid cell `(i, j)` in a footprint grid of half-width `half`.
+pub(in crate::settlement) fn cell_centre(cell_m: f64, half: u32, i: u32, j: u32) -> (f64, f64) {
+    (
+        (f64::from(i) - f64::from(half) + 0.5) * cell_m,
+        (f64::from(j) - f64::from(half) + 0.5) * cell_m,
+    )
+}

@@ -9,7 +9,7 @@ use timefly_core::deep_time::{StopCatalog, YearCe, YearsBp};
 use timefly_core::discoveries::kinds;
 use timefly_core::landmarks::{canals, marks, standing_at, table};
 use timefly_core::packed::{self, TableBatch};
-use timefly_core::settlement::documented::historical_markers;
+use timefly_core::settlement::markers::historical_markers;
 
 fn insert(batch: &mut TableBatch, for_globe: bool) {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");

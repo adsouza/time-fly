@@ -6,7 +6,7 @@ use crate::culture::Regions;
 use crate::deep_time::YearCe;
 use crate::geo::latlon_to_geo;
 use crate::settlement::architecture::Design;
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 
 /// First calendar year CE that modern/recent-past generated cities and towns place
 /// regional worship landmarks through this module.

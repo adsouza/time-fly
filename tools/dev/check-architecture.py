@@ -487,10 +487,7 @@ LAYER_SEAMS = {
 # largest cycle of each is held at KNOT_LIMIT, or at the size listed here. The sizes only shrink:
 # when you loosen one, lower its number. Move what the new part shares into a part below both.
 KNOT_LIMIT = 5
-KNOTS = {
-    "timefly_core/settlement": 14,
-    "timefly_settlement": 16,
-}
+KNOTS = {}
 # The web worker is a small shell of its own; all it keeps and reads for itself is here.
 WORKER_SHELL = {
     # A job's progress, watched from the page, and the clock its steps are timed by.

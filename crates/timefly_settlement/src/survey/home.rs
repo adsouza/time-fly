@@ -147,6 +147,7 @@ impl Solid {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::meshes::SurveyWalls;
 
     #[test]
     fn a_building_drawn_alone_is_as_its_chunk_has_it() {

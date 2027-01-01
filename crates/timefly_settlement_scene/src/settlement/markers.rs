@@ -15,7 +15,7 @@ use timefly_core::deep_time::{CalendarYear, YearsBp};
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_START_ALTITUDE_KM};
 use timefly_core::geo::{EARTH_RADIUS_KM, geo_to_render};
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::settlement::documented::historical_markers;
+use timefly_core::settlement::markers::historical_markers;
 use timefly_core::terrain::blended_surface_m;
 use timefly_materials::settlement::{MARKER_SHADER as SHADER, MarkerMaterial};
 

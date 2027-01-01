@@ -19,7 +19,7 @@ use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::place::{near_drawn_water, open_country};
 
 use crate::prelude::*;
-use crate::survey::Survey;
+use crate::survey_types::Survey;
 use crate::tile_types::{SettlementSource, SettlementTileKey};
 use crate::wind_models::{HUB_AHEAD, LOOKS, SEA_FOOT_M, windmill};
 
@@ -53,24 +53,7 @@ const MILLS_TURN: f64 = 0.75;
 const MILLS_TURN_TODAY: f64 = 0.4;
 
 /// A turbine or a windmill on the drawn ground (region-local).
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Placed {
-    /// Its foot. One at sea has the water's level.
-    pub at: Vec3,
-    pub engine: Engine,
-    /// A turbine's hub height and rotor diameter (m).
-    pub hub_m: f32,
-    pub rotor_m: f32,
-    pub at_sea: bool,
-    /// Turned by this about y, its +X looks into the wind.
-    pub yaw: f32,
-    /// Whether a turbine's blades have red bands for aircraft to see, as the tall ones of
-    /// Germany and its neighbours do.
-    pub banded: bool,
-    /// Which of its kind's models a windmill has.
-    pub look: usize,
-    pub seed: u32,
-}
+pub use crate::survey_types::WindPlaced as Placed;
 
 impl Placed {
     /// Whether the wind turns it now, in the present day or before.

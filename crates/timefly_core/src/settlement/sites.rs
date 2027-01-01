@@ -4,6 +4,7 @@ use bevy_math::{DVec2, DVec3};
 
 use super::coverage::family_at;
 use super::dispatch::layout;
+use super::model::WET_M;
 use super::model::{Building, Layout, Path};
 use super::params::*;
 use super::styles::{style_at, style_for_culture};
@@ -15,20 +16,17 @@ use crate::geo::{RenderDir, geo_to_render, render_to_geo};
 use crate::hydrology::hydraulic_geometry;
 use crate::landuse::{LandUseSample, scarce};
 use crate::region::biome::{BiomeClass, effective_biome, vegetation_era};
-use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
+use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::grid::RegionGrid;
 use crate::region::noise::hash3;
 use crate::spatial::blended_byte;
 use crate::spatial::{LatticeCell, lattice_cells_salted, lattice_salt, seed_unit};
-use crate::terrain::{blended_height_m, blended_surface_m};
+use crate::terrain::blended_height_m;
 
 /// The seed streams of a site's decisions ([`seed_unit`]; the jitter uses 0 and 1).
 pub const STREAM_KEEP: u32 = 2;
 pub const STREAM_BUILDINGS: u32 = 3;
 pub const STREAM_LAYOUT: u32 = 4;
-
-/// A point counts as in drawn water where the drawn surface stands this far over the ground (m).
-const WET_M: f32 = 0.05;
 /// Probe rings (m) round a point for water and the coast, 16 directions each.
 const PROBE_RINGS_M: [f64; 6] = [100.0, 250.0, 500.0, 1_000.0, 1_500.0, 2_000.0];
 const PROBE_DIRECTIONS: usize = 16;
@@ -85,11 +83,7 @@ impl Ground {
     }
 }
 
-/// Whether region-local `(x, z)` lies under drawn water, and the water's level there.
-pub fn drawn_water(grid: &RegionGrid, x: f64, z: f64) -> Option<f32> {
-    let level = blended_surface_m(grid, x, z);
-    (level > blended_height_m(grid, x, z) + WET_M).then_some(level)
-}
+pub use super::model::drawn_water;
 
 /// A building needs dry ground even at the top of the swash. Keep the resting level
 /// for navigation, shore probes and landings. Outside a river ribbon the blended
@@ -484,10 +478,7 @@ pub(super) fn sea_on_both_sides(grid: &RegionGrid, x: f64, z: f64) -> bool {
     })
 }
 
-/// The great-circle distance (m) between unit vectors.
-pub fn angle_m(a: DVec3, b: DVec3) -> f64 {
-    2.0 * (0.5 * (a - b).length()).min(1.0).asin() * EARTH_RADIUS_M
-}
+pub use super::model::angle_m;
 
 /// A stable seed from a documented site's name (FNV-1a).
 fn name_seed(name: &str) -> u32 {

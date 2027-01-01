@@ -16,7 +16,7 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::Tier;
 use timefly_core::settlement::chimneys::{self, HOUSE_M2, HOUSE_TOP_M};
 use timefly_core::settlement::city::survey::{
-    MAPPED_CELL_M, MAPPED_SUPPORT_M, MappedBlocks, SurveyGround, nearby_frames, nearby_road_frames,
+    MappedBlocks, SurveyGround, nearby_frames, nearby_road_frames,
 };
 use timefly_core::settlement::coverage::family_at;
 use timefly_core::settlement::europe;
@@ -25,8 +25,6 @@ use timefly_core::settlement::styles::style_at;
 use timefly_core::terrain::{blended_water, drawn_ground_m, river_taps_near};
 
 use crate::industry::PIER_SHORE;
-use crate::meshes::SurveyWalls;
-use crate::reach::SITE_REACH_M;
 use crate::tile_types::{SettlementSource, SettlementTileKey};
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_geom::Builder;
@@ -531,18 +529,8 @@ fn covered_by_landmark<'a>(
 }
 
 // Neighboring outlines beyond the furthest generated lot may still be evidence for its block.
-const SURVEY_REACH_M: f64 = SITE_REACH_M + MAPPED_SUPPORT_M + MAPPED_CELL_M;
-
-pub fn neighbourhood(source: &SettlementSource, key: SettlementTileKey) -> (f64, f64, f64, YearCe) {
-    let rect = key.rect();
-    let mid = DVec2::from(rect.min_m) + rect.size_m / 2.;
-    let dir = source.grid.spec.frame().local_to_dir(mid.x, mid.y);
-    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    let year = source.grid.spec.snapshot.date();
-    // Circumscribe the tile plus the sites that can extend into its neighbours.
-    let dy = (rect.size_m / 2. + SURVEY_REACH_M + 80.) * std::f64::consts::SQRT_2 / 110_000.;
-    (lat, lon, dy, year)
-}
+pub(crate) use crate::survey_types::SURVEY_REACH_M;
+pub use crate::survey_types::neighbourhood;
 pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usize)> {
     let (lat, lon, dy, year) = neighbourhood(source, key);
     // Inputs are consumed from the back. Resolve OHM first, then dated
@@ -681,72 +669,7 @@ pub struct Inputs {
     pub marinas: Vec<Vec<DVec2>>,
 }
 
-#[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Survey {
-    pub streets: Arc<crate::frontages::StreetFrontages>,
-    pub ground: Arc<SurveyGround>,
-    // Today's narrow streets before the Present, which houses keep off but distant blocks don't.
-    pub lanes: Arc<SurveyGround>,
-    // Reserve these for vegetation and generated lots, without displacing mapped skylines.
-    pub generated_only: Arc<SurveyGround>,
-    // Reserve these for generated lots and roads only: ground that keeps its trees (a mapped
-    // cemetery, `Surface::Graves`). Not a vegetation reservation ([`Self::reservations`]):
-    // in `generated_only`, Green-Wood stood treeless (round 3 renders, 2026-12-18).
-    pub planted_only: Arc<SurveyGround>,
-    /// The turbines and windmills that stand in the tile ([`crate::wind`]).
-    pub wind: Vec<crate::wind::Placed>,
-    /// The pylons that stand in the tile, with their wires ([`crate::power`]).
-    pub power: Vec<crate::power::Placed>,
-    /// The ground of the tile under wires, where no tree grows.
-    pub under_lines: Vec<timefly_core::settlement::field::Round>,
-    /// The strips under the wires, where no made-up house stands but a road may pass, until the
-    /// tile is laid out.
-    pub wayleaves: Arc<SurveyGround>,
-    /// The windmills' ground, until the mapped buildings are placed: one there is the mill.
-    pub mills: Arc<SurveyGround>,
-    // The mapped footways, tracks and steps alone (also reserved above), which a mapped
-    // playground's play area keeps off (Governors Island bug shot, 2026-12-18: a footpath ran
-    // corner to corner through one, under its play tower).
-    pub paths: Arc<SurveyGround>,
-    // Temporary column clearance index, released before streaming meshes.
-    pub freeway_levels: Arc<SurveyGround<f32>>,
-    /// Retained copy of elevated road levels (`-lift`) for vertical building-viaduct checks;
-    /// cleared in `TileJob::finish()` once modern buildings have been seated.
-    pub viaduct_levels: Arc<SurveyGround<f32>>,
-    // The road surfaces that raised roads' walls and edge lines keep off, released before streaming meshes.
-    pub carriageways: Arc<Vec<crate::roads::openings::Carriageway>>,
-    /// The named streets' crossings and the places for signs over highways, until the signs
-    /// go up ([`crate::street_signs`]).
-    pub crossings: Vec<crate::street_signs::corners::Crossing>,
-    pub highway_spots: Vec<crate::street_signs::highways::Spot>,
-    /// The highways and slip roads drawn, for the trucks.
-    pub highways: Arc<Vec<timefly_core::transport::trucks::Stretch>>,
-    /// The sides of streets with room for trees, until they are planted
-    /// ([`crate::street_trees`]).
-    pub tree_rows: Vec<crate::street_trees::Row>,
-    /// The streets that carts drive, where the year had any ([`crate::roads::ways`]).
-    pub ways: Arc<Vec<timefly_core::transport::buses::laid::Way>>,
-    /// Where people ride bicycles: today's cycle lanes, tracks and paths, near the fly.
-    pub rides: Arc<Vec<timefly_core::transport::bikes::Lane>>,
-    /// Sidewalk stretches where kids ride kick scooters in both directions.
-    pub sidewalks: Arc<Vec<timefly_core::transport::scooters::Walk>>,
-    pub blocks: Arc<MappedBlocks>,
-    pub factory_zones: crate::industry::FactoryZones,
-    pub decks: Arc<SurveyGround>,
-    // Pier deck top elevations (m) for suppressing ground footpaths and seating pier roads.
-    pub pier_decks: Arc<SurveyGround<f32>>,
-    // Only the rendered land triangles, never the deck or its bounding box.
-    pub shore: Arc<SurveyGround<f32>>,
-    pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
-    pub chunks: Arc<CellMap<(i32, i32), Chunk>>,
-    pub detail: crate::reach::TileDetail,
-    pub roofs: Arc<crate::mapped_roofs::RoofPages>,
-    /// The golf courses' strokes whose middles lie in the tile, for the ground's paint.
-    pub golf: Arc<Vec<timefly_core::settlement::city::golf::Stroke>>,
-    painted_blocks: timefly_core::settlement::city::survey::MappedCoverage,
-    /// The roofs whose ground is paved however thinly they stand ([`Self::pave_round`]).
-    paved_blocks: timefly_core::settlement::city::survey::MappedCoverage,
-}
+pub use crate::survey_types::Survey;
 
 impl Survey {
     /// Lays a street detail piece into the chunk under it.
@@ -876,49 +799,8 @@ impl Survey {
     }
 }
 
-#[derive(Clone, Default, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Chunk {
-    pub buildings: Vec<Solid>,
-    pub surfaces: Vec<crate::industry::Surface>,
-    pub roads: Vec<crate::roads::Strip>,
-    pub freeways: Vec<crate::roads::freeway::Span>,
-    /// The present-day streets' close detail ([`crate::street_detail`]).
-    pub street: Vec<crate::street_detail::Piece>,
-    /// The small craft of the marinas ([`crate::marina`]).
-    pub boats: Vec<crate::marina::Moored>,
-}
-
-/// A mapped building's windowed walls: the seed they vary by, their material, and the kit whose
-/// town houses they belong with (`None`: the metro's modern facades).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-struct Facade {
-    seed: u32,
-    material: u16,
-    kit: Option<timefly_core::settlement::KitId>,
-}
-
-/// The windowed walls of a chunk's mapped buildings, by the kit that draws them ([`Facade`]).
-pub type Facades = HashMap<Option<timefly_core::settlement::KitId>, SurveyWalls>;
-
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Solid {
-    rings: Vec<Vec<DVec2>>,
-    triangles: Vec<[usize; 3]>,
-    base: f32,
-    top: f32,
-    ground_m: f32,
-    foundation_m: f32,
-    form: u8,
-    point: bool,
-    roof_shape: u8,
-    roof_rise: f32,
-    /// Its sloping roof round any outline, before every other roof.
-    attic: Option<attic::Attic>,
-    facade: Option<Facade>,
-    wall: [u8; 3],
-    roof: [u8; 3],
-    chimney: Option<crate::chimneys::Mapped>,
-}
+pub(crate) use crate::survey_types::Facade;
+pub use crate::survey_types::{Chunk, Facades, Solid};
 
 impl Solid {
     /// Outer ground-level ring, ground height (m), and top height (m) for walls eligible to host
@@ -1544,13 +1426,7 @@ impl Outline {
     }
 }
 
-/// Whether `p` lies in a city of canals ([`timefly_core::settlement::city::venice`]).
-pub fn in_canal_city(source: &SettlementSource, p: DVec2) -> bool {
-    let spec = &source.grid.spec;
-    let geo = render_to_geo(spec.frame().basis().local_to_dir(p.x, p.y));
-    let (lat, lon) = geo_to_latlon(geo);
-    timefly_core::settlement::city::venice::on_foot(lat, lon, spec.snapshot.date())
-}
+pub use crate::survey_types::in_canal_city;
 
 impl<'a> Batch<'a> {
     fn new(source: &'a SettlementSource, key: SettlementTileKey, layer: Layer) -> Self {
@@ -1986,7 +1862,7 @@ fn wall_colour(
     }
 }
 
-pub const CHUNK_M: f64 = 400.;
+pub use crate::survey_types::CHUNK_M;
 pub const MESH_RANGE_M: f64 = 3200.;
 /// `surface` under `tint`, as the shader multiplies them (in linear light), in sRGB.
 fn tinted(surface: crate::textures::Surface, tint: [f32; 3]) -> [u8; 3] {

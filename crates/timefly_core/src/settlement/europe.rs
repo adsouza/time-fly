@@ -27,8 +27,8 @@
 //! follows the block's own, so that the block's distant form ([`Layout::masses`]) keeps the
 //! colour and the roof of the houses it stands in for.
 
-use super::city::Grain;
 use super::model::Design;
+use super::model::Grain;
 use super::model::seed_unit_at;
 use super::model::{
     Building, FORM_HOUSE, FORM_SHELTER, FormId, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT,

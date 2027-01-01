@@ -8,8 +8,8 @@ use timefly_wording::street_signs::{Mount, StreetSigns, yonder_cell};
 use super::names::Names;
 use super::walls::{WallEnd, WallEnds};
 use super::{Plate, Stand, StreetSign, dice};
-use crate::street_detail::Piece;
 use crate::street_kit::{Arm, Ground, Junction, Kerbs, Street, corners, yaw};
+use crate::survey_types::Piece;
 
 /// Half the width (m) of the narrowest street with a name: service lanes have none.
 const NARROWEST_M: f64 = 2.5;
@@ -26,22 +26,7 @@ const YONDER_EVERY: u64 = 7;
 const SALT_CORNER: u64 = 0x5167_0001;
 const SALT_YONDER: u64 = 0x5167_0002;
 
-/// A street leaving a crossing: its direction, half its width (m) and its name's cell.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Way {
-    pub dir: DVec2,
-    pub half: f64,
-    pub cell: u8,
-}
-
-/// The corner between two streets of a crossing: where their kerbs meet, and the way from the
-/// middle of the crossing to it.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Corner {
-    pub kerb: DVec2,
-    pub out: DVec2,
-    pub ways: [Way; 2],
-}
+pub use crate::survey_types::{Corner, Crossing, Way};
 
 impl Corner {
     /// The way from the corner to the middle of its street `i`.
@@ -49,13 +34,6 @@ impl Corner {
         let dir = self.ways[i].dir;
         (dir * self.out.dot(dir) - self.out).normalize_or(-self.out)
     }
-}
-
-/// A crossing of named streets.
-#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Crossing {
-    pub at: DVec2,
-    pub corners: Vec<Corner>,
 }
 
 /// The crossings of the mapped `streets` at the `junctions` that lie `inside` the tile.

@@ -92,8 +92,10 @@ mod tests {
     fn laid(source: &SettlementSource, detail: TileDetail) -> Vec<Survey> {
         [(-1, -1), (0, -1), (-1, 0), (0, 0)]
             .map(|(ix, iz)| {
-                let mut survey = Survey::default();
-                survey.detail = detail;
+                let mut survey = Survey {
+                    detail,
+                    ..Default::default()
+                };
                 lay(source, SettlementTileKey { ix, iz }, &mut survey);
                 survey
             })

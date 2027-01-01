@@ -308,7 +308,7 @@ fn spots(site: &Site, age: YearsBp, out: &Layout) -> Vec<[f64; 2]> {
                         .filter(|(_, f)| f.from <= year && year < f.until)
                         .map(move |(k, _)| around([x, z], EDGE_SHARE * radius, turn, k))
                 })
-                .filter(|&p| super::city::on_ground(d, p))
+                .filter(|&p| super::model::on_square(d.turn, d.cell_m, p))
                 .collect()
         }
         _ => Vec::new(),

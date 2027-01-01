@@ -15,7 +15,7 @@
 use super::super::layout::{Building, FORM_HOUSE, OrientedRect};
 use crate::deep_time::CalendarYear;
 use crate::region::noise::hash3;
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 
 /// The first year a well surveyed block's gaps stay open: from here on the ground between its
 /// mapped buildings is as often a housing estate's lawn (Stuyvesant Town, 1947) or a car park.

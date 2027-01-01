@@ -22,7 +22,7 @@ use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::seed_unit_at;
 use timefly_core::settlement::{Building, Site, SiteCarry, SiteOrigin};
 
-use crate::frontages::StreetFrontages;
+use crate::survey_types::StreetFrontages;
 
 /// How far (m) a house stands back from a street without a pavement.
 const DOORSTEP_M: f64 = 0.8;
@@ -459,7 +459,7 @@ impl StreetFronts {
 mod tests {
     use super::*;
     use crate::frontages::StreetFit;
-    use crate::survey::Survey;
+    use crate::survey_types::Survey;
     use std::f64::consts::FRAC_PI_2;
     use std::sync::Arc;
     use timefly_core::deep_time::CalendarYear;

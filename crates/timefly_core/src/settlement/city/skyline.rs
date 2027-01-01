@@ -62,7 +62,7 @@ use crate::settlement::layout::{
     MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, MATERIAL_STONE,
     MaterialId, OrientedRect,
 };
-use crate::settlement::sites::seed_unit_at;
+use crate::settlement::model::seed_unit_at;
 use crate::settlement::{Kits, Setting, Site, SiteOrigin, Style, Tier};
 use crate::spatial::TileRect;
 use crate::table_read::{Fault, ReadError};

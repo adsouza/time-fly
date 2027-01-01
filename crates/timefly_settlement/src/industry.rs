@@ -5,7 +5,6 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::maritime::harbours::{Shore, WaterAt, drawn_water_depth, mapped_shore};
 use timefly_core::settlement::Building;
 use timefly_core::settlement::architecture::Design;
-use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::layout::{
     FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, MATERIAL_BAKED_BRICK,
 };
@@ -16,7 +15,7 @@ use timefly_core::terrain::{blended_surface_m, blended_water, drawn_ground_m};
 use crate::quays::{self, DECK_M};
 use crate::reach::SHORE_HEIGHT_M;
 use crate::reach::SITE_REACH_M;
-use crate::survey::{CHUNK_M, Survey, in_canal_city};
+use crate::survey_types::{CHUNK_M, Survey, in_canal_city};
 use crate::tile_types::{Band, SettlementSource, SettlementTileKey};
 use timefly_geom::Builder;
 
@@ -52,11 +51,7 @@ fn shore_face(
     }
 }
 
-#[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct FactoryZones {
-    pub area: Arc<SurveyGround>,
-    boundary: Arc<SurveyGround>,
-}
+pub use crate::survey_types::FactoryZones;
 
 impl FactoryZones {
     /// Drops the parcel-boundary index once building placement has finished.
@@ -110,12 +105,7 @@ impl FactoryZones {
     }
 }
 
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Surface {
-    face: [Vec3; 3],
-    // Surveyed banks use the region terrain material.
-    colour: Option<[u8; 3]>,
-}
+pub use crate::survey_types::Surface;
 
 impl Surface {
     pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>, shore: &mut Builder) {

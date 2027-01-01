@@ -24,7 +24,7 @@ use super::street_bins::Around;
 use super::{Piece, turn, yaw};
 use crate::street_signs::seat::by_square;
 use crate::street_trees::{Footing, dry_and_clear, footing_y};
-use crate::survey::Survey;
+use crate::survey_types::Survey;
 use crate::tile_types::SettlementSource;
 
 /// A hydrant stands at most one to a square of this side (m): New York has some 109,000 on its
@@ -40,15 +40,7 @@ const APART_M: f64 = 25.0;
 const SALT_HAS: u32 = 0xF19E_0001;
 const SALT_TOP: u32 = 0xF19E_0002;
 
-/// A hydrant with its foot at `at`, its front toward `facing` (yaw).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Hydrant {
-    pub at: Vec3,
-    pub facing: f32,
-    pub design: HydrantDesign,
-    pub body: HydrantPaint,
-    pub top: HydrantPaint,
-}
+pub use crate::survey_types::Hydrant;
 
 /// A place for one: its foot, the way off the carriageway there, and what it stands on.
 #[derive(Copy, Clone)]

@@ -28,17 +28,7 @@ pub const MIDDLE_EPOCH_FROM_CE: YearCe = YearCe(1983.0);
 /// From this year (CE) the 2020 epoch stands; before it, the 1990 one.
 pub const LATER_EPOCH_FROM_CE: YearCe = YearCe(2005.0);
 
-/// One city's baked modern footprint.
-#[derive(Clone, Debug, PartialEq)]
-pub struct ModernCity {
-    pub name: String,
-    /// Its recorded, regional or metro anchor, as `[lat, lon]` (degrees).
-    pub at: [f64; 2],
-    pub cell_m: f64,
-    pub half: u32,
-    /// Each cell's coreness, row by row (`j × 2 half + i`, `j` south, `i` east): 0 unbuilt.
-    pub cells: Vec<u8>,
-}
+pub use crate::settlement::model::ModernCity;
 
 /// A baked epoch: its year and its cities.
 #[derive(Clone, Debug, PartialEq)]
