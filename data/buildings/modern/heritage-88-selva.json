@@ -1,0 +1,10 @@
+[{"id": "velho-airao", "center": [-1.94, -61.3531], "half_width_m": 5000, "sheds": true, "models": ["velho-airao"]},
+ {"id": "voltzberg", "center": [4.6775, -56.1842], "half_width_m": 5000, "sheds": true, "models": ["voltzberg"], "bare": true},
+ {"id": "chiribiquete", "center": [0.5253, -72.7972], "half_width_m": 5000, "sheds": true, "models": ["chiribiquete"], "bare": true},
+ {"id": "arcoiris-falls", "center": [-13.7804, -60.9456], "half_width_m": 5000, "sheds": true, "models": ["arcoiris-falls"]},
+ {"id": "pantanal-park", "center": [-17.84, -57.55], "half_width_m": 5000, "sheds": true, "models": ["pantanal-jabiru"]},
+ {"id": "emas", "center": [-18.1229, -52.9089], "half_width_m": 5000, "sheds": true, "models": ["emas-mounds"], "bare": true},
+ {"id": "barra-velha", "center": [-16.87, -39.15], "half_width_m": 5000, "sheds": true, "models": ["barra-velha"]},
+ {"id": "superagui", "center": [-25.4545, -48.2405], "half_width_m": 5000, "sheds": true, "models": ["superagui"]},
+ {"id": "alerzal", "center": [-42.6, -71.87], "half_width_m": 5000, "sheds": true, "models": ["alerce-abuelo"], "bare": true},
+ {"id": "casa-del-arbol", "center": [-1.4187, -78.4264], "half_width_m": 5000, "sheds": true, "models": ["casa-del-arbol"]}]

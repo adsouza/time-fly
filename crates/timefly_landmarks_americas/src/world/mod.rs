@@ -30,6 +30,7 @@ mod maya;
 mod mexico;
 mod plata;
 mod rockies;
+mod selva;
 mod spray;
 mod virreinal;
 
@@ -52,6 +53,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| boreal::build(s, id))
         .or_else(|| spray::build(s, id))
         .or_else(|| corals::build(s, id))
+        .or_else(|| selva::build(s, id))
         .or_else(|| rockies::build(s, id))
         .or_else(|| hollows::build(s, id))
         .or_else(|| fossils::build(s, id))

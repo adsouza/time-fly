@@ -36554,17 +36554,173 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-velho-airao": {
+      "first_pack": 5123,
+      "packs": 1,
+      "buildings": 9,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 9,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-voltzberg": {
+      "first_pack": 5124,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-chiribiquete": {
+      "first_pack": 5124,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-arcoiris-falls": {
+      "first_pack": 5124,
+      "packs": 1,
+      "buildings": 2,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-pantanal-park": {
+      "first_pack": 5125,
+      "packs": 1,
+      "buildings": 21,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 21,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-emas": {
+      "first_pack": 5126,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-barra-velha": {
+      "first_pack": 5126,
+      "packs": 1,
+      "buildings": 1050,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1050,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-superagui": {
+      "first_pack": 5127,
+      "packs": 1,
+      "buildings": 358,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 358,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-alerzal": {
+      "first_pack": 5128,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-casa-del-arbol": {
+      "first_pack": 5128,
+      "packs": 1,
+      "buildings": 7484,
+      "heights": {
+        "reported": 28,
+        "floors": 15,
+        "open_buildings_2023": 7371,
+        "ghsl_2018": 85,
+        "default": 13
+      },
+      "street_fits": {
+        "large": 68,
+        "conflicts": 11,
+        "fitted": 9,
+        "wings": 37
+      }
     }
   },
-  "buildings": 64047359,
-  "records": 65114469,
-  "bytes": 563208236,
+  "buildings": 64056283,
+  "records": 65123421,
+  "bytes": 563288073,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 368066,
-    "conflicts": 129789,
-    "fitted": 98618,
-    "wings": 460706
+    "large": 368134,
+    "conflicts": 129800,
+    "fitted": 98627,
+    "wings": 460743
   }
 }
