@@ -4453,6 +4453,22 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The east and south walls are bare brown brick at first and dark paint from 1993. The year of the paint is a guess.
 * The open ground east of the building is drawn as a paved yard for filming, behind a railing. The game doesn't draw the car park that it also was.
 
+### City Hall and Nathan Phillips Square, Toronto (ranks 503 and 2187)
+
+* City Hall: the old entry was two blank curved walls and a drum, 25 m too far south. The outlines are OpenStreetMap's, and the towers' heights are the published ones. The heights of the podium, the chamber, the ramp, the raised walks, the arches and the stage are measured on photographs, and may be a metre off.
+* City Hall: the map counts 27 and 20 floors, the podium's among them. The towers are drawn with 24 and 18 bands of windows over the podium, with a blank floor of machines in each at about 41 m, as in photographs.
+* City Hall: the glazed walks from the chamber to the towers are of 1997 to 1998. They come with the stage of 2010, as no stop of the game lies between. Before that year the podium's roof is bare paving. The order of colours in the roof garden is made up.
+* City Hall can't be entered.
+* The Toronto Sign stood 13 m too far north, in the open square. It now stands at the pool's north edge, where the map has it.
+* The square's pool is always water. In winter the real one is a rink, but the game has no seasons. The fountains in the paving aren't drawn.
+* The garage under the square, its ramps and its stairs aren't drawn, by the game's rule on private cars.
+* The Archer is a likeness in simple round pieces, after Tate's description of the working model and the published size. Which way it faces is a guess.
+* The skate pavilion before 2016 is a plain box on the same spot, a guess. The pavilion, the stage and the new Peace Garden were finished one by one from 2012 to 2016. They come together with the stage of 2016.
+* The Peace Garden of 1984: its place in the middle of the square, its beds and its trees are judged from one photograph by night. The cube with its ruined corner, and the flame beside it, follow photographs of the garden of 2016, where the same cube stands.
+* Churchill's statue and the other memorials aren't drawn. Nor is the piece of the Berlin Wall at the middle arch.
+* The Spirit Garden of 2024 is by living artists. The turtle, the canoe and the three brass sheets are plain shapes that mark where the works stand, not copies, and none of the artwork on them is drawn. The lodge can't be entered.
+* The trees in the square and along its west side stand about where the map has them. Those of the years before 2016 are made up.
+
 ### The two Tates and the White Tower, London (ranks 412, 2175 and 417)
 
 * Tate Modern: the old entry stood 45 m too far north, and had the extension of 2016 from the year 2000. The outline, the chimney and the extension follow OpenStreetMap. The walls' height, the windows and the extension's folds are estimates.

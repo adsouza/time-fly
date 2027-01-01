@@ -1229,23 +1229,39 @@ impl Drawn<'_> {
         clamp_coarse_clearance(h, coarse(4), coarse(5))
     }
 
-    /// Whether the strip at `mid` is left out: a ground road under a raised surface away from
+    /// Whether `p` stands on a landmark that draws its own bridges and stairs.
+    fn on_building(&self, p: DVec2) -> bool {
+        self.source.works.landmarks().any(|l| {
+            // The ways on a roof end at its edge, and its bridges run on beside it.
+            l.contains(p, 0.)
+                && !super::is_bridge_landmark(l)
+                && l.entry.id != timefly_core::landmarks::roof_park::PARK
+        })
+    }
+
+    /// Whether the strip `u`–`v` is left out: a ground road under a raised surface away from
     /// the shore, a ground footpath across a raised pier deck, a raised road along a landmark's
-    /// deck, or any street in a mine's yard.
+    /// deck, a bridge on a building landmark with the path that climbs to it, or any street in a
+    /// mine's yard.
     fn skipped(
         &self,
         shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
         pier_decks: &timefly_core::settlement::city::survey::SurveyGround<f32>,
-        mid: DVec2,
+        [u, v]: [DVec2; 2],
     ) -> bool {
+        let mid = (u + v) * 0.5;
         let lift = self.rise(mid);
-        let on_building_landmark = self.edge.crossing == 1
-            && self.source.works.landmarks().any(|p| {
-                // The ways on a roof end at its edge, and its bridges run on beside it.
-                p.contains(mid, 0.)
-                    && !super::is_bridge_landmark(p)
-                    && p.entry.id != timefly_core::landmarks::roof_park::PARK
-            });
+        let on_building_landmark = match self.edge.crossing {
+            1 => self.on_building(mid),
+            // The climb to such a bridge goes with it, or it ends in the air.
+            0 => {
+                self.edge.path && self.raised(u, v) && self.on_building(mid) && {
+                    let [a, b] = self.lifts;
+                    self.on_building(if a > b { self.edge.a } else { self.edge.b })
+                }
+            }
+            _ => false,
+        };
         let path_on_pier =
             self.edge.path && self.edge.crossing == 0 && pier_decks.near(mid.x, mid.y, 0.);
         path_on_pier
@@ -1263,7 +1279,7 @@ impl Drawn<'_> {
     /// the region grid's 32 m lines more than 3 m up) or a ground strip.
     fn step(&self, survey: &mut Survey, u: DVec2, v: DVec2) {
         let mid = (u + v) * 0.5;
-        if self.skipped(&survey.shore, &survey.pier_decks, mid) {
+        if self.skipped(&survey.shore, &survey.pier_decks, [u, v]) {
             return;
         }
         let [a0, a1] = self.section(&survey.shore, &survey.pier_decks, u);
@@ -1967,6 +1983,51 @@ fn detached_all_wet_pier_fragment_is_dropped_and_multi_segment_pier_stays_flat()
         survey2.chunks.values().all(|c| c.freeways.is_empty()),
         "multi-segment T-shaped waterfront pier must stay at quay height, not lifted as a bridge"
     );
+}
+
+/// The mapped path up to City Hall's ramp, which the model draws, stood in the square as a brick
+/// ramp to nowhere (render, 2026-12-31). A path on the flat there is still laid.
+#[test]
+fn no_path_climbs_to_a_landmarks_own_bridge() {
+    let source = crate::test_support::flat_source_at(43.652459, -79.383772, 90.);
+    let square = (source.works.landmarks())
+        .find(|p| p.entry.id == "toronto-nathan-phillips-square")
+        .unwrap();
+    let way: Road = serde_json::from_str("[1,1900,2027,2,1,0,0,0,[[0,0],[20000,0]]]").unwrap();
+    let way = Road { path: 1, ..way };
+    let drawn = |points: [DVec2; 3]| {
+        let mut net = Network::default();
+        let rim = DVec2::splat(200.);
+        for (k, ends) in points.windows(2).enumerate() {
+            let crossing = k as u8;
+            net.add(
+                [ends[0], ends[1]],
+                &Road {
+                    crossing,
+                    ..way.clone()
+                },
+                [144, 142, 136],
+                [square.centre - rim, square.centre + rim],
+                Clearance::default(),
+                None,
+            );
+        }
+        let mut survey = Survey::default();
+        let key = SettlementTileKey::containing(points[1]);
+        while net.pending() {
+            net.step(&source, key, &mut survey);
+        }
+        let chunks = || survey.chunks.values();
+        (
+            chunks().map(|c| c.roads.len()).sum::<usize>(),
+            chunks().map(|c| c.freeways.len()).sum::<usize>(),
+        )
+    };
+    let inside = [-60., -10., 20.].map(|x| square.point(x, 0.));
+    let (flat, raised) = drawn(inside);
+    assert!(flat > 0 && raised == 0, "{flat} {raised}");
+    let outside = [-60., -10., 20.].map(|x| square.point(x, 120.));
+    assert!(drawn(outside).1 > 0);
 }
 
 /// A footbridge that ends at an escalator's foot comes down to it: Hong Kong's walkways hung

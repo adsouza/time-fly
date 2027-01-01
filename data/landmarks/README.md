@@ -1870,6 +1870,13 @@ Methodists' terracotta offices of 1913, a television station from 1987. From 199
 east wall. The truck's front wheels turn and its beacons flash by the clock: they are `Whirl`s
 ([`whirls.rs`](../../crates/timefly_landmarks_kit/src/whirls.rs)), which any model may hang on itself.
 
+**City Hall (rank 503) and Nathan Phillips Square (rank 2187)** (owner's request, 2026-12-31) are in `city_hall/` there.
+Both are drawn on one plan, and each entry takes its half of it, so the square's ramp meets the podium's roof. Their
+pads and the Toronto Sign's share one height (`height_m`) for the same reason: change all three together. The roof
+garden comes in 2010. The square begins with its pool, arches and raised walks. Moore's Archer comes in 1966, the Peace
+Garden in 1984. In 2016 the garden moves to the west side and the stage and the new skate pavilion stand. The Spirit
+Garden comes in 2024.
+
 An entry clears mapped houses only from the spots where its models stand (`spots_m`), so the streets, trees and houses
 between them stay.
 
