@@ -4,6 +4,7 @@ data/hydrology/surveyed_reaches.json, after the others."""
 import json, math, sys
 
 import numpy as np
+from shapely.geometry import LineString
 
 from more import ROWS, follow, along
 from frame import Patch
@@ -36,9 +37,15 @@ def off(line, p, at):
 
 @traced
 def mapped(row, p):
-    """The mapped lines a falls' river may follow: only those called `river`, where a side stream runs further."""
-    return [g for g, q in p.feats() if g.geom_type == "LineString" and q["class"] in ("river", "stream")
-            and row.get("river", q["name"]) == q["name"]]
+    """The mapped lines a falls' river may follow: only those called `river`, where a side stream runs further, with
+    one drawn through `head` to their start, where a lake above the falls has no line."""
+    lines = [g for g, q in p.feats() if g.geom_type == "LineString" and q["class"] in ("river", "stream")
+             and row.get("river", q["name"]) == q["name"]]
+    if "head" in row:
+        at = np.column_stack(p.uv(*np.array(row["head"])[:, ::-1].T))
+        ends = [np.array(g.coords)[0, :2] for g in lines]
+        lines.append(LineString([*at, min(ends, key=lambda e: np.hypot(*(e - at[-1])))]))
+    return lines
 
 
 @traced
