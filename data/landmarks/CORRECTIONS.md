@@ -5581,6 +5581,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1200 BCE, where each bird is; the year; at 1118, that he stopped just here; the tents; he was taken ill in Egypt and died at El-Arish; at 1985, the shed and the heaps of salt.
 
+### Cave of Swimmers (rank 2557)
+
+* Guesses and notes: at 7000 BCE, the lake's place and size; whether they're swimming at all is argued about; the year; at 3000 BCE, when the lake went; the year; at 1933, the tents; the cliff's height; the miles; that people said don't be silly.
+
+### Regenfeld, Great Sand Sea (rank 2558)
+
+* Guesses and notes: at 1874, the place, which is only roughly known; the dunes' shapes; the tents and camels; what it's done since; at 1924, the place; who was there; how the stones looked; at 2000, the year it went.
+
+### An-Nakhl Fortress (rank 2559)
+
+* Guesses and notes: at 1516, the towers' shape, the rooms, and where the water was; the year is about when it was built; at 1917, the year; how much is left; the white house; what the other army wanted.
+
+### Monastery of Saint Anthony (rank 2560)
+
+* Guesses and notes: at 1300, the plan, which is squarer than it is; the year; the monks were here long before the wall; at 1500, how much was spoiled; the number of palms; who's in the basket; at 2002, the gate's towers; the seven hundred years.
+
+### Monastery of Saint Bishoi (rank 2561)
+
+* Guesses and notes: at 900 CE, the plan; the number of cells; the year; at 1980, the gate towers; the sandwiches; the taste.
+
+### Temple of Seti I, Abydos (rank 2562)
+
+* Guesses and notes: at 1280 BCE, the courts and the gate, which are drawn smaller than they were; the colours; the year; at 1956, the palms, the visitor, and how much of the courts is left; the year.
+
+### Temple of Horus, Edfu (rank 2563)
+
+* Guesses and notes: at 57 BCE, the flags' colours; the boat; the falcon's wife lived at Dendera; at 1700, where each house stood; the year; the spoon; at 1860, how long the digging took.
+
+### Temple of Kom Ombo (rank 2564)
+
+* Guesses and notes: at 100 BCE, the front gate and the steps; the year; at 1800, which columns stood; the year; at 1893, how much was put back then; the eyes and the feet.
+
+### Tomb of Petosiris, Tuna el-Gebel (rank 2565)
+
+* Guesses and notes: at 300 BCE, the colours and the paving; the ibises outside; the year; at 1919, where the other tombs are; the tent; the year.
+
+### Roda Nilometer (rank 2566)
+
+* Guesses and notes: at 861 CE, the palms; how the water got in isn't drawn; the stairs are drawn simpler than they are; at 1900, the roof's year and its shape; the dam came later, in 1970.
+
+### Waterwheels of Fayoum (rank 2567)
+
+* Guesses and notes: at 250 BCE, how many wheels stood just here; the trough, the cow and the year; at 1900, the walls; how often they're tarred; everybody waking up; the year.
+
+### Amasyali House, Rosetta (rank 2568)
+
+* Guesses and notes: at 1808, the houses next door, the windows' number, and the sacks; the year is about right; at 1985, the year; which house is missing; the wall.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

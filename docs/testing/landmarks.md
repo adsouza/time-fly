@@ -1455,6 +1455,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2554 | Ras Mohammed, 27.729, 34.247 | From 3000 BCE: a green creek with small trees standing in it. From 1971: a crack in the sand with water at the bottom. |
 | 2555 | Widan el-Faras, 29.6522, 30.6268 | From 2500 BCE: two black hills, and a stone road with a block on a sledge. From 2100 BCE: the road with stones missing. |
 | 2556 | Zaranik, Lake Bardawil, 31.1265, 33.479 | From 1200 BCE: pink birds in a lagoon and small brown ones on the sand. From 1118: striped tents and a table with fish. From 1985: a wooden shed and heaps of salt. |
+| 2557 | Cave of Swimmers, 23.5947, 25.2335 | From 7000 BCE: a hollow under a cliff with small red swimmers on its wall, a lake and giraffes. From 3000 BCE: the same with no lake. From 1933: two tents in front. |
+| 2558 | Regenfeld, Great Sand Sea, 25.1861, 28.09 | From 1874: wet dunes with puddles, tents and camels. From 1924: a heap of stones on a dune, and three people with a bottle. From 2000: only the dunes. |
+| 2559 | An-Nakhl Fortress, 29.91192, 33.74604 | From 1516: a square fort with towers, three pools, and a line of camels. From 1917: low broken walls and dry pools. |
+| 2560 | Monastery of Saint Anthony, 28.9245, 32.3505 | From 1300: a long wall with no door, a tower, domes and a palm garden under a mountain. From 1500: a man going up the wall in a basket. From 2002: a gate with two towers. |
+| 2561 | Monastery of Saint Bishoi, 30.31903, 30.36006 | From 900 CE: a walled yard with a tower you enter by a bridge, and a domed church. From 1980: two tall gate towers and a crowd. |
+| 2562 | Temple of Seti I, Abydos, 26.1848, 31.919 | From 1280 BCE: a white temple with a gate, and a stone room standing in water behind it. From 1956: the temple without its gate, browner. |
+| 2563 | Temple of Horus, Edfu, 24.9778, 32.8735 | From 57 BCE: a very tall gate with four flags, and people carrying a golden boat. From 1700: sand up to the roof, with mud houses on it. From 1860: the sand gone. |
+| 2564 | Temple of Kom Ombo, 24.45215, 32.9284 | From 100 BCE: a temple with two doors by the river, and crocodiles. From 1800: a few columns and low walls. From 1893: the front half put back. |
+| 2565 | Tomb of Petosiris, Tuna el-Gebel, 27.738, 30.7044 | From 300 BCE: a small temple front and a stone path with white birds. From 1919: other tombs round it, and a tent. |
+| 2566 | Roda Nilometer, 30.00693, 31.225 | From 861 CE: a square pit with a marked column in water. From 1900: a pointed roof over it. |
+| 2567 | Waterwheels of Fayoum, 29.3085, 30.84 | From 250 BCE: four wooden wheels in a canal with palms. From 1900: the same, black with tar. |
+| 2568 | Amasyali House, Rosetta, 31.40364, 30.41968 | From 1808: three tall striped brick houses with wooden windows. From 1985: two of them. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

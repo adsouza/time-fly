@@ -252166,6 +252166,804 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cave-of-swimmers",
+      "outside_city": true,
+      "rank": 2557,
+      "group": "cave-of-swimmers",
+      "name": "Cave of Swimmers",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        23.5947,
+        25.2335
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          210,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -7000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cave-of-swimmers",
+            "phase": "swim"
+          },
+          "caption": "somebody's painted some people swimming. You do it lying down, with your arms out. The lake's just there, so you can go and check",
+          "top_m": 37.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_Swimmers (Almásy in October 1933, the painted swimmers, the giraffes and hippos, and the damage)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the lake's place and size; whether they're swimming at all is argued about; the year"
+          ]
+        },
+        {
+          "from": -3000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cave-of-swimmers",
+            "phase": "dry"
+          },
+          "caption": "the lake's gone. The swimmers haven't stopped. Nobody's been in to say",
+          "top_m": 37.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_Swimmers (Almásy in October 1933, the painted swimmers, the giraffes and hippos, and the damage)",
+            "Builder's estimates: when the lake went; the year"
+          ]
+        },
+        {
+          "from": 1933,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cave-of-swimmers",
+            "phase": "found"
+          },
+          "caption": "a Hungarian's come in a car, looking for somewhere else, and found them. He said there must have been a lake, and everyone said don't be silly. He'd come across four hundred miles of sand, and he was quite sure about the lake",
+          "top_m": 37.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_Swimmers (Almásy in October 1933, the painted swimmers, the giraffes and hippos, and the damage)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the tents; the cliff's height; the miles; that people said don't be silly"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regenfeld",
+      "outside_city": true,
+      "rank": 2558,
+      "group": "regenfeld",
+      "name": "Regenfeld, Great Sand Sea",
+      "category": "Natural landmarks",
+      "anchor": [
+        25.1861,
+        28.09
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          266,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1874,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "regenfeld",
+            "phase": "rain"
+          },
+          "caption": "it's the driest place there is, and it's rained on them for two days. They've named it Rainfield. It hasn't done it since, and it's stuck with the name",
+          "top_m": 15.9,
+          "sources": [
+            "https://de.wikivoyage.org/wiki/Regenfeld (Rohlfs's camp, the rain of 2 to 4 February 1874 and its 16 mm, the letter in the bottle, the stone pyramid, Ball in 1924, and that it's gone)",
+            "Builder's estimates: the place, which is only roughly known; the dunes' shapes; the tents and camels; what it's done since"
+          ]
+        },
+        {
+          "from": 1924,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "regenfeld",
+            "phase": "bottle"
+          },
+          "caption": "they left a note in a bottle, under some stones, for the next person. The next person was fifty years. He read it, and he wrote another one, and he put it back",
+          "top_m": 17.5,
+          "sources": [
+            "https://de.wikivoyage.org/wiki/Regenfeld (Rohlfs's camp, the rain of 2 to 4 February 1874 and its 16 mm, the letter in the bottle, the stone pyramid, Ball in 1924, and that it's gone)",
+            "Builder's estimates: the place; who was there; how the stones looked"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "regenfeld",
+            "phase": "gone"
+          },
+          "caption": "someone's taken the bottle. So now if you get here there's nothing to say you have. There's just you, and a lot of sand, and it isn't raining",
+          "sources": [
+            "https://de.wikivoyage.org/wiki/Regenfeld (Rohlfs's camp, the rain of 2 to 4 February 1874 and its 16 mm, the letter in the bottle, the stone pyramid, Ball in 1924, and that it's gone)",
+            "Builder's estimates: the year it went"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nakhl-fortress",
+      "outside_city": true,
+      "rank": 2559,
+      "group": "nakhl-fortress",
+      "name": "An-Nakhl Fortress",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.91192,
+        33.74604
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1516,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nakhl-fortress",
+            "phase": "caravan"
+          },
+          "caption": "they're walking to Mecca and this is the middle. There are three big baths of water, and it takes one man and two camels all day, every day, to fill them, and then everybody comes at once and drinks it",
+          "top_m": 12.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/An-Nakhl_Fortress (the pilgrims' fort and its end)",
+            "https://www.worldheritagesite.org/tentative/id/1829 (the fort, its reservoirs and what's left)",
+            "Builder's estimates: the towers' shape, the rooms, and where the water was; the year is about when it was built"
+          ]
+        },
+        {
+          "from": 1917,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nakhl-fortress",
+            "phase": "blown"
+          },
+          "caption": "the army that was living here has gone, and blown it up so the other army can't have it. The other army didn't want it. They were only going past",
+          "top_m": 5.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/An-Nakhl_Fortress (the pilgrims' fort and its end)",
+            "https://www.worldheritagesite.org/tentative/id/1829 (the fort, its reservoirs and what's left)",
+            "Builder's estimates: the year; how much is left; the white house; what the other army wanted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-anthony",
+      "outside_city": true,
+      "rank": 2560,
+      "group": "saint-anthony",
+      "name": "Monastery of Saint Anthony",
+      "category": "Religious buildings",
+      "anchor": [
+        28.9245,
+        32.3505
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          250,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-anthony",
+            "phase": "rope"
+          },
+          "caption": "Anthony came out here to be by himself. Then some people came to be by themselves near him, and now there's a wall round it and a queue. There's no door. You shout, and a basket comes down",
+          "top_m": 36.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_Anthony (the year, the rope and the basket, the garden, the sack of the fifteenth century, and the mending of 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the plan, which is squarer than it is; the year; the monks were here long before the wall"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "saint-anthony",
+            "phase": "basket"
+          },
+          "caption": "some people got in, and it was bad, and it's been empty. The garden's carried on. It's got two thousand palm trees' worth of opinions and nobody to pick them",
+          "top_m": 36.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_Anthony (the year, the rope and the basket, the garden, the sack of the fifteenth century, and the mending of 2002)",
+            "Builder's estimates: how much was spoiled; the number of palms; who's in the basket"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "saint-anthony",
+            "phase": "swept"
+          },
+          "caption": "they've washed the walls in the church and there were people under the soot, in all their colours, with their eyes open. They'd been looking at the back of it for seven hundred years",
+          "top_m": 36.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_Anthony (the year, the rope and the basket, the garden, the sack of the fifteenth century, and the mending of 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the gate's towers; the seven hundred years"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-bishoi",
+      "outside_city": true,
+      "rank": 2561,
+      "group": "saint-bishoi",
+      "name": "Monastery of Saint Bishoi",
+      "category": "Religious buildings",
+      "anchor": [
+        30.31903,
+        30.36006
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-bishoi",
+            "phase": "bridge"
+          },
+          "caption": "that tower hasn't got a door at the bottom. It's got one upstairs, and a bridge, and when somebody horrible comes you all go in and pull up the bridge. There's a well in there, and an oven. You could stay till they're bored",
+          "top_m": 18.9,
+          "sources": [
+            "https://english.ahram.org.eg/News/583534.aspx (the keep, its well, its oven and its bridge; the martyrs' well)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the plan; the number of cells; the year"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-bishoi",
+            "phase": "visitors"
+          },
+          "caption": "everybody comes on Fridays now, with sandwiches. The well in the yard's the one where some robbers washed their swords. It's supposed to taste all right",
+          "top_m": 22.2,
+          "sources": [
+            "https://english.ahram.org.eg/News/583534.aspx (the keep, its well, its oven and its bridge; the martyrs' well)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the gate towers; the sandwiches; the taste"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abydos-seti",
+      "outside_city": true,
+      "rank": 2562,
+      "group": "abydos-seti",
+      "name": "Temple of Seti I, Abydos",
+      "category": "Religious buildings",
+      "anchor": [
+        26.1848,
+        31.919
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          210,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1280,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abydos-seti",
+            "phase": "new"
+          },
+          "caption": "there are seven front doors, for seven gods, and one of the gods is him. He's put up a list of all the kings there've ever been, in order. He's left some out. He thinks nobody'll notice",
+          "top_m": 21.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abydos,_Egypt (Seti's temple, its seven chapels, the list of kings, and the Osireion)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the courts and the gate, which are drawn smaller than they were; the colours; the year"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "abydos-seti",
+            "phase": "old"
+          },
+          "caption": "there's a place round the back with its feet in the water. It's supposed to be where the world started, and they've never been able to get it dry",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abydos,_Egypt (Seti's temple, its seven chapels, the list of kings, and the Osireion)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the palms, the visitor, and how much of the courts is left; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edfu-horus",
+      "outside_city": true,
+      "rank": 2563,
+      "group": "edfu-horus",
+      "name": "Temple of Horus, Edfu",
+      "category": "Religious buildings",
+      "anchor": [
+        24.9778,
+        32.8735
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          266
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -57,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "edfu-horus",
+            "phase": "new"
+          },
+          "caption": "it took a hundred and eighty years. Whoever had the idea never saw it. It's for a falcon, and once a year they put him in a boat and take him to see his wife",
+          "top_m": 43.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edfu_Temple (begun in 237 BC and done in 57 BC, the pylon's height, the sand, the houses on the roof, and Mariette in 1860)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the flags' colours; the boat; the falcon's wife lived at Dendera"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edfu-horus",
+            "phase": "sand"
+          },
+          "caption": "it's filled up with sand, right to the ceiling, and people have moved in on top. They've got chickens up there. If you dropped a spoon down the crack it'd go past a god",
+          "top_m": 37.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edfu_Temple (begun in 237 BC and done in 57 BC, the pylon's height, the sand, the houses on the roof, and Mariette in 1860)",
+            "Builder's estimates: where each house stood; the year; the spoon"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "edfu-horus",
+            "phase": "clean"
+          },
+          "caption": "a Frenchman's asked everyone to get off the roof, and dug it out. It's the best one there is, because it's been put away. Nobody's had it out to play with",
+          "top_m": 37.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edfu_Temple (begun in 237 BC and done in 57 BC, the pylon's height, the sand, the houses on the roof, and Mariette in 1860)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how long the digging took"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kom-ombo",
+      "outside_city": true,
+      "rank": 2564,
+      "group": "kom-ombo",
+      "name": "Temple of Kom Ombo",
+      "category": "Religious buildings",
+      "anchor": [
+        24.45215,
+        32.9284
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          194,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kom-ombo",
+            "phase": "two"
+          },
+          "caption": "it's got two of everything, because it's for two gods, and they don't share. One's a falcon, and one's a crocodile. The crocodile's real ones are in the river, looking at the steps",
+          "top_m": 22.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Kom_Ombo (its two halves for two gods, the river, the crocodile mummies, and the work of 1893)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the front gate and the steps; the year"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kom-ombo",
+            "phase": "river"
+          },
+          "caption": "the river's had a go at the front, and then some people had a go at the rest, for the stones. They've been very fair. They've taken half from each",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Kom_Ombo (its two halves for two gods, the river, the crocodile mummies, and the work of 1893)",
+            "Builder's estimates: which columns stood; the year"
+          ]
+        },
+        {
+          "from": 1893,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kom-ombo",
+            "phase": "mended"
+          },
+          "caption": "they've dug it out and stood it up. They found about three hundred crocodiles, all wrapped up in bandages with their eyes drawn on. Somebody did every one of them, and did the feet",
+          "top_m": 20.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Kom_Ombo (its two halves for two gods, the river, the crocodile mummies, and the work of 1893)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much was put back then; the eyes and the feet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "petosiris",
+      "outside_city": true,
+      "rank": 2565,
+      "group": "petosiris",
+      "name": "Tomb of Petosiris, Tuna el-Gebel",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        27.738,
+        30.7044
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          170,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "petosiris",
+            "phase": "new"
+          },
+          "caption": "inside there are people doing ordinary jobs, like picking grapes, only they've all got Greek clothes on. The Greeks had just arrived. He'd noticed what everybody was wearing",
+          "top_m": 7.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tuna_el-Gebel (Petosiris's tomb, its pictures, and the ibises)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours and the paving; the ibises outside; the year"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "petosiris",
+            "phase": "found"
+          },
+          "caption": "they've dug it out and there are tunnels next door with birds in, thousands and thousands, each in its own pot with a lid. People bought them as a present for a god. I don't know what he did with them all either",
+          "top_m": 7.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tuna_el-Gebel (Petosiris's tomb, its pictures, and the ibises)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the other tombs are; the tent; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roda-nilometer",
+      "outside_city": true,
+      "rank": 2566,
+      "group": "roda-nilometer",
+      "name": "Roda Nilometer",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        30.00693,
+        31.225
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          106,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 861,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "roda-nilometer",
+            "phase": "open"
+          },
+          "caption": "it's a stick for asking the river how it is. If it says sixteen, everyone's pleased and they have to pay their tax. If it says eighteen, they have to go and stand on something",
+          "top_m": 17.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nilometer (Roda's, of 861, its column, the numbers that were good and bad, and the taxes)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the palms; how the water got in isn't drawn; the stairs are drawn simpler than they are"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "roda-nilometer",
+            "phase": "roofed"
+          },
+          "caption": "they've given it a pointed hat. There's a big dam now, a long way up, so the river does the same every year, and nobody asks it any more. The stick's still holding its breath",
+          "top_m": 23.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nilometer (Roda's, of 861, its column, the numbers that were good and bad, and the taxes)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof's year and its shape; the dam came later, in 1970"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fayoum-waterwheels",
+      "outside_city": true,
+      "rank": 2567,
+      "group": "fayoum-waterwheels",
+      "name": "Waterwheels of Fayoum",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.3085,
+        30.84
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          122,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fayoum-waterwheels",
+            "phase": "wheels"
+          },
+          "caption": "the water's pushing the wheel and the wheel's lifting the water. So it's doing it to itself. Nobody has to do anything except listen to it, and it does groan",
+          "top_m": 13.5,
+          "sources": [
+            "https://sharm-club.com/egypt/traditions/fayoum-water-wheels (the wheels' size, their age, how many there are, and the noise)",
+            "https://whc.unesco.org/en/tentativelists/1830 (the Fayoum and its river)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many wheels stood just here; the trough, the cow and the year"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fayoum-waterwheels",
+            "phase": "town"
+          },
+          "caption": "there's a whole town round it now. They tar them every year and the noise stays exactly the same. If they stopped, everybody'd wake up",
+          "top_m": 13.5,
+          "sources": [
+            "https://sharm-club.com/egypt/traditions/fayoum-water-wheels (the wheels' size, their age, how many there are, and the noise)",
+            "https://whc.unesco.org/en/tentativelists/1830 (the Fayoum and its river)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the walls; how often they're tarred; everybody waking up; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amasyali-house",
+      "outside_city": true,
+      "rank": 2568,
+      "group": "amasyali-house",
+      "name": "Amasyali House, Rosetta",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.40364,
+        30.41968
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          90,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1808,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amasyali-house",
+            "phase": "new"
+          },
+          "caption": "it gets wider as it goes up. They've done the bricks in stripes, like a jumper. The windows are all little bits of turned wood with no nails, and you can see out of them and nobody can see you not doing anything",
+          "top_m": 17.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1831 (Rosetta's houses and how many are left)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses next door, the windows' number, and the sacks; the year is about right"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amasyali-house",
+            "phase": "now"
+          },
+          "caption": "there were thirty-eight of these, and now there are twenty-two. They found that famous stone just up the road, holding up a wall. Everyone goes to London to look at it. The wall had to manage",
+          "top_m": 17.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1831 (Rosetta's houses and how many are left)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which house is missing; the wall"
+          ]
+        }
+      ]
     }
   ]
 }

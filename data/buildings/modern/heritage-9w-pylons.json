@@ -1,0 +1,11 @@
+[{"id": "gilf-kebir", "center": [23.5947, 25.2335], "half_width_m": 5000, "sheds": true, "models": ["cave-of-swimmers"]},
+ {"id": "regenfeld", "center": [25.1861, 28.09], "half_width_m": 5000, "sheds": true, "models": ["regenfeld"]},
+ {"id": "nakhl", "center": [29.9119, 33.746], "half_width_m": 5000, "sheds": true, "models": ["nakhl-fortress"]},
+ {"id": "saint-anthony", "center": [28.9245, 32.3505], "half_width_m": 5000, "sheds": true, "models": ["saint-anthony"]},
+ {"id": "wadi-natrun", "center": [30.319, 30.3601], "half_width_m": 5000, "sheds": true, "models": ["saint-bishoi"]},
+ {"id": "abydos", "center": [26.1848, 31.919], "half_width_m": 5000, "sheds": true, "models": ["abydos-seti"]},
+ {"id": "edfu", "center": [24.9778, 32.8735], "half_width_m": 5000, "sheds": true, "models": ["edfu-horus"]},
+ {"id": "kom-ombo", "center": [24.4521, 32.9284], "half_width_m": 5000, "sheds": true, "models": ["kom-ombo"]},
+ {"id": "tuna-el-gebel", "center": [27.738, 30.7044], "half_width_m": 5000, "sheds": true, "models": ["petosiris"]},
+ {"id": "fayoum", "center": [29.3085, 30.84], "half_width_m": 5000, "sheds": true, "models": ["fayoum-waterwheels"]},
+ {"id": "rosetta", "center": [31.4036, 30.4197], "half_width_m": 5000, "sheds": true, "models": ["amasyali-house"]}]

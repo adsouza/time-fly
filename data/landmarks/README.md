@@ -1855,6 +1855,12 @@ Dakhla Oasis; Ras Mohammed; Widan el-Faras; and Zaranik, Lake Bardawil. All twel
 in
 [`world/gulfs/`](../../crates/timefly_landmarks_africa/src/world/gulfs/mod.rs).
 
+**Temples, monasteries and deserts of Egypt (ranks 2557 to 2568)** is the one hundred and third group: Cave of
+Swimmers; Regenfeld, Great Sand Sea; An-Nakhl Fortress; Monastery of Saint Anthony; Monastery of Saint Bishoi; Temple
+of Seti I, Abydos; Temple of Horus, Edfu; Temple of Kom Ombo; Tomb of Petosiris, Tuna el-Gebel; Roda Nilometer;
+Waterwheels of Fayoum; and Amasyali House, Rosetta. All twelve are in one module. The models are in
+[`world/pylons/`](../../crates/timefly_landmarks_africa/src/world/pylons/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
