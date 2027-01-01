@@ -1915,6 +1915,12 @@ Mosque; The Kakum Walkway; The Bend of the Baoulé; Es-Souk, the town of Tadmekk
 Great Mosque of Niono. All twelve are in one module. The models are in
 [`world/mudworks/`](../../crates/timefly_landmarks_africa/src/world/mudworks/mod.rs).
 
+**Mosques, churches, forts and lakes of Mali and Mauritania (ranks 2675 to 2685)** is the one hundred and thirteenth
+group: The Komoguel Mosque, Mopti; The Tata of Sikasso; Bafing Makana; Lac Magui; The Elephants of Gourma, Lake
+Banzena; Lake Débo; Bamako Cathedral; Mandiakuy Church; The Kamablon, Kangaba; Kankou Moussa's Mosque, Gao; and
+Azougui. All eleven are in one module. The models are in
+[`world/griots/`](../../crates/timefly_landmarks_africa/src/world/griots/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

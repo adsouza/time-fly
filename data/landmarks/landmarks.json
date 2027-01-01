@@ -260160,6 +260160,774 @@
           ]
         }
       ]
+    },
+    {
+      "id": "komoguel-mosque",
+      "outside_city": true,
+      "rank": 2675,
+      "group": "komoguel-mosque",
+      "name": "The Komoguel Mosque, Mopti",
+      "category": "Religious buildings",
+      "anchor": [
+        14.49389,
+        -4.19667
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          154,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "komoguel-mosque",
+            "phase": "new"
+          },
+          "caption": "it's a mosque made of mud, and it's got three towers, and there's two ostrich eggs on top of every one. I don't know who asked the ostrich",
+          "top_m": 18.5,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5442 (the years, the towers, the wall and the mending)",
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_Mopti (the towers' heights, the pillars, the cement and the ostrich eggs)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the houses round it, and which way the streets go"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "komoguel-mosque",
+            "phase": "cement"
+          },
+          "caption": "they've put cement on the top bit so they won't have to keep doing it. It looks very clean. The mud underneath can't breathe, but it hasn't said anything yet",
+          "top_m": 18.5,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5442 (the years, the towers, the wall and the mending)",
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_Mopti (the towers' heights, the pillars, the cement and the ostrich eggs)",
+            "Builder's estimates: how far down the cement came; the people"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "komoguel-mosque",
+            "phase": "mended"
+          },
+          "caption": "they took all the cement off again, and it was holding hands with the mud, so that was two years. And thirty people learned how to do it, so now it can rain as much as it likes",
+          "top_m": 18.5,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5442 (the years, the towers, the wall and the mending)",
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_Mopti (the towers' heights, the pillars, the cement and the ostrich eggs)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the ladders and where they stood"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sikasso-tata",
+      "outside_city": true,
+      "rank": 2676,
+      "group": "sikasso-tata",
+      "name": "The Tata of Sikasso",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        11.315,
+        -5.6664
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sikasso-tata",
+            "phase": "siege"
+          },
+          "caption": "the wall's so fat there's people walking about on it. There's another king outside, and he's been there for fifteen months, and he can't get in. He's going to have to go home and say",
+          "top_m": 34.8,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5443 (the wall's size, the three rings, the siege and what's left)",
+            "https://en.wikipedia.org/wiki/Mamelon_of_Sikasso (the hill, the king's house on it, the flag of 1898 and the copy)",
+            "Builder's estimates: the ring, which is drawn very much smaller than nine kilometres; the towers, the houses and the king's house on the hill"
+          ]
+        },
+        {
+          "from": 1898,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sikasso-tata",
+            "phase": "fell"
+          },
+          "caption": "they had cannons this time. It had never been knocked down before, so nobody knew what it would do, and it did that. They've put a flag where the king used to sit",
+          "top_m": 34.8,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5443 (the wall's size, the three rings, the siege and what's left)",
+            "https://en.wikipedia.org/wiki/Mamelon_of_Sikasso (the hill, the king's house on it, the flag of 1898 and the copy)",
+            "Builder's estimates: where the holes were, and how the king's house looked afterwards"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sikasso-tata",
+            "phase": "now"
+          },
+          "caption": "there's still some of the wall about. There's one bit behind a school. And they've made the king's house again on the hill, and he's not in it, but you can go up and say who's in trouble",
+          "top_m": 34.8,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5443 (the wall's size, the three rings, the siege and what's left)",
+            "https://en.wikipedia.org/wiki/Mamelon_of_Sikasso (the hill, the king's house on it, the flag of 1898 and the copy)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which bits of wall you can see from here; the year, which is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bafing-makana",
+      "outside_city": true,
+      "rank": 2677,
+      "group": "bafing-makana",
+      "name": "Bafing Makana",
+      "category": "Natural landmarks",
+      "anchor": [
+        12.8333,
+        -10.4167
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          230,
+          206
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1960,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bafing-makana",
+            "phase": "wild"
+          },
+          "caption": "it's very hot for somebody in a fur coat. So the chimpanzees sit by the water with their feet in, and the hippos are in up to here. And those dogs are painted. Every one's got a different one on",
+          "top_m": 35.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6161 (the animals, the plateaus, the villages and 1990)",
+            "https://pages.ucsd.edu/~jjmoore/apesites/Bafing/Bafing.html (the chimpanzees and how dry it is)",
+            "Builder's estimates: just where on the river, and who was there together; the year"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bafing-makana",
+            "phase": "now"
+          },
+          "caption": "it's a reserve, so they're all meant to be left alone. But there's forty-four villages round the edge, and everybody needs somewhere to put the beans",
+          "top_m": 35.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6161 (the animals, the plateaus, the villages and 1990)",
+            "https://pages.ucsd.edu/~jjmoore/apesites/Bafing/Bafing.html (the chimpanzees and how dry it is)",
+            "Builder's estimates: just where on the river, the huts and the field"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lac-magui",
+      "outside_city": true,
+      "rank": 2678,
+      "group": "lac-magui",
+      "name": "Lac Magui",
+      "category": "Natural landmarks",
+      "anchor": [
+        14.6468,
+        -11.025
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          230,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lac-magui",
+            "phase": "high"
+          },
+          "caption": "it's been raining, so the lake's come up to see everybody. It can come up as high as a house. You have to remember where you left your boat",
+          "top_m": 18.2,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6162 (the size, how far the water goes up and down, the birds and the farming)",
+            "https://rsis.ramsar.org/ris/2126 (the counting of 2003 and the lake)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the huts, the boats, and the year, because it does this every year"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lac-magui",
+            "phase": "low"
+          },
+          "caption": "now it's gone down again, and the ground's all wet, so you've got to be quick and plant something before it's back. Somebody's counted the birds. There's twenty-six thousand. Then one of them moved",
+          "top_m": 18.6,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6162 (the size, how far the water goes up and down, the birds and the farming)",
+            "https://rsis.ramsar.org/ris/2126 (the counting of 2003 and the lake)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how far the water had gone, and what's planted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gourma-elephants",
+      "outside_city": true,
+      "rank": 2679,
+      "group": "gourma-elephants",
+      "name": "The Elephants of Gourma, Lake Banzena",
+      "category": "Natural landmarks",
+      "anchor": [
+        15.6642,
+        -2.586
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          234,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "gourma-elephants",
+            "phase": "full"
+          },
+          "caption": "they walk all the way round, and it takes a year, and it's further than any other elephants go. And this is the stop where there's always a drink. The cows have found out about it",
+          "top_m": 9.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6270 (the elephants and the long walk)",
+            "https://savetheelephants.org/news/the-desert-elephants-of-mali/ (how many, how far, and Banzena dry in 2009)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many were here at once, and the lake's shape; the year"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gourma-elephants",
+            "phase": "dry"
+          },
+          "caption": "it's empty. It's never been empty. They've dug holes with their feet, and they wait for it to fill up, and then the smallest one goes first",
+          "top_m": 9.6,
+          "sources": [
+            "https://savetheelephants.org/news/the-desert-elephants-of-mali/ (how many, how far, and Banzena dry in 2009)",
+            "https://www.worldbank.org/en/news/feature/2010/09/10/world-bank-fosters-partnerships-to-preserve-malis-elephants (the twenty-one that died, and the lake kept for elephants)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the holes, and who went first"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "gourma-elephants",
+            "phase": "back"
+          },
+          "caption": "the rain's come. And the people have had a meeting, and they've said the elephants can have this lake to themselves, and the cows are going to get a well. Twenty-one of them didn't wait long enough for it",
+          "top_m": 9.6,
+          "sources": [
+            "https://savetheelephants.org/news/the-desert-elephants-of-mali/ (how many, how far, and Banzena dry in 2009)",
+            "https://www.worldbank.org/en/news/feature/2010/09/10/world-bank-fosters-partnerships-to-preserve-malis-elephants (the twenty-one that died, and the lake kept for elephants)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many came back, and the birds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-debo",
+      "outside_city": true,
+      "rank": 2680,
+      "group": "lake-debo",
+      "name": "Lake Débo",
+      "category": "Natural landmarks",
+      "anchor": [
+        15.3086,
+        -4.0325
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          234,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lake-debo",
+            "phase": "boats"
+          },
+          "caption": "it's where the river forgets it's a river. Everything for Timbuktu's got to go across it, so that's salt, and that's somebody's gran. And that grey bit's a manatee. It's only ever the grey bit",
+          "top_m": 17.7,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6271 (the lakes, the animals, the birds and the people)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: the boats and what's in them, the houses, and the animals' places; the year"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-debo",
+            "phase": "now"
+          },
+          "caption": "the cows are going over, and they've got to swim, and the little ones hold on to a tail. There's birds from eighty countries watching. They haven't got a cow where they come from",
+          "top_m": 17.7,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6271 (the lakes, the animals, the birds and the people)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: that they cross just here, the boat and the houses; the tails"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bamako-cathedral",
+      "outside_city": true,
+      "rank": 2681,
+      "group": "bamako-cathedral",
+      "name": "Bamako Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        12.64368,
+        -7.99935
+      ],
+      "yaw_deg": 150,
+      "footprint": {
+        "rect": [
+          142,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bamako-cathedral",
+            "phase": "half"
+          },
+          "caption": "it isn't finished, but they've started having church in it, because why would you wait. You just have to know where not to stand",
+          "top_m": 13.2,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6273 (the first stone, the finish, the size, the stone and the domes)",
+            "https://en.wikipedia.org/wiki/Sacred_Heart_Cathedral,_Bamako (used from 1927)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how high the walls were by then, and the scaffolding"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bamako-cathedral",
+            "phase": "done"
+          },
+          "caption": "it took eleven years. It's all stones, even the ceiling, and the ceiling's only staying up because every stone's leaning on another stone. It got too full, so they had to build five more",
+          "top_m": 28.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6273 (the first stone, the finish, the size, the stone and the domes)",
+            "https://en.wikipedia.org/wiki/Sacred_Heart_Cathedral,_Bamako (used from 1927)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the tower's shape and height and which side it's on, the windows, and the roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandiakuy-church",
+      "outside_city": true,
+      "rank": 2682,
+      "group": "mandiakuy-church",
+      "name": "Mandiakuy Church",
+      "category": "Religious buildings",
+      "anchor": [
+        13.0167,
+        -4.46309
+      ],
+      "yaw_deg": 188,
+      "footprint": {
+        "rect": [
+          186,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mandiakuy-church",
+            "phase": "fell"
+          },
+          "caption": "the first one was straw. Then there was a mud one, and it's rained on it all summer, and that's it there. They saved the chairs",
+          "top_m": 12.6,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6274 (the four churches, who built this one, its size, its towers, the cross and the cave)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: its size, what was left standing, and the chairs"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mandiakuy-church",
+            "phase": "now"
+          },
+          "caption": "it's stone this time, so you can huff all you like. The stones came from fifteen kilometres away. The cross is as tall as the house next door and the house on top of it. And there's a cave with a lady in, for if you don't want to go inside",
+          "top_m": 33.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6274 (the four churches, who built this one, its size, its towers, the cross and the cave)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the windows and the roof's pitch, and which side the cave's on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kamablon",
+      "outside_city": true,
+      "rank": 2683,
+      "group": "kamablon",
+      "name": "The Kamablon, Kangaba",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        11.9386,
+        -8.4062
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          102,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1235,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kamablon",
+            "phase": "charter"
+          },
+          "caption": "Sundiata's won, so now he's king, and he's got everybody to sit down in a field and say what the rules are. And they said you can't hurt people, and everyone gets to talk. They didn't write it down. They just told somebody, and he told somebody, and somebody told me",
+          "top_m": 14.4,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6280 (the meeting of 1235, the house of 1653, its size and its roof)",
+            "https://ich.unesco.org/en/RL/septennial-re-roofing-ceremony-of-the-kamablon-sacred-house-of-kangaba-00190 (who takes the roof off, how long it takes and what's told)",
+            "Builder's estimates: that it's drawn here, which is a mile or so from the field; the tree, and who sat where"
+          ]
+        },
+        {
+          "from": 1653,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kamablon",
+            "phase": "new"
+          },
+          "caption": "it's where the words live. There's things in there, and you can't go in and you can't ask. I asked. It's only four metres",
+          "top_m": 14.4,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6280 (the meeting of 1235, the house of 1653, its size and its roof)",
+            "https://ich.unesco.org/en/RL/septennial-re-roofing-ceremony-of-the-kamablon-sacred-house-of-kangaba-00190 (who takes the roof off, how long it takes and what's told)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the patterns on the wall, and the huts; just where it stands in the town"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kamablon",
+            "phase": "roof"
+          },
+          "caption": "it gets a new hat every seven years. You've got to be twenty to help. They take the old one off, and then the new one goes over, and while it's going over they tell you everything that's ever happened, and it takes five days",
+          "top_m": 14.4,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6280 (the meeting of 1235, the house of 1653, its size and its roof)",
+            "https://ich.unesco.org/en/RL/septennial-re-roofing-ceremony-of-the-kamablon-sacred-house-of-kangaba-00190 (who takes the roof off, how long it takes and what's told)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how they carried it, which is a guess from a description; the patterns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gao-mosque",
+      "outside_city": true,
+      "rank": 2684,
+      "group": "gao-mosque",
+      "name": "Kankou Moussa's Mosque, Gao",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        16.2889,
+        -0.0345
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gao-mosque",
+            "phase": "pillars"
+          },
+          "caption": "somebody very important lived here, and he'd got eleven thousand beads, and a pond. Nobody knows what he was called. You'd think with that many beads he'd have put his name on one",
+          "top_m": 13.8,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6538 (the king, the older house with pillars, the digs and the beads)",
+            "Builder's estimates: what it looked like above the ground, and whose it was; the year, which is somewhere in three hundred"
+          ]
+        },
+        {
+          "from": 1325,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gao-mosque",
+            "phase": "mosque"
+          },
+          "caption": "that's Mansa Musa's. He was the richest man there's ever been. He'd been to Mecca, and he gave so much gold away on the way there that he had to borrow some to get home. And then he got home and did this",
+          "top_m": 17.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6538 (the king, the older house with pillars, the digs and the beads)",
+            "Builder's estimates: what it looked like, because nobody drew it; the tower, and how big it was"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "gao-mosque",
+            "phase": "now"
+          },
+          "caption": "they're digging it up with brushes. They found the mosque, and there was somebody else's house underneath it, with all the legs still standing up. It's nearly four metres down if you do the whole thing",
+          "top_m": 13.8,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6538 (the king, the older house with pillars, the digs and the beads)",
+            "Copernicus Sentinel-2 pictures (the place)",
+            "Builder's estimates: how many pillars show, where the trenches were, and the tents"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "azougui",
+      "outside_city": true,
+      "rank": 2685,
+      "group": "azougui",
+      "name": "Azougui",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        20.5683,
+        -13.1059
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1050,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "azougui",
+            "phase": "dogs"
+          },
+          "caption": "it's called the City of Dogs. They do the hunting, and they do the guarding, and if somebody comes that you don't like you just open the door",
+          "top_m": 31.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Imam_al-Hadrami (the City of Dogs and the tomb)",
+            "https://whc.unesco.org/fr/listesindicatives/1545 (the stone fort, the palms, the cliff and the digs)",
+            "Builder's estimates: that it's true, because it's an old story; the huts, and how many dogs"
+          ]
+        },
+        {
+          "from": 1068,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "azougui",
+            "phase": "fort"
+          },
+          "caption": "some people came out of the desert, and they've built a stone house with a wall on it, and it's going to be the first capital of half of Spain. They don't know that yet. There's twenty thousand palm trees, and somebody's counted",
+          "top_m": 31.2,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/1545 (the stone fort, the palms, the cliff and the digs)",
+            "https://en.wikipedia.org/wiki/Azougui (the fort and the twenty thousand palms)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the fort's plan and height, and how near the cliff is"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "azougui",
+            "phase": "now"
+          },
+          "caption": "that's him in the stone box. He's the one who got past the dogs. Nobody knows what he said to them. Everybody comes in summer, when the dates are ready, and lies down",
+          "top_m": 31.2,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/1545 (the stone fort, the palms, the cliff and the digs)",
+            "https://en.wikipedia.org/wiki/Imam_al-Hadrami (the City of Dogs and the tomb)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which walls are left, and where the tomb is from here; the huts; the year"
+          ]
+        }
+      ]
     }
   ]
 }

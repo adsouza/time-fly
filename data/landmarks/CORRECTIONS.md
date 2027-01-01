@@ -6053,6 +6053,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1948, the first mosque's size and towers, and the walking about; at 1973, just where in the town, the houses round it, and the ruler; the prize came in 1983.
 
+### The Komoguel Mosque, Mopti (rank 2675)
+
+* Guesses and notes: at 1935, the houses round it, and which way the streets go; at 1980, how far down the cement came; the people; at 2006, the ladders and where they stood.
+
+### The Tata of Sikasso (rank 2676)
+
+* Guesses and notes: at 1888, the ring, which is drawn very much smaller than nine kilometres; the towers, the houses and the king's house on the hill; at 1898, where the holes were, and how the king's house looked afterwards; at 2010, which bits of wall you can see from here; the year, which is about right.
+
+### Bafing Makana (rank 2677)
+
+* Guesses and notes: at 1960, just where on the river, and who was there together; the year; at 1990, just where on the river, the huts and the field.
+
+### Lac Magui (rank 2678)
+
+* Guesses and notes: at 1950, the huts, the boats, and the year, because it does this every year; at 2003, how far the water had gone, and what's planted.
+
+### The Elephants of Gourma, Lake Banzena (rank 2679)
+
+* Guesses and notes: at 1990, how many were here at once, and the lake's shape; the year; at 2009, the holes, and who went first; at 2010, how many came back, and the birds.
+
+### Lake Débo (rank 2680)
+
+* Guesses and notes: at 1500, the boats and what's in them, the houses, and the animals' places; the year; at 2004, that they cross just here, the boat and the houses; the tails.
+
+### Bamako Cathedral (rank 2681)
+
+* Guesses and notes: at 1927, how high the walls were by then, and the scaffolding; at 1936, the tower's shape and height and which side it's on, the windows, and the roofs.
+
+### Mandiakuy Church (rank 2682)
+
+* Guesses and notes: at 1936, its size, what was left standing, and the chairs; at 1958, the windows and the roof's pitch, and which side the cave's on.
+
+### The Kamablon, Kangaba (rank 2683)
+
+* Guesses and notes: at 1235, that it's drawn here, which is a mile or so from the field; the tree, and who sat where; at 1653, the patterns on the wall, and the huts; just where it stands in the town; at 2012, how they carried it, which is a guess from a description; the patterns.
+
+### Kankou Moussa's Mosque, Gao (rank 2684)
+
+* Guesses and notes: at 1000, what it looked like above the ground, and whose it was; the year, which is somewhere in three hundred; at 1325, what it looked like, because nobody drew it; the tower, and how big it was; at 2005, how many pillars show, where the trenches were, and the tents.
+
+### Azougui (rank 2685)
+
+* Guesses and notes: at 1050, that it's true, because it's an old story; the huts, and how many dogs; at 1068, the fort's plan and height, and how near the cliff is; at 2000, which walls are left, and where the tomb is from here; the huts; the year.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

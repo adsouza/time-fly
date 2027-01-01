@@ -1,0 +1,11 @@
+[{"id": "mopti", "center": [14.4939, -4.1967], "half_width_m": 5000, "sheds": true, "models": ["komoguel-mosque"]},
+ {"id": "sikasso", "center": [11.315, -5.6664], "half_width_m": 5000, "sheds": true, "models": ["sikasso-tata"]},
+ {"id": "bafing-makana", "center": [12.8333, -10.4167], "half_width_m": 5000, "sheds": true, "models": ["bafing-makana"]},
+ {"id": "lac-magui", "center": [14.6468, -11.025], "half_width_m": 5000, "sheds": true, "models": ["lac-magui"]},
+ {"id": "gourma-banzena", "center": [15.6642, -2.586], "half_width_m": 5000, "sheds": true, "models": ["gourma-elephants"]},
+ {"id": "lake-debo", "center": [15.3086, -4.0325], "half_width_m": 5000, "sheds": true, "models": ["lake-debo"]},
+ {"id": "bamako", "center": [12.6437, -7.9993], "half_width_m": 5000, "sheds": true, "models": ["bamako-cathedral"]},
+ {"id": "mandiakuy", "center": [13.0167, -4.4631], "half_width_m": 5000, "sheds": true, "models": ["mandiakuy-church"]},
+ {"id": "kangaba", "center": [11.9386, -8.4062], "half_width_m": 5000, "sheds": true, "models": ["kamablon"]},
+ {"id": "gao-kankou", "center": [16.2889, -0.0345], "half_width_m": 5000, "sheds": true, "models": ["gao-mosque"]},
+ {"id": "azougui", "center": [20.5683, -13.1059], "half_width_m": 5000, "sheds": true, "models": ["azougui"]}]

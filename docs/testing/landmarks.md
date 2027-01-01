@@ -1573,6 +1573,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2672 | Hamdullahi, 14.33095, -4.09558 | From 1821: a mud mosque beside a walled palace, among houses. From 1864: only the palace wall. From 2004: a mosque with towers, and two white tombs. |
 | 2673 | Médine Fort, 14.37687, -11.36826 | From 1857: a small fort full of people, ladders on its walls, and a gunboat. From 1881: a station with a train. From 1992: the flag of Mali. |
 | 2674 | The Great Mosque of Niono, 14.2519, -5.9815 | From 1948: a small mud mosque. From 1973: a large one with three towers in front and a taller one behind. |
+| 2675 | The Komoguel Mosque, Mopti, 14.49389, -4.19667 | From 1935: a mud mosque with three towers in front. From 1980: grey cement on the top of its walls. From 2006: the cement gone, with ladders and heaps of mud. |
+| 2676 | The Tata of Sikasso, 11.315, -5.6664 | From 1888: a thick red ring wall round a hill with a king's house, and people on the wall. From 1898: two gaps in the wall and a flag on the hill. From 2010: bits of wall, tin roofs, and the house on the hill again. |
+| 2677 | Bafing Makana, 12.8333, -10.4167 | From 1960: a river with chimpanzees, hippos, big antelope and painted dogs. From 1990: huts and a field instead of the dogs. |
+| 2678 | Lac Magui, 14.6468, -11.025 | From 1950: a brown lake up to the trees, with canoes. From 2003: the lake drawn back, with green gardens and cattle. |
+| 2679 | The Elephants of Gourma, Lake Banzena, 15.6642, -2.586 | From 1990: elephants and cattle round a green lake. From 2009: elephants on cracked mud with dug holes. From 2010: the water again, with egrets and no cattle. |
+| 2680 | Lake Débo, 15.3086, -4.0325 | From 1500: long boats with mat roofs on a wide lake. From 2004: cattle swimming across. |
+| 2681 | Bamako Cathedral, 12.64368, -7.99935 | From 1927: half-high stone walls inside scaffolding. From 1936: a stone church with a dome, a red roof and a tower. |
+| 2682 | Mandiakuy Church, 13.0167, -4.46309 | From 1936: a fallen mud church with chairs beside it. From 1958: a white stone church with two tall towers and a cross. |
+| 2683 | The Kamablon, Kangaba, 11.9386, -8.4062 | From 1235: people sitting in rings round a king by a tree. From 1653: a small round painted hut with a thick straw hat. From 2012: its bare rafters, and people carrying a new roof. |
+| 2684 | Kankou Moussa's Mosque, Gao, 16.2889, -0.0345 | From 1000: a long house with a row of pillars, and camels. From 1325: a mud mosque with a square tower. From 2005: rows of stumps, tents and people digging. |
+| 2685 | Azougui, 20.5683, -13.1059 | From 1050: huts and a great many dogs by a cliff. From 1068: a square stone fort among palms. From 2000: low walls, a small stone tomb and palms. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
