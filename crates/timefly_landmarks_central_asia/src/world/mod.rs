@@ -13,6 +13,7 @@ pub use timefly_landmarks_kit::world::{
     rain_forest as rain_forest_kit, stations,
 };
 
+mod denisova;
 mod oases;
 mod registan;
 mod samarkand;
@@ -24,6 +25,7 @@ timefly_landmarks_kit::own_site!();
 fn build_direct_0(s: &mut Site, id: &str) -> bool {
     match id {
         "registan" => registan::registan(s),
+        "denisova-cave" => denisova::cave(s),
         _ => return false,
     }
     true

@@ -158,6 +158,7 @@ pub fn has_regional_history(lon: f64, lat: f64, year: YearCe) -> bool {
         || super::territories::area(lon, lat)
             .and_then(|area| area.jurisdictions(lon, lat, year, false, "en"))
             .is_some()
+        || (crate::packed::all_in() && super::empires::covers(lon, lat, year))
 }
 
 // These Moscow survey records only carry a Russian name. Keep it
@@ -1369,6 +1370,9 @@ mod tests {
         assert!(!jurisdictions(37.617, 55.755, YearCe(1776.), false).contains("occupation"));
         assert!(has_regional_history(129.73, 62.03, YearCe(1632.)));
         assert!(!has_regional_history(129.73, 62.03, YearCe(1631.)));
+        // Pre-OHM Cliopatria gaps unlock their caption tiles.
+        assert!(has_regional_history(85.14, 25.61, YearCe(400.)));
+        assert!(has_regional_history(80.4, 8.35, YearCe(1026.)));
     }
 
     #[test]

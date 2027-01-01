@@ -5,8 +5,9 @@
 // lower it stands; a line is a faint thread between two stars. Both sink into the haze at the
 // horizon. The colours are the screen's own: nothing here is tone-mapped.
 
-import bevy_pbr::render::mesh_view_bindings::{fog, globals, view};
+import bevy_pbr::render::mesh_view_bindings::{globals, view};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
+import package::daylight::under_water;
 
 struct StarParams {
     // x: how much of the night there is (0..1).
@@ -69,8 +70,8 @@ fn vertex(v: StarVertex) -> StarOut {
 
 @fragment
 fn fragment(in: StarOut) -> @location(0) vec4<f32> {
-    // Under water (`under_water` in daylight.wesl) there are none.
-    if fog.directional_light_exponent < 0.0 {
+    // Under water there are none.
+    if under_water() {
         discard;
     }
     let off = select(in.corner.x * in.corner.x, dot(in.corner, in.corner), in.light.w > 0.5);

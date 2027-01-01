@@ -72,3 +72,8 @@ impl DrawnSettlements {
                 .contains(&timefly_settlement::tiles::SettlementTileKey::containing(p))
     }
 }
+
+/// Name of the closest documented settlement or city under the fly in the region view,
+/// published by the settlement streaming pass for the HUD caption (`timefly_ui`).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+pub struct NearbySettlement(pub Option<String>);

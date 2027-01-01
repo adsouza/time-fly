@@ -39,8 +39,8 @@
 import package::terrain_cdlod::{
     BANK_SLOPE, FallsAt, FieldWater, SIDES, TAP_RIBBON_NONE_M, TerrainLook, TerrainParams,
     across_span_m, bank_rise, beside_gorge_water, blend_fields, cell_octave_noise,
-    detail_coarse_weight, detail_relief_gradient, falls_at, field_spot, field_uv, field_water,
-    ground_feature, last_feature, normal_between, normal_step_with, origin_cells, origin_local,
+    detail_coarse_weight, detail_relief_gradient, falls_at, field_spot, field_uv, ground_feature,
+    inner_field_water, last_feature, normal_between, normal_step_with, origin_cells, origin_local,
     strata_datum, strata_rock, strata_terrace, strata_wander, strata_wander_gradient,
     strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares,
     surveyed_streets, texel_step, to_local,
@@ -986,7 +986,7 @@ fn ground_heights(params: TerrainParams, xz: vec2<f32>) -> GroundHeights {
 }
 
 // The inner field's water at a render-space position, read once for everything the ground shows of
-// its rivers (`field_water` is long, and drivers write it out at each call), and the inner field's
+// its rivers (`inner_field_water` is long, and drivers write it out at each call), and the inner field's
 // share there: none beyond the apron blend, nor while `inner_water` is the stand-in.
 struct RiverNear {
     water: FieldWater,
@@ -1006,7 +1006,7 @@ fn river_near(params: TerrainParams, render_xz: vec2<f32>, falls: FallsAt) -> Ri
     let xz = origin + render_xz;
     let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, max(abs(xz.x), abs(xz.y)));
     if inner > 0.0 && textureDimensions(inner_water).x == u32(params.inner.z) {
-        out.water = field_water(inner_water, params.inner, field_spot(params.inner, origin, render_xz));
+        out.water = inner_field_water(inner_water, params, field_spot(params.inner, origin, render_xz));
         out.inner = inner;
         out.bed = 1.0 - f32(falls.found) * smoothstep(FALLS_BED_RISE.x, FALLS_BED_RISE.y, falls.relief);
     }

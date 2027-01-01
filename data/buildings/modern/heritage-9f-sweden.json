@@ -1,0 +1,11 @@
+[
+ {"id": "drottningholm", "center": [59.3217, 17.8868], "half_width_m": 5000, "sheds": true, "models": ["drottningholm-palace"]},
+ {"id": "visby", "center": [57.6447, 18.301], "half_width_m": 5000, "sheds": true, "models": ["visby-wall"]},
+ {"id": "karlskrona", "center": [56.1608, 15.5871], "half_width_m": 5000, "sheds": true, "models": ["karlskrona-square"]},
+ {"id": "engelsberg", "center": [59.9671, 16.0101], "half_width_m": 5000, "sheds": true, "models": ["engelsberg-ironworks"]},
+ {"id": "gammelstad", "center": [65.6457, 22.0282], "half_width_m": 5000, "sheds": true, "models": ["gammelstad-church-town"]},
+ {"id": "grimeton", "center": [57.1074, 12.3927], "half_width_m": 5000, "sheds": true, "models": ["grimeton-radio"]},
+ {"id": "erik-anders", "center": [61.2725, 16.9933], "half_width_m": 5000, "sheds": true, "models": ["erik-anders-farm"]},
+ {"id": "birka", "center": [59.3341, 17.5446], "half_width_m": 5000, "sheds": true, "models": ["birka"]},
+ {"id": "eketorp", "center": [56.2955, 16.4861], "half_width_m": 5000, "sheds": true, "models": ["eketorp-fort"]}
+]

@@ -9,26 +9,10 @@
 use crate::ease::smooth;
 use crate::hash::unit;
 use bevy_math::{DVec2, DVec3, IVec2};
-use serde::Deserialize;
 
+pub use super::kinds::Duck;
 use super::ranges::{RANGES, Spot};
 use crate::water::Water;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
-pub enum Duck {
-    Mallard,
-    BlackDuck,
-    WoodDuck,
-    Mandarin,
-    SpotBilled,
-    PacificBlack,
-    YellowBilled,
-    Whistling,
-    Muscovy,
-    Pintail,
-    /// The ducks of the Oligocene to the Pliocene, whose colours nobody knows.
-    Early,
-}
 
 impl Duck {
     pub const ALL: [Duck; 11] = [

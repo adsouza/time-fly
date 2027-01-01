@@ -402,6 +402,19 @@ async def check(url, software):
                     if (/\blet \w+ = \w+pbr_bindings_\w+_(texture|sampler);/.test(code)) pbrCheck.aliases++;
                     return create.call(this, descriptor);
                 };
+                window.loadingMessages = new Set();
+                const watchLoadingStatus = () => {
+                    const status = document.querySelector("#startup-status");
+                    if (!status) return;
+                    window.loadingMessages.add(status.textContent);
+                    new MutationObserver(() => window.loadingMessages.add(status.textContent))
+                        .observe(status, { childList: true });
+                };
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", watchLoadingStatus, { once: true });
+                } else {
+                    watchLoadingStatus();
+                }
             """)
             page_console = []
 
@@ -463,12 +476,6 @@ async def check(url, software):
             await expect(preview).to_be_visible()
             await preview.evaluate("img => img.decode()")
             assert await preview.evaluate("img => img.naturalWidth > 0")
-            await page.evaluate("""() => {
-                const status = document.querySelector("#startup-status");
-                window.loadingMessages = new Set();
-                new MutationObserver(() => window.loadingMessages.add(status.textContent))
-                    .observe(status, {childList: true});
-            }""")
             texture_limit = await page.evaluate("""async () => {
                 const adapter = await navigator.gpu.requestAdapter({powerPreference: "high-performance"});
                 return adapter.limits.maxSampledTexturesPerShaderStage;
@@ -483,6 +490,7 @@ async def check(url, software):
             )
             release_frame.set()
             await wait_for_globe(page)
+            loading_messages = await page.evaluate("Array.from(window.loadingMessages)")
             late_tables.set()
             # What the page asked for early is what the game then wanted.
             early, unwanted = await page.evaluate("""() => {
@@ -544,8 +552,7 @@ async def check(url, software):
                 assert pbr["direct"] > 0, pbr
                 await expect(page.locator("#startup")).to_have_count(0)
                 await expect(page.locator("canvas").first).to_be_visible()
-                messages = await page.evaluate("Array.from(window.loadingMessages)")
-                assert "Preparing graphics..." in messages, messages
+                assert "Preparing graphics..." in loading_messages, loading_messages
                 print(
                     f"Verified an interactive globe on the {texture_limit}-slot adapter.",
                     flush=True,

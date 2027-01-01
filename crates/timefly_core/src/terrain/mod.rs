@@ -31,6 +31,7 @@ use crate::hydrology::params::{NO_WATER_DROP_M, RIBBON_NONE_M};
 use crate::region::frame::EARTH_RADIUS_M;
 use crate::region::grid::decode_river;
 use crate::region::grid::{Field, RegionGrid};
+use crate::region::river_joins::JoinedRiver;
 use river_bank::{BankTap, banked_m};
 
 /// Quads per patch side (17 × 17 vertices; 32 until M4 Task 2's ruling R2-3 halved it to cut
@@ -124,7 +125,8 @@ fn height_pair(
             hi = h;
         } else if at.0.iter().any(|&i| inner.is_river(i)) {
             let t = at.0.map(|i| BankTap::of(inner, i));
-            hi = banked_m(hi, &t, at.1, at.2, inner.spacing_m() as f32, quad);
+            let join = taps_join(inner, at);
+            hi = banked_m(hi, &t, at.1, at.2, inner.spacing_m() as f32, quad, join);
         }
     }
     let blended = if s > 0.0 {
@@ -155,6 +157,18 @@ fn height_pair(
         }
     }
     (ground, water_ground)
+}
+
+/// The rivers' own courses at a point of `field` from its [`taps`], where they meet
+/// ([`crate::region::river_joins`]); `None` where its cell lists none, or a later pass has taken
+/// the river off one of its texels.
+fn taps_join(field: &Field, (idx, fu, fv): ([usize; 4], f32, f32)) -> Option<JoinedRiver> {
+    let joins = field.river_joins();
+    if joins.is_empty() || !idx.iter().all(|&i| field.is_river(i)) {
+        return None;
+    }
+    let (i, n) = (idx[0] as u32, field.res());
+    joins.read(i % n, i / n, [fu, fv], field.spacing_m() as f32)
 }
 
 /// The fine shore's height at a point of `field` from its [`taps`]; `None` where its cell has no
@@ -268,6 +282,10 @@ pub struct WaterSample {
 /// rebuild a ribbon of `hw` where no river is, so that field contributes its interpolated
 /// ribbons instead, as `hw` with `o = 0`.
 ///
+/// Where rivers meet, the inner field's cells list the rivers' own courses
+/// ([`crate::region::river_joins`]), and the half-width and the offset from the centreline come
+/// from those, by their weight.
+///
 /// Standing water (Task 8b): where none of a field's four taps is a river texel (its bits other
 /// than [`RIVER_NONE`](crate::region::grid::RIVER_NONE)'s ribbon and offset), the level is interpolated over the taps that are
 /// wet, `level − h > `[`DRY_BELOW_M`], alone ([`taps_level`]): a lake's or the sea's flat
@@ -294,7 +312,10 @@ fn sample_water(
     let s = blend_weight(grid, x_m, z_m);
     let read = |f: &Field| {
         let (t, fu, fv) = field_taps(f, x_m, z_m);
-        field_water(&t, fu, fv, f.spacing_m())
+        joined(
+            field_water(&t, fu, fv, f.spacing_m()),
+            taps_join(f, taps(f, x_m, z_m)),
+        )
     };
     // The sea of a fine shore's cell stands at 0 m, whatever its texels hold.
     let i = match shore_height_m(grid, x_m, z_m) {
@@ -493,6 +514,16 @@ fn field_water(t: &[TapTexel; 4], fu: f32, fv: f32, spacing_m: f64) -> [f32; 5] 
     [level, hw, offset, east, north]
 }
 
+/// [`field_water`]'s water with the rivers' own courses weighed in where they meet.
+fn joined(water: [f32; 5], join: Option<JoinedRiver>) -> [f32; 5] {
+    let [level, hw, offset, east, north] = water;
+    let Some(join) = join else {
+        return water;
+    };
+    let [hw, offset] = join.over(hw, offset);
+    [level, hw, offset, east, north]
+}
+
 /// The decoded river texels of a field's four taps as [`field_water`] interpolates them. Where
 /// some tap is a river, a dry tap that is no river (`level − h ≤ `[`DRY_BELOW_M`]) stands
 /// outside the water: ribbon `−RIBBON_NONE_M`, offset 0, no flow. Its stored
@@ -520,7 +551,19 @@ fn river_taps(t: &[TapTexel; 4]) -> [[f32; 4]; 4] {
 /// with the rivers' banks ([`river_bank`]). The
 /// generator's drawn-water emulation (Task 11c) reads it.
 pub fn water_from_taps(t: &[TapTexel; 4], fu: f32, fv: f32, spacing_m: f64) -> WaterSample {
-    let [level_m, hw, offset, east, north] = field_water(t, fu, fv, spacing_m);
+    joined_from_taps(t, fu, fv, spacing_m, None)
+}
+
+/// [`water_from_taps`] with the rivers' own courses where they meet ([`taps_join`]).
+fn joined_from_taps(
+    t: &[TapTexel; 4],
+    fu: f32,
+    fv: f32,
+    spacing_m: f64,
+    join: Option<JoinedRiver>,
+) -> WaterSample {
+    let water = field_water(t, fu, fv, spacing_m);
+    let [level_m, hw, offset, east, north] = joined(water, join);
     let ground = banked_m(
         bilerp(t.map(|x| x.h_m), fu, fv),
         &t.each_ref().map(BankTap::from),
@@ -528,6 +571,7 @@ pub fn water_from_taps(t: &[TapTexel; 4], fu: f32, fv: f32, spacing_m: f64) -> W
         fv,
         spacing_m as f32,
         detail::FINEST_QUAD_M,
+        join,
     );
     WaterSample {
         level_m,

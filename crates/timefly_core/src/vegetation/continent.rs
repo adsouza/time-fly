@@ -143,13 +143,6 @@ pub fn continent_of_key(key: &LatticeKey) -> Continent {
     continent_of_present(lat, lon)
 }
 
-/// Plate-aware continent at the same texel used to place the anchor plant.
-pub fn at_plant(grid: &crate::region::grid::RegionGrid, p: &super::place::Plant) -> Continent {
-    let (field, i) = crate::spatial::pick_texel(grid, p.local_m.x, p.local_m.z, p.seed);
-    Continent::of_ecology(field.ecology()[i][crate::region::grid::ECOLOGY_CONTINENT])
-        .unwrap_or(Continent::Unknown)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

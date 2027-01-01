@@ -89,6 +89,7 @@ use crate::region::biome::BiomeClass;
 use crate::region::grid::RegionGrid;
 use crate::spatial::{LatticeCell, TileRect};
 
+pub use crate::culture::hominins::Hominin;
 pub use crate::deep_time::bce_age;
 pub use dispatch::layout;
 pub use documented::{DocumentedSite, SitesError, curated_sites, shipped_sites, sites_from_json};

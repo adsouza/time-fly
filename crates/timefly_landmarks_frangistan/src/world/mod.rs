@@ -13,12 +13,14 @@ pub use timefly_landmarks_kit::world::{
     rain_forest as rain_forest_kit, stations,
 };
 
+mod adria;
 mod alps;
 mod athos;
 mod blue_lagoon;
 mod danube;
 mod elbe;
 mod france;
+mod gorhams;
 mod greek;
 mod hansa;
 mod italy;
@@ -26,10 +28,15 @@ mod knossos;
 mod lowlands;
 mod moravia;
 mod mycenae;
+mod norden;
 mod pannonia;
+mod pomor;
 mod rhine;
 mod romans;
 mod rumelia;
+mod rus;
+mod sund;
+mod svea;
 mod tatra;
 mod vistula;
 
@@ -40,6 +47,14 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
     knossos::build(s, id)
         .or_else(|| mycenae::build(s, id))
         .or_else(|| blue_lagoon::build(s, id))
+        .or_else(|| {
+            if id == "gorhams-cave" {
+                gorhams::cave(s);
+                Some(())
+            } else {
+                None
+            }
+        })
         .or_else(|| greek::build(s, id))
         .or_else(|| france::build(s, id))
         .or_else(|| lowlands::build(s, id))
@@ -53,6 +68,12 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| tatra::build(s, id))
         .or_else(|| pannonia::build(s, id))
         .or_else(|| athos::build(s, id))
+        .or_else(|| adria::build(s, id))
+        .or_else(|| rus::build(s, id))
+        .or_else(|| pomor::build(s, id))
+        .or_else(|| sund::build(s, id))
+        .or_else(|| svea::build(s, id))
+        .or_else(|| norden::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

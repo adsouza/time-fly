@@ -1,0 +1,11 @@
+[
+ {"id": "trogir", "center": [43.517, 16.251], "half_width_m": 5000, "sheds": true, "models": ["trogir-cathedral"]},
+ {"id": "sibenik", "center": [43.7358, 15.8891], "half_width_m": 5000, "sheds": true, "models": ["sibenik-cathedral"]},
+ {"id": "porec", "center": [45.2286, 13.593], "half_width_m": 5000, "sheds": true, "models": ["euphrasian-basilica"]},
+ {"id": "stari-grad", "center": [43.1817, 16.61], "half_width_m": 5000, "sheds": true, "models": ["stari-grad-plain"]},
+ {"id": "corfu", "center": [39.6236, 19.92], "half_width_m": 5000, "sheds": true, "models": ["corfu-old-fortress"]},
+ {"id": "zagori", "center": [39.8621, 20.7862], "half_width_m": 5000, "sheds": true, "models": ["plakida-bridge"]},
+ {"id": "saflieni", "center": [35.8697, 14.507], "half_width_m": 5000, "sheds": true, "models": ["hal-saflieni"]},
+ {"id": "ggantija", "center": [36.0473, 14.269], "half_width_m": 5000, "sheds": true, "models": ["ggantija-temples"]},
+ {"id": "san-marino", "center": [43.9355, 12.449], "half_width_m": 5000, "sheds": true, "models": ["san-marino-guaita"]}
+]

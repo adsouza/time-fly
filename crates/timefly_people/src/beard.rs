@@ -3,7 +3,7 @@ use bevy_math::prelude::*;
 
 use super::face::MOUTH_M;
 use super::hair::{ease, hair_surface};
-use super::look::{Beard, Curl, HAIR, Look};
+use super::look::{Beard, Curl, Look};
 use super::paint::{Layers, Surface, mix};
 use super::shape::cord;
 use super::skull::{Skull, up};
@@ -76,11 +76,12 @@ impl Cut {
 }
 
 pub fn draw(l: &mut Layers, look: &Look) {
-    let skull = Skull::new(look.face);
+    let skull = Skull::of(look);
+    let hair_rgb = look.hair_colour();
     let paint = match look.beard {
         // Skin with the hair just through.
-        Beard::Stubble => (Surface::Coils, mix(look.skin(), HAIR, 0.5)),
-        _ => (hair_surface(look.curl), HAIR),
+        Beard::Stubble => (Surface::Coils, mix(look.skin(), hair_rgb, 0.5)),
+        _ => (hair_surface(look.curl), hair_rgb),
     };
     if let Some(cut) = Cut::of(look.beard) {
         let cols = if l.is_far() { COLS / 2 } else { COLS };
@@ -110,7 +111,7 @@ pub fn draw(l: &mut Layers, look: &Look) {
             (at, r)
         };
         cord(
-            l.on(paint.0, HAIR),
+            l.on(paint.0, hair_rgb),
             &[
                 point(0.003, 0.006, bushy * 0.8),
                 point(0.02, 0.003, bushy),

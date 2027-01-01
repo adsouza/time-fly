@@ -2035,7 +2035,7 @@ mod tests {
         }
         for (c, lat, lon, b) in [
             (Australia, -8.56, 119.5, MonsoonSavanna),
-            (Eurasia, 31., 104., TemperateBroadleaf),
+            (Eurasia, 31., 103., TemperateBroadleaf),
             (Africa, -19., 25., MonsoonSavanna),
             (Eurasia, 62., 27., Boreal),
             (Australia, -27., 142., Steppe),
@@ -2044,10 +2044,10 @@ mod tests {
             (Americas, -31., -63., Steppe),
             (Americas, -16., -69., Alpine),
             (Eurasia, 28., 86.9, Alpine),
-            (Eurasia, 18., 77., MonsoonSavanna),
+            (Eurasia, 20., 79., MonsoonSavanna),
             (Americas, 58., -126., Boreal),
             (Africa, 0., 14., TropicalRainforest),
-            (Eurasia, 1., 114., TropicalRainforest),
+            (Eurasia, 1., 112., TropicalRainforest),
             (Eurasia, 65.6, -19.4, Tundra),
         ] {
             let elevation = if b == Alpine { 3800. } else { 300. };

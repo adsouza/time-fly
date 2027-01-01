@@ -54,6 +54,7 @@ pub mod pools;
 pub mod power;
 mod road_surfaces;
 pub mod roads;
+pub mod scooters;
 mod shop_paint;
 mod shop_signs;
 pub mod shops;
@@ -170,6 +171,7 @@ impl Plugin for SettlementPlugin {
             ))
             .init_resource::<buses::Buses>()
             .init_resource::<cyclists::Cyclists>()
+            .init_resource::<scooters::Scooters>()
             .init_resource::<trucks::Trucks>()
             .init_resource::<trucks::look::Looks>()
             .init_resource::<docks::Docks>()
@@ -183,6 +185,7 @@ impl Plugin for SettlementPlugin {
                     buses::drive,
                     buses::spin,
                     cyclists::ride,
+                    scooters::ride,
                     trucks::drive,
                     docks::work,
                     farm_work::drive,
@@ -280,6 +283,7 @@ fn add_settlement_systems(app: &mut App) {
         .init_resource::<SettlementTiles>()
         .init_resource::<crate::scene::DrawnSettlements>()
         .init_resource::<crate::scene::BuildingConstruction>()
+        .init_resource::<crate::scene::NearbySettlement>()
         .init_resource::<pools::CapState>()
         .init_resource::<crate::scene::obstacles::BoxObstacles>()
         .init_resource::<crate::scene::RegionAssetTurn>()
@@ -311,7 +315,7 @@ fn add_settlement_systems(app: &mut App) {
                 pools::apply_caps,
                 pools::detail_street_blocks,
                 pools::fade_blocks_at_cap,
-                tiles::publish_drawn,
+                pools::publish_drawn,
             )
                 .chain()
                 .in_set(SettlementTileSystems),

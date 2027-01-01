@@ -119,15 +119,14 @@ pub struct SkyPlugin;
 impl Plugin for SkyPlugin {
     #[tracing::instrument(name = "SkyPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
+        let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
+        crate::scene::add_daylight_shader(&mut shaders);
         let sky = Shader::from_wesl(
             include_str!("../../timefly/assets/shaders/sky.wesl"),
             "embedded://timefly/sky.wesl",
         );
-        let _ = app
-            .world_mut()
-            .resource_mut::<Assets<Shader>>()
-            .insert(SKY_SHADER.id(), sky);
-        crate::night::add_aurora_shader(&mut app.world_mut().resource_mut::<Assets<Shader>>());
+        let _ = shaders.insert(SKY_SHADER.id(), sky);
+        crate::night::add_aurora_shader(&mut shaders);
         timefly_materials::sky::register_sky_material(app);
         add_sky_systems(app);
     }

@@ -3534,6 +3534,266 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for the ten painted churches of the Troodos. The heights and the date of the steep roof are guesses. The paintings inside aren't modelled.
 
+### Cathedral of St Lawrence, Trogir (rank 1827)
+
+* The heights of the walls, the floors of the tower, its first roof and its point are guesses. Radovan's door is only hinted at.
+
+### Cathedral of St James, Šibenik (rank 1828)
+
+* Sources count 71 to 74 heads round the back. How high each wall stood in 1441, the crane, and the heights of the nave and the aisles are guesses.
+
+### Euphrasian Basilica, Poreč (rank 1829)
+
+* The heights, the bishop's house and its colour are guesses. The mosaics inside aren't modelled.
+
+### Stari Grad Plain (rank 1830)
+
+* Four fields meet at a crossing that stands for the whole plain. The place of the crossing, the vines and olives, the round huts and the year 500 for the thick walls are guesses. The lavender belongs to the last century.
+
+### Palace of the Grand Master, Rhodes (rank 1831)
+
+* It stands for the whole walled town. The heights, the windows, the tops of the towers and how much was left after 1856 are guesses.
+
+### Old Fortress, Corfu (rank 1832)
+
+* The shape and height of the two rocks, the walls of 1150, the houses and the lighthouse are guesses. St George's church is dated 1849 here; other sources say 1840. The canal isn't cut into the ground.
+
+### Plakida Bridge, Zagori (rank 1833)
+
+* It stands for all the stone bridges and villages of Zagori. The wooden bridge, the width of each arch and the edge stones are guesses.
+
+### Ħal Saflieni Hypogeum (rank 1834)
+
+* The rooms lie under the ground, and the fly can't go in. Only traces of a building above were found, so the ring of great stones, its stairs and how long its ruins lasted are guesses. The museum looks as it does today from 1908 on.
+
+### Ġgantija, Gozo (rank 1835)
+
+* The plans of the two temples are drawn from the number of their rooms, not from a survey. The front's height, the lintels, the red walls and the stone balls' places are guesses. Nobody knows if there was a roof, so none is drawn.
+
+### Guaita Tower, San Marino (rank 1836)
+
+* It stands for all three towers and the old town. The heights, the fence, the shape of the rock, the guards' rooms and the chapel are guesses. The sloping lid came a century later than it is drawn.
+
+### Saint Sophia, Novgorod (rank 1837)
+
+* The heights of the walls and the small domes, the number of windows and the pigeon's age are guesses. The white plaster came eighty years after 1050 but is drawn from the start.
+
+### Church on the Nerl, Bogolyubovo (rank 1838)
+
+* The walk round the church, its arches, the shape of the hill and its skin of stone, the first helmet and the heights are guesses.
+
+### Church of the Ascension, Kolomenskoye (rank 1839)
+
+* The height of each part, the pattern on the tent, the shape of its lid and the colour of the roofs are guesses.
+
+### Trinity Lavra of St Sergius (rank 1840)
+
+* Only four of its buildings are drawn, and not the walls. The huts and the fence, the first helmet, the heights, the colours and the bell tower's place in the yard are guesses. The stars on the blue domes are younger than 1585.
+
+### Novodevichy Convent, Moscow (rank 1841)
+
+* The walls round it aren't drawn. The wooden walk, the helmets, the height of each floor and the colour of the four small domes are guesses.
+
+### Church of Elijah the Prophet, Yaroslavl (rank 1842)
+
+* The heights and the number of arches are guesses. The paintings inside aren't modelled.
+
+### Söyembikä Tower, Kazan (rank 1843)
+
+* Nobody knows when it was built: some say about 1700, others a century or more before. The heights of the seven floors, how far it leaned at each date, the look of the eagle and the star, and the years of the star and the crescent are guesses.
+
+### Trinity Church, Sviyazhsk (rank 1844)
+
+* The first tent, the logs, the walls and the tower of 1551 and where they stood, and the year 1742 for the low roof and the boards are guesses.
+
+### Mirozhsky Monastery, Pskov (rank 1845)
+
+* The heights, the lead, which corners were low at first, the year 1600 for the onion, the porch and the small belfry are guesses. The paintings inside aren't modelled.
+
+### Great Mosque, Bolgar (rank 1846)
+
+* The years 1265 and 1431, the roof, the number of columns, the front, the heights and how much of the walls was left are guesses.
+
+### Engelhardt Observatory, Kazan (rank 1847)
+
+* It stands for the old observatory in the town too. The tower of 1908, the pavilion of 1914 and the vault are drawn from 1901. The sizes of the domes, the windows and the places of the smaller buildings are guesses.
+
+### Saint Sophia, Kyiv (rank 1848)
+
+* It stands for the Cave Monastery too. Books give 1011, 1017 and 1037 for its start. The heights, the tops of the round towers, which parts had fallen by 1497, how it looked in 1647 and the places of the later domes are guesses. The bell tower is drawn as it has been since the 1850s.
+
+### Solovetsky Monastery (rank 1849)
+
+* Everything built of wood before 1552 is a guess, and so are the heights and first domes of the cathedrals, the hats of the towers and the rows of cells. The prison camp of 1923 to 1939 isn't modelled.
+
+### Ferapontov Monastery (rank 1850)
+
+* The painting of 1502 is told at 1490. The huts, the fence, the first helmet, the heights, the roofs and the wall are guesses. The paintings inside aren't modelled.
+
+### Porzhensky Pogost, Kenozero (rank 1851)
+
+* It stands for all the villages of Kenozero. The heights, the shape of the bell tower, the line of the fence and its gates, and the year 1950 are guesses.
+
+### Besov Nos, Lake Onega (rank 1852)
+
+* The carvings are drawn four times bigger than they are, so that the fly can see them. It stands for the carvings by the White Sea too. The years, the places of the pictures, the boat, and the shapes of the burbot and the otter are guesses.
+
+### Shulgan-Tash Cave (rank 1853)
+
+* The mammoths are really some three hundred metres further in; they are drawn on the back wall behind the arch. The shape of the cliff, the people, the fires, the planks and the years 16,500 and 13,000 BC are guesses.
+
+### Mir Castle (rank 1854)
+
+* The year 1520, the heights and roofs of the towers, their patterns, the huts, the windows, which walls stood after 1812 and the year 1930 are guesses.
+
+### Nesvizh Castle (rank 1855)
+
+* The year 1760, the floors of the wings, the height of the earth walls, the towers, the colour, the clock and the place of the bridge are guesses.
+
+### Opera, Odesa (rank 1856)
+
+* It stands for the whole old town. The size of the first theatre, its columns and which way it looked, the heights, the number of arches and the statues are guesses.
+
+### Old Observatory, Tartu (rank 1857)
+
+* It is the first point of the Struve Arc and stands for all 34. The first roof of the tower, the turning top, the heights, the windows, the stone in the garden and the year 1825 are guesses.
+
+### House of the Blackheads, Riga (rank 1858)
+
+* The first front, the heights, the figures on the gable, the year 1625 and how much of the walls showed after 1948 are guesses. The house beside it is drawn as it is today at both dates. The words over the door are told in several ways.
+
+### Old Bridge, Kuldīga (rank 1859)
+
+* It stands for the whole old town. The heights, the shape of the arches, which two were blown up, the lamps and the carts are guesses. The Venta Rapid next to it is only named, not modelled.
+
+### St Anne's Church, Vilnius (rank 1860)
+
+* It stands for the whole old town. The ribs of the front are simpler than the real ones. The heights and the exact place of the bell tower are guesses. What Napoleon said is a story.
+
+### Christ's Resurrection Church, Kaunas (rank 1861)
+
+* It stands for all the buildings of 1919 to 1939 in Kaunas. Which end the great tower stands on is a guess, and so are all the heights but the tower's 70 m, and the works' chimney, shed, mast and crates.
+
+### Kernavė (rank 1862)
+
+* Four of the five hills are drawn; the fifth is 400 m further on. Their sizes and heights, the castles, the town and the steps are guesses.
+
+### Roskilde Cathedral (rank 1863)
+
+* The heights but for the spires' 75.7 m, the crane, how far the towers had got by 1280, and the gables and shapes of the chapels are guesses. The third spire, burnt in 1968, isn't drawn.
+
+### Kronborg (rank 1864)
+
+* The year 1425, the houses of Krogen, the heights and hats of the towers, the small gables, the place of the guns and which beams the fire left are guesses. The bastions of 1558 to 1577 aren't modelled. Holger the Dane in the cellar is a statue and a story.
+
+### Jelling (rank 1865)
+
+* The mounds are placed from the churchyard's outline and may be ten metres off. The heights of the stones, Harald's church and halls, and the year 1100 are guesses. The fence of 1,440 m round it all isn't drawn.
+
+### Trelleborg (rank 1866)
+
+* It stands for all five ring forts. The heights of the houses, the roofs over the gates, the tents, how much was left by 1026 and the marks of today are guesses. The ditch and the outer yard with its houses aren't modelled.
+
+### Eremitage Palace, Dyrehaven (rank 1867)
+
+* It stands for the whole hunting landscape. The size and look of the Hubertus house, the heights, the carving, the dogs and the year 1900 are guesses.
+
+### Hvalsey Church (rank 1868)
+
+* It stands for all the farms of Kujataa. The wedding of 1408 is told at 1320. Which way the church looks, its roof, the houses near it, the sheep and the year 1450 are guesses.
+
+### Aasivissuit (rank 1869)
+
+* The camp stands at the property's own point, because no map shows where in the hills it was. The number of piled stones and how they stand, the tents, and the years 1300 and 1950 are guesses.
+
+### Drottningholm Palace (rank 1870)
+
+* Nearly all of the first palace is a guess. So are the year 1700, the heights and the garden's hedges. The theatre of 1766 and the Chinese Pavilion aren't modelled.
+
+### City Wall, Visby (rank 1871)
+
+* The 500 m by the North Gate stand for all 3.44 km. They follow the mapped line, simplified. The heights along it, which towers are drawn and how high they are, the teeth and the years 1289 and 1355 for all of it are guesses.
+
+### Skogskyrkogården, Stockholm (rank 1872)
+
+* The Woodland Chapel of 1920 isn't modelled. Where the first graves are, the heights, the place of the cross to the metre and the lilies are guesses. The hill is drawn before it was finished.
+
+### Great Square, Karlskrona (rank 1873)
+
+* It stands for the whole naval port. The heights are guesses, and so is how far Fredrik's church had got by 1728. The round church burned in 1790 and is drawn at every date as it is now.
+
+### Engelsberg Ironworks (rank 1874)
+
+* The furnace house stands on its mapped outline. Everything else's place is a guess: the stream, the wheels, the slag towers and the manor. So are the heights, the first hut and the year 1779.
+
+### Gammelstad Church Town (rank 1875)
+
+* About seventy of the 404 cottages are drawn, and not on their real plots. The log cottages of 1492, the patterns on the gables, the heights and the bell tower's place are guesses.
+
+### Grimeton Radio Station (rank 1876)
+
+* The towers stand where they're mapped, on the game's own ground. The lattice, the sag of the wires and the station's height and windows are guesses. The mast of 1966 isn't modelled.
+
+### Erik-Anders, Hälsingland (rank 1877)
+
+* It stands for all seven decorated farmhouses. What each house in the yard was for, the heights, the hay, the barn's bridge and the year 1905 are guesses.
+
+### Birka (rank 1878)
+
+* The houses, the plank streets, the towers, the hill's shape and the ships are guesses. The rampart came later than 750. The water stood some five metres higher then, but the shore is drawn where it is today. Forty-four of some 3,000 graves are drawn.
+
+### Eketorp (rank 1879)
+
+* The heights, the roofs, which house stands where, and the years 300, 650, 1170 and 1240 are guesses. The outer wall is drawn low today.
+
+### Bryggen, Bergen (rank 1880)
+
+* Nine rows are drawn, 58 m deep, where some are longer. Their colours, heights and exact plots are guesses, and so are the cranes and which rows burned in 1955. The brick houses of about 1900 at the south end aren't modelled.
+
+### Urnes Stave Church (rank 1881)
+
+* The church stands on its mapped outline. The heights, the choir's first length, the pattern of the carving and the year 1700 are guesses.
+
+### Røros (rank 1882)
+
+* The church stands for the whole mining town. The church of 1651 is a guess. The small houses and the slag heaps are near where they are, but not on their real plots.
+
+### Vemork, Rjukan (rank 1883)
+
+* The hill behind it is made up: it's 37 m high where the real drop is about 300 m, as the game's ground is too coarse for the valley. The slope of the pipes, the heights and the hydrogen plant's windows are guesses. Rjukan's town and the bridge aren't modelled.
+
+### Rock Art of Alta (rank 1884)
+
+* Four rocks stand for all of it, and which pictures are on them is a guess. So are the boat, the tents and the walk's line.
+
+### Nes, Vega (rank 1885)
+
+* Most of the duck houses were on the small islands, not at Nes. Where each house stands, the colours and the years 960 and 1900 are guesses.
+
+### Church of the Holy Cross, Rauma (rank 1886)
+
+* The church stands for all of Old Rauma. The friars' rooms, the heights and the gables' patterns are guesses.
+
+### Petäjävesi Old Church (rank 1887)
+
+* The heights, the windows and the graves are guesses.
+
+### Verla Mill (rank 1888)
+
+* The mill, the drying house, the power house and the owner's house stand near their mapped places. The heights, the river's banks and the year 1893 are guesses.
+
+### Sammallahdenmäki (rank 1889)
+
+* Ten of the 33 heaps are drawn. The Church Floor's size is right; where each heap is, the heights and the years are guesses.
+
+### Paimio Sanatorium (rank 1890)
+
+* It stands for all thirteen of Aalto's works on the list. The heights, the number of bays, the beds' colours and the year the balconies were closed are guesses. The surgery wing of the 1950s isn't modelled.
+
+### Þingvellir (rank 1891)
+
+* Nobody's sure which rock was the Law Rock; it's drawn where the flag is today. The booths, the crowd and the cliff's height are guesses. The church has its later tower from the start, and the farmhouse all five of its gables.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

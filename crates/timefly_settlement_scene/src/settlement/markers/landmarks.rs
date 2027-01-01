@@ -288,7 +288,17 @@ mod tests {
                 .unwrap();
             sites(age, None).iter().any(|s| s.anchor == entry.anchor)
         };
-        assert!(sites(YearsBp(50_000.), None).is_empty());
+        assert!(sites(YearsBp(400_000.), None).is_empty());
+        for id in [
+            "denisova-cave",
+            "liang-bua",
+            "shanidar-cave",
+            "gorhams-cave",
+            "carmel-caves",
+            "kaldar-cave",
+        ] {
+            assert!(marked(id, YearsBp(50_000.)), "{id}");
+        }
         for year in [1800, 1820, 2026] {
             assert!(marked("stonehenge", YearsBp::of_year(year)));
         }
@@ -337,11 +347,12 @@ mod tests {
                 "fariseu-aurochs",
                 "jebel-misma-camels",
                 "lascaux",
-                "qurta-aurochs"
+                "qurta-aurochs",
+                "shulgan-tash-cave"
             ]
         );
         // The panel of the Tsodilo Hills, painted about 900 CE, is the last to come.
-        for (age, count) in [(8_745., 11), (3_645., 26), (0., 33)] {
+        for (age, count) in [(8_745., 12), (3_645., 29), (0., 36)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }

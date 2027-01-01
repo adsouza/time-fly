@@ -111086,7 +111086,7 @@
       "kind": "schematic",
       "stages": [
         {
-          "from": -23900,
+          "from": -60000,
           "state": "built",
           "model": "world_site",
           "params": {
@@ -111098,7 +111098,7 @@
           "sources": [
             "https://link.springer.com/10.1038/srep43460 (33.557 N, 48.293 E; 16 m long, 17 m wide and 7 m high; layers of Neanderthals' tools under those of modern people; charcoal up to about 54,000 years old; two clay hearths)",
             "https://whc.unesco.org/en/list/1744/",
-            "Builder's estimates: the rock's shape, which way it opens, and the hearths' places. The people lived here from about 52,000 BC; the year is the oldest the catalogue holds"
+            "Builder's estimates: the rock's shape, which way it opens, and the hearths' places. The people lived here from about 52,000 BC"
           ]
         },
         {
@@ -113751,21 +113751,21 @@
       },
       "stages": [
         {
-          "from": -23974,
+          "from": -180000,
           "state": "built",
           "model": "world_site",
           "params": {
             "site": "carmel-caves",
             "phase": "fires"
           },
-          "caption": "caves where people had lived for half a million years",
+          "caption": "caves where Neanderthals and early modern humans lit fires",
           "top_m": 25.8,
           "sources": [
             "https://en.wikipedia.org/wiki/Nahal_Me%27arot_Nature_Reserve (Tabun, el-Wad, Gamal and Skhul; the Natufian village on the terrace; the digs of 1929 to 1934)",
             "https://whc.unesco.org/en/list/1393/",
             "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
             "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
-            "Builder's estimates: the start, which is as early as the game's stages go; the cliff's shape and the fires"
+            "Builder's estimates: the cliff's shape and the fires"
           ]
         },
         {
@@ -235600,6 +235600,4771 @@
             "https://whc.unesco.org/en/list/351",
             "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
             "Builder's estimates: the year; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trogir-cathedral",
+      "rank": 1827,
+      "group": "trogir-cathedral",
+      "name": "Cathedral of St Lawrence, Trogir",
+      "category": "Religious buildings",
+      "anchor": [
+        43.517054,
+        16.251434
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          58,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1251,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trogir-cathedral",
+            "phase": "first"
+          },
+          "caption": "Adam and Eve are standing on lions, with nothing on. Radovan's signed his name and says he's the best",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trogir_Cathedral (begun in 1213, mostly done by 1251; Radovan's door of 1240; the tower's first floor taken down in 1420 and put back; its last floor by Trifun Bokanić, 1575 to 1609, with four statues; 47 m; the baptistery of about 1467)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the walls and the roof; the flat tops of the aisles"
+          ]
+        },
+        {
+          "from": 1430,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trogir-cathedral",
+            "phase": "tower"
+          },
+          "caption": "one floor of a tower. The Venetians knocked it down once, and now it's back",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trogir_Cathedral (begun in 1213, mostly done by 1251; Radovan's door of 1240; the tower's first floor taken down in 1420 and put back; its last floor by Trifun Bokanić, 1575 to 1609, with four statues; 47 m; the baptistery of about 1467)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the first roof of the tower; the porch, which is of the same century"
+          ]
+        },
+        {
+          "from": 1605,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trogir-cathedral",
+            "phase": "now"
+          },
+          "caption": "three floors, and every one's a different fashion. It took so long that the fashion kept changing",
+          "top_m": 47.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trogir_Cathedral (begun in 1213, mostly done by 1251; Radovan's door of 1240; the tower's first floor taken down in 1420 and put back; its last floor by Trifun Bokanić, 1575 to 1609, with four statues; 47 m; the baptistery of about 1467)",
+            "https://whc.unesco.org/en/list/810",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights of the floors; the point on top"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sibenik-cathedral",
+      "rank": 1828,
+      "group": "sibenik-cathedral",
+      "name": "Cathedral of St James, Šibenik",
+      "category": "Religious buildings",
+      "anchor": [
+        43.735822,
+        15.889296
+      ],
+      "yaw_deg": 141,
+      "footprint": {
+        "rect": [
+          64,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1441,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sibenik-cathedral",
+            "phase": "begun"
+          },
+          "caption": "ten years, and it's as high as a door. They've got a new man in. He looks at the walls and says nothing",
+          "top_m": 12.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Šibenik_Cathedral (the first stone in 1431; Juraj Dalmatinac from 1441; the vaults and dome by 1499; finished in 1535 or 1536; 38 m to the top of the dome; stone slabs for a roof; the row of heads; Adam and Eve on the Lions' Door)",
+            "Builder's estimates: how high each wall stood; the crane and the poles"
+          ]
+        },
+        {
+          "from": 1536,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sibenik-cathedral",
+            "phase": "now"
+          },
+          "caption": "71 stone faces round the back, and one of them owed the builder money, people say. No bricks and no beams, just stone",
+          "top_m": 37.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Šibenik_Cathedral (the first stone in 1431; Juraj Dalmatinac from 1441; the vaults and dome by 1499; finished in 1535 or 1536; 38 m to the top of the dome; stone slabs for a roof; the row of heads; Adam and Eve on the Lions' Door)",
+            "https://whc.unesco.org/en/list/963",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the nave and the aisles; the number of heads, for which sources have 71 to 74; the statues on top; the story about the money"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "euphrasian-basilica",
+      "rank": 1829,
+      "group": "euphrasian-basilica",
+      "name": "Euphrasian Basilica, Poreč",
+      "category": "Religious buildings",
+      "anchor": [
+        45.228618,
+        13.592885
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          104,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 553,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "euphrasian-basilica",
+            "phase": "first"
+          },
+          "caption": "a bishop called Euphrasius has put himself on the ceiling, in gold, holding the church. It's quite a small church, the way he holds it",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Euphrasian_Basilica (begun in 553; the court with a walk on four sides; the eight-sided baptistery; the bell tower of the 16th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the bishop's house; which windows are open"
+          ]
+        },
+        {
+          "from": 1522,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "euphrasian-basilica",
+            "phase": "now"
+          },
+          "caption": "there's a bell tower now, on the wrong side of the bath. You go up, you go ding, you come down",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Euphrasian_Basilica (begun in 553; the court with a walk on four sides; the eight-sided baptistery; the bell tower of the 16th century)",
+            "https://whc.unesco.org/en/list/809",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the bishop's house, its colour and its three round ends"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stari-grad-plain",
+      "outside_city": true,
+      "rank": 1830,
+      "group": "stari-grad-plain",
+      "name": "Stari Grad Plain",
+      "category": "Vernacular architecture",
+      "anchor": [
+        43.1817,
+        16.63
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -384,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stari-grad-plain",
+            "phase": "first"
+          },
+          "caption": "people from Paros have come with a rope. They say this bit's yours, and that bit's his. Nobody's asked the grasshoppers",
+          "top_m": 3.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stari_Grad_Plain (384 BCE; about 75 fields of some 16 hectares; dry stone walls; the huts called trims; grapes and olives)",
+            "Builder's estimates: where the four fields meet; the young vines and trees; the rope and the poles"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "stari-grad-plain",
+            "phase": "now"
+          },
+          "caption": "it's the same walls, the same grapes and the same argument about the wall",
+          "top_m": 5.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stari_Grad_Plain (384 BCE; about 75 fields of some 16 hectares; dry stone walls; the huts called trims; grapes and olives)",
+            "https://whc.unesco.org/en/list/1240",
+            "Builder's estimates: the year from which the walls are thick and huts stand here; the crossing's place; the lavender, which is of the last century"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rhodes-grand-master",
+      "rank": 1831,
+      "group": "rhodes-grand-master",
+      "name": "Palace of the Grand Master, Rhodes",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        36.445798,
+        28.224081
+      ],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [
+          110,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1330,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rhodes-grand-master",
+            "phase": "knights"
+          },
+          "caption": "knights from everywhere live here, and they all shout in different languages. The one with the biggest hat has the biggest room",
+          "top_m": 27.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/palace-of-the-grand-master-of-the-knights-of-rhodes/ (the knights from 1309; the earthquake of 1481; the explosion of 1856 and what it left; built again from 1937 to 1940)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the windows; the towers' tops"
+          ]
+        },
+        {
+          "from": 1856,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "rhodes-grand-master",
+            "phase": "ruin"
+          },
+          "caption": "someone left gunpowder in a cellar and forgot it. Then came a thunderstorm",
+          "top_m": 15.9,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/palace-of-the-grand-master-of-the-knights-of-rhodes/ (the knights from 1309; the earthquake of 1481; the explosion of 1856 and what it left; built again from 1937 to 1940)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much is left of each wall"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "rhodes-grand-master",
+            "phase": "now"
+          },
+          "caption": "it's all new, but it's pretending. They built it for a king's holidays, and he didn't get one",
+          "top_m": 27.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/palace-of-the-grand-master-of-the-knights-of-rhodes/ (the knights from 1309; the earthquake of 1481; the explosion of 1856 and what it left; built again from 1937 to 1940)",
+            "https://whc.unesco.org/en/list/493",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows; the towers' tops; the stairs in the yard; the lids of the grain stores"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corfu-old-fortress",
+      "outside_city": true,
+      "rank": 1832,
+      "group": "corfu-old-fortress",
+      "name": "Old Fortress, Corfu",
+      "category": "Historic fortresses",
+      "anchor": [
+        39.623438,
+        19.928825
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          214,
+          254
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "corfu-old-fortress",
+            "phase": "first"
+          },
+          "caption": "everybody's moved onto the rock because of pirates. It's got two humps, like a camel. This is one of them",
+          "top_m": 53.0,
+          "sources": [
+            "https://castleroute.culture.gov.gr/en/old-fortress/ (two peaks with Byzantine towers; Venice from 1386; the new front of 1537 to 1571; the lighthouse on the Land Tower; St George's of 1849, like a Doric temple; the clock tower)",
+            "Builder's estimates: the year; the wall; the town; the rock's shape and height"
+          ]
+        },
+        {
+          "from": 1571,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "corfu-old-fortress",
+            "phase": "venice"
+          },
+          "caption": "the Venetians have dug a ditch and let the sea in, so now it's an island. The Turks came four times and went home four times",
+          "top_m": 53.0,
+          "sources": [
+            "https://castleroute.culture.gov.gr/en/old-fortress/ (two peaks with Byzantine towers; Venice from 1386; the new front of 1537 to 1571; the lighthouse on the Land Tower; St George's of 1849, like a Doric temple; the clock tower)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' heights; the houses; the rock's shape and height"
+          ]
+        },
+        {
+          "from": 1849,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "corfu-old-fortress",
+            "phase": "now"
+          },
+          "caption": "there's a Greek temple! Oh. No, it's a church, and it's English. I give up",
+          "top_m": 58.8,
+          "sources": [
+            "https://castleroute.culture.gov.gr/en/old-fortress/ (two peaks with Byzantine towers; Venice from 1386; the new front of 1537 to 1571; the lighthouse on the Land Tower; St George's of 1849, like a Doric temple; the clock tower)",
+            "https://whc.unesco.org/en/list/978",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the church's height; the houses' heights; the lighthouse; the rock's shape and height; the date of the church, for which other sources have 1840"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plakida-bridge",
+      "rank": 1833,
+      "group": "plakida-bridge",
+      "name": "Plakida Bridge, Zagori",
+      "category": "bridge",
+      "anchor": [
+        39.8617,
+        20.786333
+      ],
+      "yaw_deg": 157,
+      "footprint": {
+        "rect": [
+          58,
+          8
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "plakida-bridge",
+            "phase": "wood"
+          },
+          "caption": "planks on sticks. The miller goes over it with a sack on his back, and it says eek",
+          "top_m": 3.5,
+          "sources": [
+            "https://greekcitytimes.com/?p=299351 (1814, paid for by the abbot Serafeim; a wooden bridge before it; repaired by the Plakidas family in 1865; three arches, 56 m long, the tallest over 6.5 m high)",
+            "Builder's estimates: the year; the wooden bridge's length, width and height"
+          ]
+        },
+        {
+          "from": 1814,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "plakida-bridge",
+            "phase": "now"
+          },
+          "caption": "it goes up, down, up, down, up, down. It's a stone caterpillar and it's going to the mill",
+          "top_m": 8.1,
+          "sources": [
+            "https://greekcitytimes.com/?p=299351 (1814, paid for by the abbot Serafeim; a wooden bridge before it; repaired by the Plakidas family in 1865; three arches, 56 m long, the tallest over 6.5 m high)",
+            "https://whc.unesco.org/en/list/1695",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: each arch's width; the edge stones; the wedges at the piers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hal-saflieni",
+      "rank": 1834,
+      "group": "hal-saflieni",
+      "name": "Ħal Saflieni Hypogeum",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.869547,
+        14.506933
+      ],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [
+          46,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hal-saflieni",
+            "phase": "shrine"
+          },
+          "caption": "there's a house under the ground, with no windows and three floors, and everybody in it's asleep. Shh",
+          "top_m": 5.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ħal_Saflieni_Hypogeum (from about 4000 to 2500 BCE; three levels; 500 m²; some 7,000 people; found in 1902; the lost shrine above; the museum of 2017)",
+            "Builder's estimates: the year; the whole ring of stones, since only traces of a building above were found; the stairs; the bowls"
+          ]
+        },
+        {
+          "from": -2500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hal-saflieni",
+            "phase": "lost"
+          },
+          "caption": "nobody comes any more. A stone's fallen down, then another one. I think people have forgotten there's a downstairs",
+          "top_m": 2.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ħal_Saflieni_Hypogeum (from about 4000 to 2500 BCE; three levels; 500 m²; some 7,000 people; found in 1902; the lost shrine above; the museum of 2017)",
+            "Builder's estimates: what was left above the ground, and for how long"
+          ]
+        },
+        {
+          "from": 1908,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hal-saflieni",
+            "phase": "now"
+          },
+          "caption": "a man was digging a hole for water and fell into the Stone Age. Only 80 people a day can go in. And me",
+          "top_m": 10.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ħal_Saflieni_Hypogeum (from about 4000 to 2500 BCE; three levels; 500 m²; some 7,000 people; found in 1902; the lost shrine above; the museum of 2017)",
+            "https://whc.unesco.org/en/list/130",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the museum's look, which is of today, though it stands here from 1908; the spiral on the wall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ggantija-temples",
+      "outside_city": true,
+      "rank": 1835,
+      "group": "ggantija-temples",
+      "name": "Ġgantija, Gozo",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.047291,
+        14.269067
+      ],
+      "yaw_deg": 305,
+      "footprint": {
+        "rect": [
+          94,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ggantija-temples",
+            "phase": "built"
+          },
+          "caption": "a giant built it with a baby on one arm, they say. The stones are bigger than an elephant, and she ate only beans",
+          "top_m": 9.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ġgantija (about 3600 BCE; the south temple with five round rooms and walls 6 m high; the third temple, never finished; cleared in 1827; the stone balls)",
+            "Builder's estimates: the two temples' plans, drawn from the number of rooms; the red walls; the lintels; the front's height; the stone balls; the story of the giant, which is an old one"
+          ]
+        },
+        {
+          "from": -2500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ggantija-temples",
+            "phase": "now"
+          },
+          "caption": "the roof's gone, if it ever had one. It's older than the pyramids, and there's a lizard in every hole",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ġgantija (about 3600 BCE; the south temple with five round rooms and walls 6 m high; the third temple, never finished; cleared in 1827; the stone balls)",
+            "https://whc.unesco.org/en/list/132",
+            "Builder's estimates: the walls' heights now; the two temples' plans; the planks to walk on, which are of today"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-marino-guaita",
+      "outside_city": true,
+      "rank": 1836,
+      "group": "san-marino-guaita",
+      "name": "Guaita Tower, San Marino",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        43.93523,
+        12.449274
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          78,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1050,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-marino-guaita",
+            "phase": "first"
+          },
+          "caption": "a tower with five corners on the edge of a cliff. The door's half way up. They really don't like visitors",
+          "top_m": 25.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/guaita/ (the 11th century; five sides, on the bare rock with no foundations; two rings of walls; the works from 1475 to 1549; the sloping roof of the 16th century; a prison until 1970; the chapel of 1960)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the tower's height; the fence; the rock's shape"
+          ]
+        },
+        {
+          "from": 1481,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-marino-guaita",
+            "phase": "walls"
+          },
+          "caption": "two walls now, a bell and a lid. It's the smallest army I've ever seen, and nobody's beaten it",
+          "top_m": 37.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/guaita/ (the 11th century; five sides, on the bare rock with no foundations; two rings of walls; the works from 1475 to 1549; the sloping roof of the 16th century; a prison until 1970; the chapel of 1960)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' and towers' heights; the lid, which came in the next century; the guards' rooms"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-marino-guaita",
+            "phase": "now"
+          },
+          "caption": "it was a prison until last week. Eight people were in it, at most. Now it's a very good view",
+          "top_m": 37.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/guaita/ (the 11th century; five sides, on the bare rock with no foundations; two rings of walls; the works from 1475 to 1549; the sloping roof of the 16th century; a prison until 1970; the chapel of 1960)",
+            "https://whc.unesco.org/en/list/1245",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' and towers' heights; the chapel's look; the cannons; how many prisoners there were"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "novgorod-sophia",
+      "rank": 1837,
+      "group": "novgorod-sophia",
+      "name": "Saint Sophia, Novgorod",
+      "category": "Religious buildings",
+      "anchor": [
+        58.522117,
+        31.276708
+      ],
+      "yaw_deg": 125,
+      "footprint": {
+        "rect": [
+          50,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1050,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "novgorod-sophia",
+            "phase": "white"
+          },
+          "caption": "six domes like soldiers' hats. There's a pigeon on the cross! It isn't moving. I said hello twice",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Sophia,_Novgorod (1045 to 1050; plaster outside from 1130 to 1156; the helmets after a fire in the 1150s; the gold dome of 1408; 38 m; the sixth dome over the stairs; the pigeon on the cross)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the plaster, which came eighty years later; the pigeon's age; the heights of the walls and small domes"
+          ]
+        },
+        {
+          "from": 1408,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "novgorod-sophia",
+            "phase": "now"
+          },
+          "caption": "they've painted the biggest hat with real gold. The pigeon still hasn't moved. It's stone, everybody knew but me",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Sophia,_Novgorod (1045 to 1050; plaster outside from 1130 to 1156; the helmets after a fire in the 1150s; the gold dome of 1408; 38 m; the sixth dome over the stairs; the pigeon on the cross)",
+            "https://whc.unesco.org/en/list/604",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the walls and small domes; the number of windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nerl-church",
+      "outside_city": true,
+      "rank": 1838,
+      "group": "nerl-church",
+      "name": "Church on the Nerl, Bogolyubovo",
+      "category": "Religious buildings",
+      "anchor": [
+        56.19628,
+        40.56149
+      ],
+      "yaw_deg": 59,
+      "footprint": {
+        "rect": [
+          46,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1165,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nerl-church",
+            "phase": "first"
+          },
+          "caption": "they've built a hill first, and then the church. In spring the river comes to look at it, and it stands there with dry feet",
+          "top_m": 26.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Intercession_on_the_Nerl (1158 or 1165, some say in one summer; the walks round it, pulled down in the 18th century; the onion dome of 1803; the spring floods)",
+            "Builder's estimates: the walk's height and arches; the hill's shape and its stone skin; the helmet; the heights"
+          ]
+        },
+        {
+          "from": 1803,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nerl-church",
+            "phase": "now"
+          },
+          "caption": "they took the walk away, because it was old, and wanted to take the church too, but the bill was too high",
+          "top_m": 27.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Intercession_on_the_Nerl (1158 or 1165, some say in one summer; the walks round it, pulled down in the 18th century; the onion dome of 1803; the spring floods)",
+            "https://whc.unesco.org/en/list/633",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the hill's shape; the heights; the story about the bill, which is an old one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kolomenskoye-ascension",
+      "outside_city": true,
+      "rank": 1839,
+      "group": "kolomenskoye-ascension",
+      "name": "Church of the Ascension, Kolomenskoye",
+      "category": "Religious buildings",
+      "anchor": [
+        55.66729,
+        37.67073
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          62,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1532,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kolomenskoye-ascension",
+            "phase": "first"
+          },
+          "caption": "a tsar wanted a baby, and he got one, so he built a rocket. The baby was Ivan the Terrible",
+          "top_m": 62.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=169777 (1528 to 1532 for Vasily III; 62 m, the tent 28 m of it; the square room 8.5 m wide; two floors of walks and three stairs; three rows of round gables; the walks' roofs of 1873)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of each part; the pattern on the tent; the lid's shape"
+          ]
+        },
+        {
+          "from": 1873,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kolomenskoye-ascension",
+            "phase": "now"
+          },
+          "caption": "the walk's got a roof now. The rocket hasn't gone anywhere yet",
+          "top_m": 62.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=169777 (1528 to 1532 for Vasily III; 62 m, the tent 28 m of it; the square room 8.5 m wide; two floors of walks and three stairs; three rows of round gables; the walks' roofs of 1873)",
+            "https://whc.unesco.org/en/list/634",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of each part; the roofs' colour; the pattern on the tent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trinity-lavra",
+      "rank": 1840,
+      "group": "trinity-lavra",
+      "name": "Trinity Lavra of St Sergius",
+      "category": "Religious buildings",
+      "anchor": [
+        56.31015,
+        38.13012
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          126,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1423,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trinity-lavra",
+            "phase": "first"
+          },
+          "caption": "one white church, seven huts and a fence. Sergius had a bear for a friend, and he gave it half his bread",
+          "top_m": 27.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trinity_Lavra_of_St._Sergius (the cathedral of 1422; the Holy Spirit church of 1476; the Dormition, begun in 1559 and 26 years in the making; the bell tower, 88 m; the siege of 1608 to 1610)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the huts and the fence; the helmet; the heights; the bear, which comes from an old book about the saint's life"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trinity-lavra",
+            "phase": "tsar"
+          },
+          "caption": "Ivan the Terrible sent a church as a present. It took so long that he was dead before it had its roof on",
+          "top_m": 50.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trinity_Lavra_of_St._Sergius (the cathedral of 1422; the Holy Spirit church of 1476; the Dormition, begun in 1559 and 26 years in the making; the bell tower, 88 m; the siege of 1608 to 1610)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the stars, which are younger; the colours; the walls round it all, which aren't drawn"
+          ]
+        },
+        {
+          "from": 1770,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trinity-lavra",
+            "phase": "now"
+          },
+          "caption": "88 metres of bells! I sat on the top one when it went off. What? Pardon?",
+          "top_m": 84.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trinity_Lavra_of_St._Sergius (the cathedral of 1422; the Holy Spirit church of 1476; the Dormition, begun in 1559 and 26 years in the making; the bell tower, 88 m; the siege of 1608 to 1610)",
+            "https://whc.unesco.org/en/list/657",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the bell tower's floors and its place in the yard; the heights; the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "novodevichy-convent",
+      "rank": 1841,
+      "group": "novodevichy-convent",
+      "name": "Novodevichy Convent, Moscow",
+      "category": "Religious buildings",
+      "anchor": [
+        55.72596,
+        37.55661
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          142,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1525,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "novodevichy-convent",
+            "phase": "first"
+          },
+          "caption": "tsars send their sisters here when they've had enough of them. The sisters weren't asked",
+          "top_m": 39.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Novodevichy_Convent (founded in 1524; the cathedral with six pillars and five domes; the works of the 1680s; the bell tower with six floors, 72 m; 1812, when the nuns saved it from being blown up)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wooden walk; the helmets; the heights; the walls round it, which aren't drawn"
+          ]
+        },
+        {
+          "from": 1690,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "novodevichy-convent",
+            "phase": "now"
+          },
+          "caption": "six boxes with bells in, red and white, like a birthday cake. Napoleon wanted to blow it up. The nuns blew out the candles",
+          "top_m": 70.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Novodevichy_Convent (founded in 1524; the cathedral with six pillars and five domes; the works of the 1680s; the bell tower with six floors, 72 m; 1812, when the nuns saved it from being blown up)",
+            "https://whc.unesco.org/en/list/1097",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the floors' heights; the four small domes' colour; the walls round it, which aren't drawn; how the nuns did it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yaroslavl-elijah",
+      "rank": 1842,
+      "group": "yaroslavl-elijah",
+      "name": "Church of Elijah the Prophet, Yaroslavl",
+      "category": "Religious buildings",
+      "anchor": [
+        57.62682,
+        39.89447
+      ],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [
+          68,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yaroslavl-elijah",
+            "phase": "now"
+          },
+          "caption": "two brothers got rich from squirrel fur and bought five onions and two tents. The squirrels got nothing",
+          "top_m": 38.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=226041 (1647 to 1650; five green domes; the bell tower and the chapel of the Robe, both with tents; the walks; the fire of 1658; a museum against God, with a pendulum, from 1938 to 1941)",
+            "https://whc.unesco.org/en/list/1170",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the arches' number; the squirrels: they sold furs, nobody says which"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kazan-soyembika",
+      "rank": 1843,
+      "group": "kazan-soyembika",
+      "name": "Söyembikä Tower, Kazan",
+      "category": "Historic fortresses",
+      "anchor": [
+        55.800478,
+        49.105179
+      ],
+      "yaw_deg": 79,
+      "footprint": {
+        "rect": [
+          42,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kazan-soyembika",
+            "phase": "eagle"
+          },
+          "caption": "seven boxes, one on top of the other. Somebody was in a hurry, and it's started to lean. Nobody's told the eagle",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Söyembikä_Tower (about 1700, or older; it leaned 198 cm in the 1990s; the eagle, the red star and the crescent; the queen who jumped)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the seven floors' heights, about 58 m in all; how far it leaned then; the eagle's look"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kazan-soyembika",
+            "phase": "star"
+          },
+          "caption": "the eagle's gone, and there's a red star. A queen's supposed to have jumped from up here, but it wasn't built yet",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Söyembikä_Tower (about 1700, or older; it leaned 198 cm in the 1990s; the eagle, the red star and the crescent; the queen who jumped)",
+            "Builder's estimates: the year; the floors' heights; the star's look"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kazan-soyembika",
+            "phase": "now"
+          },
+          "caption": "now it's a moon. An eagle, a star, a moon. I'm waiting for the fly",
+          "top_m": 59.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Söyembikä_Tower (about 1700, or older; it leaned 198 cm in the 1990s; the eagle, the red star and the crescent; the queen who jumped)",
+            "https://whc.unesco.org/en/list/980",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the floors' heights; the lean, about two metres"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sviyazhsk-trinity",
+      "outside_city": true,
+      "rank": 1844,
+      "group": "sviyazhsk-trinity",
+      "name": "Trinity Church, Sviyazhsk",
+      "category": "Vernacular architecture",
+      "anchor": [
+        55.770403,
+        48.659552
+      ],
+      "yaw_deg": 57,
+      "footprint": {
+        "rect": [
+          64,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1551,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sviyazhsk-trinity",
+            "phase": "first"
+          },
+          "caption": "a whole castle came down the river in pieces, with numbers on. 24 days, and there was one piece left over",
+          "top_m": 28.0,
+          "sources": [
+            "https://gw2ru.com/travel/3739-sviyazhsk-island-fortress (1551; the fortress made at Myshkin, sent 800 km down the Volga and put up in 24 days; the Trinity church, still there; the walls taken away early in the 18th century)",
+            "Builder's estimates: the church's tent and its logs; the walls, the tower and where they stood; the piece left over"
+          ]
+        },
+        {
+          "from": 1742,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sviyazhsk-trinity",
+            "phase": "now"
+          },
+          "caption": "they've put boards on it, like a coat. The castle's gone, but the church is still here, and it hasn't got a nail in it, they say",
+          "top_m": 23.6,
+          "sources": [
+            "https://gw2ru.com/travel/3739-sviyazhsk-island-fortress (1551; the fortress made at Myshkin, sent 800 km down the Volga and put up in 24 days; the Trinity church, still there; the walls taken away early in the 18th century)",
+            "https://whc.unesco.org/en/list/1525",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the low roof; the boards; the heights; the nails, which is what guides say"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mirozhsky-cathedral",
+      "outside_city": true,
+      "rank": 1845,
+      "group": "mirozhsky-cathedral",
+      "name": "Mirozhsky Monastery, Pskov",
+      "category": "Religious buildings",
+      "anchor": [
+        57.806399,
+        28.328991
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          50,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1156,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mirozhsky-cathedral",
+            "phase": "first"
+          },
+          "caption": "it's shaped like a plus. Everybody inside's painted blue, and they've all got enormous eyes",
+          "top_m": 25.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/mirozhsky-monastery/ (before 1156; a cross with four even arms and a dome; the west corners made higher soon after; five floods, the last in 2011)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the lead; which corners were low then"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mirozhsky-cathedral",
+            "phase": "now"
+          },
+          "caption": "somebody gave it an onion that's much too big, and every few years the river comes in for a look at the pictures",
+          "top_m": 30.2,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/mirozhsky-monastery/ (before 1156; a cross with four even arms and a dome; the west corners made higher soon after; five floods, the last in 2011)",
+            "https://whc.unesco.org/en/list/1523",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the onion's height; the porch and the small belfry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bolgar-mosque",
+      "outside_city": true,
+      "rank": 1846,
+      "group": "bolgar-mosque",
+      "name": "Great Mosque, Bolgar",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        54.985519,
+        49.055953
+      ],
+      "yaw_deg": 111,
+      "footprint": {
+        "rect": [
+          64,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1265,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bolgar-mosque",
+            "phase": "first"
+          },
+          "caption": "thirty-six stone legs inside, all in rows, and a man at the top of the tower who's got the loudest voice in Bolgar",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205980 (the mosque of the 1260s, 32 by 34 m, white limestone; corner towers; the Great Minaret, 24 m, which fell in 1841 and was built again in 2000)",
+            "Builder's estimates: the year; the roof; the number of columns; the door's front; the heights of the walls"
+          ]
+        },
+        {
+          "from": 1431,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bolgar-mosque",
+            "phase": "ruin"
+          },
+          "caption": "nobody's home. The tower's still up, and it's still waiting for somebody to shout from it",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205980 (the mosque of the 1260s, 32 by 34 m, white limestone; corner towers; the Great Minaret, 24 m, which fell in 1841 and was built again in 2000)",
+            "Builder's estimates: the year; the corner towers' height; how much of the walls was left"
+          ]
+        },
+        {
+          "from": 1841,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bolgar-mosque",
+            "phase": "fallen"
+          },
+          "caption": "people dug under the tower to look for treasure. There wasn't any. There isn't a tower now either",
+          "top_m": 3.7,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205980 (the mosque of the 1260s, 32 by 34 m, white limestone; corner towers; the Great Minaret, 24 m, which fell in 1841 and was built again in 2000)",
+            "Builder's estimates: the heap; the treasure, which is what guides say"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bolgar-mosque",
+            "phase": "now"
+          },
+          "caption": "the tower's back! Same stones, nearly. It took a hundred and fifty-nine years, so don't break things",
+          "top_m": 24.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205980 (the mosque of the 1260s, 32 by 34 m, white limestone; corner towers; the Great Minaret, 24 m, which fell in 1841 and was built again in 2000)",
+            "https://whc.unesco.org/en/list/981",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the feet of the columns; the balcony's rail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engelhardt-observatory",
+      "outside_city": true,
+      "rank": 1847,
+      "group": "engelhardt-observatory",
+      "name": "Engelhardt Observatory, Kazan",
+      "category": "education, science & libraries",
+      "anchor": [
+        55.8396,
+        48.81492
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          94,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "engelhardt-observatory",
+            "phase": "now"
+          },
+          "caption": "a house with a lid. At night they open it and look at stars. I sat on the glass, and they found a new planet with six legs",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Engelhardt_Observatory (opened on 21 September 1901; the main building by Fyodor Malinovsky; the stone tower with a turning dome of 1908; the pavilion of 1914; the vault on a mound)",
+            "https://whc.unesco.org/en/list/1678",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the domes' sizes; the windows; the tower's, the pavilion's and the vault's places, all drawn from the start; the planet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kyiv-sophia",
+      "rank": 1848,
+      "group": "kyiv-sophia",
+      "name": "Saint Sophia, Kyiv",
+      "category": "Religious buildings",
+      "anchor": [
+        50.45295,
+        30.5143
+      ],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [
+          142,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1037,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kyiv-sophia",
+            "phase": "first"
+          },
+          "caption": "thirteen domes: one for Jesus and twelve for his friends. There's a boy's name scratched on the wall already",
+          "top_m": 32.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Kyiv (1011, 1017 or 1037; 13 domes with lead on them; five naves and two walks; empty from 1497 to 1577; Mohyla's works of 1633 to 1647; the new domes of 1690 to 1707; the bell tower, 76 m since 1807)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, one of three; the heights; the round towers' tops; the scratches' year"
+          ]
+        },
+        {
+          "from": 1497,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kyiv-sophia",
+            "phase": "ruin"
+          },
+          "caption": "trees are growing on the roof, and the big one's holding everything up on its own",
+          "top_m": 32.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Kyiv (1011, 1017 or 1037; 13 domes with lead on them; five naves and two walks; empty from 1497 to 1577; Mohyla's works of 1633 to 1647; the new domes of 1690 to 1707; the bell tower, 76 m since 1807)",
+            "Builder's estimates: which parts had fallen; how the rest looked"
+          ]
+        },
+        {
+          "from": 1647,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kyiv-sophia",
+            "phase": "mended"
+          },
+          "caption": "somebody's swept it, and painted it, and put new hats on it. Pointy bits everywhere",
+          "top_m": 43.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Kyiv (1011, 1017 or 1037; 13 domes with lead on them; five naves and two walks; empty from 1497 to 1577; Mohyla's works of 1633 to 1647; the new domes of 1690 to 1707; the bell tower, 76 m since 1807)",
+            "Builder's estimates: how it looked after these works, drawn like the later ones with fewer domes"
+          ]
+        },
+        {
+          "from": 1707,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kyiv-sophia",
+            "phase": "now"
+          },
+          "caption": "it's got nineteen domes now and a blue bell tower with icing on. There's still an old lady in gold inside, and she's never moved",
+          "top_m": 75.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Kyiv (1011, 1017 or 1037; 13 domes with lead on them; five naves and two walks; empty from 1497 to 1577; Mohyla's works of 1633 to 1647; the new domes of 1690 to 1707; the bell tower, 76 m since 1807)",
+            "https://whc.unesco.org/en/list/527",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the domes' places; the bell tower as it is since the 1850s; the plaster's pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solovetsky-monastery",
+      "outside_city": true,
+      "rank": 1849,
+      "group": "solovetsky-monastery",
+      "name": "Solovetsky Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        65.024689,
+        35.71034
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          180,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1436,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "solovetsky-monastery",
+            "phase": "wood"
+          },
+          "caption": "some monks wanted to be left alone, so they picked an island where it's dark for two months. It worked",
+          "top_m": 24.7,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/solovetsky-monastery/ (founded in 1436; the walls of boulders of 1584 to 1594, 1,084 m long, 8 to 11 m high and 4 to 6 m thick; eight towers; the cathedral with five domes; the bell tower of 1777, 42.6 m; the siege of 1668 to 1676; the British ships of 1854; the prison camp of 1923 to 1939)",
+            "Builder's estimates: everything that was built of wood: the fence, the church and the huts"
+          ]
+        },
+        {
+          "from": 1594,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "solovetsky-monastery",
+            "phase": "stone"
+          },
+          "caption": "the stones in the wall are as big as sheep, and there are 1,084 metres of them. I've met smaller hills",
+          "top_m": 47.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/solovetsky-monastery/ (founded in 1436; the walls of boulders of 1584 to 1594, 1,084 m long, 8 to 11 m high and 4 to 6 m thick; eight towers; the cathedral with five domes; the bell tower of 1777, 42.6 m; the siege of 1668 to 1676; the British ships of 1854; the prison camp of 1923 to 1939)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the cathedrals' heights and first domes; the towers' hats; how thick each stone is"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "solovetsky-monastery",
+            "phase": "now"
+          },
+          "caption": "there's a bell tower too. English ships shot at it for nine hours once, and they broke some windows and a chicken house",
+          "top_m": 50.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/solovetsky-monastery/ (founded in 1436; the walls of boulders of 1584 to 1594, 1,084 m long, 8 to 11 m high and 4 to 6 m thick; eight towers; the cathedral with five domes; the bell tower of 1777, 42.6 m; the siege of 1668 to 1676; the British ships of 1854; the prison camp of 1923 to 1939)",
+            "https://whc.unesco.org/en/list/632",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rows of cells; the heights; the towers' hats; the chicken house"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ferapontov-monastery",
+      "outside_city": true,
+      "rank": 1850,
+      "group": "ferapontov-monastery",
+      "name": "Ferapontov Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        59.9566,
+        38.5677
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          114,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1490,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ferapontov-monastery",
+            "phase": "first"
+          },
+          "caption": "a man called Dionisy painted the whole inside with his boys, and they never ran out of blue",
+          "top_m": 28.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ferapontov_Monastery (the cathedral of 1490, painted all over inside by Dionisy; the refectory of the 1530s; St Martinian's of 1641; the gate with two tents of 1650; the bell tower of 1680)",
+            "Builder's estimates: the year, since the painting came twelve years later; the huts and the fence; the helmet; the heights"
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ferapontov-monastery",
+            "phase": "now"
+          },
+          "caption": "everything's joined together now, so the monks can go from soup to church in their slippers",
+          "top_m": 30.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ferapontov_Monastery (the cathedral of 1490, painted all over inside by Dionisy; the refectory of the 1530s; St Martinian's of 1641; the gate with two tents of 1650; the bell tower of 1680)",
+            "https://whc.unesco.org/en/list/982",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the roofs; the wall; the slippers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "porzhensky-pogost",
+      "outside_city": true,
+      "rank": 1851,
+      "group": "porzhensky-pogost",
+      "name": "Porzhensky Pogost, Kenozero",
+      "category": "Vernacular architecture",
+      "anchor": [
+        61.910197,
+        38.109486
+      ],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [
+          58,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1782,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "porzhensky-pogost",
+            "phase": "first"
+          },
+          "caption": "a church made of trees in a wood made of trees. They only used an axe, and it still smells nice",
+          "top_m": 22.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Porzhensky_Pogost (the 18th century; the village nobody lives in)",
+            "https://www.kenozero.ru/en/ (St George's, 1782; the bell tower; the fence with its gates)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the bell tower's shape; the fence's line and its gates"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "porzhensky-pogost",
+            "phase": "now"
+          },
+          "caption": "everybody's gone home, but they've left the church on. I say hello so it doesn't feel silly",
+          "top_m": 22.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Porzhensky_Pogost (the 18th century; the village nobody lives in)",
+            "https://www.kenozero.ru/en/ (St George's, 1782; the bell tower; the fence with its gates)",
+            "https://whc.unesco.org/en/list/1688",
+            "Builder's estimates: the year; the heights; which piece of the fence is down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "besov-nos",
+      "outside_city": true,
+      "rank": 1852,
+      "group": "besov-nos",
+      "name": "Besov Nos, Lake Onega",
+      "category": "rock art",
+      "anchor": [
+        61.6823,
+        36.0427
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          62,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "besov-nos",
+            "phase": "carved"
+          },
+          "caption": "somebody's scratched a man with a square head in the rock. When a wave comes in, he drinks it",
+          "top_m": 3.7,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=113959 (about 1,300 pictures of the 4th and 3rd millennia BCE; the devil, 2.46 m long, with a crack that starts at its mouth; the burbot, 2.65 m; the otter, 2.56 m; the swans; the monks' cross of about the 15th century)",
+            "Builder's estimates: the year; where the pictures lie; the boat; they're drawn four times bigger than they are, so that you can see them"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "besov-nos",
+            "phase": "now"
+          },
+          "caption": "monks came and said he's the devil, and they scratched a cross on him. He's still got his mouth open",
+          "top_m": 15.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=113959 (about 1,300 pictures of the 4th and 3rd millennia BCE; the devil, 2.46 m long, with a crack that starts at its mouth; the burbot, 2.65 m; the otter, 2.56 m; the swans; the monks' cross of about the 15th century)",
+            "https://whc.unesco.org/en/list/1654",
+            "Builder's estimates: the year; where the pictures lie, drawn four times bigger than they are; the burbot and the otter's shapes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shulgan-tash-cave",
+      "outside_city": true,
+      "rank": 1853,
+      "group": "shulgan-tash-cave",
+      "name": "Shulgan-Tash Cave",
+      "category": "rock art",
+      "anchor": [
+        53.04442,
+        57.06389
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          98,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -16500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shulgan-tash-cave",
+            "phase": "painted"
+          },
+          "caption": "they've gone in with a lamp and red mud, and come out with no mud. There are mammoths on the wall! Outside there are too",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shulgan-Tash_Cave (the arch, about 30 m high; the lake on the left of the way in and the river out of it; more than 190 pictures; people there 19,600 to 16,300 years ago; found by Alexander Ryumin in January 1959)",
+            "Builder's estimates: the year; the cliff's shape; the people and the fires; the mammoths on the back wall, which are really far inside"
+          ]
+        },
+        {
+          "from": -13000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shulgan-tash-cave",
+            "phase": "quiet"
+          },
+          "caption": "it's got a door as high as ten giraffes, and nobody's going in",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shulgan-Tash_Cave (the arch, about 30 m high; the lake on the left of the way in and the river out of it; more than 190 pictures; people there 19,600 to 16,300 years ago; found by Alexander Ryumin in January 1959)",
+            "Builder's estimates: the year; the cliff's shape; the mammoths on the back wall, which are really far inside"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shulgan-tash-cave",
+            "phase": "now"
+          },
+          "caption": "a man was looking at bats and found the mammoths. Now there's a gate, because breathing's bad for them",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shulgan-Tash_Cave (the arch, about 30 m high; the lake on the left of the way in and the river out of it; more than 190 pictures; people there 19,600 to 16,300 years ago; found by Alexander Ryumin in January 1959)",
+            "https://whc.unesco.org/en/list/1743",
+            "Builder's estimates: the planks and the gate; the cliff's shape; the mammoths on the back wall, which are really far inside"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mir-castle",
+      "rank": 1854,
+      "group": "mir-castle",
+      "name": "Mir Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        53.4511,
+        26.4729
+      ],
+      "yaw_deg": 103,
+      "footprint": {
+        "rect": [
+          106,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1520,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mir-castle",
+            "phase": "walls"
+          },
+          "caption": "a duke wants to be called a count, and a count needs a castle. So he's bought two million bricks",
+          "top_m": 36.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mir_Castle_Complex (begun after 1500; a square of about 75 m with five towers; Radziwiłł's palace after 1568; the battle of 1812; nearly a century empty; mended by the Mirskis from the 1890s on)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the towers' heights and roofs; the patterns; the huts; the number of bricks"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mir-castle",
+            "phase": "palace"
+          },
+          "caption": "there's a palace inside it now. It's a castle with a house in, like a snail",
+          "top_m": 36.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mir_Castle_Complex (begun after 1500; a square of about 75 m with five towers; Radziwiłł's palace after 1568; the battle of 1812; nearly a century empty; mended by the Mirskis from the 1890s on)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the windows; the towers' roofs"
+          ]
+        },
+        {
+          "from": 1812,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mir-castle",
+            "phase": "ruin"
+          },
+          "caption": "Napoleon's army and the tsar's army had a fight here, and the castle lost",
+          "top_m": 26.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mir_Castle_Complex (begun after 1500; a square of about 75 m with five towers; Radziwiłł's palace after 1568; the battle of 1812; nearly a century empty; mended by the Mirskis from the 1890s on)",
+            "Builder's estimates: which walls stood; the trees in the yard"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mir-castle",
+            "phase": "now"
+          },
+          "caption": "somebody bought it with the hole in the roof and everything. No two towers are the same. I've checked, twice",
+          "top_m": 36.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mir_Castle_Complex (begun after 1500; a square of about 75 m with five towers; Radziwiłł's palace after 1568; the battle of 1812; nearly a century empty; mended by the Mirskis from the 1890s on)",
+            "https://whc.unesco.org/en/list/625",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the patterns, which are simpler here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nesvizh-castle",
+      "rank": 1855,
+      "group": "nesvizh-castle",
+      "name": "Nesvizh Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        53.2228,
+        26.6917
+      ],
+      "yaw_deg": 28,
+      "footprint": {
+        "rect": [
+          188,
+          192
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nesvizh-castle",
+            "phase": "first"
+          },
+          "caption": "one family lives here, and they've got their own army. The water's for the ducks, and for everybody else to stay out",
+          "top_m": 35.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/nesvizh-castle/ (1583; earth walls with bastions and a moat; the early palace, 25 by 23 m, with eight-sided towers; the gate tower with a clock; the wooden bridge; the 18th-century wings; the fire of 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the wings' floors; the earth walls' height; the towers; the bridge's place"
+          ]
+        },
+        {
+          "from": 1760,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nesvizh-castle",
+            "phase": "now"
+          },
+          "caption": "it's yellow, and it's got more windows than people. There's a ghost in black. I looked, and it was a curtain",
+          "top_m": 35.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/nesvizh-castle/ (1583; earth walls with bastions and a moat; the early palace, 25 by 23 m, with eight-sided towers; the gate tower with a clock; the wooden bridge; the 18th-century wings; the fire of 2002)",
+            "https://whc.unesco.org/en/list/1196",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the colour; the heights; the clock; the ghost, which is a story they tell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odesa-opera",
+      "rank": 1856,
+      "group": "odesa-opera",
+      "name": "Opera, Odesa",
+      "category": "performance & entertainment",
+      "anchor": [
+        46.4854,
+        30.7412
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          106,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1810,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "odesa-opera",
+            "phase": "temple"
+          },
+          "caption": "the town's sixteen years old and hasn't got any water, but it's got an opera",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Odesa_Opera_and_Ballet_Theatre (the theatre of 1810; the fire of 2 January 1873; Fellner and Helmer's of 1884 to 1887; it sank nearly seven inches in three years)",
+            "https://andreas-praefcke.de/carthalia/europe/ua_odesa_opera.htm (the two theatres)",
+            "Builder's estimates: the building's size, its columns and which way it looked"
+          ]
+        },
+        {
+          "from": 1887,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "odesa-opera",
+            "phase": "now"
+          },
+          "caption": "the old one burned down on a cold night, and this one started sinking. They poured glass under it, and it stopped. Shh, it's starting",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Odesa_Opera_and_Ballet_Theatre (the theatre of 1810; the fire of 2 January 1873; Fellner and Helmer's of 1884 to 1887; it sank nearly seven inches in three years)",
+            "https://andreas-praefcke.de/carthalia/europe/ua_odesa_opera.htm (the two theatres)",
+            "https://whc.unesco.org/en/list/1703",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the arches' number; the statues; the liquid glass, which other books tell of"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartu-observatory",
+      "rank": 1857,
+      "group": "tartu-observatory",
+      "name": "Old Observatory, Tartu",
+      "category": "education, science & libraries",
+      "anchor": [
+        58.37881,
+        26.720094
+      ],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [
+          60,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1810,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tartu-observatory",
+            "phase": "first"
+          },
+          "caption": "a house for looking up. It's cloudy. It's been cloudy all week",
+          "top_m": 17.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/University_of_Tartu_Old_Observatory (1808 to 1810; Fraunhofer's telescope of 1824, then the biggest of its kind; the first point of Struve's arc; a museum since 2010)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first tower's roof; the heights; the windows"
+          ]
+        },
+        {
+          "from": 1825,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tartu-observatory",
+            "phase": "now"
+          },
+          "caption": "a man called Struve measured the Earth from here to the Black Sea, with sticks. It took him forty years, and he wasn't lost once",
+          "top_m": 20.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/University_of_Tartu_Old_Observatory (1808 to 1810; Fraunhofer's telescope of 1824, then the biggest of its kind; the first point of Struve's arc; a museum since 2010)",
+            "https://whc.unesco.org/en/list/1187",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the turning top; the heights; the stone in the garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riga-blackheads",
+      "rank": 1858,
+      "group": "riga-blackheads",
+      "name": "House of the Blackheads, Riga",
+      "category": "government & civic",
+      "anchor": [
+        56.947257,
+        24.106653
+      ],
+      "yaw_deg": 63,
+      "footprint": {
+        "rect": [
+          62,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1334,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "riga-blackheads",
+            "phase": "first"
+          },
+          "caption": "a club for merchants with no wives. They've got a big room, a big stove and nobody to tell them to go home",
+          "top_m": 20.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_the_Blackheads_(Riga) (1334; the front of the early 17th century; bombed on 29 June 1941; the ruins cleared on 23 May 1948; built again from 1996 to 1999)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first front; the heights; the shed and the barrels"
+          ]
+        },
+        {
+          "from": 1625,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "riga-blackheads",
+            "phase": "rich"
+          },
+          "caption": "it's got a clock that tells the hour, the month and the moon. It doesn't tell you to go home either",
+          "top_m": 29.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_the_Blackheads_(Riga) (1334; the front of the early 17th century; bombed on 29 June 1941; the ruins cleared on 23 May 1948; built again from 1996 to 1999)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the gable's figures; the house beside it, drawn as it is today"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "riga-blackheads",
+            "phase": "gone"
+          },
+          "caption": "it was bombed, and then somebody took the last bits away. There's just the shape of it left on the ground",
+          "top_m": 2.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_the_Blackheads_(Riga) (1334; the front of the early 17th century; bombed on 29 June 1941; the ruins cleared on 23 May 1948; built again from 1996 to 1999)",
+            "Builder's estimates: how much of the walls showed"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "riga-blackheads",
+            "phase": "now"
+          },
+          "caption": "over the door it said: if I ever fall down, build me again. So they did. It took them fifty years",
+          "top_m": 29.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_the_Blackheads_(Riga) (1334; the front of the early 17th century; bombed on 29 June 1941; the ruins cleared on 23 May 1948; built again from 1996 to 1999)",
+            "https://whc.unesco.org/en/list/852",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the gable's figures; the words over the door, which people tell in several ways"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuldiga-bridge",
+      "outside_city": true,
+      "rank": 1859,
+      "group": "kuldiga-bridge",
+      "name": "Old Bridge, Kuldīga",
+      "category": "bridges",
+      "anchor": [
+        56.970085,
+        21.977616
+      ],
+      "yaw_deg": 60.3,
+      "footprint": {
+        "rect": [
+          178,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1874,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kuldiga-bridge",
+            "phase": "new"
+          },
+          "caption": "it's made so that two carriages can pass without anybody having to say sorry",
+          "top_m": 9.8,
+          "sources": [
+            "https://www.latvia.travel/en/sight/old-brick-bridge-across-venta-river (1874; 164 m long and 8 m wide; seven brick vaults on feet of boulders; two blown up in the First World War)",
+            "https://whc.unesco.org/en/list/1658",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the arches' shape; the carts"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kuldiga-bridge",
+            "phase": "now"
+          },
+          "caption": "two arches got blown up in a war, and two new ones went in. Next door there's a waterfall two metres high and as wide as two football pitches",
+          "top_m": 12.8,
+          "sources": [
+            "https://www.latvia.travel/en/sight/old-brick-bridge-across-venta-river (1874; 164 m long and 8 m wide; seven brick vaults on feet of boulders; two blown up in the First World War)",
+            "https://whc.unesco.org/en/list/1658",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which two arches; that they're a little paler; the lamps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vilnius-st-anne",
+      "rank": 1860,
+      "group": "vilnius-st-anne",
+      "name": "St Anne's Church, Vilnius",
+      "category": "Religious buildings",
+      "anchor": [
+        54.683182,
+        25.292983
+      ],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [
+          80,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vilnius-st-anne",
+            "phase": "new"
+          },
+          "caption": "there are thirty-three shapes of brick in it. I'd have run out of ideas after brick-shaped",
+          "top_m": 26.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_St._Anne,_Vilnius (about 1495 to 1500; one nave; 33 kinds of brick; the bell tower of the 1870s beside it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the ribs, which are simpler here; the shed"
+          ]
+        },
+        {
+          "from": 1874,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vilnius-st-anne",
+            "phase": "now"
+          },
+          "caption": "Napoleon said he wanted to carry it home to Paris in his hand. It's still here, so he can't have had a free one",
+          "top_m": 26.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_St._Anne,_Vilnius (about 1495 to 1500; one nave; 33 kinds of brick; the bell tower of the 1870s beside it)",
+            "https://whc.unesco.org/en/list/541",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the ribs, which are simpler here; where the bell tower stands; what Napoleon said, which is a story people tell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaunas-resurrection",
+      "rank": 1861,
+      "group": "kaunas-resurrection",
+      "name": "Christ's Resurrection Church, Kaunas",
+      "category": "Religious buildings",
+      "anchor": [
+        54.902631,
+        23.916994
+      ],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [
+          94,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1940,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaunas-resurrection",
+            "phase": "new"
+          },
+          "caption": "it's nearly ready. There's only the inside to do, and then a war came and nobody did it",
+          "top_m": 70.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Christ's_Resurrection_Church,_Kaunas (begun in 1934; nearly done in 1940; the tower of 70 m; a radio works from 1952; blessed in 2004; the terrace on the roof)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which end the great tower stands on; the heights but for the tower's"
+          ]
+        },
+        {
+          "from": 1952,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaunas-resurrection",
+            "phase": "works"
+          },
+          "caption": "it's a factory for wireless sets. The cross is off and the radio's on",
+          "top_m": 67.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Christ's_Resurrection_Church,_Kaunas (begun in 1934; nearly done in 1940; the tower of 70 m; a radio works from 1952; blessed in 2004; the terrace on the roof)",
+            "Builder's estimates: the floors' windows; the chimney, the shed, the mast and the crates"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kaunas-resurrection",
+            "phase": "now"
+          },
+          "caption": "it's a church at last, seventy years late. You can go up and stand on the roof, and I didn't even need the stairs",
+          "top_m": 70.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Christ's_Resurrection_Church,_Kaunas (begun in 1934; nearly done in 1940; the tower of 70 m; a radio works from 1952; blessed in 2004; the terrace on the roof)",
+            "https://whc.unesco.org/en/list/1661",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which end the great tower stands on; the heights but for the tower's"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kernave-mounds",
+      "outside_city": true,
+      "rank": 1862,
+      "group": "kernave-mounds",
+      "name": "Kernavė",
+      "category": "Ancient sites",
+      "anchor": [
+        54.883255,
+        24.851845
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          246,
+          174
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1279,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kernave-mounds",
+            "phase": "castles"
+          },
+          "caption": "five hills, and a duke with five castles. If somebody comes, he can say he's in one of the others",
+          "top_m": 28.0,
+          "sources": [
+            "https://kernave.lt/site-history (first named in 1279; the attack of 1365; burned in 1390 by the people who were defending it)",
+            "https://www.ancient-history-sites.com/?p=123979 (the hills' names and how they lie; the castles on Mindaugas' Throne)",
+            "Builder's estimates: four of the hills are drawn; their sizes and heights; the castles; the town's houses; the duke's plan"
+          ]
+        },
+        {
+          "from": 1390,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kernave-mounds",
+            "phase": "now"
+          },
+          "caption": "they burned it all down themselves, so that nobody else could have it. Now it's the best place in the country to roll down",
+          "top_m": 16.4,
+          "sources": [
+            "https://kernave.lt/site-history (first named in 1279; the attack of 1365; burned in 1390 by the people who were defending it)",
+            "https://www.ancient-history-sites.com/?p=123979 (the hills' names and how they lie; the castles on Mindaugas' Throne)",
+            "https://whc.unesco.org/en/list/1137",
+            "Builder's estimates: four of the hills are drawn; their sizes and heights; the wooden steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roskilde-cathedral",
+      "rank": 1863,
+      "group": "roskilde-cathedral",
+      "name": "Roskilde Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        55.642629,
+        12.080422
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          130,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1280,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "roskilde-cathedral",
+            "phase": "first"
+          },
+          "caption": "it's one of the first big churches made of brick. They had a go at the towers and then had a rest, for a hundred years",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roskilde_Cathedral (brick from the 1170s; finished by 1280 but for the towers; the spires of 1636, 75.7 m; the chapel of the Magi of the 1460s, Christian IV's of 1614 to 1641, Frederik V's of 1774 to 1825, the burial ground of 1985)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the crane; how far the towers had got"
+          ]
+        },
+        {
+          "from": 1641,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "roskilde-cathedral",
+            "phase": "kings"
+          },
+          "caption": "it's got two hats like pencils, and it's filling up with kings. One of them's built himself a room for his own box",
+          "top_m": 75.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roskilde_Cathedral (brick from the 1170s; finished by 1280 but for the towers; the spires of 1636, 75.7 m; the chapel of the Magi of the 1460s, Christian IV's of 1614 to 1641, Frederik V's of 1774 to 1825, the burial ground of 1985)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but for the spires'; the chapels' gables"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "roskilde-cathedral",
+            "phase": "now"
+          },
+          "caption": "forty kings and queens, and there's one more outside who asked for a view of the water",
+          "top_m": 75.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roskilde_Cathedral (brick from the 1170s; finished by 1280 but for the towers; the spires of 1636, 75.7 m; the chapel of the Magi of the 1460s, Christian IV's of 1614 to 1641, Frederik V's of 1774 to 1825, the burial ground of 1985)",
+            "https://whc.unesco.org/en/list/695",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but for the spires'; the chapels' shapes; the glass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kronborg",
+      "rank": 1864,
+      "group": "kronborg",
+      "name": "Kronborg",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        56.039011,
+        12.621718
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          96,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1425,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kronborg",
+            "phase": "krogen"
+          },
+          "caption": "a wall with a house in each corner. Every ship has to stop and pay, or it gets waved at with a cannon",
+          "top_m": 21.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kronborg (Krogen of the 1420s; Frederik II's castle of 1574 to 1585; the fire of 1629; built again by 1639)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the wall's height; the houses' sizes and places"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kronborg",
+            "phase": "palace"
+          },
+          "caption": "all that ship money went into the roof, and it's copper. A man in England wrote a play about it, and everybody dies",
+          "top_m": 59.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kronborg (Krogen of the 1420s; Frederik II's castle of 1574 to 1585; the fire of 1629; built again by 1639)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights and hats; the small gables; the guns' place"
+          ]
+        },
+        {
+          "from": 1629,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kronborg",
+            "phase": "burnt"
+          },
+          "caption": "two workmen left a candle on, and that was the roof",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kronborg (Krogen of the 1420s; Frederik II's castle of 1574 to 1585; the fire of 1629; built again by 1639)",
+            "Builder's estimates: which beams were left; the workmen and their candle, as it's often told"
+          ]
+        },
+        {
+          "from": 1639,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kronborg",
+            "phase": "now"
+          },
+          "caption": "it's all back, exactly the same, and there's a man asleep in the cellar who'll wake up if Denmark's in trouble. I tiptoed",
+          "top_m": 59.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kronborg (Krogen of the 1420s; Frederik II's castle of 1574 to 1585; the fire of 1629; built again by 1639)",
+            "https://whc.unesco.org/en/list/696",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights and hats; the small gables; the guns' place; the man in the cellar, who's a statue and a story"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jelling-mounds",
+      "outside_city": true,
+      "rank": 1865,
+      "group": "jelling-mounds",
+      "name": "Jelling",
+      "category": "funerary",
+      "anchor": [
+        55.757234,
+        9.418822
+      ],
+      "yaw_deg": 336,
+      "footprint": {
+        "rect": [
+          392,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 970,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jelling-mounds",
+            "phase": "harald"
+          },
+          "caption": "a king called Bluetooth made two hills and a boat of stones that isn't going anywhere",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jelling_stone_ship (the North Mound of 958 to 959; the South Mound of about 970; the ship of 354 m with the North Mound in its middle; the church is the fourth)",
+            "https://www.ancient-history-sites.com/sites/jelling-mounds/ (the North Mound, about 65 m across and 8.5 m high; the South Mound, 11 m high)",
+            "https://en.natmus.dk/museums-and-palaces/kongernes-jelling-home-of-the-viking-kings/the-monument-area (the ship, the fence of 1,440 m and the houses, marked out in white in 2013)",
+            "Builder's estimates: where the mounds lie, to some ten metres; the stones' heights; the church and the halls; there was a fence of 1,440 m round it all, which isn't drawn"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jelling-mounds",
+            "phase": "church"
+          },
+          "caption": "they've built a stone church between the hills, and the stone boat's losing its stones. I think they're in the church",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jelling_stone_ship (the North Mound of 958 to 959; the South Mound of about 970; the ship of 354 m with the North Mound in its middle; the church is the fourth)",
+            "https://www.ancient-history-sites.com/sites/jelling-mounds/ (the North Mound, about 65 m across and 8.5 m high; the South Mound, 11 m high)",
+            "Builder's estimates: the year; how many stones still stood; where they went"
+          ]
+        },
+        {
+          "from": 2013,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jelling-mounds",
+            "phase": "now"
+          },
+          "caption": "somebody's put a white slab where every stone was, so you can walk round the boat. They named a thing in telephones after him, and it can't do hills",
+          "top_m": 19.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jelling_stone_ship (the North Mound of 958 to 959; the South Mound of about 970; the ship of 354 m with the North Mound in its middle; the church is the fourth)",
+            "https://www.ancient-history-sites.com/sites/jelling-mounds/ (the North Mound, about 65 m across and 8.5 m high; the South Mound, 11 m high)",
+            "https://en.natmus.dk/museums-and-palaces/kongernes-jelling-home-of-the-viking-kings/the-monument-area (the ship, the fence of 1,440 m and the houses, marked out in white in 2013)",
+            "https://whc.unesco.org/en/list/697",
+            "Builder's estimates: where the mounds lie, to some ten metres; the boxes round the carved stones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trelleborg-fort",
+      "outside_city": true,
+      "rank": 1866,
+      "group": "trelleborg-fort",
+      "name": "Trelleborg",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        55.3942,
+        11.2653
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          212,
+          208
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 981,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trelleborg-fort",
+            "phase": "fort"
+          },
+          "caption": "somebody's drawn it with a compass. There are sixteen houses, and they're all the same, so you've got to count to get home",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trelleborg_(Slagelse) (the trees felled in the autumn of 980; the ring, 137 m across inside; a bank 5 m high and 17.5 m wide; sixteen houses of 29.42 m; used for some ten years; dug from 1934 to 1942)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' heights; the gates' roofs; the tents; the ditch and the outer yard, which aren't drawn"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "trelleborg-fort",
+            "phase": "ruin"
+          },
+          "caption": "they only used it for ten years, and then everybody went off and let the roofs fall in",
+          "top_m": 4.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trelleborg_(Slagelse) (the trees felled in the autumn of 980; the ring, 137 m across inside; a bank 5 m high and 17.5 m wide; sixteen houses of 29.42 m; used for some ten years; dug from 1934 to 1942)",
+            "Builder's estimates: the year; how much was left of each house"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "trelleborg-fort",
+            "phase": "now"
+          },
+          "caption": "the wall's grass and the houses are white dots. The sheep have moved in, and nobody's told them which one's theirs",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trelleborg_(Slagelse) (the trees felled in the autumn of 980; the ring, 137 m across inside; a bank 5 m high and 17.5 m wide; sixteen houses of 29.42 m; used for some ten years; dug from 1934 to 1942)",
+            "https://whc.unesco.org/en/list/1660",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the marks' shapes; the sheep, who were elsewhere when I came"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eremitage-lodge",
+      "outside_city": true,
+      "rank": 1867,
+      "group": "eremitage-lodge",
+      "name": "Eremitage Palace, Dyrehaven",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        55.795214,
+        12.571465
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          98,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1694,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "eremitage-lodge",
+            "phase": "hubertus"
+          },
+          "caption": "the king's got a little house for resting in between deer",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eremitage_Palace (the Hubertus house of 1694; the palace of 1734 to 1736 by Lauritz de Thurah; the table that comes up through the floor)",
+            "Builder's estimates: its size and its look; the deer"
+          ]
+        },
+        {
+          "from": 1736,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "eremitage-lodge",
+            "phase": "palace"
+          },
+          "caption": "the dinner comes up through the floor on its own table, so nobody has to say thank you",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eremitage_Palace (the Hubertus house of 1694; the palace of 1734 to 1736 by Lauritz de Thurah; the table that comes up through the floor)",
+            "https://lex.dk/Eremitagen (a cellar, two floors and a mansard)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the carving, which is simpler here; the dogs"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "eremitage-lodge",
+            "phase": "now"
+          },
+          "caption": "there are two thousand deer in the park and one palace, and they've never once been asked in",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eremitage_Palace (the Hubertus house of 1694; the palace of 1734 to 1736 by Lauritz de Thurah; the table that comes up through the floor)",
+            "https://lex.dk/Eremitagen (a cellar, two floors and a mansard)",
+            "https://whc.unesco.org/en/list/1469",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the carving, which is simpler here; how many deer there are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hvalsey-church",
+      "outside_city": true,
+      "rank": 1868,
+      "group": "hvalsey-church",
+      "name": "Hvalsey Church",
+      "category": "Religious buildings",
+      "anchor": [
+        60.828743,
+        -45.781736
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          108,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1320,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hvalsey-church",
+            "phase": "wedding"
+          },
+          "caption": "there's a wedding! Everybody's come by boat, and the sheep have been washed",
+          "top_m": 9.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hvalsey_Church (early 14th century; about 16 by 8 m, with walls 1.5 m thick; the wedding of September 1408, the last thing written down)",
+            "Builder's estimates: the year, and the wedding, which was in 1408; which way it looks; the roofs; the houses near it; the sheep"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hvalsey-church",
+            "phase": "now"
+          },
+          "caption": "they had a lovely wedding, and then everybody went away and nobody's ever found out where",
+          "top_m": 7.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hvalsey_Church (early 14th century; about 16 by 8 m, with walls 1.5 m thick; the wedding of September 1408, the last thing written down)",
+            "https://whc.unesco.org/en/list/1536",
+            "Builder's estimates: the year; which way it looks; the houses near it; the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aasivissuit-camp",
+      "outside_city": true,
+      "rank": 1869,
+      "group": "aasivissuit-camp",
+      "name": "Aasivissuit",
+      "category": "Ancient sites",
+      "anchor": [
+        67.0639,
+        -51.4331
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          158,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aasivissuit-camp",
+            "phase": "summer"
+          },
+          "caption": "they've made people out of stones, and the caribou think they're real. I did too, and I said good morning to nine of them",
+          "top_m": 3.4,
+          "sources": [
+            "https://whc.unesco.org/document/160525 (the summer camp of the caribou hunters; the drive with its rows of piled stones; the rings of the tents)",
+            "Builder's estimates: the year; where in the hills the camp lies; how many stone people there are, and how they stand; the tents"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aasivissuit-camp",
+            "phase": "now"
+          },
+          "caption": "everybody's gone home for good, but the stone people haven't noticed",
+          "top_m": 3.4,
+          "sources": [
+            "https://whc.unesco.org/document/160525 (the summer camp of the caribou hunters; the drive with its rows of piled stones; the rings of the tents)",
+            "https://whc.unesco.org/en/list/1557",
+            "Builder's estimates: the year; where in the hills the camp lies; how many stone people there are, and how they stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drottningholm-palace",
+      "outside_city": true,
+      "rank": 1870,
+      "group": "drottningholm-palace",
+      "name": "Drottningholm Palace",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        59.321668,
+        17.886835
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          164,
+          152
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1580,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "drottningholm-palace",
+            "phase": "stone"
+          },
+          "caption": "a king built it for his queen, because the old house was too old. It had a fire in it at the end of 1661, and not in the fireplace",
+          "top_m": 25.4,
+          "sources": [
+            "https://www.kungligaslotten.se/english/royal-palaces-and-sites/drottningholm-palace/history.html (Johan III's stone palace; the fire of 30 December 1661; the new one from 1662 by Tessin the Elder and the Younger; the royal family's home since 1981)",
+            "Builder's estimates: the year; everything about how it looked"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "drottningholm-palace",
+            "phase": "palace"
+          },
+          "caption": "the new one. The widow of one king paid for it, and she had the biggest garden in Sweden and a very small boy to be king",
+          "top_m": 26.4,
+          "sources": [
+            "https://www.kungligaslotten.se/english/royal-palaces-and-sites/drottningholm-palace/history.html (Johan III's stone palace; the fire of 30 December 1661; the new one from 1662 by Tessin the Elder and the Younger; the royal family's home since 1981)",
+            "https://whc.unesco.org/en/list/559",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, as it took till long after 1682; the heights; the garden's hedges"
+          ]
+        },
+        {
+          "from": 1981,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "drottningholm-palace",
+            "phase": "now"
+          },
+          "caption": "the king and queen live in it. They've got the right-hand end, and you can look at the rest, and wipe your feet",
+          "top_m": 33.0,
+          "sources": [
+            "https://www.kungligaslotten.se/english/royal-palaces-and-sites/drottningholm-palace/history.html (Johan III's stone palace; the fire of 30 December 1661; the new one from 1662 by Tessin the Elder and the Younger; the royal family's home since 1981)",
+            "https://whc.unesco.org/en/list/559",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the flag's pole; the garden's hedges"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visby-wall",
+      "outside_city": true,
+      "rank": 1871,
+      "group": "visby-wall",
+      "name": "City Wall, Visby",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        57.644691,
+        18.301036
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          380,
+          350
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 15,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1289,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "visby-wall",
+            "phase": "low"
+          },
+          "caption": "the farmers were outside and the merchants were inside, and they'd just had a war about it. The wall's as high as three of me and a ladder",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Visby_City_Wall (3.44 km; first 5 to 6 m high; raised in the 1350s; 29 big towers and 22 that sit on the wall; the North Gate of about 1289)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of it; the heights along it; the teeth"
+          ]
+        },
+        {
+          "from": 1355,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "visby-wall",
+            "phase": "high"
+          },
+          "caption": "they put another wall on top of the wall, with more towers. In 1361 a king of Denmark came, and they opened the gate and let him in",
+          "top_m": 25.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Visby_City_Wall (3.44 km; first 5 to 6 m high; raised in the 1350s; 29 big towers and 22 that sit on the wall; the North Gate of about 1289)",
+            "https://whc.unesco.org/en/list/731",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which towers are drawn, and how high; the North Gate's roof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skogskyrkogarden",
+      "outside_city": true,
+      "rank": 1872,
+      "group": "skogskyrkogarden",
+      "name": "Skogskyrkogården, Stockholm",
+      "category": "funerary",
+      "anchor": [
+        59.275686,
+        18.099936
+      ],
+      "yaw_deg": 162,
+      "footprint": {
+        "rect": [
+          160,
+          204
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1920,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "skogskyrkogarden",
+            "phase": "wood"
+          },
+          "caption": "it was a pit where they dug gravel. They left the pine trees in and put the people between them",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skogskyrkogården (begun in 1917, opened in 1920; the cross of dark granite; the hill for thinking on)",
+            "Builder's estimates: where the graves are; the hill, which came later than this"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skogskyrkogarden",
+            "phase": "hall"
+          },
+          "caption": "the roof's got a hole in it so that the rain can come in too. One of the people who drew it was the first to be sent off from here",
+          "top_m": 23.0,
+          "sources": [
+            "https://skogskyrkogarden.stockholm/en/explore/woodland-crematorium/ (the crematorium of 1940 by Gunnar Asplund; three chapels; the Monument Hall)",
+            "https://en.wikipedia.org/wiki/Skogskyrkogården (begun in 1917, opened in 1920; the cross of dark granite; the hill for thinking on)",
+            "https://whc.unesco.org/en/list/558",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; where the cross stands to the metre; the lilies; the trees on the hill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karlskrona-square",
+      "outside_city": true,
+      "rank": 1873,
+      "group": "karlskrona-square",
+      "name": "Great Square, Karlskrona",
+      "category": "Religious buildings",
+      "anchor": [
+        56.160826,
+        15.587102
+      ],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [
+          178,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1720,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "karlskrona-square",
+            "phase": "works"
+          },
+          "caption": "one church is round and it's finished. The other's got two builders, eight years and no roof",
+          "top_m": 33.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fredrikskyrkan,_Karlskrona (begun in 1720; opened in 1744; the towers done in 1758; Nicodemus Tessin the Younger)",
+            "https://en.wikipedia.org/wiki/Trinity_Church,_Karlskrona (1697 to 1709; round, with a dome; burned in 1790; open again in 1802)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how far the walls had got; the heights; the scaffolding"
+          ]
+        },
+        {
+          "from": 1758,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "karlskrona-square",
+            "phase": "towers"
+          },
+          "caption": "that's the towers done. They've put a big gap between the churches, for the navy to stand in",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fredrikskyrkan,_Karlskrona (begun in 1720; opened in 1744; the towers done in 1758; Nicodemus Tessin the Younger)",
+            "https://en.wikipedia.org/wiki/Trinity_Church,_Karlskrona (1697 to 1709; round, with a dome; burned in 1790; open again in 1802)",
+            "https://whc.unesco.org/en/list/871",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the round church's top, which burned in 1790 and is drawn as it is now"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engelsberg-ironworks",
+      "outside_city": true,
+      "rank": 1874,
+      "group": "engelsberg-ironworks",
+      "name": "Engelsberg Ironworks",
+      "category": "Industry",
+      "anchor": [
+        59.967055,
+        16.01006
+      ],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [
+          128,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1681,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "engelsberg-ironworks",
+            "phase": "hut"
+          },
+          "caption": "you put in stones, charcoal and a whole river, and you get a bit of iron out. Then you do it again",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Engelsberg_Ironworks (1681; the blast furnace, the two towers of slag stone, the manor and its wings)",
+            "Builder's estimates: how all of it looked; where the stream runs"
+          ]
+        },
+        {
+          "from": 1779,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "engelsberg-ironworks",
+            "phase": "busy"
+          },
+          "caption": "it burned day and night for weeks. You can't turn it off for bedtime or it goes hard and you've got a very big stone",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Engelsberg_Ironworks (1681; the blast furnace, the two towers of slag stone, the manor and its wings)",
+            "https://ekomuseum.se/en/besoksmalen/varldsarvet-engelsbergs-bruk/ (the furnace's stack of 9 m, raised by 3 m in the 1870s; the manor of 1746 with a mansard; closed in 1919)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the wheels, the bridge for the ore and the heaps; where the manor, the towers and the stream are"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "engelsberg-ironworks",
+            "phase": "now"
+          },
+          "caption": "it's gone out. Nobody knocked it down, so you can see the wheels, the hammer and where to put the cow",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Engelsberg_Ironworks (1681; the blast furnace, the two towers of slag stone, the manor and its wings)",
+            "https://ekomuseum.se/en/besoksmalen/varldsarvet-engelsbergs-bruk/ (the furnace's stack of 9 m, raised by 3 m in the 1870s; the manor of 1746 with a mansard; closed in 1919)",
+            "https://whc.unesco.org/en/list/556",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the wheels; where the manor, the towers and the stream are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gammelstad-church-town",
+      "outside_city": true,
+      "rank": 1875,
+      "group": "gammelstad-church-town",
+      "name": "Gammelstad Church Town",
+      "category": "Religious buildings",
+      "anchor": [
+        65.64572,
+        22.028235
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          166,
+          136
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1492,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gammelstad-church-town",
+            "phase": "new"
+          },
+          "caption": "the biggest church for miles, and it's got a hole over the door for pouring hot tar on people. They did come in peace, mostly",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nederluleå_Church (1492; forty kinds of stone; the bell tower of 1851)",
+            "Builder's estimates: the cottages of that time; the gables' patterns; the heights"
+          ]
+        },
+        {
+          "from": 1851,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gammelstad-church-town",
+            "phase": "town"
+          },
+          "caption": "over four hundred little houses, and nobody lives here. It's for sleeping in before church, so nobody has to get up on time",
+          "top_m": 32.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nederluleå_Church (1492; forty kinds of stone; the bell tower of 1851)",
+            "https://en.wikipedia.org/wiki/Gammelstad_Church_Town (more than 400 cottages, for people who lived too far away to come and go in a day)",
+            "https://whc.unesco.org/en/list/762",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where each cottage stands; about seventy are drawn; the heights; where the bell tower is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grimeton-radio",
+      "outside_city": true,
+      "rank": 1876,
+      "group": "grimeton-radio",
+      "name": "Grimeton Radio Station",
+      "category": "Industry",
+      "anchor": [
+        57.107381,
+        12.392736
+      ],
+      "yaw_deg": 221.1,
+      "footprint": {
+        "rect": [
+          2084,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 31,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1924,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "grimeton-radio",
+            "phase": "new"
+          },
+          "caption": "it says dot and dash to America, very slowly and very loudly. The wire's two kilometres long, and that's only the short half of it",
+          "top_m": 130.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grimeton_Radio_Station (begun in 1922, opened on 1 December 1924; six towers of 127 m with arms of 46 m)",
+            "https://whc.unesco.org/en/list/1134",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the lattice; the wires' sag; the station's height and windows; the ground under each tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "erik-anders-farm",
+      "outside_city": true,
+      "rank": 1877,
+      "group": "erik-anders-farm",
+      "name": "Erik-Anders, Hälsingland",
+      "category": "Residential",
+      "anchor": [
+        61.272457,
+        16.993265
+      ],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [
+          106,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1825,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "erik-anders-farm",
+            "phase": "yellow"
+          },
+          "caption": "they built a whole extra room and painted it and hardly ever went in. It was for best",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Erik-Anders (the timber cut in 1824 and 1825; two floors; first yellow and then red; no porch; one great barn from the early 20th century)",
+            "Builder's estimates: the farm's other houses; the hay; the table; the heights"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "erik-anders-farm",
+            "phase": "red"
+          },
+          "caption": "it's red now, with one huge barn. You can drive a horse in upstairs, which the horse didn't ask for",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Erik-Anders (the timber cut in 1824 and 1825; two floors; first yellow and then red; no porch; one great barn from the early 20th century)",
+            "https://whc.unesco.org/en/list/1282",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the barn's bridge; the heights; which house did what"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "birka",
+      "outside_city": true,
+      "rank": 1878,
+      "group": "birka",
+      "name": "Birka",
+      "category": "Ancient sites",
+      "anchor": [
+        59.334117,
+        17.544643
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          370
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "birka",
+            "phase": "town"
+          },
+          "caption": "ships come from everywhere with silver and silk and glass. The streets are planks, or you'd lose a shoe",
+          "top_m": 17.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=122242 (founded about 750; left about 970; 7 ha of black earth; a rampart of 700 m; the fort on the hill; the warriors' hall, 19 by 9.5 m; the cross of 1834)",
+            "Builder's estimates: the houses, the streets, the ships and the towers; the hill's shape; the rampart, which came later than 750"
+          ]
+        },
+        {
+          "from": 970,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "birka",
+            "phase": "left"
+          },
+          "caption": "everybody's gone, and nobody wrote down why. There's three thousand little hills with people in, and the ground's black from two hundred years of dinner",
+          "top_m": 9.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=122242 (founded about 750; left about 970; 7 ha of black earth; a rampart of 700 m; the fort on the hill; the warriors' hall, 19 by 9.5 m; the cross of 1834)",
+            "Builder's estimates: the year; the shape of the ground; forty-four of the graves are drawn"
+          ]
+        },
+        {
+          "from": 1834,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "birka",
+            "phase": "cross"
+          },
+          "caption": "it's for a monk who came to tell everybody about church. He came twice, and it took them another two hundred years",
+          "top_m": 15.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=122242 (founded about 750; left about 970; 7 ha of black earth; a rampart of 700 m; the fort on the hill; the warriors' hall, 19 by 9.5 m; the cross of 1834)",
+            "https://whc.unesco.org/en/list/555",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the cross's size; the shape of the ground; the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eketorp-fort",
+      "outside_city": true,
+      "rank": 1879,
+      "group": "eketorp-fort",
+      "name": "Eketorp",
+      "category": "Ancient sites",
+      "anchor": [
+        56.295547,
+        16.48607
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          110,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "first"
+          },
+          "caption": "a round wall with hardly anything in it. It's for running into when somebody comes",
+          "top_m": 5.4,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the wall's height and thickness; the gate"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "village"
+          },
+          "caption": "they made the wall bigger and moved in. The houses are like slices of cake, with the cows in one slice in three",
+          "top_m": 5.8,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the heights; the roofs; where each house is; the middle houses' rows"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "ruin"
+          },
+          "caption": "everybody left, and the sheep had it for five hundred years",
+          "top_m": 2.5,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the year; how far the wall had fallen"
+          ]
+        },
+        {
+          "from": 1170,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "garrison"
+          },
+          "caption": "soldiers now, and a second wall outside the first one, for people who'd got past the idea of one",
+          "top_m": 5.8,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the year; the outer wall's height; which houses were used; the well"
+          ]
+        },
+        {
+          "from": 1240,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "empty"
+          },
+          "caption": "empty again. That's the last time, they said",
+          "top_m": 2.5,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the year; how far the wall had fallen"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "now"
+          },
+          "caption": "they dug it all up and then they built it again, and there's pigs with stripes",
+          "top_m": 5.8,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "https://whc.unesco.org/en/list/968",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which houses are built up again; the heights; the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bryggen",
+      "outside_city": true,
+      "rank": 1880,
+      "group": "bryggen",
+      "name": "Bryggen, Bergen",
+      "category": "streets, squares & districts",
+      "anchor": [
+        60.397449,
+        5.323008
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          98,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bryggen",
+            "phase": "kontor"
+          },
+          "caption": "it's all German merchants and dried cod. They weren't allowed a fire in the houses, or a wife. The fire was so that it wouldn't burn down",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bryggen (the Kontor of about 1350; the fire of 1702 and the houses put up after it; the Kontor's end in 1754; the fire of 1955)",
+            "https://snl.no/Bryggen_i_Bergen (rows of three floors with their gables to the wharf; about 1900 the south half gave way to brick)",
+            "Builder's estimates: the year; the heights; the cranes; that there were two floors then; where each row is"
+          ]
+        },
+        {
+          "from": 1702,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bryggen",
+            "phase": "rows"
+          },
+          "caption": "it burned down. They built it again just the same, only with a bit of paint",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bryggen (the Kontor of about 1350; the fire of 1702 and the houses put up after it; the Kontor's end in 1754; the fire of 1955)",
+            "https://snl.no/Bryggen_i_Bergen (rows of three floors with their gables to the wharf; about 1900 the south half gave way to brick)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours; the heights; how many rows"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bryggen",
+            "phase": "burnt"
+          },
+          "caption": "half of it burned again, so they dug in the hole for thirteen years. There were letters on sticks. One says that Gyda wants him to come home",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bryggen (the Kontor of about 1350; the fire of 1702 and the houses put up after it; the Kontor's end in 1754; the fire of 1955)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which rows burned; how the dig looked"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bryggen",
+            "phase": "now"
+          },
+          "caption": "new ones at the end, made to look old, and a museum where the hole was. It leans, all of it, and it's fine",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bryggen (the Kontor of about 1350; the fire of 1702 and the houses put up after it; the Kontor's end in 1754; the fire of 1955)",
+            "https://whc.unesco.org/en/list/59",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of it; the colours; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "urnes-stave-church",
+      "outside_city": true,
+      "rank": 1881,
+      "group": "urnes-stave-church",
+      "name": "Urnes Stave Church",
+      "category": "Religious buildings",
+      "anchor": [
+        61.298115,
+        7.322609
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          60,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1132,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "urnes-stave-church",
+            "phase": "new"
+          },
+          "caption": "it's the third church here, and they kept the door from the last one. There's a big animal on it biting a snake, and the snake's biting back",
+          "top_m": 12.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Urnes_Stave_Church (the third church here, about 1132; sixteen posts round a raised middle; the choir made longer in the 17th century; the north door from the church before; a museum's since 1881)",
+            "Builder's estimates: the heights; the choir's first length; the porch; the pattern on the door"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "urnes-stave-church",
+            "phase": "now"
+          },
+          "caption": "somebody made holes in it for windows, because they wanted to see. It's the oldest one still standing up",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Urnes_Stave_Church (the third church here, about 1132; sixteen posts round a raised middle; the choir made longer in the 17th century; the north door from the church before; a museum's since 1881)",
+            "https://whc.unesco.org/en/list/58",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the pattern on the door; the wall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roros-church",
+      "outside_city": true,
+      "rank": 1882,
+      "group": "roros-church",
+      "name": "Røros",
+      "category": "Religious buildings",
+      "anchor": [
+        62.577371,
+        11.387785
+      ],
+      "yaw_deg": 128,
+      "footprint": {
+        "rect": [
+          94,
+          142
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1651,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "roros-church",
+            "phase": "wood"
+          },
+          "caption": "a wooden church, for people who dig up copper. It gets to fifty below here and they still had to go",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Røros_Church (a wooden church of 1651, pulled down in 1779; the stone one with eight sides, opened on 15 August 1784; 1,600 seats)",
+            "Builder's estimates: everything about how it looked; the small houses; the slag heaps"
+          ]
+        },
+        {
+          "from": 1784,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "roros-church",
+            "phase": "stone"
+          },
+          "caption": "sixteen hundred seats, and the works' own sign on the tower, in case God wondered who'd paid",
+          "top_m": 37.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Røros_Church (a wooden church of 1651, pulled down in 1779; the stone one with eight sides, opened on 15 August 1784; 1,600 seats)",
+            "https://ancient-history-sites.com/sites/rros-church/ (white walls with dark corners; the works' sign on three sides of the tower)",
+            "https://whc.unesco.org/en/list/55",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows; the small houses, which stand for the whole town; where the slag heaps are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vemork",
+      "outside_city": true,
+      "rank": 1883,
+      "group": "vemork",
+      "name": "Vemork, Rjukan",
+      "category": "Industry",
+      "anchor": [
+        59.871123,
+        8.491346
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          166,
+          330
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vemork",
+            "phase": "new"
+          },
+          "caption": "the biggest one in the world. The river goes in at the top and light comes out at the bottom",
+          "top_m": 44.0,
+          "sources": [
+            "https://snl.no/Vemork_kraftverk (the hall of 1911, about 110 by 21.5 by 14 m; ten pipes and then an eleventh; a drop of about 300 m)",
+            "Builder's estimates: the heights; the middle part; the hill, which is made up and far too low; the slope of the pipes"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vemork",
+            "phase": "plant"
+          },
+          "caption": "there's a new building in front that makes special water. In 1943 nine people climbed up the cliff at night, blew it up, and went home on skis",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vemork (the hydrogen plant of 1929 in front; the raid of 27 February 1943; stopped in 1971 and pulled down in 1977; a museum since 1988)",
+            "https://snl.no/Vemork_kraftverk (the hall of 1911, about 110 by 21.5 by 14 m; ten pipes and then an eleventh; a drop of about 300 m)",
+            "Builder's estimates: the plant's height and windows; the hill and the pipes"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vemork",
+            "phase": "now"
+          },
+          "caption": "they pulled the front building down, and it's a museum. The cellar was still under there with the bits in it",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vemork (the hydrogen plant of 1929 in front; the raid of 27 February 1943; stopped in 1971 and pulled down in 1977; a museum since 1988)",
+            "https://snl.no/Vemork_kraftverk (the hall of 1911, about 110 by 21.5 by 14 m; ten pipes and then an eleventh; a drop of about 300 m)",
+            "https://whc.unesco.org/en/list/1486",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the house over the cellar; the hill and the pipes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alta-rock-art",
+      "outside_city": true,
+      "rank": 1884,
+      "group": "alta-rock-art",
+      "name": "Rock Art of Alta",
+      "category": "rock art",
+      "anchor": [
+        69.946945,
+        23.187771
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          112,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "alta-rock-art",
+            "phase": "shore"
+          },
+          "caption": "they cut pictures in the rock where the sea stops. Boats, bears, and a very large number of reindeer",
+          "top_m": 5.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_carvings_at_Alta (cut from about 5200 to 500 BCE at what was then the shore; found in 1973; wooden walks from the late 1980s; a museum since 1991)",
+            "Builder's estimates: the rocks' shapes; which pictures are where; the boat and the tents"
+          ]
+        },
+        {
+          "from": -500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alta-rock-art",
+            "phase": "left"
+          },
+          "caption": "the land went up, so the sea went away, and moss grew over everything. Nobody knew for two and a half thousand years",
+          "top_m": 5.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_carvings_at_Alta (cut from about 5200 to 500 BCE at what was then the shore; found in 1973; wooden walks from the late 1980s; a museum since 1991)",
+            "Builder's estimates: the rocks' shapes; the birches"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alta-rock-art",
+            "phase": "now"
+          },
+          "caption": "somebody found them in 1973 and painted some of them red, so you could see. Now they're taking the red off again",
+          "top_m": 5.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_carvings_at_Alta (cut from about 5200 to 500 BCE at what was then the shore; found in 1973; wooden walks from the late 1980s; a museum since 1991)",
+            "https://whc.unesco.org/en/list/352",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rocks' shapes; which pictures are where; where the walk goes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vega-eider-houses",
+      "outside_city": true,
+      "rank": 1885,
+      "group": "vega-eider-houses",
+      "name": "Nes, Vega",
+      "category": "Historic buildings",
+      "anchor": [
+        65.70688,
+        11.9345
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          96,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 960,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vega-eider-houses",
+            "phase": "farm"
+          },
+          "caption": "they build houses for wild ducks. The duck gets out of the wind, and you get what's left in the nest, which is the best pillow there is",
+          "top_m": 4.5,
+          "sources": [
+            "https://www.riksantikvaren.no/en/?p=37124 (the islands of Vega; eider ducks kept since the end of the 9th century; houses for them with fresh dry seaweed every year)",
+            "Builder's estimates: the year; everything about how it looked; that there was a farm just here"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vega-eider-houses",
+            "phase": "village"
+          },
+          "caption": "you have to keep very quiet from April to June and you can't have a dog. The ducks come back to the same house",
+          "top_m": 9.3,
+          "sources": [
+            "https://www.riksantikvaren.no/en/?p=37124 (the islands of Vega; eider ducks kept since the end of the 9th century; houses for them with fresh dry seaweed every year)",
+            "https://whc.unesco.org/en/list/1143",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the colours; the duck houses, which were mostly on smaller islands; where each house is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rauma-holy-cross",
+      "outside_city": true,
+      "rank": 1886,
+      "group": "rauma-holy-cross",
+      "name": "Church of the Holy Cross, Rauma",
+      "category": "Religious buildings",
+      "anchor": [
+        61.129626,
+        21.512284
+      ],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [
+          86,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1520,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rauma-holy-cross",
+            "phase": "friars"
+          },
+          "caption": "the friars had eighteen years in it and then the king said no more friars. It was empty for a hundred",
+          "top_m": 20.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Holy_Cross,_Rauma (the friars' church of 1515 to 1520; shut in 1538 and used again from 1640; the tower of 1816 from the stones of Holy Trinity, with a white top for ships)",
+            "Builder's estimates: the friars' rooms; the heights; the gables' patterns"
+          ]
+        },
+        {
+          "from": 1816,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rauma-holy-cross",
+            "phase": "tower"
+          },
+          "caption": "the other church fell to bits, so they made this one a tower out of it. It's white on top so that ships don't hit Finland",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Holy_Cross,_Rauma (the friars' church of 1515 to 1520; shut in 1538 and used again from 1640; the tower of 1816 from the stones of Holy Trinity, with a white top for ships)",
+            "https://whc.unesco.org/en/list/582",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the gables' patterns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "petajavesi-old-church",
+      "outside_city": true,
+      "rank": 1887,
+      "group": "petajavesi-old-church",
+      "name": "Petäjävesi Old Church",
+      "category": "Religious buildings",
+      "anchor": [
+        62.25007,
+        25.18364
+      ],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [
+          70,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1765,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "petajavesi-old-church",
+            "phase": "new"
+          },
+          "caption": "they asked if they could build a church, and nobody answered, so they built a different one. One man thought it up, out of his head",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Petäjävesi_Old_Church (Jaakko Leppänen, 1763 to 1765; the bell tower of 1821 by his grandson Erkki; bigger windows then; left in 1879)",
+            "https://ancient-history-sites.com/sites/petajavesi-old-church/ (arms of about 17 by 7 m; the passage to the bell tower at the west end; the vestry moved from north to east in 1821; shingles)",
+            "Builder's estimates: the heights; the windows; where the vestry's walls were"
+          ]
+        },
+        {
+          "from": 1821,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "petajavesi-old-church",
+            "phase": "bells"
+          },
+          "caption": "his grandson put the bells on, and gave it bigger windows. Then they built another church and forgot about this one, so it's all still here",
+          "top_m": 19.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Petäjävesi_Old_Church (Jaakko Leppänen, 1763 to 1765; the bell tower of 1821 by his grandson Erkki; bigger windows then; left in 1879)",
+            "https://ancient-history-sites.com/sites/petajavesi-old-church/ (arms of about 17 by 7 m; the passage to the bell tower at the west end; the vestry moved from north to east in 1821; shingles)",
+            "https://whc.unesco.org/en/list/584",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the graves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verla-mill",
+      "outside_city": true,
+      "rank": 1888,
+      "group": "verla-mill",
+      "name": "Verla Mill",
+      "category": "Industry",
+      "anchor": [
+        61.062236,
+        26.640683
+      ],
+      "yaw_deg": 322,
+      "footprint": {
+        "rect": [
+          140,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "verla-mill",
+            "phase": "busy"
+          },
+          "caption": "it squashes trees until they're cardboard. Then somebody hangs up every sheet to dry, by hand, like socks",
+          "top_m": 35.6,
+          "sources": [
+            "https://www.verla.fi/en/history/thestagesofverla (the mill of 1872, burned; the one of 1882; closed in 1964; a museum on 14 May 1972)",
+            "https://ancient-history-sites.com/sites/verla/ (Eduard Dippell's brick, after the fire of 1892; the owner's wooden house and its park)",
+            "Builder's estimates: the year; the heights; the logs; where the river's banks are"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "verla-mill",
+            "phase": "now"
+          },
+          "caption": "the last people who worked here got old at the same time as the machines, so it stopped in 1964. They left it all where it was",
+          "top_m": 27.0,
+          "sources": [
+            "https://www.verla.fi/en/history/thestagesofverla (the mill of 1872, burned; the one of 1882; closed in 1964; a museum on 14 May 1972)",
+            "https://ancient-history-sites.com/sites/verla/ (Eduard Dippell's brick, after the fire of 1892; the owner's wooden house and its park)",
+            "https://whc.unesco.org/en/list/751",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows; where the river's banks are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sammallahdenmaki",
+      "outside_city": true,
+      "rank": 1889,
+      "group": "sammallahdenmaki",
+      "name": "Sammallahdenmäki",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        61.1206,
+        21.7775
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          122,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sammallahdenmaki",
+            "phase": "new"
+          },
+          "caption": "it's a hill with no soil, and they carried up more stones to put on it. Every heap's got somebody under it. The sea was just there",
+          "top_m": 2.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sammallahdenmäki (33 heaps, about 1500 to 500 BCE; the Church Floor of 16 by 19 m; the long heap of Huilu with a wall round it)",
+            "Builder's estimates: the year; where each heap is; that they were all done by then; the heights"
+          ]
+        },
+        {
+          "from": -500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sammallahdenmaki",
+            "phase": "now"
+          },
+          "caption": "thirty-three heaps. One's square and flat, and it's called the Church Floor, but it's much older than church",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sammallahdenmäki (33 heaps, about 1500 to 500 BCE; the Church Floor of 16 by 19 m; the long heap of Huilu with a wall round it)",
+            "https://whc.unesco.org/en/list/579",
+            "Builder's estimates: where each heap is, as ten are drawn; the heights; the pines"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paimio-sanatorium",
+      "outside_city": true,
+      "rank": 1890,
+      "group": "paimio-sanatorium",
+      "name": "Paimio Sanatorium",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        60.464736,
+        22.735363
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          168,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1933,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paimio-sanatorium",
+            "phase": "air"
+          },
+          "caption": "for people who couldn't breathe. You lay on the balcony in a blanket for months, even in the snow. The sinks were made so that they didn't splash, so nobody woke up",
+          "top_m": 34.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paimio_Sanatorium (Alvar Aalto; the competition of 1929; done in 1933; sun balconies on each floor and a deck on top; a general hospital from the 1960s)",
+            "https://alvaraalto.fi/en/information/alvar-aalto-and-unesco-world-heritage/aalto-works-sites/ (thirteen of Aalto's works, Paimio one of them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows; the beds' colours; how many bays there are"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paimio-sanatorium",
+            "phase": "glass"
+          },
+          "caption": "somebody found a pill for it. So they put glass on the balconies and made them into rooms",
+          "top_m": 34.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paimio_Sanatorium (Alvar Aalto; the competition of 1929; done in 1933; sun balconies on each floor and a deck on top; a general hospital from the 1960s)",
+            "https://alvaraalto.fi/en/information/alvar-aalto-and-unesco-world-heritage/aalto-works-sites/ (thirteen of Aalto's works, Paimio one of them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the balconies were closed; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thingvellir",
+      "outside_city": true,
+      "rank": 1891,
+      "group": "thingvellir",
+      "name": "Þingvellir",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        64.25855,
+        -21.123
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          344,
+          394
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thingvellir",
+            "phase": "althing"
+          },
+          "caption": "everybody in Iceland comes for two weeks, to shout. There's one man who knows all the laws, and he says a third of them each summer, from that rock",
+          "top_m": 16.9,
+          "sources": [
+            "https://www.thingvellir.is/en/education/history/assembly-site/ (the Althing from 930 to 1798; the Law Rock; the booths; the church of 1859; the farmhouse of 1930)",
+            "Builder's estimates: the Law Rock's shape, as nobody's sure which rock it was; the booths; the crowd; the cliff's height"
+          ]
+        },
+        {
+          "from": 1798,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thingvellir",
+            "phase": "quiet"
+          },
+          "caption": "that was the last one. It had been going for 868 years and it moved to town",
+          "top_m": 16.9,
+          "sources": [
+            "https://www.thingvellir.is/en/education/history/assembly-site/ (the Althing from 930 to 1798; the Law Rock; the booths; the church of 1859; the farmhouse of 1930)",
+            "Builder's estimates: the booths; the cliff's height; the sheep"
+          ]
+        },
+        {
+          "from": 1859,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thingvellir",
+            "phase": "church"
+          },
+          "caption": "just a church and some humps. The ground gets two millimetres wider every year, as this side's America and that side isn't",
+          "top_m": 16.9,
+          "sources": [
+            "https://www.thingvellir.is/en/education/history/assembly-site/ (the Althing from 930 to 1798; the Law Rock; the booths; the church of 1859; the farmhouse of 1930)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the booths' ruins; the church's tower, which came later; the cliff's height"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thingvellir",
+            "phase": "park"
+          },
+          "caption": "they had a thousandth birthday for it, and built a farmhouse with five pointed ends. In 1944 they came back and stood in the rain and were a country",
+          "top_m": 16.9,
+          "sources": [
+            "https://www.thingvellir.is/en/education/history/assembly-site/ (the Althing from 930 to 1798; the Law Rock; the booths; the church of 1859; the farmhouse of 1930)",
+            "https://whc.unesco.org/en/list/1152",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the farmhouse with all five gables, as two came later; the booths' ruins; the cliff's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "denisova-cave",
+      "outside_city": true,
+      "rank": 2394,
+      "group": "denisova-cave",
+      "name": "Denisova Cave",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        51.3975,
+        84.6761
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          86,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -280000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "denisova-cave",
+            "phase": "fires"
+          },
+          "caption": "a cave in the Altai where Denisovans and Neanderthals both sheltered",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Denisova_Cave (51.3975 N, 84.6761 E; Altai Mountains cave inhabited intermittently by Denisovans, Neanderthals, and modern humans)",
+            "https://www.nature.com/articles/s41586-019-0879-y (Jacobs et al. 2019, timing of archaic hominin occupation at Denisova Cave)",
+            "Builder's estimates: the cliff shape, skylight chimney, chamber layout, and hearths"
+          ]
+        },
+        {
+          "from": -48000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "denisova-cave",
+            "phase": "needles"
+          },
+          "caption": "bone needles and stone blades in an ice-age Altai shelter",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Denisova_Cave",
+            "https://www.science.org/doi/10.1126/sciadv.adp2887 (Gilligan et al. 2024, Paleolithic eyed needles from Denisova Cave)",
+            "Builder's estimates: the drying frame and bone-working stone placement"
+          ]
+        },
+        {
+          "from": -20000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "denisova-cave",
+            "phase": "empty"
+          },
+          "caption": "a quiet limestone cave above the Anuy River",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Denisova_Cave",
+            "Builder's estimates: the abandonment year"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "denisova-cave",
+            "phase": "dug"
+          },
+          "caption": "excavated galleries where the Denisovans were first found",
+          "top_m": 25.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Denisova_Cave (modern archaeological excavations beginning in 1982)",
+            "https://www.nature.com/articles/nature09710 (Reich et al. 2010, Denisova hominin genome)",
+            "Builder's estimates: trench positions and walkway"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liang-bua",
+      "outside_city": true,
+      "rank": 2395,
+      "group": "liang-bua",
+      "name": "Liang Bua",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -8.5322,
+        120.4439
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          90,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -188000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "liang-bua",
+            "phase": "fires"
+          },
+          "caption": "a limestone cavern where Homo floresiensis sheltered",
+          "top_m": 30.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liang_Bua (-8.5322 S, 120.4439 E; karst limestone cave on Flores, Indonesia)",
+            "https://www.nature.com/articles/nature17179 (Sutikna et al. 2016, revised stratigraphy and chronology for Homo floresiensis at Liang Bua)",
+            "Builder's estimates: the karst dome shape, stalactites, hilltop trees, and hearths"
+          ]
+        },
+        {
+          "from": -48000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "liang-bua",
+            "phase": "empty"
+          },
+          "caption": "a high karst cavern above the Wae Racang valley",
+          "top_m": 30.6,
+          "sources": [
+            "https://www.nature.com/articles/nature17179 (last skeletal remains ~50 ka BP)",
+            "Builder's estimates: the abandonment year"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "liang-bua",
+            "phase": "dug"
+          },
+          "caption": "deep trenches in the floor where the Flores people were found",
+          "top_m": 30.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liang_Bua (discovery of LB1 in 2003)",
+            "https://www.nature.com/articles/nature02999 (Brown et al. 2004, a new small-bodied hominin from Flores)",
+            "Builder's estimates: excavation trench layout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shanidar-cave",
+      "outside_city": true,
+      "rank": 2396,
+      "group": "shanidar-cave",
+      "name": "Shanidar Cave",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.8333,
+        44.2167
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          96,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -100000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shanidar-cave",
+            "phase": "fires"
+          },
+          "caption": "a mountain cave where Neanderthals sheltered and buried their dead",
+          "top_m": 27.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shanidar_Cave (36.8333 N, 44.2167 E; Bradost Mountain cave in Iraqi Kurdistan)",
+            "https://www.cambridge.org/core/journals/antiquity/article/new-neanderthal-remains-associated-with-the-flower-burial-at-shanidar-cave/E7E94F650FF5488680829048FA72E32A (Pomeroy et al. 2020)",
+            "Builder's estimates: the cliff profile, wide cavern arch, and hearths"
+          ]
+        },
+        {
+          "from": -38000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shanidar-cave",
+            "phase": "empty"
+          },
+          "caption": "a wide arched cavern high in the Zagros",
+          "top_m": 27.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shanidar_Cave",
+            "Builder's estimates: the abandonment year"
+          ]
+        },
+        {
+          "from": 1951,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shanidar-cave",
+            "phase": "dug"
+          },
+          "caption": "deep stratigraphic trenches cut through Neanderthal hearths",
+          "top_m": 27.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shanidar_Cave (Ralph Solecki excavations begun in 1951)",
+            "Builder's estimates: trench placement"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gorhams-cave",
+      "outside_city": true,
+      "rank": 2397,
+      "group": "gorhams-cave",
+      "name": "Gorham's Cave",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.1204,
+        -5.3422
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          80,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "inland_until": -10000
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -120000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gorhams-cave",
+            "phase": "fires"
+          },
+          "caption": "a sea-cliff cave where the last Neanderthals looked over a wide plain",
+          "top_m": 32.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gorham%27s_Cave (36.1204 N, -5.3422 W; Gibraltar sea cave inhabited by Neanderthals)",
+            "https://whc.unesco.org/en/list/1500/ (Gorham's Cave Complex)",
+            "Builder's estimates: the limestone fissure profile, coastal terrace, and hearths"
+          ]
+        },
+        {
+          "from": -30000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gorhams-cave",
+            "phase": "empty"
+          },
+          "caption": "a tall limestone fissure on the eastern cliff of Gibraltar",
+          "top_m": 32.6,
+          "sources": [
+            "https://whc.unesco.org/en/list/1500/",
+            "Builder's estimates: the abandonment year"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gorhams-cave",
+            "phase": "dug"
+          },
+          "caption": "excavated cliff cave with Neanderthal hearths and rock engravings",
+          "top_m": 32.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gorham%27s_Cave (modern Gibraltar Caves Project excavations)",
+            "https://www.pnas.org/doi/10.1073/pnas.1411529111 (Rodriguez-Vidal et al. 2014, rock engraving in Gorham's Cave)",
+            "Builder's estimates: trench and walkway positions"
           ]
         }
       ]

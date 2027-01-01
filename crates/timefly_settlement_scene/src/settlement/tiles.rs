@@ -54,27 +54,6 @@ use timefly_settlement::street_trees::StreetTree;
 use timefly_settlement::survey::CHUNK_M;
 pub use timefly_settlement::tiles::*;
 
-pub(super) fn publish_drawn(
-    mut tiles: ResMut<SettlementTiles>,
-    cap_state: Res<super::pools::CapState>,
-    mut drawn: ResMut<crate::scene::DrawnSettlements>,
-    mut construction: ResMut<crate::scene::BuildingConstruction>,
-) {
-    let tiles = tiles.bypass_change_detection();
-    if std::mem::take(&mut tiles.draw_dirty) {
-        drawn.publish(
-            tiles.grid(),
-            tiles
-                .shown()
-                .filter_map(|(&key, tile)| tile.drawing().then_some(key)),
-        );
-    }
-    let active = tiles.constructing_buildings(cap_state.pending);
-    if construction.active != active {
-        construction.active = active;
-    }
-}
-
 /// How settlements are placed.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct SettlementSettings {
@@ -179,7 +158,7 @@ impl ShownTile {
 }
 
 impl ShownTile {
-    fn drawing(&self) -> bool {
+    pub(super) fn drawing(&self) -> bool {
         self.layout.buildings.is_empty() || self.occupied_slots != 0
     }
 

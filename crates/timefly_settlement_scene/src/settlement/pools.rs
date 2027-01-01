@@ -856,6 +856,41 @@ pub(super) struct CapState {
     lod_scale: Option<f32>,
 }
 
+pub(super) fn publish_drawn(
+    mut tiles: ResMut<SettlementTiles>,
+    cap_state: Res<CapState>,
+    fly: Option<Res<crate::application::position::FlyPlace>>,
+    mut last_place: Local<Option<(f64, f64, f64)>>,
+    mut drawn: ResMut<crate::scene::DrawnSettlements>,
+    mut construction: ResMut<crate::scene::BuildingConstruction>,
+    mut nearby: ResMut<crate::scene::NearbySettlement>,
+) {
+    let tiles = tiles.bypass_change_detection();
+    let dirty = std::mem::take(&mut tiles.draw_dirty);
+    if dirty {
+        drawn.publish(
+            tiles.grid(),
+            tiles
+                .shown()
+                .filter_map(|(&key, tile)| tile.drawing().then_some(key)),
+        );
+    }
+    let active = tiles.constructing_buildings(cap_state.pending);
+    if construction.active != active {
+        construction.active = active;
+    }
+    let low = fly
+        .as_ref()
+        .and_then(|f| f.0)
+        .filter(|p| p.world == crate::application::position::ShotWorld::Region);
+    let key = low.map(|p| (p.lat_deg, p.lon_deg, p.era_years));
+    if dirty || *last_place != key {
+        *last_place = key;
+        let name = low.and_then(|p| tiles.settlement_name_near(&p).map(str::to_owned));
+        nearby.set_if_neq(crate::scene::NearbySettlement(name));
+    }
+}
+
 fn update_building_ranges(
     ranges: &mut Query<(&BuildingRange, &mut VisibilityRange)>,
     lod_scale: f32,

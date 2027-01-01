@@ -34,7 +34,6 @@ by their box (`timefly_core::settlement::city::walls`).
 import json
 import math
 import os
-import pickle
 import struct
 import sys
 from pathlib import Path
@@ -88,14 +87,15 @@ def _halves(entry):
 
 @traced
 def rows_for(entry, release, cache):
+    from timefly_bake.cache import load_cache, save_cache
+
     lat, lon = entry["at"]
     hx, hy = _halves(entry)
     dlat = hy / M_PER_DEG
     dlon = hx / (M_PER_DEG * math.cos(math.radians(lat)))
-    path = cache and os.path.join(cache, f"{entry['id']}.pkl")
+    path = cache and os.path.join(cache, f"{entry['id']}.json")
     if path and os.path.exists(path):
-        with open(path, "rb") as fh:
-            return pickle.load(fh)
+        return load_cache(path)
     if "roads" in entry:
         rows = road_rows(
             entry["roads"], (lon - dlon, lat - dlat, lon + dlon, lat + dlat)
@@ -114,9 +114,7 @@ def rows_for(entry, release, cache):
             if r["class"] == "city_wall"
         ]
     if path:
-        os.makedirs(cache, exist_ok=True)
-        with open(path, "wb") as fh:
-            pickle.dump(rows, fh)
+        save_cache(path, rows)
     return rows
 
 

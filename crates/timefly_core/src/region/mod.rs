@@ -11,6 +11,7 @@
 pub mod biome;
 pub mod clip;
 pub mod coarse;
+pub mod codec_io;
 pub mod falls_ground;
 pub mod fine_relief;
 pub mod fine_shore;
@@ -24,6 +25,7 @@ pub mod ice_shelves;
 pub mod land_cover;
 pub mod level_ground;
 pub mod noise;
+pub mod river_joins;
 pub mod shore;
 pub mod solar_rows;
 pub mod strata;

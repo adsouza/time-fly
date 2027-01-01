@@ -1,0 +1,11 @@
+[
+ {"id": "solovetsky", "center": [65.0245, 35.71], "half_width_m": 5000, "sheds": true, "models": ["solovetsky-monastery"]},
+ {"id": "ferapontovo", "center": [59.9572, 38.5667], "half_width_m": 5000, "sheds": true, "models": ["ferapontov-monastery"]},
+ {"id": "kenozero", "center": [61.9103, 38.1092], "half_width_m": 5000, "sheds": true, "models": ["porzhensky-pogost"]},
+ {"id": "besov-nos", "center": [61.675, 36.048], "half_width_m": 5000, "sheds": true, "models": ["besov-nos"]},
+ {"id": "shulgan-tash", "center": [53.0444, 57.0639], "half_width_m": 5000, "sheds": true, "models": ["shulgan-tash-cave"]},
+ {"id": "mir", "center": [53.4511, 26.4729], "half_width_m": 5000, "sheds": true, "models": ["mir-castle"]},
+ {"id": "nesvizh", "center": [53.2228, 26.6917], "half_width_m": 5000, "sheds": true, "models": ["nesvizh-castle"]},
+ {"id": "odesa", "center": [46.4854, 30.7412], "half_width_m": 5000, "sheds": true, "models": ["odesa-opera"]},
+ {"id": "tartu", "center": [58.3789, 26.7203], "half_width_m": 5000, "sheds": true, "models": ["tartu-observatory"]}
+]

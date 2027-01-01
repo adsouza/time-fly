@@ -10,7 +10,7 @@
 
 use bevy_math::{DVec2, DVec3};
 
-use super::{TapTexel, blended_water, water_from_taps};
+use super::{TapTexel, blended_water};
 use crate::geo::RenderDir;
 use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::region::grid::Boulder;
@@ -78,10 +78,11 @@ pub fn drawn_wet(grid: &RegionGrid, x_m: f64, z_m: f64) -> bool {
 /// Colosseum's pads 900 m from the Tiber, and Machu Picchu's hills over the Urubamba
 /// (2026-12-10 probe). The works read it ([`crate::works::Wet`]).
 pub fn field_wet(f: &Field, p: DVec2) -> bool {
-    let (idx, fu, fv) = super::taps(f, p.x, p.y);
+    let at = super::taps(f, p.x, p.y);
+    let (idx, fu, fv) = at;
     let t =
         idx.map(|i| TapTexel::new(f.elevation_m()[i], f.water_level_m()[i], f.sampled_river(i)));
-    let w = water_from_taps(&t, fu, fv, f.spacing_m());
+    let w = super::joined_from_taps(&t, fu, fv, f.spacing_m(), super::taps_join(f, at));
     w.ribbon_m >= 0.0 && (w.thickness_m > 0.0 || t.iter().any(|x| x.is_river))
 }
 
@@ -105,19 +106,30 @@ pub fn drawn_from_the_inner_field(grid: &RegionGrid, x_m: f64, z_m: f64) -> bool
     super::blend_weight(grid, x_m, z_m) == 0.0
 }
 
+/// Whether boulder `b` at local `(x, z)` stands in the drawn water still where the rivers' own
+/// courses draw it.
+fn stays_wet(grid: &RegionGrid, b: &Boulder, x: f64, z: f64) -> bool {
+    super::taps_join(&grid.inner, super::taps(&grid.inner, x, z)).is_none_or(|_| {
+        let ribbon_m = f64::from(blended_water(grid, x, z).ribbon_m);
+        ribbon_m >= f64::from(b.radius_m) + DRAWN_ROCK_MARGIN_M
+    })
+}
+
 /// The region's boulders among the generator's `boulders` (Task 11c fix round 2): those whose
 /// water the region draws from its inner field alone. The generator already kept only rocks any
 /// region's texels draw water over (`water::hold_in_drawn_water`); this drops the ones in the
-/// band at the inner field's edge, where the river itself fades out. The band is the region's
-/// own, so two overlapping regions differ only inside one of their bands.
+/// band at the inner field's edge, where the river itself fades out, and those left ashore where
+/// rivers that meet are drawn along their own courses ([`crate::region::river_joins`]) and the
+/// texels' are not. The band and the texels are the region's own, so two overlapping regions differ
+/// only there.
 pub fn region_boulders(grid: &RegionGrid, boulders: &[Boulder]) -> Vec<Boulder> {
     let basis = grid.spec.frame().basis();
     boulders
         .iter()
         .filter(|b| {
-            basis
-                .dir_to_local(RenderDir(b.dir))
-                .is_some_and(|(x, z)| drawn_from_the_inner_field(grid, x, z))
+            basis.dir_to_local(RenderDir(b.dir)).is_some_and(|(x, z)| {
+                drawn_from_the_inner_field(grid, x, z) && stays_wet(grid, b, x, z)
+            })
         })
         .copied()
         .collect()

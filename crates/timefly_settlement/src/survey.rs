@@ -728,6 +728,8 @@ pub struct Survey {
     pub ways: Arc<Vec<timefly_core::transport::buses::laid::Way>>,
     /// Where people ride bicycles: today's cycle lanes, tracks and paths, near the fly.
     pub rides: Arc<Vec<timefly_core::transport::bikes::Lane>>,
+    /// Sidewalk stretches where kids ride kick scooters in both directions.
+    pub sidewalks: Arc<Vec<timefly_core::transport::scooters::Walk>>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,

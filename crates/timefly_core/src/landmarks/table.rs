@@ -160,6 +160,13 @@ use std::sync::LazyLock;
 /// The Carpathians: 1793–1803.
 /// Hungary, Romania and Slovenia: 1804–1815.
 /// Bulgaria, Greece and Cyprus: 1816–1826.
+/// The Adriatic and Malta: 1827–1836.
+/// Russia's old capitals: 1837–1848.
+/// From the White Sea to the Black Sea: 1849–1857.
+/// Round the Baltic and in Greenland: 1858–1869.
+/// In Sweden: 1870–1879.
+/// In Norway, Finland and Iceland: 1880–1891.
+/// Archaic hominin caves: 2394–2397.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
@@ -170,10 +177,9 @@ pub fn detailed_rank(rank: u32) -> bool {
     matches!(rank, 1..=83 | 96..=103)
 }
 
-/// The oldest calendar year a stage may start in: positions stay in modern coordinates, which
-/// hold to 26 ka ([`crate::region::fine_relief::FINE_RELIEF_MAX_YEARS`]), which takes in the
-/// ice-age stop at 21 ka for the oldest rock art.
-pub const OLDEST_YEAR: CalendarYear = match CalendarYear::from_chronology(-23974) {
+/// The oldest calendar year a stage may start in: widened to 315 ka so Paleolithic hominin caves
+/// (Denisova, Liang Bua, Carmel, Shanidar, Gorham's, Kaldar) stand in their inhabited eras.
+pub const OLDEST_YEAR: CalendarYear = match CalendarYear::from_chronology(-315000) {
     Some(year) => year,
     None => unreachable!(),
 };
@@ -724,7 +730,7 @@ impl Relief {
 fn check_stages(stages: &[Stage]) -> Result<(), &'static str> {
     for (i, s) in stages.iter().enumerate() {
         if s.from < OLDEST_YEAR {
-            return Err("a stage starts before 26 ka");
+            return Err("a stage starts before 315 ka");
         }
         if s.from > CalendarYear::PRESENT {
             return Err("a stage starts after the present");

@@ -176,20 +176,16 @@ def water_area(land_rows, water_rows, frame, seeds, exclude=(), clear_m=0.0):
 
 @traced
 def features_for(box_id, release, w, s, e, n, cache):
-    import os
-    import pickle
+    from timefly_bake.cache import load_cache, save_cache
 
-    path = cache and os.path.join(cache, f"{box_id}-{release}-{w:.5f}-{s:.5f}-{e:.5f}-{n:.5f}.pkl")
+    path = cache and os.path.join(cache, f"{box_id}-{release}-{w:.5f}-{s:.5f}-{e:.5f}-{n:.5f}.json")
     if path and os.path.exists(path):
-        with open(path, "rb") as fh:
-            return pickle.load(fh)
+        return load_cache(path)
     got = fetch(release, "land", w, s, e, n), fetch(release, "water", w, s, e, n)
     if not any(got):
         raise ValueError(f"{box_id}: Overture {release} has neither land nor water in the box")
     if path:
-        os.makedirs(cache, exist_ok=True)
-        with open(path, "wb") as fh:
-            pickle.dump(got, fh)
+        save_cache(path, got)
     return got
 
 

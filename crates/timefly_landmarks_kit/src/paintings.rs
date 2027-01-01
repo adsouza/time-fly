@@ -136,24 +136,7 @@ pub const PICTURES: [&str; 114] = [
 /// How far (m) a painting stands out from its wall, to win the depth test against it.
 pub const PROUD_M: f32 = 0.03;
 
-/// A picture on the surface it is painted on.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Painting {
-    /// Its name in [`PICTURES`].
-    pub picture: &'static str,
-    pub corners: Vec<Corner>,
-    pub triangles: Vec<[u32; 3]>,
-}
-
-/// A point of a painted surface.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Corner {
-    pub at: Vec3,
-    /// The way the surface faces.
-    pub out: Vec3,
-    /// Where it lies on the picture, from its top left corner to (1, 1).
-    pub uv: Vec2,
-}
+pub use super::models::{Corner, Painting};
 
 impl Painting {
     /// `picture` on the grid of `cells[0]` by `cells[1]` cells over `at(u, v)`, for `u` and `v`

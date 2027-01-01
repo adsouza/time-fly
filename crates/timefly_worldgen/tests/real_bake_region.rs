@@ -30,6 +30,8 @@ mod glaciers;
 mod lighthouse_shores;
 #[path = "real_bake_region/listed_falls.rs"]
 mod listed_falls;
+#[path = "real_bake_region/river_meetings.rs"]
+mod river_meetings;
 #[path = "real_bake_region/shelves.rs"]
 mod shelves;
 #[path = "real_bake_region/tank_grounds.rs"]
@@ -4842,7 +4844,9 @@ fn rivers_through_raised_survey_land_keep_their_water() {
 /// course (2026-12-04, the owner's Fens shot near King's Lynn at 100 years ago): on flat ground
 /// both had followed the same drain and run side by side, crossing twice, before the node.
 /// Counts the smaller sibling's drawn sub-points (all but its last) within 200 m of the larger
-/// one's drawn course, over lowland regions where 1 in 7 sibling pairs did this; none may.
+/// one's drawn course, over lowland regions where 1 in 7 sibling pairs did this; none may. Nor
+/// does a river cross the one it runs into, as the Allegheny did at Pittsburgh on its way to a
+/// node 1.5 km up the Monongahela (2027-01-01).
 #[test]
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn sibling_streams_do_not_run_side_by_side() {
@@ -4872,6 +4876,7 @@ fn sibling_streams_do_not_run_side_by_side() {
         ),
         ("Po valley", geo_to_render(latlon_to_geo(45.0, 10.5))),
         ("Bengal delta", geo_to_render(latlon_to_geo(23.8, 90.3))),
+        ("Pittsburgh", geo_to_render(latlon_to_geo(40.44, -80.01))),
         (
             "Great Hungarian Plain",
             geo_to_render(latlon_to_geo(47.0, 20.0)),
@@ -4898,9 +4903,17 @@ fn sibling_streams_do_not_run_side_by_side() {
         };
         let g = RegionGenerator::new(spec, &field, Some(&h));
         let rivers = g.rivers(FieldKind::Inner).expect("a pass");
-        // Each river's drawn course, in local metres.
+        let mut last: HashMap<u32, u32> = HashMap::new();
+        for p in rivers.subpoints() {
+            last.insert(p.river, p.k);
+        }
+        // Each river's drawn course, in local metres, without the piece that leads one that stops
+        // early on to its river: that runs into it, not beside it.
         let mut course: HashMap<u32, Vec<(f64, f64)>> = HashMap::new();
         for (a, b) in rivers.sub_segments() {
+            if b.river != a.river && a.k < last[&a.river] {
+                continue;
+            }
             let line = course.entry(a.river).or_default();
             for p in [a, b] {
                 if let Some(l) = frame.dir_to_local(RenderDir(p.dir))
@@ -4952,8 +4965,46 @@ fn sibling_streams_do_not_run_side_by_side() {
                 }
             }
         }
-        println!("{name}: {pairs} sibling pairs, {close} sub-points side by side");
-        if close > 0 {
+        let side = |a: (f64, f64), b: (f64, f64), p: (f64, f64)| {
+            (b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0)
+        };
+        let cross = |p: &[(f64, f64)], q: &[(f64, f64)]| {
+            side(p[0], p[1], q[0]) * side(p[0], p[1], q[1]) < 0.0
+                && side(q[0], q[1], p[0]) * side(q[0], q[1], p[1]) < 0.0
+        };
+        // The mean distance (m) between the two sides of the loop from where a river crosses the
+        // next one to where it runs into it, and along that one back to the crossing.
+        let loop_width = |a: &[(f64, f64)], b: &[(f64, f64)]| {
+            let round: Vec<_> = a.iter().chain(b).collect();
+            let (mut area, mut around) = (0.0, 0.0);
+            for (k, p) in round.iter().enumerate() {
+                let q = round[(k + 1) % round.len()];
+                area += side(*round[0], **p, *q) / 2.0;
+                around += (p.0 - q.0).hypot(p.1 - q.1);
+            }
+            2.0 * f64::abs(area) / around
+        };
+        let mut crossed = 0;
+        for (down, sibs) in &by_down {
+            let Some(onto) = course.get(down) else {
+                continue;
+            };
+            for own in sibs.iter().map(|s| &course[s]) {
+                for (i, p) in own[..own.len() - 1].windows(2).enumerate() {
+                    for (j, q) in onto.windows(2).enumerate().skip(1) {
+                        // A river alone may meet itself round a broad bend: the Surma's hairpin at
+                        // Sunamganj (25.0 N, 91.6 E), its arms a kilometre apart.
+                        let bend =
+                            sibs.len() == 1 && loop_width(&own[i + 1..], &onto[..=j]) > 500.0;
+                        crossed += usize::from(cross(p, q) && !bend);
+                    }
+                }
+            }
+        }
+        println!(
+            "{name}: {pairs} sibling pairs, {close} sub-points side by side, {crossed} crossed"
+        );
+        if close + crossed > 0 {
             failed.push(name);
         }
     }
@@ -7206,4 +7257,12 @@ fn listed_falls_stand_in_their_rivers() {
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn churchill_falls_stands_in_its_river_before_the_power_station() {
     listed_falls::check_before(1950, region_ago);
+}
+
+/// A tributary's water runs into its river's at seven meetings, one of them from two regions' centres
+/// and one at two dates.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn rivers_that_meet_are_one_water() {
+    river_meetings::check(region_ago);
 }

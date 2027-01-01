@@ -92,7 +92,7 @@ pub(in crate::settlement) fn seat(
     root: Entity,
     (person, shape): &(Person, Shape),
     looks: Looks,
-) {
+) -> Entity {
     let look = (MeshMaterial3d(looks.paint), looks.layers, looks.range);
     let mut drawn = Vec::new();
     let still = Mesh3d(meshes.add(shape.still.clone()));
@@ -155,6 +155,7 @@ pub(in crate::settlement) fn seat(
         parts,
         hushed_db: looks.hushed_db,
     });
+    still
 }
 
 /// Moves those who are seen.

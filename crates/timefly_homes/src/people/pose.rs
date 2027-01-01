@@ -5,6 +5,7 @@ use timefly_core::ease::smooth_f32;
 
 use bevy_math::{Isometry3d, Mat3, Quat, Vec2, Vec3};
 use bevy_mesh::Mesh;
+use timefly_core::culture::hominins::Hominin;
 use timefly_geom::{Builder, taper};
 use timefly_people::figure::{ARM_M, BONES, Bone, Elbow, Pose, bone, leg, trunk};
 use timefly_people::shape::{ball, cord, lathe};
@@ -253,9 +254,22 @@ impl Person {
     pub(super) fn new(who: &Who, scene: &Scene) -> (Person, Shape) {
         let Who { seed, look, dress } = who;
         let child = look.build == Build::Child;
-        let size = if child { CHILD } else { 1.0 };
+        let stature = if look.kind == Hominin::Floresiensis {
+            look.tall()
+        } else {
+            1.0
+        };
+        let size = (if child { CHILD } else { 1.0 }) * stature;
         let Scene { to, doing, .. } = *scene;
-        let fold = fold(to, size, look.tall());
+        let fold = fold(
+            to,
+            size,
+            if look.kind == Hominin::Floresiensis {
+                1.0
+            } else {
+                look.tall()
+            },
+        );
         let pose = Pose {
             hips: fold.hips,
             neck: fold.neck,
@@ -264,7 +278,7 @@ impl Person {
             knees: fold.knees[1],
             size,
         };
-        let torso = pose.torso(look.build);
+        let torso = pose.torso_of(look.build, look.kind);
         let clothes = &dress.clothes;
         let dressed = (clothes, look.skin());
         let mut still = Layers::default();
@@ -321,7 +335,12 @@ impl Person {
         });
         let mind = Mind::new(*seed, sees);
         let head = Head {
-            size: if child { CHILD_HEAD } else { 1.0 },
+            size: (if child { CHILD_HEAD } else { 1.0 })
+                * if look.kind == Hominin::Floresiensis {
+                    stature.max(0.70)
+                } else {
+                    1.0
+                },
             mind: Mind {
                 // The one thing that nobody minds in their sleep.
                 notices_m: if doing == Doing::Sleep {

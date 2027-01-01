@@ -2,6 +2,7 @@
 //! colours and stuffs that one home of it is made of, drawn from the tradition's own ranges by
 //! the home's seed.
 
+use timefly_core::culture::hominins::{self, Hominin};
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::latlon_to_geo;
 use timefly_core::region::biome::BiomeClass;
@@ -210,6 +211,7 @@ pub struct Style {
     /// In degrees.
     pub lat_lon: [f64; 2],
     pub year: YearCe,
+    pub hominin: Hominin,
     pub warmth: Warmth,
     pub flue: Option<Flue>,
     /// Walls, and their lower part where that is panelled or painted apart.
@@ -663,6 +665,9 @@ pub fn style(place: &Place, seed: u32) -> Style {
     let painted = tiled.then(|| parlour(place.lat_lon, place.part, place.year, &mut dice));
     let at = latlon_to_geo(place.lat_lon[0], place.lat_lon[1]);
     let dado = painted.flatten().map(|s| (s, [0.96; 3])).or(dado);
+    let age = place.year.age();
+    let hominin = hominins::pick_at(place.lat_lon[0], place.lat_lon[1], age, seed)
+        .unwrap_or(Hominin::Sapiens);
     Style {
         tradition: t,
         part: place.part,
@@ -670,6 +675,7 @@ pub fn style(place: &Place, seed: u32) -> Style {
         warmth: place.warmth,
         flue: place.flue,
         year: place.year,
+        hominin,
         wall,
         dado,
         floor,

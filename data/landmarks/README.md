@@ -1730,6 +1730,42 @@ Thessaloniki, the Pantanassa of Mystras, Hosios Loukas, the monastery of Patmos 
 The models are in
 [`world/athos/`](../../crates/timefly_landmarks_frangistan/src/world/athos/mod.rs).
 
+**The Adriatic and Malta (ranks 1827 to 1836)** is the eighty-second group: the cathedrals of Trogir and Šibenik, the
+Euphrasian Basilica of Poreč, the fields of Stari Grad on Hvar, the Grand Master's palace on Rhodes, the Old Fortress
+of Corfu, the Plakida Bridge in Zagori, Ħal Saflieni and Ġgantija on Malta and Gozo, and the Guaita of San Marino. The
+models are in
+[`world/adria/`](../../crates/timefly_landmarks_frangistan/src/world/adria/mod.rs).
+
+**Russia's old capitals (ranks 1837 to 1848)** is the eighty-third group: Saint Sophia in Novgorod, the church on the
+Nerl, the Ascension at Kolomenskoye, the Trinity Lavra, the Novodevichy Convent, Elijah the Prophet in Yaroslavl, the
+Söyembikä Tower in Kazan, the Trinity Church of Sviyazhsk, the Mirozhsky Monastery in Pskov, the Great Mosque of
+Bolgar, the Engelhardt Observatory and Saint Sophia in Kyiv. The models are in
+[`world/rus/`](../../crates/timefly_landmarks_frangistan/src/world/rus/mod.rs).
+
+**From the White Sea to the Black Sea (ranks 1849 to 1857)** is the eighty-fourth group: the Solovetsky and Ferapontov
+monasteries, Porzhensky Pogost in Kenozero, the rock carvings of Besov Nos, the Shulgan-Tash Cave, the castles of Mir
+and Nesvizh, the Opera of Odesa, and the Old Observatory of Tartu, the first point of the Struve Arc. The models are
+in
+[`world/pomor/`](../../crates/timefly_landmarks_frangistan/src/world/pomor/mod.rs).
+
+**Round the Baltic and in Greenland (ranks 1858 to 1869)** is the eighty-fifth group: the House of the Blackheads in
+Riga, the brick bridge of Kuldīga, St Anne's in Vilnius, Christ's Resurrection in Kaunas, the hills of Kernavė,
+Roskilde Cathedral, Kronborg, the mounds of Jelling, the ring fort of Trelleborg, the Eremitage in Dyrehaven, Hvalsey
+Church and the hunters' camp of Aasivissuit. The models are in
+[`world/sund/`](../../crates/timefly_landmarks_frangistan/src/world/sund/mod.rs).
+
+**In Sweden (ranks 1870 to 1879)** is the eighty-sixth group: Drottningholm Palace, the wall of Visby,
+Skogskyrkogården, the great square of Karlskrona, the ironworks of Engelsberg, the church town of Gammelstad, the
+masts of Grimeton, the farm of Erik-Anders, Birka and the fort of Eketorp. The mine of Falun is among the six mines.
+The models are in
+[`world/svea/`](../../crates/timefly_landmarks_frangistan/src/world/svea/mod.rs).
+
+**In Norway, Finland and Iceland (ranks 1880 to 1891)** is the eighty-seventh group: Bryggen in Bergen, the stave
+church of Urnes, Røros, the power station of Vemork, the rock art of Alta, the eider houses of Vega, the Church of the
+Holy Cross in Rauma, Petäjävesi's old church, Verla, Sammallahdenmäki, the sanatorium of Paimio and Þingvellir. The
+models are in
+[`world/norden/`](../../crates/timefly_landmarks_frangistan/src/world/norden/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

@@ -1,0 +1,14 @@
+[
+ {"id": "bergen", "center": [60.3974, 5.323], "half_width_m": 5000, "sheds": true, "models": ["bryggen"]},
+ {"id": "urnes", "center": [61.2981, 7.3226], "half_width_m": 5000, "sheds": true, "models": ["urnes-stave-church"]},
+ {"id": "roros", "center": [62.5774, 11.3878], "half_width_m": 5000, "sheds": true, "models": ["roros-church"]},
+ {"id": "vemork", "center": [59.8711, 8.4913], "half_width_m": 5000, "sheds": true, "models": ["vemork"]},
+ {"id": "alta", "center": [69.9469, 23.1878], "half_width_m": 5000, "sheds": true, "models": ["alta-rock-art"]},
+ {"id": "vega", "center": [65.7069, 11.9345], "half_width_m": 5000, "sheds": true, "models": ["vega-eider-houses"]},
+ {"id": "rauma", "center": [61.1296, 21.5123], "half_width_m": 5000, "sheds": true, "models": ["rauma-holy-cross"]},
+ {"id": "petajavesi", "center": [62.2501, 25.1836], "half_width_m": 5000, "sheds": true, "models": ["petajavesi-old-church"]},
+ {"id": "verla", "center": [61.0622, 26.6407], "half_width_m": 5000, "sheds": true, "models": ["verla-mill"]},
+ {"id": "sammallahdenmaki", "center": [61.1206, 21.7775], "half_width_m": 5000, "sheds": true, "models": ["sammallahdenmaki"]},
+ {"id": "paimio", "center": [60.4647, 22.7354], "half_width_m": 5000, "sheds": true, "models": ["paimio-sanatorium"]},
+ {"id": "thingvellir", "center": [64.2585, -21.123], "half_width_m": 5000, "sheds": true, "models": ["thingvellir"]}
+]

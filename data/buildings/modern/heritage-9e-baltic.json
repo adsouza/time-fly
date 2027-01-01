@@ -1,0 +1,12 @@
+[
+ {"id": "kuldiga", "center": [56.9695, 21.979], "half_width_m": 5000, "sheds": true, "models": ["kuldiga-bridge"]},
+ {"id": "kaunas", "center": [54.9027, 23.918], "half_width_m": 5000, "sheds": true, "models": ["kaunas-resurrection"]},
+ {"id": "kernave", "center": [54.8866, 24.8545], "half_width_m": 5000, "sheds": true, "models": ["kernave-mounds"]},
+ {"id": "roskilde", "center": [55.6426, 12.08], "half_width_m": 5000, "sheds": true, "models": ["roskilde-cathedral"]},
+ {"id": "kronborg", "center": [56.039, 12.6212], "half_width_m": 5000, "sheds": true, "models": ["kronborg"]},
+ {"id": "jelling", "center": [55.7562, 9.4197], "half_width_m": 5000, "sheds": true, "models": ["jelling-mounds"]},
+ {"id": "trelleborg", "center": [55.3942, 11.2653], "half_width_m": 5000, "sheds": true, "models": ["trelleborg-fort"]},
+ {"id": "eremitage", "center": [55.8067, 12.572], "half_width_m": 5000, "sheds": true, "models": ["eremitage-lodge"]},
+ {"id": "hvalsey", "center": [60.8277, -45.777], "half_width_m": 5000, "sheds": true, "models": ["hvalsey-church"]},
+ {"id": "aasivissuit", "center": [67.0639, -51.4331], "half_width_m": 5000, "sheds": true, "bare": true, "models": ["aasivissuit-camp"]}
+]

@@ -332,12 +332,7 @@ pub fn reservoir_lake_id(r: u16) -> u16 {
         .expect("the lake map and the reservoir lakes share 65,535 ids")
 }
 
-/// Whether `age` is the present-day snapshot, where the present-only rules apply: the lake map
-/// decides every lake, today's courses burn at their present levels, and the regulated offtakes
-/// (Farakka) divert. Every other era, however recent, is past (M5 Task 5).
-pub(crate) fn is_present_day(age: YearsBp) -> bool {
-    age.0 <= 0.0
-}
+pub(crate) use super::params::is_present_day;
 
 /// Samples of consecutive nodes from `start`, for [`HydroPrep::add_samples`].
 #[derive(Clone, Debug, PartialEq)]

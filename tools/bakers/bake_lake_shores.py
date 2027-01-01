@@ -69,18 +69,15 @@ DEM_PER_ARCSEC = 1
 
 @traced
 def rows_for(box_id, release, w, s, e, n, cache, kind):
-    """Overture features of `kind` (land or water) over the box, cached as a pickle."""
-    import pickle
+    """Overture features of `kind` (land or water) over the box, cached as tagged JSON."""
+    from timefly_bake.cache import load_cache, save_cache
 
-    path = cache and os.path.join(cache, f"lake-{kind}-{box_id}-{release}-{w:.5f}-{s:.5f}-{e:.5f}-{n:.5f}.pkl")
+    path = cache and os.path.join(cache, f"lake-{kind}-{box_id}-{release}-{w:.5f}-{s:.5f}-{e:.5f}-{n:.5f}.json")
     if path and os.path.exists(path):
-        with open(path, "rb") as fh:
-            return pickle.load(fh)
+        return load_cache(path)
     rows = fetch(release, kind, w, s, e, n)
     if path:
-        os.makedirs(cache, exist_ok=True)
-        with open(path, "wb") as fh:
-            pickle.dump(rows, fh)
+        save_cache(path, rows)
     return rows
 
 

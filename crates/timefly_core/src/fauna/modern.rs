@@ -1,51 +1,11 @@
 //! Animals of recent snapshots (the last 21,000 years). Their native ranges, which subdivide the
 //! game's broad biomes, are in `data/ecology/animals.json` ([`super::ranges`]).
+pub use super::kinds::Animal;
 use super::ranges;
 use crate::deep_time::YearsBp;
 use crate::ranges::any;
 use crate::{region::biome::BiomeClass, vegetation::continent::Continent};
 use Animal::*;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-pub enum Animal {
-    Dragon,
-    Panda,
-    Elephant,
-    Giraffe,
-    Rhino,
-    Zebra,
-    Moose,
-    Roo,
-    Tapir,
-    Peacock,
-    Grizzly,
-    Polar,
-    Penguin,
-    Gorilla,
-    Orangutan,
-    Walrus,
-    Tiger,
-    Lion,
-    Leopard,
-    Tortoise,
-    LandIguana,
-    MarineIguana,
-    Turtle,
-    Armadillo,
-    Ostrich,
-    Llama,
-    Dodo,
-    Python,
-    Boa,
-    GiantAnteater,
-    SnowLeopard,
-    Emu,
-    IcelandicHorse,
-    GilaMonster,
-    SunBear,
-    Perentie,
-    Tegu,
-}
 pub const ALL: &[Animal] = &[
     Dragon,
     Panda,
@@ -171,8 +131,8 @@ pub fn coastal(age: YearsBp, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
     if age.0 > super::RECENT_MAX_YEARS {
         return None;
     }
-    if any(&t.polar_bear, age, lat, lon) {
-        if any(&t.walrus, age, lat, lon) && seed & 16 != 0 {
+    if t.polar_bear_at(age, lat, lon) {
+        if t.walrus_at(age, lat, lon) && seed & 16 != 0 {
             return Some(Walrus);
         }
         return sparse_roll(seed).then_some(Polar);

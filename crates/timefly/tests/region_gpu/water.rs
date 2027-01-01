@@ -785,6 +785,87 @@ fn wesl_water_matches_rust() {
     }
 }
 
+/// Where rivers meet, the water drawn from their own courses (`joined_river`) is the reference's
+/// ([`blended_water`]): over the cells of [`test_joins`], and the cells round them that list none.
+///
+/// [`blended_water`]: timefly_core::terrain::blended_water
+/// [`test_joins`]: timefly_core::region::river_joins::test_joins
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_water_where_rivers_meet_matches_rust() {
+    use timefly_core::region::grid::encode_river;
+    use timefly_core::terrain::blended_water;
+    let (col, row) = (517u32, 509u32);
+    let mut inner = rough_field(REGION_RES, REGION_SIZE_M, 5);
+    let spacing = inner.spacing_m();
+    for (r, c) in (0..14u32).flat_map(|r| (0..22u32).map(move |c| (r, c))) {
+        let i = ((row + r - 2) * REGION_RES + col + c - 2) as usize;
+        let offset = (r as f32 - 2.4) * spacing as f32;
+        inner.elevation_m_mut()[i] = 20.0;
+        inner.water_level_m_mut()[i] = 23.0 + 0.01 * c as f32;
+        inner.river_mut()[i] = encode_river(75.0 - offset.abs(), 1.0, 0.5, offset);
+    }
+    // One listed cell where another pass has taken the river off a texel.
+    let dried = ((row + 10) * REGION_RES + col + 18) as usize;
+    inner.river_mut()[dried] = timefly_core::region::grid::RIVER_NONE;
+    inner.set_river_joins(timefly_core::region::river_joins::test_joins(col, row));
+    let mut grid = RegionGrid {
+        spec: RegionSpec::new(geo_to_render(latlon_to_geo(34.2, 74.3)), YearsBp(0.0), 1),
+        inner,
+        apron: rough_field(APRON_RES, APRON_SIZE_M, 6),
+        boulders: Vec::new(),
+    };
+    // Clear of the cells' edges: the fixture's lone cell ends at its own.
+    let at = |t: u32, k: u32| {
+        (f64::from(t) - 1.0 + (f64::from(k) + 0.5) / 16.0) * spacing - REGION_SIZE_M / 2.0
+    };
+    let points: Vec<[f32; 4]> = (0..310)
+        .flat_map(|i| (0..190).map(move |j| (i, j)))
+        .map(|(i, j)| [at(col, i) as f32, at(row, j) as f32, 0.0, 0.0])
+        .collect();
+    let got = gpu_blended_water(&grid, &points, &RenderOrigin::default());
+    let joined: Vec<_> = points
+        .iter()
+        .map(|q| {
+            let at =
+                |dx: f64, dz: f64| blended_water(&grid, f64::from(q[0]) + dx, f64::from(q[1]) + dz);
+            let want = at(0.0, 0.0);
+            // An f32's place in the field is good to about 2 cm. Beside a texel without a river
+            // the ribbon falls by metres to the metre, so that much shows.
+            let slack = [(0.02, 0.0), (-0.02, 0.0), (0.0, 0.02), (0.0, -0.02)]
+                .map(|(dx, dz)| (at(dx, dz).ribbon_m - want.ribbon_m).abs());
+            (want, 0.02 + 2.0 * slack.into_iter().fold(0.0, f32::max))
+        })
+        .collect();
+    grid.inner.set_river_joins(Default::default());
+    let (mut moved, mut kept) = (0, 0);
+    for ((q, (g, _)), (want, ribbon_close)) in points.iter().zip(&got).zip(&joined) {
+        for (gpu, rust, what) in [
+            (g[0], want.level_m, "level"),
+            (g[1], want.thickness_m, "thickness"),
+            (g[2], want.ribbon_m, "ribbon"),
+            (g[3], want.flow[0], "flow"),
+        ] {
+            let close = if what == "ribbon" {
+                *ribbon_close
+            } else {
+                0.01
+            };
+            assert!(
+                (gpu - rust).abs() < close,
+                "{what} at {q:?}: gpu {gpu} vs {rust}"
+            );
+        }
+        let texels = blended_water(&grid, q[0].into(), q[1].into()).ribbon_m;
+        if (texels - want.ribbon_m).abs() > 1.0 {
+            moved += 1;
+        } else {
+            kept += 1;
+        }
+    }
+    assert!(moved > 300 && kept > 10_000, "{moved} moved, {kept} kept");
+}
+
 /// A river's edge runs smoothly at every place in the region, seen from half a metre up (Tony's
 /// shot of 2026-12-27, 86 km east of a region's centre in Nigeria: teeth 2 cm deep all along the
 /// bank). The river runs a little off the grid's north, so an f32 that steps 18 mm in region-local

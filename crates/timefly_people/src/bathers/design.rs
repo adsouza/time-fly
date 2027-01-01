@@ -218,6 +218,7 @@ impl Design {
             skin: self.crowd.skins,
             year: self.crowd.fashion.year(),
             women: f32::from(u8::from(female)),
+            kind: crate::Hominin::Sapiens,
         };
         let look = match self.kind {
             Kind::Child => Look::child(self.seed(), folk),
