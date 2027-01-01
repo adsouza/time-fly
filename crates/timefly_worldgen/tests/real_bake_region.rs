@@ -4972,16 +4972,33 @@ fn sibling_streams_do_not_run_side_by_side() {
             side(p[0], p[1], q[0]) * side(p[0], p[1], q[1]) < 0.0
                 && side(q[0], q[1], p[0]) * side(q[0], q[1], p[1]) < 0.0
         };
+        // The mean distance (m) between the two sides of the loop from where a river crosses the
+        // next one to where it runs into it, and along that one back to the crossing.
+        let loop_width = |a: &[(f64, f64)], b: &[(f64, f64)]| {
+            let round: Vec<_> = a.iter().chain(b).collect();
+            let (mut area, mut around) = (0.0, 0.0);
+            for (k, p) in round.iter().enumerate() {
+                let q = round[(k + 1) % round.len()];
+                area += side(*round[0], **p, *q) / 2.0;
+                around += (p.0 - q.0).hypot(p.1 - q.1);
+            }
+            2.0 * f64::abs(area) / around
+        };
         let mut crossed = 0;
         for (down, sibs) in &by_down {
             let Some(onto) = course.get(down) else {
                 continue;
             };
             for own in sibs.iter().map(|s| &course[s]) {
-                crossed += own[..own.len() - 1]
-                    .windows(2)
-                    .filter(|p| onto.windows(2).skip(1).any(|q| cross(p, q)))
-                    .count();
+                for (i, p) in own[..own.len() - 1].windows(2).enumerate() {
+                    for (j, q) in onto.windows(2).enumerate().skip(1) {
+                        // A river alone may meet itself round a broad bend: the Surma's hairpin at
+                        // Sunamganj (25.0 N, 91.6 E), its arms a kilometre apart.
+                        let bend =
+                            sibs.len() == 1 && loop_width(&own[i + 1..], &onto[..=j]) > 500.0;
+                        crossed += usize::from(cross(p, q) && !bend);
+                    }
+                }
             }
         }
         println!(
