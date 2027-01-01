@@ -39901,17 +39901,188 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-canterbury": {
+      "first_pack": 5340,
+      "packs": 2,
+      "buildings": 23162,
+      "heights": {
+        "reported": 9238,
+        "floors": 2304,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11571,
+        "default": 138,
+        "podium": 3,
+        "part_height": 52,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 109,
+        "conflicts": 40,
+        "fitted": 24,
+        "wings": 120
+      }
+    },
+    "model-durham": {
+      "first_pack": 5342,
+      "packs": 2,
+      "buildings": 29891,
+      "heights": {
+        "reported": 11229,
+        "floors": 990,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17720,
+        "default": 42,
+        "part_height": 194,
+        "part_floors": 4,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 94,
+        "conflicts": 30,
+        "fitted": 23,
+        "wings": 117
+      }
+    },
+    "model-fountains-abbey": {
+      "first_pack": 5344,
+      "packs": 1,
+      "buildings": 8463,
+      "heights": {
+        "reported": 4749,
+        "floors": 15,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3682,
+        "default": 40
+      },
+      "street_fits": {
+        "large": 17,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 29
+      }
+    },
+    "model-blenheim": {
+      "first_pack": 5345,
+      "packs": 1,
+      "buildings": 9238,
+      "heights": {
+        "reported": 6712,
+        "floors": 83,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2446,
+        "default": 13,
+        "podium": 1,
+        "part_height": 30
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 7,
+        "fitted": 5,
+        "wings": 22
+      }
+    },
+    "model-bath": {
+      "first_pack": 5346,
+      "packs": 3,
+      "buildings": 36537,
+      "heights": {
+        "reported": 8044,
+        "floors": 4767,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23802,
+        "default": 14,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 62,
+        "conflicts": 35,
+        "fitted": 22,
+        "wings": 115
+      }
+    },
+    "model-jodrell-bank": {
+      "first_pack": 5349,
+      "packs": 1,
+      "buildings": 8257,
+      "heights": {
+        "reported": 4580,
+        "floors": 264,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3404,
+        "default": 24
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 9,
+        "fitted": 6,
+        "wings": 21
+      }
+    },
+    "model-brodgar": {
+      "first_pack": 5350,
+      "packs": 1,
+      "buildings": 3012,
+      "heights": {
+        "reported": 1337,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1606,
+        "default": 72
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 7
+      }
+    },
+    "model-skellig": {
+      "first_pack": 5351,
+      "packs": 1,
+      "buildings": 7,
+      "heights": {
+        "reported": 0,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-st-kilda": {
+      "first_pack": 5352,
+      "packs": 1,
+      "buildings": 46,
+      "heights": {
+        "reported": 0,
+        "floors": 19,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 19,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 65599707,
-  "records": 66695760,
-  "bytes": 577148768,
+  "buildings": 65718320,
+  "records": 66815003,
+  "bytes": 578153320,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 378537,
-    "conflicts": 133644,
-    "fitted": 101618,
-    "wings": 474269
+    "large": 378887,
+    "conflicts": 133774,
+    "fitted": 101705,
+    "wings": 474700
   }
 }

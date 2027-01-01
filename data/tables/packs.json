@@ -1,9 +1,9 @@
 {
-  "buildings/modern/building_uses.bin": {"bytes": 4268609, "sha256": "a9d6011e79bea4bd09eb182143beb123b357a2942244c59297d38748d17e33d3"},
-  "buildings/modern/cemeteries.bin": {"bytes": 384386, "sha256": "cd822ae63544725befbbda129ba063d16f13eafcfd92905d93c4a28af28d2d4c"},
+  "buildings/modern/building_uses.bin": {"bytes": 4278162, "sha256": "e6901c73c6e576702da0796948e89657d84931f60ae53b4df1d967086fe851c9"},
+  "buildings/modern/cemeteries.bin": {"bytes": 387517, "sha256": "2386542290122dc0c97c46ddd406c00ad30acd58b93f103211557c2513459680"},
   "buildings/modern/courts.bin": {"bytes": 957744, "sha256": "7a3d2069465c9a8ef44df687c005a46b6b887696dbbc5037c4b7fc13a4dab4ed"},
-  "buildings/modern/grounds.bin": {"bytes": 4500813, "sha256": "4784867bb1dd2844b13196865ccd8c898577022aa21de0ed2d4d6b11d49bc0be"},
-  "buildings/modern/playgrounds.bin": {"bytes": 1152698, "sha256": "4cd4c882fe836c66eadb3b246371d4b9216687138b589d09519b12a61cf788ca"},
+  "buildings/modern/grounds.bin": {"bytes": 4514824, "sha256": "ed2a3f0499107c5c8db4de380ecde275562c33c9a365977b4661e7fa09f7d678"},
+  "buildings/modern/playgrounds.bin": {"bytes": 1155708, "sha256": "7c885749fc01b1edf21653b24fa90619f1074735f07a10fc7a985c9dd1c30c57"},
   "buildings/modern/shop_streets.bin": {"bytes": 4439737, "sha256": "4a561a193fdead7051ffd5518839e8beb8009e3aed2a87ba0a4f9044c13915ba"},
   "culture/cities/ghsl_E1975.bin": {"bytes": 5730765, "sha256": "5e3e6ceaccdce3bdb9505b97afeef50eb11d82e65ed8952d157d47a08ba3ec50"},
   "culture/cities/ghsl_E1990.bin": {"bytes": 10243596, "sha256": "0297eca7e636931501f516f5f22cc9e31f22aee63df3e427e5aeedbd33d7cc03"},

@@ -4933,6 +4933,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The homestead's place is the mapped one. The first house of the 1850s is a guess. The boardwalk is drawn shorter and nearer than it is. Sources give the last family's leaving as 1958 or 1971.
 
+### Canterbury Cathedral (rank 2394)
+
+* Guesses and notes: at 1077, the shape of the first Norman church, which isn't known in full; at 1200, the nave is drawn as it was rebuilt two centuries later; the queue; at 1500, the north-west tower is drawn as it was rebuilt in 1834; the school in the cloister's square.
+
+### Durham Cathedral (rank 2395)
+
+* Guesses and notes: at 1100, how far they had got, and the crane; at 1250, the towers' lead spires, which were taken down in the 1650s; at 1490, the cloister is drawn simply.
+
+### Fountains Abbey (rank 2396)
+
+* Guesses and notes: at 1170, Abbot Huby's tower, of about 1500, is drawn already; at 1539, how broken each wall is.
+
+### Blenheim Palace (rank 2397)
+
+* Guesses and notes: at 1705, how far it had got; at 1722, the trees; at 1930, the fountains are drawn simply.
+
+### The Great Pagoda, Kew (rank 2398)
+
+* Guesses and notes: at 1762, which rows of tiles were green, and his walk; at 1784, the roof's colour; at 1943, who's there and the things on the grass; at 1946, the roof's colour; at 2018, the dragons' colours.
+
+### The Royal Crescent, Bath (rank 2399)
+
+* Guesses and notes: at 1767, how far it had got; at 1774, the sheep; at 1880, how dark it was, and the date; at 1975, the date of the cleaning; the yellow door isn't drawn in its own place.
+
+### Edinburgh Castle (rank 2400)
+
+* Guesses and notes: at 850 BCE, the huts and the fence of logs; at 1370, how the old tower looked, and the halls round it; at 1588, the hall is drawn as it's roofed now; at 1799, the gatehouse is drawn already, though it was built in 1888; at 1861, the gun is drawn as it is now, and the sergeant isn't drawn at all.
+
+### The Lovell Telescope, Jodrell Bank (rank 2401)
+
+* Guesses and notes: at 1945, how the carts looked and where they stood; at 1957, which way it was looking; at 1971, which way it's looking, and where the falcons are.
+
+### The Ring of Brodgar (rank 2402)
+
+* Guesses and notes: at 2600 BCE, how they worked, and the date; at 2500 BCE, that there were sixty, how they stood, and the people; at 1500 BCE, which stones stand is drawn by chance.
+
+### Skellig Michael (rank 2403)
+
+* Guesses and notes: at 3000 BCE, the rock's shape; the year; at 750 CE, how many there were, the boat, and which huts stood first; at 1250, which hut had fallen; at 1826, the lighthouse is drawn simply.
+
+### Village Bay, St Kilda (rank 2404)
+
+* Guesses and notes: at 3000 BCE, the bay's shape; the year; at 1834, the houses' shapes and the date of the first cleits, which is much older; at 1862, the boat and who's at the meeting; at 1930, how the roofs looked, so soon after; at 1957, the soldiers' huts are drawn as they were first; they've been rebuilt since.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

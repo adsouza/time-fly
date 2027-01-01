@@ -240056,6 +240056,941 @@
           ]
         }
       ]
+    },
+    {
+      "id": "canterbury-cathedral",
+      "rank": 2394,
+      "group": "canterbury-cathedral",
+      "name": "Canterbury Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        51.2798,
+        1.0828
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          246,
+          112
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1077,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "canterbury-cathedral",
+            "phase": "lanfranc"
+          },
+          "caption": "there was a fire, so a man called Lanfranc's built a new one in seven years. He had all the stone sent from France, because that's where he'd left it",
+          "top_m": 39.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Canterbury_Cathedral (its parts and their dates, and the murder of 29 December 1170)",
+            "https://whc.unesco.org/en/list/496",
+            "Builder's estimates: the shape of the first Norman church, which isn't known in full"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "canterbury-cathedral",
+            "phase": "becket"
+          },
+          "caption": "the king had a friend called Thomas, and they fell out, and the king shouted something he wished he hadn't. It was only for a minute. Now everybody walks here from everywhere to say sorry, and it wasn't even them",
+          "top_m": 48.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Canterbury_Cathedral (its parts and their dates, and the murder of 29 December 1170)",
+            "Builder's estimates: the nave is drawn as it was rebuilt two centuries later; the queue"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "canterbury-cathedral",
+            "phase": "now"
+          },
+          "caption": "there's one tower in the middle that goes up as if it's forgotten to stop. The step where they all knelt has got a dip in it. That's just knees",
+          "top_m": 72.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Canterbury_Cathedral (its parts and their dates, and the murder of 29 December 1170)",
+            "https://whc.unesco.org/en/list/496",
+            "Builder's estimates: the north-west tower is drawn as it was rebuilt in 1834; the school in the cloister's square"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "durham-cathedral",
+      "rank": 2395,
+      "group": "durham-cathedral",
+      "name": "Durham Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        54.77352,
+        -1.5765
+      ],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [
+          190,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1100,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "durham-cathedral",
+            "phase": "building"
+          },
+          "caption": "some monks have been carrying a saint about for a hundred years, looking for somewhere to put him down. They put him down here. Now they're building the biggest thing they can think of on top, so that he won't have to move",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Durham_Cathedral (its parts and their dates)",
+            "https://whc.unesco.org/en/list/370",
+            "Builder's estimates: how far they had got, and the crane"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "durham-cathedral",
+            "phase": "spires"
+          },
+          "caption": "there are columns inside as fat as they're tall, with zigzags cut in, all different. There's a knocker on the door with a face. If you'd done something awful you could hold on to it, and they had to let you stay for thirty-seven days",
+          "top_m": 66.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Durham_Cathedral (its parts and their dates)",
+            "https://durhamworldheritagesite.com/architecture/cathedral/intro/sanctuary-knocker (the thirty-seven days)",
+            "Builder's estimates: the towers' lead spires, which were taken down in the 1650s"
+          ]
+        },
+        {
+          "from": 1490,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "durham-cathedral",
+            "phase": "now"
+          },
+          "caption": "from the river it looks as if the hill's got shoulders. The saint's still in there, at that end. He liked ducks. He made a rule about them",
+          "top_m": 67.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Durham_Cathedral (its parts and their dates)",
+            "https://whc.unesco.org/en/list/370",
+            "Builder's estimates: the cloister is drawn simply"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fountains-abbey",
+      "rank": 2396,
+      "group": "fountains-abbey",
+      "name": "Fountains Abbey",
+      "category": "Religious buildings",
+      "anchor": [
+        54.10992,
+        -1.58148
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          140,
+          206
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1170,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fountains-abbey",
+            "phase": "monks"
+          },
+          "caption": "thirteen monks left a place in York because it was too comfortable. Nobody lived here at all, so they did. Now they've got a church, and lead mines, and so many sheep that I lost count, and it's quite comfortable",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fountains_Abbey (the church, Abbot Huby's tower, and the end in 1539)",
+            "https://www.nationaltrust.org.uk/visit/yorkshire/fountains-abbey-and-studley-royal-water-garden/history-of-fountains-abbey-and-studley-royal (the thirteen monks, the wool and lead, and the garden)",
+            "https://whc.unesco.org/en/list/372",
+            "Builder's estimates: Abbot Huby's tower, of about 1500, is drawn already"
+          ]
+        },
+        {
+          "from": 1539,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "fountains-abbey",
+            "phase": "now"
+          },
+          "caption": "the king wanted the lead off the roof, so he shut it. The rain's been in charge ever since. Later on a man called William Aislabie bought it, to go at the end of his garden. You come round a corner and there it is, and you're supposed to gasp",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fountains_Abbey (the church, Abbot Huby's tower, and the end in 1539)",
+            "https://www.nationaltrust.org.uk/visit/yorkshire/fountains-abbey-and-studley-royal-water-garden/history-of-fountains-abbey-and-studley-royal (the thirteen monks, the wool and lead, and the garden)",
+            "https://whc.unesco.org/en/list/372",
+            "Builder's estimates: how broken each wall is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blenheim-palace",
+      "rank": 2397,
+      "group": "blenheim-palace",
+      "name": "Blenheim Palace",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        51.84153,
+        -1.36082
+      ],
+      "yaw_deg": 238,
+      "footprint": {
+        "rect": [
+          236,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1705,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "blenheim-palace",
+            "phase": "building"
+          },
+          "caption": "it's a present, from the queen, for winning a battle. She's stopped speaking to them now, so nobody's paying the builders, and they've gone home. The duchess wanted a normal house in the first place",
+          "top_m": 31.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Blenheim_Palace (Vanbrugh, the building of 1705 to 1722, and the courts)",
+            "https://whc.unesco.org/en/list/425",
+            "Builder's estimates: how far it had got"
+          ]
+        },
+        {
+          "from": 1722,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "blenheim-palace",
+            "phase": "new"
+          },
+          "caption": "it's got a yard you could lose a horse in, and they have. The kitchen's so far away that the dinner's cold when it gets here. They've put a cannonball on everything",
+          "top_m": 31.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Blenheim_Palace (Vanbrugh, the building of 1705 to 1722, and the courts)",
+            "https://whc.unesco.org/en/list/425",
+            "Builder's estimates: the trees"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "blenheim-palace",
+            "phase": "now"
+          },
+          "caption": "there are fountains in patterns round the side now. A baby called Winston was born in the cloakroom, during a party. He was early. He did a lot of talking later",
+          "top_m": 31.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Blenheim_Palace (Vanbrugh, the building of 1705 to 1722, and the courts)",
+            "https://whc.unesco.org/en/list/425",
+            "Builder's estimates: the fountains are drawn simply"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kew-pagoda",
+      "rank": 2398,
+      "group": "kew-pagoda",
+      "name": "The Great Pagoda, Kew",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        51.4713,
+        -0.2957
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1762,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kew-pagoda",
+            "phase": "new"
+          },
+          "caption": "it's a birthday present for a princess. It's ten floors, and there's a dragon on every corner of every one. The man who built it's been all the way to China, so he knows. He says there isn't a crack in it, and he's walked round twice",
+          "top_m": 50.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Pagoda,_Kew_Gardens (ten floors, eighty dragons, the bomb tests, and the dragons of 2018)",
+            "https://whc.unesco.org/en/list/1084",
+            "Builder's estimates: which rows of tiles were green, and his walk"
+          ]
+        },
+        {
+          "from": 1784,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kew-pagoda",
+            "phase": "plain"
+          },
+          "caption": "the dragons have gone. All eighty. Some people say they were real gold, and a prince sold them because he'd lost at cards. They weren't. They were wood. He'd have been furious",
+          "top_m": 50.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Pagoda,_Kew_Gardens (ten floors, eighty dragons, the bomb tests, and the dragons of 2018)",
+            "Builder's estimates: the roof's colour"
+          ]
+        },
+        {
+          "from": 1943,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kew-pagoda",
+            "phase": "holes"
+          },
+          "caption": "they've cut a hole in every floor, all the way down, and they're dropping smoke bombs through it and writing in a book. It's a secret. I was only up there for the view",
+          "top_m": 50.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Pagoda,_Kew_Gardens (ten floors, eighty dragons, the bomb tests, and the dragons of 2018)",
+            "Builder's estimates: who's there and the things on the grass"
+          ]
+        },
+        {
+          "from": 1946,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kew-pagoda",
+            "phase": "shut"
+          },
+          "caption": "they've filled in the holes. It looks a bit bald on the corners",
+          "top_m": 50.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Pagoda,_Kew_Gardens (ten floors, eighty dragons, the bomb tests, and the dragons of 2018)",
+            "Builder's estimates: the roof's colour"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kew-pagoda",
+            "phase": "dragons"
+          },
+          "caption": "the dragons are back! They've been gone two hundred and thirty years. Most of them are made by a printer, so they're lighter, and the ones near the bottom are real wood, in case somebody knocks",
+          "top_m": 50.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Pagoda,_Kew_Gardens (ten floors, eighty dragons, the bomb tests, and the dragons of 2018)",
+            "https://whc.unesco.org/en/list/1084",
+            "Builder's estimates: the dragons' colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bath-royal-crescent",
+      "rank": 2399,
+      "group": "bath-royal-crescent",
+      "name": "The Royal Crescent, Bath",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        51.38727,
+        -2.3683
+      ],
+      "yaw_deg": 73,
+      "footprint": {
+        "rect": [
+          190,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1767,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bath-royal-crescent",
+            "phase": "building"
+          },
+          "caption": "a man called John Wood only did the fronts. You bought a bit of front, and then you got your own builder to do the rest of your house behind it. So the front's one enormous palace, and the back's thirty arguments",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Crescent (thirty houses, 114 columns, and the ha-ha)",
+            "https://whc.unesco.org/en/list/428",
+            "Builder's estimates: how far it had got"
+          ]
+        },
+        {
+          "from": 1774,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bath-royal-crescent",
+            "phase": "new"
+          },
+          "caption": "they've come for the water, which tastes of eggs. You have to drink it, and then you walk up and down here so everybody can see how much better you are",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Crescent (thirty houses, 114 columns, and the ha-ha)",
+            "https://whc.unesco.org/en/list/428",
+            "Builder's estimates: the sheep"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bath-royal-crescent",
+            "phase": "soot"
+          },
+          "caption": "it's gone black. It's everybody's fire. It didn't happen on a day, so nobody noticed",
+          "top_m": 19.4,
+          "sources": [
+            "https://whc.unesco.org/en/list/428",
+            "Builder's estimates: how dark it was, and the date"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bath-royal-crescent",
+            "phase": "now"
+          },
+          "caption": "they've given it a wash. A lady called Miss Wellesley-Colley painted her front door yellow, and the council said white, and she said yellow, and it went all the way to the government. It's yellow. I've sat on it",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Crescent (thirty houses, 114 columns, and the ha-ha)",
+            "https://whc.unesco.org/en/list/428",
+            "Builder's estimates: the date of the cleaning; the yellow door isn't drawn in its own place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edinburgh-castle",
+      "outside_city": true,
+      "rank": 2400,
+      "group": "edinburgh-castle",
+      "name": "Edinburgh Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        55.9486,
+        -3.2007
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -850,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "edinburgh-castle",
+            "phase": "huts"
+          },
+          "caption": "it was a volcano, and then some ice came and scraped everything flat except this, because it was too hard. So they've put their houses on it. You can't get up three of the sides, and they've put a gate on the fourth",
+          "top_m": 55.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edinburgh_Castle (its parts and their dates)",
+            "https://whc.unesco.org/en/list/728",
+            "Builder's estimates: the huts and the fence of logs"
+          ]
+        },
+        {
+          "from": 1370,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edinburgh-castle",
+            "phase": "david"
+          },
+          "caption": "there's a king called David who's built a tower as tall as he could get it. And a very small chapel, for somebody's mum. When they knock everything down, which is quite often, they never do the chapel",
+          "top_m": 77.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edinburgh_Castle (its parts and their dates)",
+            "Builder's estimates: how the old tower looked, and the halls round it"
+          ]
+        },
+        {
+          "from": 1588,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edinburgh-castle",
+            "phase": "battery"
+          },
+          "caption": "the tower fell on the well in the middle of a fight, and that was that. They've built a big round wall on top of the bits, with guns in, and nobody told anyone the tower was still inside. They found it in 1912, looking for something else",
+          "top_m": 72.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edinburgh_Castle (its parts and their dates)",
+            "https://blog.edinburghcastle.scot/discovery-davids-tower/ (the tower found again in 1912)",
+            "Builder's estimates: the hall is drawn as it's roofed now"
+          ]
+        },
+        {
+          "from": 1799,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edinburgh-castle",
+            "phase": "barracks"
+          },
+          "caption": "that's for six hundred soldiers. A man called Walter Scott said it looked like a cotton mill. There were prisoners from America downstairs, and one of them carved his flag on the door",
+          "top_m": 72.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edinburgh_Castle (its parts and their dates)",
+            "Builder's estimates: the gatehouse is drawn already, though it was built in 1888"
+          ]
+        },
+        {
+          "from": 1861,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edinburgh-castle",
+            "phase": "now"
+          },
+          "caption": "it goes bang at one o'clock every day but Sunday, so the ships know what time it is. You can tell who lives here. They don't jump. They look at their watch",
+          "top_m": 72.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edinburgh_Castle (its parts and their dates)",
+            "https://whc.unesco.org/en/list/728",
+            "Builder's estimates: the gun is drawn as it is now, and the sergeant isn't drawn at all"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lovell-telescope",
+      "outside_city": true,
+      "rank": 2401,
+      "group": "lovell-telescope",
+      "name": "The Lovell Telescope, Jodrell Bank",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        53.2365,
+        -2.3084
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          160,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1945,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lovell-telescope",
+            "phase": "carts"
+          },
+          "caption": "a man called Bernard's come to listen to outer space, in some carts left over from the war. He tried it in Manchester, but all he could hear was trams. So he's in a field, and it's lovely, and there's nobody on the line but the stars",
+          "top_m": 9.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lovell_Telescope (the dish, the railway, the repairs and the falcons)",
+            "https://en.wikipedia.org/wiki/Bernard_Lovell (the army's radar set and the trams)",
+            "https://whc.unesco.org/en/list/1594",
+            "Builder's estimates: how the carts looked and where they stood"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lovell-telescope",
+            "phase": "sputnik"
+          },
+          "caption": "it's an ear! It's as big as a village, and it can turn over. It was only just finished when the Russians sent up a sputnik, so everybody ran in and asked it where the rocket was. It knew",
+          "top_m": 85.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lovell_Telescope (the dish, the railway, the repairs and the falcons)",
+            "https://whc.unesco.org/en/list/1594",
+            "Builder's estimates: which way it was looking"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lovell-telescope",
+            "phase": "now"
+          },
+          "caption": "there's a star that ticks. They thought somebody was doing it. The falcons that live in the tower are for the pigeons, because a pigeon on the dish sounds like the edge of the universe",
+          "top_m": 84.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lovell_Telescope (the dish, the railway, the repairs and the falcons)",
+            "https://whc.unesco.org/en/list/1594",
+            "Builder's estimates: which way it's looking, and where the falcons are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ring-of-brodgar",
+      "outside_city": true,
+      "rank": 2402,
+      "group": "ring-of-brodgar",
+      "name": "The Ring of Brodgar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        59.00165,
+        -3.22989
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2600,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ring-of-brodgar",
+            "phase": "digging"
+          },
+          "caption": "they're digging a ditch, in a circle, in solid rock, with a horn. They've each brought a stone from where they live, and they want it next to their friends'. I asked what it's for, and they said, you'll see",
+          "top_m": 7.9,
+          "sources": [
+            "https://www.historicenvironment.scot/visit/all/ring-of-brodgar-stone-circle-and-henge/history-and-stories/ (sixty stones, thirty-six now, the lightning and the ditch)",
+            "https://whc.unesco.org/en/list/514",
+            "Builder's estimates: how they worked, and the date"
+          ]
+        },
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ring-of-brodgar",
+            "phase": "new"
+          },
+          "caption": "sixty! They've all come to stand in it. It doesn't do anything. I think that's them finished, and they just wanted to be in the same place as each other",
+          "top_m": 7.9,
+          "sources": [
+            "https://www.historicenvironment.scot/visit/all/ring-of-brodgar-stone-circle-and-henge/history-and-stories/ (sixty stones, thirty-six now, the lightning and the ditch)",
+            "https://whc.unesco.org/en/list/514",
+            "Builder's estimates: that there were sixty, how they stood, and the people"
+          ]
+        },
+        {
+          "from": -1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ring-of-brodgar",
+            "phase": "now"
+          },
+          "caption": "there's heather in it now, and thirty-six stones left, and some of them have got names on, from people who were passing. One got hit by lightning. It'd stood there for thousands of years not doing anything to anybody",
+          "top_m": 7.9,
+          "sources": [
+            "https://www.historicenvironment.scot/visit/all/ring-of-brodgar-stone-circle-and-henge/history-and-stories/ (sixty stones, thirty-six now, the lightning and the ditch)",
+            "Builder's estimates: which stones stand is drawn by chance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skellig-michael",
+      "outside_city": true,
+      "rank": 2403,
+      "group": "skellig-michael",
+      "name": "Skellig Michael",
+      "category": "Religious buildings",
+      "anchor": [
+        51.77167,
+        -10.53977
+      ],
+      "yaw_deg": 47,
+      "footprint": {
+        "rect": [
+          502,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "skellig-michael",
+            "phase": "quiet"
+          },
+          "caption": "there's nobody here but birds. That other rock's white, and it's all birds as well, and it's not all birds",
+          "top_m": 218.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skellig_Michael (the steps, the cells and the end of the monastery)",
+            "https://whc.unesco.org/en/list/757",
+            "Builder's estimates: the rock's shape; the year"
+          ]
+        },
+        {
+          "from": 750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "skellig-michael",
+            "phase": "monks"
+          },
+          "caption": "there are twelve of them, and they came in a boat made of a cow. They wanted to be at the edge of the world, and this was it. There's no tree and no fire. They've got a garden, though, as big as a rug. It's nicer than most",
+          "top_m": 218.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skellig_Michael (the steps, the cells and the end of the monastery)",
+            "https://whc.unesco.org/en/list/757",
+            "Builder's estimates: how many there were, the boat, and which huts stood first"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skellig-michael",
+            "phase": "left"
+          },
+          "caption": "the weather got worse, so they went to live on the shore, and they looked at it from there. The huts are just the same. They haven't used any glue and it's still dry inside",
+          "top_m": 218.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skellig_Michael (the steps, the cells and the end of the monastery)",
+            "Builder's estimates: which hut had fallen"
+          ]
+        },
+        {
+          "from": 1826,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skellig-michael",
+            "phase": "now"
+          },
+          "caption": "only a hundred and eighty people a day, and only if the sea's in a good mood. They made a film here about space, and there were so many puffins in the way that they had to pretend they were something else",
+          "top_m": 218.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skellig_Michael (the steps, the cells and the end of the monastery)",
+            "https://whc.unesco.org/en/list/757",
+            "Builder's estimates: the lighthouse is drawn simply"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-kilda-village",
+      "outside_city": true,
+      "rank": 2404,
+      "group": "st-kilda-village",
+      "name": "Village Bay, St Kilda",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        57.81217,
+        -8.56906
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          462,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "st-kilda-village",
+            "phase": "quiet"
+          },
+          "caption": "it's the last bit. After this it's just sea until America. There's a wren here that's bigger than other wrens, because nobody told it not to be",
+          "top_m": 122.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/387",
+            "Builder's estimates: the bay's shape; the year"
+          ]
+        },
+        {
+          "from": 1834,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-kilda-village",
+            "phase": "blackhouses"
+          },
+          "caption": "the minister's got them all to move their houses into a row. The cow lives in that end. They had egg for breakfast, and egg, and a puffin in the porridge to make it taste of something",
+          "top_m": 122.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Kilda,_Scotland (the village, the cleits, and 29 August 1930)",
+            "Builder's estimates: the houses' shapes and the date of the first cleits, which is much older"
+          ]
+        },
+        {
+          "from": 1862,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-kilda-village",
+            "phase": "cottages"
+          },
+          "caption": "a storm took the roofs off, so somebody's sent them new houses with tin on top. They rattle. They have a meeting in the street every morning to decide what to do today, and sometimes it goes on till bedtime, and that was today",
+          "top_m": 122.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Kilda,_Scotland (the village, the cleits, and 29 August 1930)",
+            "https://whc.unesco.org/en/list/387",
+            "Builder's estimates: the boat and who's at the meeting"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "st-kilda-village",
+            "phase": "left"
+          },
+          "caption": "there were thirty-six, and they wrote a letter asking to go. They left a Bible open and a little heap of oats in every house, and locked the doors. I'm not going to do a joke",
+          "top_m": 122.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Kilda,_Scotland (the village, the cleits, and 29 August 1930)",
+            "Builder's estimates: how the roofs looked, so soon after"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-kilda-village",
+            "phase": "now"
+          },
+          "caption": "some soldiers have come, to watch where the rockets land. They've put the roofs back on some of the houses. The sheep never left. Nobody'd asked them",
+          "top_m": 122.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Kilda,_Scotland (the village, the cleits, and 29 August 1930)",
+            "https://whc.unesco.org/en/list/387",
+            "Builder's estimates: the soldiers' huts are drawn as they were first; they've been rebuilt since"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1766,6 +1766,12 @@ Holy Cross in Rauma, Petäjävesi's old church, Verla, Sammallahdenmäki, the sa
 models are in
 [`world/norden/`](../../crates/timefly_landmarks_frangistan/src/world/norden/mod.rs).
 
+**English cathedrals, houses and islands of Britain and Ireland (ranks 2394 to 2404)** is the eighty-eighth group:
+Canterbury Cathedral; Durham Cathedral; Fountains Abbey; Blenheim Palace; The Great Pagoda, Kew; The Royal Crescent,
+Bath; Edinburgh Castle; The Lovell Telescope, Jodrell Bank; The Ring of Brodgar; Skellig Michael; and Village Bay, St
+Kilda. All eleven are in one module. The models are in
+[`world/albion/`](../../crates/timefly_landmarks_frangistan/src/world/albion/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

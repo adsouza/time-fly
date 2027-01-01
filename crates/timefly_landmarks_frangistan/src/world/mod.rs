@@ -14,6 +14,7 @@ pub use timefly_landmarks_kit::world::{
 };
 
 mod adria;
+mod albion;
 mod alps;
 mod athos;
 mod blue_lagoon;
@@ -65,6 +66,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| sund::build(s, id))
         .or_else(|| svea::build(s, id))
         .or_else(|| norden::build(s, id))
+        .or_else(|| albion::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

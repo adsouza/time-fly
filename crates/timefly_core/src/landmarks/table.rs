@@ -166,7 +166,8 @@ use std::sync::LazyLock;
 /// Round the Baltic and in Greenland: 1858–1869.
 /// In Sweden: 1870–1879.
 /// In Norway, Finland and Iceland: 1880–1891.
-pub const MAX_RANK: u32 = 2400;
+/// English cathedrals, houses and islands of Britain and Ireland: 2394–2404.
+pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
