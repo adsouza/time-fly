@@ -36710,15 +36710,195 @@
         "fitted": 9,
         "wings": 37
       }
+    },
+    "model-crestones": {
+      "first_pack": 5129,
+      "packs": 1,
+      "buildings": 5,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 5,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-santa-rosa": {
+      "first_pack": 5130,
+      "packs": 1,
+      "buildings": 31,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 31,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-rio-platano": {
+      "first_pack": 5131,
+      "packs": 1,
+      "buildings": 25,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 25,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cana": {
+      "first_pack": 5132,
+      "packs": 1,
+      "buildings": 15,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 13,
+        "ghsl_2018": 1,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tilupo": {
+      "first_pack": 5133,
+      "packs": 1,
+      "buildings": 9,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 9,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-taco-bay": {
+      "first_pack": 5134,
+      "packs": 1,
+      "buildings": 1071,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1070,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cabo-cruz": {
+      "first_pack": 5135,
+      "packs": 1,
+      "buildings": 158,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 157,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-boiling-lake": {
+      "first_pack": 5136,
+      "packs": 1,
+      "buildings": 1859,
+      "heights": {
+        "reported": 0,
+        "floors": 4,
+        "open_buildings_2023": 1846,
+        "ghsl_2018": 6,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-nanny-town": {
+      "first_pack": 5137,
+      "packs": 1,
+      "buildings": 2,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-el-rosario": {
+      "first_pack": 5138,
+      "packs": 1,
+      "buildings": 7516,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 7504,
+        "ghsl_2018": 12,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 64056283,
-  "records": 65123421,
-  "bytes": 563288073,
+  "buildings": 64066974,
+  "records": 65134112,
+  "bytes": 563381603,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 368134,
+    "large": 368136,
     "conflicts": 129800,
     "fitted": 98627,
     "wings": 460743
