@@ -86,22 +86,7 @@ pub(super) fn draw(s: &mut Site) {
     } else {
         station(s, age);
     }
-    lift(&mut s.m, LIFT);
-}
-
-/// Lifts a finished model with all that is in it.
-fn lift(m: &mut Model, y: f32) {
-    m.raise(y);
-    for d in &mut m.doors {
-        d.y = d.y.map(|at| at + y);
-    }
-    for l in &mut m.lamps {
-        l.at.y += y;
-        l.room.centre.y += y;
-    }
-    for c in m.paintings.iter_mut().flat_map(|p| &mut p.corners) {
-        c.at.y += y;
-    }
+    s.m.raise(LIFT);
 }
 
 /// The paving, round the pit that is the hall's floor since 2000, and the birches.

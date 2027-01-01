@@ -17,6 +17,9 @@ const SLICE_MS = 30;
 // The engine's download, whose size the game hears first: its time limit for the start follows it.
 async function download() {
   const response = await fetch(new URL(`./timefly_worker_bg.wasm${tag}`, self.location.href));
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} fetching timefly_worker_bg.wasm`);
+  }
   postMessage({ loading: Number(response.headers.get("content-length")) || 0 });
   return response;
 }
@@ -52,19 +55,39 @@ async function openShelf() {
   if (quota - usage < SHELF_NEEDS_BYTES) return [];
 
   const name = crypto.randomUUID();
+  let releaseLock;
   await new Promise((held, refused) => {
     const forLife = () => {
       held();
-      return new Promise(() => {});
+      return new Promise((release) => {
+        releaseLock = release;
+      });
     };
     locks.request(lockOf(name), forLife).catch(refused);
   });
-  const shelf = await shelves.getDirectoryHandle(name, { create: true });
-  const open = async (_, slot) => {
-    const file = await shelf.getFileHandle(String(slot), { create: true });
-    return file.createSyncAccessHandle();
-  };
-  return Promise.all(Array.from({ length: SHELF_SLOTS }, open));
+  try {
+    const shelf = await shelves.getDirectoryHandle(name, { create: true });
+    const open = async (_, slot) => {
+      const file = await shelf.getFileHandle(String(slot), { create: true });
+      return file.createSyncAccessHandle();
+    };
+    const results = await Promise.allSettled(Array.from({ length: SHELF_SLOTS }, open));
+    const failed = results.find((r) => r.status === "rejected");
+    if (failed) {
+      for (const r of results) {
+        if (r.status === "fulfilled") {
+          try {
+            r.value.close();
+          } catch {}
+        }
+      }
+      throw failed.reason;
+    }
+    return results.map((r) => r.value);
+  } catch (error) {
+    releaseLock?.();
+    throw error;
+  }
 }
 
 // Says about once a second that the worker is still at it, so that the game tells slow work from

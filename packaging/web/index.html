@@ -376,7 +376,12 @@
     async function startEngine(engine) {
       wasmUrl = new URL(`./${engine}_bg.wasm${tag}`, import.meta.url).href;
       // Start downloading the wasm binary alongside the JS bindings so they don't waterfall.
-      const wasmResponse = fetch(wasmUrl);
+      const wasmResponse = fetch(wasmUrl).then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} fetching ${engine}_bg.wasm`);
+        }
+        return response;
+      });
       // Avoid an unhandled rejection if importing the JS bindings fails before init() awaits it.
       wasmResponse.catch(() => {});
       if (Array.isArray(early)) early.forEach(preload);

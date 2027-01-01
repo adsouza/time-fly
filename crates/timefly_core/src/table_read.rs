@@ -63,13 +63,28 @@ impl Fault {
     }
 }
 
-/// The bytes of a zstd frame.
-pub fn inflated(frame: &[u8]) -> Result<Vec<u8>, Fault> {
+/// Hard cap on inflated table frames so corrupt or hostile data cannot allocate unboundedly.
+const MAX_INFLATED_BYTES: usize = 256 << 20;
+
+/// Decompresses a zstd frame reading at most `limit + 1` bytes.
+fn inflated_capped(frame: &[u8], limit: usize) -> Result<Vec<u8>, Fault> {
+    let mut decoder = ruzstd::decoding::StreamingDecoder::new(frame)
+        .map_err(|e| Fault::inflate(e.to_string()))?;
     let mut raw = Vec::new();
-    ruzstd::decoding::StreamingDecoder::new(frame)
-        .map_err(|e| Fault::inflate(e.to_string()))?
+    let cap = u64::try_from(limit).unwrap_or(u64::MAX).saturating_add(1);
+    (&mut decoder)
+        .take(cap)
         .read_to_end(&mut raw)
         .map_err(Fault::Inflate)?;
+    Ok(raw)
+}
+
+/// The bytes of a zstd frame, bounded by [`MAX_INFLATED_BYTES`].
+pub fn inflated(frame: &[u8]) -> Result<Vec<u8>, Fault> {
+    let raw = inflated_capped(frame, MAX_INFLATED_BYTES)?;
+    if raw.len() > MAX_INFLATED_BYTES {
+        return Err(Fault::rule("zstd frame exceeds size limit"));
+    }
     Ok(raw)
 }
 
@@ -85,8 +100,13 @@ pub fn packed_rows<const N: usize>(
     let Some((count, frame)) = body else {
         return Err(Fault::Header(magic));
     };
-    let raw = inflated(frame)?;
-    let expected = u32::from_le_bytes(*count) as usize * N;
+    let expected = (u32::from_le_bytes(*count) as usize)
+        .checked_mul(N)
+        .ok_or_else(|| Fault::rule("packed row count overflow"))?;
+    if expected > MAX_INFLATED_BYTES {
+        return Err(Fault::rule("packed table exceeds size limit"));
+    }
+    let raw = inflated_capped(frame, expected)?;
     if raw.len() != expected {
         return Err(Fault::Length {
             found: raw.len(),
@@ -295,5 +315,42 @@ mod tests {
         for (fault, text) in faults {
             assert_eq!(fault.to_string(), text);
         }
+    }
+
+    fn raw_zstd_frame(payload: &[u8]) -> Vec<u8> {
+        let mut frame = vec![0x28, 0xb5, 0x2f, 0xfd, 0x00, 0x00];
+        let header = ((payload.len() as u32) << 3) | 1; // last_block = 1, raw block = 0
+        frame.extend_from_slice(&header.to_le_bytes()[..3]);
+        frame.extend_from_slice(payload);
+        frame
+    }
+
+    #[test]
+    fn packed_rows_round_trips_and_caps_decompression() {
+        let mut bytes = b"TST1".to_vec();
+        bytes.extend_from_slice(&2u32.to_le_bytes());
+        bytes.extend_from_slice(&raw_zstd_frame(&[1, 2, 3, 4, 5, 6, 7, 8]));
+        let rows = packed_rows::<4>(&bytes, "TST1").unwrap();
+        assert_eq!(rows, vec![[1, 2, 3, 4], [5, 6, 7, 8]]);
+
+        // Frame larger than expected row count stops reading at expected + 1.
+        let mut oversized = b"TST1".to_vec();
+        oversized.extend_from_slice(&1u32.to_le_bytes());
+        oversized.extend_from_slice(&raw_zstd_frame(&[0; 16]));
+        assert!(matches!(
+            packed_rows::<4>(&oversized, "TST1"),
+            Err(Fault::Length {
+                found: 5,
+                expected: 4
+            })
+        ));
+
+        // Huge count is rejected before decompression.
+        let mut huge = b"TST1".to_vec();
+        huge.extend_from_slice(&u32::MAX.to_le_bytes());
+        assert!(matches!(
+            packed_rows::<16>(&huge, "TST1"),
+            Err(Fault::Rule(_))
+        ));
     }
 }

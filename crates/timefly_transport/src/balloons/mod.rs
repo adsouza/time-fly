@@ -128,7 +128,13 @@ impl Fleet {
             commands.entity(balloon).despawn();
         }
         self.grid = Weak::new();
-        let Some(scene) = scene else { return };
+        let Some(scene) = scene else {
+            self.models.clear();
+            self.flames.clear();
+            self.cloth = None;
+            self.fire = None;
+            return;
+        };
         self.grid = Arc::downgrade(&scene.grid);
         self.aloft = balloons(&scene.grid.spec)
             .into_iter()
@@ -139,6 +145,15 @@ impl Fleet {
                 drawn: None,
             })
             .collect();
+        let aloft = &self.aloft;
+        self.models.retain(|&(class, look), _| {
+            aloft.iter().any(|a| {
+                a.balloon.site.class == class
+                    && a.balloon.look as usize % model::looks(class).len() == look
+            })
+        });
+        self.flames
+            .retain(|&class, _| aloft.iter().any(|a| a.balloon.site.class == class));
     }
 
     /// A new balloon with what the fly can hit, and its flame if it has a burner. Gives the
