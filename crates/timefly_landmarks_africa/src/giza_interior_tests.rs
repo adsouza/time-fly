@@ -98,6 +98,10 @@ fn well_tour() -> Vec<Vec3> {
     ]
 }
 
+fn queen_breach_tour() -> Vec<Vec3> {
+    vec![Vec3::new(0.0, 22.0, 6.0), Vec3::new(0.0, 21.8, 13.5)]
+}
+
 #[test]
 fn all_three_eras_fly_through_chambers_without_obstruction() {
     for era in [
@@ -143,6 +147,20 @@ fn all_three_eras_fly_through_chambers_without_obstruction() {
                         continue;
                     }
                     assert!(rooms.contains(p.as_dvec3()), "{era:?}: {p} outside rooms");
+                }
+            }
+            for leg in queen_breach_tour().windows(2) {
+                assert_eq!(
+                    blocked(&m, leg[0], leg[1]),
+                    None,
+                    "{era:?} queen_breach leg {leg:?}"
+                );
+                for i in 0..=100 {
+                    let p = leg[0].lerp(leg[1], i as f32 / 100.0);
+                    assert!(
+                        rooms.contains(p.as_dvec3()),
+                        "{era:?} queen_breach: {p} outside rooms"
+                    );
                 }
             }
         }
@@ -209,7 +227,11 @@ fn interior_surfaces_are_closed_and_front_facing() {
         if has_mamun(era) {
             whole(
                 &m,
-                &[Vec3::new(70.2, 8.45, 3.0), Vec3::new(70.2, 8.45, Z_MAIN)],
+                &[
+                    Vec3::new(70.2, 8.45, 3.0),
+                    Vec3::new(70.2, 8.45, Z_MAIN),
+                    Vec3::new(0.0, 21.8, 12.0),
+                ],
             );
         }
     }
