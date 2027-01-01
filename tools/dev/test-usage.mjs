@@ -8,6 +8,7 @@ function fakePage({
     visibilityState = "visible",
     webdriver = false,
     storage = new Map(),
+    files = [],
 } = {}) {
     const page = new EventTarget();
     const timers = [];
@@ -15,7 +16,7 @@ function fakePage({
     const document = Object.assign(new EventTarget(), { referrer, visibilityState });
     return Object.assign(page, {
         sent: [],
-        performance: { now: () => now },
+        performance: { now: () => now, getEntriesByType: () => files },
         setTimeout: (run, ms) => timers.push({ run, at: now + ms }),
         setInterval: (run, every) => timers.push({ run, at: now + every, every }),
         // Lets `ms` pass, running what falls due in turn.
@@ -127,6 +128,40 @@ test("counts the minutes played, but not those away", () => {
     assert.deepEqual(minutes().slice(2), ["played-10-min"], "left standing");
     play(60);
     assert.deepEqual(minutes().slice(3), [15, 20, 30, 45].map(n => `played-${n}-min`));
+});
+
+test("counts how long the globe took, by what the browser already had", () => {
+    const file = (name, transferSize, responseEnd) =>
+        ({ name: `https://tf.adsouza.net/${name}?v=1`, transferSize, responseEnd });
+    const startup = (files, { seconds = 17, ...more } = {}) => {
+        const page = fakePage({ files, ...more });
+        const count = countUsage(page);
+        page.pass(seconds * 1_000);
+        count("loaded");
+        return page.names().filter(name => name.startsWith("startup"));
+    };
+    const engine = file("timefly_bg.wasm", 31e6, 2_000);
+    const table = file("assets/tables/a.bin.z", 21e6, 9_000);
+    const kept = file("timefly_bg.wasm", 300, 500);
+    const keptTable = file("assets/tables/a.bin.z", 300, 1_000);
+    assert.deepEqual(startup([file("usage.js", 2_000, 100), engine, table]),
+        ["startup/first-visit/15-20-s", "startup/first-visit/after-downloads/5-10-s"]);
+    assert.deepEqual(startup([engine, keptTable], { seconds: 5 }),
+        ["startup/new-version/5-10-s", "startup/new-version/after-downloads/2-5-s"]);
+    assert.deepEqual(startup([kept, keptTable], { seconds: 1.5 }),
+        ["startup/return-visit/under-2-s", "startup/return-visit/after-downloads/under-2-s"]);
+    assert.equal(startup([engine, table], { seconds: 4_000 })[0], "startup/first-visit/over-300-s");
+    assert.deepEqual(startup([file("timefly_bg.wasm", undefined, 500)]), [], "an older browser");
+    assert.deepEqual(startup([]), []);
+
+    const page = fakePage({ files: [engine, table] });
+    const count = countUsage(page);
+    for (const state of ["hidden", "visible"]) {
+        page.document.visibilityState = state;
+        page.document.dispatchEvent(new Event("visibilitychange"));
+    }
+    count("loaded");
+    assert.deepEqual(page.names(), ["/", "loaded"], "not always in view");
 });
 
 test("waits until a page opened in the background is looked at", () => {

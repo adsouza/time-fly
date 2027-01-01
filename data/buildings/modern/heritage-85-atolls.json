@@ -1,0 +1,12 @@
+[{"id": "low-isles", "center": [-16.384, 145.56], "half_width_m": 5000, "sheds": true, "models": ["low-isles-light"]},
+ {"id": "vlamingh-head", "center": [-21.81, 114.11], "half_width_m": 5000, "sheds": true, "models": ["vlamingh-head-light"]},
+ {"id": "hamelin-pool", "center": [-26.4, 114.162], "half_width_m": 5000, "sheds": true, "models": ["hamelin-pool-stromatolites"]},
+ {"id": "amedee", "center": [-22.477, 166.468], "half_width_m": 5000, "sheds": true, "models": ["amedee-lighthouse"]},
+ {"id": "jellyfish-lake", "center": [7.161, 134.376], "half_width_m": 5000, "sheds": true, "models": ["jellyfish-lake"], "bare": true},
+ {"id": "lake-tegano", "center": [-11.75, 160.42], "half_width_m": 5000, "sheds": true, "models": ["lake-tegano-catalina"]},
+ {"id": "kanton", "center": [-2.81, -171.71], "half_width_m": 5000, "sheds": true, "models": ["kanton-lagoon"]},
+ {"id": "tubbataha", "center": [8.85, 119.92], "half_width_m": 5000, "sheds": true, "models": ["tubbataha-ranger-station"]},
+ {"id": "aldabra-picard", "center": [-9.4, 46.206], "half_width_m": 5000, "sheds": true, "models": ["aldabra-tortoises"]},
+ {"id": "vallee-de-mai", "center": [-4.33, 55.738], "half_width_m": 5000, "sheds": true, "models": ["vallee-de-mai"]},
+ {"id": "sanganeb", "center": [19.735, 37.443], "half_width_m": 5000, "sheds": true, "models": ["sanganeb-lighthouse"]},
+ {"id": "firmihin", "center": [12.475, 54.015], "half_width_m": 5000, "sheds": true, "models": ["socotra-dragon-trees"]}]

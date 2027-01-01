@@ -6,7 +6,8 @@
 //! Only the packages count (`TIMEFLY_COUNT_USAGE` in their workflows): no local build, test or tool.
 use std::collections::HashSet;
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::time::Duration;
+use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use bevy::input::ButtonState;
 use bevy::input::keyboard::{Key, KeyboardInput};
@@ -23,6 +24,9 @@ const APART: Duration = Duration::from_millis(400);
 
 /// The playing times that are counted as they are reached; the web page's are the same.
 const PLAYED_MIN: [u64; 7] = [3, 5, 10, 15, 20, 30, 45];
+/// A startup time is counted under the two of these seconds that it lies between; the web page's are
+/// the same.
+const STARTUP_S: [u64; 10] = [2, 5, 10, 15, 20, 30, 45, 60, 120, 300];
 /// A game nobody has touched for this long has been left standing.
 const AWAY_AFTER: Duration = Duration::from_mins(5);
 /// The most one frame adds to the playing time, so a computer that slept has not played.
@@ -32,6 +36,38 @@ const LONGEST_FRAME: Duration = Duration::from_secs(1);
 pub fn counts() -> bool {
     option_env!("TIMEFLY_COUNT_USAGE").is_some_and(|v| !v.is_empty())
         && !crate::downloads::offline()
+}
+
+/// When the program was started, while that is still worth counting.
+static LAUNCHED: Mutex<Option<Instant>> = Mutex::new(None);
+
+/// Starts the clock for [`startup_count`]: the first thing a launch does.
+pub fn launched() {
+    *LAUNCHED.lock().unwrap_or_else(PoisonError::into_inner) = Some(Instant::now());
+}
+
+/// Leaves this launch's time out: it waits for the world's data to download.
+pub fn launch_waits() {
+    *LAUNCHED.lock().unwrap_or_else(PoisonError::into_inner) = None;
+}
+
+/// What to count for the time from the launch until now, when the globe is up.
+pub fn startup_count() -> Option<Count> {
+    let launched = *LAUNCHED.lock().unwrap_or_else(PoisonError::into_inner);
+    Some(startup_time(launched?.elapsed()))
+}
+
+fn startup_time(took: Duration) -> Count {
+    let at = STARTUP_S.partition_point(|&limit| Duration::from_secs(limit) <= took);
+    let between = match at {
+        0 => format!("under {} s", STARTUP_S[0]),
+        _ if at == STARTUP_S.len() => format!("over {} s", STARTUP_S[at - 1]),
+        _ => format!("{}-{} s", STARTUP_S[at - 1], STARTUP_S[at]),
+    };
+    Count::new(
+        format!("startup-{}", between.replace(' ', "-")),
+        format!("Globe up in {between}"),
+    )
 }
 
 /// What the player lets the game count.
@@ -466,9 +502,20 @@ mod tests {
     }
 
     #[test]
+    fn a_startup_time_is_counted_between_two_marks() {
+        let id = |ms| startup_time(Duration::from_millis(ms)).id;
+        assert_eq!(id(1_999), "startup-under-2-s");
+        assert_eq!(id(2_000), "startup-2-5-s");
+        assert_eq!(id(119_000), "startup-60-120-s");
+        assert_eq!(id(300_000), "startup-over-300-s");
+        assert_eq!(startup_count(), None, "no launch to time");
+    }
+
+    #[test]
     fn the_web_page_counts_the_same_minutes() {
         let page = include_str!("../../../../packaging/web/usage.js");
         assert!(page.contains(&format!("const PLAYED_MIN = {PLAYED_MIN:?};")));
+        assert!(page.contains(&format!("const STARTUP_S = {STARTUP_S:?};")));
         assert!(page.contains(&format!("const ENDPOINT = {ENDPOINT:?};")));
     }
 
