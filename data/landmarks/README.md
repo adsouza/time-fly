@@ -1700,6 +1700,12 @@ the convent at Müstair, the Great Fountain of La Chaux-de-Fonds, the Marsens to
 dwellings of Unteruhldingen. The models are in
 [`world/alps/`](../../crates/timefly_landmarks_frangistan/src/world/alps/mod.rs).
 
+**Bohemia and Moravia (ranks 1770 to 1781)** is the seventy-seventh group: the castle tower of Český Krumlov, the
+square of Telč, the church at Zelená hora, St Barbara's at Kutná Hora, the Holy Trinity Column of Olomouc, the Flower
+Garden of Kroměříž, the village of Holašovice, Litomyšl Castle, the Villa Tugendhat, St Procopius's at Třebíč, the
+minaret of Lednice and a hop warehouse in Žatec. The models are in
+[`world/moravia/`](../../crates/timefly_landmarks_frangistan/src/world/moravia/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

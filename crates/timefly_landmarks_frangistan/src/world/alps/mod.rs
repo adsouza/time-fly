@@ -45,7 +45,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// A wall from point to point round a yard, `y` from its foot to its top, with teeth when they're asked for.
-fn ringed(s: &mut Site, c: Colour, line: &[Vec2], y: [f32; 2], thick: f32, teeth: bool) {
+pub(super) fn ringed(s: &mut Site, c: Colour, line: &[Vec2], y: [f32; 2], thick: f32, teeth: bool) {
     for i in 0..line.len() {
         let [a, b] = [line[i], line[(i + 1) % line.len()]];
         s.strip(c, [a, b], y, thick);

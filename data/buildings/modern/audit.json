@@ -37785,17 +37785,214 @@
         "fitted": 6,
         "wings": 27
       }
+    },
+    "model-cesky-krumlov": {
+      "first_pack": 5200,
+      "packs": 1,
+      "buildings": 6995,
+      "heights": {
+        "reported": 2,
+        "floors": 3065,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3880,
+        "default": 67,
+        "podium": 15,
+        "part_floors": 17,
+        "part_height": 3
+      },
+      "street_fits": {
+        "large": 27,
+        "conflicts": 13,
+        "fitted": 12,
+        "wings": 46
+      }
+    },
+    "model-telc": {
+      "first_pack": 5201,
+      "packs": 1,
+      "buildings": 5402,
+      "heights": {
+        "reported": 0,
+        "floors": 2572,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2758,
+        "default": 74,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-zelena-hora": {
+      "first_pack": 5202,
+      "packs": 1,
+      "buildings": 6306,
+      "heights": {
+        "reported": 2,
+        "floors": 3834,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2482,
+        "default": 34
+      },
+      "street_fits": {
+        "large": 42,
+        "conflicts": 16,
+        "fitted": 14,
+        "wings": 60
+      }
+    },
+    "model-olomouc": {
+      "first_pack": 5203,
+      "packs": 2,
+      "buildings": 19441,
+      "heights": {
+        "reported": 42,
+        "floors": 11734,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7788,
+        "default": 54,
+        "podium": 32,
+        "part_floors": 123,
+        "part_height": 25
+      },
+      "street_fits": {
+        "large": 237,
+        "conflicts": 78,
+        "fitted": 67,
+        "wings": 288
+      }
+    },
+    "model-kromeriz": {
+      "first_pack": 5205,
+      "packs": 1,
+      "buildings": 10851,
+      "heights": {
+        "reported": 1,
+        "floors": 6821,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4023,
+        "default": 24,
+        "podium": 1,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 44,
+        "conflicts": 10,
+        "fitted": 8,
+        "wings": 27
+      }
+    },
+    "model-holasovice": {
+      "first_pack": 5206,
+      "packs": 1,
+      "buildings": 3022,
+      "heights": {
+        "reported": 0,
+        "floors": 953,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2013,
+        "default": 56
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-litomysl": {
+      "first_pack": 5207,
+      "packs": 1,
+      "buildings": 6641,
+      "heights": {
+        "reported": 0,
+        "floors": 3740,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2898,
+        "default": 32,
+        "podium": 1,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 24,
+        "conflicts": 6,
+        "fitted": 6,
+        "wings": 36
+      }
+    },
+    "model-trebic": {
+      "first_pack": 5208,
+      "packs": 1,
+      "buildings": 11142,
+      "heights": {
+        "reported": 13,
+        "floors": 6494,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4646,
+        "default": 50
+      },
+      "street_fits": {
+        "large": 62,
+        "conflicts": 18,
+        "fitted": 18,
+        "wings": 79
+      }
+    },
+    "model-lednice": {
+      "first_pack": 5209,
+      "packs": 1,
+      "buildings": 7072,
+      "heights": {
+        "reported": 2832,
+        "floors": 3014,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1231,
+        "default": 7,
+        "part_floors": 7,
+        "podium": 4,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 4,
+        "fitted": 4,
+        "wings": 22
+      }
+    },
+    "model-zatec": {
+      "first_pack": 5210,
+      "packs": 1,
+      "buildings": 7153,
+      "heights": {
+        "reported": 2,
+        "floors": 3500,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3643,
+        "default": 22,
+        "podium": 1,
+        "part_height": 20
+      },
+      "street_fits": {
+        "large": 30,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 18
+      }
     }
   },
-  "buildings": 64495779,
-  "records": 65572241,
-  "bytes": 567271019,
+  "buildings": 64579804,
+  "records": 65656903,
+  "bytes": 568010124,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 370778,
-    "conflicts": 130849,
-    "fitted": 99478,
-    "wings": 464665
+    "large": 371273,
+    "conflicts": 130999,
+    "fitted": 99611,
+    "wings": 465245
   }
 }

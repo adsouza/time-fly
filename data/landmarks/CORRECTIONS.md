@@ -3301,6 +3301,57 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * It stands for the 111 places with pile dwellings round the Alps, most of which can't be seen above water. The village is a guess from the museum's houses: the number of houses, their places and the fence.
 * The museum has houses of the Stone Age too, which aren't told apart here.
 
+### Castle Tower, Český Krumlov (rank 1770)
+
+* It stands for the whole old town and the rest of the castle. What the first tower and its walls looked like is a guess.
+* The painted pattern is far simpler than the real one, and the rock under the castle is really much higher.
+
+### Zacharias of Hradec Square, Telč (rank 1771)
+
+* Only the row of houses on one side is modelled; the castle and the other rows are the survey's. The Gothic houses are guesses, and so is which house had which gable at 1600.
+* The colours and gables are only like the real ones, and the years 1450, 1560 and 1720 are rounded.
+
+### Church of St John of Nepomuk, Zelená hora (rank 1772)
+
+* The roofs are those of after the fire of 1784. The heights and the size of the walk round it are guesses. The hill is raised with the height map.
+
+### St Barbara's Church, Kutná Hora (rank 1773)
+
+* It stands for the whole old town and for the cathedral at Sedlec. How far the nave had come in 1499, the first roofs and the year the tents came down are guesses.
+* The stone lace is far simpler than the real one, and the fly can't go in.
+
+### Holy Trinity Column, Olomouc (rank 1774)
+
+* The saints and torch-bearers are plain figures, and the levels' heights are guesses. The fly can't go into the chapel.
+
+### Flower Garden, Kroměříž (rank 1775)
+
+* It stands for the castle and its other garden too. The beds, mazes and hills are only like the real ones, and the rotunda's height is a guess.
+
+### Holašovice Village (rank 1776)
+
+* The farms are all one size and the forge is a guess. The log houses of 1755 are guesses, and the colours and curls of today's fronts are only like the real ones.
+
+### Litomyšl Castle (rank 1777)
+
+* The 8,000 scratched pictures are plain squares in two shades. The heights and the number of gables are guesses, and the theatre inside isn't modelled.
+
+### Villa Tugendhat, Brno (rank 1778)
+
+* The garden slopes far less than the real one. The rooms behind the glass aren't modelled apart from the onyx wall, and the fly can't go in. Its shutting and later uses between 1938 and 1967 aren't shown.
+
+### St Procopius's Basilica, Třebíč (rank 1779)
+
+* It stands for the Jewish quarter and its cemetery too; their streets are the survey's. The first towers, how much of them fell in 1468 and the year 1730 are guesses.
+
+### Minaret, Lednice (rank 1780)
+
+* It stands for the whole of the Lednice and Valtice park: the two palaces and the other follies aren't modelled. The heights of its floors and the ornament are guesses.
+
+### Hop Warehouse, Žatec (rank 1781)
+
+* It stands for all the hop stores of the Prague Suburb and for the hop gardens round the town. The year 1890 and the stores' shapes are guesses, and the small hop garden isn't in the real place.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

@@ -871,6 +871,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1767 | Great Fountain, La Chaux-de-Fonds, 47.102907, 6.830629 | From 1900 a green fountain with two bowls and six turtles in a round basin with water, in the middle of a street. |
 | 1768 | Marsens Tower, Lavaux, 46.48882, 6.75482 | At 1350 a tower with teeth among walled strips of vines, on a steep slope over the lake. From 1526 a red roof. From 1900 two turrets and a house beside it. |
 | 1769 | Pile Dwellings, Unteruhldingen, 47.7255, 9.2275 | From 1929 two reed-roofed houses on posts in the lake, reached by a footbridge. From 2026 twelve. |
+| 1770 | Castle Tower, Český Krumlov, 48.812328, 14.31593 | At 1350 to 1526 a plain round tower with teeth in a walled yard. From 1600 a tall pink and green tower with a pillared gallery and green caps, and red-roofed wings. |
+| 1771 | Zacharias of Hradec Square, Telč, 49.184362, 15.453085 | At 1526 a row of steep dark roofs, some with wooden fronts. From 1600 arches below and gables of many shapes. From 1728 coloured fronts, a column with a gold top and a fountain. |
+| 1772 | Church of St John of Nepomuk, Zelená hora, 49.580145, 15.941955 | From 1728 a church like a five-pointed star with a red-brown roof, on a hill, inside a ring of roofed walks with pointed caps. |
+| 1773 | St Barbara's Church, Kutná Hora, 49.944937, 15.2636 | At 1526 half a church under one pointed roof, among thin flying arches. At 1600 and 1655 three tent roofs. From 1728 one long red roof. From 1929 three tents again and a west front. |
+| 1774 | Holy Trinity Column, Olomouc, 49.593921, 17.250445 | From 1776 a tall grey stone column on three narrowing floors with many statues and a gold group on top. |
+| 1775 | Flower Garden, Kroměříž, 49.297116, 17.380856 | From 1728 a hedged square with a round red-domed house in the middle, flower beds, mazes, two stepped green hills, two ponds and a very long colonnade. |
+| 1776 | Holašovice Village, 48.9696, 14.2726 | At 1776 to 1857 log farms round a long green with a pond and a chapel. From 1900 white and pale fronts with curly gables. |
+| 1777 | Litomyšl Castle, 49.873442, 16.312989 | From 1600 a square castle with grey and cream checks on the walls, curly gables, red roofs and a yard with arches. |
+| 1778 | Villa Tugendhat, Brno, 49.207109, 16.616117 | From 1950 a white flat-roofed house over a sloping garden, one long wall of glass with a golden stone wall behind it. |
+| 1779 | St Procopius's Basilica, Třebíč, 49.216899, 15.8735 | At 1350 and 1450 a long stone church with two pointed towers. From 1526 to 1728 the towers are cut down and hay lies in front. From 1776 two towers with red caps. |
+| 1780 | Minaret, Lednice, 48.814206, 16.812701 | From 1820 a tall slim tower with three galleries over a square arcade, with small green onion caps, among trees. |
+| 1781 | Hop Warehouse, Žatec, 50.324627, 13.545039 | At 1900 to 1991 long red-brick stores with tall chimneys, two of them smoking. From 2026 a steel tower with a green cap in the yard and a small hop garden. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

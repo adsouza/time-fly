@@ -231322,6 +231322,832 @@
           ]
         }
       ]
+    },
+    {
+      "id": "krumlov-castle-tower",
+      "rank": 1770,
+      "group": "krumlov-castle-tower",
+      "name": "Castle Tower, Český Krumlov",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        48.812328,
+        14.31593
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          56,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "krumlov-castle-tower",
+            "phase": "first"
+          },
+          "caption": "a round tower to run into when somebody nasty comes. There aren't any stairs from outside",
+          "top_m": 24.6,
+          "sources": [
+            "https://www.visitceskykrumlov.cz/en/castle-tower-cesky-krumlov-castle/36/ (the foot from the middle of the 13th century; the shape of 1581 by Baldassare Maggi; painted by Bartoloměj Beránek in 1590; 54.5 m high, the gallery at 24.6 m with 19 columns)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first tower's look; the walls round it"
+          ]
+        },
+        {
+          "from": 1590,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "krumlov-castle-tower",
+            "phase": "now"
+          },
+          "caption": "pink! And green! He's painted pillars on it, and shells with saints in. It's all flat",
+          "top_m": 54.5,
+          "sources": [
+            "https://www.visitceskykrumlov.cz/en/castle-tower-cesky-krumlov-castle/36/ (the foot from the middle of the 13th century; the shape of 1581 by Baldassare Maggi; painted by Bartoloměj Beránek in 1590; 54.5 m high, the gallery at 24.6 m with 19 columns)",
+            "https://whc.unesco.org/en/list/617",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the painted pattern, which is far simpler; the little turrets; the rock, which is really much higher"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "telc-square",
+      "rank": 1771,
+      "group": "telc-square",
+      "name": "Zacharias of Hradec Square, Telč",
+      "category": "streets, squares & districts",
+      "anchor": [
+        49.184362,
+        15.453085
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          98,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "telc-square",
+            "phase": "gothic"
+          },
+          "caption": "a square with wooden fronts and steep roofs. One spark and it's all gone",
+          "top_m": 21.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tel%C4%8D (Gothic houses made new under Zacharias of Hradec in the middle of the 16th century, with arcades; baroque gables later; the townspeople's column of the 18th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the houses' whole look"
+          ]
+        },
+        {
+          "from": 1560,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "telc-square",
+            "phase": "renaissance"
+          },
+          "caption": "he told everybody to build arches. You can walk round the whole square in the rain now",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tel%C4%8D (Gothic houses made new under Zacharias of Hradec in the middle of the 16th century, with arcades; baroque gables later; the townspeople's column of the 18th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which house had which gable"
+          ]
+        },
+        {
+          "from": 1720,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "telc-square",
+            "phase": "now"
+          },
+          "caption": "every house has a different hat. They look like they're queueing for a party",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tel%C4%8D (Gothic houses made new under Zacharias of Hradec in the middle of the 16th century, with arcades; baroque gables later; the townspeople's column of the 18th century)",
+            "https://whc.unesco.org/en/list/621",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the colours and gables, which are only like the real ones; the column's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zelena-hora-church",
+      "outside_city": true,
+      "rank": 1772,
+      "group": "zelena-hora-church",
+      "name": "Church of St John of Nepomuk, Zelená hora",
+      "category": "Religious buildings",
+      "anchor": [
+        49.580145,
+        15.941955
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          82,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true,
+        "height_m": 604
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            140,
+            -60,
+            609.7,
+            350
+          ],
+          [
+            260,
+            360,
+            607.7,
+            150
+          ],
+          [
+            320,
+            -160,
+            612.0,
+            200
+          ],
+          [
+            400,
+            160,
+            605.5,
+            150
+          ],
+          [
+            -60,
+            0,
+            609.9,
+            80
+          ],
+          [
+            420,
+            20,
+            602.2,
+            150
+          ],
+          [
+            360,
+            280,
+            604.4,
+            110
+          ],
+          [
+            0,
+            60,
+            611.9,
+            45
+          ],
+          [
+            220,
+            -320,
+            600.6,
+            110
+          ],
+          [
+            180,
+            380,
+            605.3,
+            80
+          ],
+          [
+            60,
+            40,
+            608.7,
+            45
+          ],
+          [
+            340,
+            -40,
+            610.0,
+            80
+          ],
+          [
+            -20,
+            -60,
+            606.7,
+            45
+          ],
+          [
+            80,
+            -40,
+            611.0,
+            60
+          ],
+          [
+            380,
+            220,
+            607.7,
+            60
+          ],
+          [
+            300,
+            320,
+            609.7,
+            45
+          ],
+          [
+            220,
+            320,
+            609.4,
+            45
+          ],
+          [
+            -120,
+            0,
+            599.4,
+            45
+          ],
+          [
+            280,
+            0,
+            608.3,
+            60
+          ],
+          [
+            440,
+            100,
+            605.1,
+            45
+          ],
+          [
+            400,
+            100,
+            605.9,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1727,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zelena-hora-church",
+            "phase": "now"
+          },
+          "caption": "five doors, five chapels, five stars. I've got six legs, so I can't join",
+          "top_m": 32.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pilgrimage_Church_of_Saint_John_of_Nepomuk (begun in 1719; built until 1727; by Jan Santini Aichel; the walk round it in ten parts, with five chapels and five gates; the fire of 1784)",
+            "https://whc.unesco.org/en/list/690",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the size of the walk round it; the roofs, which are of after the fire of 1784"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kutna-hora-st-barbara",
+      "rank": 1773,
+      "group": "kutna-hora-st-barbara",
+      "name": "St Barbara's Church, Kutná Hora",
+      "category": "Religious buildings",
+      "anchor": [
+        49.944937,
+        15.2636
+      ],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [
+          86,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1499,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "kutna-hora-st-barbara",
+            "phase": "choir"
+          },
+          "caption": "the miners are paying for this one themselves. They've got as far as the front half",
+          "top_m": 49.0,
+          "sources": [
+            "https://cs.wikipedia.org/wiki/Chr%C3%A1m_svat%C3%A9_Barbory (begun in 1388; the choir finished in 1499; Benedikt Ried's nave; stopped in 1558 with a wall across the west; a baroque roof later; three tents again and the west front from 1884 to 1905)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first roof; how far the nave had come"
+          ]
+        },
+        {
+          "from": 1558,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kutna-hora-st-barbara",
+            "phase": "tents"
+          },
+          "caption": "three tents on top! Then the silver ran out, so they put a wall across and stopped",
+          "top_m": 53.0,
+          "sources": [
+            "https://cs.wikipedia.org/wiki/Chr%C3%A1m_svat%C3%A9_Barbory (begun in 1388; the choir finished in 1499; Benedikt Ried's nave; stopped in 1558 with a wall across the west; a baroque roof later; three tents again and the west front from 1884 to 1905)",
+            "https://kutnahora.net/en/st-barbaras-church/ (about 70 m long and 40 m wide)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tents' first shape; the heights"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kutna-hora-st-barbara",
+            "phase": "saddle"
+          },
+          "caption": "somebody took the tents down. It's got one long roof now, like everybody else",
+          "top_m": 48.0,
+          "sources": [
+            "https://cs.wikipedia.org/wiki/Chr%C3%A1m_svat%C3%A9_Barbory (begun in 1388; the choir finished in 1499; Benedikt Ried's nave; stopped in 1558 with a wall across the west; a baroque roof later; three tents again and the west front from 1884 to 1905)",
+            "Builder's estimates: the year; the roof's shape"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kutna-hora-st-barbara",
+            "phase": "now"
+          },
+          "caption": "the tents are back! And there's a front door, only 500 years late",
+          "top_m": 53.0,
+          "sources": [
+            "https://cs.wikipedia.org/wiki/Chr%C3%A1m_svat%C3%A9_Barbory (begun in 1388; the choir finished in 1499; Benedikt Ried's nave; stopped in 1558 with a wall across the west; a baroque roof later; three tents again and the west front from 1884 to 1905)",
+            "https://kutnahora.net/en/st-barbaras-church/ (about 70 m long and 40 m wide)",
+            "https://whc.unesco.org/en/list/732",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the stone lace, which is far simpler"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "olomouc-trinity-column",
+      "rank": 1774,
+      "group": "olomouc-trinity-column",
+      "name": "Holy Trinity Column, Olomouc",
+      "category": "monuments & public art",
+      "anchor": [
+        49.593921,
+        17.250445
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          20,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1754,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "olomouc-trinity-column",
+            "phase": "now"
+          },
+          "caption": "18 saints, 12 torches and a tiny church in the bottom. All the men who started it are dead",
+          "top_m": 31.9,
+          "sources": [
+            "https://unesco.olomouc.eu/ (1717 to 1754; 32 m high; 18 saints, 12 torch-bearers; designed by Wenzel Render)",
+            "https://en.wikipedia.org/wiki/Holy_Trinity_Column_in_Olomouc (three levels; the chapel inside; the gilded copper Trinity and Assumption)",
+            "https://whc.unesco.org/en/list/859",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the levels' heights; the carving, which is far simpler"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kromeriz-flower-garden",
+      "rank": 1775,
+      "group": "kromeriz-flower-garden",
+      "name": "Flower Garden, Kroměříž",
+      "category": "parks & attractions",
+      "anchor": [
+        49.297116,
+        17.380856
+      ],
+      "yaw_deg": 57.5,
+      "footprint": {
+        "rect": [
+          266,
+          264
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1675,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kromeriz-flower-garden",
+            "phase": "now"
+          },
+          "caption": "the bushes are square and the hills are shaped like strawberries. The floor squirts at you",
+          "top_m": 30.0,
+          "sources": [
+            "https://www.mesto-kromeriz.cz/o-meste/pamatkove-objekty/kvetna-zahrada (the colonnade, about 244 m long, with 44 statues and 46 busts; the rotunda of 1667 to 1668)",
+            "https://whc.unesco.org/en/list/860",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the rotunda's height; the beds, mazes and hills, which are only like the real ones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holasovice-village",
+      "rank": 1776,
+      "group": "holasovice-village",
+      "name": "Holašovice Village",
+      "category": "Vernacular architecture",
+      "anchor": [
+        48.9696,
+        14.2726
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          188,
+          232
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1755,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "holasovice-village",
+            "phase": "timber"
+          },
+          "caption": "log houses round a pond, and a brand new chapel the size of a cupboard",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hola%C5%A1ovice (23 farms round the green; the chapel of 1755; most houses of the second half of the 19th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the log houses' look; the forge"
+          ]
+        },
+        {
+          "from": 1870,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "holasovice-village",
+            "phase": "now"
+          },
+          "caption": "they've all put curly fronts on. Nobody told the ducks it was going to be smart",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hola%C5%A1ovice (23 farms round the green; the chapel of 1755; most houses of the second half of the 19th century)",
+            "https://whc.unesco.org/en/list/861",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours and curls; the farms, which are all one size here; the forge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "litomysl-castle",
+      "rank": 1777,
+      "group": "litomysl-castle",
+      "name": "Litomyšl Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        49.873442,
+        16.312989
+      ],
+      "yaw_deg": 60.5,
+      "footprint": {
+        "rect": [
+          86,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1581,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "litomysl-castle",
+            "phase": "now"
+          },
+          "caption": "8,000 little pictures, all scratched by hand, and no two the same. I'm on number 40",
+          "top_m": 22.0,
+          "sources": [
+            "https://cs.wikipedia.org/wiki/Litomy%C5%A1l_(z%C3%A1mek) (built from 1568 to 1581 by the Aostalli family; about 8,000 scratched envelopes; arcades on three sides of the second court)",
+            "https://whc.unesco.org/en/list/901",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the pictures, which are plain squares here; the gables' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "villa-tugendhat",
+      "rank": 1778,
+      "group": "villa-tugendhat",
+      "name": "Villa Tugendhat, Brno",
+      "category": "houses & apartments",
+      "anchor": [
+        49.207109,
+        16.616117
+      ],
+      "yaw_deg": 138,
+      "footprint": {
+        "rect": [
+          56,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "villa-tugendhat",
+            "phase": "now"
+          },
+          "caption": "one wall's a window, and it goes down into the floor! At last, someone who thinks of flies",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Villa_Tugendhat (built from 1929 to 1930 by Ludwig Mies van der Rohe; three floors on a slope; the onyx wall; two windows that sink into the floor; restored from 2010 to 2012)",
+            "https://whc.unesco.org/en/list/1052",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights and the rooms' sizes; the garden, which really slopes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trebic-basilica",
+      "rank": 1779,
+      "group": "trebic-basilica",
+      "name": "St Procopius's Basilica, Třebíč",
+      "category": "Religious buildings",
+      "anchor": [
+        49.216899,
+        15.8735
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          102,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1260,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trebic-basilica",
+            "phase": "monks"
+          },
+          "caption": "a big stone church with round windows like flowers. The monks sing at two in the morning",
+          "top_m": 41.2,
+          "sources": [
+            "https://www.ehd.cz/dr-cs/937-bazilika-sv-prokopa-trebic.html (built from 1230 to 1260; the siege of 1468; restored in the 1920s and 1930s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers; the heights"
+          ]
+        },
+        {
+          "from": 1468,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "trebic-basilica",
+            "phase": "barn"
+          },
+          "caption": "an army came through. After that it was a stable, and a brewery. The flies had a lovely time",
+          "top_m": 30.0,
+          "sources": [
+            "https://www.ehd.cz/dr-cs/937-bazilika-sv-prokopa-trebic.html (built from 1230 to 1260; the siege of 1468; restored in the 1920s and 1930s)",
+            "https://cesky.radio.cz/trebic-bazilika-svateho-prokopa-8077127 (over 72 m long; damaged under Matthias Corvinus; a stable, a brewery, a granary and a laundry until 1629; in use again after 1704, with František Maxmilián Kaňka's baroque work)",
+            "Builder's estimates: how much fell; the hay"
+          ]
+        },
+        {
+          "from": 1730,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "trebic-basilica",
+            "phase": "now"
+          },
+          "caption": "it's a church again. It's got new towers and it's trying to forget about the horses",
+          "top_m": 42.2,
+          "sources": [
+            "https://cesky.radio.cz/trebic-bazilika-svateho-prokopa-8077127 (over 72 m long; damaged under Matthias Corvinus; a stable, a brewery, a granary and a laundry until 1629; in use again after 1704, with František Maxmilián Kaňka's baroque work)",
+            "https://www.ehd.cz/dr-cs/937-bazilika-sv-prokopa-trebic.html (built from 1230 to 1260; the siege of 1468; restored in the 1920s and 1930s)",
+            "https://whc.unesco.org/en/list/1078",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, some time after 1704; the towers' caps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lednice-minaret",
+      "rank": 1780,
+      "group": "lednice-minaret",
+      "name": "Minaret, Lednice",
+      "category": "towers & skyscrapers",
+      "anchor": [
+        48.814206,
+        16.812701
+      ],
+      "yaw_deg": 107,
+      "footprint": {
+        "rect": [
+          60,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1804,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lednice-minaret",
+            "phase": "now"
+          },
+          "caption": "a prince wanted a new church. The village said no thanks, so he built this instead, out of spite",
+          "top_m": 61.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lednice%E2%80%93Valtice_Cultural_Landscape (the minaret, 62 m high, finished in 1804)",
+            "https://whc.unesco.org/en/list/763",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the floors' heights; the ornament; and the story, which people like to tell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zatec-hop-warehouse",
+      "rank": 1781,
+      "group": "zatec-hop-warehouse",
+      "name": "Hop Warehouse, Žatec",
+      "category": "Engineering",
+      "anchor": [
+        50.324627,
+        13.545039
+      ],
+      "yaw_deg": 79.5,
+      "footprint": {
+        "rect": [
+          88,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zatec-hop-warehouse",
+            "phase": "works"
+          },
+          "caption": "the whole street smells of beer that hasn't happened yet. I had to lie down",
+          "top_m": 50.3,
+          "sources": [
+            "https://stavbaweb.cz/huml-vaniek-chram-chmele-a-piva-v-zatci-6818/clanek.html (dozens of hop stores in the Prague Suburb, most of the end of the 19th century; the Hop Lighthouse of 2010, 42 m high and 6.1 m square)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the stores' shapes; the chimneys"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zatec-hop-warehouse",
+            "phase": "now"
+          },
+          "caption": "they've built a lighthouse. The sea's 400 km away, but you can't be too careful",
+          "top_m": 42.0,
+          "sources": [
+            "https://stavbaweb.cz/huml-vaniek-chram-chmele-a-piva-v-zatci-6818/clanek.html (dozens of hop stores in the Prague Suburb, most of the end of the 19th century; the Hop Lighthouse of 2010, 42 m high and 6.1 m square)",
+            "https://whc.unesco.org/en/list/1558",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the lighthouse's steelwork and place; the small hop garden"
+          ]
+        }
+      ]
     }
   ]
 }
