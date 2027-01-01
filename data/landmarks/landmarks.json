@@ -216903,6 +216903,776 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dinosaur-park-badlands",
+      "outside_city": true,
+      "rank": 2030,
+      "group": "dinosaur-park-badlands",
+      "name": "Dinosaur Provincial Park",
+      "category": "Natural landmarks",
+      "anchor": [
+        50.7641,
+        -111.4973
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          382,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "dinosaur-park-badlands",
+            "phase": "quiet"
+          },
+          "caption": "the hills here are striped, like a cake somebody's left out in the rain. Every time it rains a bit more comes off, and there's a foot in it. Not one of mine. A big one",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dinosaur_Provincial_Park (58 kinds of dinosaur, Centrosaurus among them; the park of 27 June 1955; John Ware's cabin)",
+            "Builder's estimates: where each hill stands; the skeleton; the year"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dinosaur-park-badlands",
+            "phase": "barge"
+          },
+          "caption": "a man called Barnum's come down the river on a floor with a tent on it. He stops when he sees a bone. They wrap it up in wet plaster like a broken leg, and it is a broken leg, but it's too late",
+          "top_m": 27.0,
+          "sources": [
+            "https://thecanadianencyclopedia.ca/en/article/dinosaur-hunting-in-western-canada (Barnum Brown's barge on the Red Deer River, 1910 to 1914; the Sternbergs from 1912)",
+            "Builder's estimates: the barge's look; that they stopped at this place"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dinosaur-park-badlands",
+            "phase": "park"
+          },
+          "caption": "it's a park, so now you've got to leave them where they are. This one had a horn on its nose and a big collar. It lay down here for a second, seventy-six million years ago, and look",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dinosaur_Provincial_Park (58 kinds of dinosaur, Centrosaurus among them; the park of 27 June 1955; John Ware's cabin)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/71",
+            "Builder's estimates: the path and the posts; the cabin, which is moved here from beside the visitor centre"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "miguasha-cliff",
+      "outside_city": true,
+      "rank": 2031,
+      "group": "miguasha-cliff",
+      "name": "The Cliff, Miguasha",
+      "category": "Natural landmarks",
+      "anchor": [
+        48.10422,
+        -66.3482
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "miguasha-cliff",
+            "phase": "quiet"
+          },
+          "caption": "there's a grey cliff with a lot of fish in it. They're flat now. I said hello to one and then I saw there was one behind it, and one behind that. It's a very long queue",
+          "top_m": 40.0,
+          "sources": [
+            "https://thecanadianencyclopedia.ca/en/article/miguasha-fossils (Abraham Gesner in 1842; found again in 1879; the museum of 1978; 18,000 fossils)",
+            "Builder's estimates: the cliff's height and shape; the trees; the year"
+          ]
+        },
+        {
+          "from": 1842,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "miguasha-cliff",
+            "phase": "gesner"
+          },
+          "caption": "somebody's come to look for coal. There isn't any. He's found some fish in the wall, and he's written it down, and now everyone's going to forget about it for thirty-seven years",
+          "top_m": 40.0,
+          "sources": [
+            "https://thecanadianencyclopedia.ca/en/article/miguasha-fossils (Abraham Gesner in 1842; found again in 1879; the museum of 1978; 18,000 fossils)",
+            "Builder's estimates: the people, their boat and where they landed"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "miguasha-cliff",
+            "phase": "museum"
+          },
+          "caption": "one of the fish has got elbows. They call it the Prince. It was thinking about going for a walk, and then a lot of mud happened. They've built it a house so it's indoors at last",
+          "top_m": 40.0,
+          "sources": [
+            "https://thecanadianencyclopedia.ca/en/article/miguasha-fossils (Abraham Gesner in 1842; found again in 1879; the museum of 1978; 18,000 fossils)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/686",
+            "Builder's estimates: the museum's height and look, the stairs and the metal fish"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joggins-cliffs",
+      "outside_city": true,
+      "rank": 2032,
+      "group": "joggins-cliffs",
+      "name": "The Fossil Cliffs, Joggins",
+      "category": "Natural landmarks",
+      "anchor": [
+        45.69456,
+        -64.44969
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          382,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "joggins-cliffs",
+            "phase": "quiet"
+          },
+          "caption": "there are trees in the cliff, and they're still standing up. They've been stone for three hundred million years. When the sea goes out it goes right out, and then it comes back as if it's left the gas on",
+          "top_m": 23.6,
+          "sources": [
+            "https://uwaterloo.ca/wat-on-earth/news/fossil-cliffs-joggins (the upright trees, one 90 cm wide and 3 m tall; the bones that Lyell and Dawson found in one; the tide; the layers' slope of about 20 degrees)",
+            "Builder's estimates: where each tree stands; the cliff's height; the year"
+          ]
+        },
+        {
+          "from": 1852,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "joggins-cliffs",
+            "phase": "lyell"
+          },
+          "caption": "two men have knocked on a stone tree, and it was hollow, and there was somebody in. It was a tiny lizard. It fell down the hole one night, and it's been waiting for a man with a hammer ever since",
+          "top_m": 23.6,
+          "sources": [
+            "https://uwaterloo.ca/wat-on-earth/news/fossil-cliffs-joggins (the upright trees, one 90 cm wide and 3 m tall; the bones that Lyell and Dawson found in one; the tide; the layers' slope of about 20 degrees)",
+            "https://en.wikipedia.org/wiki/Joggins,_Nova_Scotia (coal from 1686 to 1958; the large mines from 1847; the Fossil Centre)",
+            "Builder's estimates: the people's places; the boat; the piece of trunk"
+          ]
+        },
+        {
+          "from": 1890,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "joggins-cliffs",
+            "phase": "pit"
+          },
+          "caption": "it's the same trees they're digging up, only squashed. They burn them. There's a man who goes down before it's light and comes up when it's dark, and he says it's nice to get out",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Joggins,_Nova_Scotia (coal from 1686 to 1958; the large mines from 1847; the Fossil Centre)",
+            "Builder's estimates: the shed, the wheel, the wharf and the year"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "joggins-cliffs",
+            "phase": "centre"
+          },
+          "caption": "the mine's shut and there's a museum on it, with a garden for a roof. You can pick up a stone with a leaf in and look at it, and then you've got to put it back. I've seen people walk away, stop, and go and say goodbye to it",
+          "top_m": 43.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Joggins,_Nova_Scotia (coal from 1686 to 1958; the large mines from 1847; the Fossil Centre)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1285",
+            "Builder's estimates: the building's height and look; the windmill; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cape-race-lighthouse",
+      "outside_city": true,
+      "rank": 2033,
+      "group": "cape-race-lighthouse",
+      "name": "Cape Race Lighthouse, Mistaken Point",
+      "category": "Engineering landmarks",
+      "anchor": [
+        46.658811,
+        -53.073778
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1856,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cape-race-lighthouse",
+            "phase": "iron"
+          },
+          "caption": "sailors keep thinking this is the next bit of land along, and turning left, and there isn't a left. So they've put a light on it. It's not very bright. Ships come up close to check",
+          "top_m": 38.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cape_Race_Lighthouse (the light of 1856; the concrete tower of 1907, 29 m high, and its lens; the Myrick family)",
+            "Builder's estimates: the first tower's height and stripes; the house"
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cape-race-lighthouse",
+            "phase": "wireless"
+          },
+          "caption": "it's a new one with a lens as big as a bedroom. There's a hut next door with a man in headphones. One night in April he heard a big ship say it was sinking. He was the closest ear there was, and he stayed up all night",
+          "top_m": 50.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cape_Race_Lighthouse (the light of 1856; the concrete tower of 1907, 29 m high, and its lens; the Myrick family)",
+            "https://en.wikipedia.org/wiki/Cape_Race (the wireless station of 1904, the Titanic's calls in April 1912, and the new hut of 2012)",
+            "Builder's estimates: the mast and the hut's look"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cape-race-lighthouse",
+            "phase": "now"
+          },
+          "caption": "the same family looked after this light for a hundred years. Along the cliff there's some animals like ferns, lying on a flat rock, from before anything had a mouth. So nobody mentioned it",
+          "top_m": 50.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cape_Race_Lighthouse (the light of 1856; the concrete tower of 1907, 29 m high, and its lens; the Myrick family)",
+            "https://en.wikipedia.org/wiki/Cape_Race (the wireless station of 1904, the Titanic's calls in April 1912, and the new hut of 2012)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1497",
+            "Builder's estimates: the second house and the whale"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vaureal-falls",
+      "outside_city": true,
+      "rank": 2034,
+      "group": "vaureal-falls",
+      "name": "Vauréal Falls, Anticosti",
+      "category": "Natural landmarks",
+      "anchor": [
+        49.56043,
+        -62.69316
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          372,
+          332
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "vaureal-falls",
+            "phase": "quiet"
+          },
+          "caption": "the river's walking along through the trees, thinking about something else, and then there isn't any floor. The walls are all pages. It's a book about shells, and it's seventy-six metres thick",
+          "top_m": 91.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anticosti_National_Park (the falls, 76 m; the canyon, over 90 m deep)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the bowl's and the canyon's shape; the year"
+          ]
+        },
+        {
+          "from": 1896,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vaureal-falls",
+            "phase": "deer"
+          },
+          "caption": "a man who makes chocolate has bought the whole island, and he's sent it two hundred and twenty deer. The deer looked round. There aren't any wolves. They couldn't believe it. They still can't",
+          "top_m": 91.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anticosti_Island (Henri Menier in 1895, and his 220 deer)",
+            "Builder's estimates: that deer came as far as this so early"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vaureal-falls",
+            "phase": "walk"
+          },
+          "caption": "there's a hundred thousand deer now. They've eaten everything they can reach, and they're looking at the rest. You can walk up the river to the bottom of the falls, and one'll come with you in case you've got a sandwich",
+          "top_m": 91.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anticosti_National_Park (the falls, 76 m; the canyon, over 90 m deep)",
+            "https://en.wikipedia.org/wiki/Anticosti_Island (Henri Menier in 1895, and his 220 deer)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1686",
+            "Builder's estimates: the lookout and the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riversleigh-bluff",
+      "outside_city": true,
+      "rank": 2035,
+      "group": "riversleigh-bluff",
+      "name": "The Bluff, Riversleigh",
+      "category": "Natural landmarks",
+      "anchor": [
+        -18.999672,
+        138.691331
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          262,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "riversleigh-bluff",
+            "phase": "quiet"
+          },
+          "caption": "it's a grey lump, and it's boiling, and there's grass that stabs you. It used to be a jungle. There's a lion in there with a pouch, and a duck as big as a horse. You'd never know",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Riversleigh_World_Heritage_Area (the fossils of mammals in the limestone)",
+            "Builder's estimates: the bluff's shape; the year"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "riversleigh-bluff",
+            "phase": "sacks"
+          },
+          "caption": "they put a bit of the rock in a bath of vinegar and wait, and after a few weeks there's a jaw. Then they've got to work out whose. They've run out of names, so one's just called Thingodonta",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Riversleigh_World_Heritage_Area (the fossils of mammals in the limestone)",
+            "Builder's estimates: the tents and sacks; the year; the vinegar bath and the name are well known, but the page doesn't say them"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "riversleigh-bluff",
+            "phase": "path"
+          },
+          "caption": "there's a path up it now, and a sign telling you what you'd have been eaten by. Everybody reads it, looks behind them, and goes and stands nearer to the others",
+          "top_m": 25.8,
+          "sources": [
+            "https://parks.qld.gov.au/parks/boodjamulla-riversleigh/attractions/riversleigh-d-site-visitor-area (the place, the path to the top of the bluff and the signs)",
+            "https://en.wikipedia.org/wiki/Riversleigh_World_Heritage_Area (the fossils of mammals in the limestone)",
+            "https://whc.unesco.org/en/list/698",
+            "Builder's estimates: the steps and the sign's place; the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mungo-woolshed",
+      "outside_city": true,
+      "rank": 2036,
+      "group": "mungo-woolshed",
+      "name": "Mungo Woolshed, Willandra Lakes",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -33.72158,
+        143.02474
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          342,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mungo-woolshed",
+            "phase": "wind"
+          },
+          "caption": "it's a lake with no water in it, and it's been like that for longer than anybody's had words. The far side's a long white hill. Some people have lived here the whole time. They remember where the water was",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lake_Mungo (the lunette, up to 40 m high and 33 km long; the lake that dried up)",
+            "Builder's estimates: the hill's shape, and how near it is: it's moved here from the other side of the lake; the year"
+          ]
+        },
+        {
+          "from": 1869,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mungo-woolshed",
+            "phase": "shears"
+          },
+          "caption": "fifty thousand sheep go in at this end with coats on and come out at that end without. Eighteen men do it by hand. The sheep that are done stand about and don't look at each other",
+          "top_m": 17.6,
+          "sources": [
+            "https://www.nationalparks.nsw.gov.au/things-to-do/historic-buildings-places/mungo-woolshed-attraction (1869; logs of cypress pine dropped between posts; 18 men and 50,000 sheep)",
+            "Builder's estimates: the shed's height; the yards; the bales"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mungo-woolshed",
+            "phase": "park"
+          },
+          "caption": "the sheep have gone home and the shed's still here. It still smells of them. An emu walks through every morning, in one door and out the other, as if it's checking the locks",
+          "top_m": 17.6,
+          "sources": [
+            "https://www.nationalparks.nsw.gov.au/things-to-do/historic-buildings-places/mungo-woolshed-attraction (1869; logs of cypress pine dropped between posts; 18 men and 50,000 sheep)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/167",
+            "Builder's estimates: the emus; the year of the park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maotianshan-dig",
+      "outside_city": true,
+      "rank": 2037,
+      "group": "maotianshan-dig",
+      "name": "Maotianshan, Chengjiang",
+      "category": "Natural landmarks",
+      "anchor": [
+        24.65917,
+        102.96647
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "maotianshan-dig",
+            "phase": "quiet"
+          },
+          "caption": "the hill's made of yellow paper. If you pull off a sheet there's another sheet, and I've got a feeling that there's something drawn on one of them",
+          "top_m": 42.3,
+          "sources": [
+            "https://en.people.cn/n3/2025/0723/c90000-20343994.html (Hou Xianguang on 1 July 1984, and Naraoia; 518 million years)",
+            "Builder's estimates: the hill's shape and the bank; the year"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maotianshan-dig",
+            "phase": "dig"
+          },
+          "caption": "he hit a stone on a Sunday, and it opened, and there was somebody in it with all their legs on. It still looked wet! It's five hundred and eighteen million years old. He didn't sleep. I wouldn't have either",
+          "top_m": 42.3,
+          "sources": [
+            "https://en.people.cn/n3/2025/0723/c90000-20343994.html (Hou Xianguang on 1 July 1984, and Naraoia; 518 million years)",
+            "Builder's estimates: the heap of slabs; where the two people stand"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maotianshan-dig",
+            "phase": "hall"
+          },
+          "caption": "they've built a roof over the spot where he hit it, so that it doesn't get rained on after all that. There's a big one of what he found outside. It looks like a button that's going somewhere",
+          "top_m": 42.3,
+          "sources": [
+            "https://en.people.cn/n3/2025/0723/c90000-20343994.html (Hou Xianguang on 1 July 1984, and Naraoia; 518 million years)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/1388",
+            "Builder's estimates: the hall's shape; the big stone animal; its year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venterskroon",
+      "outside_city": true,
+      "rank": 2038,
+      "group": "venterskroon",
+      "name": "Venterskroon, Vredefort Dome",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -26.88775,
+        27.26816
+      ],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [
+          302,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "venterskroon",
+            "phase": "quiet"
+          },
+          "caption": "a rock as big as a town fell out of the sky here, two thousand million years ago. It's all right now. The hills go round in a ring, and they've been standing back ever since to see if it'll do it again",
+          "top_m": 30.6,
+          "sources": [
+            "https://southafrica.co.za/history-venterskroon.html (the gold of 1887; the hotel, the school and the jail; quiet by 1911; the information centre)",
+            "https://whc.unesco.org/en/list/1162",
+            "Builder's estimates: the hills' shape here; the year"
+          ]
+        },
+        {
+          "from": 1887,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "venterskroon",
+            "phase": "gold"
+          },
+          "caption": "somebody's found gold, so there's a hotel, a school, a post office and a jail, all in about a week. There's a bit of gold. There's more jail",
+          "top_m": 30.6,
+          "sources": [
+            "https://southafrica.co.za/history-venterskroon.html (the gold of 1887; the hotel, the school and the jail; quiet by 1911; the information centre)",
+            "Builder's estimates: the hotel's and the jail's look and places; the tents and the wagon"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "venterskroon",
+            "phase": "now"
+          },
+          "caption": "there wasn't enough gold, so they put their hats on and went. The hotel's still here. Now people come and ask it about the rock from space, and it does its best",
+          "top_m": 30.6,
+          "sources": [
+            "https://southafrica.co.za/history-venterskroon.html (the gold of 1887; the hotel, the school and the jail; quiet by 1911; the information centre)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the trees and the sign"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "makhonjwa-cableway",
+      "outside_city": true,
+      "rank": 2039,
+      "group": "makhonjwa-cableway",
+      "name": "The Cableway, Makhonjwa Mountains",
+      "category": "Engineering landmarks",
+      "anchor": [
+        -25.872,
+        31.093
+      ],
+      "yaw_deg": 337,
+      "footprint": {
+        "rect": [
+          462,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "makhonjwa-cableway",
+            "phase": "quiet"
+          },
+          "caption": "these are some of the oldest hills there are. When they were new there was nobody to show them to. There was only slime, and it was very proud",
+          "top_m": 58.4,
+          "sources": [
+            "https://whc.unesco.org/en/list/1575",
+            "Builder's estimates: the hills' shape here; the year"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "makhonjwa-cableway",
+            "phase": "going"
+          },
+          "caption": "buckets go over the mountains all day with nobody in them. The full ones go down, and that pulls the empty ones up, so nobody has to do anything. What's in them makes people ill, but no one's saying so yet",
+          "top_m": 80.9,
+          "sources": [
+            "https://www.citizen.co.za/lowvelder/news-headlines/2016/09/24/more-information-on-the-history-of-bulembu-ropeway/ (built by Bleichert from 1936 to 1939, from the Havelock mine to Barberton)",
+            "https://en.wikipedia.org/wiki/Havelock_Asbestos_Mine (the mine from 1939 to 2001)",
+            "Builder's estimates: the pylons' places, number and shape; the buckets"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "makhonjwa-cableway",
+            "phase": "stopped"
+          },
+          "caption": "they've shut the mine and stopped the rope. Some of the buckets were halfway over a valley at the time. They're still out there. When it's windy they have a little go",
+          "top_m": 80.9,
+          "sources": [
+            "https://www.citizen.co.za/lowvelder/news-headlines/2016/09/24/more-information-on-the-history-of-bulembu-ropeway/ (built by Bleichert from 1936 to 1939, from the Havelock mine to Barberton)",
+            "https://en.wikipedia.org/wiki/Havelock_Asbestos_Mine (the mine from 1939 to 2001)",
+            "Builder's estimates: how many buckets were left, and that the rope still hangs here"
+          ]
+        }
+      ]
     }
   ]
 }

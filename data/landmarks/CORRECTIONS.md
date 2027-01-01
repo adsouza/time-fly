@@ -2383,6 +2383,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The ship's upper works, which way she leans, the holes and the plates that are left are guesses. So is the year 1960, between her breaking in two and the last pictures of her as a ship.
 
+### Dinosaur Provincial Park (rank 2030)
+
+* Where each hill and the skeleton lie, the barge's look and that it stopped at this place are guesses. John Ware's cabin is moved here from beside the visitor centre.
+
+### The Cliff, Miguasha (rank 2031)
+
+* The cliff's height and shape are guesses, and so are Gesner's boat and landing, the museum's height and look, the stairs and the metal fish. The museum's place is real.
+
+### The Fossil Cliffs, Joggins (rank 2032)
+
+* Where each stone tree stands and the cliff's height are guesses. So are the pit's shed, wheel and wharf and their year (1890), and the Centre's look. The Centre's place is real.
+
+### Cape Race Lighthouse, Mistaken Point (rank 2033)
+
+* The light stands beside the Mistaken Point reserve, not in it; the fossils themselves aren't drawn. The first tower's height and stripes, the houses, the mast and the wireless hut's look are guesses.
+
+### Vauréal Falls, Anticosti (rank 2034)
+
+* The fall's place, height and bearing are real. The bowl and the canyon are shaped by eye, and the canyon is cut short. That Menier's deer had come as far as this by 1900 is a guess, and so is the lookout's year (2001).
+
+### The Bluff, Riversleigh (rank 2035)
+
+* The bluff's shape, the tents, the sacks and the steps are guesses, and so are the years 1983 and 1994.
+
+### Mungo Woolshed, Willandra Lakes (rank 2036)
+
+* The Walls of China are moved here from the other side of the dry lake. The burials and footprints of the Willandra Lakes aren't drawn or named. The shed's height, the yards, the bales and the emus are guesses.
+
+### Maotianshan, Chengjiang (rank 2037)
+
+* The place is real. The bank's shape, the heap of slabs, the hall's shape and the big stone animal are guesses. The year of the hall (2012) is the year of the listing.
+
+### Venterskroon, Vredefort Dome (rank 2038)
+
+* The hotel's outline and place are from the map. Its look, the jail's place, the tents and the wagon are guesses. The hills are nearer than they are.
+
+### The Cableway, Makhonjwa Mountains (rank 2039)
+
+* The rope's bearing is real. The pylons' places, number and shape, the hills here and the buckets left hanging are guesses.
+
 ### Safranbolu (rank 1583)
 
 * The houses round the mosque are typical ones in guessed places, not the real houses.

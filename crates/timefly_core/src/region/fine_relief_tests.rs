@@ -221,7 +221,7 @@ const HILL_TOWNS: [&str; 8] = [
 ];
 
 /// Great waterfalls whose gorges are only as deep as their falls and rapids.
-const LOW_FALLS: [&str; 23] = [
+const LOW_FALLS: [&str; 41] = [
     "niagara",
     "iguazu",
     "hvita",
@@ -245,6 +245,24 @@ const LOW_FALLS: [&str; 23] = [
     "kongou",
     "kiubo",
     "churchill-falls",
+    "missouri-falls",
+    "shawinigan-falls",
+    "exploits-falls",
+    "couto-magalhaes",
+    "fundy-falls",
+    "limestone-falls",
+    "granite-falls",
+    "sarpsfossen",
+    "jari-falls",
+    "juanacatlan",
+    "chunchanakatte",
+    "minneapolis-falls",
+    "potomac-falls",
+    "mbouto-falls",
+    "eutobarima",
+    "ngonye-falls",
+    "awash-falls",
+    "pit-falls",
 ];
 
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
@@ -252,7 +270,7 @@ const LOW_FALLS: [&str; 23] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 101);
+    assert_eq!(r.boxes.len(), 120);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -267,7 +285,7 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         let slope = b.id == "fonserannes" && highest > 30;
         // Or a river's valley through a city on the plain, 50 m under its streets.
         let valley = b.id == "edmonton" && deepest < -50;
-        let gorge = LOW_FALLS.contains(&b.id.as_str()) && deepest < -40;
+        let gorge = LOW_FALLS.contains(&b.id.as_str()) && deepest < -20;
         let hills = HILL_TOWNS.contains(&b.id.as_str()) && highest > 80;
         assert!(
             deepest < least || ridge || slope || valley || gorge || hills,

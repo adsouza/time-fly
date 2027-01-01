@@ -219,6 +219,8 @@ BOXES = [
     ("churchill-falls", "Churchill Falls and Bowdoin Canyon", 53.36, -64.50, 53.70, -63.60,
      _lane(4000, 7000, [(53.650, -64.372), (53.594, -64.308), (53.550, -64.281), (53.523, -64.172),
                         (53.507, -63.940), (53.478, -63.760), (53.406, -63.601)])),
+    # Two falls of listed.json 8 km apart: boxes that overlap would show a step where one ends.
+    ("missouri-falls", "Great Falls of the Missouri and Rainbow Falls", 47.43, -111.35, 47.67, -110.97, None),
 ]
 
 
@@ -235,7 +237,9 @@ def _falls_boxes():
         else:
             leap = max(row["leaps"], key=lambda leap: leap["drop"])
             brink = leap["lat"], leap["lon"]
-        if any(math.dist(brink, b) < 0.06 for b in brinks) or any(b[0] == row["id"] for b in BOXES):
+        shared = any(s + 0.06 < brink[0] < n - 0.06 and w + 0.06 < brink[1] < e - 0.06
+                     for _, _, s, w, n, e, _ in BOXES)
+        if any(math.dist(brink, b) < 0.06 for b in brinks) or shared:
             continue  # another's box holds it, or one of its own above
         brinks.append(brink)
         lat, lon = round(brink[0], 2), round(brink[1], 2)
