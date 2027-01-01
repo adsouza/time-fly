@@ -1760,6 +1760,12 @@ masts of Grimeton, the farm of Erik-Anders, Birka and the fort of Eketorp. The m
 The models are in
 [`world/svea/`](../../crates/timefly_landmarks_frangistan/src/world/svea/mod.rs).
 
+**In Norway, Finland and Iceland (ranks 1880 to 1891)** is the eighty-seventh group: Bryggen in Bergen, the stave
+church of Urnes, Røros, the power station of Vemork, the rock art of Alta, the eider houses of Vega, the Church of the
+Holy Cross in Rauma, Petäjävesi's old church, Verla, Sammallahdenmäki, the sanatorium of Paimio and Þingvellir. The
+models are in
+[`world/norden/`](../../crates/timefly_landmarks_frangistan/src/world/norden/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

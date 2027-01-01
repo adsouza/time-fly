@@ -239233,6 +239233,829 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bryggen",
+      "outside_city": true,
+      "rank": 1880,
+      "group": "bryggen",
+      "name": "Bryggen, Bergen",
+      "category": "streets, squares & districts",
+      "anchor": [
+        60.397449,
+        5.323008
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          98,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bryggen",
+            "phase": "kontor"
+          },
+          "caption": "it's all German merchants and dried cod. They weren't allowed a fire in the houses, or a wife. The fire was so that it wouldn't burn down",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bryggen (the Kontor of about 1350; the fire of 1702 and the houses put up after it; the Kontor's end in 1754; the fire of 1955)",
+            "https://snl.no/Bryggen_i_Bergen (rows of three floors with their gables to the wharf; about 1900 the south half gave way to brick)",
+            "Builder's estimates: the year; the heights; the cranes; that there were two floors then; where each row is"
+          ]
+        },
+        {
+          "from": 1702,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bryggen",
+            "phase": "rows"
+          },
+          "caption": "it burned down. They built it again just the same, only with a bit of paint",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bryggen (the Kontor of about 1350; the fire of 1702 and the houses put up after it; the Kontor's end in 1754; the fire of 1955)",
+            "https://snl.no/Bryggen_i_Bergen (rows of three floors with their gables to the wharf; about 1900 the south half gave way to brick)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colours; the heights; how many rows"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bryggen",
+            "phase": "burnt"
+          },
+          "caption": "half of it burned again, so they dug in the hole for thirteen years. There were letters on sticks. One says that Gyda wants him to come home",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bryggen (the Kontor of about 1350; the fire of 1702 and the houses put up after it; the Kontor's end in 1754; the fire of 1955)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which rows burned; how the dig looked"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bryggen",
+            "phase": "now"
+          },
+          "caption": "new ones at the end, made to look old, and a museum where the hole was. It leans, all of it, and it's fine",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bryggen (the Kontor of about 1350; the fire of 1702 and the houses put up after it; the Kontor's end in 1754; the fire of 1955)",
+            "https://whc.unesco.org/en/list/59",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of it; the colours; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "urnes-stave-church",
+      "outside_city": true,
+      "rank": 1881,
+      "group": "urnes-stave-church",
+      "name": "Urnes Stave Church",
+      "category": "Religious buildings",
+      "anchor": [
+        61.298115,
+        7.322609
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          60,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1132,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "urnes-stave-church",
+            "phase": "new"
+          },
+          "caption": "it's the third church here, and they kept the door from the last one. There's a big animal on it biting a snake, and the snake's biting back",
+          "top_m": 12.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Urnes_Stave_Church (the third church here, about 1132; sixteen posts round a raised middle; the choir made longer in the 17th century; the north door from the church before; a museum's since 1881)",
+            "Builder's estimates: the heights; the choir's first length; the porch; the pattern on the door"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "urnes-stave-church",
+            "phase": "now"
+          },
+          "caption": "somebody made holes in it for windows, because they wanted to see. It's the oldest one still standing up",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Urnes_Stave_Church (the third church here, about 1132; sixteen posts round a raised middle; the choir made longer in the 17th century; the north door from the church before; a museum's since 1881)",
+            "https://whc.unesco.org/en/list/58",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the pattern on the door; the wall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roros-church",
+      "outside_city": true,
+      "rank": 1882,
+      "group": "roros-church",
+      "name": "Røros",
+      "category": "Religious buildings",
+      "anchor": [
+        62.577371,
+        11.387785
+      ],
+      "yaw_deg": 128,
+      "footprint": {
+        "rect": [
+          94,
+          142
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1651,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "roros-church",
+            "phase": "wood"
+          },
+          "caption": "a wooden church, for people who dig up copper. It gets to fifty below here and they still had to go",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Røros_Church (a wooden church of 1651, pulled down in 1779; the stone one with eight sides, opened on 15 August 1784; 1,600 seats)",
+            "Builder's estimates: everything about how it looked; the small houses; the slag heaps"
+          ]
+        },
+        {
+          "from": 1784,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "roros-church",
+            "phase": "stone"
+          },
+          "caption": "sixteen hundred seats, and the works' own sign on the tower, in case God wondered who'd paid",
+          "top_m": 37.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Røros_Church (a wooden church of 1651, pulled down in 1779; the stone one with eight sides, opened on 15 August 1784; 1,600 seats)",
+            "https://ancient-history-sites.com/sites/rros-church/ (white walls with dark corners; the works' sign on three sides of the tower)",
+            "https://whc.unesco.org/en/list/55",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows; the small houses, which stand for the whole town; where the slag heaps are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vemork",
+      "outside_city": true,
+      "rank": 1883,
+      "group": "vemork",
+      "name": "Vemork, Rjukan",
+      "category": "Industry",
+      "anchor": [
+        59.871123,
+        8.491346
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          166,
+          330
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vemork",
+            "phase": "new"
+          },
+          "caption": "the biggest one in the world. The river goes in at the top and light comes out at the bottom",
+          "top_m": 44.0,
+          "sources": [
+            "https://snl.no/Vemork_kraftverk (the hall of 1911, about 110 by 21.5 by 14 m; ten pipes and then an eleventh; a drop of about 300 m)",
+            "Builder's estimates: the heights; the middle part; the hill, which is made up and far too low; the slope of the pipes"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vemork",
+            "phase": "plant"
+          },
+          "caption": "there's a new building in front that makes special water. In 1943 nine people climbed up the cliff at night, blew it up, and went home on skis",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vemork (the hydrogen plant of 1929 in front; the raid of 27 February 1943; stopped in 1971 and pulled down in 1977; a museum since 1988)",
+            "https://snl.no/Vemork_kraftverk (the hall of 1911, about 110 by 21.5 by 14 m; ten pipes and then an eleventh; a drop of about 300 m)",
+            "Builder's estimates: the plant's height and windows; the hill and the pipes"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vemork",
+            "phase": "now"
+          },
+          "caption": "they pulled the front building down, and it's a museum. The cellar was still under there with the bits in it",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vemork (the hydrogen plant of 1929 in front; the raid of 27 February 1943; stopped in 1971 and pulled down in 1977; a museum since 1988)",
+            "https://snl.no/Vemork_kraftverk (the hall of 1911, about 110 by 21.5 by 14 m; ten pipes and then an eleventh; a drop of about 300 m)",
+            "https://whc.unesco.org/en/list/1486",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the house over the cellar; the hill and the pipes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alta-rock-art",
+      "outside_city": true,
+      "rank": 1884,
+      "group": "alta-rock-art",
+      "name": "Rock Art of Alta",
+      "category": "rock art",
+      "anchor": [
+        69.946945,
+        23.187771
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          112,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "alta-rock-art",
+            "phase": "shore"
+          },
+          "caption": "they cut pictures in the rock where the sea stops. Boats, bears, and a very large number of reindeer",
+          "top_m": 5.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_carvings_at_Alta (cut from about 5200 to 500 BCE at what was then the shore; found in 1973; wooden walks from the late 1980s; a museum since 1991)",
+            "Builder's estimates: the rocks' shapes; which pictures are where; the boat and the tents"
+          ]
+        },
+        {
+          "from": -500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alta-rock-art",
+            "phase": "left"
+          },
+          "caption": "the land went up, so the sea went away, and moss grew over everything. Nobody knew for two and a half thousand years",
+          "top_m": 5.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_carvings_at_Alta (cut from about 5200 to 500 BCE at what was then the shore; found in 1973; wooden walks from the late 1980s; a museum since 1991)",
+            "Builder's estimates: the rocks' shapes; the birches"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alta-rock-art",
+            "phase": "now"
+          },
+          "caption": "somebody found them in 1973 and painted some of them red, so you could see. Now they're taking the red off again",
+          "top_m": 5.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_carvings_at_Alta (cut from about 5200 to 500 BCE at what was then the shore; found in 1973; wooden walks from the late 1980s; a museum since 1991)",
+            "https://whc.unesco.org/en/list/352",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rocks' shapes; which pictures are where; where the walk goes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vega-eider-houses",
+      "outside_city": true,
+      "rank": 1885,
+      "group": "vega-eider-houses",
+      "name": "Nes, Vega",
+      "category": "Historic buildings",
+      "anchor": [
+        65.70688,
+        11.9345
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          96,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 960,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vega-eider-houses",
+            "phase": "farm"
+          },
+          "caption": "they build houses for wild ducks. The duck gets out of the wind, and you get what's left in the nest, which is the best pillow there is",
+          "top_m": 4.5,
+          "sources": [
+            "https://www.riksantikvaren.no/en/?p=37124 (the islands of Vega; eider ducks kept since the end of the 9th century; houses for them with fresh dry seaweed every year)",
+            "Builder's estimates: the year; everything about how it looked; that there was a farm just here"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vega-eider-houses",
+            "phase": "village"
+          },
+          "caption": "you have to keep very quiet from April to June and you can't have a dog. The ducks come back to the same house",
+          "top_m": 9.3,
+          "sources": [
+            "https://www.riksantikvaren.no/en/?p=37124 (the islands of Vega; eider ducks kept since the end of the 9th century; houses for them with fresh dry seaweed every year)",
+            "https://whc.unesco.org/en/list/1143",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the colours; the duck houses, which were mostly on smaller islands; where each house is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rauma-holy-cross",
+      "outside_city": true,
+      "rank": 1886,
+      "group": "rauma-holy-cross",
+      "name": "Church of the Holy Cross, Rauma",
+      "category": "Religious buildings",
+      "anchor": [
+        61.129626,
+        21.512284
+      ],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [
+          86,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1520,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rauma-holy-cross",
+            "phase": "friars"
+          },
+          "caption": "the friars had eighteen years in it and then the king said no more friars. It was empty for a hundred",
+          "top_m": 20.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Holy_Cross,_Rauma (the friars' church of 1515 to 1520; shut in 1538 and used again from 1640; the tower of 1816 from the stones of Holy Trinity, with a white top for ships)",
+            "Builder's estimates: the friars' rooms; the heights; the gables' patterns"
+          ]
+        },
+        {
+          "from": 1816,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rauma-holy-cross",
+            "phase": "tower"
+          },
+          "caption": "the other church fell to bits, so they made this one a tower out of it. It's white on top so that ships don't hit Finland",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Holy_Cross,_Rauma (the friars' church of 1515 to 1520; shut in 1538 and used again from 1640; the tower of 1816 from the stones of Holy Trinity, with a white top for ships)",
+            "https://whc.unesco.org/en/list/582",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the gables' patterns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "petajavesi-old-church",
+      "outside_city": true,
+      "rank": 1887,
+      "group": "petajavesi-old-church",
+      "name": "Petäjävesi Old Church",
+      "category": "Religious buildings",
+      "anchor": [
+        62.25007,
+        25.18364
+      ],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [
+          70,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1765,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "petajavesi-old-church",
+            "phase": "new"
+          },
+          "caption": "they asked if they could build a church, and nobody answered, so they built a different one. One man thought it up, out of his head",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Petäjävesi_Old_Church (Jaakko Leppänen, 1763 to 1765; the bell tower of 1821 by his grandson Erkki; bigger windows then; left in 1879)",
+            "https://ancient-history-sites.com/sites/petajavesi-old-church/ (arms of about 17 by 7 m; the passage to the bell tower at the west end; the vestry moved from north to east in 1821; shingles)",
+            "Builder's estimates: the heights; the windows; where the vestry's walls were"
+          ]
+        },
+        {
+          "from": 1821,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "petajavesi-old-church",
+            "phase": "bells"
+          },
+          "caption": "his grandson put the bells on, and gave it bigger windows. Then they built another church and forgot about this one, so it's all still here",
+          "top_m": 19.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Petäjävesi_Old_Church (Jaakko Leppänen, 1763 to 1765; the bell tower of 1821 by his grandson Erkki; bigger windows then; left in 1879)",
+            "https://ancient-history-sites.com/sites/petajavesi-old-church/ (arms of about 17 by 7 m; the passage to the bell tower at the west end; the vestry moved from north to east in 1821; shingles)",
+            "https://whc.unesco.org/en/list/584",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the graves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verla-mill",
+      "outside_city": true,
+      "rank": 1888,
+      "group": "verla-mill",
+      "name": "Verla Mill",
+      "category": "Industry",
+      "anchor": [
+        61.062236,
+        26.640683
+      ],
+      "yaw_deg": 322,
+      "footprint": {
+        "rect": [
+          140,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "verla-mill",
+            "phase": "busy"
+          },
+          "caption": "it squashes trees until they're cardboard. Then somebody hangs up every sheet to dry, by hand, like socks",
+          "top_m": 35.6,
+          "sources": [
+            "https://www.verla.fi/en/history/thestagesofverla (the mill of 1872, burned; the one of 1882; closed in 1964; a museum on 14 May 1972)",
+            "https://ancient-history-sites.com/sites/verla/ (Eduard Dippell's brick, after the fire of 1892; the owner's wooden house and its park)",
+            "Builder's estimates: the year; the heights; the logs; where the river's banks are"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "verla-mill",
+            "phase": "now"
+          },
+          "caption": "the last people who worked here got old at the same time as the machines, so it stopped in 1964. They left it all where it was",
+          "top_m": 27.0,
+          "sources": [
+            "https://www.verla.fi/en/history/thestagesofverla (the mill of 1872, burned; the one of 1882; closed in 1964; a museum on 14 May 1972)",
+            "https://ancient-history-sites.com/sites/verla/ (Eduard Dippell's brick, after the fire of 1892; the owner's wooden house and its park)",
+            "https://whc.unesco.org/en/list/751",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows; where the river's banks are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sammallahdenmaki",
+      "outside_city": true,
+      "rank": 1889,
+      "group": "sammallahdenmaki",
+      "name": "Sammallahdenmäki",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        61.1206,
+        21.7775
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          122,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sammallahdenmaki",
+            "phase": "new"
+          },
+          "caption": "it's a hill with no soil, and they carried up more stones to put on it. Every heap's got somebody under it. The sea was just there",
+          "top_m": 2.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sammallahdenmäki (33 heaps, about 1500 to 500 BCE; the Church Floor of 16 by 19 m; the long heap of Huilu with a wall round it)",
+            "Builder's estimates: the year; where each heap is; that they were all done by then; the heights"
+          ]
+        },
+        {
+          "from": -500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sammallahdenmaki",
+            "phase": "now"
+          },
+          "caption": "thirty-three heaps. One's square and flat, and it's called the Church Floor, but it's much older than church",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sammallahdenmäki (33 heaps, about 1500 to 500 BCE; the Church Floor of 16 by 19 m; the long heap of Huilu with a wall round it)",
+            "https://whc.unesco.org/en/list/579",
+            "Builder's estimates: where each heap is, as ten are drawn; the heights; the pines"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paimio-sanatorium",
+      "outside_city": true,
+      "rank": 1890,
+      "group": "paimio-sanatorium",
+      "name": "Paimio Sanatorium",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        60.464736,
+        22.735363
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          168,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1933,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paimio-sanatorium",
+            "phase": "air"
+          },
+          "caption": "for people who couldn't breathe. You lay on the balcony in a blanket for months, even in the snow. The sinks were made so that they didn't splash, so nobody woke up",
+          "top_m": 34.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paimio_Sanatorium (Alvar Aalto; the competition of 1929; done in 1933; sun balconies on each floor and a deck on top; a general hospital from the 1960s)",
+            "https://alvaraalto.fi/en/information/alvar-aalto-and-unesco-world-heritage/aalto-works-sites/ (thirteen of Aalto's works, Paimio one of them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the windows; the beds' colours; how many bays there are"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paimio-sanatorium",
+            "phase": "glass"
+          },
+          "caption": "somebody found a pill for it. So they put glass on the balconies and made them into rooms",
+          "top_m": 34.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paimio_Sanatorium (Alvar Aalto; the competition of 1929; done in 1933; sun balconies on each floor and a deck on top; a general hospital from the 1960s)",
+            "https://alvaraalto.fi/en/information/alvar-aalto-and-unesco-world-heritage/aalto-works-sites/ (thirteen of Aalto's works, Paimio one of them)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the balconies were closed; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thingvellir",
+      "outside_city": true,
+      "rank": 1891,
+      "group": "thingvellir",
+      "name": "Þingvellir",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        64.25855,
+        -21.123
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          344,
+          394
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thingvellir",
+            "phase": "althing"
+          },
+          "caption": "everybody in Iceland comes for two weeks, to shout. There's one man who knows all the laws, and he says a third of them each summer, from that rock",
+          "top_m": 16.9,
+          "sources": [
+            "https://www.thingvellir.is/en/education/history/assembly-site/ (the Althing from 930 to 1798; the Law Rock; the booths; the church of 1859; the farmhouse of 1930)",
+            "Builder's estimates: the Law Rock's shape, as nobody's sure which rock it was; the booths; the crowd; the cliff's height"
+          ]
+        },
+        {
+          "from": 1798,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thingvellir",
+            "phase": "quiet"
+          },
+          "caption": "that was the last one. It had been going for 868 years and it moved to town",
+          "top_m": 16.9,
+          "sources": [
+            "https://www.thingvellir.is/en/education/history/assembly-site/ (the Althing from 930 to 1798; the Law Rock; the booths; the church of 1859; the farmhouse of 1930)",
+            "Builder's estimates: the booths; the cliff's height; the sheep"
+          ]
+        },
+        {
+          "from": 1859,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thingvellir",
+            "phase": "church"
+          },
+          "caption": "just a church and some humps. The ground gets two millimetres wider every year, as this side's America and that side isn't",
+          "top_m": 16.9,
+          "sources": [
+            "https://www.thingvellir.is/en/education/history/assembly-site/ (the Althing from 930 to 1798; the Law Rock; the booths; the church of 1859; the farmhouse of 1930)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the booths' ruins; the church's tower, which came later; the cliff's height"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thingvellir",
+            "phase": "park"
+          },
+          "caption": "they had a thousandth birthday for it, and built a farmhouse with five pointed ends. In 1944 they came back and stood in the rain and were a country",
+          "top_m": 16.9,
+          "sources": [
+            "https://www.thingvellir.is/en/education/history/assembly-site/ (the Althing from 930 to 1798; the Law Rock; the booths; the church of 1859; the farmhouse of 1930)",
+            "https://whc.unesco.org/en/list/1152",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the farmhouse with all five gables, as two came later; the booths' ruins; the cliff's height"
+          ]
+        }
+      ]
     }
   ]
 }

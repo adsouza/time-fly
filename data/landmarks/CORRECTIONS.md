@@ -3746,6 +3746,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The heights, the roofs, which house stands where, and the years 300, 650, 1170 and 1240 are guesses. The outer wall is drawn low today.
 
+### Bryggen, Bergen (rank 1880)
+
+* Nine rows are drawn, 58 m deep, where some are longer. Their colours, heights and exact plots are guesses, and so are the cranes and which rows burned in 1955. The brick houses of about 1900 at the south end aren't modelled.
+
+### Urnes Stave Church (rank 1881)
+
+* The church stands on its mapped outline. The heights, the choir's first length, the pattern of the carving and the year 1700 are guesses.
+
+### Røros (rank 1882)
+
+* The church stands for the whole mining town. The church of 1651 is a guess. The small houses and the slag heaps are near where they are, but not on their real plots.
+
+### Vemork, Rjukan (rank 1883)
+
+* The hill behind it is made up: it's 37 m high where the real drop is about 300 m, as the game's ground is too coarse for the valley. The slope of the pipes, the heights and the hydrogen plant's windows are guesses. Rjukan's town and the bridge aren't modelled.
+
+### Rock Art of Alta (rank 1884)
+
+* Four rocks stand for all of it, and which pictures are on them is a guess. So are the boat, the tents and the walk's line.
+
+### Nes, Vega (rank 1885)
+
+* Most of the duck houses were on the small islands, not at Nes. Where each house stands, the colours and the years 960 and 1900 are guesses.
+
+### Church of the Holy Cross, Rauma (rank 1886)
+
+* The church stands for all of Old Rauma. The friars' rooms, the heights and the gables' patterns are guesses.
+
+### Petäjävesi Old Church (rank 1887)
+
+* The heights, the windows and the graves are guesses.
+
+### Verla Mill (rank 1888)
+
+* The mill, the drying house, the power house and the owner's house stand near their mapped places. The heights, the river's banks and the year 1893 are guesses.
+
+### Sammallahdenmäki (rank 1889)
+
+* Ten of the 33 heaps are drawn. The Church Floor's size is right; where each heap is, the heights and the years are guesses.
+
+### Paimio Sanatorium (rank 1890)
+
+* It stands for all thirteen of Aalto's works on the list. The heights, the number of bays, the beds' colours and the year the balconies were closed are guesses. The surgery wing of the 1950s isn't modelled.
+
+### Þingvellir (rank 1891)
+
+* Nobody's sure which rock was the Law Rock; it's drawn where the flag is today. The booths, the crowd and the cliff's height are guesses. The church has its later tower from the start, and the farmhouse all five of its gables.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

@@ -981,6 +981,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1877 | Erik-Anders, Hälsingland, 61.272457, 16.993265 | At 1857 and 1900 a tall yellow wooden house among log barns. From 1929 everything is red, with one very big barn. |
 | 1878 | Birka, 59.334117, 17.544643 | At 750 a crowded town of reed roofs with ships beside it and a fort on the hill. At 1026 only green humps. From 1857 a stone cross on the hill. |
 | 1879 | Eketorp, 56.295547, 16.48607 | At 640 a round stone wall full of small houses. At 1200 two walls. At 1350 to 1974 a ring of fallen stones with sheep in it. From 1991 the wall stands again, with some of the houses. |
+| 1880 | Bryggen, Bergen, 60.397449, 5.323008 | At 1450 to 1655 nine rows of dark wooden houses with cranes and heaps of dried fish in front. From 1728 painted gables, red, white and yellow. At 1974 a hole with diggers in it where four of them were. From 1991 all nine again. |
+| 1881 | Urnes Stave Church, 61.298115, 7.322609 | From 1200 a small dark church of upright planks with a second roof on top of the first, and a carved door on its north side. From 1728 a longer choir, two windows and a little bell tower. |
+| 1882 | Røros, 62.577371, 11.387785 | At 1655 to 1776 a dark wooden church with a spire. From 1820 a big white one with eight sides, among log houses with grass on top and black heaps. |
+| 1883 | Vemork, Rjukan, 59.871123, 8.491346 | From 1929 a long stone hall with eleven pipes coming down the hill behind it, and a tall pale block in front. From 1991 the block's gone and there's a low house on its floor. |
+| 1884 | Rock Art of Alta, 69.946945, 23.187771 | Before 500 BCE people by smooth sloping rocks with pale pictures, a boat and two tents. From 500 BCE only rocks and birches. From 1991 red pictures and a wooden walk. |
+| 1885 | Nes, Vega, 65.70688, 11.9345 | At 960 to 1857 turf houses and seven small stone boxes. From 1900 painted houses, boathouses on posts, and fourteen stone boxes with a duck in each. |
+| 1886 | Church of the Holy Cross, Rauma, 61.129626, 21.512284 | At 1526 a grey stone church with brick gables and wooden rooms beside it. From 1820 a tower with a white top. |
+| 1887 | Petäjävesi Old Church, 62.25007, 25.18364 | At 1776 a cross of logs with steep roofs. From 1857 a bell tower on its west end. |
+| 1888 | Verla Mill, 61.062236, 26.640683 | At 1900 to 1950 a red brick mill with stepped gables by a river, with smoke and logs. From 1974 no smoke and no logs. |
+| 1889 | Sammallahdenmäki, 61.1206, 21.7775 | Before 500 BCE pale heaps of stones with people carrying more. From 500 BCE grey heaps among pines, one of them square and flat. |
+| 1890 | Paimio Sanatorium, 60.464736, 22.735363 | At 1950 a long white block with a wing of open balconies and beds on them. From 1974 the balconies have glass. |
+| 1891 | Þingvellir, 64.25855, -21.123 | At 960 to 1776 a crowd below a black cliff, with a man on a green mound and cloth roofs on the booths. At 1820 sheep. From 1900 a small white church. From 1950 a farmhouse with five gables and a flag. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |
