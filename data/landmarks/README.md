@@ -1624,6 +1624,24 @@ of Lake Bogoria, Koumbala in Manovo-Gounda St Floris, the pool of Bali in Pendja
 Simenti in Niokolo-Koba and the pelican island of Djoudj. All ten are in one module. The models are in
 [`world/grassland/`](../../crates/timefly_landmarks_africa/src/world/grassland/mod.rs).
 
+**Forests of the Congo and Guinea (ranks 2271 to 2282)** is the sixty-fourth group: The bonobos of Salonga, the okapis
+of Epulu, the elephant school of Gangala-na-Bodio in Garamba, Casimir's bamboo in Kahuzi-Biega, a gorillas' clearing
+in Odzala, Bouamir rock in Dja, Dzanga Bai in the Sangha forest, Mont Brazza in Lopé, the camp beside Kongou Falls in
+Ivindo, the nut-cracking chimpanzees of Taï, Mount Nimba and Tiwai Island. All twelve are in one module. The models
+are in [`world/congo/`](../../crates/timefly_landmarks_africa/src/world/congo/mod.rs).
+
+**Southern and eastern African wilds (ranks 2283 to 2290)** is the sixty-fifth group: The delta of the Okavango,
+Boswell's tree at Mana Pools, the fish traps of Kosi Bay, Otter Point at Cape Maclear, Chambe on Mount Mulanje, the
+gorillas of Bwindi, the canopy walk of Nyungwe and the golden bamboo lemurs of Ranomafana. All eight are in one
+module. The models are in
+[`world/bushveld/`](../../crates/timefly_landmarks_africa/src/world/bushveld/mod.rs).
+
+**Reefs and islands of the west (ranks 2291 to 2302)** is the sixty-sixth group: Half Moon Caye and its lighthouse,
+the Maya canal at Sian Ka'an, Flamingo in the Everglades, the albatrosses of Midway, the terns of Isla Rasa, the
+whales of San Ignacio, the volcano Bárcena on San Benedicto, Darwin's Arch, Wafer Bay on Cocos Island, Malpelo, the
+prison of Coiba and the peak of Fernando de Noronha. All twelve are in one module. The models are in
+[`world/corals/`](../../crates/timefly_landmarks_americas/src/world/corals/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

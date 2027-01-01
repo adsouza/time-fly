@@ -1038,6 +1038,38 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2268 | The Research Station, Comoé, 8.76969, -3.78944 | Tall termite towers at every stop. At 1991 tents. At 2026 white houses and a water tower. |
 | 2269 | Simenti, Niokolo-Koba, 13.02636, -13.29349 | A river bend with hippos at every stop. At 1929 and 1950 tents. From 1974 a hotel and round huts. |
 | 2270 | The Pelican Island, Djoudj, 16.4178, -16.27 | A small island full of white birds in a channel at every stop. From 1974 a boat. From 1991 a raised edge. |
+| 2271 | The Bonobos, Salonga, -2.78357, 20.34929 | Tall forest trees with nests and small dark apes at every stop. At 2026 tents and people looking up. |
+| 2272 | The Okapis, Epulu, 1.40263, 28.57718 | Two okapis among trees at every stop. From 1950 a row of pens. At 2026 fewer okapis and bunches of leaves. |
+| 2273 | The Elephant School, Garamba, 3.67974, 29.13625 | Tall grass and elephants at every stop. From 1929 a hall, huts and people beside elephants. From 1974 two gateposts and a worn hall. |
+| 2274 | Casimir's Bamboo, Kahuzi-Biega, -2.3187, 28.755 | Bamboo and a large gorilla at every stop. At 1974 one person in front of him. From 1991 a small group of people. |
+| 2275 | The Gorillas' Clearing, Odzala, 0.7, 14.95 | A round green clearing with gorilla families at every stop. At 2026 one family. |
+| 2276 | Bouamir Rock, Dja, 3.19077, 12.81148 | A big bare grey rock in the forest at every stop, with large birds over it. At 2026 roofs on platforms. |
+| 2277 | Dzanga Bai, Sangha, 2.956, 16.3655 | A long sandy clearing with a stream and many elephants at every stop. From 1991 a tall wooden platform. |
+| 2278 | Mont Brazza, Lopé, -0.11537, 11.58777 | A grassy hill and a crowd of monkeys at every stop. From 1026 carved rocks. From 1991 a small station. |
+| 2279 | The Camp at Kongou Falls, Ivindo, 0.29, 12.57 | A small camp in a clearing of the forest at 2026. The falls themselves are the game's own, about 460 m to the south-east. |
+| 2280 | The Nut Crackers, Taï, 5.87, -7.33 | Chimpanzees round big roots at every stop. At 2026 string, a square hole and people digging. |
+| 2281 | Mount Nimba, 7.62259, -8.40806 | A long steep green ridge at every stop. At 2026 a red cut and drills. |
+| 2282 | Tiwai Island, 7.54995, -11.35255 | A wooded island in a river with monkeys at every stop. At 1991 a small station. At 2026 tents under roofs. |
+| 2283 | The Delta, Okavango, -19.364, 22.85 | Round wooded islands in dark water and reeds at every stop. From 1776 huts and dugouts. From 1974 tents and white boats. |
+| 2284 | Boswell's Tree, Mana Pools, -15.7208, 29.3745 | Spreading trees by a river and an elephant on its back legs at every stop. From 1991 people sitting and canoes. (The poles of 1982 fall between two stops.) |
+| 2285 | The Fish Traps, Kosi Bay, -26.8992, 32.8724 | A pale blue-green lake mouth with a sandbank at every stop. From 1350 curling fences. At 2026 the same with boats. |
+| 2286 | Otter Point, Cape Maclear, -14.0392, 34.8235 | Big round rocks on a beach and small bright fish at every stop. From 1900 a few graves. At 1950 a white flying boat at a mooring. From 1991 huts and swimmers. |
+| 2287 | Chambe, Mount Mulanje, -15.90817, 35.54337 | A big striped grey rock behind dark cedars at every stop. At 1950 a hut and a saw-pit. At 2026 few trees, rows of small ones and runners. |
+| 2288 | The Gorillas, Bwindi, -0.9955, 29.6225 | Steep forest with a gorilla family at every stop. At 2026 a line of people with sticks. |
+| 2289 | The Canopy Walk, Nyungwe, -2.47525, 29.19532 | A deep wooded valley with black and white monkeys at every stop. Elephants up to 1950, few at 1974 and 1991. At 2026 a long hanging bridge. |
+| 2290 | The Golden Bamboo Lemurs, Ranomafana, -21.2541, 47.4218 | A stony river, forest and bamboo with small gold lemurs at every stop. At 1991 a small camp. At 2026 a long house with grass on its roof. |
+| 2291 | Half Moon Caye, 17.20545, -87.53409 | A long low wooded island with a sandy end at every stop. From 1857 a white lighthouse. At 1950 and later a frame on top. At 2026 the tower in pieces and a tall metal frame. |
+| 2292 | The Canal, Sian Ka'an, 20.0658, -87.5595 | Reeds, mangroves and water at every stop. At 1200 to 1450 a small pale temple and canoes. From 1526 the canal is nearly shut and the temple is broken. At 1991 and 2026 people floating. |
+| 2293 | Flamingo, the Everglades, 25.141, -80.9252 | Mangroves and shallow water at every stop. At 1900 houses on legs. At 1974 and 1991 a pink building on columns. At 2026 the same, brighter, with boxes on legs. |
+| 2294 | The Albatrosses, Midway, 28.211, -177.377 | Hundreds of white birds at every stop. At 1929 four white houses. At 1950 a hangar, a flying boat and a strip. From 2026 the hangar has holes. |
+| 2295 | The Terns, Isla Rasa, 28.8232, -112.982 | A low brown island, white in the middle with birds. At 1950 fewer, with people and baskets. At 1974 and 1991 very few, and a stone house. At 2026 crowded again. |
+| 2296 | The Whales, San Ignacio, 26.8235, -113.183 | Whales in a shallow lagoon at every stop, fewest at 1900 to 1950. At 1857 a ship. At 1974 one boat with a whale beside it. At 2026 several boats and small cabins. |
+| 2297 | Bárcena, San Benedicto, 19.30841, -110.8068 | Up to 1950 a low grassy island. From 1974 a big grey cone with a crater and a black tongue of lava. |
+| 2298 | Darwin's Arch, the Galápagos, 1.672, -91.99072 | A stone arch in the sea up to 1991. At 2026 two pillars. |
+| 2299 | Wafer Bay, Cocos Island, 5.544, -87.0575 | A green bay with three waterfalls at every stop. At 1900 a house, a garden and holes. At 1929 to 1974 a ruin. From 1991 green-roofed houses and a hanging bridge. |
+| 2300 | Malpelo, 4.0033, -81.6076 | A steep bare rock with birds at every stop. At 2026 huts and a pole with a ladder. |
+| 2301 | The Main Camp, Coiba, 7.5032, -81.696 | Palms, a beach and red birds at every stop. From 1929 to 1991 three long sheds. At 2026 they are ruins with trees in them. |
+| 2302 | The Peak, Fernando de Noronha, -3.84483, -32.4215 | A leaning grey peak over a beach at every stop. At 1776 and 1820 a small fort. At 1857 to 1974 no trees and rows of huts. From 1991 trees and houses. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
