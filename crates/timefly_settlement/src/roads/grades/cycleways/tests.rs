@@ -75,6 +75,7 @@ fn path(way: Cycleway, a: DVec2, b: DVec2) -> Edge {
         kerbs: None,
         one_way: None,
         cycleway: Some(way),
+        footway: false,
         style: way.style,
     }
 }
@@ -224,6 +225,7 @@ fn laned(style: Style, cycle: [Cycle; 2]) -> Edge {
         kerbs: Some(kerbs),
         one_way: None,
         cycleway: None,
+        footway: false,
         style,
     }
 }
