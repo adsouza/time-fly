@@ -4977,6 +4977,42 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 3000 BCE, the bay's shape; the year; at 1834, the houses' shapes and the date of the first cleits, which is much older; at 1862, the boat and who's at the meeting; at 1930, how the roofs looked, so soon after; at 1957, the soldiers' huts are drawn as they were first; they've been rebuilt since.
 
+### Conwy Castle (rank 2405)
+
+* Guesses and notes: at 1284, how far each tower had got; at 1287, the lead roofs and the flags; at 1665, which teeth of the walls are gone; the three bridges beside it aren't drawn.
+
+### Pontcysyllte Aqueduct (rank 2406)
+
+* Guesses and notes: at 1800, how far each pier had got; at 1805, the horse; at 1957, the date is about when boats for holidays began.
+
+### The Iron Bridge (rank 2407)
+
+* Guesses and notes: at 1779, the poles and ropes; a painting of the work shows some; at 1781, the shapes of the toll house and the boat; at 1934, when it was first painted grey; at 2018, the shade.
+
+### Big Pit, Blaenavon (rank 2408)
+
+* Guesses and notes: at 1880, the first wooden frame, and the chimney; at 1939, the shape of the baths and of the frame then; at 1983, the green tip.
+
+### The Crowns, Botallack (rank 2409)
+
+* Guesses and notes: at 1862, the date of the two houses; the noise of the stones is told of mines near here; at 1865, what they wore, and who was watching; at 1895, the cliff's shape; the chimneys were mended in 1985.
+
+### Salts Mill, Saltaire (rank 2410)
+
+* Guesses and notes: at 1853, the flags; the houses were begun just afterwards; at 1900, how dark it was, and the date; at 1987, the trees; which pictures are up.
+
+### Cromford Mill (rank 2411)
+
+* Guesses and notes: at 1772, the wheel's shape; at 1790, the yard's smaller houses; at 1929, the low walls of the second mill.
+
+### New Lanark (rank 2412)
+
+* Guesses and notes: at 1786, how many houses there were yet; at 1817, the school's front, and the row of mills, one of which burned in 1819; at 1968, the hotel opened in 1998.
+
+### Hill Top, Near Sawrey (rank 2413)
+
+* Guesses and notes: at 1700, the date, which is somewhere in the 17th century, and the garden; at 1906, the ducks and the beds; at 1946, the queue; what she asked is told in my own way.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -1304,6 +1304,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2402 | The Ring of Brodgar, 59.00165, -3.22989 | From 2600 BCE: people digging a ring ditch. From 2500 BCE: sixty tall stones in a ring with a crowd. From 1500 BCE: thirty-six stones in heather. |
 | 2403 | Skellig Michael, 51.77167, -10.53977 | From 3000 BCE: a steep rock in the sea with white birds. From 750 CE: stone beehive huts on a shelf near the top, with steps and monks. From 1250: the huts with nobody there. From 1826: a lighthouse, and visitors. |
 | 2404 | Village Bay, St Kilda, 57.81217, -8.56906 | From 3000 BCE: a green bay with no houses. From 1834: a curved row of thatched houses. From 1862: cottages with tin roofs between them. From 1930: the roofs gone. From 1957: some roofs back, and huts by the shore. |
+| 2405 | Conwy Castle, 53.28002, -3.8256 | From 1284: eight round towers half built. From 1287: a white castle with lead roofs and flags. From 1665: a grey castle with no roofs. |
+| 2406 | Pontcysyllte Aqueduct, 52.97044, -3.088 | From 1800: tall piers with a gap and ropes. From 1805: an iron trough on eighteen piers with a boat and a horse. From 1957: the same with a holiday boat. |
+| 2407 | The Iron Bridge, 52.62738, -2.48547 | From 1779: an iron arch held by poles and ropes. From 1781: a red-brown iron arch with a toll house. From 1934: the bridge in grey. From 2018: red-brown again. |
+| 2408 | Big Pit, Blaenavon, 51.7722, -3.1052 | From 1880: a pithead with a wooden frame and a chimney. From 1939: an iron frame and a bath house. From 1983: no smoke, with visitors. |
+| 2409 | The Crowns, Botallack, 50.14303, -5.69314 | From 1862: two engine houses low on a cliff, with smoke. From 1865: the same with a crowd in good clothes. From 1895: two empty engine houses. |
+| 2410 | Salts Mill, Saltaire, 53.83829, -1.78797 | From 1853: a pale mill with smoke and flags. From 1900: the mill black with soot. From 1987: the mill pale again, with no smoke. |
+| 2411 | Cromford Mill, 53.1089, -1.5559 | From 1772: one tall mill with a wheel. From 1790: several mills round a yard. From 1929: low walls where one mill stood, and two floors gone from another. |
+| 2412 | New Lanark, 55.66318, -3.78127 | From 1786: mills beside a river with a wheel. From 1817: a long row of mills with a school. From 1968: the same with no smoke. |
+| 2413 | Hill Top, Near Sawrey, 54.35175, -2.97056 | From 1700: a small grey farmhouse. From 1906: the house with a new wing, a garden and ducks. From 1946: the same with a queue. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

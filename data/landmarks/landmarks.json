@@ -240991,6 +240991,701 @@
           ]
         }
       ]
+    },
+    {
+      "id": "conwy-castle",
+      "rank": 2405,
+      "group": "conwy-castle",
+      "name": "Conwy Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        53.28002,
+        -3.8256
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          150,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1284,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "conwy-castle",
+            "phase": "building"
+          },
+          "caption": "there was a church here, and the king's had it moved. All of it, with the monks in. He says it's for the view. It's so that he can see everybody",
+          "top_m": 20.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Conwy_Castle (its parts, the carpenters of 1401 and the end in 1655)",
+            "https://whc.unesco.org/en/list/374",
+            "Builder's estimates: how far each tower had got"
+          ]
+        },
+        {
+          "from": 1287,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "conwy-castle",
+            "phase": "white"
+          },
+          "caption": "four years! It's white all over, like a cake. Later on it was Good Friday, and two carpenters came to mend something, and everybody was at church. They weren't carpenters. They kept it for three months",
+          "top_m": 28.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Conwy_Castle (its parts, the carpenters of 1401 and the end in 1655)",
+            "Builder's estimates: the lead roofs and the flags"
+          ]
+        },
+        {
+          "from": 1665,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "conwy-castle",
+            "phase": "now"
+          },
+          "caption": "somebody's taken the roofs. It cost fifteen thousand pounds, and a king sold it for a hundred. It still looks as if it's holding its breath",
+          "top_m": 27.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Conwy_Castle (its parts, the carpenters of 1401 and the end in 1655)",
+            "https://whc.unesco.org/en/list/374",
+            "Builder's estimates: which teeth of the walls are gone; the three bridges beside it aren't drawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pontcysyllte-aqueduct",
+      "outside_city": true,
+      "rank": 2406,
+      "group": "pontcysyllte-aqueduct",
+      "name": "Pontcysyllte Aqueduct",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        52.97044,
+        -3.088
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          354,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "pontcysyllte-aqueduct",
+            "phase": "building"
+          },
+          "caption": "they've run out of hill, and the canal's still going. So they're building it some legs. There's blood in the glue. It's from an ox. I was told it helps",
+          "top_m": 45.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pontcysyllte_Aqueduct (its sizes, the flannel, the ox blood and the plug)",
+            "Builder's estimates: how far each pier had got"
+          ]
+        },
+        {
+          "from": 1805,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pontcysyllte-aqueduct",
+            "phase": "new"
+          },
+          "caption": "it's a bath for boats, up in the sky! They filled it up and then they stood and looked at it for six months, to see if it dripped. It's stuck together with flannel. The horse goes across as if it's a road",
+          "top_m": 45.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pontcysyllte_Aqueduct (its sizes, the flannel, the ox blood and the plug)",
+            "https://whc.unesco.org/en/list/1303",
+            "Builder's estimates: the horse"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pontcysyllte-aqueduct",
+            "phase": "now"
+          },
+          "caption": "on that side there's a railing, and on this side there's nothing, there's just the edge of the boat and then Wales. There's a plug in the middle. Every five years somebody pulls it out",
+          "top_m": 45.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pontcysyllte_Aqueduct (its sizes, the flannel, the ox blood and the plug)",
+            "https://whc.unesco.org/en/list/1303",
+            "Builder's estimates: the date is about when boats for holidays began"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iron-bridge",
+      "outside_city": true,
+      "rank": 2407,
+      "group": "iron-bridge",
+      "name": "The Iron Bridge",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        52.62738,
+        -2.48547
+      ],
+      "yaw_deg": 187,
+      "footprint": {
+        "rect": [
+          126,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1779,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "iron-bridge",
+            "phase": "building"
+          },
+          "caption": "nobody's made a bridge out of iron before, so they've had to make it out of iron as if it was wood. It's got the same joints as a table",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Iron_Bridge (its sizes, the joints, the tolls and the colour of 2018)",
+            "https://whc.unesco.org/en/list/371",
+            "Builder's estimates: the poles and ropes; a painting of the work shows some"
+          ]
+        },
+        {
+          "from": 1781,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "iron-bridge",
+            "phase": "new"
+          },
+          "caption": "it's the first one in the whole world, and it's so good that they've put a wall of names up saying who has to pay to go across. It's everybody. It's soldiers as well",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Iron_Bridge (its sizes, the joints, the tolls and the colour of 2018)",
+            "https://whc.unesco.org/en/list/371",
+            "Builder's estimates: the shapes of the toll house and the boat"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "iron-bridge",
+            "phase": "grey"
+          },
+          "caption": "no more cars! It's tired. They've painted it the colour of a battleship. All the other bridges got washed away in a flood, once, and this one just stood there and let it through",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Iron_Bridge (its sizes, the joints, the tolls and the colour of 2018)",
+            "Builder's estimates: when it was first painted grey"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "iron-bridge",
+            "phase": "now"
+          },
+          "caption": "somebody scraped a bit off, and underneath it was red. So it's red. It's been red all along, only it was shy",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Iron_Bridge (its sizes, the joints, the tolls and the colour of 2018)",
+            "https://whc.unesco.org/en/list/371",
+            "Builder's estimates: the shade"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "big-pit",
+      "rank": 2408,
+      "group": "big-pit",
+      "name": "Big Pit, Blaenavon",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        51.7722,
+        -3.1052
+      ],
+      "yaw_deg": 50,
+      "footprint": {
+        "rect": [
+          124,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1880,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "big-pit",
+            "phase": "new"
+          },
+          "caption": "there are seventy-two horses down there, and one of them's called Victor. They've got a stable, with a light. They come up once a year for their holidays, and they run about, and then they go back down",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Pit_National_Coal_Museum (the depth, the dates and the baths of 1939)",
+            "https://artsandculture.google.com/story/RAVBWlMD58yUIg (the seventy-two horses and their stables)",
+            "Builder's estimates: the first wooden frame, and the chimney"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "big-pit",
+            "phase": "baths"
+          },
+          "caption": "they've built them a bath! Before, they all walked home black, and got in a tin one in front of the fire. Now they walk home pink, and their mums don't know who they are",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Pit_National_Coal_Museum (the depth, the dates and the baths of 1939)",
+            "Builder's estimates: the shape of the baths and of the frame then"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "big-pit",
+            "phase": "now"
+          },
+          "caption": "nobody digs it now. You give them your watch, and they give you a hat with a light on, and a man who used to work here takes you down. Then he says, turn your lights off. That's all. That's the best bit",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Pit_National_Coal_Museum (the depth, the dates and the baths of 1939)",
+            "https://artsandculture.google.com/story/RAVBWlMD58yUIg (the seventy-two horses and their stables)",
+            "https://whc.unesco.org/en/list/984",
+            "Builder's estimates: the green tip"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crowns-mine",
+      "outside_city": true,
+      "rank": 2409,
+      "group": "crowns-mine",
+      "name": "The Crowns, Botallack",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        50.14303,
+        -5.69314
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crowns-mine",
+            "phase": "working"
+          },
+          "caption": "they're going out under the sea to get tin. It's four hundred metres, and it's all above their heads the whole time. They say that when it's stormy they can hear the stones rolling about upstairs",
+          "top_m": 74.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Botallack_Mine (how far out it goes, and the end in 1895)",
+            "https://www.nationaltrust.org.uk/visit/cornwall/botallack/the-history-of-botallack (the two houses, the slanting shaft, the visit of 1865 and the repair of 1985)",
+            "Builder's estimates: the date of the two houses; the noise of the stones is told of mines near here"
+          ]
+        },
+        {
+          "from": 1865,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "crowns-mine",
+            "phase": "royal"
+          },
+          "caption": "the prince has come, and the princess, and they went down it in a box! They came back up as well. Now everybody wants a go, so it's a guinea",
+          "top_m": 74.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Botallack_Mine (how far out it goes, and the end in 1895)",
+            "https://www.nationaltrust.org.uk/visit/cornwall/botallack/the-history-of-botallack (the two houses, the slanting shaft, the visit of 1865 and the repair of 1985)",
+            "Builder's estimates: what they wore, and who was watching"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "crowns-mine",
+            "phase": "now"
+          },
+          "caption": "it stopped being worth it. The tin's still down there, and the sea's got in and it's looking after it. They've mended the chimneys, so that it can go on looking as if it's about to fall in",
+          "top_m": 74.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Botallack_Mine (how far out it goes, and the end in 1895)",
+            "https://www.nationaltrust.org.uk/visit/cornwall/botallack/the-history-of-botallack (the two houses, the slanting shaft, the visit of 1865 and the repair of 1985)",
+            "https://whc.unesco.org/en/list/1215",
+            "Builder's estimates: the cliff's shape; the chimneys were mended in 1985"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salts-mill",
+      "rank": 2410,
+      "group": "salts-mill",
+      "name": "Salts Mill, Saltaire",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        53.83829,
+        -1.78797
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          178,
+          192
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1853,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "salts-mill",
+            "phase": "new"
+          },
+          "caption": "it's Mr Salt's birthday. He's fifty, and he's got himself the biggest factory in the world, and everybody's come to dinner in it. It's for making alpacas into frocks. He's built them all houses as well, and a church. He didn't build a pub",
+          "top_m": 103.7,
+          "sources": [
+            "https://www.countrylife.co.uk/architecture/the-light-heavenly-mills-that-rival-the-splendour-of-the-great-palaces-of-venice-built-beside-a-canal-in-west-yorkshire (the sizes and the birthday dinner)",
+            "https://en.wikipedia.org/wiki/Salts_Mill (1853, 1986 and the pictures)",
+            "https://whc.unesco.org/en/list/1028",
+            "Builder's estimates: the flags; the houses were begun just afterwards"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "salts-mill",
+            "phase": "black"
+          },
+          "caption": "it's not dirty. That's just what the air's like",
+          "top_m": 103.7,
+          "sources": [
+            "https://whc.unesco.org/en/list/1028",
+            "Builder's estimates: how dark it was, and the date"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "salts-mill",
+            "phase": "now"
+          },
+          "caption": "the machines have gone, and there was this enormous nothing. So a man called Jonathan bought it, and hung up his friend's paintings, and put lilies everywhere. There's one of a dog, asleep. It was the biggest room in the world, and it's got a dog in it",
+          "top_m": 68.0,
+          "sources": [
+            "https://www.countrylife.co.uk/architecture/the-light-heavenly-mills-that-rival-the-splendour-of-the-great-palaces-of-venice-built-beside-a-canal-in-west-yorkshire (the sizes and the birthday dinner)",
+            "https://en.wikipedia.org/wiki/Salts_Mill (1853, 1986 and the pictures)",
+            "Builder's estimates: the trees; which pictures are up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cromford-mill",
+      "rank": 2411,
+      "group": "cromford-mill",
+      "name": "Cromford Mill",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        53.1089,
+        -1.5559
+      ],
+      "yaw_deg": 44,
+      "footprint": {
+        "rect": [
+          96,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1772,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cromford-mill",
+            "phase": "new"
+          },
+          "caption": "a man who used to make wigs has made a machine that makes string, and it never gets tired. So he's put it in a house with a river going past. There are two hundred people looking after it. That one's seven",
+          "top_m": 21.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cromford_Mill (the floors, the gate, the fines and the fire)",
+            "https://whc.unesco.org/en/list/1030",
+            "Builder's estimates: the wheel's shape"
+          ]
+        },
+        {
+          "from": 1790,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cromford-mill",
+            "phase": "town"
+          },
+          "caption": "the gate shuts at six in the morning. If you aren't in, you don't get today's money, and you don't get tomorrow's either, for being sorry. Everybody else in the world's come to copy it",
+          "top_m": 26.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cromford_Mill (the floors, the gate, the fines and the fire)",
+            "https://whc.unesco.org/en/list/1030",
+            "Builder's estimates: the yard's smaller houses"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "cromford-mill",
+            "phase": "now"
+          },
+          "caption": "one of them burned down, and they've taken the top off this one, like an egg. They were making paint. It's gone a funny colour in the ground, and it took people years to clean up. The gate's open",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cromford_Mill (the floors, the gate, the fines and the fire)",
+            "https://whc.unesco.org/en/list/1030",
+            "Builder's estimates: the low walls of the second mill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-lanark",
+      "outside_city": true,
+      "rank": 2412,
+      "group": "new-lanark",
+      "name": "New Lanark",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        55.66318,
+        -3.78127
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          302,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1786,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "new-lanark",
+            "phase": "new"
+          },
+          "caption": "there's a waterfall up there not doing anything, so they've dug it a tunnel, and now it comes out here and works in a factory",
+          "top_m": 34.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_Lanark (the mills, the people and the fires)",
+            "https://whc.unesco.org/en/list/429",
+            "Builder's estimates: how many houses there were yet"
+          ]
+        },
+        {
+          "from": 1817,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "new-lanark",
+            "phase": "owen"
+          },
+          "caption": "Mr Owen's got a block of wood hung up by everybody. It's white if you've been good, and black if you haven't, and he never says anything, he just looks at it. And there's a school, and nobody gets hit, and they do dancing. Everybody's coming to see if it's true",
+          "top_m": 34.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_Lanark (the mills, the people and the fires)",
+            "https://www.newlanark.org/introducing-robert-owen (the coloured blocks, the school and the hours)",
+            "https://whc.unesco.org/en/list/429",
+            "Builder's estimates: the school's front, and the row of mills, one of which burned in 1819"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "new-lanark",
+            "phase": "now"
+          },
+          "caption": "it all stopped, and somebody bought it for the scrap, and somebody else said, no, hang on. So there's people living in it again. One of the mills is a hotel. You can have a bath in the spinning",
+          "top_m": 34.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_Lanark (the mills, the people and the fires)",
+            "https://whc.unesco.org/en/list/429",
+            "Builder's estimates: the hotel opened in 1998"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hill-top",
+      "rank": 2413,
+      "group": "hill-top",
+      "name": "Hill Top, Near Sawrey",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        54.35175,
+        -2.97056
+      ],
+      "yaw_deg": 72,
+      "footprint": {
+        "rect": [
+          60,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hill-top",
+            "phase": "farm"
+          },
+          "caption": "it's a small house with a big fireplace. There are rats in the walls. Nobody's thought of that as a good thing yet",
+          "top_m": 11.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hill_Top,_Cumbria (1905, the wing of 1906 and the books)",
+            "Builder's estimates: the date, which is somewhere in the 17th century, and the garden"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hill-top",
+            "phase": "beatrix"
+          },
+          "caption": "a lady called Beatrix wrote a book about a rabbit, and it bought her a farm. She's built the farmer his own bit, so she can have hers. She looks at a duck for a very long time, and then she puts a hat on it",
+          "top_m": 11.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hill_Top,_Cumbria (1905, the wing of 1906 and the books)",
+            "https://whc.unesco.org/en/list/422",
+            "Builder's estimates: the ducks and the beds"
+          ]
+        },
+        {
+          "from": 1946,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hill-top",
+            "phase": "now"
+          },
+          "caption": "she left it to everybody, with fifteen farms, and all the sheep, and she said, don't move anything. So they haven't. You go in, and it's as if she's just gone out to see about a ewe",
+          "top_m": 11.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hill_Top,_Cumbria (1905, the wing of 1906 and the books)",
+            "https://beatrixpottersociety.org.uk/beatrix-potter/the-farmer/ (the sheep, and the fifteen farms)",
+            "https://whc.unesco.org/en/list/422",
+            "Builder's estimates: the queue; what she asked is told in my own way"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -167,6 +167,7 @@ use std::sync::LazyLock;
 /// In Sweden: 1870–1879.
 /// In Norway, Finland and Iceland: 1880–1891.
 /// English cathedrals, houses and islands of Britain and Ireland: 2394–2404.
+/// Works and mills of Wales, England and Scotland: 2405–2413.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

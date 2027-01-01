@@ -1772,6 +1772,11 @@ Bath; Edinburgh Castle; The Lovell Telescope, Jodrell Bank; The Ring of Brodgar;
 Kilda. All eleven are in one module. The models are in
 [`world/albion/`](../../crates/timefly_landmarks_frangistan/src/world/albion/mod.rs).
 
+**Works and mills of Wales, England and Scotland (ranks 2405 to 2413)** is the eighty-ninth group: Conwy Castle;
+Pontcysyllte Aqueduct; The Iron Bridge; Big Pit, Blaenavon; The Crowns, Botallack; Salts Mill, Saltaire; Cromford
+Mill; New Lanark; and Hill Top, Near Sawrey. All nine are in one module. The models are in
+[`world/mills/`](../../crates/timefly_landmarks_frangistan/src/world/mills/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

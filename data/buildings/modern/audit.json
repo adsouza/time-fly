@@ -40072,17 +40072,187 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-conwy": {
+      "first_pack": 5353,
+      "packs": 1,
+      "buildings": 13867,
+      "heights": {
+        "reported": 8576,
+        "floors": 596,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4623,
+        "default": 54,
+        "part_floors": 92,
+        "podium": 22,
+        "part_height": 7
+      },
+      "street_fits": {
+        "large": 42,
+        "conflicts": 19,
+        "fitted": 12,
+        "wings": 49
+      }
+    },
+    "model-pontcysyllte": {
+      "first_pack": 5354,
+      "packs": 1,
+      "buildings": 8465,
+      "heights": {
+        "reported": 6340,
+        "floors": 9,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2151,
+        "default": 19,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 11,
+        "fitted": 10,
+        "wings": 65
+      }
+    },
+    "model-ironbridge": {
+      "first_pack": 5355,
+      "packs": 2,
+      "buildings": 16422,
+      "heights": {
+        "reported": 14662,
+        "floors": 39,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1780,
+        "default": 15,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 100,
+        "conflicts": 24,
+        "fitted": 21,
+        "wings": 96
+      }
+    },
+    "model-blaenavon": {
+      "first_pack": 5357,
+      "packs": 1,
+      "buildings": 8247,
+      "heights": {
+        "reported": 5112,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3124,
+        "default": 27
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 29
+      }
+    },
+    "model-botallack": {
+      "first_pack": 5358,
+      "packs": 1,
+      "buildings": 2731,
+      "heights": {
+        "reported": 1567,
+        "floors": 514,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 642,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 12
+      }
+    },
+    "model-saltaire": {
+      "first_pack": 5359,
+      "packs": 3,
+      "buildings": 48083,
+      "heights": {
+        "reported": 32216,
+        "floors": 1932,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14184,
+        "default": 22,
+        "part_height": 3,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 183,
+        "conflicts": 86,
+        "fitted": 72,
+        "wings": 346
+      }
+    },
+    "model-cromford": {
+      "first_pack": 5362,
+      "packs": 1,
+      "buildings": 11980,
+      "heights": {
+        "reported": 5814,
+        "floors": 385,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5756,
+        "default": 51
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 7,
+        "fitted": 7,
+        "wings": 33
+      }
+    },
+    "model-new-lanark": {
+      "first_pack": 5363,
+      "packs": 1,
+      "buildings": 5382,
+      "heights": {
+        "reported": 2384,
+        "floors": 12,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2986,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 26,
+        "conflicts": 7,
+        "fitted": 7,
+        "wings": 26
+      }
+    },
+    "model-near-sawrey": {
+      "first_pack": 5364,
+      "packs": 1,
+      "buildings": 5831,
+      "heights": {
+        "reported": 3067,
+        "floors": 85,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2671,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 5,
+        "fitted": 3,
+        "wings": 12
+      }
     }
   },
-  "buildings": 65718320,
-  "records": 66815003,
-  "bytes": 578153320,
+  "buildings": 65839328,
+  "records": 66936617,
+  "bytes": 579234480,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 378887,
-    "conflicts": 133774,
-    "fitted": 101705,
-    "wings": 474700
+    "large": 379318,
+    "conflicts": 133942,
+    "fitted": 101844,
+    "wings": 475368
   }
 }
