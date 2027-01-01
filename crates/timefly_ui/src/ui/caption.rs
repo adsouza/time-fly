@@ -414,7 +414,7 @@ fn update_caption(
 fn name_the_place(
     fly: Res<FlyPlace>,
     geography: Option<Res<crate::globe::political::FlightCaption>>,
-    settlements: Option<Res<crate::settlement::SettlementTiles>>,
+    settlement: Option<Res<crate::scene::NearbySettlement>>,
     wall: crate::landmarks::wall_scene::WallData,
     clock: Res<LoadClock>,
     mut last: Local<Option<f64>>,
@@ -428,7 +428,10 @@ fn name_the_place(
     *last = Some(now_s);
     let low = fly.0.filter(|p| p.world == ShotWorld::Region);
     let landmark = low.and_then(|place| caption_input(place, &wall).landmark());
-    let settlement = || settlements.as_ref()?.settlement_name_near(&low?);
+    let settlement = || {
+        low?;
+        settlement.as_ref()?.0.as_deref()
+    };
     let town = geography
         .as_ref()
         .and_then(|g| g.place.as_deref())

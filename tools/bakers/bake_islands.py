@@ -86,18 +86,15 @@ COAST_MASK = Path(__file__).resolve().parents[2] / "data" / "hydrology" / "coast
 
 @traced
 def land_rows_for(box_id, release, w, s, e, n, cache, kind="land"):
-    import pickle
+    from timefly_bake.cache import load_cache, save_cache
 
     tag = "island" if kind == "land" else f"island-{kind}"
-    path = cache and os.path.join(cache, f"{tag}-{box_id}-{release}-{w:.5f}-{s:.5f}-{e:.5f}-{n:.5f}.pkl")
+    path = cache and os.path.join(cache, f"{tag}-{box_id}-{release}-{w:.5f}-{s:.5f}-{e:.5f}-{n:.5f}.json")
     if path and os.path.exists(path):
-        with open(path, "rb") as fh:
-            return pickle.load(fh)
+        return load_cache(path)
     rows = fetch(release, kind, w, s, e, n)
     if path:
-        os.makedirs(cache, exist_ok=True)
-        with open(path, "wb") as fh:
-            pickle.dump(rows, fh)
+        save_cache(path, rows)
     return rows
 
 

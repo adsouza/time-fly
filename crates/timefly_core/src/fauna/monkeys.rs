@@ -7,24 +7,8 @@
 //! getting about, and doucs for much of it. Guerezas and langurs mostly run and leap; the game lets
 //! them swing too.
 
-use serde::Deserialize;
-
+pub use super::kinds::Monkey;
 use super::ranges::{RANGES, Spot};
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
-pub enum Monkey {
-    /// Geoffroy's spider monkey of Central America, with a tail for a fifth hand.
-    Spider,
-    /// The black spider monkeys of the Amazon and the Guianas.
-    BlackSpider,
-    /// The black and white colobus of Africa, in its long white mantle.
-    Guereza,
-    /// The red-shanked douc of Laos and Vietnam.
-    Douc,
-    HanumanLangur,
-    /// An ape, strictly, and the best swinger of them all. It has no tail.
-    LarGibbon,
-}
 
 impl Monkey {
     pub const ALL: [Monkey; 6] = [

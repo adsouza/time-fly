@@ -8,8 +8,8 @@
 //! marks it with dots that show from altitude.
 
 use bevy_math::{DVec2, DVec3};
-use serde::Deserialize;
 
+pub use super::kinds::Colony;
 use super::ranges::RANGES;
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
@@ -36,18 +36,6 @@ const BEACH_SEA_M: f64 = 40.0;
 pub const COLONY_SEARCH_M: f64 = 8_000.0;
 const COLONY_STEP_M: f64 = 40.0;
 const COLONY_FINE_M: f64 = 2_000.0;
-
-/// A penguin breeding colony: its name and charted place (present-day degrees).
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
-pub struct Colony {
-    pub name: String,
-    pub lat: f64,
-    pub lon: f64,
-    /// Free text for reviewers: which penguins breed there.
-    #[serde(default)]
-    pub note: Option<String>,
-}
 
 /// Only the colonies inside a penguin range active at this stop.
 pub fn penguin_colonies(age: YearsBp) -> Vec<&'static Colony> {

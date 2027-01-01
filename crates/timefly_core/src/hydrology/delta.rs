@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
-use super::pass::is_present_day;
+use super::params::is_present_day;
 use super::today_rivers::era_offtakes;
 use super::{CubeLattice, HydroGraph, NO_BASIN, Routed, receiver_of};
 use crate::deep_time::YearsBp;

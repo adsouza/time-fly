@@ -49,16 +49,7 @@ const MOUND_HEIGHT_M: f32 = 0.254;
 const FOUL_CLAY_M: f32 = 1.4;
 const PATH_M: f32 = 0.9;
 
-/// A baseball infield by the rules' measures: home plate at `plate`, centre field towards the
-/// unit vector `out`, every length times `scale` where the ground is too small for it, and foul
-/// lines `foul_m` long.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct BallField {
-    pub plate: Vec2,
-    pub out: Vec2,
-    pub scale: f32,
-    pub foul_m: f32,
-}
+pub use crate::models::{BallField, Infield};
 
 /// The clay's and the grass's height (m) over the turf an infield is laid on.
 const PLATE_UP_M: f32 = 0.01;
@@ -68,17 +59,6 @@ const MOUND_UP_M: f32 = 0.04;
 const CROWN_M: f32 = 0.9;
 /// How far (m) someone's feet take to go up or down a step in the ground.
 const STEP_M: f32 = 0.5;
-
-/// A ball field as it was laid in a model, for those who play on it: they are drawn apart from the
-/// model's parts.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Infield {
-    pub field: BallField,
-    /// The height (m) in the model that it was laid at.
-    pub y: f32,
-    /// How much lower (m) the turf round it is.
-    pub drop_m: f32,
-}
 
 impl Infield {
     /// Home plate, in the model's space.

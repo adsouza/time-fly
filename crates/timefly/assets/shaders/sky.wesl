@@ -10,11 +10,12 @@
 // Milky Way's band and the auroras (`aurora.wesl`), seen from inside. The stars are their own mesh
 // (`stars.wesl`).
 
-import bevy_pbr::render::mesh_view_bindings::{fog, globals, view};
+import bevy_pbr::render::mesh_view_bindings::{globals, view};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 @if(TONEMAP_IN_SHADER) import bevy_core_pipeline::tonemapping::tone_mapping;
 
 import package::aurora::{Aurora, aurora_jitter, aurora_light, aurora_phase};
+import package::daylight::under_water;
 
 struct SkyParams {
     // rgb: the tint overhead; w: the sine of the height over the horizon at which the sky starts to
@@ -119,8 +120,8 @@ fn fragment(in: SkyOut) -> @location(0) vec4<f32> {
     let disc = smoothstep(0.9995, 0.99985, s) * 6.0;
     color = color + sky.sun_color.rgb * (glow + disc);
     let over = dir.y - dip;
-    // Not under water, where the dome is the water's backdrop (`under_water` in daylight.wesl).
-    if night.state.x > 0.0 && over > 0.0 && fog.directional_light_exponent > 0.0 {
+    // Not under water, where the dome is the water's backdrop.
+    if night.state.x > 0.0 && over > 0.0 && !under_water() {
         let eye = vec3<f32>(
             night.origin.x + view.world_position.x / EARTH_RADIUS_M,
             1.0 + height / EARTH_RADIUS_M,

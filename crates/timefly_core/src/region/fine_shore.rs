@@ -12,7 +12,7 @@
 //! generator fills them (`timefly_worldgen::generate::harbour_ground`); [`crate::terrain`] reads
 //! them, and `fine_shore` in `terrain_cdlod.wesl` mirrors [`FineShore::height`].
 
-use super::grid_codec::{GridDecodeError, Reader, Writer};
+use super::codec_io::{GridDecodeError, Reader, Writer};
 use std::collections::BTreeMap;
 
 /// A page's cells to a side of its texel cell.

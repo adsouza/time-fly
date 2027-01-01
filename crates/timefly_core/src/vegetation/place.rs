@@ -314,7 +314,7 @@ impl TilePlacer {
         TilePlacer {
             class,
             cells: Box::new(lattice_cells(&field.basis, tile, class.cell_m())),
-            rows: fruit_trees::rows(field, class, tile.min_m, tile.size_m),
+            rows: orchard_rows(field, class, tile.min_m, tile.size_m),
             rapids,
             rocks: features_near(&field.rocks(), tile),
             plants: Vec::new(),
@@ -331,7 +331,7 @@ impl TilePlacer {
             let plant = if let Some(cell) = self.cells.next() {
                 decide_cell(field, self.class, &cell, &self.rapids, false).plant
             } else if let Some(spot) = self.rows.next() {
-                fruit_trees::in_orchard(field, &spot)
+                in_orchard(field, &spot)
             } else {
                 self.done = true;
                 break;
@@ -1613,6 +1613,71 @@ fn dry_and_open(grid: &RegionGrid, x: f64, z: f64) -> bool {
 pub fn biome_at(grid: &RegionGrid, x: f64, z: f64) -> Option<BiomeClass> {
     let (f, i) = pick_texel(grid, x, z, 0);
     BiomeClass::from_u8(f.surface()[i][0])
+}
+
+/// Plate-aware continent at the same texel used to place the anchor plant.
+pub fn continent_at_plant(grid: &RegionGrid, p: &Plant) -> Continent {
+    let (field, i) = pick_texel(grid, p.local_m.x, p.local_m.z, p.seed);
+    Continent::of_ecology(field.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown)
+}
+
+const ORCHARD_SEED_SPOT: u32 = 0x0f41_7a11;
+const ORCHARD_STREAM_HEIGHT: u32 = 41;
+const ORCHARD_STREAM_YAW: u32 = 42;
+
+/// The tree at a `spot` of the parcels' rows, where its parcel is an orchard and the ground there
+/// is farmed.
+fn in_orchard(field: &PlantField, spot: &crate::landuse::orchards::Spot) -> Option<Plant> {
+    let grid = field.grid;
+    let roll = crate::landuse::parcels::unit_hash(spot.key, crate::landuse::crops::SEED_CROP);
+    let (x, z) = (spot.at.x, spot.at.y);
+    let dir = field.basis.local_to_dir(x, z);
+    let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
+    let orchard = crate::landuse::orchards::at(field.age, lat, lon).filter(|o| roll < o.share)?;
+    let built = |s: &crate::settlement::SettlementField| {
+        s.reserved(x, z) || s.cultivated(x, z) || s.in_crown_reach(x, z)
+    };
+    if field.settlements.is_some_and(built)
+        || grid.surveyed_land().at(x, z).is_some()
+        || town_factor(grid, x, z) < 1.0
+        || !ploughed(grid, x, z)
+    {
+        return None;
+    }
+    let tree = orchard.tree(spot.key);
+    let salt = ORCHARD_SEED_SPOT
+        ^ crate::region::noise::hash3([spot.key[0], spot.key[1], 0], ORCHARD_SEED_SPOT);
+    let seed = crate::region::noise::hash3([spot.ij[0], spot.ij[1], 1], salt);
+    let (texels, i) = pick_texel(grid, x, z, seed);
+    let [lo, hi] = fruit_trees::height_m(tree);
+    let height_m = lo + (hi - lo) * seed_unit(seed, ORCHARD_STREAM_HEIGHT) as f32;
+    let seat = drawn_ground_m(grid, &field.settings, x, z, 0);
+    Some(Plant {
+        kind: fruit_trees::kind(tree),
+        local_m: DVec3::new(x, f64::from(seat) - f64::from(PLANT_EMBED * height_m), z),
+        height_m,
+        yaw: (std::f64::consts::TAU * seed_unit(seed, ORCHARD_STREAM_YAW)) as f32,
+        seed,
+        biome: BiomeClass::from_u8(texels.surface()[i][0])?,
+        era: vegetation_era(field.age),
+    })
+}
+
+/// The places in the rows of the parcels of a tile of trees, where `field`'s region plants
+/// orchards at all.
+fn orchard_rows(
+    field: &PlantField,
+    class: SizeClass,
+    min_m: [f64; 2],
+    size_m: f64,
+) -> Box<dyn Iterator<Item = crate::landuse::orchards::Spot> + Send + Sync> {
+    if !field.orchards
+        || class != SizeClass::Tree
+        || vegetation_era(field.age) != VegetationEra::Modern
+    {
+        return Box::new(std::iter::empty());
+    }
+    Box::new(crate::landuse::orchards::spots(min_m.into(), size_m))
 }
 
 #[cfg(any(test, feature = "test-tables"))]
