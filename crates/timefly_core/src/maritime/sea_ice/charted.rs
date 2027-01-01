@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 
 use crate::deep_time::{YearCe, YearsBp};
 
-const MAGIC: &[u8; 4] = b"TFS1";
+const MAGIC: &[u8; 4] = b"TFSI";
 /// The end of the last ice age: older ages have no year of their own here.
 pub const HOLOCENE_Y: f64 = 11_700.0;
 
