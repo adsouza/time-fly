@@ -294,6 +294,13 @@
       "sha256": "59f3e57312a85eec3c281608e5f3c8f993d8fdad5dde179430dca42f2ac6ce99",
       "bytes": 4178889,
       "licence": "CC BY 4.0 (Global Energy Observatory, Google, KTH Royal Institute of Technology in Stockholm, Enipedia, World Resources Institute 2021, Global Power Plant Database v1.3.0)"
+    },
+    {
+      "path": "political/cliopatria.geojson.zip",
+      "url": "https://raw.githubusercontent.com/Seshat-Global-History-Databank/cliopatria/v0.2.2/cliopatria.geojson.zip",
+      "sha256": "20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003",
+      "bytes": 47151553,
+      "licence": "CC BY 4.0 (Seshat Global History Databank, Cliopatria v0.2.2, doi:10.1038/s41597-025-04516-9, doi:10.5281/zenodo.13363121)"
     }
   ],
   "range_read": [

@@ -85,6 +85,17 @@ Historical political boundaries and place names courtesy of OpenHistoricalMap co
   https://github.com/adsouza/time-fly/tree/main/data/culture/political
   Source records: https://github.com/adsouza/time-fly-data/tree/main/sources/historical/political
 
+Historical empire and regional state borders use Cliopatria v0.2.2 by the
+  Seshat Global History Databank (Bennett et al., 2025, Scientific Data).
+  doi:10.1038/s41597-025-04516-9; doi:10.5281/zenodo.13363121
+  https://github.com/Seshat-Global-History-Databank/cliopatria
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
+  https://creativecommons.org/licenses/by/4.0/
+  Changes: 108 polities rasterized onto a 0.1 degree grid with merged year
+  ranges; successor/dynastic rows grouped under shared caption names and
+  Alexander's 331-324 BCE conquests counted as Macedonian; non-conquering
+  regional states fill blank survey lines without emitting occupation.
+
 Historical land-use polygons courtesy of OpenHistoricalMap contributors.
   Time Fly classifies and triangulates dated polygons in the 2026-12-11 planet.
   CC0 applies by default. Source and member credits and individual CC BY,

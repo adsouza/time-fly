@@ -15,6 +15,7 @@ Anglo-Saxons	Kingdom of Essex	same
 Arameans	Achaemenid occupation	under
 Arameans	Assyrian occupation	under
 Arghun dynasty	Sind Sultanate	same
+Artuqids	Ayyubid occupation	under
 Asaf Jahis	British occupation	under
 Asaf Jahis	Princely State of Hyderabad	same
 Ashanti empire	Asante Kingdom	same
@@ -30,6 +31,7 @@ Aztecs	Tlacopan	same
 Azuchi–Momoyama	Nankaido	same
 Aïr sultanate	French occupation	under
 Aïr sultanate	Songhai Empire	same
+Babylonians	Assyrian Empire	same
 Bagratid Armenia	Abbasid Caliphate	same
 Bahawalpur	British occupation	under
 Banten sultanate	Dutch occupation	under
@@ -40,9 +42,10 @@ Bengal Presidency	Mughal Empire	same
 Buganda	British occupation	under
 Buyids	Abbasid Caliphate	same
 Buyids	Abbasid occupation	under
-Byzantines	Duchy of Calabria	same
 Byzantines	Eastern Roman Empire	same
+Byzantines	First Bulgarian Empire	under
 Byzantines	Kingdom of Hungary	same
+Byzantines	Roman Empire	same
 Byzantines	Roman occupation	under
 Caliphate	Abbasid Caliphate	same
 Caliphate	Abbasid occupation	under
@@ -50,15 +53,18 @@ Caliphate	Rashidun Caliphate	same
 Caliphate	Rashidun occupation	under
 Caliphate	Umayyad occupation	under
 Canaanites	Akkadian occupation	under
+Canaanites	Egyptian occupation	under
 Canaanites	Mitanni	same
 Cape Colony	British occupation	under
 Cape Colony	Dutch occupation	under
+Carolingians	Frankish Empire	same
 Carolingians	Middle Francia	same
 Carolingians	West Francia	same
 Catalan counties	West Francia	same
 Chagatai Khanate	Mongol occupation	under
 Charrúa	Portuguese occupation	under
 Chimú	Chimu	same
+Cholas	Rashtrakuta Dynasty	under
 Colonial Brazil	Portuguese occupation	under
 Colony of Jamaica	British occupation	under
 Colony of Natal	British occupation	under
@@ -69,6 +75,7 @@ County of Flanders	Kingdom of France	same
 County of Provence	Holy Roman Empire	same
 County of Provence	Kingdom of Burgundy	same
 Crimean Khanate	Ottoman occupation	under
+Crown of Aragon	Almoravid occupation	under
 Crown of Bohemia	Holy Roman Empire	same
 Dai Viet	Đại Cồ Việt	same
 Dai Viet	Đại Việt	same
@@ -106,6 +113,7 @@ Greek classical	Achaemenid occupation	under
 Greek classical	Attica	same
 Greek classical	Macedonian occupation	under
 Greek classical	Seleucid occupation	under
+Gupta	Hephthalite Empire	under
 Habsburg Banat	Kingdom of Hungary	same
 Habsburg Hungary	Circulus Trans-Danubianus	same
 Habsburg Hungary	Pest-Pilis-Solt county	same
@@ -175,14 +183,15 @@ Judeans	Achaemenid occupation	under
 Judeans	Ptolemaic occupation	under
 Kalhora dynasty	Mughal occupation	under
 Kalhora dynasty	Sind Sultanate	same
-Kara-Khanids	Qara Khitai	same
 Kazakh khanate	Orenburg Governorate	under
 Keladi Nayaks	Vijayanagara Empire	same
 Khanate of Bukhara	Khanate of Kokand	under
 Khanate of Bukhara	Russian occupation	under
 Khanate of Khiva	Syr-Darya Oblast	under
 Khandesh sultanate	Kandesh Sultanate	same
+Khwarazmians	Ghurid occupation	under
 Khwarazmians	Qara Khitai	same
+Kievan Rus'	Byzantine occupation	under
 Kievan Rus'	Novgorod	same
 Kingdom of Cambodia	Rattanakosin Kingdom Mandala	same
 Kingdom of Cochin	British occupation	under
@@ -211,6 +220,7 @@ Kingdom of Italy	March of Verona	same
 Kingdom of Kongo	Belgian occupation	under
 Kingdom of Kutch	British occupation	under
 Kingdom of Kutch	Mughal occupation	under
+Kingdom of Lagos	Oyo Empire	same
 Kingdom of Luang Prabang	Rattanakosin Kingdom Mandala	same
 Kingdom of Mysore	British occupation	under
 Kingdom of Naples	Crown of Aragon	same
@@ -220,7 +230,7 @@ Kingdom of Poland	Masovian Voivodeship	same
 Kingdom of Poland	Poznań Voivodeship	same
 Kingdom of Poland	Royal Prussia	same
 Kingdom of Prussia	German Confederation	same
-Kingdom of Qocho	Qara Khitai	same
+Kingdom of Qocho	Kara-Khitan occupation	under
 Kingdom of Sicily	Spain	same
 Kingdom of Sweden	Russian occupation	under
 Kingdom of Sweden	Swedish Empire	same
@@ -245,6 +255,7 @@ Moghulistan	Mongol occupation	under
 Mughals	British occupation	under
 Mughals	Timurid occupation	under
 Muslims	Abbasid Caliphate	same
+Muslims	Ayyubid occupation	under
 Muslims	British occupation	under
 Muslims	Emirate of Jabal Shammar	under
 Muslims	Emirate of Nejd	under
@@ -284,6 +295,7 @@ Portuguese Macau	Qing	same
 Postclassic Maya	Chakan Putum	same
 Postclassic Maya	Chakán	same
 Postclassic Maya	Luub Mayapan	same
+Postclassic Maya	Mayan City-States	same
 Postclassic Maya	Spanish occupation	under
 Postclassic Maya	Tutul-Xiu	same
 Prince-Bishopric of Liège	Holy Roman Empire	same
@@ -316,12 +328,18 @@ Saint-Domingue	French occupation	under
 Samanids	Abbasid Caliphate	same
 Samanids	Abbasid occupation	under
 Samma dynasty	Sind Sultanate	same
+Sassanids	Hephthalite Empire	under
+Sassanids	Sasanian Empire	same
 Sassanids	Sasanian occupation	under
 Second Bulgarian Empire	Eastern Roman Empire	same
 Sheikhdom of Kuwait	British occupation	under
 Siam	Rattanakosin Kingdom Mandala	same
 Sikh Confederacy	British occupation	under
 Sogdians	Achaemenid occupation	under
+Sogdians	Göktürk occupation	under
+Sogdians	Hephthalite Empire	under
+Song	Jin Dynasty	under
+Songhai empire	Kanem–Bornu Empire	under
 Southern Rhodesia	British occupation	under
 Spain	Spanish occupation	under
 Spanish Netherlands	County of Artois	same
@@ -336,10 +354,12 @@ Swahili towns	German occupation	under
 Swahili towns	Omani Empire	under
 Swahili towns	Sultanate of Zanzibar	same
 Talpur dynasty	Sind Sultanate	same
+Tang	Göktürk occupation	under
 Thanjavur Marathas	British occupation	under
 Thanjavur Marathas	Carnatic Sultanate	same
 Thanjavur Nayaks	Vijayanagara Empire	same
 Thirteen Colonies	Native nations’ lands	under
+Three Kingdoms of Korea	Goguryeo	same
 Three Kingdoms of Korea	Silla	same
 Tibet	Qing	same
 Tibet	Qing occupation	under

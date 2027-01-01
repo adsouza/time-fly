@@ -1516,6 +1516,14 @@ Turbines and surviving windmills stand where OpenStreetMap, GOWIRES, the US Wind
 
 Today's solar farms lie where OpenStreetMap and TransitionZero's Solar Asset Mapper map them, with their rows the way that the mapped ones run. A hand-kept table adds the first plants in the Mojave, which stood in 1991, and the towers that fields of mirrors shine at. The two world tables have licences of their own, one of them non-commercial (CC BY-NC 4.0). [Solar farms](industry/solar_README.md)
 
+## Historical empires (Cliopatria)
+
+Cliopatria v0.2.2 (Seshat Global History Databank, Bennett et al. 2025, *Scientific Data*, [doi:10.1038/s41597-025-04516-9](https://doi.org/10.1038/s41597-025-04516-9); Zenodo [doi:10.5281/zenodo.13363121](https://doi.org/10.5281/zenodo.13363121), CC BY 4.0) supplies historical polity borders baked by `tools/bakers/bake_empires.py` into `data/culture/political/empires.json` (108 polities: 50 conquering empires and 58 pre-1500/regional states). See [Political boundaries and empires](culture/political/README.md).
+
+| File | URL | SHA-256 |
+|---|---|---|
+| `data/raw/political/cliopatria.geojson.zip` (47,151,553 bytes) | https://raw.githubusercontent.com/Seshat-Global-History-Databank/cliopatria/v0.2.2/cliopatria.geojson.zip | `20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003` |
+
 ## Power plants
 
 Nearly 8,000 coal, oil, gas, nuclear, geothermal, biomass and hydro plants stand on the ground OpenStreetMap maps for them, with their cooling towers, from the year that OpenStreetMap, WRI's Global Power Plant Database or Wikidata gives. The table is under the ODbL 1.0. [Power plants](landmarks/power_plants/README.md)

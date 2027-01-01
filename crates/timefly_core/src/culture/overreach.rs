@@ -675,6 +675,64 @@ const DENIED: &[(&str, &[[f64; 2]], YearCe, YearCe)] = &[
         ALWAYS,
         YearCe(1759.),
     ),
+    // Golkonda and Telangana belonged to the Bahmani and Qutb Shahi sultans, north of the Krishna.
+    (
+        "Vijayanagara",
+        &rect(77.5, 16.8, 80.5, 18.8),
+        ALWAYS,
+        YearCe::INFINITY,
+    ),
+    // Bayezid I took Kayseri and the Eretnid lands only in 1398.
+    (
+        "Ottoman",
+        &rect(33.5, 37.5, 40.5, 40.8),
+        ALWAYS,
+        YearCe(1398.),
+    ),
+    // The Ghurids took Khorasan and northern India, never Kerman or Hormuz.
+    (
+        "Ghurid",
+        &rect(55.5, 26.0, 60.0, 31.5),
+        ALWAYS,
+        YearCe::INFINITY,
+    ),
+    // The Marwanids held Amid (Diyarbakır) from 983 until the Seljuks took it in 1085.
+    (
+        "Byzantine",
+        &rect(39.5, 37.3, 41.8, 38.6),
+        YearCe(983.),
+        YearCe::INFINITY,
+    ),
+    // Naresuan raided Pegu and besieged Toungoo in 1600 but withdrew; Ayutthaya held only Martaban
+    // and Tenasserim.
+    (
+        "Ayutthaya",
+        &rect(95.0, 16.5, 97.1, 19.6),
+        ALWAYS,
+        YearCe::INFINITY,
+    ),
+    // Gao had broken free of Mali well before 1450, after the Tuareg took Timbuktu in 1433.
+    (
+        "Mali",
+        &rect(-1.5, 15.0, 2.5, 17.8),
+        YearCe(1430.),
+        YearCe::INFINITY,
+    ),
+    // Lan Na expelled the Burmese Taungoo garrison from Chiang Mai in 1727.
+    (
+        "Taungoo",
+        &rect(98.4, 18.2, 99.6, 19.5),
+        YearCe(1727.),
+        YearCe::INFINITY,
+    ),
+    // Abu Sa'id Uthman II restored Zayyanid rule in Tlemcen from 1348 to 1352 between the two
+    // Marinid occupations.
+    (
+        "Marinid",
+        &rect(-2.0, 34.4, -0.5, 35.4),
+        YearCe(1348.),
+        YearCe(1352.),
+    ),
 ];
 
 const ALWAYS: YearCe = YearCe(f64::NEG_INFINITY);
