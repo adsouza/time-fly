@@ -1,9 +1,11 @@
 //! The Giza pyramids and the Great Sphinx.
 
-use crate::models::{Lod, Model, cap, jitter, ring};
+use crate::models::{Finish, Lod, Model, cap, jitter, ring};
 use crate::parts::face;
 use crate::prelude::*;
-use timefly_core::landmarks::params::monuments::{Casing, Pyramid, Sphinx, SphinxSand};
+use timefly_core::landmarks::params::monuments::{
+    Casing, KhufuInterior, Pyramid, Sphinx, SphinxSand,
+};
 
 /// Dressed Tura limestone, the pyramids' casing.
 const CASING: [u8; 3] = [226, 214, 186];
@@ -21,10 +23,16 @@ const SPHINX_HEAD: [u8; 3] = [190, 172, 136];
 /// The paws and the lower body's casing blocks, restored in later stone.
 const SPHINX_PAWS: [u8; 3] = [148, 124, 92];
 
+/// A north-face rectangular opening `[z0, z1, y0, y1]` in model space.
+pub(crate) type Opening = [f32; 4];
+
 /// A square pyramid (Giza): `base_m`, `height_m` (as it stands at this stage), `casing` one of
 /// `smooth`, `stripped` (stepped core), `cap` (casing left near the apex, Khafre) or
 /// `granite_base` (Menkaure's granite lower courses); `gash` cuts the north face (Menkaure, 1196).
 pub fn pyramid(p: &Pyramid, lod: Lod) -> Option<Model> {
+    if let Some(interior) = p.interior {
+        return Some(khufu(p, interior, lod));
+    }
     let (base, height, casing) = (p.base_m, p.height_m, p.casing);
     let gash = p.gash.is_some();
     let mut m = Model::default();
@@ -140,6 +148,303 @@ pub fn pyramid(p: &Pyramid, lod: Lod) -> Option<Model> {
     cap(m.part(CORE), 0.0, Vec2::splat(half), false);
     pyramid_colliders(&mut m, size_at, height);
     Some(m)
+}
+
+/// The Great Pyramid of Khufu with its enterable interior. The exterior uses textured surface
+/// finishes (`Finish::Plaster` / `Finish::Stone`) so `Dusk` only darkens the `Finish::Matte`
+/// interior.
+fn khufu(p: &Pyramid, interior: KhufuInterior, lod: Lod) -> Model {
+    let (base, height, casing) = (p.base_m, p.height_m, p.casing);
+    let half = base / 2.0;
+    let stepped = casing == Casing::Stripped;
+    let slope = if stepped {
+        half / (height * 1.06)
+    } else {
+        half / height
+    };
+    let size_at = |y: f32| (half - y * slope).max(0.0);
+    let inset = if stepped { 1.6 } else { 0.0 };
+    let face_at = |y: f32| (size_at(y) - inset).max(0.5);
+    let ext_finish = if stepped {
+        Finish::Stone
+    } else {
+        Finish::Plaster
+    };
+    let top = size_at(height);
+    let mut m = Model::default();
+    m.set_finish(ext_finish);
+
+    if lod == Lod::Far {
+        let b = m.part(if stepped { CORE } else { CASING });
+        ring(b, 0.0, height, Vec2::splat(half), Vec2::splat(top));
+        if top > 0.0 {
+            cap(b, height, Vec2::splat(top), true);
+        }
+        cap(b, 0.0, Vec2::splat(half), false);
+        pyramid_colliders(&mut m, size_at, height);
+        return m;
+    }
+
+    let openings = crate::giza_interior::openings(interior);
+    if !stepped {
+        let b = m.part(CASING);
+        if lod == Lod::Full {
+            ring_open_north(
+                b,
+                0.0,
+                height,
+                Vec2::splat(half),
+                Vec2::splat(top),
+                &openings,
+            );
+        } else {
+            ring(b, 0.0, height, Vec2::splat(half), Vec2::splat(top));
+        }
+        if top > 0.0 {
+            cap(b, height, Vec2::splat(top), true);
+        }
+    } else {
+        let course = if lod == Lod::Full { 1.0 } else { 5.0 };
+        let open_ref = if lod == Lod::Full { &openings[..] } else { &[] };
+        let mut y = 0.0;
+        let mut i = 0u32;
+        while y < height - 1e-3 {
+            let next = (y + course).min(height);
+            let s = Vec2::splat((size_at(y) - inset).max(0.5));
+            let s_next = Vec2::splat((size_at(next) - inset).max(0.5));
+            let colour = jitter(CORE, i, 9);
+            let b = m.part(colour);
+            ring_open_north(b, y, next, s, s, open_ref);
+            ring_open_north(b, next, next, s, s_next.min(s), open_ref);
+            y = next;
+            i += 1;
+        }
+        cap(
+            m.part(jitter(CORE, i, 9)),
+            height,
+            Vec2::splat((size_at(height) - inset).max(0.5)),
+            true,
+        );
+    }
+    if lod == Lod::Mid {
+        cap(m.part(CORE), 0.0, Vec2::splat(half), false);
+        // Dark portal markers on the north (+x) face so entrances read from mid distance.
+        let b = m.finished_part(Finish::Matte, [28, 22, 18]);
+        for &[z0, z1, y0, y1] in &openings {
+            let x0 = face_at(y0) + 0.08;
+            let x1 = face_at(y1) + 0.08;
+            let pts = [
+                Vec3::new(x0, y0, z0),
+                Vec3::new(x0, y0, z1),
+                Vec3::new(x1, y1, z1),
+                Vec3::new(x1, y1, z0),
+            ];
+            face(b, &pts, Vec3::X);
+        }
+        pyramid_colliders(&mut m, size_at, height);
+        return m;
+    }
+
+    khufu_shell_colliders(&mut m, &face_at, height, &openings);
+    m.set_finish(Finish::Matte);
+    crate::giza_interior::build(&mut m, p, interior, ext_finish, &size_at);
+    m
+}
+
+/// Draws a square pyramid ring from `(y0, s0)` to `(y1, s1)` with the `+x` (north) face cut out
+/// around any overlapping rectangles `[z0, z1, oy0, oy1]` in `openings`.
+fn ring_open_north(
+    b: &mut crate::geometry::Builder,
+    y0: f32,
+    y1: f32,
+    s0: Vec2,
+    s1: Vec2,
+    openings: &[Opening],
+) {
+    let corners = |y: f32, s: Vec2| {
+        [
+            Vec3::new(-s.x, y, -s.y),
+            Vec3::new(s.x, y, -s.y),
+            Vec3::new(s.x, y, s.y),
+            Vec3::new(-s.x, y, s.y),
+        ]
+    };
+    let (lo, hi) = (corners(y0, s0), corners(y1, s1));
+    // Faces other than +x (k == 1 is the edge from (s.x, -s.y) to (s.x, s.y)).
+    for k in [0usize, 2, 3] {
+        let j = (k + 1) % 4;
+        b.add(&[lo[k], lo[j], hi[j], hi[k]], &[[0, 2, 1], [0, 3, 2]]);
+    }
+
+    // Horizontal tread (y0 == y1): split in z only where an opening spans across y0.
+    let flat = (y1 - y0).abs() < 1e-4;
+    let active: Vec<Opening> = openings
+        .iter()
+        .copied()
+        .filter(|&[_, _, oy0, oy1]| {
+            if flat {
+                oy0 < y0 - 1e-3 && y0 < oy1 - 1e-3
+            } else {
+                oy1 > y0 + 1e-3 && oy0 < y1 - 1e-3
+            }
+        })
+        .collect();
+    if active.is_empty() {
+        b.add(&[lo[1], lo[2], hi[2], hi[1]], &[[0, 2, 1], [0, 3, 2]]);
+        return;
+    }
+
+    let z_min = -s0.y.max(s1.y);
+    let z_max = s0.y.max(s1.y);
+    let (ys, zs) = north_cut_grid(y0, y1, z_min, z_max, flat, &active);
+
+    let x_at = |t: f32| s0.x + (s1.x - s0.x) * t;
+    let z_half_at = |t: f32| s0.y + (s1.y - s0.y) * t;
+    let y_spans: Vec<(f32, f32, f32, f32)> = if flat {
+        vec![(y0, y1, 0.0, 1.0)]
+    } else {
+        ys.windows(2)
+            .map(|w| (w[0], w[1], (w[0] - y0) / (y1 - y0), (w[1] - y0) / (y1 - y0)))
+            .collect()
+    };
+    for (ya, yb, ta, tb) in y_spans {
+        let (xa, xb) = (x_at(ta), x_at(tb));
+        let (ha, hb) = (z_half_at(ta), z_half_at(tb));
+        let ym = 0.5 * (ya + yb);
+        for zw in zs.windows(2) {
+            let (za, zb) = (zw[0], zw[1]);
+            if cell_in_opening(ym, 0.5 * (za + zb), flat, &active) {
+                continue;
+            }
+            let (za0, zb0) = (za.clamp(-ha, ha), zb.clamp(-ha, ha));
+            let (za1, zb1) = (za.clamp(-hb, hb), zb.clamp(-hb, hb));
+            if (zb0 - za0).abs() < 1e-4 && (zb1 - za1).abs() < 1e-4 {
+                continue;
+            }
+            let p0 = Vec3::new(xa, ya, za0);
+            let p1 = Vec3::new(xa, ya, zb0);
+            let p2 = Vec3::new(xb, yb, zb1);
+            let p3 = Vec3::new(xb, yb, za1);
+            let out = if flat { Vec3::Y } else { Vec3::X };
+            face(b, &[p0, p1, p2, p3], out);
+        }
+    }
+}
+
+/// Sorted, deduplicated `(ys, zs)` grid lines splitting the north face around `active` openings.
+fn north_cut_grid(
+    y0: f32,
+    y1: f32,
+    z_min: f32,
+    z_max: f32,
+    flat: bool,
+    active: &[Opening],
+) -> (Vec<f32>, Vec<f32>) {
+    let mut ys = vec![y0, y1];
+    let mut zs = vec![z_min, z_max];
+    for &[oz0, oz1, oy0, oy1] in active {
+        if !flat {
+            if oy0 > y0 + 1e-3 && oy0 < y1 - 1e-3 {
+                ys.push(oy0);
+            }
+            if oy1 > y0 + 1e-3 && oy1 < y1 - 1e-3 {
+                ys.push(oy1);
+            }
+        }
+        if oz0 > z_min + 1e-3 && oz0 < z_max - 1e-3 {
+            zs.push(oz0);
+        }
+        if oz1 > z_min + 1e-3 && oz1 < z_max - 1e-3 {
+            zs.push(oz1);
+        }
+    }
+    ys.sort_by(f32::total_cmp);
+    ys.dedup_by(|a, b| (*a - *b).abs() < 1e-4);
+    zs.sort_by(f32::total_cmp);
+    zs.dedup_by(|a, b| (*a - *b).abs() < 1e-4);
+    (ys, zs)
+}
+
+/// Whether the grid cell midpoint `(ym, zm)` lies inside any opening in `active`.
+fn cell_in_opening(ym: f32, zm: f32, flat: bool, active: &[Opening]) -> bool {
+    active.iter().any(|&[oz0, oz1, oy0, oy1]| {
+        zm > oz0
+            && zm < oz1
+            && if flat {
+                ym > oy0 && ym < oy1 - 1e-3
+            } else {
+                ym > oy0 && ym < oy1
+            }
+    })
+}
+
+/// Hollow perimeter shell colliders below `y = 50 m` (split around north-face openings) and
+/// solid horizontal slabs from `y = 50 m` to the top.
+fn khufu_shell_colliders(
+    m: &mut Model,
+    face_at: &impl Fn(f32) -> f32,
+    height: f32,
+    openings: &[Opening],
+) {
+    let mut bands = vec![
+        0.0, 7.25, 9.65, 17.0, 19.4, 28.0, 38.0, 50.0, 62.0, 74.0, 86.0, 98.0, 110.0, 122.0, 132.0,
+        height,
+    ];
+    bands.retain(|&y| y <= height + 1e-3);
+    if bands
+        .last()
+        .is_none_or(|&last| (last - height).abs() > 1e-2)
+    {
+        bands.push(height);
+    }
+    const WALL_T: f32 = 4.0;
+    for w in bands.windows(2) {
+        let (y0, y1) = (w[0], w[1]);
+        let (ym, h) = (0.5 * (y0 + y1), y1 - y0);
+        if h < 1e-3 {
+            continue;
+        }
+        let outer = face_at(ym);
+        if y0 >= 50.0 - 1e-3 {
+            m.collide(
+                Vec3::new(0.0, ym, 0.0),
+                Vec3::new(2.0 * outer, h, 2.0 * outer),
+            );
+            continue;
+        }
+        let inner = (outer - WALL_T).max(0.0);
+        let thick = outer - inner;
+        let x_mid = 0.5 * (inner + outer);
+        // South (-x), west (-z), east (+z) full walls.
+        m.collide(Vec3::new(-x_mid, ym, 0.0), Vec3::new(thick, h, 2.0 * outer));
+        m.collide(Vec3::new(0.0, ym, -x_mid), Vec3::new(2.0 * inner, h, thick));
+        m.collide(Vec3::new(0.0, ym, x_mid), Vec3::new(2.0 * inner, h, thick));
+
+        // North (+x) wall split around any opening spanning this band.
+        let mut gaps: Vec<[f32; 2]> = openings
+            .iter()
+            .filter(|&&[_, _, oy0, oy1]| oy1 > y0 + 1e-3 && oy0 < y1 - 1e-3)
+            .map(|&[z0, z1, _, _]| [z0.max(-outer), z1.min(outer)])
+            .filter(|g| g[1] > g[0])
+            .collect();
+        gaps.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        let mut at = -outer;
+        for [z0, z1] in gaps {
+            if z0 - at > 0.05 {
+                m.collide(
+                    Vec3::new(x_mid, ym, 0.5 * (at + z0)),
+                    Vec3::new(thick, h, z0 - at),
+                );
+            }
+            at = z1;
+        }
+        if outer - at > 0.05 {
+            m.collide(
+                Vec3::new(x_mid, ym, 0.5 * (at + outer)),
+                Vec3::new(thick, h, outer - at),
+            );
+        }
+    }
 }
 
 /// A step pyramid of `steps` platforms (Giza's G3-b and G3-c), each a vertical tier whose outer

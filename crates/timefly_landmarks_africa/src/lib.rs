@@ -16,6 +16,7 @@ pub mod models {
 pub mod abu_simbel;
 pub mod carthage;
 pub mod giza;
+pub mod giza_interior;
 pub mod nubian;
 pub mod ramesses;
 pub mod temples;

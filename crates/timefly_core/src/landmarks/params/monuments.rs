@@ -26,6 +26,21 @@ pub struct Pyramid {
     /// A step pyramid's steps.
     #[serde(default)]
     pub steps: Option<u32>,
+    /// Enterable interior state for the Great Pyramid of Khufu.
+    #[serde(default)]
+    pub interior: Option<KhufuInterior>,
+}
+
+/// Historical interior state of the Great Pyramid of Khufu.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum KhufuInterior {
+    /// 2560 BCE–819 CE: original north entrance, burial goods, oil lamps.
+    Ancient,
+    /// 820–1355 CE: smooth casing with Al-Ma'mun's forced tunnel and emptied chambers.
+    Forced,
+    /// 1356 CE–present: stripped core, both entrances, Grand Gallery walkway, bright warm lighting.
+    Modern,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]

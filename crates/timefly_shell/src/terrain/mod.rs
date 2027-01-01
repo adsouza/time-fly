@@ -207,7 +207,7 @@ fn mine_mouths(grid: &RegionGrid) -> [Vec4; 2 * MOUTHS] {
     let mines = timefly_core::landmarks::for_region(&grid.spec);
     let mouths = mines
         .iter()
-        .filter_map(|p| timefly_landmarks::mouth(grid, &settings, p));
+        .flat_map(|p| timefly_landmarks::mouths(grid, &settings, p));
     for (pair, m) in out.as_chunks_mut::<2>().0.iter_mut().zip(mouths) {
         let [a, b] = m.ends.map(|e| e.as_vec3());
         pair.copy_from_slice(&[a.extend(m.half_width_m), b.extend(m.height_m)]);
