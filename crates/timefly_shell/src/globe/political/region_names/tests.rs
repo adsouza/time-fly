@@ -222,3 +222,26 @@ fn a_new_region_brings_its_own_cities() {
     assert_eq!(names[0], "Paris", "{names:?}");
     assert!(!names.contains(&"Leipzig".to_owned()), "{names:?}");
 }
+
+#[test]
+fn an_ancient_region_names_its_documented_sites() {
+    let mut app = above(30.585, 31.177, 5000.0);
+    let names = shown(&mut app);
+    // Tell el-Samara and Tell el-Iswid crowd Tell el-Farkha in the 1280×800 test viewport.
+    for expected in ["Buto", "Tell el-Farkha"] {
+        assert!(
+            names.iter().any(|n| n == expected),
+            "{expected} missing: {names:?}"
+        );
+    }
+    assert!(!names.iter().any(|n| n == "Bouto"), "{names:?}");
+
+    let mut lower = above(29.97, 31.28, 5000.0);
+    let lower_names = shown(&mut lower);
+    for expected in ["Memphis", "Maadi"] {
+        assert!(
+            lower_names.iter().any(|n| n == expected),
+            "{expected} missing: {lower_names:?}"
+        );
+    }
+}

@@ -154,3 +154,214 @@ fn a_recorded_city_is_named_where_it_is_drawn() {
     let city = named.iter().find(there).expect("a name on the drawn city");
     assert!(matches!(city.name, Name::Survey(_)), "{city:?}");
 }
+
+#[test]
+fn documented_sites_fill_ancient_gaps_and_deduplicate_by_spot() {
+    let map = survey();
+    let names = CityNames::new(&map);
+    let year = crate::deep_time::YearsBp(5000.0).date();
+    let cities = names.at(&map, year, true);
+    let labels: Vec<String> = cities.iter().filter_map(|c| c.label(&map, "en")).collect();
+    for expected in [
+        "Memphis",
+        "Buto",
+        "Tell el-Samara",
+        "Tell el-Farkha",
+        "Tell el-Iswid",
+        "Maadi",
+        "Sacred Animal Necropolis (Ṣaqqārah)",
+    ] {
+        assert!(
+            labels.iter().any(|l| l == expected),
+            "{expected} missing at {year:?}: {labels:?}"
+        );
+    }
+    let buto_count = labels.iter().filter(|l| l.as_str() == "Buto").count();
+    assert_eq!(buto_count, 1, "Buto should appear once");
+    assert!(
+        !labels.iter().any(|l| l == "Bouto"),
+        "Pleiades Bouto should deduplicate against OHM Buto"
+    );
+}
+
+#[test]
+fn curated_ancient_cities_show_without_detail() {
+    let map = survey();
+    let names = CityNames::new(&map);
+    let year = YearCe(-1999.0);
+    let far = names.at(&map, year, false);
+    assert!(far.iter().all(|c| c.city));
+    let labels: Vec<String> = far.iter().filter_map(|c| c.label(&map, "en")).collect();
+    for expected in ["Mohenjo-daro", "Harappa", "Rakhigarhi", "Dholavira"] {
+        let city = far
+            .iter()
+            .find(|c| c.label(&map, "en").as_deref() == Some(expected))
+            .unwrap_or_else(|| panic!("{expected} missing without detail: {labels:?}"));
+        assert!(city.city && city.prominence >= Prominence::CuratedCity);
+    }
+    let near = names.at(&map, year, true);
+    assert!(near.iter().any(|c| c.prominence == Prominence::Gazetteer));
+    assert!(far.iter().all(|c| c.prominence != Prominence::Gazetteer));
+}
+
+#[test]
+fn friary_towns_and_ohm_footprints_appear_before_1820_without_village_points() {
+    let map = survey();
+    let names = CityNames::new(&map);
+
+    // OHM mapped footprint absent from globe.opg appears with detail; Kraków is not duplicated.
+    let c1000 = names.at(&map, YearCe(1000.0), true);
+    let rog = c1000
+        .iter()
+        .find(|c| c.label(&map, "en").as_deref() == Some("Rog nad Sv. Katarino"))
+        .expect("Rog nad Sv. Katarino footprint in 1000 CE");
+    assert_eq!(rog.prominence, Prominence::Site);
+
+    let c1500 = names.at(&map, YearCe(1500.0), true);
+    let krakow = c1500
+        .iter()
+        .filter(|c| {
+            c.label(&map, "en").as_deref() == Some("Kraków")
+                && (c.lat - 50.06).abs() < 0.1
+                && (c.lon - 19.94).abs() < 0.1
+        })
+        .count();
+    assert_eq!(
+        krakow, 1,
+        "Kraków should appear once (survey twins and footprint deduplicated)"
+    );
+
+    // Medieval Franciscan friary town absent from globe.opg and cities.json appears in 1350 CE.
+    let age_1350 = crate::deep_time::YearsBp::of_date(1350.0);
+    let c1350 = names.at(&map, YearCe(1350.0), true);
+    let friary_only = crate::settlement::documented::shipped_sites()
+        .iter()
+        .find(|s| {
+            s.friary_town.is_some()
+                && s.occupied(age_1350)
+                && s.ohm_id.is_none()
+                && s.pleiades_id.is_none()
+                && documented::clean_name(s.name_at(age_1350)).is_some()
+                && !c1350.iter().any(|c| {
+                    matches!(c.name, Name::Survey(_))
+                        && (c.lat - crate::geo::geo_to_latlon(s.centre).0).abs() < 0.05
+                        && (c.lon - crate::geo::geo_to_latlon(s.centre).1).abs() < 0.05
+                })
+        })
+        .expect("a friary town absent from globe.opg in 1350 CE");
+    let friary_name = friary_only.name_at(age_1350);
+    let emitted = c1350
+        .iter()
+        .find(|c| c.label(&map, "en").as_deref() == Some(friary_name))
+        .unwrap_or_else(|| panic!("friary town {friary_name} missing in 1350 CE"));
+    assert_eq!(emitted.prominence, Prominence::Site);
+
+    // Pure OHM village points are excluded.
+    let c3000_bce = names.at(&map, YearCe(-3000.0), true);
+    for village in ["Hügelsheim", "Apolyanka"] {
+        assert!(
+            !c3000_bce
+                .iter()
+                .any(|c| c.label(&map, "en").as_deref() == Some(village)),
+            "OHM village point {village} should be excluded"
+        );
+    }
+    let c1300 = names.at(&map, YearCe(1300.0), true);
+    assert!(
+        !c1300
+            .iter()
+            .any(|c| c.label(&map, "en").as_deref() == Some("Poppenhausen")),
+        "OHM village point Poppenhausen should be excluded"
+    );
+}
+
+#[test]
+fn unnamed_and_placeholder_documented_sites_are_filtered() {
+    assert_eq!(documented::clean_name(""), None);
+    assert_eq!(documented::clean_name("Unnamed settlement 375261"), None);
+    assert_eq!(documented::clean_name("Unnamed settlement"), None);
+    assert_eq!(documented::clean_name("Settlement near Magrusa"), None);
+    assert_eq!(
+        documented::clean_name("Settlement at Titelberg, Luxembourg"),
+        None
+    );
+    assert_eq!(documented::clean_name("Q973918"), None);
+    assert_eq!(documented::clean_name("Giscala;גוש חלב"), Some("Giscala"));
+    assert_eq!(
+        documented::clean_name("Tell el-Samara"),
+        Some("Tell el-Samara")
+    );
+
+    let map = survey();
+    let names = CityNames::new(&map);
+    for year in [-2974.0, 1.0, 1350.0, 1776.0, 1929.0, 2026.0] {
+        for city in names.at(&map, YearCe(year), true) {
+            if let Some(label) = city.label(&map, "en") {
+                assert!(!label.trim().is_empty(), "blank label in {year}");
+                assert!(
+                    !label.to_ascii_lowercase().contains("unnamed"),
+                    "unnamed label {label:?} in {year}"
+                );
+                assert!(
+                    !label.contains(';'),
+                    "semicolon alias label {label:?} in {year}"
+                );
+                let is_qid = label
+                    .strip_prefix('Q')
+                    .is_some_and(|r| !r.is_empty() && r.bytes().all(|b| b.is_ascii_digit()));
+                assert!(!is_qid, "raw QID label {label:?} in {year}");
+            }
+        }
+    }
+    let c1500 = names.at(&map, YearCe(1500.0), true);
+    assert!(
+        c1500
+            .iter()
+            .any(|c| c.label(&map, "en").as_deref() == Some("Heidenheim")
+                && (c.lat - 48.68).abs() < 0.1
+                && (c.lon - 10.15).abs() < 0.1),
+        "Heidenheim;Heidenheim an der Brenz should display as Heidenheim"
+    );
+}
+
+#[test]
+fn overlapping_survey_duplicates_are_collapsed() {
+    let map = survey();
+    let names = CityNames::new(&map);
+    let count_near = |year: f64, target: &str, lat: f64, lon: f64| {
+        names
+            .at(&map, YearCe(year), true)
+            .into_iter()
+            .filter(|c| {
+                c.label(&map, "en").as_deref() == Some(target)
+                    && (c.lat - lat).abs() < 0.1
+                    && (c.lon - lon).abs() < 0.1
+            })
+            .count()
+    };
+    assert_eq!(count_near(1500.0, "Kraków", 50.06, 19.94), 1);
+    assert_eq!(count_near(1500.0, "Plzeň", 49.74, 13.38), 1);
+    assert_eq!(count_near(1500.0, "Aachen", 50.78, 6.08), 1);
+    assert_eq!(count_near(1.0, "Cumae", 40.85, 14.05), 1);
+    assert_eq!(count_near(1.0, "Ariminum", 44.06, 12.57), 1);
+}
+
+#[test]
+fn documented_sites_stop_at_1820() {
+    let map = survey();
+    let names = CityNames::new(&map);
+    let c1776 = names.at(&map, YearCe(1776.0), true);
+    assert!(
+        c1776
+            .iter()
+            .any(|c| c.label(&map, "en").as_deref() == Some("Cattigara")),
+        "Pleiades Cattigara should appear before 1820"
+    );
+    let c1929 = names.at(&map, YearCe(1929.0), true);
+    assert!(
+        !c1929
+            .iter()
+            .any(|c| c.label(&map, "en").as_deref() == Some("Cattigara")),
+        "Pleiades Cattigara must not appear after 1820"
+    );
+}
