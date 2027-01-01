@@ -5237,6 +5237,38 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1765, the crowd; at 1929, the washing; at 2003, the tables.
 
+### The Cave of Altamira (rank 2470)
+
+* Guesses and notes: at 13000 BCE, who's there and the dripping; the pictures were made over a very long time; at 1879, where each of them stood; at 2001, the new building is a plain stand-in.
+
+### The Railway Cutting, Atapuerca (rank 2471)
+
+* Guesses and notes: at 1901, the year, and the engine; at 1991, the scaffolding; the axe came up in 1998 and the pit is a little way off.
+
+### The Dancers of El Cogul (rank 2472)
+
+* Guesses and notes: at 5000 BCE, the fire; how old it is isn't known, only that it's thousands of years; at 100 CE, the altar stone, and the year; at 1991, the water: it was done to many painted rocks in Spain, and is not in the source for this one.
+
+### Risco Caído (rank 2473)
+
+* Guesses and notes: at 1350, the year, and who was let in; at 1900, the goats; at 2019, the goats again.
+
+### Gorham's Cave, Gibraltar (rank 2474)
+
+* Guesses and notes: at 23974 BCE, who the last one was, and the pine trees; other people think they were gone much sooner; at 1907, the boat; the scratches were only found in 2012; at 2016, the stopping.
+
+### La Concepción, La Laguna (rank 2475)
+
+* Guesses and notes: at 1511, the first bell, and that the lake came so near; at 1700, the people at the bottom; at 1991, how the last of it went.
+
+### Dalt Vila, Ibiza (rank 2476)
+
+* Guesses and notes: at 1300, how it looked then, and the promise; at 1585, what the Turks did; at 1991, the head; the see was closed on purpose, from 1851 to 1949.
+
+### The Torre des Verger, Mallorca (rank 2477)
+
+* Guesses and notes: at 1597, that it went all the way round; at 1876, the table; at 1991, the man.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -245817,6 +245817,583 @@
           ]
         }
       ]
+    },
+    {
+      "id": "altamira-cave",
+      "rank": 2470,
+      "group": "altamira-cave",
+      "name": "The Cave of Altamira",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        43.37684,
+        -4.11975
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -13000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "altamira-cave",
+            "phase": "painters"
+          },
+          "caption": "they've done the cows on the roof, because it's lumpy, and a lump's half a cow already. You can't stand up in there. They did it lying down, and it was dripping on them",
+          "top_m": 9.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_Altamira (the finding, the forgery row, the lamps, the closings and the copy)",
+            "Builder's estimates: who's there and the dripping; the pictures were made over a very long time"
+          ]
+        },
+        {
+          "from": 1879,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "altamira-cave",
+            "phase": "girl"
+          },
+          "caption": "her dad's looking for bones, so he's looking at the floor. She's eight. She said there are cows. Everybody told him he'd painted them himself, and he was dead for fourteen years before they said sorry",
+          "top_m": 9.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_Altamira (the finding, the forgery row, the lamps, the closings and the copy)",
+            "Builder's estimates: where each of them stood"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "altamira-cave",
+            "phase": "shut"
+          },
+          "caption": "it's shut. It was people breathing on it. So they've made another one next door, exactly the same, with the same lumps, and you can breathe on that",
+          "top_m": 9.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_Altamira (the finding, the forgery row, the lamps, the closings and the copy)",
+            "https://whc.unesco.org/en/list/310",
+            "Builder's estimates: the new building is a plain stand-in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atapuerca-cutting",
+      "rank": 2471,
+      "group": "atapuerca-cutting",
+      "name": "The Railway Cutting, Atapuerca",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        42.3512,
+        -3.5199
+      ],
+      "yaw_deg": 3,
+      "footprint": {
+        "rect": [
+          86,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "atapuerca-cutting",
+            "phase": "train"
+          },
+          "caption": "it's a train for coal. The hill was in the way, and they could have gone round it. They went through, and there were caves in it full up with mud, and nobody looked, because it was a train",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Archaeological_site_of_Atapuerca (the cutting, the layers, the pit and the red axe)",
+            "https://showcaves.com/english/es/showcaves/Atapuerca.html (what the railway was for)",
+            "Builder's estimates: the year, and the engine"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "atapuerca-cutting",
+            "phase": "dig"
+          },
+          "caption": "the people in that mud are eight hundred thousand years old, and somebody ate them. It wasn't an animal. There's a pit as well, with twenty-eight people down it, and one axe. It's red, and it's never been used. They call it Excalibur",
+          "top_m": 18.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Archaeological_site_of_Atapuerca (the cutting, the layers, the pit and the red axe)",
+            "https://whc.unesco.org/en/list/989",
+            "Builder's estimates: the scaffolding; the axe came up in 1998 and the pit is a little way off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cogul-dancers",
+      "rank": 2472,
+      "group": "cogul-dancers",
+      "name": "The Dancers of El Cogul",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.46683,
+        0.69764
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          48,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cogul-dancers",
+            "phase": "painting"
+          },
+          "caption": "it's nine ladies in long skirts, and one man, and he hasn't got anything on. They're going round him. He's very small. I think he's come to the wrong thing",
+          "top_m": 6.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roca_dels_Moros (nine women and one man, the later writing and the finding in 1908)",
+            "Builder's estimates: the fire; how old it is isn't known, only that it's thousands of years"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cogul-dancers",
+            "phase": "roman"
+          },
+          "caption": "the Romans came, and they wrote on it. It says somebody promised something and they've done it. It doesn't say what",
+          "top_m": 6.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roca_dels_Moros (nine women and one man, the later writing and the finding in 1908)",
+            "Builder's estimates: the altar stone, and the year"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cogul-dancers",
+            "phase": "now"
+          },
+          "caption": "the vicar found it, in 1908. He told everybody, and they came and threw water on it so the colours would show, and that's why they don't",
+          "top_m": 6.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roca_dels_Moros (nine women and one man, the later writing and the finding in 1908)",
+            "https://whc.unesco.org/en/list/874",
+            "Builder's estimates: the water: it was done to many painted rocks in Spain, and is not in the source for this one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "risco-caido",
+      "rank": 2473,
+      "group": "risco-caido",
+      "name": "Risco Caído",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.04331,
+        -15.6623
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          64,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "risco-caido",
+            "phase": "light"
+          },
+          "caption": "it's a clock, and it's a calendar, and you stand in it. The sun comes in through a hole and goes along the wall. When it's got to the end it's autumn, and then the moon has a go",
+          "top_m": 15.2,
+          "sources": [
+            "https://artsandculture.google.com/story/CgWhGd4WpEP66Q (the round room, the cut channel, and the light from spring to autumn)",
+            "https://en.wikipedia.org/wiki/Risco_Caído (the people who were there before Spain)",
+            "Builder's estimates: the year, and who was let in"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "risco-caido",
+            "phase": "goats"
+          },
+          "caption": "there are goats in it",
+          "top_m": 15.2,
+          "sources": [
+            "https://artsandculture.google.com/story/CgWhGd4WpEP66Q (the round room, the cut channel, and the light from spring to autumn)",
+            "Builder's estimates: the goats"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "risco-caido",
+            "phase": "now"
+          },
+          "caption": "somebody went in on the right day, and it did it. It had been doing it all the time. It'd been doing it for the goats",
+          "top_m": 15.2,
+          "sources": [
+            "https://artsandculture.google.com/story/CgWhGd4WpEP66Q (the round room, the cut channel, and the light from spring to autumn)",
+            "https://whc.unesco.org/en/list/1578",
+            "Builder's estimates: the goats again"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gorhams-cave",
+      "rank": 2474,
+      "group": "gorhams-cave",
+      "name": "Gorham's Cave, Gibraltar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.12046,
+        -5.34201
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          110,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 5,
+        "height_m": 0.0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gorhams-cave",
+            "phase": "last"
+          },
+          "caption": "that's the last Neanderthal there is. It isn't him, it's her. They'd been everywhere, and now they're only here. It's nice. There's mussels. The sea's right over there, it's three miles",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gorham's_Cave (the last Neanderthals, how far off the sea was, the scratched floor and the captain's name)",
+            "Builder's estimates: who the last one was, and the pine trees; other people think they were gone much sooner"
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gorhams-cave",
+            "phase": "captain"
+          },
+          "caption": "Captain Gorham's found it. He's written his name on the wall, in soot, and the year, so they'd know it was his. There was somebody else's drawing on the floor. It's thirty-nine thousand years older, and it's a noughts and crosses",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gorham's_Cave (the last Neanderthals, how far off the sea was, the scratched floor and the captain's name)",
+            "Builder's estimates: the boat; the scratches were only found in 2012"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gorhams-cave",
+            "phase": "now"
+          },
+          "caption": "twelve thousand birds sleep in there in the winter. The scientists have got to stop digging when it gets dark, because the birds want to come in",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gorham's_Cave (the last Neanderthals, how far off the sea was, the scratched floor and the captain's name)",
+            "https://whc.unesco.org/en/list/1500",
+            "Builder's estimates: the stopping"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "la-laguna-concepcion",
+      "rank": 2475,
+      "group": "la-laguna-concepcion",
+      "name": "La Concepción, La Laguna",
+      "category": "Religious buildings",
+      "anchor": [
+        28.48995,
+        -16.31995
+      ],
+      "yaw_deg": 122,
+      "footprint": {
+        "rect": [
+          74,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1511,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "la-laguna-concepcion",
+            "phase": "first"
+          },
+          "caption": "it's called The Lagoon, because there's a lagoon. There isn't a wall. They've drawn all the streets first with a ruler, and then they went to America and did them again",
+          "top_m": 12.0,
+          "sources": [
+            "https://www.campaners.com/php/torrepdf.php?numer=2849 (end of the 17th century, and the biggest bell in the Canaries)",
+            "https://en.wikipedia.org/wiki/San_Cristóbal_de_La_Laguna (the lake, and the plan that was copied in America)",
+            "Builder's estimates: the first bell, and that the lake came so near"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "la-laguna-concepcion",
+            "phase": "tower"
+          },
+          "caption": "that tower's got the biggest bell in the Canaries. The people at the bottom had to be told what time it was in writing",
+          "top_m": 28.0,
+          "sources": [
+            "https://tesoropargo.aytolalaguna.es/la-torre-de-la-concepcion_en/ (28 metres)",
+            "https://www.campaners.com/php/torrepdf.php?numer=2849 (end of the 17th century, and the biggest bell in the Canaries)",
+            "Builder's estimates: the people at the bottom"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "la-laguna-concepcion",
+            "phase": "now"
+          },
+          "caption": "the lake's gone. It got full up with mud, so they let the last bit out. It's still called The Lagoon. When it rains really hard the streets try and remember",
+          "top_m": 28.0,
+          "sources": [
+            "https://tesoropargo.aytolalaguna.es/la-torre-de-la-concepcion_en/ (28 metres)",
+            "https://en.wikipedia.org/wiki/San_Cristóbal_de_La_Laguna (the lake is gone)",
+            "https://whc.unesco.org/en/list/929",
+            "Builder's estimates: how the last of it went"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibiza-dalt-vila",
+      "rank": 2476,
+      "group": "ibiza-dalt-vila",
+      "name": "Dalt Vila, Ibiza",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.90667,
+        1.43667
+      ],
+      "yaw_deg": 66,
+      "footprint": {
+        "rect": [
+          100,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ibiza-dalt-vila",
+            "phase": "parish"
+          },
+          "caption": "they said if they won the island they'd build a church, so they did, and they had to. It's not very big",
+          "top_m": 37.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ibiza_Cathedral (the size, the tower, 1235, 1715 to 1728 and the bishops)",
+            "Builder's estimates: how it looked then, and the promise"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ibiza-dalt-vila",
+            "phase": "walls"
+          },
+          "caption": "the King's sent an Italian, and he's put a wall round, with seven corners sticking out, so there's nowhere to hide from it. The Turks looked at it, and went to somebody else's",
+          "top_m": 37.3,
+          "sources": [
+            "https://turismo.eivissa.es/?p=876 (the walls, the seven bastions, Calvi and the two statues)",
+            "Builder's estimates: what the Turks did"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ibiza-dalt-vila",
+            "phase": "now"
+          },
+          "caption": "it's got two Romans by the gate, and they're copies, and one hasn't got a head. They copied that as well. There was a bishop, and then for ninety-eight years there wasn't, they'd forgotten to send one",
+          "top_m": 37.3,
+          "sources": [
+            "https://turismo.eivissa.es/?p=876 (the walls, the seven bastions, Calvi and the two statues)",
+            "https://en.wikipedia.org/wiki/Ibiza_Cathedral (the size, the tower, 1235, 1715 to 1728 and the bishops)",
+            "https://whc.unesco.org/en/list/417",
+            "Builder's estimates: the head; the see was closed on purpose, from 1851 to 1949"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "torre-des-verger",
+      "rank": 2477,
+      "group": "torre-des-verger",
+      "name": "The Torre des Verger, Mallorca",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.6837,
+        2.50003
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          76,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1597,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "torre-des-verger",
+            "phase": "fire"
+          },
+          "caption": "he's got to look at the sea all night, and if there's a pirate on it he lights the roof. Then the next man sees, and he lights his. It goes all the way round the island, and by then it's got back to him",
+          "top_m": 14.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/torre-del-verger/ (1579, 1597, the signals, 1715 and the Archduke)",
+            "Builder's estimates: that it went all the way round"
+          ]
+        },
+        {
+          "from": 1876,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "torre-des-verger",
+            "phase": "archduke"
+          },
+          "caption": "that's an Archduke. He's bought it. He's got a palace in Austria, and he likes it better here, and he's writing down what everything's called",
+          "top_m": 12.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/torre-del-verger/ (1579, 1597, the signals, 1715 and the Archduke)",
+            "https://en.wikipedia.org/wiki/Archduke_Ludwig_Salvator_of_Austria (the books about the islands)",
+            "Builder's estimates: the table"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "torre-des-verger",
+            "phase": "now"
+          },
+          "caption": "all those walls are just stones, there's nothing in them holding them together. They're nearly a thousand years old. If one falls out there's a man who knows where it goes",
+          "top_m": 12.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/torre-del-verger/ (1579, 1597, the signals, 1715 and the Archduke)",
+            "https://whc.unesco.org/en/list/1371",
+            "Builder's estimates: the man"
+          ]
+        }
+      ]
     }
   ]
 }

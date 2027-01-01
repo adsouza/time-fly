@@ -1807,6 +1807,12 @@ The Naveta d'Es Tudons; The Imperial Palm, Elche; and The Bullring of Almadén. 
 models are in
 [`world/olive/`](../../crates/timefly_landmarks_frangistan/src/world/olive/mod.rs).
 
+**Caves, painted rocks and island towns of Spain and Gibraltar (ranks 2470 to 2477)** is the ninety-fifth group: The
+Cave of Altamira; The Railway Cutting, Atapuerca; The Dancers of El Cogul; Risco Caído; Gorham's Cave, Gibraltar; La
+Concepción, La Laguna; Dalt Vila, Ibiza; and The Torre des Verger, Mallorca. All eight are in one module. The models
+are in
+[`world/cueva/`](../../crates/timefly_landmarks_frangistan/src/world/cueva/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

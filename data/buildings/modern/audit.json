@@ -41266,17 +41266,178 @@
         "fitted": 3,
         "wings": 11
       }
+    },
+    "model-altamira-cave": {
+      "first_pack": 5435,
+      "packs": 1,
+      "buildings": 9040,
+      "heights": {
+        "reported": 3727,
+        "floors": 3657,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1303,
+        "default": 74,
+        "part_floors": 681,
+        "podium": 57
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 12,
+        "fitted": 12,
+        "wings": 61
+      }
+    },
+    "model-atapuerca-cutting": {
+      "first_pack": 5436,
+      "packs": 1,
+      "buildings": 3012,
+      "heights": {
+        "reported": 0,
+        "floors": 1028,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1621,
+        "default": 46,
+        "podium": 59,
+        "part_floors": 674
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cogul-dancers": {
+      "first_pack": 5437,
+      "packs": 1,
+      "buildings": 1598,
+      "heights": {
+        "reported": 1,
+        "floors": 702,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 204,
+        "default": 93,
+        "part_floors": 1328,
+        "podium": 67
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-risco-caido": {
+      "first_pack": 5438,
+      "packs": 1,
+      "buildings": 3275,
+      "heights": {
+        "reported": 0,
+        "floors": 1934,
+        "open_buildings_2023": 1322,
+        "ghsl_2018": 7,
+        "default": 4,
+        "part_floors": 33,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gorhams-cave": {
+      "first_pack": 5439,
+      "packs": 1,
+      "buildings": 4558,
+      "heights": {
+        "reported": 13,
+        "floors": 183,
+        "open_buildings_2023": 4476,
+        "ghsl_2018": 45,
+        "default": 1,
+        "podium": 10,
+        "part_height": 37,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 81,
+        "conflicts": 62,
+        "fitted": 45,
+        "wings": 215
+      }
+    },
+    "model-la-laguna-concepcion": {
+      "first_pack": 5440,
+      "packs": 2,
+      "buildings": 29344,
+      "heights": {
+        "reported": 3996,
+        "floors": 12261,
+        "open_buildings_2023": 12933,
+        "ghsl_2018": 298,
+        "default": 11,
+        "podium": 116,
+        "part_floors": 1685,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 639,
+        "conflicts": 372,
+        "fitted": 329,
+        "wings": 1276
+      }
+    },
+    "model-ibiza-dalt-vila": {
+      "first_pack": 5442,
+      "packs": 1,
+      "buildings": 11657,
+      "heights": {
+        "reported": 4775,
+        "floors": 1326,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5601,
+        "default": 19,
+        "podium": 10,
+        "part_floors": 162,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 116,
+        "conflicts": 37,
+        "fitted": 27,
+        "wings": 118
+      }
+    },
+    "model-torre-des-verger": {
+      "first_pack": 5443,
+      "packs": 1,
+      "buildings": 1038,
+      "heights": {
+        "reported": 327,
+        "floors": 83,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 617,
+        "default": 11
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 66413070,
-  "records": 67553534,
-  "bytes": 584740324,
+  "buildings": 66476592,
+  "records": 67621160,
+  "bytes": 585343430,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 386844,
-    "conflicts": 136119,
-    "fitted": 103426,
-    "wings": 482267
+    "large": 387715,
+    "conflicts": 136602,
+    "fitted": 103839,
+    "wings": 483937
   }
 }

@@ -1369,6 +1369,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2467 | The Naveta d'Es Tudons, 40.00309, 3.89165 | From 1100 BCE: a stone tomb like a boat upside down. From 1900: part of it fallen. From 1960: mended. |
 | 2468 | The Imperial Palm, Elche, 38.26397, -0.69159 | From 1857: a garden with a young palm. From 1894: one palm with seven more growing from it. From 2000: the same held by props. |
 | 2469 | The Bullring of Almadén, 38.77507, -4.82965 | From 1765: a six-sided ring of houses with a bullfight. From 1929: washing and families in it. From 2003: clean and painted. |
+| 2470 | The Cave of Altamira, 43.37684, -4.11975 | From 13000 BCE: a cave mouth with a fire and painted bulls inside. From 1879: a man and a small girl at it. From 2001: a fence, and a second cave built beside it. |
+| 2471 | The Railway Cutting, Atapuerca, 42.3512, -3.5199 | From 1901: a deep railway cutting with a train. From 1991: scaffolding and roofs over the digging. |
+| 2472 | The Dancers of El Cogul, 41.46683, 0.69764 | From 5000 BCE: a rock wall with people painting figures. From 100 CE: a man cutting words in it. From 1991: a railing and visitors. |
+| 2473 | Risco Caído, 28.04331, -15.6623 | From 1350: caves in a brown cliff with light on a wall. From 1900: goats in front of them. From 2019: the cave with visitors. |
+| 2474 | Gorham's Cave, Gibraltar, 36.12046, -5.34201 | From 23974 BCE: a tall cave with a fire, and land in front of it. From 1907: the sea near, and a man with a lamp. From 2016: people digging. |
+| 2475 | La Concepción, La Laguna, 28.48995, -16.31995 | From 1511: a low church by a lake. From 1700: a dark tall tower, and no lake. From 1991: the same with palms. |
+| 2476 | Dalt Vila, Ibiza, 38.90667, 1.43667 | From 1300: a church on a hill with white houses. From 1585: great slanting walls round the hill. From 1991: the same with visitors. |
+| 2477 | The Torre des Verger, Mallorca, 39.6837, 2.50003 | From 1597: a round watch tower over terraces, with a fire. From 1876: a man drawing it. From 1991: the tower with visitors. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
