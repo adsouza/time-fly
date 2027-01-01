@@ -18,6 +18,8 @@ hydrology/same_water.bin
 hydrology/gorges.json
 terrain/fine_relief.bin
 terrain/glaciers.bin
+terrain/ice_shelves.bin
+terrain/sea_ice.bin
 terrain/shore_ground.bin
 terrain/falls.bin
 terrain/city_ground.bin

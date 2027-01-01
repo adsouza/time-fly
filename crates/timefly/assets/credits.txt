@@ -738,6 +738,18 @@ https://doi.org/10.5281/zenodo.20463551. Both CC BY 4.0, regridded to
 distances from the ice's edge. https://creativecommons.org/licenses/by/4.0/
 How far the glaciers reached in other years is Time Fly's estimate, after the
 surveys of the Alps by Zemp and others (2007) and Paul and others (2020).
+Sea ice: Walsh, J. E., W. L. Chapman, F. Fetterer and J. S. Stewart (2019),
+Gridded Monthly Sea Ice Extent and Concentration, 1850 Onward, Version 2
+(G10010), https://doi.org/10.7265/jj4s-tq79, July to September; and Fetterer,
+F., K. Knowles, W. N. Meier, M. Savoie, A. K. Windnagel and T. Stafford (2025),
+Sea Ice Index, Version 4 (G02135), https://doi.org/10.7265/a98x-0f50, January to
+March. Both National Snow and Ice Data Center, Boulder, Colorado, averaged over
+decades. Before the records it is Time Fly's estimate.
+Lost Antarctic ice shelves: Cook, A. J., A. J. Fox and J. W. Thomson (2021),
+Coastal change data for the Antarctic Peninsula region, 1843 to 2008, UK Polar
+Data Centre, https://doi.org/10.5285/07727663-9b94-4069-a486-67e4d82177d3.
+Contains public sector information licensed under the Open Government Licence
+v3.0. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
 
 Mangrove forests: ESA WorldCover 2021 v200 (c) ESA WorldCover project,
 contains modified Copernicus Sentinel data (2021) processed by the ESA

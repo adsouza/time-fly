@@ -80,6 +80,8 @@ bundle check without `--remote-osm`.
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../tools/bakers/bake_mangroves.py), fetched by the web build |
 | Shore ground (sand, shingle or rock, Holocene) | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Overture Maps](https://overturemaps.org) base theme `type=land`, release 2026-11-18.0; see [Shore ground](#shore-ground) | ODbL 1.0 ([`terrain/shore_ground.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/shore_ground.bin)) | [Shore ground bake](../tools/bakers/bake_shore_ground.py), fetched by the web build |
 | Glaciers (region terrain, the last 2.6 million years) | Randolph Glacier Inventory 7.0 (RGI Consortium 2023, NSIDC-0770, doi:10.5067/f6jmovy5navz), as rasterised with surface heights in IceBoost v2.0 (Maffezzoli et al. 2026, [doi:10.5281/zenodo.20463551](https://doi.org/10.5281/zenodo.20463551)); see [Glaciers](#glaciers) | CC BY 4.0, both (`terrain/glaciers.bin`) | [Glacier bake](../tools/bakers/bake_glaciers.py), fetched by the web build |
+| Summer sea ice by year (since the last ice age) | NOAA@NSIDC Gridded Monthly Sea Ice Extent and Concentration, 1850 Onward, V2 (Walsh et al. 2019, G10010, [doi:10.7265/jj4s-tq79](https://doi.org/10.7265/jj4s-tq79)) and Sea Ice Index V4 (Fetterer et al. 2025, G02135, [doi:10.7265/a98x-0f50](https://doi.org/10.7265/a98x-0f50)); see [Sea ice](#sea-ice) | Free to use with the citation (`terrain/sea_ice.bin`) | [Sea ice bake](../tools/bakers/bake_sea_ice.py), fetched by the web build |
+| Lost Antarctic ice shelves (region terrain, since the last ice age) | Coastal change data for the Antarctic Peninsula region, 1843 to 2008 (Cook, Fox and Thomson 2021, UK Polar Data Centre, [doi:10.5285/07727663-9b94-4069-a486-67e4d82177d3](https://doi.org/10.5285/07727663-9b94-4069-a486-67e4d82177d3)); see [Ice shelves](#ice-shelves) | Open Government Licence v3.0 (`terrain/ice_shelves.bin`) | [Ice shelf bake](../tools/bakers/bake_ice_shelves.py), fetched by the web build |
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
 | Stars and constellations (polar nights) | Yale Bright Star Catalogue, 5th revised edition (Hoffleit & Warren 1991), from [YaleBrightStarCatalog](https://github.com/brettonw/YaleBrightStarCatalog); constellation lines from [d3-celestial](https://github.com/ofrohn/d3-celestial); see [Stars](#stars) | MIT and BSD 3-Clause (notices in `credits.txt`; [`sky/stars.json`](sky/stars.json)) | [Star bake](../tools/bakers/bake_stars.py), compiled in |
 | Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../tools/bakers/bake_tree_heights.py), fetched by the web build |
@@ -957,6 +959,66 @@ small as in 2000 in the Middle Ages and the first millennium, and smaller ones i
 middle Holocene. One level serves a hemisphere, so a glacier that retreated tens of kilometres, as
 Glacier Bay's did after 1750, keeps too little of its old ice. In the ice ages today's glaciers
 only swell to 480 m past their edges, under the ICE-6G ice sheets and the lowered snowline.
+
+## Sea ice
+
+`terrain/sea_ice.bin` has each hemisphere's sea ice in summer through the last two centuries. The
+game has no seasons and draws its land in summer, so the ice is the mean of July to September in the
+north and of January to March in the south, each over a decade or two: about 1857, 1900, 1930, 1960,
+1991 and 2013 in the north, and about 1985, 1998, 2010 and 2021 in the south. The game interpolates
+between them.
+
+- North: Walsh, J. E., W. L. Chapman, F. Fetterer and J. S. Stewart (2019), *Gridded Monthly Sea Ice
+  Extent and Concentration, 1850 Onward, Version 2*, G10010, National Snow and Ice Data Center,
+  doi:10.7265/jj4s-tq79: whalers' and ships' records, ice charts and, since 1979, satellites on a
+  quarter-degree grid. `G10010_SIBT1850_V2.zip`, 73,423,892 bytes, sha256
+  8b5c779a440b6f69bff1f2e6148d253a7df4c36d49a36d1b0cece4a20840a092.
+- South: Fetterer, F., K. Knowles, W. N. Meier, M. Savoie, A. K. Windnagel and T. Stafford (2025),
+  *Sea Ice Index, Version 4*, G02135, National Snow and Ice Data Center, doi:10.7265/a98x-0f50: the
+  143 monthly concentration rasters of January to March, 1979 to 2026 (January 1988 was never
+  measured), pinned together by the digest in the bake.
+
+Both were downloaded 2027-01-01 from noaadata.apps.nsidc.org. The bake
+(`uv run --script tools/bakers/bake_sea_ice.py data/terrain/sea_ice.bin ZIP SOUTH_DIR`) averages them
+onto cells half a degree tall and a degree wide, drops cover under 8%, and gives land the cover of
+the nearest sea, for fjords narrower than the grids. Ice at 15% or more covers 11.1 million km² in
+the northern summer about 1857, 9.9 about 1991 and 8.1 about 2013. The result is 48,025 bytes, sha256
+b5968c90f289a207937d7e189271f862a3369145cda26eeb2920717c8a5790bb.
+
+`timefly_core::maritime::sea_ice` scatters its floes by this cover. Before the records the year
+decides which of the maps the Arctic is given, a judgement after Kinnard et al. (2011,
+doi:10.1038/nature10581) and Stein et al. (2017, doi:10.1002/jqs.2929): the 1850s' ice from 1300 on,
+less in the Middle Ages, and the least in the early Holocene's warm summers. The Antarctic keeps the
+first satellites' ice in every year before them; ships' logs of 1897 to 1917 put the summer edge
+about where it is now (Edinburgh and Day 2016, doi:10.5194/tc-10-2721-2016). In the ice ages the
+older estimate by latitude and cold adds to the map.
+
+## Ice shelves
+
+`terrain/ice_shelves.bin` has the ice shelves of the Antarctic Peninsula that have broken up since
+they were first surveyed, with the year each cell's ice went. Today's shelves are land in ETOPO 2022
+already. The fronts are from Cook, A. J., A. J. Fox and J. W. Thomson (2021), *Coastal change data for
+the Antarctic Peninsula region, 1843 to 2008*, UK Polar Data Centre, Natural Environment Research
+Council, doi:10.5285/07727663-9b94-4069-a486-67e4d82177d3, Open Government Licence v3.0:
+`Coastal_change_line.gpkg`, 30,605,312 bytes, sha256
+47d0ca2c1cdcf9cfea147cb465f455464edb2f0e5f18eeef184158da0b50ac68, downloaded 2027-01-01. They were
+drawn from maps, air photographs and satellite images; Cook and Vaughan (2010,
+doi:10.5194/tc-4-77-2010) give the history.
+
+The bake (`uv run --script tools/bakers/bake_ice_shelves.py data/terrain/ice_shelves.bin GPKG`) closes
+each survey's front off against the coast and the fronts of 2008, and takes a front to have moved
+evenly from one survey to the next. The lost ice it finds, against Cook and Vaughan's: Prince Gustav
+Channel 1,665 km² (theirs 1,621), Larsen A 3,932 (3,624), Larsen B 7,910 (9,166, with what went
+between 2002 and 2009) and Wordie 1,736 (1,281 to 1,778). Parts of Wilkins, Bach and George VI are in
+it too. Ice that has gone since 2008 is given that year. The smallest two, Jones and Müller, and the
+changes of Larsen C are left out. The result is 42 tiles of 30″ cells, 29,512 bytes, sha256
+045323a47d740b9fee3c80a7a6af6f6fe389f7f7058dd764742f6d6349432219.
+
+The region generator (`timefly_core::region::ice_shelves`) lays a flat white shelf 32 m over the sea
+where the ice still stood. Every year before the surveys has the first survey's fronts, but for two
+shelves: Prince Gustav's and Larsen A were also gone from about 6,000 to 2,000 years ago (Pudsey and
+Evans 2001, Brachfeld et al. 2003, dates as in Smith et al. 2021, doi:10.1130/G48503.1), while Larsen B
+stood all through (Domack et al. 2005).
 
 ## Forests
 
