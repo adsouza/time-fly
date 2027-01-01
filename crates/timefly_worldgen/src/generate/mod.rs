@@ -70,6 +70,7 @@ use timefly_core::region::biome::{
 };
 use timefly_core::region::coarse::{CoarseField, KeyKind, LatticeKey};
 use timefly_core::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
+use timefly_core::region::glaciers::{self, GlacierIce};
 use timefly_core::region::tiles::SourceLevel;
 use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::vegetation::continent::{Continent, continent_of_key};
@@ -233,6 +234,9 @@ pub(crate) const ICE_HOLDS_LAND: f64 = 0.5;
 /// How deep the DEM's ground may lie under the sea and still be an ice sheet's edge where the
 /// ice covers it. Deeper is open water beyond the ice front.
 pub(crate) const ICE_EDGE_DEPTH_M: f64 = 10.0;
+
+/// How much of the detail noise a glacier's ice fills in: a tongue lies smooth between its walls.
+const GLACIER_SMOOTHS: f64 = 0.85;
 
 /// Whether an ice sheet keeps the sea off a texel the DEM or the survey would flood. The
 /// one-arcminute DEM reads an ice-covered coast a few metres either side of the sea, and the
@@ -1322,7 +1326,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             let layer = self.layers[kind.index()];
             let ground_features = if kind == FieldKind::Inner {
                 timefly_core::region::volcano::ground_features(self.spec, |dir| {
-                    self.sampler().terrain(kind, dir).3.map(|s| s.height)
+                    self.sampler().terrain(kind, dir).stamp.map(|s| s.height)
                 })
             } else {
                 Default::default()
@@ -1404,7 +1408,8 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let (carved, water) = self.sampler().texel(kind, era_dir);
         let key = self.field.lattice_key(carved.dir, carved.coarse.kind);
         let (mangrove, forest) = self.mapped_plants(&key, carved.h);
-        let surface = self.surface(carved.dir, carved.h, &carved.coarse, carved.sea);
+        let mut surface = self.surface(carved.dir, carved.h, &carved.coarse, carved.sea);
+        surface[2] = carved.glacier.ice_byte(surface[2]);
         let shore = (mangrove == 0)
             .then(|| self.shore(kind, &key, &carved, surface))
             .flatten();
@@ -1636,8 +1641,19 @@ struct Sampler<'s, F: CoarseField> {
     lake_fits: &'s [(u16, lakefit::LakeFit)],
 }
 
+/// The ground at a direction before any lake or river.
+struct Terrain {
+    coarse: Coarse,
+    h: f64,
+    /// Whether the sea may stand there.
+    sea: bool,
+    stamp: Option<timefly_core::region::volcano::Stamp>,
+    glacier: GlacierIce,
+}
+
 /// A texel's terrain after the lakes and rivers.
 struct Carved {
+    glacier: GlacierIce,
     volcanic: timefly_core::region::volcano::VolcanicSurface,
     dir: RenderDir,
     /// The stored height: M3's `h0` without a pass.
@@ -1805,25 +1821,18 @@ impl<F: CoarseField> Sampler<'_, F> {
                 })
     }
 
-    fn terrain(
-        &self,
-        kind: FieldKind,
-        dir: RenderDir,
-    ) -> (
-        Coarse,
-        f64,
-        bool,
-        Option<timefly_core::region::volcano::Stamp>,
-    ) {
+    fn terrain(&self, kind: FieldKind, dir: RenderDir) -> Terrain {
         let layer = self.layers[kind.index()];
         let read = self.shelf_dir(kind, dir);
-        let (coarse, c) = self.coarse_and_corners(kind, read);
+        let (mut coarse, c) = self.coarse_and_corners(kind, read);
+        let glacier = self.glacier(dir, &mut coarse);
         let s = self.spacing_m;
         let gx = ((c[0] + c[2]) - (c[1] + c[3])) / (2.0 * s);
         let gz = ((c[0] + c[1]) - (c[2] + c[3])) / (2.0 * s);
         let slope = gx.hypot(gz);
         let levelled = self.lattices[layer.lattice].levelled(read);
-        let detail = (1.0 - levelled) * self.blended_detail_m(dir, &coarse, slope, layer.octaves);
+        let smooth = (1.0 - levelled) * (1.0 - GLACIER_SMOOTHS * glacier.share);
+        let detail = smooth * self.blended_detail_m(dir, &coarse, slope, layer.octaves);
         let h0 = if self.paleo_coast() {
             detail::paleo_height(coarse.elevation_m, detail, c)
         } else {
@@ -1860,12 +1869,32 @@ impl<F: CoarseField> Sampler<'_, F> {
         } else {
             None
         };
-        (
+        Terrain {
             coarse,
-            stamp.as_ref().map_or(h0, |s| s.height),
-            stamp.as_ref().and_then(|s| s.sea).unwrap_or(below_sea),
+            h: stamp.as_ref().map_or(h0, |s| s.height),
+            sea: stamp.as_ref().and_then(|s| s.sea).unwrap_or(below_sea),
             stamp,
-        )
+            glacier,
+        }
+    }
+
+    /// The mapped glacier's ice at `dir`: none on a deep age's own plates, nor on a volcano whose
+    /// ice has an outline of its own at this age. Takes the coarse ice off mountains that the map
+    /// draws better.
+    fn glacier(&self, dir: RenderDir, coarse: &mut Coarse) -> GlacierIce {
+        if coarse.kind != KeyKind::Geographic {
+            return GlacierIce::default();
+        }
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        if coarse.ice > 0.0 {
+            coarse.ice *= glaciers::ice_sheet_share(self.snapshot, lat, lon);
+        }
+        let ice = glaciers::ice(self.snapshot, lat, lon, self.sea_level_anomaly_m)
+            .under_sheet(coarse.ice);
+        if ice.share > 0.0 && timefly_core::region::volcano::has_dated_ice(dir, self.snapshot) {
+            return GlacierIce::default();
+        }
+        ice
     }
 
     /// The level lake `l` is drawn at, after the region's check ([`lakefit`]); `None` where
@@ -1915,7 +1944,9 @@ impl<F: CoarseField> Sampler<'_, F> {
             if !self.survey_holds(q) {
                 return false;
             }
-            let (_, h0, below, _) = self.terrain(kind, q);
+            let Terrain {
+                h: h0, sea: below, ..
+            } = self.terrain(kind, q);
             if h0 <= -0.25 {
                 return false;
             }
@@ -1965,7 +1996,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         let angle = (offshore + 0.5 * self.layers[kind.index()].texel_m) / EARTH_RADIUS_M;
         let land = RenderDir(dir.0 * angle.cos() - coast.seaward * angle.sin());
         if coastmask::surveyed_water(land, year)
-            || self.terrain(kind, land).1 >= 0.0
+            || self.terrain(kind, land).h >= 0.0
             || coastmask::water_if(false, true, || {
                 self.field.coast_shift_m(land, self.sea_level_anomaly_m)
             }) != Some(false)
@@ -1978,7 +2009,13 @@ impl<F: CoarseField> Sampler<'_, F> {
     /// The texel at a direction: its terrain and its water.
     fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
         let dir = RenderDir(era_dir.0.normalize());
-        let (coarse, h0, below_sea, stamp) = self.terrain(kind, dir);
+        let Terrain {
+            coarse,
+            h: h0,
+            sea: below_sea,
+            stamp,
+            glacier,
+        } = self.terrain(kind, dir);
         let mut carved = Carved {
             volcanic: stamp
                 .as_ref()
@@ -1987,7 +2024,8 @@ impl<F: CoarseField> Sampler<'_, F> {
                         kind.pack(years, matches!(coarse.koppen, Some(1 | 2)), s.buried)
                     })
                 })
-                .unwrap_or_default(),
+                .unwrap_or_else(|| glacier.surface()),
+            glacier,
             dir,
             h: h0,
             coarse,
@@ -2177,7 +2215,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         wet && (water::ocean_near(hydro, dir)
             || (self.paleo_coast()
                 && h0 < 0.0
-                && water::submerged_inlet(hydro, dir, |d| self.terrain(at.kind, d).1))
+                && water::submerged_inlet(hydro, dir, |d| self.terrain(at.kind, d).h))
             || (hydro.data_lakes
                 && h0 < at.channel_ground_m()
                 && water::surveyed_inlet(hydro, dir, surveyed)
@@ -2292,6 +2330,10 @@ impl<F: CoarseField> Sampler<'_, F> {
         let Some(rivers) = &self.rivers[at.kind.index()] else {
             return (h1, None);
         };
+        // Meltwater runs under the ice: the river starts at the snout.
+        if carved.glacier.share >= 0.5 {
+            return (h1, None);
+        }
         let t = rivers.texel(at.dir, h1, at.texel_m);
         // A river can cross standing water other than its own outlet.
         // Keep the submerged lake or sea bed when grading the channel.

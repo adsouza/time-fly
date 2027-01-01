@@ -412,7 +412,7 @@ impl<'c> FineGround<'c> {
 
 /// The fine ground at a direction: the inner field's terrain before any lake or river.
 fn fine_height<F: CoarseField>(sampler: &Sampler<'_, F>, dir: RenderDir) -> f32 {
-    sampler.terrain(FieldKind::Inner, dir).1 as f32
+    sampler.terrain(FieldKind::Inner, dir).h as f32
 }
 
 #[cfg(test)]

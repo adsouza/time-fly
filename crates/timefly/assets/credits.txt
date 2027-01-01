@@ -406,8 +406,8 @@ Shyok and Arghandab courses
 Data notes
   Biomes in deep-time eras are zonal approximations, not reconstructions.
   Biomes in ice-age eras use the present-day climate.
-  Mountain glaciers smaller than ICE-6G's 1-degree grid are approximated by a lowered
-  snowline in glacial eras.
+  Mountain glaciers smaller than ICE-6G's 1-degree grid are approximated in glacial eras
+  by a lowered snowline and today's glaciers grown outwards.
 
 Airfields and aircraft movements
   OurAirports (public domain), Wikidata and OpenHistoricalMap (CC0),
@@ -730,6 +730,15 @@ CEDA Archive: https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396
 Tree heights: Global canopy height map (c) Meta and World Resources
 Institute, CC BY 4.0 (Tolan et al. 2024, https://doi.org/10.1016/j.rse.2023.113888),
 via AWS open data: https://registry.opendata.aws/dataforgood-fb-forests/
+Glaciers: Randolph Glacier Inventory, version 7.0 (RGI Consortium 2023),
+National Snow and Ice Data Center, https://doi.org/10.5067/f6jmovy5navz, as
+rasterised with the glaciers' surface heights in IceBoost v2.0 (Maffezzoli,
+Rignot, Barbante, Morlighem, Petersen and Vascon 2026),
+https://doi.org/10.5281/zenodo.20463551. Both CC BY 4.0, regridded to
+distances from the ice's edge. https://creativecommons.org/licenses/by/4.0/
+How far the glaciers reached in other years is Time Fly's estimate, after the
+surveys of the Alps by Zemp and others (2007) and Paul and others (2020).
+
 Mangrove forests: ESA WorldCover 2021 v200 (c) ESA WorldCover project,
 contains modified Copernicus Sentinel data (2021) processed by the ESA
 WorldCover consortium, CC BY 4.0 (https://doi.org/10.5281/zenodo.7254221),

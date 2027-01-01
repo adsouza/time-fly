@@ -16,6 +16,7 @@ pub mod fine_relief;
 pub mod fine_shore;
 pub mod frame;
 pub mod geyser;
+pub mod glaciers;
 pub mod grid;
 pub mod grid_codec;
 pub mod ground_feature;

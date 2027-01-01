@@ -52,6 +52,7 @@ crates/timefly/assets/tables/
 /data/landuse/ohm/polygons.bin
 /data/terrain/fine_relief.bin
 /data/terrain/shore_ground.bin
+/data/terrain/glaciers.bin
 /data/vegetation/forests.bin
 /data/vegetation/mangroves.bin
 /data/vegetation/tree_heights.bin

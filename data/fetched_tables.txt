@@ -17,6 +17,7 @@ hydrology/rivers_past.json
 hydrology/same_water.bin
 hydrology/gorges.json
 terrain/fine_relief.bin
+terrain/glaciers.bin
 terrain/shore_ground.bin
 terrain/falls.bin
 terrain/city_ground.bin

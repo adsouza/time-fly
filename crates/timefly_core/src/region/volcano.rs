@@ -404,6 +404,11 @@ fn nearby(dir: RenderDir) -> impl Iterator<Item = &'static Vent> {
         .filter(move |v| v.contains(dir))
 }
 
+/// Whether a volcano here has ice of its own outline at `age`.
+pub fn has_dated_ice(dir: RenderDir, age: YearsBp) -> bool {
+    nearby(dir).any(|v| v.site.ice.iter().any(|c| age.0 <= c.through_years_ago))
+}
+
 /// Every named volcano's id and name, in catalog order.
 pub fn named() -> impl Iterator<Item = (&'static str, &'static str)> {
     VENTS
@@ -613,7 +618,9 @@ static KILIMANJARO_ICE: LazyLock<IceCollection> = LazyLock::new(|| {
     ice
 });
 
-/// Low three bits of the surface byte shared with terrain.wesl.
+/// Low three bits of the surface byte shared with terrain.wesl. The two above them hold the
+/// deposit's age, or for ice how many quarters of the texel are free of it
+/// ([`GlacierIce::surface`](super::glaciers::GlacierIce::surface)).
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[repr(u8)]
