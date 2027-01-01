@@ -532,10 +532,11 @@ impl Homes {
         let own = building.obstacles();
         let (at, reach) = building.round();
         let spec = &view.grid.spec;
+        let geo = render_to_geo(spec.frame().local_to_dir(at.x, at.y));
         let order = Order {
             building,
-            part: world_part(render_to_geo(spec.center), spec.snapshot),
-            lat_lon: geo_to_latlon(render_to_geo(spec.center)).into(),
+            part: world_part(geo, spec.snapshot),
+            lat_lon: geo_to_latlon(geo).into(),
             year: spec.snapshot.date(),
             grid: Arc::clone(&view.grid),
             settings: view.settings,
@@ -1026,7 +1027,13 @@ fn spawn(
     }
     for one in &inside.people {
         let looks = people::at_home(&mut assets.people, &one.0, indoors.clone());
-        people::seat(commands, &mut assets.meshes, root, one, looks);
+        let entity = people::seat(commands, &mut assets.meshes, root, one, looks);
+        if let Some(find) = timefly_core::discoveries::Find::hominin(one.0.head.look.kind) {
+            commands.entity(entity).insert((
+                crate::spotting::Spottable::new(find, 1.6 * one.0.head.look.tall()),
+                Name::new(one.0.head.look.kind.name()),
+            ));
+        }
     }
     let hang = |(m, space): &_| mirror.hang(commands, assets, root, (stand, m, space));
     let hung: Vec<mirror::Hung> = inside.mirrors.iter().map(hang).collect();

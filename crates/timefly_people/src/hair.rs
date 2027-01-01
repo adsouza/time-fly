@@ -6,7 +6,7 @@ pub use timefly_core::ease::smoothstep_f32 as ease;
 use bevy_math::prelude::*;
 
 use super::hats::Hat;
-use super::look::{Curl, Front, HAIR, Length, Look};
+use super::look::{Curl, Front, Length, Look};
 use super::paint::{Layers, Surface};
 use super::skull::{Skull, high};
 
@@ -203,9 +203,9 @@ pub fn draw(l: &mut Layers, look: &Look, hat: Hat) {
     if look.length == Length::Bald || hat.covers_hair() {
         return;
     }
-    let skull = Skull::new(look.face);
+    let skull = Skull::of(look);
     let cut = Cut::new(look, hat);
-    let paint = (hair_surface(look.curl), HAIR);
+    let paint = (hair_surface(look.curl), look.hair_colour());
     let turns = match look.curl {
         Curl::Coily => 7.0,
         _ => 5.0,

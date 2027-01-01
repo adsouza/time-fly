@@ -3,6 +3,7 @@
 //! until the room is as full as such rooms were.
 
 use bevy_math::{Vec2, Vec3};
+use timefly_core::culture::hominins::Hominin;
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 
@@ -106,17 +107,26 @@ fn ancient(style: &Style, uses: Uses, add: &mut impl FnMut(bool, &[(Piece, f32)]
         ..
     } = uses;
     match style.tradition {
-        T::Camp => add(
-            true,
-            &[
-                (Hearth, 1.0),
-                (Furs, 1.0),
-                (Furs, 0.8),
-                (Spears, 0.6),
-                (Baskets, 0.6),
-                (Sacks, 0.4),
-            ],
-        ),
+        T::Camp => {
+            if style.hominin == Hominin::Sapiens {
+                add(
+                    true,
+                    &[
+                        (Hearth, 1.0),
+                        (Furs, 1.0),
+                        (Furs, 0.8),
+                        (Spears, 0.6),
+                        (Baskets, 0.6),
+                        (Sacks, 0.4),
+                    ],
+                );
+            } else {
+                add(
+                    true,
+                    &[(Hearth, 1.0), (Furs, 1.0), (Furs, 0.8), (Spears, 0.6)],
+                );
+            }
+        }
         T::MudBrick => {
             add(
                 living,
@@ -1382,4 +1392,53 @@ pub(crate) fn to_sleep_on(piece: Piece) -> bool {
 
 fn standing(piece: Piece) -> bool {
     matches!(piece.spot(), Spot::Wall | Spot::Middle)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::style::{Place, Warmth, style};
+
+    #[test]
+    fn archaic_camps_omit_baskets_and_sacks() {
+        let camp = |lat, lon, year| {
+            style(
+                &Place {
+                    kit: "camps",
+                    form: "hide_tent",
+                    part: WorldPart::FirstPeople,
+                    lat_lon: [lat, lon],
+                    year: YearCe(year),
+                    warmth: Warmth::Cold,
+                    flue: None,
+                },
+                0,
+            )
+        };
+        let list_for = |st: &Style| {
+            let mut out = Vec::new();
+            let uses = Uses {
+                one: true,
+                role: Role::Living,
+                living: true,
+                kitchen: true,
+                bed: true,
+                store: false,
+            };
+            ancient(st, uses, &mut |_, pieces| {
+                out.extend(pieces.iter().map(|(p, _)| *p));
+            });
+            out
+        };
+        let neanderthal = camp(48.8, 2.3, -98_000.0);
+        assert_eq!(neanderthal.hominin, Hominin::Neanderthal);
+        let items = list_for(&neanderthal);
+        assert!(items.contains(&Hearth) && items.contains(&Furs) && items.contains(&Spears));
+        assert!(!items.contains(&Baskets) && !items.contains(&Sacks));
+
+        let sapiens = camp(48.8, 2.3, -19_000.0);
+        assert_eq!(sapiens.hominin, Hominin::Sapiens);
+        let s_items = list_for(&sapiens);
+        assert!(s_items.contains(&Baskets) && s_items.contains(&Sacks));
+    }
 }

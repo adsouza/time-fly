@@ -6,6 +6,7 @@ use std::f32::consts::TAU;
 
 use bevy_math::{Isometry3d, Quat, Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
+use timefly_core::culture::hominins::Hominin;
 use timefly_core::deep_time::YearCe;
 use timefly_people::shape::{ball, cord};
 use timefly_people::{Folk, Glasses, Layers, Look, Rgb, Surface, mix};
@@ -34,6 +35,8 @@ const RINGED_FROM: YearCe = YearCe(-60_000.0);
 
 /// The fire of a camp, in axes along the region's whose origin is on the ground in its middle.
 pub struct Campfire {
+    /// Which hominin lineage is gathered round this fire.
+    pub kind: Hominin,
     /// The stones, the ash and the logs, in the paint that people are drawn in.
     pub hearth: Mesh,
     /// Each tongue of its flames, about its own foot.
@@ -72,6 +75,7 @@ pub fn campfire(
     let flames = flames(across, &mut dice);
     let people = round(&style, shelters, ground, &mut dice);
     Campfire {
+        kind: style.hominin,
         hearth,
         flames,
         shine: shine(ground),
@@ -501,5 +505,57 @@ pub(super) mod tests {
             assert_eq!(leaps, two[1] > two[0]);
             assert!((two[1] - two[0]).abs() < 0.05);
         }
+    }
+
+    #[test]
+    fn regional_hominin_camps_match_lineages_and_skip_sewing() {
+        let camp_at = |lat, lon, year, warmth| Place {
+            kit: "camps",
+            form: "hide_tent",
+            part: WorldPart::FirstPeople,
+            lat_lon: [lat, lon],
+            year: YearCe(year),
+            warmth,
+            flue: None,
+        };
+        let eu_100 = camp_at(48.8, 2.3, -98_000.0, Warmth::Cold);
+        for seed in 0..8 {
+            let fire = campfire(&eu_100, seed, 3, &level);
+            assert_eq!(fire.kind, Hominin::Neanderthal);
+            assert!(!furs::sewn(&style(&eu_100, seed)));
+            assert!(fire.people.iter().all(|(p, _)| p.doing != Doing::Mend));
+        }
+        let flores = camp_at(-8.53, 120.44, -98_000.0, Warmth::Hot);
+        let flores_fire = campfire(&flores, 3, 2, &level);
+        assert_eq!(flores_fire.kind, Hominin::Floresiensis);
+        let adult_max = |camp: &Place| {
+            (0..8)
+                .flat_map(|s| campfire(camp, s, 3, &level).people)
+                .filter(|(p, _)| p.head.look.build != timefly_people::Build::Child)
+                .fold((0.0_f32, 0.0_f32), |(crown, head), (p, _)| {
+                    (crown.max(p.crown().y), head.max(p.head.size))
+                })
+        };
+        let (eu_crown, eu_head) = adult_max(&eu_100);
+        let (fl_crown, fl_head) = adult_max(&flores);
+        assert!(fl_crown < eu_crown - 0.15, "{fl_crown} vs {eu_crown}");
+        assert!(fl_head < eu_head, "{fl_head} vs {eu_head}");
+        let altai = camp_at(51.40, 84.68, -98_000.0, Warmth::Bitter);
+        let kinds: std::collections::BTreeSet<Hominin> = (0..24)
+            .map(|seed| campfire(&altai, seed, 3, &level).kind)
+            .collect();
+        assert_eq!(
+            kinds,
+            std::collections::BTreeSet::from([Hominin::Denisovan, Hominin::Neanderthal])
+        );
+        let java = camp_at(-7.44, 110.83, -998_000.0, Warmth::Hot);
+        assert_eq!(campfire(&java, 5, 2, &level).kind, Hominin::Erectus);
+        // Neanderthals keep unsewn hides even after 43 ka BCE.
+        let eu_40 = camp_at(48.8, 2.3, -40_000.0, Warmth::Cold);
+        let neand_style = (0..32)
+            .map(|s| style(&eu_40, s))
+            .find(|st| st.hominin == Hominin::Neanderthal)
+            .expect("Neanderthal camp at 42 ka");
+        assert!(!furs::sewn(&neand_style));
     }
 }

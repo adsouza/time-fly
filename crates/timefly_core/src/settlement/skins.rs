@@ -55,8 +55,8 @@ pub fn peoples_at(geo: GeoDir, age: YearsBp) -> Peoples {
 pub fn peoples(part: WorldPart, at: [f64; 2], year: YearCe) -> Peoples {
     match part {
         // Those who winter there now are from all over.
-        WorldPart::Ice | WorldPart::Beasts => one([0, 100]),
-        WorldPart::FirstPeople => one(first(at, year)),
+        WorldPart::Ice => one([0, 100]),
+        WorldPart::Beasts | WorldPart::FirstPeople => one(first(at, year)),
         _ if year >= FROM_ALL_OVER => one(today(part)),
         _ => shared(part, at, year).unwrap_or_else(|| settled(part, at, year)),
     }
@@ -282,5 +282,14 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn erectus_camps_at_1ma_use_latitude_bands() {
+        let africa = peoples_at(latlon_to_geo(-2.99, 35.35), YearsBp(1_000_000.0));
+        let eurasia = peoples_at(latlon_to_geo(41.33, 44.20), YearsBp(1_000_000.0));
+        assert_ne!(africa[0].0, [0, 100]);
+        assert_ne!(eurasia[0].0, [0, 100]);
+        assert!(africa[0].0[0] >= 60);
     }
 }

@@ -193,6 +193,7 @@ impl Rider {
                 Fedora => 0.0,
                 _ => 0.5,
             },
+            kind: timefly_people::Hominin::Sapiens,
         };
         let look = Look::new(seed, folk);
         let look = if dress.skirt {

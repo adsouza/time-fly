@@ -22,6 +22,11 @@ fn saved_ids_still_name_their_kinds() {
         ("animal/mallard", "Mallard"),
         ("animal/fossil/duck", "Early duck"),
         ("animal/boto", "Amazon river dolphin"),
+        ("hominin/neanderthal", "Neanderthal"),
+        ("hominin/denisovan", "Denisovan"),
+        ("hominin/erectus", "Homo erectus"),
+        ("hominin/floresiensis", "Homo floresiensis"),
+        ("hominin/australopithecus", "Australopithecus"),
         ("boat/chinese-junk", "Chinese junk"),
         ("train/bullet", "Bullet train"),
         ("train/pcc", "PCC streetcar"),
@@ -82,6 +87,10 @@ fn everything_the_game_draws_has_a_kind() {
     for &s in cenozoic::ALL {
         Find::creature(Creature::Fossil(s));
     }
+    for h in Hominin::ARCHAIC {
+        assert!(Find::hominin(h).is_some(), "{h:?}");
+    }
+    assert_eq!(Find::hominin(Hominin::Sapiens), None);
     PERCHED.into_iter().map(Find::perched).for_each(drop);
     WireBird::ALL
         .into_iter()
