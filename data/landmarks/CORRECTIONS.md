@@ -4264,6 +4264,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The rock's place is the mapped one and its shape is a guess. The paintings are left out on purpose; a few are only spoken of. The country belongs to the Bininj people.
 
+### The Shaman Rock, Baikal (rank 2373)
+
+* The rocks' place and heights are real; their shapes are guesses, and the lake round them is drawn as part of the model. How many posts there are is a guess. The burials found there are only hinted at.
+
+### The Ukok Plateau, Altai (rank 2374)
+
+* The mound's place is the published one. The woman is only spoken of and never drawn, at the wish of the Altai people. The house of logs is shown beside its hole and the six horses alive. The stones in a row are a guess.
+
+### Tsugeer Els, Uvs Nuur (rank 2375)
+
+* The dunes' place follows a satellite picture. They are drawn smaller and closer together, and the stream and trees beside them are a guess, as are the three burial mounds and their dates.
+
+### The Torey Lakes, Dauria (rank 2376)
+
+* The island's place is the mapped one; its shape is a guess. The lakes fill and dry about every thirty years, but which ancient years were dry isn't known. Water is known to have started coming back into the western lake in 2020; the stop for today shows it dry.
+
+### The Flamingos of Korgalzhyn (rank 2377)
+
+* The shore's place is the mapped one. The nests really are on islands further out. The herders' camp is a guess.
+
+### Bayanbulak, the Tianshan (rank 2378)
+
+* The place is beside the mapped river; its bends here are drawn, not measured. The path's place is a guess.
+
+### The Aksu Canyon, Tien-Shan (rank 2379)
+
+* The place is on the mapped river. The canyon is about 500 m deep and is drawn 120 m deep. The animals stand much nearer to people than they would.
+
+### The Usoi Dam, Pamirs (rank 2380)
+
+* The dam's place follows a satellite picture. It is 567 m high and is drawn 74 m high, with its valley to match. The village and the watchers' house are guesses; the village was under the heap.
+
+### Tigrovaya Balka, Vakhsh (rank 2381)
+
+* The place follows a satellite picture; the lake's bend is a guess. Sources give the reserve's start as 1938 or 1953. The tiger's tracks were last seen in 1953.
+
+### The Antelope Bridge, Hoh Xil (rank 2382)
+
+* The bridge stands on the mapped railway near the mapped antelope viewing place, but its exact spot, height and length are guesses. The road beside the railway is left out.
+
+### Golestan, the Hyrcanian Forests (rank 2383)
+
+* The place is in the wood south-east of Tangrah. The last sure report of a tiger was in 1958 in this park, not at this spot.
+
+### Sakhalvasho, above Batumi (rank 2384)
+
+* The hill is the mapped watchpoint. The birds are drawn lower and closer together than they fly. The first tea of Chakva grew a few kilometres down the hill.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

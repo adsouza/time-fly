@@ -226144,6 +226144,968 @@
           ]
         }
       ]
+    },
+    {
+      "id": "shaman-rock",
+      "outside_city": true,
+      "rank": 2373,
+      "group": "shaman-rock",
+      "name": "The Shaman Rock, Baikal",
+      "category": "Natural landmarks",
+      "anchor": [
+        53.2036,
+        107.3405
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          422,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "shaman-rock",
+            "phase": "quiet"
+          },
+          "caption": "it's two rocks holding hands with an island. One of them's got a hole that goes in here and comes out round there. I went through. Somebody'd left an arrow",
+          "top_m": 43.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shaman_Rock (the two rocks, 30 and 42 m high, and the cave of 12 m)",
+            "https://www.gw2ru.com/travel/2359-baikal-shamanka-rock (the finds, and the Buddha's altar of the 17th century)",
+            "Builder's estimates: the rocks' shape; the year"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shaman-rock",
+            "phase": "shaman"
+          },
+          "caption": "only that one's allowed in the hole. If you have to go past, you put socks on your horse, so it doesn't wake anybody up. I'm keeping my buzz down",
+          "top_m": 43.6,
+          "sources": [
+            "https://1baikal.ru/en/puteshestviya/sakralnyie-mesta-bajkala (who was let into the cave, the felt round the hooves, and the ribbons)",
+            "Builder's estimates: who's here, the fire and the year"
+          ]
+        },
+        {
+          "from": 1690,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shaman-rock",
+            "phase": "lamas"
+          },
+          "caption": "some men in red have walked here, and put a Buddha in the hole. He's sharing with whoever was in there before. Nobody's complained",
+          "top_m": 43.6,
+          "sources": [
+            "https://www.gw2ru.com/travel/2359-baikal-shamanka-rock (the finds, and the Buddha's altar of the 17th century)",
+            "Builder's estimates: the tents and who's here"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shaman-rock",
+            "phase": "posts"
+          },
+          "caption": "they've put up posts and tied ribbons on till you can't see any post. Each one's a wish. I read some, by accident. Mostly it's people wanting other people to be all right",
+          "top_m": 43.6,
+          "sources": [
+            "https://1baikal.ru/en/puteshestviya/sakralnyie-mesta-bajkala (who was let into the cave, the felt round the hooves, and the ribbons)",
+            "https://whc.unesco.org/en/list/754",
+            "Builder's estimates: how many posts, and who's here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ukok-mound",
+      "outside_city": true,
+      "rank": 2374,
+      "group": "ukok-mound",
+      "name": "The Ukok Plateau, Altai",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        49.29972,
+        87.56278
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "ukok-mound",
+            "phase": "quiet"
+          },
+          "caption": "there's nothing up here except all of it",
+          "top_m": 39.4,
+          "sources": [
+            "Builder's estimates: the ground, the wild horses and the year"
+          ]
+        },
+        {
+          "from": -450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ukok-mound",
+            "phase": "burial"
+          },
+          "caption": "somebody's died, and they've made her a house of logs, to go under the ground. She's having six horses. They've dressed the horses up as griffins. Everybody's being very careful with the knots",
+          "top_m": 39.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Siberian_Ice_Maiden (the burial of the 5th century BCE, the six horses, the dig of 1993 and the wish that she be buried again)",
+            "Builder's estimates: the house stands beside its hole, and the horses alive; who's here"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ukok-mound",
+            "phase": "mound"
+          },
+          "caption": "it's got a lid of stones on, and the sheep go over it, and nobody knows her name. It got cold in there, and it stayed cold. So nothing's gone off, not even the horses' hats",
+          "top_m": 39.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Siberian_Ice_Maiden (the burial of the 5th century BCE, the six horses, the dig of 1993 and the wish that she be buried again)",
+            "Builder's estimates: the stones in a row, the herders and the year"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ukok-mound",
+            "phase": "left"
+          },
+          "caption": "some people dug her up, and took her away in a helicopter to find things out. She'd got a deer drawn on her shoulder. The people who live here have asked if she could come back please, and for nobody to dig any more",
+          "top_m": 39.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Siberian_Ice_Maiden (the burial of the 5th century BCE, the six horses, the dig of 1993 and the wish that she be buried again)",
+            "https://scfh.ru/en/papers/ukok-diary/ (the summer of 1993 on the plateau)",
+            "https://whc.unesco.org/en/list/768",
+            "Builder's estimates: the look of the stones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tsugeer-dunes",
+      "outside_city": true,
+      "rank": 2375,
+      "group": "tsugeer-dunes",
+      "name": "Tsugeer Els, Uvs Nuur",
+      "category": "Natural landmarks",
+      "anchor": [
+        50.0947,
+        95.2738
+      ],
+      "yaw_deg": 125,
+      "footprint": {
+        "rect": [
+          462,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tsugeer-dunes",
+            "phase": "quiet"
+          },
+          "caption": "it's a desert, but it's in the wrong place. There's snow on the hills behind, and a stream along the bottom, and trees. The camels have got two humps, in case",
+          "top_m": 26.8,
+          "sources": [
+            "https://whc.unesco.org/en/list/769",
+            "Builder's estimates: the dunes, much closer together than they are; the stream, and the year"
+          ]
+        },
+        {
+          "from": -800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tsugeer-dunes",
+            "phase": "mounds"
+          },
+          "caption": "they've put somebody under a heap of stones, and then put a ring of stones round it, so the heap doesn't wander off. There are thousands of these. I keep landing on them",
+          "top_m": 26.8,
+          "sources": [
+            "https://whc.unesco.org/en/list/769",
+            "Builder's estimates: these three heaps, and the year"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tsugeer-dunes",
+            "phase": "herders"
+          },
+          "caption": "the houses are made of sheep. You can take one down before breakfast, and put it up again before tea, and there you are, somewhere else, with the same door",
+          "top_m": 26.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Uvs_Lake_Basin (the nomads and their yurts)",
+            "Builder's estimates: the tents, and the year"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tsugeer-dunes",
+            "phase": "now"
+          },
+          "caption": "nobody's allowed to spoil the sand. The wind does it all over again every night anyway. It's never once asked",
+          "top_m": 26.8,
+          "sources": [
+            "http://www.yichuans.me/datasheet/output/site/uvs-nuur-basin/ (the reserve of Tsugeer Els, 1993, and the herders)",
+            "https://whc.unesco.org/en/list/769",
+            "Builder's estimates: the tents, and who's here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "torey-lakes",
+      "outside_city": true,
+      "rank": 2376,
+      "group": "torey-lakes",
+      "name": "The Torey Lakes, Dauria",
+      "category": "Natural landmarks",
+      "anchor": [
+        50.095,
+        115.505
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          502,
+          462
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "torey-lakes",
+            "phase": "quiet"
+          },
+          "caption": "those are cranes, and they're dancing. One of them throws a bit of grass up, and the others look at it, and then everybody jumps. It isn't for anything. I asked",
+          "top_m": 22.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torey_Lakes (the lakes' beat of about 30 years, and the cranes)",
+            "Builder's estimates: the island's shape; whether the lake was full that year; the year"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "torey-lakes",
+            "phase": "reserve"
+          },
+          "caption": "it's full right up, and it's got everybody on it, all the ones going north and all the ones going south. Somebody's come to look after it",
+          "top_m": 22.8,
+          "sources": [
+            "https://cyberleninka.ru/article/n/torey-lakes-daursky-state-nature-biosphere-reserve-russia-long-term-changes-in-environmental-parameters (the years they were full and dry)",
+            "https://whc.unesco.org/en/list/1448",
+            "Builder's estimates: the house"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "torey-lakes",
+            "phase": "dry"
+          },
+          "caption": "where's it gone? There was a lake! There's just the bottom, with salt on, and gazelles walking about where the fish were. The cranes say it does this. It goes for about thirty years, and it doesn't leave a note, and then it's back",
+          "top_m": 22.8,
+          "sources": [
+            "https://cyberleninka.ru/article/n/torey-lakes-daursky-state-nature-biosphere-reserve-russia-long-term-changes-in-environmental-parameters (the years they were full and dry)",
+            "https://en.wikipedia.org/wiki/Torey_Lakes (the lakes' beat of about 30 years, and the cranes)",
+            "https://en.wikipedia.org/wiki/Landscapes_of_Dauria (the gazelles)",
+            "Builder's estimates: the gazelles' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "korgalzhyn-flamingos",
+      "outside_city": true,
+      "rank": 2377,
+      "group": "korgalzhyn-flamingos",
+      "name": "The Flamingos of Korgalzhyn",
+      "category": "Natural landmarks",
+      "anchor": [
+        50.4244,
+        69.2125
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          462,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "korgalzhyn-flamingos",
+            "phase": "quiet"
+          },
+          "caption": "they're pink, and they've come all the way up here, where it's freezing most of the time. Every egg's got a bucket of mud to sit on, the wrong way up. They eat with their heads upside down as well. Maybe it's us that's the wrong way up",
+          "top_m": 21.1,
+          "sources": [
+            "https://astanatimes.com/2023/08 (the flamingos, from April to October)",
+            "Builder's estimates: the shore, the nests' place, and the year"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "korgalzhyn-flamingos",
+            "phase": "summer"
+          },
+          "caption": "there are horses in the lake up to their knees, next to the flamingos up to theirs. Nobody's bothering anybody",
+          "top_m": 21.1,
+          "sources": [
+            "https://whc.unesco.org/en/list/1102",
+            "Builder's estimates: the tents, the horses and the year"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "korgalzhyn-flamingos",
+            "phase": "reserve"
+          },
+          "caption": "somebody's job is to go up that ladder and count them. They all look the same and they won't stay still. I'd count the legs, and halve it. But some of them have got one put away",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Korgalzhyn_Nature_Reserve (the reserve of 1968)",
+            "https://astanatimes.com/2023/08 (the flamingos, from April to October)",
+            "https://whc.unesco.org/en/list/1102",
+            "Builder's estimates: the tower, and who's on it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bayanbulak-swans",
+      "outside_city": true,
+      "rank": 2378,
+      "group": "bayanbulak-swans",
+      "name": "Bayanbulak, the Tianshan",
+      "category": "Natural landmarks",
+      "anchor": [
+        42.762,
+        84.331
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          502,
+          442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bayanbulak-swans",
+            "phase": "quiet"
+          },
+          "caption": "the river can't decide. It goes all the way over there, and then it remembers something, and comes all the way back. When it's finished with a bit, a swan has it",
+          "top_m": 42.2,
+          "sources": [
+            "https://www.chinadaily.com.cn/a/202206/30/WS62bd0f5da310fd2b29e6984e.html (the swans, the reserve of 1986 and the wardens on their rope)",
+            "Builder's estimates: the river's bends, and the year"
+          ]
+        },
+        {
+          "from": 1771,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bayanbulak-swans",
+            "phase": "torghuts"
+          },
+          "caption": "these people have walked here from the Volga. It took them all winter and all summer, and a lot of them didn't get here. They've put their tents up, and nobody's talking much. The sheep like it",
+          "top_m": 42.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/1771_Torghut_migration (the journey from the Volga, and where they were settled)",
+            "Builder's estimates: the tents and the sheep"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bayanbulak-swans",
+            "phase": "park"
+          },
+          "caption": "the men who look after the swans tie themselves together with a rope, because the ground isn't really ground. In winter they bring sweetcorn. The swans walk up as if they'd ordered it",
+          "top_m": 42.2,
+          "sources": [
+            "https://www.chinadaily.com.cn/a/202206/30/WS62bd0f5da310fd2b29e6984e.html (the swans, the reserve of 1986 and the wardens on their rope)",
+            "https://whc.unesco.org/en/list/1414",
+            "Builder's estimates: the path, and who's on it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aksu-canyon",
+      "outside_city": true,
+      "rank": 2379,
+      "group": "aksu-canyon",
+      "name": "The Aksu Canyon, Tien-Shan",
+      "category": "Natural landmarks",
+      "anchor": [
+        42.3297,
+        70.3895
+      ],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [
+          502,
+          462
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "aksu-canyon",
+            "phase": "quiet"
+          },
+          "caption": "the ground stops, and there's a river a very long way down, and it did that. It's only little! The red things are tulips. Nobody planted them. This is where they're from",
+          "top_m": 137.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aksu-Zhabagly_Nature_Reserve (the reserve of 1926, the canyon about 500 m deep, and the animals)",
+            "https://whc.unesco.org/en/list/1490",
+            "Builder's estimates: the canyon's shape, less deep than the real one; the animals' places; the year"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aksu-canyon",
+            "phase": "rangers"
+          },
+          "caption": "there are some men on horses who won't let anybody shoot anything, or pick anything, or build anything. That spotty one's been following them all week. They don't know. She's got their sandwiches",
+          "top_m": 137.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aksu-Zhabagly_Nature_Reserve (the reserve of 1926, the canyon about 500 m deep, and the animals)",
+            "Builder's estimates: the riders, and the leopard's being so near"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aksu-canyon",
+            "phase": "park"
+          },
+          "caption": "everybody's come to see a snow leopard. She's behind them. They're looking at the tulips",
+          "top_m": 137.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aksu-Zhabagly_Nature_Reserve (the reserve of 1926, the canyon about 500 m deep, and the animals)",
+            "https://whc.unesco.org/en/list/1490",
+            "Builder's estimates: who's here, and where she is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "usoi-dam",
+      "outside_city": true,
+      "rank": 2380,
+      "group": "usoi-dam",
+      "name": "The Usoi Dam, Pamirs",
+      "category": "Natural landmarks",
+      "anchor": [
+        38.2897,
+        72.607
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          642,
+          582
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "usoi-dam",
+            "phase": "quiet"
+          },
+          "caption": "it's a river at the bottom of a very big ditch",
+          "top_m": 171.3,
+          "sources": [
+            "Builder's estimates: the valley's shape, much smaller than the real one; the year"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "usoi-dam",
+            "phase": "village"
+          },
+          "caption": "this is Usoi. They've got apricots, and flat roofs to dry them on, and everybody can see into everybody's garden",
+          "top_m": 171.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sarez_Lake (the night of 18 February 1911, Usoi, and the lake)",
+            "Builder's estimates: the houses, the trees and the year"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "usoi-dam",
+            "phase": "fallen"
+          },
+          "caption": "in the night the ground shook, and that mountain came down, all of it, on the village. They were asleep. The river's stopped. It's got nowhere to go, so it's just standing there, getting deeper",
+          "top_m": 171.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sarez_Lake (the night of 18 February 1911, Usoi, and the lake)",
+            "https://en.wikipedia.org/wiki/Usoi_Dam (567 m high, and what leaks through it)",
+            "Builder's estimates: the heap's shape"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "usoi-dam",
+            "phase": "watched"
+          },
+          "caption": "it's a lake now, fifty-six kilometres long. The heap's holding it up. Nobody built it, and it's taller than anything anybody has built like it. It leaks a bit at the bottom, and that's good. Somebody lives up here just to look at it",
+          "top_m": 171.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Usoi_Dam (567 m high, and what leaks through it)",
+            "https://en.wikipedia.org/wiki/Sarez_Lake (the night of 18 February 1911, Usoi, and the lake)",
+            "https://whc.unesco.org/en/list/1252",
+            "Builder's estimates: the house and the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tigrovaya-balka",
+      "outside_city": true,
+      "rank": 2381,
+      "group": "tigrovaya-balka",
+      "name": "Tigrovaya Balka, Vakhsh",
+      "category": "Natural landmarks",
+      "anchor": [
+        37.276,
+        68.459
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          422,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "tigrovaya-balka",
+            "phase": "quiet"
+          },
+          "caption": "there's something in the reeds, and it's the same stripes as the reeds. There are two of them. They can swim, and everything",
+          "top_m": 22.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tigrovaya_Balka_Nature_Reserve (the tiger's tracks, last seen in 1953)",
+            "https://whc.unesco.org/en/list/1685",
+            "Builder's estimates: the lake's bend, the animals' places and the year"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tigrovaya-balka",
+            "phase": "reserve"
+          },
+          "caption": "it's called Tiger Gully, and they've made it so nobody can shoot in it. There's one. I've seen him. He goes round, and round, and he calls, and then he listens",
+          "top_m": 22.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tigrovaya_Balka_Nature_Reserve (the tiger's tracks, last seen in 1953)",
+            "https://whc.unesco.org/en/list/1685",
+            "Builder's estimates: the hut, and that he's alone"
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tigrovaya-balka",
+            "phase": "park"
+          },
+          "caption": "there was a footprint by the water this year, and that was the last one. The deer still look up. It's still called Tiger Gully",
+          "top_m": 22.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tigrovaya_Balka_Nature_Reserve (the tiger's tracks, last seen in 1953)",
+            "https://whc.unesco.org/en/list/1685",
+            "Builder's estimates: who's here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wubei-bridge",
+      "outside_city": true,
+      "rank": 2382,
+      "group": "wubei-bridge",
+      "name": "The Antelope Bridge, Hoh Xil",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.26148,
+        93.18637
+      ],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [
+          562,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "wubei-bridge",
+            "phase": "quiet"
+          },
+          "caption": "it's all mums. They're going to have their babies, and they walk for weeks, because their mums did. The wolves are walking too, but further back, and whistling",
+          "top_m": 28.9,
+          "sources": [
+            "https://nationalzoo.si.edu/conservation-ecology-center/news/chinese-railway-underpass-prolongs-tibetan-antelopes-migration (only the mothers go; nearly all use this bridge)",
+            "Builder's estimates: the ground and the year"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wubei-bridge",
+            "phase": "hunted"
+          },
+          "caption": "there were so many you couldn't see the ground. Now I can count them. It's because their wool's so soft it goes through a ring, and somebody far away wants a scarf",
+          "top_m": 28.9,
+          "sources": [
+            "https://www.cambridge.org/core/journals/oryx (the effect of the Qinghai-Tibet railway on the migration of Tibetan antelope: 1,660 went under Wubei bridge in the summer of 2004, all of them; the poaching)",
+            "Builder's estimates: the tents and the year"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wubei-bridge",
+            "phase": "bridge"
+          },
+          "caption": "a man called Sonam Dargye went out in the cold to stop the hunters, and he didn't come home, and then lots of people went. So there are mums again. And when somebody wanted a railway through here they picked it up, so the mums could go under. The first ones stood and looked at it for ages. Then one went",
+          "top_m": 28.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sonam_Dargye (the patrols of 1992 to 1994, and the station)",
+            "https://www.cambridge.org/core/journals/oryx (the effect of the Qinghai-Tibet railway on the migration of Tibetan antelope: 1,660 went under Wubei bridge in the summer of 2004, all of them; the poaching)",
+            "https://nationalzoo.si.edu/conservation-ecology-center/news/chinese-railway-underpass-prolongs-tibetan-antelopes-migration (only the mothers go; nearly all use this bridge)",
+            "https://whc.unesco.org/en/list/1540",
+            "Builder's estimates: the bridge's height and length, and the train"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "golestan-forest",
+      "outside_city": true,
+      "rank": 2383,
+      "group": "golestan-forest",
+      "name": "Golestan, the Hyrcanian Forests",
+      "category": "Natural landmarks",
+      "anchor": [
+        37.38,
+        55.806
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          462,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "golestan-forest",
+            "phase": "quiet"
+          },
+          "caption": "this wood was here before the ice, and when the ice came it just stayed in. It's gone all orange. So's he, but he's always like that",
+          "top_m": 103.8,
+          "sources": [
+            "https://whc.unesco.org/en/list/1584",
+            "https://www.iranicaonline.org/articles/babr-tiger (the last sure report of a tiger in Iran, in this park in 1958)",
+            "Builder's estimates: each tree, the season and the animals' places; the year"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "golestan-forest",
+            "phase": "reserve"
+          },
+          "caption": "somebody saw a tiger here. They wrote it down, and they were quite sure. And nobody's written it again",
+          "top_m": 103.8,
+          "sources": [
+            "https://www.iranicaonline.org/articles/babr-tiger (the last sure report of a tiger in Iran, in this park in 1958)",
+            "https://iranicaonline.org/articles/national-parks-iran (the park and its animals)",
+            "Builder's estimates: the tent and who's here"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "golestan-forest",
+            "phase": "listed"
+          },
+          "caption": "there's still a leopard. She only comes out if you aren't looking for her. The deer shout all night in the autumn, and it isn't about anything, it's just being big",
+          "top_m": 103.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Golestan_National_Park (the park and its animals)",
+            "https://whc.unesco.org/en/list/1584",
+            "Builder's estimates: who's here, and where she is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sakhalvasho",
+      "outside_city": true,
+      "rank": 2384,
+      "group": "sakhalvasho",
+      "name": "Sakhalvasho, above Batumi",
+      "category": "Natural landmarks",
+      "anchor": [
+        41.68447,
+        41.73006
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          402,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sakhalvasho",
+            "phase": "quiet"
+          },
+          "caption": "look up. No, further. They're all eagles, and hawks, and buzzards. The mountains push them this way and the sea pushes them that way, so everybody has to go through here. I'm staying under this leaf",
+          "top_m": 149.5,
+          "sources": [
+            "https://birdingplaces.eu/birdingplaces/georgia/batumi-raptor-count (the count since 2008, more than a million birds, and the hill)",
+            "https://whc.unesco.org/en/list/1616",
+            "Builder's estimates: the hill, and the year; the birds are drawn lower and closer together than they fly"
+          ]
+        },
+        {
+          "from": 1893,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sakhalvasho",
+            "phase": "tea"
+          },
+          "caption": "a man called Liu's come from China with ten friends, and a hundred and fifty thousand baby bushes. It's tea. It's going to win a medal. And that one's borrowed a hawk to catch quails with. He gives it back after, to the sky",
+          "top_m": 149.5,
+          "sources": [
+            "https://teajourney.pub/origins-black-sea-georgian-tea/ (Liu Junzhou, the ten who came with him in 1893, and the medal of 1900)",
+            "https://falconryheritage.org/uploads/itemUploads/9153/Falconry%20on%20the%20Black%20Sea%20coast.pdf (how a sparrowhawk is borrowed, and let go)",
+            "Builder's estimates: the tea is drawn a little up the hill from where it grew, and who's here"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sakhalvasho",
+            "phase": "count"
+          },
+          "caption": "these people are counting them. All of them! They've each got a clicker, and a bit of sky. Some days it's a hundred thousand. Nobody's allowed to sneeze",
+          "top_m": 149.5,
+          "sources": [
+            "https://birdingplaces.eu/birdingplaces/georgia/batumi-raptor-count (the count since 2008, more than a million birds, and the hill)",
+            "https://whc.unesco.org/en/list/1616",
+            "Builder's estimates: the shelter's shape, and who's in it"
+          ]
+        }
+      ]
     }
   ]
 }
