@@ -13,6 +13,7 @@ pub use timefly_landmarks_kit::world::{
     rain_forest as rain_forest_kit, stations,
 };
 
+mod alps;
 mod blue_lagoon;
 mod danube;
 mod elbe;
@@ -41,6 +42,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| hansa::build(s, id))
         .or_else(|| elbe::build(s, id))
         .or_else(|| danube::build(s, id))
+        .or_else(|| alps::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| rumelia::build(s, id))

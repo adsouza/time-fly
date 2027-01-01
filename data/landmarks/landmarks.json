@@ -229040,6 +229040,2288 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hohensalzburg",
+      "rank": 1758,
+      "group": "hohensalzburg",
+      "name": "Hohensalzburg Fortress",
+      "category": "Castles",
+      "anchor": [
+        47.7951,
+        13.0472
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true,
+        "height_m": 545
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            0,
+            -20,
+            545.0,
+            200
+          ],
+          [
+            -180,
+            20,
+            492.5,
+            350
+          ],
+          [
+            140,
+            40,
+            523.1,
+            150
+          ],
+          [
+            -380,
+            20,
+            503.0,
+            200
+          ],
+          [
+            80,
+            0,
+            554.2,
+            80
+          ],
+          [
+            300,
+            100,
+            474.6,
+            110
+          ],
+          [
+            -380,
+            -140,
+            481.7,
+            110
+          ],
+          [
+            0,
+            40,
+            545.0,
+            45
+          ],
+          [
+            -80,
+            -20,
+            527.7,
+            80
+          ],
+          [
+            -360,
+            -60,
+            511.4,
+            80
+          ],
+          [
+            -400,
+            180,
+            469.6,
+            110
+          ],
+          [
+            -340,
+            -260,
+            455.1,
+            110
+          ],
+          [
+            -140,
+            60,
+            502.3,
+            60
+          ],
+          [
+            -40,
+            0,
+            545.0,
+            45
+          ],
+          [
+            160,
+            -100,
+            452.8,
+            80
+          ],
+          [
+            0,
+            320,
+            454.3,
+            60
+          ],
+          [
+            80,
+            -180,
+            451.6,
+            80
+          ],
+          [
+            -140,
+            360,
+            453.7,
+            60
+          ],
+          [
+            -160,
+            100,
+            500.6,
+            45
+          ],
+          [
+            0,
+            -60,
+            545.0,
+            45
+          ],
+          [
+            240,
+            80,
+            480.7,
+            80
+          ],
+          [
+            400,
+            120,
+            451.9,
+            60
+          ],
+          [
+            -60,
+            320,
+            451.2,
+            60
+          ],
+          [
+            -100,
+            60,
+            503.6,
+            45
+          ],
+          [
+            20,
+            40,
+            545.0,
+            45
+          ],
+          [
+            140,
+            220,
+            448.1,
+            150
+          ],
+          [
+            100,
+            360,
+            448.5,
+            80
+          ],
+          [
+            -200,
+            120,
+            496.5,
+            45
+          ],
+          [
+            -320,
+            180,
+            474.2,
+            60
+          ],
+          [
+            -240,
+            -320,
+            445.0,
+            110
+          ],
+          [
+            -340,
+            120,
+            495.5,
+            45
+          ],
+          [
+            -200,
+            360,
+            447.7,
+            45
+          ],
+          [
+            -300,
+            120,
+            494.0,
+            45
+          ],
+          [
+            -120,
+            320,
+            452.3,
+            45
+          ],
+          [
+            120,
+            -140,
+            453.7,
+            45
+          ],
+          [
+            -260,
+            -260,
+            453.9,
+            60
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1077,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hohensalzburg",
+            "phase": "first"
+          },
+          "caption": "an archbishop on a rock, hiding from a king. He's only got one tower so far",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hohensalzburg_Fortress (1077; widened under Leonhard von Keutschach, 1495 to 1519; the Kuenburg bastion of 1681; 250 m long, 150 m wide)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: what the first castle looked like"
+          ]
+        },
+        {
+          "from": 1519,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hohensalzburg",
+            "phase": "keutschach"
+          },
+          "caption": "his mark's a turnip, and he's put it everywhere. I like a man who likes a turnip",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hohensalzburg_Fortress (1077; widened under Leonhard von Keutschach, 1495 to 1519; the Kuenburg bastion of 1681; 250 m long, 150 m wide)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights; which walls stood by then"
+          ]
+        },
+        {
+          "from": 1681,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hohensalzburg",
+            "phase": "now"
+          },
+          "caption": "nobody ever got in by force. I came in through a window",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hohensalzburg_Fortress (1077; widened under Leonhard von Keutschach, 1495 to 1519; the Kuenburg bastion of 1681; 250 m long, 150 m wide)",
+            "https://whc.unesco.org/en/list/784",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roofs; the windows; the rock's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "schoenbrunn",
+      "rank": 1759,
+      "group": "schoenbrunn",
+      "name": "Schönbrunn Palace, Vienna",
+      "category": "Palaces and royal courts",
+      "anchor": [
+        48.184911,
+        16.312281
+      ],
+      "yaw_deg": 20,
+      "footprint": {
+        "rect": [
+          136,
+          184
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "schoenbrunn",
+            "phase": "hunting"
+          },
+          "caption": "a house for a boy who likes hunting. It has a flat roof and a lot of boots by the door",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sch%C3%B6nbrunn_Palace (1,441 rooms; the hunting lodge finished in 1700; made new under Maria Theresa; the plain front of 1817 to 1819)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wings; the front's pattern"
+          ]
+        },
+        {
+          "from": 1749,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "schoenbrunn",
+            "phase": "empress"
+          },
+          "caption": "there are 16 children in here, and every one of them has a music lesson",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sch%C3%B6nbrunn_Palace (1,441 rooms; the hunting lodge finished in 1700; made new under Maria Theresa; the plain front of 1817 to 1819)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colour before the yellow; the curls on the front"
+          ]
+        },
+        {
+          "from": 1819,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "schoenbrunn",
+            "phase": "now"
+          },
+          "caption": "1,441 rooms! I've looked in nine, and I'm lost already",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sch%C3%B6nbrunn_Palace (1,441 rooms; the hunting lodge finished in 1700; made new under Maria Theresa; the plain front of 1817 to 1819)",
+            "https://whc.unesco.org/en/list/786",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the front's small ornament; the garden, which is only begun here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "graz-clock-tower",
+      "rank": 1760,
+      "group": "graz-clock-tower",
+      "name": "Clock Tower, Graz",
+      "category": "Historic buildings",
+      "anchor": [
+        47.07354,
+        15.437731
+      ],
+      "yaw_deg": 28,
+      "footprint": {
+        "rect": [
+          40,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true,
+        "height_m": 424
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            40,
+            160,
+            433.9,
+            350
+          ],
+          [
+            -40,
+            300,
+            480.0,
+            200
+          ],
+          [
+            -40,
+            100,
+            454.3,
+            80
+          ],
+          [
+            40,
+            -160,
+            382.3,
+            350
+          ],
+          [
+            0,
+            20,
+            436.6,
+            80
+          ],
+          [
+            -60,
+            180,
+            470.9,
+            80
+          ],
+          [
+            320,
+            -60,
+            384.5,
+            200
+          ],
+          [
+            20,
+            -40,
+            415.5,
+            60
+          ],
+          [
+            80,
+            -60,
+            398.4,
+            60
+          ],
+          [
+            -20,
+            60,
+            446.2,
+            45
+          ],
+          [
+            -100,
+            -160,
+            388.8,
+            60
+          ],
+          [
+            160,
+            -80,
+            388.4,
+            80
+          ],
+          [
+            120,
+            360,
+            412.6,
+            80
+          ],
+          [
+            -20,
+            160,
+            463.2,
+            45
+          ],
+          [
+            20,
+            340,
+            472.4,
+            45
+          ],
+          [
+            -60,
+            220,
+            476.9,
+            45
+          ],
+          [
+            -320,
+            -140,
+            372.7,
+            60
+          ],
+          [
+            -260,
+            -320,
+            369.7,
+            60
+          ],
+          [
+            -340,
+            80,
+            377.3,
+            45
+          ],
+          [
+            -360,
+            -80,
+            371.9,
+            80
+          ],
+          [
+            340,
+            -240,
+            376.0,
+            80
+          ],
+          [
+            280,
+            -180,
+            386.0,
+            45
+          ],
+          [
+            220,
+            -160,
+            385.6,
+            45
+          ],
+          [
+            340,
+            160,
+            384.3,
+            110
+          ],
+          [
+            40,
+            -360,
+            379.0,
+            60
+          ],
+          [
+            120,
+            320,
+            422.5,
+            45
+          ],
+          [
+            60,
+            400,
+            420.1,
+            45
+          ],
+          [
+            80,
+            340,
+            438.9,
+            45
+          ],
+          [
+            300,
+            80,
+            389.2,
+            45
+          ],
+          [
+            -320,
+            -220,
+            369.1,
+            110
+          ],
+          [
+            -340,
+            -20,
+            372.6,
+            45
+          ],
+          [
+            100,
+            -120,
+            388.2,
+            45
+          ],
+          [
+            -20,
+            120,
+            454.1,
+            45
+          ],
+          [
+            20,
+            0,
+            433.9,
+            45
+          ],
+          [
+            200,
+            -40,
+            391.8,
+            45
+          ],
+          [
+            240,
+            0,
+            390.3,
+            45
+          ],
+          [
+            60,
+            460,
+            385.8,
+            45
+          ],
+          [
+            280,
+            140,
+            395.1,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1569,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "graz-clock-tower",
+            "phase": "three"
+          },
+          "caption": "somebody walks round that balcony all night looking for fires. I keep them company",
+          "top_m": 29.8,
+          "sources": [
+            "https://austria-forum.org/af/AustriaWiki/Grazer_Uhrturm (the tower of about 1560 with its gallery; the clock of 1712; 28 m high; the fortress blown up in 1809; tower and bell bought by the citizens; the hour hands longer than the minute hands)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, about 1560 in the source; the fortress walls behind"
+          ]
+        },
+        {
+          "from": 1712,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "graz-clock-tower",
+            "phase": "four"
+          },
+          "caption": "a new clock! The big hand's for the hours. Don't ask me to meet you at ten past",
+          "top_m": 29.8,
+          "sources": [
+            "https://austria-forum.org/af/AustriaWiki/Grazer_Uhrturm (the tower of about 1560 with its gallery; the clock of 1712; 28 m high; the fortress blown up in 1809; tower and bell bought by the citizens; the hour hands longer than the minute hands)",
+            "Builder's estimates: the fortress walls behind"
+          ]
+        },
+        {
+          "from": 1809,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "graz-clock-tower",
+            "phase": "now"
+          },
+          "caption": "the army blew up the whole fort, but the people paid to keep their clock. Good people",
+          "top_m": 29.8,
+          "sources": [
+            "https://austria-forum.org/af/AustriaWiki/Grazer_Uhrturm (the tower of about 1560 with its gallery; the clock of 1712; 28 m high; the fortress blown up in 1809; tower and bell bought by the citizens; the hour hands longer than the minute hands)",
+            "https://whc.unesco.org/en/list/931",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof's slope; the flower beds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "melk-abbey",
+      "rank": 1761,
+      "group": "melk-abbey",
+      "name": "Melk Abbey",
+      "category": "Religious buildings",
+      "anchor": [
+        48.2281,
+        15.3303
+      ],
+      "yaw_deg": 263,
+      "footprint": {
+        "rect": [
+          532,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true,
+        "height_m": 275
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            180,
+            80,
+            276.4,
+            200
+          ],
+          [
+            320,
+            160,
+            295.3,
+            200
+          ],
+          [
+            40,
+            20,
+            275.0,
+            110
+          ],
+          [
+            -20,
+            0,
+            275.0,
+            80
+          ],
+          [
+            80,
+            40,
+            279.5,
+            80
+          ],
+          [
+            400,
+            20,
+            264.4,
+            110
+          ],
+          [
+            100,
+            100,
+            280.7,
+            45
+          ],
+          [
+            140,
+            0,
+            275.7,
+            45
+          ],
+          [
+            140,
+            160,
+            276.6,
+            45
+          ],
+          [
+            200,
+            220,
+            277.2,
+            45
+          ],
+          [
+            320,
+            -20,
+            260.3,
+            45
+          ],
+          [
+            20,
+            -20,
+            275.0,
+            45
+          ],
+          [
+            480,
+            60,
+            255.0,
+            60
+          ],
+          [
+            240,
+            220,
+            283.8,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1089,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melk-abbey",
+            "phase": "castle"
+          },
+          "caption": "monks have moved into the duke's castle. They've brought rather a lot of books",
+          "top_m": 34.0,
+          "sources": [
+            "https://austria-forum.org/af/AustriaWiki/Stift_Melk (monks since 1089; built new from 1702 to 1736; roofs and towers burnt in 1738; the dome 64 m high; the south front over 240 m; the main axis 320 m)",
+            "Builder's estimates: the castle's whole shape"
+          ]
+        },
+        {
+          "from": 1736,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "melk-abbey",
+            "phase": "now"
+          },
+          "caption": "it's yellow, it's enormous and it's looking right at you. The boats all slow down",
+          "top_m": 63.8,
+          "sources": [
+            "https://austria-forum.org/af/AustriaWiki/Stift_Melk (monks since 1089; built new from 1702 to 1736; roofs and towers burnt in 1738; the dome 64 m high; the south front over 240 m; the main axis 320 m)",
+            "https://whc.unesco.org/en/list/970",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights; the tops, which burned in 1738 and were made a little differently"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kalte-rinne-viaduct",
+      "outside_city": true,
+      "rank": 1762,
+      "group": "kalte-rinne-viaduct",
+      "name": "Kalte Rinne Viaduct, Semmering",
+      "category": "bridge",
+      "anchor": [
+        47.6571,
+        15.8057
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          206,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 950,
+        "lawn": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            200,
+            260,
+            1130.8,
+            270
+          ],
+          [
+            -220,
+            -280,
+            1112.0,
+            350
+          ],
+          [
+            -40,
+            380,
+            1047.6,
+            350
+          ],
+          [
+            220,
+            -320,
+            1039.2,
+            270
+          ],
+          [
+            -380,
+            20,
+            1031.8,
+            270
+          ],
+          [
+            -260,
+            280,
+            1033.3,
+            200
+          ],
+          [
+            20,
+            -440,
+            1050.7,
+            200
+          ],
+          [
+            400,
+            -120,
+            994.8,
+            200
+          ],
+          [
+            320,
+            260,
+            1115.7,
+            110
+          ],
+          [
+            20,
+            200,
+            1053.3,
+            110
+          ],
+          [
+            60,
+            -140,
+            994.3,
+            110
+          ],
+          [
+            80,
+            80,
+            991.9,
+            80
+          ],
+          [
+            420,
+            220,
+            982.5,
+            110
+          ],
+          [
+            80,
+            220,
+            1095.7,
+            60
+          ],
+          [
+            -80,
+            -40,
+            1002.4,
+            80
+          ],
+          [
+            -80,
+            200,
+            1019.9,
+            110
+          ],
+          [
+            -160,
+            -80,
+            1045.4,
+            80
+          ],
+          [
+            380,
+            -280,
+            1018.8,
+            110
+          ],
+          [
+            -440,
+            240,
+            992.9,
+            110
+          ],
+          [
+            140,
+            380,
+            1080.3,
+            110
+          ],
+          [
+            160,
+            60,
+            1002.5,
+            60
+          ],
+          [
+            -100,
+            -400,
+            1090.2,
+            110
+          ],
+          [
+            -340,
+            -100,
+            1061.6,
+            110
+          ],
+          [
+            20,
+            -220,
+            1032.2,
+            60
+          ],
+          [
+            340,
+            140,
+            1017.5,
+            80
+          ],
+          [
+            280,
+            240,
+            1139.6,
+            60
+          ],
+          [
+            0,
+            80,
+            969.3,
+            80
+          ],
+          [
+            20,
+            -280,
+            1047.4,
+            80
+          ],
+          [
+            400,
+            320,
+            989.5,
+            60
+          ],
+          [
+            0,
+            -40,
+            975.0,
+            60
+          ],
+          [
+            -420,
+            180,
+            1014.5,
+            80
+          ],
+          [
+            -180,
+            -120,
+            1068.8,
+            60
+          ],
+          [
+            120,
+            220,
+            1117.6,
+            60
+          ],
+          [
+            -80,
+            -100,
+            1027.2,
+            60
+          ],
+          [
+            -200,
+            220,
+            1038.6,
+            60
+          ],
+          [
+            80,
+            300,
+            1079.1,
+            60
+          ],
+          [
+            120,
+            20,
+            961.8,
+            60
+          ],
+          [
+            220,
+            220,
+            1143.9,
+            45
+          ],
+          [
+            -480,
+            140,
+            1014.3,
+            60
+          ],
+          [
+            120,
+            100,
+            1021.1,
+            45
+          ],
+          [
+            420,
+            140,
+            962.0,
+            60
+          ],
+          [
+            340,
+            -220,
+            1021.7,
+            60
+          ],
+          [
+            -220,
+            -40,
+            1035.9,
+            45
+          ],
+          [
+            500,
+            160,
+            943.1,
+            60
+          ],
+          [
+            220,
+            60,
+            995.9,
+            45
+          ],
+          [
+            -20,
+            -360,
+            1067.6,
+            80
+          ],
+          [
+            -240,
+            -80,
+            1052.4,
+            45
+          ],
+          [
+            320,
+            60,
+            976.1,
+            45
+          ],
+          [
+            260,
+            300,
+            1125.9,
+            45
+          ],
+          [
+            200,
+            360,
+            1098.4,
+            45
+          ],
+          [
+            460,
+            320,
+            934.6,
+            45
+          ],
+          [
+            0,
+            -160,
+            1007.0,
+            45
+          ],
+          [
+            120,
+            -160,
+            995.9,
+            45
+          ],
+          [
+            -480,
+            -160,
+            1021.2,
+            80
+          ],
+          [
+            380,
+            200,
+            1019.7,
+            45
+          ],
+          [
+            40,
+            400,
+            1056.8,
+            80
+          ],
+          [
+            -20,
+            -80,
+            986.1,
+            60
+          ],
+          [
+            400,
+            100,
+            958.5,
+            45
+          ],
+          [
+            260,
+            60,
+            986.3,
+            45
+          ],
+          [
+            -20,
+            100,
+            977.1,
+            45
+          ],
+          [
+            180,
+            -440,
+            1033.6,
+            80
+          ],
+          [
+            -420,
+            -160,
+            1042.8,
+            60
+          ],
+          [
+            -160,
+            -380,
+            1105.0,
+            80
+          ],
+          [
+            300,
+            -160,
+            1002.6,
+            45
+          ],
+          [
+            120,
+            -100,
+            979.6,
+            45
+          ],
+          [
+            60,
+            260,
+            1078.6,
+            45
+          ],
+          [
+            360,
+            360,
+            992.0,
+            45
+          ],
+          [
+            320,
+            160,
+            1048.1,
+            45
+          ],
+          [
+            160,
+            220,
+            1131.6,
+            45
+          ],
+          [
+            -40,
+            -160,
+            1029.2,
+            45
+          ],
+          [
+            320,
+            -280,
+            1032.4,
+            60
+          ],
+          [
+            200,
+            0,
+            951.2,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1854,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kalte-rinne-viaduct",
+            "phase": "steam"
+          },
+          "caption": "they built the railway over the mountain first and hoped somebody'd invent the engine",
+          "top_m": 61.7,
+          "sources": [
+            "https://austria-forum.org/af/AustriaWiki/Semmeringbahn (opened in 1854; the wires of 1959; 16 viaducts and 14 tunnels)",
+            "https://en.wikipedia.org/wiki/Semmering_railway (the Kalte Rinne viaduct: 184 m long, 46 m high, two storeys)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the piers' sizes; the ground, which is smoother than the real gully"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kalte-rinne-viaduct",
+            "phase": "now"
+          },
+          "caption": "there are wires now, and no smoke. My wings are so much cleaner",
+          "top_m": 53.6,
+          "sources": [
+            "https://austria-forum.org/af/AustriaWiki/Semmeringbahn (opened in 1854; the wires of 1959; 16 viaducts and 14 tunnels)",
+            "https://whc.unesco.org/en/list/785",
+            "Builder's estimates: the masts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "berne-minster",
+      "rank": 1763,
+      "group": "berne-minster",
+      "name": "Berne Minster",
+      "category": "Religious buildings",
+      "anchor": [
+        46.9472,
+        7.4513
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1455,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "berne-minster",
+            "phase": "choir"
+          },
+          "caption": "they've built the front end. The rest's a lot of string and good intentions",
+          "top_m": 46.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bern_Minster (begun in 1421; the tower stopped in 1521 and finished in 1893; 100.6 m; the Last Judgement over the door)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how far the walls had come"
+          ]
+        },
+        {
+          "from": 1521,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "berne-minster",
+            "phase": "stump"
+          },
+          "caption": "the tower's stopped. They say they'll be back soon. They've left a lid on it",
+          "top_m": 61.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bern_Minster (begun in 1421; the tower stopped in 1521 and finished in 1893; 100.6 m; the Last Judgement over the door)",
+            "Builder's estimates: the lid's shape"
+          ]
+        },
+        {
+          "from": 1893,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "berne-minster",
+            "phase": "now"
+          },
+          "caption": "they came back! It only took 372 years. It's got the tallest spire in the country",
+          "top_m": 100.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bern_Minster (begun in 1421; the tower stopped in 1521 and finished in 1893; 100.6 m; the Last Judgement over the door)",
+            "https://whc.unesco.org/en/list/267",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the stone lace, which is far simpler"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-gall-abbey",
+      "rank": 1764,
+      "group": "st-gall-abbey",
+      "name": "Abbey of St Gall",
+      "category": "Religious buildings",
+      "anchor": [
+        47.4233,
+        9.3765
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          230,
+          164
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 837,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-gall-abbey",
+            "phase": "gozbert"
+          },
+          "caption": "a man and a bear started this. The bear carried the wood. There's a church now, and ink",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_of_Saint_Gall (Gall's cell of 612; Abbot Gozbert's church of the 830s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the church's look and size; the monks' houses"
+          ]
+        },
+        {
+          "from": 1766,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-gall-abbey",
+            "phase": "now"
+          },
+          "caption": "upstairs there's a room with a thousand years of books in it. They make you wear slippers",
+          "top_m": 68.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_of_Saint_Gall (Gall's cell of 612; Abbot Gozbert's church of the 830s)",
+            "https://stiftsbezirk.ch/en/architectural-history (the church of 1755 to 1766 by Peter Thumb and Johann Michael Beer; the library hall of 1758 to 1762)",
+            "https://whc.unesco.org/en/list/268",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' caps; the heights; the wings, which are partly later"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bellinzona-castelgrande",
+      "rank": 1765,
+      "group": "bellinzona-castelgrande",
+      "name": "Castelgrande, Bellinzona",
+      "category": "Castles",
+      "anchor": [
+        46.193,
+        9.0225
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          306,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true,
+        "height_m": 428
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -60,
+            -40,
+            427.4,
+            200
+          ],
+          [
+            280,
+            -180,
+            448.9,
+            150
+          ],
+          [
+            -240,
+            -60,
+            392.1,
+            270
+          ],
+          [
+            -100,
+            -240,
+            388.1,
+            200
+          ],
+          [
+            0,
+            20,
+            428.0,
+            80
+          ],
+          [
+            160,
+            -260,
+            418.0,
+            80
+          ],
+          [
+            360,
+            -100,
+            429.8,
+            80
+          ],
+          [
+            -180,
+            200,
+            381.9,
+            200
+          ],
+          [
+            220,
+            -220,
+            444.1,
+            60
+          ],
+          [
+            40,
+            -200,
+            393.2,
+            110
+          ],
+          [
+            20,
+            -20,
+            428.0,
+            45
+          ],
+          [
+            -160,
+            -20,
+            406.0,
+            60
+          ],
+          [
+            140,
+            -160,
+            398.0,
+            60
+          ],
+          [
+            -20,
+            -340,
+            385.9,
+            80
+          ],
+          [
+            -40,
+            20,
+            428.0,
+            45
+          ],
+          [
+            260,
+            -320,
+            407.8,
+            60
+          ],
+          [
+            -360,
+            140,
+            368.4,
+            60
+          ],
+          [
+            140,
+            -40,
+            390.7,
+            45
+          ],
+          [
+            100,
+            -320,
+            392.2,
+            45
+          ],
+          [
+            -40,
+            -160,
+            400.6,
+            45
+          ],
+          [
+            -220,
+            -40,
+            401.7,
+            45
+          ],
+          [
+            -260,
+            -300,
+            361.0,
+            60
+          ],
+          [
+            -20,
+            -40,
+            428.0,
+            45
+          ],
+          [
+            200,
+            -260,
+            424.2,
+            45
+          ],
+          [
+            420,
+            -60,
+            412.9,
+            80
+          ],
+          [
+            160,
+            -200,
+            406.4,
+            45
+          ],
+          [
+            340,
+            -120,
+            436.4,
+            45
+          ],
+          [
+            -280,
+            -240,
+            369.2,
+            45
+          ],
+          [
+            -300,
+            180,
+            376.3,
+            60
+          ],
+          [
+            -220,
+            -320,
+            366.8,
+            45
+          ],
+          [
+            -320,
+            100,
+            376.8,
+            45
+          ],
+          [
+            -40,
+            160,
+            380.1,
+            200
+          ],
+          [
+            200,
+            -320,
+            399.7,
+            45
+          ],
+          [
+            140,
+            -80,
+            389.3,
+            45
+          ],
+          [
+            140,
+            -340,
+            392.9,
+            45
+          ],
+          [
+            240,
+            -200,
+            448.9,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bellinzona-castelgrande",
+            "phase": "bishop"
+          },
+          "caption": "one valley, one road, one big rock in the way. Somebody was going to put a castle on it",
+          "top_m": 28.5,
+          "sources": [
+            "https://www.bergwelten.com/a/unesco-die-burgen-von-bellinzona (the Black Tower, 28 m; the White Tower, 27 m; about 1250 to 1500)",
+            "https://en.wikipedia.org/wiki/Castelgrande_(Bellinzona) (the towers; the long wall of the Milanese; the arsenal; the lift and halls by Aurelio Galfetti)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how much of it stood"
+          ]
+        },
+        {
+          "from": 1490,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bellinzona-castelgrande",
+            "phase": "dukes"
+          },
+          "caption": "now there's a wall right across the valley. I flew over it. They hadn't thought of flies",
+          "top_m": 29.5,
+          "sources": [
+            "https://www.bergwelten.com/a/unesco-die-burgen-von-bellinzona (the Black Tower, 28 m; the White Tower, 27 m; about 1250 to 1500)",
+            "https://en.wikipedia.org/wiki/Castelgrande_(Bellinzona) (the towers; the long wall of the Milanese; the arsenal; the lift and halls by Aurelio Galfetti)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the long wall's height and its towers"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bellinzona-castelgrande",
+            "phase": "now"
+          },
+          "caption": "you go up through the middle of the rock in a lift. It's like being a potato",
+          "top_m": 29.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castelgrande_(Bellinzona) (the towers; the long wall of the Milanese; the arsenal; the lift and halls by Aurelio Galfetti)",
+            "https://whc.unesco.org/en/list/884",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses inside; the rock's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "muestair-convent",
+      "rank": 1766,
+      "group": "muestair-convent",
+      "name": "Convent of St John, Müstair",
+      "category": "Religious buildings",
+      "anchor": [
+        46.62995,
+        10.44896
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          128,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 780,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "muestair-convent",
+            "phase": "charlemagne"
+          },
+          "caption": "they say an emperor got stuck in the snow up there and promised a church. It's painted all over",
+          "top_m": 15.0,
+          "sources": [
+            "https://api3.geo.admin.ch/featureattachments/ch.babs.kulturgueter/PDF/kgs_03118_gsk-d.pdf (the church from just after 775; the Planta Tower from just after 957; three aisles by 1492; the bell tower after 1530 with its top of about 1587 to 1597; the chapel's timber of 785 and 788)",
+            "https://whc.unesco.org/en/list/269",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the yards"
+          ]
+        },
+        {
+          "from": 960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "muestair-convent",
+            "phase": "planta"
+          },
+          "caption": "a tower to hide in, with its own front door. A sensible sort of tower",
+          "top_m": 20.6,
+          "sources": [
+            "https://api3.geo.admin.ch/featureattachments/ch.babs.kulturgueter/PDF/kgs_03118_gsk-d.pdf (the church from just after 775; the Planta Tower from just after 957; three aisles by 1492; the bell tower after 1530 with its top of about 1587 to 1597; the chapel's timber of 785 and 788)",
+            "Builder's estimates: the teeth, which are later; the yards"
+          ]
+        },
+        {
+          "from": 1597,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "muestair-convent",
+            "phase": "now"
+          },
+          "caption": "the sisters are still here. They haven't missed a day in a very long time",
+          "top_m": 26.2,
+          "sources": [
+            "https://api3.geo.admin.ch/featureattachments/ch.babs.kulturgueter/PDF/kgs_03118_gsk-d.pdf (the church from just after 775; the Planta Tower from just after 957; three aisles by 1492; the bell tower after 1530 with its top of about 1587 to 1597; the chapel's timber of 785 and 788)",
+            "https://whc.unesco.org/en/list/269",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the farm yard's houses; the graves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chaux-de-fonds-fountain",
+      "rank": 1767,
+      "group": "chaux-de-fonds-fountain",
+      "name": "Great Fountain, La Chaux-de-Fonds",
+      "category": "monuments & public art",
+      "anchor": [
+        47.102907,
+        6.830629
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          20,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chaux-de-fonds-fountain",
+            "phase": "now"
+          },
+          "caption": "six turtles, all spitting. Up here they'd run out of everything but clocks",
+          "top_m": 11.9,
+          "sources": [
+            "https://www.j3l.ch/ (the Great Fountain of 1888, for the water that came up from the Areuse in 1887; the turtles)",
+            "https://whc.unesco.org/en/list/1302",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the figures; the bowls; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lavaux-marsens-tower",
+      "outside_city": true,
+      "rank": 1768,
+      "group": "lavaux-marsens-tower",
+      "name": "Marsens Tower, Lavaux",
+      "category": "Historic buildings",
+      "anchor": [
+        46.48882,
+        6.75482
+      ],
+      "yaw_deg": 210,
+      "footprint": {
+        "rect": [
+          136,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 564,
+        "lawn": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            160,
+            100,
+            645.7,
+            270
+          ],
+          [
+            320,
+            -60,
+            651.1,
+            270
+          ],
+          [
+            120,
+            300,
+            660.6,
+            270
+          ],
+          [
+            300,
+            180,
+            643.9,
+            200
+          ],
+          [
+            280,
+            -260,
+            572.4,
+            80
+          ],
+          [
+            -60,
+            200,
+            595.6,
+            80
+          ],
+          [
+            300,
+            40,
+            654.5,
+            110
+          ],
+          [
+            -100,
+            380,
+            592.3,
+            110
+          ],
+          [
+            220,
+            260,
+            660.6,
+            80
+          ],
+          [
+            280,
+            -200,
+            607.7,
+            60
+          ],
+          [
+            360,
+            -280,
+            556.0,
+            80
+          ],
+          [
+            -60,
+            120,
+            577.6,
+            45
+          ],
+          [
+            -60,
+            260,
+            611.7,
+            60
+          ],
+          [
+            240,
+            -160,
+            623.5,
+            45
+          ],
+          [
+            -60,
+            80,
+            566.6,
+            45
+          ],
+          [
+            340,
+            -220,
+            594.0,
+            60
+          ],
+          [
+            -120,
+            280,
+            578.6,
+            60
+          ],
+          [
+            260,
+            -100,
+            651.6,
+            45
+          ],
+          [
+            -60,
+            340,
+            608.7,
+            45
+          ],
+          [
+            300,
+            -340,
+            528.5,
+            60
+          ],
+          [
+            240,
+            80,
+            654.0,
+            60
+          ],
+          [
+            280,
+            -160,
+            626.7,
+            45
+          ],
+          [
+            240,
+            180,
+            651.1,
+            60
+          ],
+          [
+            0,
+            240,
+            632.2,
+            45
+          ],
+          [
+            260,
+            -60,
+            651.9,
+            45
+          ],
+          [
+            180,
+            280,
+            664.7,
+            45
+          ],
+          [
+            180,
+            340,
+            657.2,
+            45
+          ],
+          [
+            -80,
+            300,
+            597.7,
+            45
+          ],
+          [
+            -60,
+            460,
+            591.1,
+            80
+          ],
+          [
+            260,
+            240,
+            657.0,
+            45
+          ],
+          [
+            360,
+            320,
+            600.1,
+            45
+          ],
+          [
+            340,
+            -340,
+            533.2,
+            45
+          ],
+          [
+            -160,
+            320,
+            574.1,
+            45
+          ],
+          [
+            240,
+            0,
+            650.9,
+            45
+          ],
+          [
+            -120,
+            240,
+            574.0,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1272,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lavaux-marsens-tower",
+            "phase": "tower"
+          },
+          "caption": "monks piled up walls on a cliff so grapes could sit in the sun. The grapes get three suns",
+          "top_m": 18.9,
+          "sources": [
+            "https://ancient-history-sites.com/sites/tour-de-marsens/ (the tower of the 12th or 13th century, made a dwelling later, and restored in the 19th)",
+            "https://whc.unesco.org/en/list/1243",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the teeth on top; the terraces' sizes"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lavaux-marsens-tower",
+            "phase": "residence"
+          },
+          "caption": "there's a roof and proper windows now. Somebody lives here who can see the lake from bed",
+          "top_m": 23.0,
+          "sources": [
+            "https://ancient-history-sites.com/sites/tour-de-marsens/ (the tower of the 12th or 13th century, made a dwelling later, and restored in the 19th)",
+            "Builder's estimates: the year; the roof"
+          ]
+        },
+        {
+          "from": 1867,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "lavaux-marsens-tower",
+            "phase": "now"
+          },
+          "caption": "one sun from the sky, one off the lake, one off the walls. I've gone a bit pink",
+          "top_m": 23.0,
+          "sources": [
+            "https://ancient-history-sites.com/sites/tour-de-marsens/ (the tower of the 12th or 13th century, made a dwelling later, and restored in the 19th)",
+            "https://whc.unesco.org/en/list/1243",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the corner turrets; the vintner's house; the terraces"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unteruhldingen-pile-dwellings",
+      "rank": 1769,
+      "group": "unteruhldingen-pile-dwellings",
+      "name": "Pile Dwellings, Unteruhldingen",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.7255,
+        9.2275
+      ],
+      "yaw_deg": 240,
+      "footprint": {
+        "rect": [
+          78,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -975,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "unteruhldingen-pile-dwellings",
+            "phase": "bronze"
+          },
+          "caption": "they live on the lake with the fish underneath. You never have to sweep the floor",
+          "top_m": 16.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pfahlbaumuseum_Unteruhldingen (the lake village of about 975 to 850 BC; the museum of 1922)",
+            "https://www.pfahlbauten.de/ (the village of 975 BC; the first two houses of 1922; the five Bronze Age houses of 1998 to 2001)",
+            "Builder's estimates: the houses' number and places; the fence"
+          ]
+        },
+        {
+          "from": -850,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "unteruhldingen-pile-dwellings",
+            "phase": "lake"
+          },
+          "caption": "the lake came up and everybody went. Only the feet of the houses are left",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pfahlbaumuseum_Unteruhldingen (the lake village of about 975 to 850 BC; the museum of 1922)",
+            "Builder's estimates: how the posts stood"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "unteruhldingen-pile-dwellings",
+            "phase": "two"
+          },
+          "caption": "two houses, brand new and 3,000 years old. They smell lovely",
+          "top_m": 16.3,
+          "sources": [
+            "https://www.pfahlbauten.de/ (the village of 975 BC; the first two houses of 1922; the five Bronze Age houses of 1998 to 2001)",
+            "https://en.wikipedia.org/wiki/Pfahlbaumuseum_Unteruhldingen (the lake village of about 975 to 850 BC; the museum of 1922)",
+            "Builder's estimates: the houses' look; those two were built after finds from another lake"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "unteruhldingen-pile-dwellings",
+            "phase": "now"
+          },
+          "caption": "there's a whole village again. The fish have moved straight back in",
+          "top_m": 16.3,
+          "sources": [
+            "https://www.pfahlbauten.de/ (the village of 975 BC; the first two houses of 1922; the five Bronze Age houses of 1998 to 2001)",
+            "https://whc.unesco.org/en/list/1363",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which houses stand where"
+          ]
+        }
+      ]
     }
   ]
 }

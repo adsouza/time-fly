@@ -37566,17 +37566,236 @@
         "fitted": 42,
         "wings": 183
       }
+    },
+    "model-salzburg": {
+      "first_pack": 5182,
+      "packs": 3,
+      "buildings": 32823,
+      "heights": {
+        "reported": 18659,
+        "floors": 4117,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10333,
+        "default": 19,
+        "part_floors": 228,
+        "part_height": 175,
+        "podium": 18
+      },
+      "street_fits": {
+        "large": 259,
+        "conflicts": 130,
+        "fitted": 107,
+        "wings": 494
+      }
+    },
+    "model-graz": {
+      "first_pack": 5185,
+      "packs": 4,
+      "buildings": 49710,
+      "heights": {
+        "reported": 413,
+        "floors": 10560,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 39067,
+        "default": 26,
+        "podium": 75,
+        "part_floors": 490,
+        "part_height": 537
+      },
+      "street_fits": {
+        "large": 389,
+        "conflicts": 216,
+        "fitted": 164,
+        "wings": 782
+      }
+    },
+    "model-melk": {
+      "first_pack": 5189,
+      "packs": 1,
+      "buildings": 6486,
+      "heights": {
+        "reported": 9,
+        "floors": 30,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6457,
+        "default": 42,
+        "part_height": 37,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 25,
+        "conflicts": 13,
+        "fitted": 10,
+        "wings": 64
+      }
+    },
+    "model-semmering": {
+      "first_pack": 5190,
+      "packs": 1,
+      "buildings": 4210,
+      "heights": {
+        "reported": 1,
+        "floors": 211,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3873,
+        "default": 129,
+        "part_floors": 37,
+        "podium": 6
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 22
+      }
+    },
+    "model-berne": {
+      "first_pack": 5191,
+      "packs": 1,
+      "buildings": 4247,
+      "heights": {
+        "reported": 1497,
+        "floors": 497,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2279,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 12,
+        "fitted": 12,
+        "wings": 52
+      }
+    },
+    "model-st-gall": {
+      "first_pack": 5192,
+      "packs": 2,
+      "buildings": 17291,
+      "heights": {
+        "reported": 12152,
+        "floors": 171,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5069,
+        "default": 60,
+        "podium": 6,
+        "part_floors": 20
+      },
+      "street_fits": {
+        "large": 130,
+        "conflicts": 70,
+        "fitted": 55,
+        "wings": 225
+      }
+    },
+    "model-bellinzona": {
+      "first_pack": 5194,
+      "packs": 2,
+      "buildings": 16667,
+      "heights": {
+        "reported": 9469,
+        "floors": 15,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7014,
+        "default": 217
+      },
+      "street_fits": {
+        "large": 77,
+        "conflicts": 21,
+        "fitted": 17,
+        "wings": 65
+      }
+    },
+    "model-muestair": {
+      "first_pack": 5196,
+      "packs": 1,
+      "buildings": 1566,
+      "heights": {
+        "reported": 1,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1540,
+        "default": 21,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-chaux-de-fonds": {
+      "first_pack": 5197,
+      "packs": 1,
+      "buildings": 7544,
+      "heights": {
+        "reported": 34,
+        "floors": 1620,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5462,
+        "default": 74,
+        "part_floors": 966,
+        "podium": 42
+      },
+      "street_fits": {
+        "large": 54,
+        "conflicts": 15,
+        "fitted": 13,
+        "wings": 46
+      }
+    },
+    "model-lavaux": {
+      "first_pack": 5198,
+      "packs": 1,
+      "buildings": 4990,
+      "heights": {
+        "reported": 3677,
+        "floors": 35,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1280,
+        "default": 17,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 10,
+        "fitted": 8,
+        "wings": 28
+      }
+    },
+    "model-unteruhldingen": {
+      "first_pack": 5199,
+      "packs": 1,
+      "buildings": 13210,
+      "heights": {
+        "reported": 6679,
+        "floors": 1508,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4984,
+        "default": 27,
+        "podium": 13,
+        "part_height": 31,
+        "part_floors": 33
+      },
+      "street_fits": {
+        "large": 25,
+        "conflicts": 9,
+        "fitted": 6,
+        "wings": 27
+      }
     }
   },
-  "buildings": 64337035,
-  "records": 65410160,
-  "bytes": 565813790,
+  "buildings": 64495779,
+  "records": 65572241,
+  "bytes": 567271019,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 369766,
-    "conflicts": 130349,
-    "fitted": 99083,
-    "wings": 462860
+    "large": 370778,
+    "conflicts": 130849,
+    "fitted": 99478,
+    "wings": 464665
   }
 }

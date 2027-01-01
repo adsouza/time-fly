@@ -859,6 +859,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1755 | Water Towers, Augsburg, 48.359926, 10.903383 | At 1450 a wooden tower by a gate, with a trough on posts. At 1526 two towers. At 1655 three. From 1820 taller ones with rails round their tops, and a brick bridge of double arches. |
 | 1756 | Hercules, Kassel, 51.316103, 9.393207 | From 1728 a green giant on a pyramid on an eight-sided castle, and stairs of falling water down the hill. |
 | 1757 | Völklingen Ironworks, 49.24899, 6.843947 | At 1900 two small furnaces with smoke. From 1929 six in a row, with eighteen tall stoves and chimneys, all smoking. From 1991 no smoke. |
+| 1758 | Hohensalzburg Fortress, 47.7951, 13.0472 | At 1200 one tower and a hall inside a ring wall on a rock over the town. From 1526 a tall white block with four round towers in the middle. From 1728 green bastions on two sides. |
+| 1759 | Schönbrunn Palace, Vienna, 48.184911, 16.312281 | At 1728 a pale palace with flat roofs. At 1776 ochre with red-brown roofs, and a yard with two fountains. From 1820 yellow. |
+| 1760 | Clock Tower, Graz, 47.07354, 15.437731 | At 1600 and 1655 a white tower with a wooden gallery under the roof and a fortress wall behind; big clocks. From 1728 four of them. From 1820 no wall, but flowers and trees. |
+| 1761 | Melk Abbey, 48.2281, 15.3303 | At 1200 a castle with two church towers on a rock over the Danube. From 1776 a very long yellow abbey with a green dome and two green-capped towers over a curved terrace. |
+| 1762 | Kalte Rinne Viaduct, Semmering, 47.6571, 15.8057 | From 1857 a curved viaduct with ten arches above and five below, and a steam train on it. From 1974 wires and no train. |
+| 1763 | Berne Minster, 46.9472, 7.4513 | At 1526 and until 1857 a church with a short tower under a red lid. From 1900 a tall pointed spire. |
+| 1764 | Abbey of St Gall, 47.4233, 9.3765 | At 960 and 1026 a long low church with a round east end. From 1776 a pale church with two green-capped towers and a round middle, and long wings on one side. |
+| 1765 | Castelgrande, Bellinzona, 46.193, 9.0225 | At 1350 a ring wall on a rock with one slim tower. From 1526 two towers, and a double wall stepping down to the west. |
+| 1766 | Convent of St John, Müstair, 46.62995, 10.44896 | At 960 a church with three round ends, and a square tower with teeth beside it. From 1600 a steeper roof and a second tower on the south. |
+| 1767 | Great Fountain, La Chaux-de-Fonds, 47.102907, 6.830629 | From 1900 a green fountain with two bowls and six turtles in a round basin with water, in the middle of a street. |
+| 1768 | Marsens Tower, Lavaux, 46.48882, 6.75482 | At 1350 a tower with teeth among walled strips of vines, on a steep slope over the lake. From 1526 a red roof. From 1900 two turrets and a house beside it. |
+| 1769 | Pile Dwellings, Unteruhldingen, 47.7255, 9.2275 | From 1929 two reed-roofed houses on posts in the lake, reached by a footbridge. From 2026 twelve. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

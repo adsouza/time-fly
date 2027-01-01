@@ -3247,6 +3247,60 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * How the first two furnaces looked is a guess, and four more came between 1885 and 1893, before the next stage. The pipes, the lift, the chimneys and the smoke are simpler than the real ones.
 * The blowing hall, the sintering plant and the coking plant aren't modelled. The monument of the forced labourers isn't either.
 
+### Hohensalzburg Fortress (rank 1758)
+
+* It stands for the whole old town. What the castle of 1077 looked like is a guess, and so are the heights of the towers.
+* The rock is raised with the height map, and the model adds its steepest part. The golden hall inside isn't modelled, and the fly can't go in.
+
+### Schönbrunn Palace, Vienna (rank 1759)
+
+* The front has less ornament than the real one, and the colour of 1749 is a guess. The house of 1700 has the same wings as today's.
+* Only the first beds of the garden are drawn; the Gloriette, the palm house and the zoo aren't modelled, and the fly can't go in.
+
+### Clock Tower, Graz (rank 1760)
+
+* It stands for the whole old town and for Eggenberg Castle. The first stage is dated 1569 where the source says about 1560, and the fortress wall behind it is a guess.
+
+### Melk Abbey (rank 1761)
+
+* It stands for the whole Wachau: Dürnstein, Krems and the vineyards aren't modelled.
+* The castle of 1089 is a guess. The towers' tops are today's, though the first ones burned in 1738. The library and the marble hall aren't modelled, and the fly can't go in.
+
+### Kalte Rinne Viaduct, Semmering (rank 1762)
+
+* It stands for the whole railway. The gully is raised with the height map and is smoother than the real one, so the piers' feet stand at guessed heights.
+* The train stands still.
+
+### Berne Minster (rank 1763)
+
+* It stands for the whole old city. How far the walls had come in 1455 and the lid on the tower are guesses. The spire's stone lace is ribs and rings only, and the Last Judgement over the door is four golden spots.
+
+### Abbey of St Gall (rank 1764)
+
+* The church and houses of 837 are guesses. The wings of the abbey are drawn as today's in 1766 already, though the north wing is of 1838 to 1841. The library isn't modelled inside, and the fly can't go in.
+
+### Castelgrande, Bellinzona (rank 1765)
+
+* It stands for all three castles; Montebello and Sasso Corbaro aren't modelled.
+* How much stood in 1250, the year 1490 and the long wall's height are guesses. The rock is raised with the height map, and the model adds its steepest part.
+
+### Convent of St John, Müstair (rank 1766)
+
+* The heights and the yards of 780 and 960 are guesses. The Planta Tower has its teeth from the start, though they are later. The wall paintings inside aren't modelled, and the fly can't go in.
+
+### Great Fountain, La Chaux-de-Fonds (rank 1767)
+
+* It stands for the watchmaking towns of La Chaux-de-Fonds and Le Locle; their streets are the survey's. The figures, the bowls and the heights are guesses.
+
+### Marsens Tower, Lavaux (rank 1768)
+
+* It stands for the whole of the terraces, which run on for 30 km. The years of the first two stages, the turrets, the vintner's house and the size of the terraces are guesses. The slope is raised with the height map.
+
+### Pile Dwellings, Unteruhldingen (rank 1769)
+
+* It stands for the 111 places with pile dwellings round the Alps, most of which can't be seen above water. The village is a guess from the museum's houses: the number of houses, their places and the fence.
+* The museum has houses of the Stone Age too, which aren't told apart here.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

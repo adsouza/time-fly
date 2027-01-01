@@ -154,6 +154,7 @@ use std::sync::LazyLock;
 /// Asian steppe, mountains and Caspian forest: 2373–2384.
 /// The cold north and North American forests: 2385–2393.
 /// Southern Germany: 1750–1757.
+/// Austria and Switzerland: 1758–1769.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

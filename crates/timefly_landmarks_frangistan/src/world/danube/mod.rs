@@ -36,7 +36,14 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// Straight windows on a flat wall from `a` to `b`, `n` of them on each floor in `rows` (sill, height).
-fn panes(s: &mut Site, [a, b]: [Vec2; 2], out: Vec2, rows: &[[f32; 2]], n: usize, wide: f32) {
+pub(super) fn panes(
+    s: &mut Site,
+    [a, b]: [Vec2; 2],
+    out: Vec2,
+    rows: &[[f32; 2]],
+    n: usize,
+    wide: f32,
+) {
     if !s.near() {
         return;
     }
@@ -49,7 +56,14 @@ fn panes(s: &mut Site, [a, b]: [Vec2; 2], out: Vec2, rows: &[[f32; 2]], n: usize
 }
 
 /// Dark timbers over a wall from `a` to `b`: posts, rails and slanted braces.
-fn timbers(s: &mut Site, c: Colour, [a, b]: [Vec2; 2], out: Vec2, [lo, hi]: [f32; 2], n: usize) {
+pub(super) fn timbers(
+    s: &mut Site,
+    c: Colour,
+    [a, b]: [Vec2; 2],
+    out: Vec2,
+    [lo, hi]: [f32; 2],
+    n: usize,
+) {
     if !s.near() {
         return;
     }

@@ -1694,6 +1694,12 @@ Bamberg, the Stone Bridge of Regensburg, the Margravial Opera House at Bayreuth,
 Augsburg, the Hercules at Kassel and the Völklingen Ironworks. The models are in
 [`world/danube/`](../../crates/timefly_landmarks_frangistan/src/world/danube/mod.rs).
 
+**Austria and Switzerland (ranks 1758 to 1769)** is the seventy-sixth group: Hohensalzburg, Schönbrunn, the clock
+tower of Graz, Melk Abbey, the Kalte Rinne viaduct, Berne Minster, the Abbey of St Gall, Castelgrande at Bellinzona,
+the convent at Müstair, the Great Fountain of La Chaux-de-Fonds, the Marsens tower in the Lavaux and the pile
+dwellings of Unteruhldingen. The models are in
+[`world/alps/`](../../crates/timefly_landmarks_frangistan/src/world/alps/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
