@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy","shapely==2.2.0","pyarrow","fsspec","aiohttp","requests","rasterio","s2sphere==0.2.5","zstandard==0.25.0"]
+# dependencies = ["numpy","shapely==2.2.0","pyarrow","fsspec","aiohttp","requests","rasterio","s2sphere==0.2.5","zstandard==0.25.0","pyproj","pyogrio","DracoPy"]
 # ///
 """Streamable present-day building surveys for the metro flight fixture."""
 
@@ -21,6 +21,10 @@ import zstandard
 from shapely.affinity import rotate
 
 import bake_survey_windows
+import heights_3dbag
+import heights_cnbh
+import heights_ign
+import heights_plateau
 import metro_wings
 import open_buildings
 from bake_skylines import DEFAULT_HEIGHT_M, FLOORS_M, RELEASE
@@ -165,8 +169,36 @@ def estimated(folder):
     return folder / f"open-buildings-{open_buildings.YEAR}-{rules}.zst"
 
 
+NATIONAL_PROVIDERS = (heights_plateau, heights_3dbag, heights_ign, heights_cnbh)
+NATIONAL_SOURCES = tuple(p.SOURCE for p in NATIONAL_PROVIDERS)
+VECTOR_SOURCES = {heights_plateau.SOURCE, heights_3dbag.SOURCE, heights_ign.SOURCE}
+VECTOR_MIN_M = 2.5
+VECTOR_SLIVER_AREA_M2 = 80.0
+VECTOR_SLIVER_RATIO = 8.0
+
+
 @traced
-def inputs(cache, window):
+def national_estimated(folder, providers=NATIONAL_PROVIDERS):
+    """Where a window's national/regional height estimates are kept."""
+    rules = [
+        [p.SOURCE for p in providers],
+        VECTOR_MIN_M,
+        VECTOR_SLIVER_AREA_M2,
+        VECTOR_SLIVER_RATIO,
+        SEEN_M,
+        SMALL_M2,
+        SLENDER,
+        NARROW_M,
+        NARROW_SLENDER,
+        FLOORS_M,
+        LEAST_M2,
+    ]
+    digest = hashlib.sha256(json.dumps(rules).encode()).hexdigest()[:8]
+    return folder / f"national-heights-{digest}.zst"
+
+
+@traced
+def inputs(cache, window, *, providers=NATIONAL_PROVIDERS, include_open_buildings=True):
     from bake_skyline_surveys import _footprints, _height_grid
 
     folder, bbox = location(cache, window)
@@ -174,12 +206,81 @@ def inputs(cache, window):
     cached(folder / "buildings.zst", lambda: _footprints(bbox))
     cached(folder / "heights.zst", lambda: _height_grid(bbox))
     cached(folder / "parts.zst", lambda: _footprints(bbox, "building_part"))
-    # Read last: it needs the footprints.
-    cached(
-        estimated(folder),
-        lambda: estimates(cache, bbox, read(folder / "buildings.zst")),
-    )
+    if include_open_buildings:
+        # Read last: it needs the footprints.
+        cached(
+            estimated(folder),
+            lambda: estimates(cache, bbox, read(folder / "buildings.zst")),
+        )
+    if providers:
+        cached(
+            national_estimated(folder, providers),
+            lambda: national_estimates(
+                cache, bbox, read(folder / "buildings.zst"), providers=providers
+            ),
+        )
     return folder
+
+
+@traced
+def national_estimates(cache, bbox, raw, *, providers=NATIONAL_PROVIDERS):
+    """Heights from open national/regional datasets for footprints with none recorded, by ID."""
+    active = [p for p in providers if p.covers(bbox)]
+    if not active:
+        return {}
+    rows = {
+        row["id"]: row
+        for row in raw
+        if not any(
+            0 < h <= 900
+            for h in (row["height"] or 0, (row["num_floors"] or 0) * FLOORS_M)
+        )
+    }
+    if not rows:
+        return {}
+    keys = np.array(list(rows))
+    shapes = _outlines(rows.values())
+    origin = np.array([(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2])
+    scale = METRES * np.array([math.cos(math.radians(origin[1])), 1.0])
+    drawn = (shapely.get_type_id(shapes) == 3) & (
+        shapely.area(shapes) * scale.prod() >= LEAST_M2
+    )
+    if not drawn.any():
+        return {}
+    keys, shapes = keys[drawn], shapes[drawn]
+    lat = shapely.get_y(shapely.centroid(shapes))
+    area = shapely.area(shapes) * METRES**2 * np.cos(np.radians(lat))
+    narrow = _rectangles(shapes, np.zeros(len(shapes)), origin, scale)["b"] * 0.2
+    assigned_source = np.full(len(keys), "", dtype=object)
+    assigned_height = np.full(len(keys), np.nan, dtype=np.float64)
+    for provider in active:
+        need = np.flatnonzero(~np.isfinite(assigned_height))
+        if not len(need):
+            break
+        vals = np.asarray(provider.survey(cache, bbox, shapes[need]), dtype=np.float64)
+        ok = np.isfinite(vals) & (vals > 0.5) & (vals <= 900.0)
+        if not ok.any():
+            continue
+        if provider.SOURCE in VECTOR_SOURCES:
+            # Guard against narrow annexes inheriting a neighbouring tower's height.
+            sliver = (area[need] < VECTOR_SLIVER_AREA_M2) & (
+                vals > VECTOR_SLIVER_RATIO * np.maximum(narrow[need], 0.5)
+            )
+            ok &= ~sliver
+            clamped = np.fmax(vals, VECTOR_MIN_M)
+        else:
+            ok &= (vals >= SEEN_M) | (area[need] < SMALL_M2)
+            tallest = np.where(narrow[need] < NARROW_M, NARROW_SLENDER, SLENDER) * narrow[need]
+            clamped = np.fmax(np.minimum(vals, tallest), FLOORS_M)
+        if ok.any():
+            hit = need[ok]
+            assigned_source[hit] = provider.SOURCE
+            assigned_height[hit] = clamped[ok]
+    kept = np.flatnonzero(np.isfinite(assigned_height))
+    return {
+        str(keys[i]): [str(assigned_source[i]), round(float(assigned_height[i]), 1)]
+        for i in kept.tolist()
+    }
 
 
 @traced
@@ -255,7 +356,14 @@ RECORD = np.dtype(
 )
 YEAR = int(RELEASE[:4])
 # A building's height comes from the first of these to have one.
-SOURCES = ("reported", "floors", f"open_buildings_{open_buildings.YEAR}", "ghsl_2018", "default")
+SOURCES = (
+    "reported",
+    "floors",
+    *NATIONAL_SOURCES,
+    f"open_buildings_{open_buildings.YEAR}",
+    "ghsl_2018",
+    "default",
+)
 
 
 def _outlines(rows):
@@ -281,14 +389,33 @@ def heights(rows, lon, lat, grid, default=DEFAULT_HEIGHT_M):
         [REVIEWED_HEIGHTS.get(row.get("id"), row["height"]) for row in rows], dtype=float
     )
     floors = np.array([row["num_floors"] for row in rows], dtype=float) * FLOORS_M
+    national = [
+        np.array(
+            [
+                row.get("national_height") if row.get("national_source") == src else 0
+                for row in rows
+            ],
+            dtype=float,
+        )
+        for src in NATIONAL_SOURCES
+    ]
     # Google's map measures the building itself, and the raster only its neighbourhood.
     mapped = np.array([row.get("estimate") or 0 for row in rows], dtype=float)
     # Reject impossible heights, including elevations accidentally tagged as heights.
-    sources = [reported, floors, mapped, block]
+    sources = [reported, floors, *national, mapped, block]
     masks = [(h > 0) & (h <= 900) for h in sources]
+    fallback_idx = len(sources)
     selected = np.select(masks, sources, default=default)
-    counts = np.bincount(np.select(masks, range(4), default=4), minlength=5)
-    return selected, dict(zip(SOURCES, counts.tolist()))
+    counts = np.bincount(
+        np.select(masks, range(fallback_idx), default=fallback_idx),
+        minlength=len(SOURCES),
+    )
+    base_keys = {"reported", "floors", f"open_buildings_{open_buildings.YEAR}", "ghsl_2018", "default"}
+    return selected, {
+        name: count
+        for name, count in zip(SOURCES, counts.tolist())
+        if name in base_keys or count > 0
+    }
 
 
 @traced
@@ -618,7 +745,7 @@ def encode(frame):
 
 
 @traced
-def bundles(records):
+def bundles(records, target_packs=None):
     if not len(records):
         return
 
@@ -633,8 +760,16 @@ def bundles(records):
     morton = axis("lon") | (axis("lat") << 1)
     records = records[np.lexsort((records, morton))]
     compress = zstandard.ZstdCompressor(level=9).compress
-    for start in range(0, len(records), 32 * 512):
-        group = records[start : start + 32 * 512]
+    cap = 32 * 512
+    default_packs = math.ceil(len(records) / cap)
+    if target_packs is not None and 0 < default_packs < target_packs <= len(records):
+        groups = [
+            records[i * len(records) // target_packs : (i + 1) * len(records) // target_packs]
+            for i in range(target_packs)
+        ]
+    else:
+        groups = [records[start : start + cap] for start in range(0, len(records), cap)]
+    for group in groups:
         frames = []
         for i in range(0, len(group), 512):
             frame = group[i : i + 512]
@@ -652,14 +787,31 @@ def read(path):
     return json.loads(zstandard.ZstdDecompressor().decompress(path.read_bytes()))
 
 
-def _prepare(window, prior, cache, street_audit=None):
+def _prepare(
+    window,
+    prior,
+    cache,
+    street_audit=None,
+    *,
+    providers=NATIONAL_PROVIDERS,
+    include_open_buildings=True,
+):
     _, centre, boxes = window
-    folder = inputs(cache, window)
+    folder = inputs(
+        cache,
+        window,
+        providers=providers,
+        include_open_buildings=include_open_buildings,
+    )
     parts = read(folder / "parts.zst")
     buildings = read(folder / "buildings.zst")
-    mapped = read(estimated(folder))
+    mapped = read(estimated(folder)) if include_open_buildings else {}
+    national = read(national_estimated(folder, providers)) if providers else {}
     for row in buildings:
         row["estimate"] = mapped.get(row["id"])
+        nat = national.get(row["id"])
+        if nat is not None:
+            row["national_source"], row["national_height"] = nat
     return proxies(
         buildings,
         read(folder / "heights.zst"),
@@ -688,6 +840,186 @@ def _jobs():
         prior.extend(boxes)
 
 
+def _window_bbox(window):
+    west, south, east, north = zip(*window[2])
+    return (min(west), min(south), max(east), max(north))
+
+
+@traced
+def patch_run(
+    cache,
+    jobs,
+    *,
+    selected_keys=None,
+    national=False,
+    provider_names=None,
+    skip_done=False,
+):
+    assets = ROOT / "crates/timefly/assets/modern-buildings"
+    tables = ROOT / "data/buildings/modern"
+    index = json.loads((tables / "index.json").read_bytes())
+    audit = json.loads((tables / "audit.json").read_bytes())
+
+    by_name = {p.SOURCE: p for p in NATIONAL_PROVIDERS}
+    if provider_names:
+        providers = tuple(by_name[name] for name in provider_names)
+    else:
+        providers = NATIONAL_PROVIDERS
+
+    all_jobs = list(_jobs())
+    targets = []
+    for window, overlaps in all_jobs:
+        key = window[0]
+        if selected_keys is not None and key not in selected_keys:
+            continue
+        old_row = audit["approaches"][key]
+        if skip_done and any(old_row["heights"].get(p.SOURCE, 0) > 0 for p in providers):
+            continue
+        if national:
+            if old_row["heights"].get("ghsl_2018", 0) <= 0:
+                continue
+            bbox = _window_bbox(window)
+            if not any(
+                getattr(p, "has_coverage", lambda _c, b: p.covers(b))(cache, bbox)
+                for p in providers
+            ):
+                continue
+        targets.append((window, overlaps))
+
+    if selected_keys is not None:
+        found = {w[0] for w, _ in targets}
+        if not skip_done:
+            missing = sorted(selected_keys - found)
+            if missing:
+                raise ValueError(f"unknown window keys: {missing}")
+
+    if not targets:
+        print("no matching windows to patch", flush=True)
+        return
+
+    print(
+        f"patching {len(targets)} windows with providers {[p.SOURCE for p in providers]}",
+        flush=True,
+    )
+
+    # Group targets by CNBH tile / IGN department to keep temporary disk usage small.
+    use_ign = heights_ign in providers
+    use_cnbh = heights_cnbh in providers
+    if use_cnbh:
+        targets.sort(key=lambda item: (heights_cnbh.tiles_for(cache, _window_bbox(item[0])), item[0][0]))
+    elif use_ign:
+        targets.sort(key=lambda item: (heights_ign.departments_for(cache, _window_bbox(item[0])), item[0][0]))
+
+    def process(job):
+        window, overlaps = job
+        key = window[0]
+        old_row = audit["approaches"][key]
+        include_ob = old_row["heights"].get(f"open_buildings_{open_buildings.YEAR}", 0) > 0
+        street_audit = {}
+        rows, counts, buildings = _prepare(
+            window,
+            overlaps,
+            cache,
+            street_audit,
+            providers=providers,
+            include_open_buildings=include_ob,
+        )
+        packs = list(bundles(rows, target_packs=old_row["packs"]))
+        if buildings != old_row["buildings"]:
+            raise ValueError(
+                f"{key}: building count changed {old_row['buildings']} -> {buildings}"
+            )
+        if len(packs) != old_row["packs"]:
+            raise ValueError(
+                f"{key}: pack count changed {old_row['packs']} -> {len(packs)}"
+            )
+        old_ghsl = old_row["heights"].get("ghsl_2018", 0)
+        new_ghsl = counts.get("ghsl_2018", 0)
+        print(
+            f"  {key}: {buildings} bldgs, ghsl {old_ghsl} -> {new_ghsl}, "
+            f"{sum(len(b) for _, b in packs)} bytes",
+            flush=True,
+        )
+        return key, packs, counts, buildings, street_audit
+
+    nat_meta = dict(audit.get("national_heights", {}))
+    for p in providers:
+        nat_meta[p.SOURCE] = p.ATTRIBUTION
+    audit["national_heights"] = nat_meta
+
+    # Process in chunks of 5 windows, checkpointing assets, index, and audit atomically per chunk.
+    chunk_size = 5
+    total_patched = 0
+    with ThreadPoolExecutor(jobs) as pool:
+        for start in range(0, len(targets), chunk_size):
+            chunk = targets[start : start + chunk_size]
+            results = []
+            with tempfile.TemporaryDirectory(dir=cache) as tmp:
+                staging = Path(tmp)
+                for key, packs, counts, buildings, street_audit in pool.map(process, chunk):
+                    old_row = audit["approaches"][key]
+                    first = old_row["first_pack"]
+                    boxes = []
+                    for j, (box, blob) in enumerate(packs):
+                        pack_idx = first + j
+                        (staging / f"{pack_idx}.ohb").write_bytes(blob)
+                        boxes.append((pack_idx, box))
+                    results.append((key, first, len(packs), boxes, counts, buildings, street_audit))
+
+                for path in staging.iterdir():
+                    dest = assets / path.name
+                    tmp_dest = dest.with_suffix(".tmp")
+                    tmp_dest.write_bytes(path.read_bytes())
+                    tmp_dest.replace(dest)
+
+            for key, first, pack_count, boxes, counts, buildings, street_audit in results:
+                for pack_idx, box in boxes:
+                    index[pack_idx] = box
+                audit["approaches"][key] = dict(
+                    first_pack=first,
+                    packs=pack_count,
+                    buildings=buildings,
+                    heights=counts,
+                    street_fits=street_audit,
+                )
+
+            audit["buildings"] = sum(a["buildings"] for a in audit["approaches"].values())
+            audit["records"] = sum(
+                sum(a["heights"].values()) for a in audit["approaches"].values()
+            )
+            audit["bytes"] = sum(
+                p.stat().st_size for p in assets.glob("*.ohb") if p.stem.isdecimal()
+            )
+            audit["street_fits"] = dict(
+                minimum_area_m2=metro_wings.LARGE_M2,
+                minimum_coverage=metro_wings.MIN_COVERAGE,
+                **sum(
+                    (Counter(a["street_fits"]) for a in audit["approaches"].values()),
+                    Counter(),
+                ),
+            )
+
+            tmp_idx = tables / "index.json.tmp"
+            tmp_idx.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+            tmp_idx.replace(tables / "index.json")
+
+            tmp_aud = tables / "audit.json.tmp"
+            tmp_aud.write_text(json.dumps(audit, indent=2) + "\n")
+            tmp_aud.replace(tables / "audit.json")
+
+            total_patched += len(results)
+            print(
+                f"checkpointed {total_patched}/{len(targets)} windows; "
+                f"total records={audit['records']} bytes={audit['bytes']}",
+                flush=True,
+            )
+
+    print(
+        f"patched {total_patched} windows; total records={audit['records']} bytes={audit['bytes']}",
+        flush=True,
+    )
+
+
 @traced
 def run(cache, jobs, discard_inputs=False):
     index = []
@@ -695,6 +1027,7 @@ def run(cache, jobs, discard_inputs=False):
         overture=RELEASE,
         height_grid="GHS-BUILT-H ANBH 2018 R2023A",
         open_buildings=f"Open Buildings 2.5D Temporal V1, {open_buildings.YEAR}",
+        national_heights={p.SOURCE: p.ATTRIBUTION for p in NATIONAL_PROVIDERS},
         margin_m=MARGIN_M,
         district_margins_m=sorted(
             {c["half_width_m"] for _, c, _ in windows() if "half_width_m" in c}
@@ -783,6 +1116,47 @@ if __name__ == "__main__":
         action="store_true",
         help="Use temporary per-job input caches, discarding each after processing",
     )
+    parser.add_argument(
+        "--patch",
+        action="store_true",
+        help="Re-bake selected windows in place while preserving pack numbering",
+    )
+    parser.add_argument(
+        "--windows",
+        help="Comma-separated window keys (or path to file with one key per line) for --patch",
+    )
+    parser.add_argument(
+        "--national",
+        action="store_true",
+        help="With --patch, select all windows covered by national providers with ghsl_2018 > 0",
+    )
+    parser.add_argument(
+        "--providers",
+        help="Comma-separated national provider names to enable (default: all)",
+    )
+    parser.add_argument(
+        "--skip-done",
+        action="store_true",
+        help="With --patch, skip windows that already have >0 heights from a requested provider",
+    )
     args = parser.parse_args()
     args.cache.mkdir(exist_ok=True, parents=True)
-    run(args.cache, args.jobs, args.discard_inputs)
+    if args.patch:
+        selected = None
+        if args.windows:
+            p = Path(args.windows)
+            if p.exists():
+                selected = {line.strip() for line in p.read_text().splitlines() if line.strip()}
+            else:
+                selected = {s.strip() for s in args.windows.split(",") if s.strip()}
+        prov = [s.strip() for s in args.providers.split(",") if s.strip()] if args.providers else None
+        patch_run(
+            args.cache,
+            args.jobs,
+            selected_keys=selected,
+            national=args.national,
+            provider_names=prov,
+            skip_done=args.skip_done,
+        )
+    else:
+        run(args.cache, args.jobs, args.discard_inputs)

@@ -434,9 +434,19 @@ Skyline and metro footprints and heights for buildings and building parts
   The theme includes data from the City of Vancouver, BC, Canada, under the Open
   Government Licence - Vancouver. https://opendata.vancouver.ca/pages/licence/
   For present-day metro approaches we fit oriented rectangles to mapped footprints.
-  Missing heights use floor counts, then the footprint's height in Google's Open Buildings
-  2.5D Temporal map for 2023 (Africa, southern Asia and Latin America), then the 2018 mean
-  net building height of the surrounding cell, then a default.
+  Missing heights use floor counts, then national or regional building height datasets
+  where available (Japan, the Netherlands, France and mainland China), then the footprint's
+  height in Google's Open Buildings 2.5D Temporal map for 2023 (Africa, southern Asia and
+  Latin America), then the 2018 mean net building height of the surrounding cell, then a
+  default.
+  MLIT Project PLATEAU (LOD1 building heights, Japan), CC BY 4.0.
+  https://www.mlit.go.jp/plateau/
+  3DBAG v20250903 by 3D Geoinformation group (TU Delft) and 3DGI (Netherlands), CC BY 4.0.
+  https://data.3dbag.nl/
+  IGN BD TOPO v3.4, 2025-03-15 (France), Etalab Licence Ouverte 2.0.
+  https://geoservices.ign.fr/bdtopo
+  CNBH-10m v1, Wu et al. (2023), Earth System Science Data (mainland China), CC BY 4.0.
+  https://zenodo.org/records/7923866
   Open Buildings 2.5D Temporal Dataset, Google Research, Sirko et al. (2023), CC BY 4.0,
   using Copernicus Sentinel-2 data. https://sites.research.google/gr/open-buildings/temporal
   Modern Manhattan, downtown San Francisco, South of Market and Barcelona's Eixample use

@@ -25,6 +25,7 @@ from bake_metro_buildings import (
     bundles,
     estimates,
     heights,
+    national_estimates,
     proxies,
     windows,
 )
@@ -89,6 +90,127 @@ def test_google_heights_fill_in_only_what_nobody_recorded(tmp_path, monkeypatch)
     # Nor does it ask about a footprint too small to draw.
     assert asked == [8]
     assert estimates(tmp_path, bbox, raw[:2]) == {}
+
+
+def test_national_height_precedence():
+    records = [
+        dict(height=45, num_floors=3, national_source="plateau_lod1", national_height=60),
+        dict(height=None, num_floors=5, national_source="plateau_lod1", national_height=60),
+        dict(height=None, num_floors=None, national_source="plateau_lod1", national_height=31.2, estimate=9.0),
+        dict(height=None, num_floors=None, national_source="bag3d_2025", national_height=18.5, estimate=9.0),
+        dict(height=None, num_floors=None, national_source="ign_bdtopo", national_height=22.0, estimate=9.0),
+        dict(height=None, num_floors=None, national_source="cnbh_10m", national_height=26.4, estimate=9.0),
+        dict(height=None, num_floors=None, national_source="plateau_lod1", national_height=999.0, estimate=7.5),
+        dict(height=None, num_floors=None),
+        dict(height=0, num_floors=0),
+    ]
+    raster = dict(transform=[1, 0, 0, 0, -1, 1], cells=[[10, 20, 30, 40, 50, 60, 70, 80, 0]])
+    h, counts = heights(records, np.arange(9), np.ones(9), raster)
+    assert h.tolist() == [45, 18, 31.2, 18.5, 22.0, 26.4, 7.5, 80, 12]
+    assert counts == dict(
+        reported=1,
+        floors=1,
+        plateau_lod1=1,
+        bag3d_2025=1,
+        ign_bdtopo=1,
+        cnbh_10m=1,
+        open_buildings_2023=1,
+        ghsl_2018=1,
+        default=1,
+    )
+    # Replacing a parent carrying a national height with parts subtracts it cleanly.
+    parent = dict(
+        id="P",
+        geometry=shapely.box(-30 / METRES, -20 / METRES, 30 / METRES, 20 / METRES).wkb_hex,
+        height=None,
+        num_floors=None,
+        national_source="plateau_lod1",
+        national_height=24.0,
+    )
+    grid = dict(transform=[1, 0, -0.5, 0, -1, 0.5], cells=[[40]])
+    _, part_counts, _ = proxies([parent], grid, [(-0.1, -0.1, 0.1, 0.1)], [], parts=[_part("t", 80)])
+    assert part_counts.get("plateau_lod1", 0) == 0
+    assert part_counts["part_height"] == part_counts["podium"] == 1
+
+
+def test_national_estimates_rules_and_sliver_guard(tmp_path):
+    def row(key, hw, hh, **known):
+        box = shapely.box(-hw / METRES, -hh / METRES, hw / METRES, hh / METRES)
+        return dict(dict(id=key, geometry=box.wkb_hex, height=None, num_floors=None), **known)
+
+    raw = [
+        row("recorded", 10, 10, height=12),
+        row("vec_ok", 10, 10),
+        row("vec_low", 10, 10),
+        row("vec_sliver", 1.5, 12),  # 72 m², narrow=3.0 m -> 60m > 8*3m rejected
+        row("raster_ok", 10, 10),
+        row("raster_tall", 4, 4),  # narrow = 8m -> cap 4*8 = 32m
+        row("raster_low", 10, 10),  # area 400 >= 250 m² and < 2.0 m -> skipped
+        row("raster_missed_big", 12, 12),  # area 576 >= 250 m² and < 2.0 m -> skipped
+        row("raster_missed_small", 5, 5),  # area 100 < 250 m² and < 2.0 m -> clamped to 3.6 m
+        row("tiny", 2, 2),  # area 16 < 36 m² -> ignored
+    ]
+
+    class FakeVec:
+        SOURCE = "plateau_lod1"
+
+        @staticmethod
+        def covers(_bbox):
+            return True
+
+        @staticmethod
+        def survey(_cache, _bbox, shapes):
+            assert len(shapes) == 8
+            return np.array([42.5, 1.2, 60.0, np.nan, np.nan, np.nan, np.nan, np.nan])
+
+    class FakeRaster:
+        SOURCE = "cnbh_10m"
+
+        @staticmethod
+        def covers(_bbox):
+            return True
+
+        @staticmethod
+        def survey(_cache, _bbox, shapes):
+            # vec_sliver remains unmatched after FakeVec and receives NaN from FakeRaster.
+            assert len(shapes) == 6
+            return np.array([np.nan, 18.0, 55.0, 1.2, 1.2, 1.2])
+
+    out = national_estimates(tmp_path, (-0.05, -0.05, 0.05, 0.05), raw, providers=(FakeVec, FakeRaster))
+    assert out == {
+        "vec_ok": ["plateau_lod1", 42.5],
+        "vec_low": ["plateau_lod1", 2.5],
+        "raster_ok": ["cnbh_10m", 18.0],
+        "raster_tall": ["cnbh_10m", 32.0],
+        "raster_missed_small": ["cnbh_10m", 3.6],
+    }
+    assert "raster_low" not in out
+    assert "raster_missed_big" not in out
+    assert "vec_sliver" not in out
+    assert "recorded" not in out
+    assert "tiny" not in out
+
+
+def test_bundles_target_packs_preserves_pack_count():
+    n = 200
+    records = np.zeros(n, dtype=RECORD)
+    records["lon"] = np.arange(n, dtype=np.int32) * 100 + 1390000000
+    records["lat"] = np.arange(n, dtype=np.int32) * 50 + 350000000
+    records["a"] = 100
+    records["b"] = 80
+    records["bearing"] = 150
+    records["height"] = 120
+    default_packs = list(bundles(records))
+    assert len(default_packs) == 1
+    split_packs = list(bundles(records, target_packs=2))
+    assert len(split_packs) == 2
+    expected = np.concatenate(list(decode(default_packs[0][1])))
+    actual = np.concatenate([np.concatenate(list(decode(blob))) for _, blob in split_packs])
+    assert len(actual) == len(expected) == n
+    assert np.array_equal(actual, expected)
+    for box, blob in split_packs:
+        rows = np.concatenate(list(decode(blob)))
+        assert bounds(rows) == box
 
 
 def test_centres_bearings_overlap_and_named_sites():

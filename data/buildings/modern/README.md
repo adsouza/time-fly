@@ -328,25 +328,44 @@ The bake selects the largest polygon of each parent footprint with an area of at
 
 The default approximation uses an area-preserving rectangle aligned to the polygon's minimum rotated envelope. The centre uses the polygon centroid or an interior point for concave shapes and courtyards. This approximation loses irregular edges and can introduce gaps or overlaps. A part's height is its top above grade. Its base comes from its minimum height or floor. Floors use 3.6 m per storey, calibrated for estimated sections when a measured section in the same building has as many or more storeys. If ground-level parts cover less than 85% of the parent, a low podium fills the footprint. If every part is raised, the podium reaches the lowest mapped base.
 
-The bake produces 781,229 part volumes plus inferred podiums. Buildings without usable parts use the parent height, floor count, Google's map, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
+The bake produces 972,202 part volumes plus inferred podiums across the 2,314 pinned windows (67,481,585 buildings). Buildings without usable parts use the parent height, floor count, national or regional height dataset (PLATEAU, 3DBAG, IGN BD TOPO or CNBH-10m), Google's map, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
 
 | Height source | Volumes |
 | --- | ---: |
-| Reported parent height | 11,208,760 |
-| Parent floor count | 2,503,224 |
-| Google's 2023 map over the footprint | 23,113,090 |
-| 2018 GHS-BUILT-H cell mean | 15,021,595 |
-| 12 m fallback | 55,639 |
-| Reported part height | 327,897 |
-| Part floor count | 453,332 |
-| Inferred podium | 42,266 |
-| **Total** | **52,725,803** |
+| Reported parent height | 13,830,965 |
+| Parent floor count | 3,222,057 |
+| MLIT Project PLATEAU LOD1 (`plateau_lod1`) | 1,996,805 |
+| Netherlands 3DBAG v20250903 (`bag3d_2025`) | 620,305 |
+| France IGN BD TOPO v3.4 (`ign_bdtopo`) | 990,220 |
+| China CNBH-10m v1 (`cnbh_10m`) | 2,741,380 |
+| Google's 2023 map over the footprint (`open_buildings_2023`) | 28,112,676 |
+| 2018 GHS-BUILT-H cell mean (`ghsl_2018`) | 15,920,292 |
+| 12 m fallback (`default`) | 147,982 |
+| Reported part height (`part_height`) | 380,987 |
+| Part floor count (`part_floors`) | 591,215 |
+| Inferred podium (`podium`) | 64,448 |
+| **Total** | **68,619,332** |
 
 The game streams these volumes only at Present. Taller parts can replace lower mapped skyline roofs. Dated OHM buildings and named landmarks retain priority. The CN Tower and SkyDome have dedicated models, so the bake omits both Overture IDs. Placement checks for terrain, water and other reservations can reduce the visible count.
 
+### National and regional heights
+
+Four ODbL-compatible national and regional datasets fill height gaps ahead of Google's 2023 map and GHS-BUILT-H R2023A across the 1,984 baseline windows (`ghsl_2018` fell from 20,459,484 to 14,362,667 in those windows, −29.8%, and from 22,017,109 to 15,920,292 across all 2,314 pinned windows):
+
+| Provider | Source and licence | Windows | Volumes | GHSL in those windows |
+| --- | --- | ---: | ---: | --- |
+| [`heights_plateau.py`](../../../tools/bakers/heights_plateau.py) | MLIT Project PLATEAU LOD1 (`plateau_lod1`, CC BY 4.0) | 35 | 1,996,805 | 2,509,877 → 513,073 (−79.6%) |
+| [`heights_3dbag.py`](../../../tools/bakers/heights_3dbag.py) | 3DBAG v20250903, TU Delft & 3DGI (`bag3d_2025`, CC BY 4.0) | 32 | 620,305 | 701,674 → 81,813 (−88.3%) |
+| [`heights_ign.py`](../../../tools/bakers/heights_ign.py) | IGN BD TOPO v3.4, 2025-03-15 (`ign_bdtopo`, Etalab Licence Ouverte 2.0) | 60 | 990,220 | 1,232,611 → 242,956 (−80.3%) |
+| [`heights_cnbh.py`](../../../tools/bakers/heights_cnbh.py) | CNBH-10m v1, Wu et al. 2023, ESSD, Zenodo 7923866 (`cnbh_10m`, CC BY 4.0) | 142 | 2,741,380 | 2,871,591 → 381,178 (−86.7%) |
+
+Checked against Overture's recorded heights on four pilot windows, median absolute error dropped from 8.17 m to 0.00 m on `tokyo-1` (MAE 9.66 → 0.47 m, 92.6% matched), from 2.82 m to 0.60 m on `district-amsterdam` (MAE 3.70 → 1.00 m, 98.2% matched), from 6.39 m to 2.77 m on `paris-1` (MAE 8.65 → 4.53 m, 83.0% matched; 40+ m 60.52 → 3.03 m), and from 31.14 m to 16.31 m on `shanghai-1` (MAE 61.92 → 54.59 m, 96.1% matched; 12–20 m 18.97 → 4.52 m). On border windows reaching both China and southern Asia, `cnbh_10m` outranks `open_buildings_2023`, shifting 251,062 volumes from Google's map.
+
+Polygon matching in `heights_plateau.py`, `heights_3dbag.py` and `heights_ign.py` repairs invalid rings with `make_valid` and retries intersection areas on a 0.01 m grid if GEOS reports a topology error. To patch covered windows in place without renumbering packs, pass `--patch --national` (optionally filtered with `--providers`, `--windows` and `--skip-done`) to `bake_metro_buildings.py`.
+
 ### Google's heights
 
-Google's [Open Buildings 2.5D Temporal map](https://sites.research.google/gr/open-buildings/temporal) ([Sirko et al. 2023](https://arxiv.org/abs/2310.11622), CC BY 4.0 or ODbL 1.0) gives a height and a building presence for 2023 across Africa, southern Asia and Latin America. It reaches 410 of the windows. [The reader](../../../tools/bakers/open_buildings.py) takes its 2 m overview over each footprint, weighting each pixel's height by its presence, because mapped outlines can stand a few metres off the imagery.
+Google's [Open Buildings 2.5D Temporal map](https://sites.research.google/gr/open-buildings/temporal) ([Sirko et al. 2023](https://arxiv.org/abs/2310.11622), CC BY 4.0 or ODbL 1.0) gives a height and a building presence for 2023 across Africa, southern Asia and Latin America. It reaches 795 of the 2,314 windows. [The reader](../../../tools/bakers/open_buildings.py) takes its 2 m overview over each footprint, weighting each pixel's height by its presence, because mapped outlines can stand a few metres off the imagery.
 
 We checked it on 604,521 buildings with a recorded height or floor count, in 100 of the windows on 2026-12-22. Taking at most 3,000 buildings from each window, the typical (median) miss falls from 5.5 m with the raster to 2.3 m with these rules. It falls in 78 of the 80 windows with at least 100 such buildings.
 
@@ -366,7 +385,7 @@ Three rules handle what the map cannot tell:
 - An estimate is at most four times the footprint's narrow side, or three times where that side is under 8 m. The map blurs towers over their low neighbours, which would otherwise stand as needles.
 - The map stops at 100 m. Taller towers need a recorded height.
 
-The rest of the world has no such map, and its unrecorded buildings keep the raster's neighbourhood mean.
+Outside those national datasets and Google's map, unrecorded buildings keep the raster's neighbourhood mean.
 
 ## Large footprints beside streets
 
