@@ -48,7 +48,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 
 /// Windows round the four sides of a box, with `trim` round each when it is given: the feet of the rows, and
 /// how wide and high a window is and how far it stands from the next.
-fn glaze(
+pub(super) fn glaze(
     s: &mut Site,
     trim: Option<Colour>,
     [x, z, l, w]: [f32; 4],
@@ -78,7 +78,7 @@ fn glaze(
 
 /// A gable that goes up in `n` steps, over a wall `2 * half` wide whose face stands at `p` and looks along
 /// `out`: `[lo, hi]` its foot and its top.
-fn steps_up(
+pub(super) fn steps_up(
     s: &mut Site,
     [c, cap]: [Colour; 2],
     [p, out]: [Vec2; 2],
@@ -103,7 +103,7 @@ fn steps_up(
 }
 
 /// People standing about: where, and how tall each is.
-fn folk(s: &mut Site, all: &[(f32, f32)], lo: f32) {
+pub(super) fn folk(s: &mut Site, all: &[(f32, f32)], lo: f32) {
     const COATS: [Colour; 5] = [
         [168, 74, 58],
         [72, 98, 136],

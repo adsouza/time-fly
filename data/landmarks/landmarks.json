@@ -238530,6 +238530,709 @@
           ]
         }
       ]
+    },
+    {
+      "id": "drottningholm-palace",
+      "outside_city": true,
+      "rank": 1870,
+      "group": "drottningholm-palace",
+      "name": "Drottningholm Palace",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        59.321668,
+        17.886835
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          164,
+          152
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1580,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "drottningholm-palace",
+            "phase": "stone"
+          },
+          "caption": "a king built it for his queen, because the old house was too old. It had a fire in it at the end of 1661, and not in the fireplace",
+          "top_m": 25.4,
+          "sources": [
+            "https://www.kungligaslotten.se/english/royal-palaces-and-sites/drottningholm-palace/history.html (Johan III's stone palace; the fire of 30 December 1661; the new one from 1662 by Tessin the Elder and the Younger; the royal family's home since 1981)",
+            "Builder's estimates: the year; everything about how it looked"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "drottningholm-palace",
+            "phase": "palace"
+          },
+          "caption": "the new one. The widow of one king paid for it, and she had the biggest garden in Sweden and a very small boy to be king",
+          "top_m": 26.4,
+          "sources": [
+            "https://www.kungligaslotten.se/english/royal-palaces-and-sites/drottningholm-palace/history.html (Johan III's stone palace; the fire of 30 December 1661; the new one from 1662 by Tessin the Elder and the Younger; the royal family's home since 1981)",
+            "https://whc.unesco.org/en/list/559",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, as it took till long after 1682; the heights; the garden's hedges"
+          ]
+        },
+        {
+          "from": 1981,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "drottningholm-palace",
+            "phase": "now"
+          },
+          "caption": "the king and queen live in it. They've got the right-hand end, and you can look at the rest, and wipe your feet",
+          "top_m": 33.0,
+          "sources": [
+            "https://www.kungligaslotten.se/english/royal-palaces-and-sites/drottningholm-palace/history.html (Johan III's stone palace; the fire of 30 December 1661; the new one from 1662 by Tessin the Elder and the Younger; the royal family's home since 1981)",
+            "https://whc.unesco.org/en/list/559",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the flag's pole; the garden's hedges"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visby-wall",
+      "outside_city": true,
+      "rank": 1871,
+      "group": "visby-wall",
+      "name": "City Wall, Visby",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        57.644691,
+        18.301036
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          380,
+          350
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 15,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1289,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "visby-wall",
+            "phase": "low"
+          },
+          "caption": "the farmers were outside and the merchants were inside, and they'd just had a war about it. The wall's as high as three of me and a ladder",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Visby_City_Wall (3.44 km; first 5 to 6 m high; raised in the 1350s; 29 big towers and 22 that sit on the wall; the North Gate of about 1289)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of it; the heights along it; the teeth"
+          ]
+        },
+        {
+          "from": 1355,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "visby-wall",
+            "phase": "high"
+          },
+          "caption": "they put another wall on top of the wall, with more towers. In 1361 a king of Denmark came, and they opened the gate and let him in",
+          "top_m": 25.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Visby_City_Wall (3.44 km; first 5 to 6 m high; raised in the 1350s; 29 big towers and 22 that sit on the wall; the North Gate of about 1289)",
+            "https://whc.unesco.org/en/list/731",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which towers are drawn, and how high; the North Gate's roof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skogskyrkogarden",
+      "outside_city": true,
+      "rank": 1872,
+      "group": "skogskyrkogarden",
+      "name": "Skogskyrkogården, Stockholm",
+      "category": "funerary",
+      "anchor": [
+        59.275686,
+        18.099936
+      ],
+      "yaw_deg": 162,
+      "footprint": {
+        "rect": [
+          160,
+          204
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1920,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "skogskyrkogarden",
+            "phase": "wood"
+          },
+          "caption": "it was a pit where they dug gravel. They left the pine trees in and put the people between them",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Skogskyrkogården (begun in 1917, opened in 1920; the cross of dark granite; the hill for thinking on)",
+            "Builder's estimates: where the graves are; the hill, which came later than this"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skogskyrkogarden",
+            "phase": "hall"
+          },
+          "caption": "the roof's got a hole in it so that the rain can come in too. One of the people who drew it was the first to be sent off from here",
+          "top_m": 23.0,
+          "sources": [
+            "https://skogskyrkogarden.stockholm/en/explore/woodland-crematorium/ (the crematorium of 1940 by Gunnar Asplund; three chapels; the Monument Hall)",
+            "https://en.wikipedia.org/wiki/Skogskyrkogården (begun in 1917, opened in 1920; the cross of dark granite; the hill for thinking on)",
+            "https://whc.unesco.org/en/list/558",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; where the cross stands to the metre; the lilies; the trees on the hill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karlskrona-square",
+      "outside_city": true,
+      "rank": 1873,
+      "group": "karlskrona-square",
+      "name": "Great Square, Karlskrona",
+      "category": "Religious buildings",
+      "anchor": [
+        56.160826,
+        15.587102
+      ],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [
+          178,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1720,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "karlskrona-square",
+            "phase": "works"
+          },
+          "caption": "one church is round and it's finished. The other's got two builders, eight years and no roof",
+          "top_m": 33.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fredrikskyrkan,_Karlskrona (begun in 1720; opened in 1744; the towers done in 1758; Nicodemus Tessin the Younger)",
+            "https://en.wikipedia.org/wiki/Trinity_Church,_Karlskrona (1697 to 1709; round, with a dome; burned in 1790; open again in 1802)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how far the walls had got; the heights; the scaffolding"
+          ]
+        },
+        {
+          "from": 1758,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "karlskrona-square",
+            "phase": "towers"
+          },
+          "caption": "that's the towers done. They've put a big gap between the churches, for the navy to stand in",
+          "top_m": 41.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fredrikskyrkan,_Karlskrona (begun in 1720; opened in 1744; the towers done in 1758; Nicodemus Tessin the Younger)",
+            "https://en.wikipedia.org/wiki/Trinity_Church,_Karlskrona (1697 to 1709; round, with a dome; burned in 1790; open again in 1802)",
+            "https://whc.unesco.org/en/list/871",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the round church's top, which burned in 1790 and is drawn as it is now"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engelsberg-ironworks",
+      "outside_city": true,
+      "rank": 1874,
+      "group": "engelsberg-ironworks",
+      "name": "Engelsberg Ironworks",
+      "category": "Industry",
+      "anchor": [
+        59.967055,
+        16.01006
+      ],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [
+          128,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1681,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "engelsberg-ironworks",
+            "phase": "hut"
+          },
+          "caption": "you put in stones, charcoal and a whole river, and you get a bit of iron out. Then you do it again",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Engelsberg_Ironworks (1681; the blast furnace, the two towers of slag stone, the manor and its wings)",
+            "Builder's estimates: how all of it looked; where the stream runs"
+          ]
+        },
+        {
+          "from": 1779,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "engelsberg-ironworks",
+            "phase": "busy"
+          },
+          "caption": "it burned day and night for weeks. You can't turn it off for bedtime or it goes hard and you've got a very big stone",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Engelsberg_Ironworks (1681; the blast furnace, the two towers of slag stone, the manor and its wings)",
+            "https://ekomuseum.se/en/besoksmalen/varldsarvet-engelsbergs-bruk/ (the furnace's stack of 9 m, raised by 3 m in the 1870s; the manor of 1746 with a mansard; closed in 1919)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the wheels, the bridge for the ore and the heaps; where the manor, the towers and the stream are"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "engelsberg-ironworks",
+            "phase": "now"
+          },
+          "caption": "it's gone out. Nobody knocked it down, so you can see the wheels, the hammer and where to put the cow",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Engelsberg_Ironworks (1681; the blast furnace, the two towers of slag stone, the manor and its wings)",
+            "https://ekomuseum.se/en/besoksmalen/varldsarvet-engelsbergs-bruk/ (the furnace's stack of 9 m, raised by 3 m in the 1870s; the manor of 1746 with a mansard; closed in 1919)",
+            "https://whc.unesco.org/en/list/556",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the wheels; where the manor, the towers and the stream are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gammelstad-church-town",
+      "outside_city": true,
+      "rank": 1875,
+      "group": "gammelstad-church-town",
+      "name": "Gammelstad Church Town",
+      "category": "Religious buildings",
+      "anchor": [
+        65.64572,
+        22.028235
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          166,
+          136
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1492,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gammelstad-church-town",
+            "phase": "new"
+          },
+          "caption": "the biggest church for miles, and it's got a hole over the door for pouring hot tar on people. They did come in peace, mostly",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nederluleå_Church (1492; forty kinds of stone; the bell tower of 1851)",
+            "Builder's estimates: the cottages of that time; the gables' patterns; the heights"
+          ]
+        },
+        {
+          "from": 1851,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gammelstad-church-town",
+            "phase": "town"
+          },
+          "caption": "over four hundred little houses, and nobody lives here. It's for sleeping in before church, so nobody has to get up on time",
+          "top_m": 32.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nederluleå_Church (1492; forty kinds of stone; the bell tower of 1851)",
+            "https://en.wikipedia.org/wiki/Gammelstad_Church_Town (more than 400 cottages, for people who lived too far away to come and go in a day)",
+            "https://whc.unesco.org/en/list/762",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where each cottage stands; about seventy are drawn; the heights; where the bell tower is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grimeton-radio",
+      "outside_city": true,
+      "rank": 1876,
+      "group": "grimeton-radio",
+      "name": "Grimeton Radio Station",
+      "category": "Industry",
+      "anchor": [
+        57.107381,
+        12.392736
+      ],
+      "yaw_deg": 221.1,
+      "footprint": {
+        "rect": [
+          2084,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 31,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1924,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "grimeton-radio",
+            "phase": "new"
+          },
+          "caption": "it says dot and dash to America, very slowly and very loudly. The wire's two kilometres long, and that's only the short half of it",
+          "top_m": 130.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grimeton_Radio_Station (begun in 1922, opened on 1 December 1924; six towers of 127 m with arms of 46 m)",
+            "https://whc.unesco.org/en/list/1134",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the lattice; the wires' sag; the station's height and windows; the ground under each tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "erik-anders-farm",
+      "outside_city": true,
+      "rank": 1877,
+      "group": "erik-anders-farm",
+      "name": "Erik-Anders, Hälsingland",
+      "category": "Residential",
+      "anchor": [
+        61.272457,
+        16.993265
+      ],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [
+          106,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1825,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "erik-anders-farm",
+            "phase": "yellow"
+          },
+          "caption": "they built a whole extra room and painted it and hardly ever went in. It was for best",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Erik-Anders (the timber cut in 1824 and 1825; two floors; first yellow and then red; no porch; one great barn from the early 20th century)",
+            "Builder's estimates: the farm's other houses; the hay; the table; the heights"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "erik-anders-farm",
+            "phase": "red"
+          },
+          "caption": "it's red now, with one huge barn. You can drive a horse in upstairs, which the horse didn't ask for",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Erik-Anders (the timber cut in 1824 and 1825; two floors; first yellow and then red; no porch; one great barn from the early 20th century)",
+            "https://whc.unesco.org/en/list/1282",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the barn's bridge; the heights; which house did what"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "birka",
+      "outside_city": true,
+      "rank": 1878,
+      "group": "birka",
+      "name": "Birka",
+      "category": "Ancient sites",
+      "anchor": [
+        59.334117,
+        17.544643
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          370
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "birka",
+            "phase": "town"
+          },
+          "caption": "ships come from everywhere with silver and silk and glass. The streets are planks, or you'd lose a shoe",
+          "top_m": 17.4,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=122242 (founded about 750; left about 970; 7 ha of black earth; a rampart of 700 m; the fort on the hill; the warriors' hall, 19 by 9.5 m; the cross of 1834)",
+            "Builder's estimates: the houses, the streets, the ships and the towers; the hill's shape; the rampart, which came later than 750"
+          ]
+        },
+        {
+          "from": 970,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "birka",
+            "phase": "left"
+          },
+          "caption": "everybody's gone, and nobody wrote down why. There's three thousand little hills with people in, and the ground's black from two hundred years of dinner",
+          "top_m": 9.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=122242 (founded about 750; left about 970; 7 ha of black earth; a rampart of 700 m; the fort on the hill; the warriors' hall, 19 by 9.5 m; the cross of 1834)",
+            "Builder's estimates: the year; the shape of the ground; forty-four of the graves are drawn"
+          ]
+        },
+        {
+          "from": 1834,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "birka",
+            "phase": "cross"
+          },
+          "caption": "it's for a monk who came to tell everybody about church. He came twice, and it took them another two hundred years",
+          "top_m": 15.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=122242 (founded about 750; left about 970; 7 ha of black earth; a rampart of 700 m; the fort on the hill; the warriors' hall, 19 by 9.5 m; the cross of 1834)",
+            "https://whc.unesco.org/en/list/555",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the cross's size; the shape of the ground; the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eketorp-fort",
+      "outside_city": true,
+      "rank": 1879,
+      "group": "eketorp-fort",
+      "name": "Eketorp",
+      "category": "Ancient sites",
+      "anchor": [
+        56.295547,
+        16.48607
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          110,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "first"
+          },
+          "caption": "a round wall with hardly anything in it. It's for running into when somebody comes",
+          "top_m": 5.4,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the wall's height and thickness; the gate"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "village"
+          },
+          "caption": "they made the wall bigger and moved in. The houses are like slices of cake, with the cows in one slice in three",
+          "top_m": 5.8,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the heights; the roofs; where each house is; the middle houses' rows"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "ruin"
+          },
+          "caption": "everybody left, and the sheep had it for five hundred years",
+          "top_m": 2.5,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the year; how far the wall had fallen"
+          ]
+        },
+        {
+          "from": 1170,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "garrison"
+          },
+          "caption": "soldiers now, and a second wall outside the first one, for people who'd got past the idea of one",
+          "top_m": 5.8,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the year; the outer wall's height; which houses were used; the well"
+          ]
+        },
+        {
+          "from": 1240,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "empty"
+          },
+          "caption": "empty again. That's the last time, they said",
+          "top_m": 2.5,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "Builder's estimates: the year; how far the wall had fallen"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "eketorp-fort",
+            "phase": "now"
+          },
+          "caption": "they dug it all up and then they built it again, and there's pigs with stripes",
+          "top_m": 5.8,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/the-development-of-eketorp-fort/ (the first ring of 57 m, about 300 to 400; the second of 80 m with 53 houses, till about 650; the third from about 1170 to 1240, with an outer wall)",
+            "https://whc.unesco.org/en/list/968",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which houses are built up again; the heights; the sheep"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -39507,17 +39507,184 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-drottningholm": {
+      "first_pack": 5318,
+      "packs": 1,
+      "buildings": 15544,
+      "heights": {
+        "reported": 30,
+        "floors": 2107,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13420,
+        "default": 101
+      },
+      "street_fits": {
+        "large": 98,
+        "conflicts": 42,
+        "fitted": 30,
+        "wings": 144
+      }
+    },
+    "model-visby": {
+      "first_pack": 5319,
+      "packs": 1,
+      "buildings": 9835,
+      "heights": {
+        "reported": 2,
+        "floors": 407,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9235,
+        "default": 206
+      },
+      "street_fits": {
+        "large": 67,
+        "conflicts": 11,
+        "fitted": 5,
+        "wings": 20
+      }
+    },
+    "model-karlskrona": {
+      "first_pack": 5320,
+      "packs": 1,
+      "buildings": 9156,
+      "heights": {
+        "reported": 5,
+        "floors": 58,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8778,
+        "default": 374
+      },
+      "street_fits": {
+        "large": 92,
+        "conflicts": 24,
+        "fitted": 14,
+        "wings": 73
+      }
+    },
+    "model-engelsberg": {
+      "first_pack": 5321,
+      "packs": 1,
+      "buildings": 922,
+      "heights": {
+        "reported": 0,
+        "floors": 10,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 490,
+        "default": 422
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gammelstad": {
+      "first_pack": 5322,
+      "packs": 1,
+      "buildings": 6536,
+      "heights": {
+        "reported": 9,
+        "floors": 266,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5963,
+        "default": 359,
+        "part_height": 4,
+        "podium": 2,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 73,
+        "conflicts": 20,
+        "fitted": 18,
+        "wings": 83
+      }
+    },
+    "model-grimeton": {
+      "first_pack": 5323,
+      "packs": 1,
+      "buildings": 3463,
+      "heights": {
+        "reported": 0,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2503,
+        "default": 958
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-erik-anders": {
+      "first_pack": 5324,
+      "packs": 1,
+      "buildings": 4097,
+      "heights": {
+        "reported": 3,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3594,
+        "default": 534
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 16,
+        "fitted": 10,
+        "wings": 49
+      }
+    },
+    "model-birka": {
+      "first_pack": 5325,
+      "packs": 1,
+      "buildings": 875,
+      "heights": {
+        "reported": 0,
+        "floors": 18,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 755,
+        "default": 101,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-eketorp": {
+      "first_pack": 5326,
+      "packs": 1,
+      "buildings": 1076,
+      "heights": {
+        "reported": 0,
+        "floors": 26,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1025,
+        "default": 25
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 65483204,
-  "records": 66578264,
-  "bytes": 576118948,
+  "buildings": 65534708,
+  "records": 66630068,
+  "bytes": 576570974,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 377855,
-    "conflicts": 133424,
-    "fitted": 101463,
-    "wings": 473478
+    "large": 378228,
+    "conflicts": 133538,
+    "fitted": 101541,
+    "wings": 473850
   }
 }

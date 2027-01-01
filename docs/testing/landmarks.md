@@ -971,6 +971,16 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1867 | Eremitage Palace, Dyrehaven, 55.795214, 12.571465 | At 1728 a small house of timber. From 1776 a pale palace on a terrace, with a steep dark roof. Deer at every date. |
 | 1868 | Hvalsey Church, 60.828743, -45.781736 | At 1350 a small grey church with a turf roof, and people outside it. From 1450 only its walls and two gables. |
 | 1869 | Aasivissuit, 67.0639, -51.4331 | At 1350 to 1929 tents of skins, two rows of piled stones, caribou and people. From 1950 the stones and nobody else. |
+| 1870 | Drottningholm Palace, 59.321668, 17.886835 | At 1600 and 1655 a white stone house with four round towers. From 1728 a long yellow palace with a black roof and a green dome at each end. From 1991 a flag on top. |
+| 1871 | City Wall, Visby, 57.644691, 18.301036 | At 1350 a low grey wall with a few short towers. From 1450 it's nearly twice as high, with tall towers and a red roof on the gate. |
+| 1872 | Skogskyrkogården, Stockholm, 59.275686, 18.099936 | At 1929 pine trees with graves between them. From 1950 a big dark cross, a hall of square pillars with a hole in its roof, a pond with lilies and a green hill with trees on top. |
+| 1873 | Great Square, Karlskrona, 56.160826, 15.587102 | At 1728 a round church with a dome, and beside it only walls and scaffolding. From 1776 a long yellow church with two towers there. |
+| 1874 | Engelsberg Ironworks, 59.967055, 16.01006 | At 1728 and 1776 a square stone furnace and a hut by a stream. From 1820 a dark timber house with a stack through its roof, and a yellow manor. From 1929 the fire is out. |
+| 1875 | Gammelstad Church Town, 65.64572, 22.028235 | At 1526 a big pale church and a few log huts. From 1857 rows and rows of small red houses, and a white bell tower. |
+| 1876 | Grimeton Radio Station, 57.107381, 12.392736 | From 1929 six tall steel masts in a line, each with its arms out, with wires from one to the next and a yellow house at one end. |
+| 1877 | Erik-Anders, Hälsingland, 61.272457, 16.993265 | At 1857 and 1900 a tall yellow wooden house among log barns. From 1929 everything is red, with one very big barn. |
+| 1878 | Birka, 59.334117, 17.544643 | At 750 a crowded town of reed roofs with ships beside it and a fort on the hill. At 1026 only green humps. From 1857 a stone cross on the hill. |
+| 1879 | Eketorp, 56.295547, 16.48607 | At 640 a round stone wall full of small houses. At 1200 two walls. At 1350 to 1974 a ring of fallen stones with sheep in it. From 1991 the wall stands again, with some of the houses. |
 | 1892 | Puebla Cathedral, 19.04288, -98.198371 | At 1655 a grey church with yellow domes and two stumps. At 1728 one tower, with bells. From 1776 two towers, the second without bells. From 1900 a fence with statues. |
 | 1893 | Basilica of Guanajuato, 21.016514, -101.253376 | At 1728 a pale church with one tower. From 1820 yellow, with a clock on the left tower and a taller carved one on the right. |
 | 1894 | Morelia Cathedral, 19.702291, -101.1923 | At 1728 pink walls with scaffolding and a crane. From 1776 two tall pink towers and domes with blue tiles, with the front to the north. |

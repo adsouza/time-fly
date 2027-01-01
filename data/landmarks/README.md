@@ -1754,6 +1754,12 @@ Roskilde Cathedral, Kronborg, the mounds of Jelling, the ring fort of Trelleborg
 Church and the hunters' camp of Aasivissuit. The models are in
 [`world/sund/`](../../crates/timefly_landmarks_frangistan/src/world/sund/mod.rs).
 
+**In Sweden (ranks 1870 to 1879)** is the eighty-sixth group: Drottningholm Palace, the wall of Visby,
+Skogskyrkogården, the great square of Karlskrona, the ironworks of Engelsberg, the church town of Gammelstad, the
+masts of Grimeton, the farm of Erik-Anders, Birka and the fort of Eketorp. The mine of Falun is among the six mines.
+The models are in
+[`world/svea/`](../../crates/timefly_landmarks_frangistan/src/world/svea/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

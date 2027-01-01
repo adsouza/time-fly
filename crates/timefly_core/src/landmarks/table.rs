@@ -164,6 +164,7 @@ use std::sync::LazyLock;
 /// Russia's old capitals: 1837–1848.
 /// From the White Sea to the Black Sea: 1849–1857.
 /// Round the Baltic and in Greenland: 1858–1869.
+/// In Sweden: 1870–1879.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

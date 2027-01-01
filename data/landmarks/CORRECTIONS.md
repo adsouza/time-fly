@@ -3706,6 +3706,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The camp stands at the property's own point, because no map shows where in the hills it was. The number of piled stones and how they stand, the tents, and the years 1300 and 1950 are guesses.
 
+### Drottningholm Palace (rank 1870)
+
+* Nearly all of the first palace is a guess. So are the year 1700, the heights and the garden's hedges. The theatre of 1766 and the Chinese Pavilion aren't modelled.
+
+### City Wall, Visby (rank 1871)
+
+* The 500 m by the North Gate stand for all 3.44 km. They follow the mapped line, simplified. The heights along it, which towers are drawn and how high they are, the teeth and the years 1289 and 1355 for all of it are guesses.
+
+### Skogskyrkogården, Stockholm (rank 1872)
+
+* The Woodland Chapel of 1920 isn't modelled. Where the first graves are, the heights, the place of the cross to the metre and the lilies are guesses. The hill is drawn before it was finished.
+
+### Great Square, Karlskrona (rank 1873)
+
+* It stands for the whole naval port. The heights are guesses, and so is how far Fredrik's church had got by 1728. The round church burned in 1790 and is drawn at every date as it is now.
+
+### Engelsberg Ironworks (rank 1874)
+
+* The furnace house stands on its mapped outline. Everything else's place is a guess: the stream, the wheels, the slag towers and the manor. So are the heights, the first hut and the year 1779.
+
+### Gammelstad Church Town (rank 1875)
+
+* About seventy of the 404 cottages are drawn, and not on their real plots. The log cottages of 1492, the patterns on the gables, the heights and the bell tower's place are guesses.
+
+### Grimeton Radio Station (rank 1876)
+
+* The towers stand where they're mapped, on the game's own ground. The lattice, the sag of the wires and the station's height and windows are guesses. The mast of 1966 isn't modelled.
+
+### Erik-Anders, Hälsingland (rank 1877)
+
+* It stands for all seven decorated farmhouses. What each house in the yard was for, the heights, the hay, the barn's bridge and the year 1905 are guesses.
+
+### Birka (rank 1878)
+
+* The houses, the plank streets, the towers, the hill's shape and the ships are guesses. The rampart came later than 750. The water stood some five metres higher then, but the shore is drawn where it is today. Forty-four of some 3,000 graves are drawn.
+
+### Eketorp (rank 1879)
+
+* The heights, the roofs, which house stands where, and the years 300, 650, 1170 and 1240 are guesses. The outer wall is drawn low today.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.
