@@ -24,86 +24,22 @@
 //! houses of concrete block. [`super::styles::REGION_ERA_STYLES`] dates the modern
 //! and present-day towns.
 
-use super::layout::{
+use super::layout::{fields, house_height};
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK,
-    MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect, Path, fields, house_height,
+    MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect, Path,
 };
-use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin, Style, Tier};
 use crate::deep_time::YearsBp;
 use crate::geo::{GeoDir, geo_to_latlon, render_to_geo};
 
-/// The family the coverage table names for most of Africa south of the Sahara.
-pub const ROW_FAMILY: &str = "african-round-house";
-/// Round houses of the savanna and the Great Lakes, square ones among them from
-/// [`COLONIAL_FROM`].
-pub const ROUND_FAMILY: &str = "african-homestead";
-/// The Ethiopian highlands' tukuls and stone houses.
-pub const ETHIOPIAN_FAMILY: &str = "ethiopian-highland";
-/// The forest's rectangular houses under steep thatch.
-pub const FOREST_FAMILY: &str = "african-forest";
-
-/// From 1900 (game years before present): square houses and corrugated iron.
-pub const COLONIAL_FROM: YearsBp = YearsBp(126.0);
-/// From 1960: a few houses of concrete block.
-pub const CONCRETE_FROM: YearsBp = YearsBp(66.0);
-
-/// How a homestead's houses were built. Bounded art directions, not borders.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum Zone {
-    /// Round houses of mud or wattle and daub under conical thatch.
-    Round,
-    /// The Ethiopian and Eritrean highlands' tukuls, of stone in the north.
-    Ethiopia,
-    /// Rectangular houses under steep gabled thatch: the Congo basin's forest and its southern
-    /// fringe (Kongo, Kuba, Luba), and West Africa's forest from the Kru coast to the Niger
-    /// delta.
-    Forest,
-}
-
-impl Zone {
-    /// The zone at (`lat`, `lon`) in degrees.
-    pub fn at(lat: f64, lon: f64) -> Zone {
-        let patch = |south: f64, north: f64, west: f64, east: f64| {
-            (south..=north).contains(&lat) && (west..=east).contains(&lon)
-        };
-        if patch(6.0, 16.0, 36.0, 40.8) || patch(7.0, 10.0, 40.8, 43.0) {
-            Zone::Ethiopia
-        } else if patch(-10.0, 4.5, 9.0, 30.0) || patch(4.0, 8.6, -13.0, 9.0) {
-            Zone::Forest
-        } else {
-            Zone::Round
-        }
-    }
-
-    fn family(self) -> &'static str {
-        match self {
-            Zone::Round => ROUND_FAMILY,
-            Zone::Ethiopia => ETHIOPIAN_FAMILY,
-            Zone::Forest => FOREST_FAMILY,
-        }
-    }
-}
-
-/// Whether (`lat`, `lon`) lies in Africa south of the Sahara (the round-house family's rows in
-/// the Americas keep it, as does Madagascar).
-fn in_africa(lat: f64, lon: f64) -> bool {
-    (-36.0..=21.0).contains(&lat) && (-18.0..=52.0).contains(&lon) && !(lon > 42.5 && lat < -11.0)
-}
-
-/// The family the coverage row `row` gives a site at `geo`: in Africa, the [`Zone`]'s for the
-/// round-house row; else the row's.
-pub fn family_for(row: &'static str, geo: GeoDir) -> &'static str {
-    if row != ROW_FAMILY {
-        return row;
-    }
-    let (lat, lon) = geo_to_latlon(geo);
-    if in_africa(lat, lon) {
-        Zone::at(lat, lon).family()
-    } else {
-        row
-    }
-}
+#[allow(unused_imports)]
+use super::families::africa::in_africa;
+pub use super::families::africa::{
+    COLONIAL_FROM, CONCRETE_FROM, ETHIOPIAN_FAMILY, FOREST_FAMILY, ROUND_FAMILY, ROW_FAMILY, Zone,
+    family_for,
+};
 
 /// The share of a site's plain houses built each way.
 #[derive(Copy, Clone, Debug, PartialEq)]

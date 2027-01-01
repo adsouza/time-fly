@@ -10,9 +10,9 @@ use timefly_shell::people::PersonMaterial;
 use timefly_wording::books::Print;
 use timefly_wording::{books, newspapers as papers};
 
-use super::street_signs::with_smaller_copies;
 use super::{covers, newspapers};
 use crate::scene::PrintedPage;
+use crate::signs::with_smaller_copies;
 
 /// The sheet of `print` as sRGB texels, and its size.
 fn lettered(print: Print) -> (Vec<u8>, [u32; 2]) {

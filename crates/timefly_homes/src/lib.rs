@@ -20,6 +20,7 @@ pub mod jokes;
 pub mod layout;
 pub mod light;
 pub mod market;
+mod parts;
 mod pastimes;
 pub mod patch;
 mod pear;

@@ -3,7 +3,8 @@
 use bevy_math::{DVec2, DVec3};
 
 use super::coverage::family_at;
-use super::layout::{Building, Layout, Path, layout};
+use super::dispatch::layout;
+use super::model::{Building, Layout, Path};
 use super::params::*;
 use super::styles::{style_at, style_for_culture};
 use super::{
@@ -1248,9 +1249,4 @@ pub fn covered_documented(inputs: &SiteInputs) -> Vec<String> {
         .collect()
 }
 
-/// An independent uniform value in `(0, 1)` from a site seed, a stream and an index (layouts
-/// draw many values per stream).
-pub fn seed_unit_at(seed: u32, stream: u32, k: u64) -> f64 {
-    let h = hash3([seed as i32, stream as i32, k as i32], SETTLEMENT_SEED);
-    (f64::from(h >> 8) + 0.5) / f64::from(1u32 << 24)
-}
+pub use super::model::seed_unit_at;

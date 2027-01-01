@@ -979,7 +979,8 @@ fn own_lots(site: &Site) -> bool {
 
 /// Whether `b` stands where its district laid it, whatever streets are mapped there.
 fn stays_put(b: &Building) -> bool {
-    crate::tiles::city_landmark(b) || matches!(b.form, FORM_MOUND | FORM_PALISADE | FORM_SPHERE)
+    crate::tile_types::city_landmark(b)
+        || matches!(b.form, FORM_MOUND | FORM_PALISADE | FORM_SPHERE)
 }
 
 /// Marks the lot `fit` in `ground`, slightly inset, so party walls may meet.

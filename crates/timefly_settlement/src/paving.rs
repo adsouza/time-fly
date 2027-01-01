@@ -14,7 +14,7 @@ use timefly_geom::{Builder, Hole};
 use bevy_mesh::Mesh;
 
 /// The new pavements' concrete, plain.
-pub const CONCRETE: [u8; 3] = [176, 172, 164];
+pub use crate::street_kit::CONCRETE;
 /// The slabs of a stone street or a Venetian calle.
 pub const SLABS: [u8; 3] = [147, 140, 128];
 pub const SETTS: [u8; 3] = [126, 124, 119];
@@ -130,7 +130,7 @@ impl Laid {
         let turn = axis.y.atan2(axis.x) / std::f32::consts::PI + 0.5;
         let lift = Vec3::Y * (CROSSING_RISE_M * turn);
         let mut strip = Builder::default();
-        crate::street_detail::quad_up(&mut strip, corners.map(|p| p + lift));
+        crate::street_kit::quad_up(&mut strip, corners.map(|p| p + lift));
         strip.pierce(holes);
         for face in strip.faces() {
             self.along.extend(face.map(|p| {

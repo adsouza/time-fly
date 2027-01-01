@@ -146,6 +146,12 @@ use std::sync::LazyLock;
 /// Southern and eastern African wilds: 2283–2290.
 /// Reefs and islands of the west: 2291–2302.
 /// Reefs and islands of the east: 2303–2314.
+/// Coasts and wetlands: 2315–2322.
+/// Cold and lonely islands: 2323–2332.
+/// Amazon and Atlantic forest: 2333–2342.
+/// Central American and Caribbean forest: 2343–2352.
+/// Forests of East Asia and Oceania: 2363–2372.
+/// Asian steppe, mountains and Caspian forest: 2373–2384.
 pub const MAX_RANK: u32 = 2400;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
@@ -439,7 +445,8 @@ pub struct Precinct {
 
 /// A rectangle, placed as a [`Precinct`] is, where the modern survey maps the foundations of an
 /// excavated site as buildings (the workshops and guest houses of Olympia): none of them is
-/// raised, as each came out a brick house with a roof. Generated houses, fields and trees are the
+/// raised, as each came out a brick house with a roof. Likewise a power plant's whole ground, whose
+/// boiler houses and chimneys came out as offices round its model. Generated houses, fields and trees are the
 /// precinct's business, so a town may still stand on the same ground at its own dates.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]

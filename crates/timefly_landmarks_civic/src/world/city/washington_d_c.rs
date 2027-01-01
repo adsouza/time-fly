@@ -1,5 +1,11 @@
 use super::*;
 pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
+    build_part_1(s, name)
+        .or_else(|| build_part_2(s, name))
+        .or_else(|| build_part_3(s, name))
+}
+
+fn build_part_1(s: &mut Site, name: &str) -> Option<()> {
     match name {
         "american-veterans-disabled-for-life-memorial" => {
             s.pool(WATER, [0., 0., 41., 27.], 0., 1.1);
@@ -56,6 +62,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.curtain(GLASS, [0., 0., 94., 66.], 0., 21.);
             s.masonry(PALE, [0., 0., 52., 77.], 0., 23.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_2(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "national-archives-museum" => {
             s.masonry(PALE, [0., 0., 97., 65.], 0., 30.);
             s.portico(PALE, [0., 35., 74., 12.], 0., 33.);
@@ -119,6 +132,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.memoriallarge();
             s.portico(WHITE, [0., 24., 25., 12.], 4., 21.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_3(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "tomb-of-the-unknown-soldier" => {
             s.stairs([0., 0., 21., 16.], 0., 2.);
             s.block(WHITE, [0., 0., 4., 3.], 2., 4.);

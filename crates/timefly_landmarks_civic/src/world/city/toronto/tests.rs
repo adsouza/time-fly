@@ -19,7 +19,7 @@ fn model(id: &str, stage: usize, lod: Lod) -> Model {
     crate::world::build(&site.site, site.phase.as_deref(), None, lod).expect("a model")
 }
 
-const ALL: [&str; 11] = [
+const ALL: [&str; 13] = [
     "toronto-crescent-town",
     "toronto-crescent-place",
     "toronto-crescent-town-walkway",
@@ -31,6 +31,8 @@ const ALL: [&str; 11] = [
     "toronto-stone-distillery",
     "toronto-worts-windmill",
     "toronto-muchmusic",
+    "toronto-city-hall",
+    "toronto-nathan-phillips-square",
 ];
 
 #[test]

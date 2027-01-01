@@ -37,7 +37,6 @@ mod kiosks;
 mod kites;
 pub use timefly_settlement::kits;
 mod livestock;
-mod logo;
 mod mapped_roofs;
 mod marina;
 mod newspapers;

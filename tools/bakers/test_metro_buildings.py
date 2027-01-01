@@ -378,7 +378,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 1812
+    assert len(assigned) == 1872
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -657,6 +657,41 @@ def test_mapped_buildings_around_models():
         # No house for a kilometre: reefs and islands of the east.
         "jellyfish-lake",
         "socotra-dragon-trees",
+        # No house for a kilometre: coasts and wetlands.
+        "shekhertek-temple",
+        "tiaozini-birds",
+        # No house for a kilometre: cold and lonely islands.
+        "lusitania-bay-penguins",
+        "campbell-loneliest-tree",
+        "henderson-north-beach",
+        "balls-pyramid",
+        # No house for a kilometre: the Amazon and Atlantic forests.
+        "emas-mounds",
+        "voltzberg",
+        "alerce-abuelo",
+        "chiribiquete",
+        "arcoiris-falls",
+        # No house for a kilometre: the Central American and Caribbean forests.
+        "boiling-lake",
+        "rio-platano-carvings",
+        "nanny-town",
+        # No house for a kilometre: the forests of East Asia and Oceania.
+        "wuyipeng-pandas",
+        "anmon-falls",
+        "jomon-sugi",
+        "minamijima",
+        "kinsakubaru",
+        # No house for a kilometre: the steppes, mountains and forests of inner Asia.
+        "tigrovaya-balka",
+        "golestan-forest",
+        "aksu-canyon",
+        "usoi-dam",
+        "wubei-bridge",
+        "torey-lakes",
+        "ukok-mound",
+        "bayanbulak-swans",
+        "korgalzhyn-flamingos",
+        "tsugeer-dunes",
     }
 
 
@@ -675,7 +710,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1924
+    assert len(routes) == len(audit["approaches"]) == 1984
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

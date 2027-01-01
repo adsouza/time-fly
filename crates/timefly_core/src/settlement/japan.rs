@@ -16,11 +16,11 @@
 //!
 //! Towns are modern from 1950 and present-day from 1970 ([`super::styles::REGION_ERA_STYLES`]).
 
-use super::layout::{
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK,
     MATERIAL_REED,
 };
-use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin, Tier};
 use crate::deep_time::YearsBp;
 use crate::geo::render_to_geo;
@@ -65,7 +65,7 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
 }
 
 /// Whether the site's houses at `age` are [`FAMILY`]'s (from 1500), roofed by [`mix`]: then
-/// they are not all drawn as the one [`Minka`](super::architecture::Design::Minka) design, as
+/// they are not all drawn as the one [`Minka`](super::model::Design::Minka) design, as
 /// they still are before (`architecture::japan`).
 pub fn builds_houses(site: &Site, age: YearsBp) -> bool {
     let geo = render_to_geo(site.centre);

@@ -13,7 +13,8 @@ use bevy::prelude::*;
 use bevy::text::TextLayoutInfo;
 
 use super::TEXT_COLOR;
-use super::caption::{CAPTION_GAP_PX, Captions, NAME_SEPARATOR, PlaceLine, PlaceNames};
+use super::caption::{Captions, NAME_SEPARATOR, PlaceLine, PlaceNames};
+use super::hud_layout::CAPTION_GAP_PX;
 use super::position::FlyPlace;
 use crate::clock::LoadClock;
 use crate::scene::fonts::map_font;

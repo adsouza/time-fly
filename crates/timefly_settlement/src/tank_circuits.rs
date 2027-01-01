@@ -8,7 +8,7 @@ use timefly_core::settlement::city::golf::{Shape, Stroke};
 use timefly_core::transport::tanks::courses;
 
 use crate::survey::Survey;
-use crate::tiles::{SettlementSource, SettlementTileKey};
+use crate::tile_types::{SettlementSource, SettlementTileKey};
 
 /// Half the width (m) of a circuit's dirt: room for a tank to swing wide.
 const DIRT_HALF_M: f32 = 4.5;

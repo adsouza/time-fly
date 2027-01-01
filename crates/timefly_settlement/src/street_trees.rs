@@ -27,13 +27,14 @@ use timefly_core::works::Work;
 use timefly_geom::Builder;
 
 use crate::courts::PlacedCourts;
+use crate::street_detail::Piece;
 use crate::street_detail::shop_props::{PATIO_OUT_M, patio_ends};
-use crate::street_detail::{Ground, Kerbs, Piece, Street, turn, v3, yaw};
+use crate::street_kit::{Ground, Kerbs, Street, turn, v3, yaw};
 use crate::street_signs::dice;
 use crate::street_signs::seat::{BlockEdge, by_square, stands};
 use crate::street_signs::walls::each_outline;
 use crate::survey::Survey;
-use crate::tiles::{PlacedBuilding, SettlementSource};
+use crate::tile_types::{PlacedBuilding, SettlementSource};
 
 /// The narrowest pavement (m) with room for a tree's bed and a person beside it: a side
 /// street's ([`timefly_core::settlement::city::street_detail::sidewalk_m`]).
@@ -774,7 +775,7 @@ pub(crate) fn footing_y(source: &SettlementSource, footing: Footing, p: DVec2) -
     let street = crate::roads::grades::SourceGround(source);
     match footing {
         Footing::Sidewalk => street.road(p) + KERB_M as f32,
-        Footing::BlockSidewalk => crate::tiles::PaintedGround(source).road(p) + KERB_M as f32,
+        Footing::BlockSidewalk => crate::tile_types::PaintedGround(source).road(p) + KERB_M as f32,
         Footing::Ground | Footing::Quay => street.ground(p),
     }
 }

@@ -28,6 +28,7 @@ pub mod lamps;
 pub mod led_sphere;
 pub mod paintings;
 pub mod pond;
+mod power_signs;
 pub mod surface;
 pub mod wall_scene;
 
@@ -36,7 +37,7 @@ use std::sync::{Arc, Weak};
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
-use bevy::math::DVec3;
+use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::discoveries::watch::visit_margin_m;
@@ -44,6 +45,7 @@ use timefly_core::flight::underground::Cavity;
 use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed, pools};
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::region::wind::wind_axis;
 use timefly_core::terrain::curvature_drop_m;
 use timefly_landmarks::models::{Finish, Lod, Look};
 use timefly_landmarks::wheels::{Motion, Wheel};
@@ -124,6 +126,8 @@ struct Shown {
     /// What the model is told of the drawn ground under a landmark on fixed ground
     /// ([`seat_of`]).
     seat: Seat,
+    /// The way the wind blows, in the model's own frame.
+    wind: Vec2,
     drawn: Option<(Lod, Entity)>,
     /// Its rooms under the ground, in region metres.
     rooms: Cavity,
@@ -259,7 +263,7 @@ type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
 /// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
 type ColourParts = [([u8; 3], Mesh)];
 
-/// The meshes and the eight kinds of material the landmarks draw with.
+/// The meshes and the kinds of material the landmarks draw with.
 type ModelAssets<'w> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<StandardMaterial>>,
@@ -270,6 +274,7 @@ type ModelAssets<'w> = (
     ResMut<'w, Assets<lamps::LampMaterial>>,
     ResMut<'w, Assets<led_sphere::ScreenMaterial>>,
     ResMut<'w, Assets<fountain::FountainMaterial>>,
+    Option<ResMut<'w, Assets<Image>>>,
 );
 
 /// The depth bias of a causeway's materials (Mont-Saint-Michel's, Tenochtitlan's): a road a
@@ -296,6 +301,8 @@ struct Materials {
     flare: HashMap<[u8; 3], Handle<StandardMaterial>>,
     /// Textured looks, afloat (with [`AFLOAT_DEPTH_BIAS`]) or not.
     surface: HashMap<(Look, bool), Handle<surface::SurfaceMaterial>>,
+    /// The power plants' logo and steam.
+    power: power_signs::Looks,
     /// Matte looks lit by a landmark's lamps, by the landmark's place in the region's list and
     /// whether they are those of its parts that turn.
     lit: HashMap<(usize, bool, [u8; 3]), Handle<lamps::LampMaterial>>,
@@ -325,6 +332,8 @@ struct Scene {
     paintings: HashMap<(usize, Lod), paintings::Gallery>,
     /// The landmarks' dancing fountains, by landmark and tier.
     fountains: HashMap<(usize, Lod), fountain::Drawn>,
+    /// The power plants' logos and steam, by landmark and tier.
+    power: HashMap<(usize, Lod), power_signs::Drawn>,
     /// Reusable scratch buffers for change-guarded obstacle/room publishing.
     obstacles_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
     rooms_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
@@ -340,6 +349,7 @@ impl Scene {
         self.moving_parts.clear();
         self.paintings.clear();
         self.fountains.clear();
+        self.power.clear();
         self.materials.lit.clear();
         self.grid = Weak::new();
     }
@@ -348,6 +358,7 @@ impl Scene {
     /// (except open mines, whose underground cavities must exist immediately on entry).
     fn enter(&mut self, scene: &TerrainScene) {
         self.grid = Arc::downgrade(&scene.grid);
+        let wind = wind_axis(&scene.grid.spec.frame()).0;
         for placed in landmarks::for_region(&scene.grid.spec) {
             let (base_m, ends) = seat(&scene.grid, &scene.settings, &placed);
             let seat = seat_of(&scene.grid, &scene.settings, &placed, base_m, ends);
@@ -355,6 +366,7 @@ impl Scene {
                 size_m: 2.0 * placed.half.max_element(),
                 base_m,
                 seat,
+                wind: DVec2::new(wind.dot(placed.axis), wind.dot(placed.axis.perp())).as_vec2(),
                 rooms: Cavity::default(),
                 movers: Vec::new(),
                 swings: Vec::new(),
@@ -717,10 +729,12 @@ type Published<'w> = (
     ResMut<'w, AtLandmarks>,
 );
 
-/// Where what is drawn apart from a model's parts is kept: its paintings and its fountains.
+/// Where what is drawn apart from a model's parts is kept: its paintings, its fountains, and a
+/// power plant's logos and steam.
 type Apart<'a> = (
     &'a mut HashMap<(usize, Lod), paintings::Gallery>,
     &'a mut HashMap<(usize, Lod), fountain::Drawn>,
+    &'a mut HashMap<(usize, Lod), power_signs::Drawn>,
 );
 
 /// The materials of what is drawn apart: the paintings' and the fountains'.
@@ -735,11 +749,14 @@ fn cache_model_meshes(
     m: models::Model,
     meshes: &mut Assets<Mesh>,
     (lamplit, water): ApartLooks<'_>,
-    (paintings, fountains): Apart<'_>,
+    (paintings, fountains, power): Apart<'_>,
 ) -> ColourMeshes {
     let hung = paintings::hang(&m.paintings, &shown.lamps, shown.dusk, meshes, lamplit);
     paintings.insert(key, hung);
     fountains.insert(key, fountain::upload(&m.jets, meshes, water));
+    if !m.logos.is_empty() || !m.plumes.is_empty() {
+        power.insert(key, power_signs::upload(&m, key.1, shown.wind, meshes));
+    }
     // The water's colour bands blend by colour; these sites have no glass.
     let blended = |blend: &dyn Fn(&mut ColourParts)| {
         let mut parts = m.meshes();
@@ -825,12 +842,13 @@ fn spawn_drawn_landmark(
     caches: &mut DrawCaches<'_>,
     assets: &mut ModelAssets<'_>,
 ) -> Entity {
-    let (meshes, materials, glass, falls, pond, surface, lamplit, screen, water) = assets;
+    let (meshes, materials, glass, falls, pond, surface, lamplit, screen, water, images) = assets;
     let p = &shown.placed;
     let parts = caches.meshes.entry((i, lod)).or_insert_with(|| {
         model_of(p, lod, &shown.seat)
             .map(|m| {
-                let apart = (&mut *caches.apart.0, &mut *caches.apart.1);
+                let (pictures, jets, power) = &mut caches.apart;
+                let apart = (&mut **pictures, &mut **jets, &mut **power);
                 cache_model_meshes(
                     (i, lod),
                     shown,
@@ -901,6 +919,14 @@ fn spawn_drawn_landmark(
             .insert(BallGrounds(shown.ball_grounds.clone()));
     }
     fountain::spawn(commands, e, caches.apart.1.get(&(i, lod)));
+    power_signs::spawn(
+        commands,
+        e,
+        caches.apart.2.get(&(i, lod)),
+        &mut caches.materials.power,
+        materials,
+        images.as_deref_mut(),
+    );
     if let Some(wheel) = Wheel::of(&p.stage.params) {
         let moving = caches
             .eye_parts
@@ -1071,7 +1097,7 @@ fn sync(
                     &mut assets.0,
                     (&mut *assets.6, &mut *assets.8),
                     &mut s.meshes,
-                    (&mut s.paintings, &mut s.fountains),
+                    (&mut s.paintings, &mut s.fountains, &mut s.power),
                 );
             }
         }
@@ -1093,7 +1119,7 @@ fn sync(
                     materials: &mut s.materials,
                     eye_parts: &mut s.eye_parts,
                     moving_parts: &mut s.moving_parts,
-                    apart: (&mut s.paintings, &mut s.fountains),
+                    apart: (&mut s.paintings, &mut s.fountains, &mut s.power),
                 };
                 let e = spawn_drawn_landmark(
                     &mut commands,

@@ -28,7 +28,7 @@ mod towns;
 pub use ads::AdSheet;
 pub use atmosphere::*;
 pub use drawn_once::DrawnOncePlugin;
-pub use edges::{EdgesPlugin, edges};
+pub use edges::{EdgesPlugin, edges, offscreen_edges, webgl_single_sample_edges};
 pub use geyser::GeyserClearings;
 pub use message_focus::CopyableMessage;
 pub use message_focus::MessageFocus;

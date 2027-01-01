@@ -99,11 +99,22 @@ fn saved_slot(i: i32) -> vec2<u32> {
 // WebGL2 has no storage buffers, and the ground's textures are as many as it can bind: the table is
 // the last layer of `saved_kinds`, its bytes four to a texel (`ground_tiles/render.rs`).
 @if(TABLE_TEXTURES) {
-fn saved_word(i: i32) -> u32 {
-    let side = PAGES_A_SIDE * PAGE;
-    let layer = i32(textureNumLayers(saved_kinds)) - 1;
-    let bytes = vec4<u32>(round(255.0 * textureLoad(saved_kinds, vec2<i32>(i % side, i / side), layer, 0)));
+const TABLE_SIDE_MASK: u32 = 511u;
+const TABLE_SIDE_SHIFT: u32 = 9u;
+
+fn saved_word_at(i: u32, layer: i32) -> u32 {
+    let bytes = vec4<u32>(round(255.0 * textureLoad(
+        saved_kinds,
+        vec2<i32>(i32(i & TABLE_SIDE_MASK), i32(i >> TABLE_SIDE_SHIFT)),
+        layer,
+        0,
+    )));
     return bytes.x | (bytes.y << 8u) | (bytes.z << 16u) | (bytes.w << 24u);
+}
+
+fn saved_word(i: i32) -> u32 {
+    let layer = i32(textureNumLayers(saved_kinds)) - 1;
+    return saved_word_at(u32(i), layer);
 }
 
 fn saved_frame() -> u32 {
@@ -111,7 +122,9 @@ fn saved_frame() -> u32 {
 }
 
 fn saved_slot(i: i32) -> vec2<u32> {
-    return vec2<u32>(saved_word(4 + 2 * i), saved_word(5 + 2 * i));
+    let layer = i32(textureNumLayers(saved_kinds)) - 1;
+    let base = 4u + 2u * u32(i);
+    return vec2<u32>(saved_word_at(base, layer), saved_word_at(base + 1u, layer));
 }
 }
 
@@ -429,34 +442,57 @@ fn saved_place(first: i32, cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGroun
     // In whole texels of the finest level and a fraction.
     let finer = offset * exp2(-f32(FINEST));
     let place = (cell << vec2<u32>(u32(-FINEST))) + vec2<i32>(floor(finer));
+    @if(TABLE_TEXTURES)
+    let table_layer = i32(textureNumLayers(saved_kinds)) - 1;
     for (var k = first; k <= COARSEST; k += 1) {
         let span = PAGE_OWN << u32(k - FINEST);
         let tile = place / span;
         let slot = tile & vec2<i32>(SLOTS - 1);
-        let entry = saved_slot(((k - FINEST) * SLOTS + slot.y) * SLOTS + slot.x);
+        let idx = ((k - FINEST) * SLOTS + slot.y) * SLOTS + slot.x;
         let high = vec2<u32>(tile / SLOTS);
-        if (entry.x & 0xffffu) != 0u && entry.y == (high.x | (high.y << 16u)) {
-            let code = entry.x >> 16u;
-            if code == 0xffffu {
-                out.fade = 1.0;
-            } else {
-                let age = (saved_frame() - code) & 0x7fffu;
-                out.fade = min(f32(age + 1u) / FADE_FRAMES, 1.0);
-            }
-            out.level = k;
-            let page = i32(entry.x & 0xffffu) - 1;
-            out.layer = page / (PAGES_A_SIDE * PAGES_A_SIDE);
-            let corner = vec2<i32>(page, page / PAGES_A_SIDE) % PAGES_A_SIDE * PAGE + PAGE_BORDER;
-            let texel = (vec2<f32>(place - tile * span) + fract(finer)) * exp2(f32(FINEST - k));
-            let side = f32(PAGES_A_SIDE * PAGE);
-            out.uv = (texel + vec2<f32>(corner)) / side;
-            // The filter stays on the page: half its reach, and half a texel, within the border.
-            let reach = f32(2 * PAGE_BORDER - 1);
-            let shrink = min(exp2(-f32(k)), reach / pixel.long) / side;
-            out.dx = pixel.dx * shrink;
-            out.dy = pixel.dy * shrink;
-            return out;
+        var entry: vec2<u32>;
+        @if(!TABLE_TEXTURES) {
+        entry = saved_slot(idx);
+        if (entry.x & 0xffffu) == 0u || entry.y != (high.x | (high.y << 16u)) {
+            continue;
         }
+        }
+        @if(TABLE_TEXTURES) {
+        let base = 4u + 2u * u32(idx);
+        let entry_x = saved_word_at(base, table_layer);
+        if (entry_x & 0xffffu) == 0u {
+            continue;
+        }
+        let entry_y = saved_word_at(base + 1u, table_layer);
+        if entry_y != (high.x | (high.y << 16u)) {
+            continue;
+        }
+        entry = vec2<u32>(entry_x, entry_y);
+        }
+        let code = entry.x >> 16u;
+        if code == 0xffffu {
+            out.fade = 1.0;
+        } else {
+            @if(!TABLE_TEXTURES)
+            let frame = saved_frame();
+            @if(TABLE_TEXTURES)
+            let frame = saved_word_at(2u, table_layer);
+            let age = (frame - code) & 0x7fffu;
+            out.fade = min(f32(age + 1u) / FADE_FRAMES, 1.0);
+        }
+        out.level = k;
+        let page = i32(entry.x & 0xffffu) - 1;
+        out.layer = page / (PAGES_A_SIDE * PAGES_A_SIDE);
+        let corner = vec2<i32>(page, page / PAGES_A_SIDE) % PAGES_A_SIDE * PAGE + PAGE_BORDER;
+        let texel = (vec2<f32>(place - tile * span) + fract(finer)) * exp2(f32(FINEST - k));
+        let side = f32(PAGES_A_SIDE * PAGE);
+        out.uv = (texel + vec2<f32>(corner)) / side;
+        // The filter stays on the page: half its reach, and half a texel, within the border.
+        let reach = f32(2 * PAGE_BORDER - 1);
+        let shrink = min(exp2(-f32(k)), reach / pixel.long) / side;
+        out.dx = pixel.dx * shrink;
+        out.dy = pixel.dy * shrink;
+        return out;
     }
     return out;
 }

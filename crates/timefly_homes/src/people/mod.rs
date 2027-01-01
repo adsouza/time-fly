@@ -15,99 +15,11 @@ mod staff;
 #[cfg(test)]
 mod tests;
 
-use bevy_math::{Vec2, Vec3};
-
-use crate::patch::Tint;
+pub use crate::parts::{Perch, Table, To};
 
 pub(crate) use household::household;
 pub use pose::{CUTS, Noise, Person, Printed, Prop, Shape};
 pub(crate) use staff::staff;
-
-/// Somewhere at a piece of furniture for someone to be, in the piece's axes.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Perch {
-    /// The floor under their hips; in a bed the top of the sheet at its head.
-    pub at: Vec3,
-    /// The way they face across the floor; in a bed the way to its foot.
-    pub front: Vec2,
-    pub to: To,
-}
-
-/// What a [`Perch`] is for, with heights over the floor and how far ahead things are (m).
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub enum To {
-    /// A seat this high, with nothing before it.
-    Sit(f32),
-    Table {
-        seat: f32,
-        table: Table,
-    },
-    Desk {
-        seat: f32,
-        table: Table,
-        /// How far ahead the keys of its computer are, if it has one.
-        keys: Option<f32>,
-    },
-    Piano {
-        seat: f32,
-        keys: Vec2,
-    },
-    /// On the floor or a cushion this high, with their legs crossed.
-    Ground {
-        seat: f32,
-        table: Option<Table>,
-    },
-    /// Likewise, before a fire this far ahead and this high.
-    Fire(Vec2),
-    /// On their feet before a pot, whose rim is there from between their feet.
-    Stove(Vec3),
-    /// Lying, under a cover of this colour that is this high over the sheet, for so long as it is.
-    Bed {
-        long: f32,
-        cover: f32,
-        colour: Tint,
-    },
-    /// On their feet at a counter: behind it for whoever serves there, else before it or before
-    /// shelves.
-    Counter {
-        table: Table,
-        behind: bool,
-    },
-    /// In a big chair that leans back (radians), their feet on its rest, for something done to
-    /// their head.
-    Chair {
-        seat: f32,
-        back: f32,
-    },
-    /// On their feet by someone in such a chair, whose head is there from between their feet.
-    Tend(Vec3),
-    /// On their feet before an anvil or a block, the middle of whose top is there.
-    Strike {
-        at: Vec3,
-        anvil: bool,
-    },
-    /// Seated at a potter's wheel, the foot of the pot on it there.
-    Wheel {
-        seat: f32,
-        at: Vec3,
-    },
-}
-
-impl To {
-    pub(crate) fn stands(self) -> bool {
-        matches!(
-            self,
-            To::Stove(_) | To::Counter { .. } | To::Tend(_) | To::Strike { .. }
-        )
-    }
-}
-
-/// A table's top, and how far ahead its edge is.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Table {
-    pub top: f32,
-    pub edge: f32,
-}
 
 /// What someone in a room is doing.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

@@ -472,31 +472,9 @@ impl Site<'_> {
             self.polygon(WHITE, &ring, y + h * 0.86, y + h);
         }
     }
-    pub(super) fn toronto(&mut self) {
-        for (side, height) in [(-1., 80.), (1., 100.)] {
-            let at = |i: usize, r: f32| {
-                let t = i as f32 / 12. - 0.5;
-                Vec2::new(side * r * (t * 1.93).cos(), r * (t * 1.93).sin())
-            };
-            for j in 0..12 {
-                self.polygon(
-                    WHITE,
-                    &[at(j, 33.), at(j, 52.), at(j + 1, 52.), at(j + 1, 33.)],
-                    0.,
-                    height,
-                );
-                self.polygon(
-                    GLASS,
-                    &[at(j, 32.), at(j, 33.), at(j + 1, 33.), at(j + 1, 32.)],
-                    3.,
-                    height - 2.,
-                );
-            }
-        }
-        self.arena(METAL, [0., 0., 53., 53.], 0., 23.);
-    }
     pub(super) fn torontosign(&mut self) {
-        self.block(STONE, [0., 0., 24., 2.], 0., 0.7);
+        // Its base stands on the square's paving, and that on a pad: it starts well over the ground.
+        self.block(STONE, [0., 0., 24., 2.], 0., 1.1);
         for (i, g) in [
             "0217",
             "02288660",
@@ -513,7 +491,7 @@ impl Site<'_> {
                 let n = (c - b'0') as f32;
                 Vec3::new(
                     i as f32 * 3.3 + n % 3. - 11.,
-                    3.6 - (n / 3.).floor() * 1.35,
+                    4. - (n / 3.).floor() * 1.35,
                     0.,
                 )
             };

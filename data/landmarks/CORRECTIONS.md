@@ -4072,6 +4072,246 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Each tree's place is a guess, and so are the year 50 for the resin trade and the place and year of the fence.
 
+### Iouik, Banc d'Arguin (rank 2315)
+
+* The shore's line is real in the large. The houses, the tents, the sandbanks and how many boats there are are guesses. Dolphins helped with the fishing sometimes, not every time.
+
+### The Turtles of Poilão, Bijagós (rank 2316)
+
+* The turtles come at night in the rains; here they are drawn at every hour. The island is sacred and its ceremonies are private, so nothing of them is shown. The counters' camp is a guess.
+
+### The Shekhertek Temple, Sundarbans (rank 2317)
+
+* The place and the height are real. The temple's look when new, the creek and the houses are guesses. The raised path is over a kilometre long and here it is forty metres. One source gives the 16th century, another the early 1600s.
+
+### Netidhopani, Sundarbans (rank 2318)
+
+* Only the ruin's place is known. The temple's whole shape is a guess, and so are the pond, the net and the tower's look. The washerwoman of the caption is from an old Bengali poem.
+
+### The Birds of Tiaozini, Yellow Sea (rank 2319)
+
+* At the first date the coast lay further inland, and this mud is younger than that. The pond is 48 hectares, much more than is drawn. The wall, the islands and the hut are guesses.
+
+### The Mud Sleds, Boseong (rank 2320)
+
+* The houses, the slip and the path are guesses. The year 1700 stands for a custom nobody dated; the first book to describe fishing on the mud is of about 1814.
+
+### Lake Ichkeul (rank 2321)
+
+* The mountain is 511 m high and is drawn as its lowest slope. The museum's shape is a guess. The salty years after the dams are told in the caption, not shown.
+
+### The Fadhloun Mosque, Djerba (rank 2322)
+
+* The place and the direction of the walls are the mapped ones. The rooms' places, the number of domes and the tower's exact shape are simplified.
+
+### Atlas Cove, Heard Island (rank 2323)
+
+* There's no clear satellite picture of the cove, so the shore's shape is a guess, and so is each hut's place. The great crowds of king penguins aren't at this cove.
+
+### Lusitania Bay, Macquarie Island (rank 2324)
+
+* The digesters are real and still stand there. How many there were, the sheds and the shore's shape are guesses. The last year of the works is given as 1918, 1919 or 1920.
+
+### The Loneliest Tree, Campbell Island (rank 2325)
+
+* The tree is said to have been planted by Lord Ranfurly in 1907 or before; a study of its rings says after 1910. Its height at each date, the hut and the bushes are guesses.
+
+### Port-Jeanne-d'Arc, Kerguelen (rank 2326)
+
+* The station's place and dates are real. How the tanks and houses stood, and which had fallen by 1950, are guesses. Nothing of the whaling itself is shown.
+
+### The Weather Station, Gough Island (rank 2327)
+
+* The station's place is real. Its buildings' look, the crane and the cliff's height are guesses.
+
+### Ball's Pyramid, Lord Howe Island (rank 2328)
+
+* Its height, length and width are real. The ledges, the way the climbers went and the place of the one bush are guesses.
+
+### North Beach, Henderson Island (rank 2329)
+
+* The village stood on this beach, but its houses' look and the years 1200 and 1600 are round numbers. The plastic was counted on the east beach.
+
+### Ushakovskoye, Wrangel Island (rank 2330)
+
+* That mammoths lived on until about 2000 BC is real; that they came to this shore is a guess. The houses are where houses were, but their shapes are guesses. The last person living here died in 2003, killed by a bear. The caption doesn't say so.
+
+### Puerto Pirámides, Península Valdés (rank 2331)
+
+* The cliffs' height and shape and the houses are guesses. The salt railway ran from 1901 to 1920, between two of the dates the game stops at, so it isn't shown.
+
+### The Five Lakes, Shiretoko (rank 2332)
+
+* Only the first lake is drawn. The farm's place, its years and the exact way of the raised path are guesses.
+
+### Velho Airão, Rio Negro (rank 2333)
+
+* The town is put at a clearing on the river bank beside the hamlet the map calls Velho Airão; which of its walls stand is a guess, and so are the houses, the pier and the steamer. The story of the ants is a story.
+
+### The Voltzberg, Suriname (rank 2334)
+
+* The dome is drawn from its height and its shape in descriptions; its exact outline is a guess. The path and who is on it are guesses.
+
+### The Painted Rocks, Chiribiquete (rank 2335)
+
+* No painted shelter is shown at its real place, on purpose: this rock is one of the mapped bare ones, with an overhang made up for it. The pictures copy none of the real ones. Peoples who don't want to be met live here, so nobody is drawn after 1600.
+
+### The Arcoíris Falls, Huanchaca (rank 2336)
+
+* Fawcett was at the foot of these cliffs in 1908, but nobody says he came to this fall. The lookout, the tent and the boat are guesses.
+
+### The Jabiru's Nest, Pantanal (rank 2337)
+
+* The nest, the pools and the farmhouse are guesses. The place is the airfield and the few houses at Acurizal, beside the national park. Fires burned much of it in 2020, which is not shown.
+
+### The Lit-Up Hills, Emas (rank 2338)
+
+* The lights come on only at night at the start of the rains, and are drawn at every hour. The biggest hill is larger than most real ones. Where the fields begin is a guess.
+
+### Barra Velha, the Discovery Coast (rank 2339)
+
+* The ships of 1500 anchored a little further north. The year of the village is given as 1767 or 1861. The houses and the round roofs are guesses.
+
+### Superagüi, the Gold Monkeys (rank 2340)
+
+* The monkeys live in the forest behind and are not seen from the village. The Swiss colony stood on another shore of the same peninsula, so its houses are not at their real place.
+
+### El Abuelo, Los Alerces (rank 2341)
+
+* The age is a count from a core, about 2,620 years. How tall the tree was at each date is a guess. The rail round it is not drawn.
+
+### The Swing, Sangay (rank 2342)
+
+* The house stands just outside the national park. The year it was built is a guess, and the rail and the strap of the swing are not drawn.
+
+### The Crestones, Chirripó (rank 2343)
+
+* The rocks' place is the mapped one. How many needles there are and the shape of each are guesses. The hut really stands a kilometre away and lower down.
+
+### La Casona, Santa Rosa (rank 2344)
+
+* The place is the mapped one. Which way the long side looks, the stone walls' line and the house's look before 1895 are guesses.
+
+### The Carved Rocks, Río Plátano (rank 2345)
+
+* Nobody publishes the exact place, so the rocks are put on a mapped bend of a river above Las Marías. The pictures' shapes and their age are guesses; a guide said about a thousand years.
+
+### Cana, Darién (rank 2346)
+
+* One source has the gold dug from the sixteenth century, another from 1665. The town, the mill and the engine's place are guesses. The airstrip is drawn shorter than it is.
+
+### Tilupo, Los Katíos (rank 2347)
+
+* The river is the mapped Río Tilupo, but where on it the fall stands isn't mapped, so its place is a guess. Its height is given as 100 or 120 m.
+
+### The Painted Snails, Humboldt (rank 2348)
+
+* The snails are drawn about twenty times too big, or nobody would see them. The last woodpecker everybody accepts was seen inland, at Ojito de Agua, in 1987, not at this bay.
+
+### The Cabo Cruz Light, Granma (rank 2349)
+
+* The tower's place and height are real. The sea terraces behind are drawn much lower than they are. The keepers' houses and the village are guesses.
+
+### The Boiling Lake, Dominica (rank 2350)
+
+* The basin's place and width are real. How high the spout went after 1880 and the year the lake came back are guesses.
+
+### Nanny Town, Blue Mountains (rank 2351)
+
+* The ridge is drawn smaller than it is, at the place the map calls Old Nanny Town. The huts, the yams and the lookout are guesses. The place matters to the Maroons today, so its burials and ceremonies are not shown.
+
+### The Butterfly Firs, El Rosario (rank 2352)
+
+* The butterflies are there only from November to March, and are drawn at every hour. The colony moves a little every year; its place is a guess above El Rosario. The first people from outside found it on 2 January 1975.
+
+### The Jōmon Sugi, Yakushima (rank 2363)
+
+* The tree's place, height and girth are real. Its age is given as anything from 2,170 to 7,200 years, so in 3000 BCE it may not have been there. The branches, the stumps and the balcony's shape are guesses.
+
+### The Kinsakubaru Forest, Amami (rank 2364)
+
+* The place is on the mapped forest road. The ferns, the oak's place and the animals are guesses; the black rabbits really come out at night and are drawn a little too big.
+
+### Minamijima, Ogasawara (rank 2365)
+
+* The island's length, the pond and its way out to the west follow a satellite picture, but the outline is simpler. Where the goats stood and when they came is a guess; they were worst in the 1960s and 1970s.
+
+### The Anmon Falls, Shirakami (rank 2366)
+
+* The falls' exact place isn't mapped, so they stand about two kilometres up the stream from the visitors' village, as a guess. Two of the three are drawn. The matagi are named by the source as hunters with their own rules; their camp is a guess.
+
+### Wuyipeng, Wolong (rank 2367)
+
+* The station's place is a birdwatcher's measured one. The huts are guesses. Pandas are hardly ever seen there. The earthquake of 2008 is only spoken of.
+
+### Dalongtan, Shennongjia (rank 2368)
+
+* The place is the mapped one. The camp of 1977 was all over the mountains; nobody has proved that there is a wild man, and the one behind the tree is a joke. The monkeys are said to have been about 500 in 1990.
+
+### The Tree Top Walk, Lamington (rank 2369)
+
+* The walk's place is the mapped one. Its bridges are drawn as three long ones instead of nine. The farm and guest house are guesses. The aeroplane of 1937 is only spoken of.
+
+### The Barron Falls, Kuranda (rank 2370)
+
+* The falls' place is the mapped one, and they are drawn as in the wet months up to 1935. Their height is given as 125 m, or 250 m with the rapids below. The railway and the cableway are drawn nearer than they are.
+
+### Dove Lake and Cradle Mountain (rank 2371)
+
+* The boatshed's place is the mapped one. The lake is shorter and the mountain much nearer than they are. Waldheim really stands three kilometres down the valley.
+
+### Ubirr, Kakadu (rank 2372)
+
+* The rock's place is the mapped one and its shape is a guess. The paintings are left out on purpose; a few are only spoken of. The country belongs to the Bininj people.
+
+### The Shaman Rock, Baikal (rank 2373)
+
+* The rocks' place and heights are real; their shapes are guesses, and the lake round them is drawn as part of the model. How many posts there are is a guess. The burials found there are only hinted at.
+
+### The Ukok Plateau, Altai (rank 2374)
+
+* The mound's place is the published one. The woman is only spoken of and never drawn, at the wish of the Altai people. The house of logs is shown beside its hole and the six horses alive. The stones in a row are a guess.
+
+### Tsugeer Els, Uvs Nuur (rank 2375)
+
+* The dunes' place follows a satellite picture. They are drawn smaller and closer together, and the stream and trees beside them are a guess, as are the three burial mounds and their dates.
+
+### The Torey Lakes, Dauria (rank 2376)
+
+* The island's place is the mapped one; its shape is a guess. The lakes fill and dry about every thirty years, but which ancient years were dry isn't known. Water is known to have started coming back into the western lake in 2020; the stop for today shows it dry.
+
+### The Flamingos of Korgalzhyn (rank 2377)
+
+* The shore's place is the mapped one. The nests really are on islands further out. The herders' camp is a guess.
+
+### Bayanbulak, the Tianshan (rank 2378)
+
+* The place is beside the mapped river; its bends here are drawn, not measured. The path's place is a guess.
+
+### The Aksu Canyon, Tien-Shan (rank 2379)
+
+* The place is on the mapped river. The canyon is about 500 m deep and is drawn 120 m deep. The animals stand much nearer to people than they would.
+
+### The Usoi Dam, Pamirs (rank 2380)
+
+* The dam's place follows a satellite picture. It is 567 m high and is drawn 74 m high, with its valley to match. The village and the watchers' house are guesses; the village was under the heap.
+
+### Tigrovaya Balka, Vakhsh (rank 2381)
+
+* The place follows a satellite picture; the lake's bend is a guess. Sources give the reserve's start as 1938 or 1953. The tiger's tracks were last seen in 1953.
+
+### The Antelope Bridge, Hoh Xil (rank 2382)
+
+* The bridge stands on the mapped railway near the mapped antelope viewing place, but its exact spot, height and length are guesses. The road beside the railway is left out.
+
+### Golestan, the Hyrcanian Forests (rank 2383)
+
+* The place is in the wood south-east of Tangrah. The last sure report of a tiger was in 1958 in this park, not at this spot.
+
+### Sakhalvasho, above Batumi (rank 2384)
+
+* The hill is the mapped watchpoint. The birds are drawn lower and closer together than they fly. The first tea of Chakva grew a few kilometres down the hill.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
@@ -4212,6 +4452,22 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The station opened in 1987. The dishes on the roof, and the big windows at the street's corner, come with that stage. Where the dishes stand is a guess.
 * The east and south walls are bare brown brick at first and dark paint from 1993. The year of the paint is a guess.
 * The open ground east of the building is drawn as a paved yard for filming, behind a railing. The game doesn't draw the car park that it also was.
+
+### City Hall and Nathan Phillips Square, Toronto (ranks 503 and 2187)
+
+* City Hall: the old entry was two blank curved walls and a drum, 25 m too far south. The outlines are OpenStreetMap's, and the towers' heights are the published ones. The heights of the podium, the chamber, the ramp, the raised walks, the arches and the stage are measured on photographs, and may be a metre off.
+* City Hall: the map counts 27 and 20 floors, the podium's among them. The towers are drawn with 24 and 18 bands of windows over the podium, with a blank floor of machines in each at about 41 m, as in photographs.
+* City Hall: the glazed walks from the chamber to the towers are of 1997 to 1998. They come with the stage of 2010, as no stop of the game lies between. Before that year the podium's roof is bare paving. The order of colours in the roof garden is made up.
+* City Hall can't be entered.
+* The Toronto Sign stood 13 m too far north, in the open square. It now stands at the pool's north edge, where the map has it.
+* The square's pool is always water. In winter the real one is a rink, but the game has no seasons. The fountains in the paving aren't drawn.
+* The garage under the square, its ramps and its stairs aren't drawn, by the game's rule on private cars.
+* The Archer is a likeness in simple round pieces, after Tate's description of the working model and the published size. Which way it faces is a guess.
+* The skate pavilion before 2016 is a plain box on the same spot, a guess. The pavilion, the stage and the new Peace Garden were finished one by one from 2012 to 2016. They come together with the stage of 2016.
+* The Peace Garden of 1984: its place in the middle of the square, its beds and its trees are judged from one photograph by night. The cube with its ruined corner, and the flame beside it, follow photographs of the garden of 2016, where the same cube stands.
+* Churchill's statue and the other memorials aren't drawn. Nor is the piece of the Berlin Wall at the middle arch.
+* The Spirit Garden of 2024 is by living artists. The turtle, the canoe and the three brass sheets are plain shapes that mark where the works stand, not copies, and none of the artwork on them is drawn. The lodge can't be entered.
+* The trees in the square and along its west side stand about where the map has them. Those of the years before 2016 are made up.
 
 ### The two Tates and the White Tower, London (ranks 412, 2175 and 417)
 

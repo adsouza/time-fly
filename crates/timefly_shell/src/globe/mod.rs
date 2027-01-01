@@ -799,7 +799,7 @@ fn assemble_globe(
             DebandDither::Disabled,
             Transform::from_xyz(0.0, 0.0, CAMERA_DISTANCE_KM).looking_at(Vec3::ZERO, Vec3::Y),
             RenderLayers::layer(layer),
-            edges(),
+            crate::scene::offscreen_edges(),
         ));
     }
     scene.insert_resource(GlobeScene {

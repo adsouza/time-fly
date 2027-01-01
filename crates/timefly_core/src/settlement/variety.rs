@@ -15,150 +15,18 @@
 //! - A block's distant form takes the way of one of its own houses, so the blocks seen from
 //!   afar hold each way in the houses' own shares ([`distant`]).
 
-use super::architecture::Design;
-use super::layout::{
-    Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FormId, Layout, MATERIAL_BAKED_BRICK,
-    MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, MATERIAL_STONE, MaterialId,
+use super::model::Design;
+use super::model::seed_unit_at;
+use super::model::{
+    Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FormId, Layout, MATERIAL_MONUMENT,
+    MaterialId,
 };
-use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin, Style, Tier, europe};
 use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{geo_to_latlon, render_to_geo};
 
-/// One way of building: its share of the houses, its form and material, and its height against
-/// the plot's.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Way {
-    pub share: f64,
-    pub form: FormId,
-    pub material: MaterialId,
-    pub rise: f32,
-}
-
-const COURT: FormId = FORM_COURTYARD_HOUSE;
-const HOUSE: FormId = FORM_HOUSE;
-const SHED: FormId = FORM_SHELTER;
-const BRICK: MaterialId = MATERIAL_BAKED_BRICK;
-const MUD: MaterialId = MATERIAL_MUD_BRICK;
-const REED: MaterialId = MATERIAL_REED;
-/// A family's fifth finish: lime, paint or boards (`kits.json`'s `dressed_stone`).
-const FINE: MaterialId = MATERIAL_STONE;
-
-/// Stands in a row for the region's own house (`architecture`'s: a Hanok, a wind-towered
-/// house), or its style's plain one where it has none.
-const OWN: FormId = FormId(u16::MAX);
-
-const fn way(share: f64, form: FormId, material: MaterialId, rise: f32) -> Way {
-    Way {
-        share,
-        form,
-        material,
-        rise,
-    }
-}
-
-/// How often brick, render and pale stone or concrete face the walls of an ordinary modern
-/// building, adding up to 1.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Walls {
-    pub brick: f64,
-    pub render: f64,
-    pub stone: f64,
-}
-
-impl Walls {
-    /// The walls of the towns at (`lat`, `lon`) in degrees since 1970.
-    pub fn at(lat: f64, lon: f64) -> Self {
-        let walls = |brick: f64, render: f64| Self {
-            brick,
-            render,
-            stone: 1.0 - brick - render,
-        };
-        let within = |la: [f64; 2], lo: [f64; 2]| {
-            (la[0]..=la[1]).contains(&lat) && (lo[0]..=lo[1]).contains(&lon)
-        };
-        if within([49.9, 61.0], [-11.0, 1.8]) || within([50.7, 58.0], [2.5, 12.6]) {
-            // Britain and Ireland, the Low Countries, the German coast and Denmark.
-            walls(0.6, 0.3)
-        } else if within([24.0, 60.0], [-130.0, -52.0]) || within([-48.0, -10.0], [110.0, 180.0]) {
-            // Anglo-America, Australia and New Zealand.
-            walls(0.62, 0.23)
-        } else if within([34.0, 72.0], [-10.0, 45.0]) {
-            walls(0.22, 0.6)
-        } else if within([18.0, 54.0], [73.0, 146.0]) && !within([18.0, 28.0], [73.0, 97.0]) {
-            // China, Korea and Japan: tile, concrete and render.
-            walls(0.18, 0.5)
-        } else if within([5.0, 37.0], [60.0, 97.0]) {
-            walls(0.3, 0.55)
-        } else if within([-56.0, 24.0], [-118.0, -34.0]) {
-            walls(0.35, 0.5)
-        } else {
-            walls(0.2, 0.58)
-        }
-    }
-
-    /// The wall a `roll` (in 0..1) gives.
-    pub fn pick(self, roll: f64) -> MaterialId {
-        if roll < self.brick {
-            BRICK
-        } else if roll < self.brick + self.render {
-            MUD
-        } else {
-            FINE
-        }
-    }
-}
-
-/// The wall of an ordinary modern building mapped at (`lat`, `lon`) in degrees, the same from
-/// every region.
-pub fn mapped_wall(lat: f64, lon: f64) -> MaterialId {
-    // To about a metre: each building's own.
-    let at = [lat, lon].map(|v| (v * 1e5).round() as i32);
-    let roll = f64::from(crate::region::noise::hash3([at[0], at[1], 0], 0x3A11_5EED))
-        / f64::from(u32::MAX);
-    Walls::at(lat, lon).pick(roll)
-}
-
-/// Whether a town's shops at (`lat`, `lon`) in degrees since 1970 stand under pitched roofs or
-/// behind parapets, as Europe's, Anglo-America's and Australasia's do; elsewhere most are plain
-/// flat-roofed blocks of concrete and block.
-fn roofed_shops(lat: f64, lon: f64) -> bool {
-    let within = |la: [f64; 2], lo: [f64; 2]| {
-        (la[0]..=la[1]).contains(&lat) && (lo[0]..=lo[1]).contains(&lon)
-    };
-    within([37.5, 72.0], [-25.0, 60.0])
-        || within([30.0, 72.0], [-170.0, -50.0])
-        || within([-48.0, -10.0], [112.0, 180.0])
-}
-
-/// The ways the main street of a small present-day town at (`lat`, `lon`) in degrees is built:
-/// two- and three-storey shops with flats over them, in the country's own walls ([`Walls`]), and
-/// a few plain flat-roofed blocks among them. No courtyards: every small town's centre was the
-/// Harappan courtyard house in glass (Tony, 2026-12-28, near Baltimore).
-pub(super) fn main_street(lat: f64, lon: f64) -> [Way; 6] {
-    use Design::*;
-    let w = Walls::at(lat, lon);
-    // How many stand under a roof of their own, and how many of those rendered are tiled.
-    let (roofed, tiled) = match (roofed_shops(lat, lon), lon < -50.0 || lon > 110.0) {
-        (true, true) => (0.8, 0.1),
-        (true, false) => (0.8, 0.75),
-        (false, _) => (0.35, 0.3),
-    };
-    let flat = 1.0 - roofed;
-    [
-        way(roofed * w.brick, ParapetHouse.form(), BRICK, 1.0),
-        way(roofed * w.render * tiled, TileHouse.form(), MUD, 1.0),
-        way(
-            roofed * (w.render * (1.0 - tiled) + w.stone),
-            ParapetHouse.form(),
-            FINE,
-            1.0,
-        ),
-        way(flat * w.brick, HOUSE, BRICK, 1.0),
-        way(flat * w.render, HOUSE, MUD, 1.0),
-        way(flat * w.stone, HOUSE, FINE, 1.0),
-    ]
-}
+use super::families::variety::{BRICK, COURT, FINE, HOUSE, MUD, OWN, REED, SHED, pick, way};
+pub use super::families::variety::{Walls, Way, mapped_wall};
 
 /// The ways the cities of `family` in `style` build at (`lat`, `lon`) in degrees and `year`,
 /// empty where another module has mixed them. `dense` is a crowded modern district's
@@ -425,19 +293,6 @@ fn earthen() -> Vec<Way> {
         way(0.1, HOUSE, BRICK, 1.6),
         way(0.1, HOUSE, FINE, 1.45),
     ]
-}
-
-/// The way of `ways` on which `roll` (in 0..1) falls, by their shares.
-pub(super) fn pick(ways: &[Way], roll: f64) -> Way {
-    let total: f64 = ways.iter().map(|w| w.share).sum();
-    let mut left = roll * total;
-    for w in ways {
-        left -= w.share;
-        if left < 0.0 {
-            return *w;
-        }
-    }
-    ways[ways.len() - 1]
 }
 
 /// Whether `design` is a region's own ordinary house.

@@ -158,6 +158,8 @@ if __name__ == "__main__":
         got, why = reach(wide, T)
         print("  reach", why, len(got["points"]) if got else "")
         if got:
+            if "joins" in row:  # a point of the bigger river's line, which the reach's own stops just short of
+                got["points"].append(row["joins"])
             reaches.append(got)
     text = ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in out)
     OUT.write_text("[\n" + text + "\n]\n", encoding="utf-8")

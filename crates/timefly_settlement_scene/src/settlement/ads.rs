@@ -12,8 +12,8 @@ use timefly_wording::ads::{self, Ad, CELL, City, SHEET};
 use timefly_wording::shopfronts::{SHOP_ATLAS_H, SHOP_ATLAS_W};
 
 use super::shop_signs::{SignRenderer, put_px};
-use super::street_signs::with_smaller_copies;
 use crate::scene::AdSheet;
+use crate::signs::with_smaller_copies;
 
 // The shop signs' pixels are put down in rows this wide.
 const _: () = assert!(SHEET[0] == SHOP_ATLAS_W && SHEET[1] <= SHOP_ATLAS_H);

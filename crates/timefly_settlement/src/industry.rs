@@ -17,7 +17,7 @@ use crate::quays::{self, DECK_M};
 use crate::reach::SHORE_HEIGHT_M;
 use crate::reach::SITE_REACH_M;
 use crate::survey::{CHUNK_M, Survey, in_canal_city};
-use crate::tiles::{Band, SettlementSource, SettlementTileKey};
+use crate::tile_types::{Band, SettlementSource, SettlementTileKey};
 use timefly_geom::Builder;
 
 /// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
@@ -83,7 +83,7 @@ impl FactoryZones {
         if !urban
             || matches!(band, Band::CityHouse | Band::Detached)
             || !matches!(b.form, FORM_HOUSE | FORM_COURTYARD_HOUSE | FORM_SHELTER)
-            || crate::tiles::city_landmark(&b)
+            || crate::tile_types::city_landmark(&b)
             || self.boundary.overlaps(&b.footprint)
         {
             return None;

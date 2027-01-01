@@ -24,6 +24,7 @@
 
 use std::path::{Path, PathBuf};
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -174,6 +175,27 @@ impl Settings {
     /// The HUD scale, sanitized to the supported range.
     pub fn chosen_hud_scale(&self) -> f32 {
         sanitize_hud_scale(self.hud_scale)
+    }
+}
+
+/// Single-owner writer for the player's [`Settings`] and its backing [`SettingsStore`].
+#[derive(SystemParam)]
+pub struct SettingsWriter<'w> {
+    settings: Option<ResMut<'w, Settings>>,
+    store: Option<Res<'w, SettingsStore>>,
+}
+
+impl SettingsWriter<'_> {
+    pub fn update(&mut self, failure_message: &str, edit: impl FnOnce(&mut Settings)) {
+        let Some(settings) = &mut self.settings else {
+            return;
+        };
+        edit(settings);
+        if let Some(store) = &self.store
+            && let Err(e) = store.save(settings)
+        {
+            warn!(settings = %store.describe(), error = %e, "{failure_message}");
+        }
     }
 }
 

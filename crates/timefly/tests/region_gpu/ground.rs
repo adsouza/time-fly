@@ -978,10 +978,11 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 }
 "#;
 
-/// Per-component agreement of the GPU and Rust normals. Each height is within about 0.05 m
-/// (the morph test's bound); over a 2-texel baseline of at least 586 m that tilts the normal by
-/// under 2e-4.
-const NORMAL_TOLERANCE: f32 = 2.0e-4;
+/// Per-component agreement of the GPU and Rust normals. The GPU finds the texel in f32, so far from
+/// the field's corner each height is read up to about 0.012 m off its place. On ground as steep as
+/// this rough field's that is some 0.07 m of height, and over a 2-texel baseline of 586 m two such
+/// reads tilt the normal by up to about 2.7e-4 (the worst of 60,000 points; 18 passed 2e-4).
+const NORMAL_TOLERANCE: f32 = 4.0e-4;
 
 /// The same by a canal's narrow bed, which the light reads 2 m to each side. The GPU finds the
 /// texel in f32, some 150 km from the field's corner, so a height is read up to 0.012 m off its
@@ -1054,6 +1055,8 @@ fn wesl_normal_matches_rust() {
             queries.push([x, z, 0.0, 0.0]);
         }
     }
+    // A point on steep ground far east of Giza, where the rounding tilts the normal by 0.00023.
+    queries.push([117_976.93, 39_542.523, 0.0, 0.0]);
     // A point on steep ground by the canal, where the rounding tilts the normal by 0.0023.
     queries.push([-299.053_38, 197.902_5, 0.0, 0.0]);
 

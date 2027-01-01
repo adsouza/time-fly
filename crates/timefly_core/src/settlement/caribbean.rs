@@ -21,109 +21,19 @@
 //! - [`super::styles::REGION_ERA_STYLES`] dates the modern and present-day towns, the Greater
 //!   Antilles' and Brazil's coast's first.
 
-use super::layout::{
+use super::model::seed_unit_at;
+use super::model::{
     Building, FORM_COURTYARD_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT,
     MATERIAL_MUD_BRICK, MATERIAL_REED,
 };
-use super::sites::seed_unit_at;
-use super::{Site, SiteOrigin, Style, Tier};
+use super::{Site, SiteOrigin, Tier};
 use crate::deep_time::YearsBp;
-use crate::geo::{GeoDir, geo_to_latlon, render_to_geo};
+use crate::geo::render_to_geo;
 
-/// The coverage table's family for the Antilles, Brazil and Amazonia from 1500.
-pub const STONE_FAMILY: &str = "mediterranean-stone";
-/// The islands' timber houses, thatched cottages, iron roofs and concrete block.
-pub const TIMBER_FAMILY: &str = "caribbean-timber";
-/// The forest peoples' great houses of poles and palm thatch.
-pub const FOREST_FAMILY: &str = "lowland-longhouse";
-/// The islands' peoples' round houses of poles and thatch.
-pub const ISLAND_FAMILY: &str = "tropical-lowlands";
-
-/// From 1880 (game years before present): corrugated iron on the islands' roofs.
-pub const IRON_FROM: YearsBp = YearsBp(146.0);
-/// From 1960: houses of concrete block under flat roofs.
-pub const CONCRETE_FROM: YearsBp = YearsBp(66.0);
-
-/// Whether (`lat`, `lon`) in degrees lies in the Caribbean and Brazil this module covers.
-fn in_area(lat: f64, lon: f64) -> bool {
-    (-26.0..=27.5).contains(&lat) && (-85.5..=-34.0).contains(&lon) && !(lat < 16.0 && lon < -81.0)
-}
-
-/// Whether (`lat`, `lon`) in degrees lies on the Caribbean's islands, not the mainland.
-pub fn on_islands(lat: f64, lon: f64) -> bool {
-    (10.0..=27.5).contains(&lat)
-        && (-85.5..=-59.4).contains(&lon)
-        && !(lat < 11.5 && lon < -62.0)
-        && !(lat < 16.0 && lon < -81.0)
-}
-
-/// Whether (`lat`, `lon`) in degrees lies where towns were built of timber: Jamaica, Haiti,
-/// the Bahamas and the Turks and Caicos, the Lesser Antilles, Trinidad and Tobago, and the
-/// Guianas.
-pub fn timber_towns(lat: f64, lon: f64) -> bool {
-    let within = |la: (f64, f64), lo: (f64, f64)| {
-        (la.0..=la.1).contains(&lat) && (lo.0..=lo.1).contains(&lon)
-    };
-    within((17.6, 18.6), (-78.5, -76.1))
-        || within((17.9, 20.2), (-74.6, -71.7))
-        || within((23.5, 27.3), (-80.0, -74.0))
-        || within((20.9, 23.5), (-74.0, -71.0))
-        || within((11.9, 18.7), (-65.2, -59.4))
-        || within((10.0, 11.4), (-61.95, -60.5))
-        || within((1.5, 8.6), (-61.5, -51.5))
-}
-
-/// The game age from which colonists' villages stood on the mainland at (`lat`, `lon`) in
-/// degrees, the region's [`Style::Ring`] villages becoming [`Style::Colonial`] ones; `None`
-/// for the Amazon's forest, whose peoples keep their villages:
-///
-/// - the Caribbean coast and the llanos of Venezuela and Colombia, and Trinidad: from 1600;
-/// - the Guianas' coast: from 1700;
-/// - Brazil's settled south and centre (Minas Gerais, Goiás, São Paulo's interior, south of
-///   14° S, or of 10° S east of 48° W, so not the upper Xingu): from 1750.
-pub fn settled_from(lat: f64, lon: f64) -> Option<f64> {
-    let year = |y: i32| YearsBp::of_year(y).0;
-    if lat >= 7.0 && lon <= -60.0 {
-        Some(year(1600))
-    } else if lat >= 5.0 && (-60.0..=-51.5).contains(&lon) {
-        Some(year(1700))
-    } else if (lat <= -14.0 && lon >= -56.0) || (lat <= -10.0 && lon >= -48.0) {
-        Some(year(1750))
-    } else {
-        None
-    }
-}
-
-/// The style of a site whose region's default is `style`, at (`lat`, `lon`) and `age`: a
-/// colonial village where colonists had settled the mainland ([`settled_from`]).
-pub fn style_for(style: Style, lat: f64, lon: f64, age: YearsBp) -> Style {
-    match settled_from(lat, lon) {
-        Some(from) if style == Style::Ring && age.0 <= from => Style::Colonial,
-        _ => style,
-    }
-}
-
-/// The family of a site whose coverage row gives `row`, at `geo`, in `style`, a town if
-/// `town`: the peoples' own houses round their plaza, the islands' timber, or the colonial
-/// stone.
-pub fn family_for(row: &'static str, geo: GeoDir, style: Style, town: bool) -> &'static str {
-    let (lat, lon) = geo_to_latlon(geo);
-    if row != STONE_FAMILY || !in_area(lat, lon) {
-        return row;
-    }
-    let islands = on_islands(lat, lon);
-    if style == Style::Ring {
-        if islands {
-            ISLAND_FAMILY
-        } else {
-            FOREST_FAMILY
-        }
-    } else if (islands && !town) || timber_towns(lat, lon) {
-        TIMBER_FAMILY
-    } else {
-        STONE_FAMILY
-    }
-}
+pub use super::families::caribbean::{
+    CONCRETE_FROM, FOREST_FAMILY, IRON_FROM, ISLAND_FAMILY, STONE_FAMILY, TIMBER_FAMILY,
+    family_for, on_islands, settled_from, style_for, timber_towns,
+};
 
 /// The shares of a [`TIMBER_FAMILY`] site's houses under thatch, under iron and of concrete.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -197,6 +107,8 @@ fn house(b: &mut Building, roll: f64, s: Shares) {
 mod tests {
     use super::*;
     use crate::geo::latlon_to_geo;
+    use crate::settlement::Style;
+    use crate::settlement::families::caribbean::in_area;
 
     fn age(year: i32) -> YearsBp {
         YearsBp::of_year(year)

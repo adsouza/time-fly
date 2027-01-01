@@ -59,8 +59,6 @@ import bevy_pbr::render::mesh_types::MESH_FLAGS_SHADOW_RECEIVER_BIT;
 import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 import bevy_pbr::render::mesh_view_bindings::view;
 import package::view_capsule::view_capsule_fade;
-@if(TABLE_TEXTURES)
-import package::table::table_floats;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 // The main pass: the mesh view bindings' globals, and Bevy's PBR path.
@@ -122,10 +120,10 @@ fn plant_view_row() -> vec4<f32> {
 }
 }
 @if(TABLE_TEXTURES) {
-@group(constants::MATERIAL_BIND_GROUP) @binding(104) var plant_view: texture_2d<u32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(104) var<uniform> plant_view: vec4<f32>;
 
 fn plant_view_row() -> vec4<f32> {
-    return table_floats(plant_view, 0u);
+    return plant_view;
 }
 }
 

@@ -38,6 +38,7 @@ mod royal_tombs;
 mod sands;
 mod savanna;
 mod thebes;
+mod tides;
 mod zanj;
 
 timefly_landmarks_kit::own_site!();
@@ -64,6 +65,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| grassland::build(s, id))
         .or_else(|| congo::build(s, id))
         .or_else(|| bushveld::build(s, id))
+        .or_else(|| tides::build(s, id))
         .or_else(|| limpopo::build(s, id))
         .or_else(|| maghreb::build(s, id))
         .or_else(|| savanna::build(s, id))

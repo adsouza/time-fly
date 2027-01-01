@@ -10,10 +10,9 @@ use super::dress::{Dress, dress, folk, shod};
 use super::household::{book, chopsticks, lettered, news, srgb, stands};
 use super::pose::{Person, Scene, Shape, Who};
 use super::{Doing, Perch, To};
-use crate::furnish::Furniture;
+use crate::parts::{Furniture, Trade};
 use crate::patch::Stand;
 use crate::plan::Room;
-use crate::shop::Trade;
 use crate::style::{Dice, Style};
 
 /// The nearest that two people are to each other (m).

@@ -1,0 +1,10 @@
+[{"id": "crestones", "center": [9.468, -83.5], "half_width_m": 5000, "sheds": true, "models": ["chirripo-crestones"]},
+ {"id": "santa-rosa", "center": [10.8348, -85.6124], "half_width_m": 5000, "sheds": true, "models": ["santa-rosa-casona"]},
+ {"id": "rio-platano", "center": [15.635, -84.915], "half_width_m": 5000, "sheds": true, "models": ["rio-platano-carvings"]},
+ {"id": "cana", "center": [7.756, -77.685], "half_width_m": 5000, "sheds": true, "models": ["cana-gold-mine"]},
+ {"id": "tilupo", "center": [7.87, -77.16], "half_width_m": 5000, "sheds": true, "models": ["tilupo-falls"]},
+ {"id": "taco-bay", "center": [20.51, -74.67], "half_width_m": 5000, "sheds": true, "models": ["humboldt-snails"]},
+ {"id": "cabo-cruz", "center": [19.8411, -77.7266], "half_width_m": 5000, "sheds": true, "models": ["cabo-cruz-light"]},
+ {"id": "boiling-lake", "center": [15.3183, -61.2942], "half_width_m": 5000, "sheds": true, "models": ["boiling-lake"]},
+ {"id": "nanny-town", "center": [18.0621, -76.5245], "half_width_m": 5000, "sheds": true, "models": ["nanny-town"]},
+ {"id": "el-rosario", "center": [19.592, -100.263], "half_width_m": 5000, "sheds": true, "models": ["monarch-firs"]}]

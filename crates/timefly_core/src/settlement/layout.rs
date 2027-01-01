@@ -39,154 +39,16 @@
 //! Each plot holds at most one building, smaller than the plot, so footprints never overlap;
 //! every street reaches a spine that crosses all the others, so the paths form one network.
 
-use super::sites::seed_unit_at;
+use super::model::seed_unit_at;
 use super::{Site, Style, Tier};
 use crate::geo::{geo_to_latlon, render_to_geo};
 
-/// A building form (Task 12's kit forms).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub struct FormId(pub u16);
-/// A building material (Task 12's kit materials).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub struct MaterialId(pub u16);
-
-pub const FORM_COURTYARD_HOUSE: FormId = FormId(0);
-pub const FORM_HOUSE: FormId = FormId(1);
-pub const FORM_SHELTER: FormId = FormId(2);
-/// A solid platform in shrinking tiers, flat on top: a ziggurat, a temple platform, a stepped
-/// pyramid or a platform mound.
-pub const FORM_STEPPED: FormId = FormId(3);
-/// A raised mound of mud brick behind a battered baked-brick revetment, flat on top: a
-/// Harappan city's citadel ([`super::city::harappan`]), the buildings on it seated on its top.
-pub const FORM_MOUND: FormId = FormId(4);
-/// A stone sphere resting on the ground, as wide as it is tall: the Diquís spheres
-/// ([`Style::Spheres`]).
-pub const FORM_SPHERE: FormId = FormId(5);
-/// A stretch of palisade: a wall of upright posts sharpened at the top, as long as its
-/// footprint, round a stockaded town ([`Style::Stockade`]).
-pub const FORM_PALISADE: FormId = FormId(6);
-pub const MATERIAL_BAKED_BRICK: MaterialId = MaterialId(0);
-pub const MATERIAL_MUD_BRICK: MaterialId = MaterialId(1);
-pub const MATERIAL_REED: MaterialId = MaterialId(2);
-/// A carved stone monument's stone (the Diquís spheres' granodiorite), or a present-day town's
-/// concrete and glass ([`Style::Metro`]'s towers and flats); a kit without one draws it as its
-/// baked brick.
-pub const MATERIAL_MONUMENT: MaterialId = MaterialId(3);
-/// Pale dressed stone: the limestone, granite and pale terracotta of a tower from before glass
-/// curtain walls ([`super::city::skyline::CURTAIN_WALL_FROM_CE`]; Tony, 2026-12-17: "pale
-/// limestone instead of brick for early stone towers like the Royal York"); a kit without one
-/// draws it as its baked brick.
-pub const MATERIAL_STONE: MaterialId = MaterialId(4);
-
-/// A rectangle turned `yaw` radians (counter-clockwise seen from above, from `+x` towards
-/// `−z`) about its centre.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct OrientedRect {
-    pub centre: [f64; 2],
-    pub half: [f64; 2],
-    pub yaw: f64,
-}
-
-impl OrientedRect {
-    /// The point `(x, z)` in the rectangle's own axes.
-    pub fn to_local(&self, x: f64, z: f64) -> [f64; 2] {
-        let (dx, dz) = (x - self.centre[0], z - self.centre[1]);
-        let (s, c) = self.yaw.sin_cos();
-        [dx * c - dz * s, dx * s + dz * c]
-    }
-
-    /// Whether `(x, z)` lies within `margin` of the rectangle.
-    pub fn contains(&self, x: f64, z: f64, margin: f64) -> bool {
-        let [u, v] = self.to_local(x, z);
-        u.abs() <= self.half[0] + margin && v.abs() <= self.half[1] + margin
-    }
-
-    /// Its four corners.
-    pub fn corners(&self) -> [[f64; 2]; 4] {
-        let (s, c) = self.yaw.sin_cos();
-        [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]].map(|[a, b]| {
-            let (u, v) = (a * self.half[0], b * self.half[1]);
-            [
-                self.centre[0] + u * c + v * s,
-                self.centre[1] - u * s + v * c,
-            ]
-        })
-    }
-}
-
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Building {
-    pub footprint: OrientedRect,
-    pub height_m: f32,
-    pub form: FormId,
-    pub material: MaterialId,
-}
-
-/// A path: a polyline (site-local metres) with a width.
-#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Path {
-    pub points: Vec<[f64; 2]>,
-    pub width_m: f64,
-}
-
-/// A field round a farming site.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct FieldPatch {
-    /// Zero on candidate plots. A fitted farm has a lane along its long axis.
-    pub lane_m: f64,
-    /// The crop strips' pitch; zero on a field track (a lane alone, out from
-    /// the village into the painted fields).
-    pub strip_m: f64,
-    pub area: OrientedRect,
-}
-
-#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Layout {
-    pub buildings: Vec<Building>,
-    /// For each building, the centre of the tallest piece of the one it is a piece of: its own
-    /// where it stands alone. Pieces of one building look alike. Empty where every building
-    /// stands alone.
-    pub wholes: Vec<[f64; 2]>,
-    pub paths: Vec<Path>,
-    pub fields: Vec<FieldPatch>,
-    /// Where its boats moor, for a village or town at water ([`super::sites::add_landing`]).
-    pub landing: Option<Landing>,
-    /// A city district's middle band ([`super::city::fabric`]): one box per street block over its
-    /// houses, drawn in their place where they are too far to draw one by one.
-    pub masses: Vec<Building>,
-    /// Its playgrounds' parks ([`super::city::playgrounds`]): a city district's, or a suburb's.
-    pub playgrounds: Vec<super::city::Playground>,
-    /// Its civic lots' painted grounds ([`super::city::CivicGround`]): a suburb's car parks,
-    /// forecourts and playing fields.
-    pub grounds: Vec<super::city::CivicGround>,
-    /// A suburb's driveways and patios ([`HardStanding`]), beside its detached houses.
-    pub hard_standing: Vec<HardStanding>,
-    /// A paved city district's blocks with houses and the pavements round them
-    /// ([`super::city::StreetBlock`]).
-    pub street_blocks: Vec<super::city::StreetBlock>,
-}
-
-/// A pad of poured concrete beside a detached house: its driveway out to the street, or its
-/// patio behind. The ground paint once laid hard standing as noise patches anywhere on a
-/// suburb's lawn, houses or none, which read from the air as pale stains (Katy, 1991 renders,
-/// 2026-12-17); each pad now belongs to a house.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct HardStanding {
-    /// Its house's footprint centre (site-local): the pad is laid only where its house stands.
-    pub house: [f64; 2],
-    pub rect: OrientedRect,
-}
-
-/// A settlement's landing (site-local): the shore point where water a boat can lie in begins,
-/// the unit direction out over the water, and whether that water stands (the sea or a lake) or
-/// flows (a river).
-#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Landing {
-    pub at: [f64; 2],
-    pub out: [f64; 2],
-    pub standing: bool,
-}
-
+pub use super::model::{
+    Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_PALISADE, FORM_SHELTER,
+    FORM_SPHERE, FORM_STEPPED, FieldPatch, FormId, HardStanding, Landing, Layout,
+    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, MATERIAL_STONE,
+    MaterialId, OrientedRect, Path,
+};
 /// The layout's seed streams.
 const STREAM_YAW: u32 = 10;
 const STREAM_PLOT: u32 = 11;
@@ -253,7 +115,7 @@ const RING_HEIGHT_M: [f32; 2] = [3.5, 5.5];
 
 /// A Diquís sphere's diameter (m): from under a metre to the largest known, 2.57 m (Lothrop
 /// 1963; Quilter & Hoopes 2003).
-pub const SPHERE_DIAMETER_M: [f64; 2] = [0.8, 2.5];
+pub use super::model::SPHERE_DIAMETER_M;
 /// The fewest buildings a Diquís village needs before spheres stand in its plaza, and how many
 /// buildings each sphere comes with (they take the place of houses), up to [`SPHERES_MAX`].
 const SPHERES_MIN_BUILDINGS: usize = 8;
@@ -645,11 +507,11 @@ fn malagasy_grid(site: &Site, town: bool) -> Grid {
         cross_in_gap: town,
         ..village_grid()
     };
-    if super::madagascar::highland(site) {
+    if super::families::madagascar::highland(site) {
         Grid {
             plot_m: [14.0, 12.0],
             street_m: if town { 5.0 } else { 3.0 },
-            fixed_yaw: Some((super::madagascar::HIGHLAND_YAW, 0.1)),
+            fixed_yaw: Some((super::families::madagascar::HIGHLAND_YAW, 0.1)),
             fill: [0.55, 0.72],
             fill_v: [0.45, 0.58],
             height_m: if town { [7.0, 9.5] } else { [5.5, 8.0] },
@@ -733,12 +595,12 @@ pub(super) fn house_height([lo, hi]: [f32; 2], draw: f64) -> f32 {
 
 /// The share of a present-day town's plots, nearest the centre first, in the main street's
 /// shops and flats at its centre; the rest are suburbs ([`metro_zone`]).
-pub const METRO_CENTRE: f64 = 0.3;
+pub use super::model::METRO_CENTRE;
 /// Those blocks' height (m): two to four storeys. These towns are the lattice's small ones,
 /// some thousand people each; the cities with towers draw their own ground
 /// ([`super::city`]). One plot in 17 used to be a tower, up to 112 m tall in a town of 300
 /// buildings, so high-rises stood among Bagan's temples (2026-12-24).
-pub const METRO_CENTRE_M: [f32; 2] = [6.5, 14.0];
+pub use super::model::METRO_CENTRE_M;
 /// The least height (m) of a plain flat-roofed block there: three storeys, past the tallest
 /// house drawn with a porch.
 const METRO_BLOCK_LEAST_M: f32 = 9.5;
@@ -758,9 +620,9 @@ struct Zone {
 
 /// A present-day town's plot `share` of the way out (0 at the centre): a building of its main
 /// street, shops below and flats over them, wall to wall with its neighbour on the street with
-/// a yard behind, built `way` ([`super::variety::main_street`]); `None` in the suburbs, a
+/// a yard behind, built `way` ([`super::families::variety::main_street`]); `None` in the suburbs, a
 /// detached house in its garden (the grid's own).
-fn metro_zone(share: f64, way: impl FnOnce() -> super::variety::Way) -> Option<Zone> {
+fn metro_zone(share: f64, way: impl FnOnce() -> super::families::variety::Way) -> Option<Zone> {
     if share >= METRO_CENTRE {
         return None;
     }
@@ -951,24 +813,12 @@ pub(super) fn landmarks_first(site: &Site) -> usize {
 }
 
 /// The layout of `site` (module docs).
-pub fn layout(site: &Site) -> Layout {
-    if let Some(layout) = super::city::layout(site) {
-        return layout;
-    }
+pub(super) fn base_layout(site: &Site) -> Layout {
     if site.tier == Tier::Camp {
         return camp(site);
     }
     if matches!(site.style, Style::Ring | Style::Spheres) {
         return ring(site);
-    }
-    if site.style == Style::Frontier {
-        return super::frontier_town::layout(site);
-    }
-    if site.style == Style::Homesteads {
-        return super::africa::homesteads(site);
-    }
-    if site.style == Style::TempleTown && site.tier >= Tier::MarketTown {
-        return super::temple_town::layout(site);
     }
     if site.style == Style::Medieval && !matches!(site.tier, Tier::Town | Tier::MarketTown) {
         return medieval_village(site);
@@ -1140,13 +990,13 @@ fn grid_layout(site: &Site) -> Layout {
         && matches!(site.tier, Tier::Town | Tier::MarketTown))
     .then(|| {
         let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
-        super::variety::main_street(lat, lon)
+        super::families::variety::main_street(lat, lon)
     });
     let plot_count = plots.len().max(1);
     for (k, plot) in plots.iter().enumerate() {
         let zone = main_street.as_ref().and_then(|ways| {
             metro_zone(k as f64 / plot_count as f64, || {
-                super::variety::pick(ways, unit(STREAM_MAIN_STREET, k as u64))
+                super::families::variety::pick(ways, unit(STREAM_MAIN_STREET, k as u64))
             })
         });
         extent = extent.max(frame.house(site, k as u64, plot, zone, &mut out));

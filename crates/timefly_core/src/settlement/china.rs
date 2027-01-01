@@ -20,13 +20,13 @@
 //! Brick came to ordinary houses under the Ming ([`BRICK_FROM`]) and the open street of shops
 //! under the Song ([`SHOPS_FROM`]). The recorded cities take their mix from [`super::variety`].
 
-use super::architecture::Design;
 use super::coverage::family_at;
-use super::layout::{
+use super::model::Design;
+use super::model::seed_unit_at;
+use super::model::{
     FORM_COURTYARD_HOUSE, FORM_HOUSE, FormId, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK,
     MATERIAL_STONE, MaterialId,
 };
-use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin, Tier};
 use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{geo_to_latlon, render_to_geo};

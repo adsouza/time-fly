@@ -39,7 +39,7 @@ use timefly_core::region::biome::{BiomeClass, sand_sea_weight};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{blended_height_m, taps};
 
-pub use changes::GroundChanges;
+pub use changes::{GroundChanges, GroundChangesWriter};
 use select::{Eye, Sample, Tile, Wanted, finest_at, first_step, sample, select};
 
 use super::material::GroundPaint;
@@ -191,14 +191,21 @@ fn page_image(side: u32, layers: u32, format: TextureFormat) -> Image {
         mipmap_filter: ImageFilterMode::Linear,
         // Twice `select::MOST_STRETCH`: the finer of the two levels a pixel reads has up to half the
         // texels' size it asks for.
-        anisotropy_clamp: if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
-            4
-        } else {
-            8
-        },
+        anisotropy_clamp: page_anisotropy(
+            cfg!(all(feature = "webgl", target_arch = "wasm32")),
+            crate::region::worker::on_mobile(),
+        ),
         ..default()
     });
     image
+}
+
+fn page_anisotropy(webgl: bool, mobile: bool) -> u16 {
+    match (webgl, mobile) {
+        (true, true) => 2,
+        (true, false) => 4,
+        (false, _) => 8,
+    }
 }
 
 /// The heights whose ground in view has all been drawn, told by the render world.
@@ -353,7 +360,7 @@ fn choose(
     time: Res<Time>,
     cameras: Query<(&Camera, &Transform, &Projection)>,
     mut images: ResMut<Assets<Image>>,
-    mut changes: ResMut<GroundChanges>,
+    mut changes: GroundChangesWriter,
     mut ground: ResMut<GroundTiles>,
     mut known: Local<Known>,
 ) {
@@ -362,7 +369,7 @@ fn choose(
     ground.changed.clear();
     let Some(scene) = scene else {
         ground.images = SavedImages::default();
-        changes.areas.clear();
+        changes.clear_areas();
         *known = Known::default();
         return;
     };
@@ -394,7 +401,7 @@ fn choose(
     if paint_changed || noise_spoiled {
         changes.everywhere();
     }
-    ground.changed.append(&mut changes.areas);
+    changes.drain_into(&mut ground.changed);
 
     let Ok((camera, transform, Projection::Perspective(lens))) = cameras.get(scene.camera) else {
         return;
@@ -700,5 +707,13 @@ mod tests {
                 at: IVec2::new(i, 0),
             }));
         }
+    }
+
+    #[test]
+    fn page_anisotropy_clamps_by_backend_and_device() {
+        assert_eq!(page_anisotropy(true, true), 2);
+        assert_eq!(page_anisotropy(true, false), 4);
+        assert_eq!(page_anisotropy(false, true), 8);
+        assert_eq!(page_anisotropy(false, false), 8);
     }
 }

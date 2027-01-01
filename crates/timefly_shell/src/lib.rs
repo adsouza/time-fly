@@ -48,6 +48,7 @@ pub mod scatter;
 pub mod scene;
 pub mod session;
 pub mod settings;
+pub mod signs;
 pub mod sky;
 pub mod spotting;
 pub mod storage;

@@ -1134,7 +1134,11 @@ pub fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> Shad
     bytes.extend_from_slice(bytemuck::cast_slice(&marks::mark_slots(&[])));
     bytes.extend_from_slice(bytemuck::cast_slice(&golf::golf_slots(&[], DVec2::ZERO)));
     let mut buffer = ShaderBuffer::new(bytes, RenderAssetUsages::default());
-    buffer.buffer_usage = BufferUsages::STORAGE | BufferUsages::COPY_DST;
+    buffer.buffer_usage = if cfg!(feature = "webgl") {
+        BufferUsages::STORAGE | BufferUsages::UNIFORM | BufferUsages::COPY_DST
+    } else {
+        BufferUsages::STORAGE | BufferUsages::COPY_DST
+    };
     buffer.label = "terrain patches".into();
     buffer
 }
@@ -1425,7 +1429,7 @@ fn update_patches(
     noise_quality: Res<NoiseQuality>,
     (clearings, golf): (Option<Res<TerrainClearings>>, Option<Res<TerrainGolf>>),
     rail_cuts: Option<Res<TerrainRailCuts>>,
-    mut changes: Option<ResMut<ground_tiles::GroundChanges>>,
+    mut changes: ground_tiles::GroundChangesWriter,
     mut parts: Option<ResMut<patch_upload::ChangedParts>>,
     bed: Option<Res<BedHere>>,
 ) {
@@ -1520,9 +1524,7 @@ fn update_patches(
             if clearings_changed {
                 let written = clearing_section(clearings.as_deref());
                 data[section.clone()].copy_from_slice(bytemuck::cast_slice(&written));
-                if let Some(changes) = &mut changes {
-                    changes.clearings(written);
-                }
+                changes.clearings(written);
                 cached.clearings = Some(clearings_version);
             }
             if marks_changed {
@@ -1532,9 +1534,7 @@ fn update_patches(
                 marks::set_lagoon(&mut written, lagoon);
                 data[mark_section.clone()].copy_from_slice(bytemuck::cast_slice(&written));
                 cached.marks = Some((spec, mark_focus));
-                if let Some(changes) = &mut changes {
-                    changes.marks(written);
-                }
+                changes.marks(written);
             }
             if golf_changed {
                 let middle = DVec2::from(mark_focus);
@@ -1543,9 +1543,7 @@ fn update_patches(
                     .map_or_else(|| golf::golf_slots(&[], middle), |g| g.slots(middle));
                 data[golf_section.clone()].copy_from_slice(bytemuck::cast_slice(&written));
                 cached.golf = Some(golf_wanted);
-                if let Some(changes) = &mut changes {
-                    changes.golf_window(mark_focus);
-                }
+                changes.golf_window(mark_focus);
             }
             [
                 header_changed.then_some(header),

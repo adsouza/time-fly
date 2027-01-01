@@ -4,9 +4,9 @@
 use bevy_math::{Vec2, Vec3};
 use bevy_mesh::Mesh;
 
+pub use crate::parts::Flame;
+use crate::parts::{FLAME, FOLLOWS, LEAPS, flicker, phase, tongue};
 use crate::patch::{Patch, Stand, Surface, Tint, mix, turned};
-use crate::people::campfire::{FOLLOWS, LEAPS, flicker, phase, tongue};
-use crate::stock::FLAME;
 use crate::style::Dice;
 
 /// How the light of a fire flickers, for the room round it: a sum of waves, each as how many turns
@@ -33,17 +33,6 @@ const LEANS: [Vec2; 4] = [
     Vec2::new(0.7, 0.4),
     Vec2::new(0.2, -0.9),
 ];
-
-/// A tongue of flame over the logs.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Flame {
-    pub foot: Vec3,
-    /// Half its breadth and its height (m).
-    pub size: Vec2,
-    /// Which of [`tongues`] it is, less a multiple of how many those are; no two of a fire's
-    /// flicker alike.
-    pub kind: usize,
-}
 
 /// The tongues that flames are drawn as, each half a unit's double broad and a unit high.
 pub fn tongues() -> [Mesh; LEANS.len()] {

@@ -11,10 +11,9 @@ use super::dress::{dress, folk};
 use super::furs;
 use super::pose::{Book, CHILD, News, Person, Prop, Scene, Shape, Who};
 use super::{Doing, Perch, To};
-use crate::furnish::Furniture;
+use crate::parts::{Furniture, Piece, Spot};
 use crate::patch::{Patch, Stand, Surface, Tint, flat};
 use crate::plan::{Home, Room};
-use crate::stock::{Piece, Spot};
 use crate::style::{Dice, Style, Tradition};
 
 /// The share of the homes with someone in.

@@ -25,22 +25,13 @@ fn patch_cell(i: u32, j: u32) -> u32 {
 
 @if(TABLE_TEXTURES) {
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var terrain: texture_2d<u32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(121) var<uniform> params_uniform: TerrainParams;
 
 // How many rows `TerrainParams` is.
 const PARAMS_ROWS: u32 = 9u;
 
 fn terrain_params() -> TerrainParams {
-    return TerrainParams(
-        table_floats(terrain, 0u),
-        table_floats(terrain, 1u),
-        table_floats(terrain, 2u),
-        table_floats(terrain, 3u),
-        table_floats(terrain, 4u),
-        table_floats(terrain, 5u),
-        table_floats(terrain, 6u),
-        table_floats(terrain, 7u),
-        table_floats(terrain, 8u),
-    );
+    return params_uniform;
 }
 
 fn terrain_patch(i: u32) -> PatchInstance {

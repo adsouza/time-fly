@@ -1,5 +1,12 @@
 use super::*;
 pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
+    build_part_1(s, name)
+        .or_else(|| build_part_2(s, name))
+        .or_else(|| build_part_3(s, name))
+        .or_else(|| build_part_4(s, name))
+}
+
+fn build_part_1(s: &mut Site, name: &str) -> Option<()> {
     match name {
         "ahmanson-theatre-mark-taper-forum" => {
             s.masonry(PALE, [0., -27., 63., 56.], 0., 29.);
@@ -70,6 +77,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "hollywood-sign" => {
             s.hollywood();
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_2(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "intuit-dome" => {
             s.arena(TILE, [0., 0., 170., 177.], 0., 38.);
             s.vault(METAL, [0., 0., 176., 182.], 31., 48.);
@@ -130,6 +144,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.block(ROSE, [0., 5., 15., 3.], 2., 3.);
             s.block(ROSE, [0., 4., 9., 1.], 4., 6.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_3(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "rms-queen-mary" => {
             s.queen();
         }
@@ -194,6 +215,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.sail(METAL, [-16., 32., 39., 39.], 10., 31.);
             s.lean(METAL, [32., -21., 25., 32.], 0., 38.);
         }
+        _ => return None,
+    }
+    Some(())
+}
+
+fn build_part_4(s: &mut Site, name: &str) -> Option<()> {
+    match name {
         "watts-towers" => {
             s.truss(STONE, [-6., 0., 6., 6.], 0., 30.);
             s.truss(METAL, [2., 2., 6., 6.], 0., 29.);
