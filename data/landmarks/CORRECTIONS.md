@@ -5109,6 +5109,38 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1630, the date is about right; how the first house looked; at 1953, the year, and the broken wheel; at 1991, the year, and the legs.
 
+### The Royal Palace of Caserta (rank 2438)
+
+* Guesses and notes: at 1764, how high each side had got; the camels are recorded, and the poles are a guess; at 1847, the water is really three kilometres long, and this is only its foot; at 1945, the tents, the kettle, and how long it took.
+
+### Noto Cathedral (rank 2439)
+
+* Guesses and notes: at 1776, the steps as they are now, which are later; at 1996, how the rubble lay, and that nobody was in it; at 2007, the lemon juice is a joke.
+
+### Amalfi Cathedral (rank 2440)
+
+* Guesses and notes: at 1276, the plain front, and the houses; at 1861, the reason, and how it lay; at 1891, the wedding.
+
+### The Temple of Hera, Paestum (rank 2441)
+
+* Guesses and notes: at 450 BCE, the colours and the roof tiles; which god it was for is still argued about; at 1100, the buffaloes and the ponds; at 1943, how the tents stood.
+
+### St John of the Hermits, Palermo (rank 2442)
+
+* Guesses and notes: at 1148, the year, and the colour of the domes then; at 1700, how overgrown it was; at 1882, the trees; the year is about right.
+
+### The Sassi of Matera (rank 2443)
+
+* Guesses and notes: at 900 CE, the fronts and the church on top are drawn as they came to be later; at 1948, how many there were in each; at 1960, the old man; at 2019, the bath.
+
+### Castel del Monte (rank 2444)
+
+* Guesses and notes: at 1240, how far it had got; at 1249, the birds; whether he was ever here isn't known; at 1800, the sheep going round; at 1996, the pines.
+
+### The Trulli of Alberobello (rank 2445)
+
+* Guesses and notes: at 1620, where the first ones stood; at 1750, it's a story people tell; nobody has proved it; at 1925, the signs drawn here.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

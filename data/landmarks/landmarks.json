@@ -243406,6 +243406,654 @@
           ]
         }
       ]
+    },
+    {
+      "id": "caserta-palace",
+      "rank": 2438,
+      "group": "caserta-palace",
+      "name": "The Royal Palace of Caserta",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.07316,
+        14.32711
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          302,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1764,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "caserta-palace",
+            "phase": "building"
+          },
+          "caption": "the king wanted one like the one in France, only bigger. He's been given another country to be king of now, so he's gone. He never even had a sleep in it. They're carrying on",
+          "top_m": 39.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palace_of_Caserta (the sizes and counts, the king who left, April 1945 and the inventory of 1861)",
+            "Builder's estimates: how high each side had got; the camels are recorded, and the poles are a guess"
+          ]
+        },
+        {
+          "from": 1847,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "caserta-palace",
+            "phase": "new"
+          },
+          "caption": "there are twelve hundred rooms, and a thousand fireplaces, and thirty-four stairs. If you lose your hat in there you just get another hat",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palace_of_Caserta (the sizes and counts, the king who left, April 1945 and the inventory of 1861)",
+            "https://whc.unesco.org/en/list/549",
+            "Builder's estimates: the water is really three kilometres long, and this is only its foot"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "caserta-palace",
+            "phase": "surrender"
+          },
+          "caption": "two men came in with a pen, in their ordinary jackets. They were in there for about a quarter of an hour. After that the war had stopped, in this part. Somebody's put the kettle on",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palace_of_Caserta (the sizes and counts, the king who left, April 1945 and the inventory of 1861)",
+            "Builder's estimates: the tents, the kettle, and how long it took"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "caserta-palace",
+            "phase": "now"
+          },
+          "caption": "when the new king's people came, they wrote everything down. There was a thing in the bathroom, and they put: strange object, shape of a guitar. It was for bottoms",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palace_of_Caserta (the sizes and counts, the king who left, April 1945 and the inventory of 1861)",
+            "https://whc.unesco.org/en/list/549"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noto-cathedral",
+      "rank": 2439,
+      "group": "noto-cathedral",
+      "name": "Noto Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        36.89163,
+        15.0709
+      ],
+      "yaw_deg": 109,
+      "footprint": {
+        "rect": [
+          88,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1776,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "noto-cathedral",
+            "phase": "new"
+          },
+          "caption": "the old town fell down, all of it, in about a minute. So they went and built a new one, over here, and they made it look like pudding",
+          "top_m": 43.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Noto_Cathedral (1693, the front of 1767, 13 March 1996 and 15 June 2007)",
+            "Builder's estimates: the steps as they are now, which are later"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "noto-cathedral",
+            "phase": "fallen"
+          },
+          "caption": "it sat down. There'd been a wobble six years before, and they'd meant to get round to it. The front's still standing there, being a cathedral, and there isn't one behind it. Nobody was in",
+          "top_m": 34.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Noto_Cathedral (1693, the front of 1767, 13 March 1996 and 15 June 2007)",
+            "https://whc.unesco.org/en/list/1024",
+            "Builder's estimates: how the rubble lay, and that nobody was in it"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "noto-cathedral",
+            "phase": "now"
+          },
+          "caption": "they've put it back, with the proper stone, and the lemon juice and everything. It took eleven years. It's very white inside. They hadn't got a photo of all the paintings, so they haven't pretended",
+          "top_m": 43.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Noto_Cathedral (1693, the front of 1767, 13 March 1996 and 15 June 2007)",
+            "https://whc.unesco.org/en/list/1024",
+            "Builder's estimates: the lemon juice is a joke"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amalfi-cathedral",
+      "rank": 2440,
+      "group": "amalfi-cathedral",
+      "name": "Amalfi Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        40.63443,
+        14.60315
+      ],
+      "yaw_deg": 170,
+      "footprint": {
+        "rect": [
+          78,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1276,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amalfi-cathedral",
+            "phase": "new"
+          },
+          "caption": "they've got a saint in the cellar. He was a fisherman, and somebody brought him from Constantinople in a boat. If you're lucky he leaks",
+          "top_m": 41.2,
+          "sources": [
+            "https://wikiwand.com/en/articles/Amalfi_Cathedral (the 62 steps, the bell tower, the bones, and the front that fell in 1861)",
+            "Builder's estimates: the plain front, and the houses"
+          ]
+        },
+        {
+          "from": 1861,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "amalfi-cathedral",
+            "phase": "fallen"
+          },
+          "caption": "a bit of the front's come off, and landed on the porch. They'd covered it up with something newer, and it turned out the something newer was heavy",
+          "top_m": 41.2,
+          "sources": [
+            "https://wikiwand.com/en/articles/Amalfi_Cathedral (the 62 steps, the bell tower, the bones, and the front that fell in 1861)",
+            "Builder's estimates: the reason, and how it lay"
+          ]
+        },
+        {
+          "from": 1891,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amalfi-cathedral",
+            "phase": "now"
+          },
+          "caption": "they've done it in stripes! And gold. It's sixty-two steps. There was a wedding, and the lady got to about forty and she had a sit-down, in the frock",
+          "top_m": 41.2,
+          "sources": [
+            "https://wikiwand.com/en/articles/Amalfi_Cathedral (the 62 steps, the bell tower, the bones, and the front that fell in 1861)",
+            "https://whc.unesco.org/en/list/830",
+            "Builder's estimates: the wedding"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paestum-hera",
+      "rank": 2441,
+      "group": "paestum-hera",
+      "name": "The Temple of Hera, Paestum",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.41991,
+        15.0054
+      ],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [
+          94,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paestum-hera",
+            "phase": "whole"
+          },
+          "caption": "it's for a lady called Hera. Every one of those has got twenty-four grooves down it, and you're only supposed to have twenty. Somebody couldn't stop",
+          "top_m": 18.0,
+          "sources": [
+            "https://wikiwand.com/en/articles/Second_Temple_of_Hera_(Paestum) (24.46 by 59.98 metres, six columns by fourteen)",
+            "Builder's estimates: the colours and the roof tiles; which god it was for is still argued about"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "paestum-hera",
+            "phase": "marsh"
+          },
+          "caption": "it's gone all wet, and there's a fever, so they've left. There are buffaloes. It's still got its hat brim on",
+          "top_m": 17.7,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Paestum (the fever, the finding, the tents of 1943, the diver and the roses)",
+            "Builder's estimates: the buffaloes and the ponds"
+          ]
+        },
+        {
+          "from": 1943,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paestum-hera",
+            "phase": "war"
+          },
+          "caption": "the soldiers came up the beach, and both lots had said nobody's to hit the temples. So they've put the hospital in it. There's a man asleep between two columns, and he doesn't know how old they are",
+          "top_m": 17.7,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Paestum (the fever, the finding, the tents of 1943, the diver and the roses)",
+            "Builder's estimates: how the tents stood"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paestum-hera",
+            "phase": "now"
+          },
+          "caption": "somebody's found a picture of a man diving, on the inside of a lid. It was on top of a dead person, facing down, so he could look. He's been in the air for two and a half thousand years",
+          "top_m": 17.7,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Paestum (the fever, the finding, the tents of 1943, the diver and the roses)",
+            "https://wikiwand.com/en/articles/Second_Temple_of_Hera_(Paestum) (24.46 by 59.98 metres, six columns by fourteen)",
+            "https://whc.unesco.org/en/list/842"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-giovanni-degli-eremiti",
+      "rank": 2442,
+      "group": "san-giovanni-degli-eremiti",
+      "name": "St John of the Hermits, Palermo",
+      "category": "Religious buildings",
+      "anchor": [
+        38.10948,
+        13.35472
+      ],
+      "yaw_deg": 48,
+      "footprint": {
+        "rect": [
+          64,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1148,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-giovanni-degli-eremiti",
+            "phase": "new"
+          },
+          "caption": "the king's from Normandy, and the builders are from Africa, and the monks are from up the road, and that's what it looks like",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Giovanni_degli_Eremiti (the domes, the red plaster and the cloister)",
+            "Builder's estimates: the year, and the colour of the domes then"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-giovanni-degli-eremiti",
+            "phase": "ruin"
+          },
+          "caption": "there's a bush on the roof, and it's happier than the monks were",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Giovanni_degli_Eremiti (the domes, the red plaster and the cloister)",
+            "Builder's estimates: how overgrown it was"
+          ]
+        },
+        {
+          "from": 1882,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "san-giovanni-degli-eremiti",
+            "phase": "now"
+          },
+          "caption": "the man who mended it found a little bit of red, so he painted all of it red. It might've been the only bit. Everybody loves it. There are oranges",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Giovanni_degli_Eremiti (the domes, the red plaster and the cloister)",
+            "https://whc.unesco.org/en/list/1487",
+            "Builder's estimates: the trees; the year is about right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matera-sassi",
+      "rank": 2443,
+      "group": "matera-sassi",
+      "name": "The Sassi of Matera",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.6642,
+        16.6118
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          86,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "matera-sassi",
+            "phase": "caves"
+          },
+          "caption": "people have been living in these holes since before there were pots. You just move in. If you have a baby you dig a bit more",
+          "top_m": 49.6,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Sassi_di_Matera (how long people have lived here, the moving out and the films)",
+            "Builder's estimates: the fronts and the church on top are drawn as they came to be later"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "matera-sassi",
+            "phase": "full"
+          },
+          "caption": "there's a family in there, and a mule, and a pig, and there's one plate. It's a big plate. The mattress crackles. It's warm, because of the mule",
+          "top_m": 49.6,
+          "sources": [
+            "https://www.italia.it/en/basilicata/matera/museums/casa-grotta-nei-sassi-di-matera (one plate, two stables, the mattress and the law of 1952)",
+            "https://www.wikiwand.com/en/articles/Sassi_di_Matera (how long people have lived here, the moving out and the films)",
+            "Builder's estimates: how many there were in each"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "matera-sassi",
+            "phase": "empty"
+          },
+          "caption": "the government came and looked, and went quite pale, and they've moved everybody up the hill, into flats. There was one old man who kept coming back down to sit outside his own front door",
+          "top_m": 49.6,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Sassi_di_Matera (how long people have lived here, the moving out and the films)",
+            "https://www.italia.it/en/basilicata/matera/museums/casa-grotta-nei-sassi-di-matera (one plate, two stables, the mattress and the law of 1952)",
+            "Builder's estimates: the old man"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "matera-sassi",
+            "phase": "now"
+          },
+          "caption": "it's hotels. You can sleep in the pig's bit, and it's got a bath in it, and it costs more than the house did",
+          "top_m": 49.6,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Sassi_di_Matera (how long people have lived here, the moving out and the films)",
+            "https://whc.unesco.org/en/list/670",
+            "Builder's estimates: the bath"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "castel-del-monte",
+      "rank": 2444,
+      "group": "castel-del-monte",
+      "name": "Castel del Monte",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.08475,
+        16.27112
+      ],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [
+          138,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1240,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "castel-del-monte",
+            "phase": "building"
+          },
+          "caption": "it's got eight sides. Every side's got a tower, and every tower's got eight sides. He's an emperor, and he likes sums",
+          "top_m": 20.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castel_Del_Monte_DOC (the measures, the prison, the marble, the price and the coin)",
+            "Builder's estimates: how far it had got"
+          ]
+        },
+        {
+          "from": 1249,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "castel-del-monte",
+            "phase": "falcon"
+          },
+          "caption": "it hasn't got a moat, or a kitchen, or anywhere to put a horse. Nobody knows what it's for. He wrote a book on birds, and it's really good, and he says he looked and the old books were wrong. He's not down as ever having come",
+          "top_m": 27.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castel_Del_Monte_DOC (the measures, the prison, the marble, the price and the coin)",
+            "Builder's estimates: the birds; whether he was ever here isn't known"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "castel-del-monte",
+            "phase": "sheep"
+          },
+          "caption": "somebody's had all the marble off the walls, and it's in another palace. There are sheep in it. They go round and round, because of the shape",
+          "top_m": 26.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castel_Del_Monte_DOC (the measures, the prison, the marble, the price and the coin)",
+            "Builder's estimates: the sheep going round"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "castel-del-monte",
+            "phase": "now"
+          },
+          "caption": "it cost twenty-five thousand lire. It's on the smallest money there is, the one-cent one, so you find it down the side of chairs",
+          "top_m": 26.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castel_Del_Monte_DOC (the measures, the prison, the marble, the price and the coin)",
+            "https://whc.unesco.org/en/list/398",
+            "Builder's estimates: the pines"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alberobello-trulli",
+      "rank": 2445,
+      "group": "alberobello-trulli",
+      "name": "The Trulli of Alberobello",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.78739,
+        17.23532
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          74,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1620,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "alberobello-trulli",
+            "phase": "first"
+          },
+          "caption": "it's just stones. There isn't any glue. It's one on another, going round, till there's only room for one more",
+          "top_m": 8.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trullo (how they are built, the tax story, the signs and the Sovrano)",
+            "https://whc.unesco.org/en/list/787",
+            "Builder's estimates: where the first ones stood"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alberobello-trulli",
+            "phase": "tax"
+          },
+          "caption": "somebody's shouted that the man's coming from Naples, to count the houses, because you've got to pay for a house. So they've taken them down. Now it's a field with a lot of stones in it, and people standing about, whistling",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trullo (how they are built, the tax story, the signs and the Sovrano)",
+            "Builder's estimates: it's a story people tell; nobody has proved it"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alberobello-trulli",
+            "phase": "now"
+          },
+          "caption": "they were let off, in the end, so they left them up. That one's got an upstairs. They've painted signs on the roofs, and some of them are holy, and some of them are from about 1930, and they won't say which",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trullo (how they are built, the tax story, the signs and the Sovrano)",
+            "https://whc.unesco.org/en/list/787",
+            "Builder's estimates: the signs drawn here"
+          ]
+        }
+      ]
     }
   ]
 }

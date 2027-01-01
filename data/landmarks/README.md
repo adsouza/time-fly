@@ -1789,6 +1789,11 @@ Val d'Orcia; The Teatro della Concordia, Umbria; The Sacred Mountain of Varallo;
 Tivoli; Vernazza; and The Mill of the Croda, Prosecco Hills. All twelve are in one module. The models are in
 [`world/chianti/`](../../crates/timefly_landmarks_frangistan/src/world/chianti/mod.rs).
 
+**Palaces, temples and caves of southern Italy (ranks 2438 to 2445)** is the ninety-second group: The Royal Palace of
+Caserta; Noto Cathedral; Amalfi Cathedral; The Temple of Hera, Paestum; St John of the Hermits, Palermo; The Sassi of
+Matera; Castel del Monte; and The Trulli of Alberobello. All eight are in one module. The models are in
+[`world/mezzo/`](../../crates/timefly_landmarks_frangistan/src/world/mezzo/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

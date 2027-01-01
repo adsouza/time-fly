@@ -40643,17 +40643,167 @@
         "fitted": 6,
         "wings": 30
       }
+    },
+    "model-caserta-palace": {
+      "first_pack": 5395,
+      "packs": 1,
+      "buildings": 13079,
+      "heights": {
+        "reported": 10342,
+        "floors": 124,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2811,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 276,
+        "conflicts": 74,
+        "fitted": 52,
+        "wings": 255
+      }
+    },
+    "model-noto-cathedral": {
+      "first_pack": 5396,
+      "packs": 1,
+      "buildings": 11847,
+      "heights": {
+        "reported": 4051,
+        "floors": 195,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7582,
+        "default": 34,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 6,
+        "fitted": 4,
+        "wings": 20
+      }
+    },
+    "model-amalfi-cathedral": {
+      "first_pack": 5397,
+      "packs": 1,
+      "buildings": 6125,
+      "heights": {
+        "reported": 2545,
+        "floors": 16,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3516,
+        "default": 50
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-paestum-hera": {
+      "first_pack": 5398,
+      "packs": 1,
+      "buildings": 9003,
+      "heights": {
+        "reported": 7777,
+        "floors": 9,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1226,
+        "default": 8,
+        "part_height": 272
+      },
+      "street_fits": {
+        "large": 171,
+        "conflicts": 11,
+        "fitted": 10,
+        "wings": 29
+      }
+    },
+    "model-san-giovanni-degli-eremiti": {
+      "first_pack": 5399,
+      "packs": 3,
+      "buildings": 43619,
+      "heights": {
+        "reported": 12383,
+        "floors": 1343,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 30130,
+        "default": 9,
+        "part_floors": 71,
+        "podium": 17
+      },
+      "street_fits": {
+        "large": 332,
+        "conflicts": 131,
+        "fitted": 63,
+        "wings": 339
+      }
+    },
+    "model-matera-sassi": {
+      "first_pack": 5402,
+      "packs": 1,
+      "buildings": 7451,
+      "heights": {
+        "reported": 2638,
+        "floors": 125,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4713,
+        "default": 17
+      },
+      "street_fits": {
+        "large": 58,
+        "conflicts": 22,
+        "fitted": 12,
+        "wings": 54
+      }
+    },
+    "model-castel-del-monte": {
+      "first_pack": 5403,
+      "packs": 1,
+      "buildings": 2746,
+      "heights": {
+        "reported": 938,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1796,
+        "default": 11,
+        "part_height": 31
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-alberobello-trulli": {
+      "first_pack": 5404,
+      "packs": 1,
+      "buildings": 7804,
+      "heights": {
+        "reported": 1039,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6736,
+        "default": 33
+      },
+      "street_fits": {
+        "large": 21,
+        "conflicts": 10,
+        "fitted": 1,
+        "wings": 6
+      }
     }
   },
-  "buildings": 66078301,
-  "records": 67180333,
-  "bytes": 581457308,
+  "buildings": 66179975,
+  "records": 67282929,
+  "bytes": 582385128,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 382809,
-    "conflicts": 134712,
-    "fitted": 102361,
-    "wings": 477605
+    "large": 383684,
+    "conflicts": 134968,
+    "fitted": 102504,
+    "wings": 478311
   }
 }

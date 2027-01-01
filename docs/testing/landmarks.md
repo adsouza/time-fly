@@ -1337,6 +1337,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2435 | The Villa d'Este, Tivoli, 41.96246, 12.79633 | From 1572: a villa over rows of fountains. From 1751: the fountains dry and the garden wild. From 2003: the fountains going. |
 | 2436 | Vernazza, 44.13464, 9.68222 | From 1318: a harbour village with a church and a round tower. From 1997: painted houses and boats. From 2011: mud to the first floor. From 2014: clean streets and bathers. |
 | 2437 | The Mill of the Croda, Prosecco Hills, 45.93792, 12.19172 | From 1630: a small mill on a rock under a waterfall. From 1953: the mill with a hole in its roof. From 1991: mended, with visitors. |
+| 2438 | The Royal Palace of Caserta, 41.07316, 14.32711 | From 1764: a huge palace half built. From 1847: a pink and grey palace with long ponds. From 1945: army lorries and tents in front. From 1997: the palace with visitors. |
+| 2439 | Noto Cathedral, 36.89163, 15.0709 | From 1776: a golden church with two towers on wide steps. From 1996: the dome and one side fallen in. From 2007: whole again. |
+| 2440 | Amalfi Cathedral, 40.63443, 14.60315 | From 1276: a striped church with a tiled tower. From 1861: its front fallen down. From 1891: a new striped front with gold in it. |
+| 2441 | The Temple of Hera, Paestum, 40.41991, 15.0054 | From 450 BCE: a painted temple with a roof. From 1100: columns in a marsh. From 1943: columns with army tents. From 1968: columns in grass. |
+| 2442 | St John of the Hermits, Palermo, 38.10948, 13.35472 | From 1148: a small church with red domes and a cloister. From 1700: the domes grey and broken. From 1882: red domes and a garden. |
+| 2443 | The Sassi of Matera, 40.6642, 16.6118 | From 900 CE: caves in a slope. From 1948: the slope full of cave houses and people. From 1960: empty and broken. From 2019: mended, with lights. |
+| 2444 | Castel del Monte, 41.08475, 16.27112 | From 1240: an eight-sided castle half built. From 1249: a pale castle with eight towers, and a man with a falcon. From 1800: weeds and sheep. From 1996: clean again. |
+| 2445 | The Trulli of Alberobello, 40.78739, 17.23532 | From 1620: a few round huts with stone cones. From 1750: some huts pulled down. From 1925: streets of white huts with grey cones. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
