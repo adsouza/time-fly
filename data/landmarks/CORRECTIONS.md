@@ -4072,6 +4072,38 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Each tree's place is a guess, and so are the year 50 for the resin trade and the place and year of the fence.
 
+### Iouik, Banc d'Arguin (rank 2315)
+
+* The shore's line is real in the large. The houses, the tents, the sandbanks and how many boats there are are guesses. Dolphins helped with the fishing sometimes, not every time.
+
+### The Turtles of Poilão, Bijagós (rank 2316)
+
+* The turtles come at night in the rains; here they are drawn at every hour. The island is sacred and its ceremonies are private, so nothing of them is shown. The counters' camp is a guess.
+
+### The Shekhertek Temple, Sundarbans (rank 2317)
+
+* The place and the height are real. The temple's look when new, the creek and the houses are guesses. The raised path is over a kilometre long and here it is forty metres. One source gives the 16th century, another the early 1600s.
+
+### Netidhopani, Sundarbans (rank 2318)
+
+* Only the ruin's place is known. The temple's whole shape is a guess, and so are the pond, the net and the tower's look. The washerwoman of the caption is from an old Bengali poem.
+
+### The Birds of Tiaozini, Yellow Sea (rank 2319)
+
+* At the first date the coast lay further inland, and this mud is younger than that. The pond is 48 hectares, much more than is drawn. The wall, the islands and the hut are guesses.
+
+### The Mud Sleds, Boseong (rank 2320)
+
+* The houses, the slip and the path are guesses. The year 1700 stands for a custom nobody dated; the first book to describe fishing on the mud is of about 1814.
+
+### Lake Ichkeul (rank 2321)
+
+* The mountain is 511 m high and is drawn as its lowest slope. The museum's shape is a guess. The salty years after the dams are told in the caption, not shown.
+
+### The Fadhloun Mosque, Djerba (rank 2322)
+
+* The place and the direction of the walls are the mapped ones. The rooms' places, the number of domes and the tower's exact shape are simplified.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
