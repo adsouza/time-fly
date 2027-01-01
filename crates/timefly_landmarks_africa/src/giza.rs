@@ -189,7 +189,14 @@ fn khufu(p: &Pyramid, interior: KhufuInterior, lod: Lod) -> Model {
     if !stepped {
         let b = m.part(CASING);
         if lod == Lod::Full {
-            ring_open_north(b, 0.0, height, Vec2::splat(half), Vec2::splat(top), &openings);
+            ring_open_north(
+                b,
+                0.0,
+                height,
+                Vec2::splat(half),
+                Vec2::splat(top),
+                &openings,
+            );
         } else {
             ring(b, 0.0, height, Vec2::splat(half), Vec2::splat(top));
         }
@@ -289,9 +296,53 @@ fn ring_open_north(
 
     let z_min = -s0.y.max(s1.y);
     let z_max = s0.y.max(s1.y);
+    let (ys, zs) = north_cut_grid(y0, y1, z_min, z_max, flat, &active);
+
+    let x_at = |t: f32| s0.x + (s1.x - s0.x) * t;
+    let z_half_at = |t: f32| s0.y + (s1.y - s0.y) * t;
+    let y_spans: Vec<(f32, f32, f32, f32)> = if flat {
+        vec![(y0, y1, 0.0, 1.0)]
+    } else {
+        ys.windows(2)
+            .map(|w| (w[0], w[1], (w[0] - y0) / (y1 - y0), (w[1] - y0) / (y1 - y0)))
+            .collect()
+    };
+    for (ya, yb, ta, tb) in y_spans {
+        let (xa, xb) = (x_at(ta), x_at(tb));
+        let (ha, hb) = (z_half_at(ta), z_half_at(tb));
+        let ym = 0.5 * (ya + yb);
+        for zw in zs.windows(2) {
+            let (za, zb) = (zw[0], zw[1]);
+            if cell_in_opening(ym, 0.5 * (za + zb), flat, &active) {
+                continue;
+            }
+            let (za0, zb0) = (za.clamp(-ha, ha), zb.clamp(-ha, ha));
+            let (za1, zb1) = (za.clamp(-hb, hb), zb.clamp(-hb, hb));
+            if (zb0 - za0).abs() < 1e-4 && (zb1 - za1).abs() < 1e-4 {
+                continue;
+            }
+            let p0 = Vec3::new(xa, ya, za0);
+            let p1 = Vec3::new(xa, ya, zb0);
+            let p2 = Vec3::new(xb, yb, zb1);
+            let p3 = Vec3::new(xb, yb, za1);
+            let out = if flat { Vec3::Y } else { Vec3::X };
+            face(b, &[p0, p1, p2, p3], out);
+        }
+    }
+}
+
+/// Sorted, deduplicated `(ys, zs)` grid lines splitting the north face around `active` openings.
+fn north_cut_grid(
+    y0: f32,
+    y1: f32,
+    z_min: f32,
+    z_max: f32,
+    flat: bool,
+    active: &[Opening],
+) -> (Vec<f32>, Vec<f32>) {
     let mut ys = vec![y0, y1];
     let mut zs = vec![z_min, z_max];
-    for &[oz0, oz1, oy0, oy1] in &active {
+    for &[oz0, oz1, oy0, oy1] in active {
         if !flat {
             if oy0 > y0 + 1e-3 && oy0 < y1 - 1e-3 {
                 ys.push(oy0);
@@ -311,46 +362,20 @@ fn ring_open_north(
     ys.dedup_by(|a, b| (*a - *b).abs() < 1e-4);
     zs.sort_by(f32::total_cmp);
     zs.dedup_by(|a, b| (*a - *b).abs() < 1e-4);
+    (ys, zs)
+}
 
-    let x_at = |t: f32| s0.x + (s1.x - s0.x) * t;
-    let z_half_at = |t: f32| s0.y + (s1.y - s0.y) * t;
-    let y_spans: Vec<(f32, f32, f32, f32)> = if flat {
-        vec![(y0, y1, 0.0, 1.0)]
-    } else {
-        ys.windows(2)
-            .map(|w| (w[0], w[1], (w[0] - y0) / (y1 - y0), (w[1] - y0) / (y1 - y0)))
-            .collect()
-    };
-    for (ya, yb, ta, tb) in y_spans {
-        let (xa, xb) = (x_at(ta), x_at(tb));
-        let (ha, hb) = (z_half_at(ta), z_half_at(tb));
-        let ym = 0.5 * (ya + yb);
-        for zw in zs.windows(2) {
-            let (za, zb) = (zw[0], zw[1]);
-            let zm = 0.5 * (za + zb);
-            let inside = active.iter().any(|&[oz0, oz1, oy0, oy1]| {
-                zm > oz0 && zm < oz1 && if flat {
-                    ym > oy0 && ym < oy1 - 1e-3
-                } else {
-                    ym > oy0 && ym < oy1
-                }
-            });
-            if inside {
-                continue;
+/// Whether the grid cell midpoint `(ym, zm)` lies inside any opening in `active`.
+fn cell_in_opening(ym: f32, zm: f32, flat: bool, active: &[Opening]) -> bool {
+    active.iter().any(|&[oz0, oz1, oy0, oy1]| {
+        zm > oz0
+            && zm < oz1
+            && if flat {
+                ym > oy0 && ym < oy1 - 1e-3
+            } else {
+                ym > oy0 && ym < oy1
             }
-            let (za0, zb0) = (za.clamp(-ha, ha), zb.clamp(-ha, ha));
-            let (za1, zb1) = (za.clamp(-hb, hb), zb.clamp(-hb, hb));
-            if (zb0 - za0).abs() < 1e-4 && (zb1 - za1).abs() < 1e-4 {
-                continue;
-            }
-            let p0 = Vec3::new(xa, ya, za0);
-            let p1 = Vec3::new(xa, ya, zb0);
-            let p2 = Vec3::new(xb, yb, zb1);
-            let p3 = Vec3::new(xb, yb, za1);
-            let out = if flat { Vec3::Y } else { Vec3::X };
-            face(b, &[p0, p1, p2, p3], out);
-        }
-    }
+    })
 }
 
 /// Hollow perimeter shell colliders below `y = 50 m` (split around north-face openings) and
@@ -366,7 +391,10 @@ fn khufu_shell_colliders(
         height,
     ];
     bands.retain(|&y| y <= height + 1e-3);
-    if bands.last().is_none_or(|&last| (last - height).abs() > 1e-2) {
+    if bands
+        .last()
+        .is_none_or(|&last| (last - height).abs() > 1e-2)
+    {
         bands.push(height);
     }
     const WALL_T: f32 = 4.0;
@@ -378,7 +406,10 @@ fn khufu_shell_colliders(
         }
         let outer = face_at(ym);
         if y0 >= 50.0 - 1e-3 {
-            m.collide(Vec3::new(0.0, ym, 0.0), Vec3::new(2.0 * outer, h, 2.0 * outer));
+            m.collide(
+                Vec3::new(0.0, ym, 0.0),
+                Vec3::new(2.0 * outer, h, 2.0 * outer),
+            );
             continue;
         }
         let inner = (outer - WALL_T).max(0.0);

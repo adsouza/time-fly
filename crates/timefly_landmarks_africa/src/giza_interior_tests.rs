@@ -209,10 +209,7 @@ fn interior_surfaces_are_closed_and_front_facing() {
         if has_mamun(era) {
             whole(
                 &m,
-                &[
-                    Vec3::new(70.2, 8.45, 3.0),
-                    Vec3::new(70.2, 8.45, Z_MAIN),
-                ],
+                &[Vec3::new(70.2, 8.45, 3.0), Vec3::new(70.2, 8.45, Z_MAIN)],
             );
         }
     }
@@ -228,6 +225,9 @@ fn exterior_keeps_sunlit_finish_and_interior_uses_matte() {
         let m = build_era(era, Lod::Full);
         let looks = m.looks();
         assert!(looks.iter().any(|(l, _)| l.finish == ext), "{era:?}");
-        assert!(looks.iter().any(|(l, _)| l.finish == Finish::Matte), "{era:?}");
+        assert!(
+            looks.iter().any(|(l, _)| l.finish == Finish::Matte),
+            "{era:?}"
+        );
     }
 }

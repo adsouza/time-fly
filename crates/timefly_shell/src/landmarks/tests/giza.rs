@@ -307,7 +307,12 @@ fn giza_terrain_look_cuts_both_subterranean_mouths() {
             .into_iter()
             .find(|p| p.entry.id == "giza-khufu")
             .unwrap();
-        for pair in [look.mouths[0], look.mouths[1], look.mouths[2], look.mouths[3]] {
+        for pair in [
+            look.mouths[0],
+            look.mouths[1],
+            look.mouths[2],
+            look.mouths[3],
+        ] {
             let d = DVec2::new(f64::from(pair.x), f64::from(pair.z)) - khufu.centre;
             assert!(
                 d.x.abs() < khufu.half.x && d.y.abs() < khufu.half.y,
