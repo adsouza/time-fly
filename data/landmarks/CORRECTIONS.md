@@ -3352,6 +3352,52 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for all the hop stores of the Prague Suburb and for the hop gardens round the town. The year 1890 and the stores' shapes are guesses, and the small hop garden isn't in the real place.
 
+### St Mary's, Kraków (rank 1782)
+
+* It stands for the whole old town and for Wawel Hill, which isn't modelled. The bell tower's first roof and the heights of the walls are guesses. The altar inside isn't modelled, and the fly can't go in.
+* The bugle call itself isn't played.
+
+### Royal Castle, Warsaw (rank 1783)
+
+* It stands for the whole old town. The colour, the heights of the wings and the north end are guesses. The heaps of 1944 and the piece of wall left standing are guesses too.
+* It is dated 1984, when it opened; the walls were up by 1974.
+
+### Old Town Hall, Toruń (rank 1784)
+
+* It stands for the whole old and new town and the ruined castle. The heights of the spire that burned in 1703 and of the first roof are guesses, and so are the gables' shapes.
+
+### Town Hall, Zamość (rank 1785)
+
+* It stands for the whole ideal town; the coloured houses beside it are the survey's. The first tower, the colour and the attic's curls are guesses.
+
+### Centennial Hall, Wrocław (rank 1786)
+
+* The steps' heights are guesses. The pergola, the fountain and the needle in front aren't modelled, and the fly can't go in.
+
+### Church of Peace, Świdnica (rank 1787)
+
+* It stands for the church at Jawor too. The side rooms are today's from the start, though some came later, and the bell tower of 1708 isn't modelled. The galleries inside aren't modelled, and the fly can't go in.
+
+### Kalwaria Zebrzydowska (rank 1788)
+
+* Only the church and the monastery are modelled, not the 42 chapels in the hills. The first church's size and the year 1720 are guesses. The hill is raised with the height map, and is lower than the real one.
+
+### Memorial at Birkenau (rank 1789)
+
+* Only the memorial of 1967 is modelled. The camp, its huts, its fences and the killing that was done there are deliberately not shown. The stones' number and heights and the places of the plates are guesses.
+
+### Silver Mine, Tarnowskie Góry (rank 1790)
+
+* The mine yard of 1788 is a guess, and the engine stood at another shaft nearby. The tunnels under the ground and the boats in them aren't modelled.
+
+### Flint Mines, Krzemionki (rank 1791)
+
+* The place is right within some 300 m. The pits' number and size, the roofs over them and the huts are guesses. The tunnels aren't modelled, and the visitors' hut among the trees is of today though it stands at every date from 1600 BCE.
+
+### Insurance Building, Gdynia (rank 1792)
+
+* It stands for the whole of the new town centre of the 1920s and 1930s. The heights, the flagpole and the number of windows are guesses.
+
 ### Puebla Cathedral (rank 1892)
 
 * The heights but the towers', the towers' floors and the tiles' colour are guesses. How much of the front stood in 1649 is one too. The statues on the fence of 1878 are plain figures, and their number is a guess. The inside isn't modelled.

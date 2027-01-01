@@ -37982,17 +37982,199 @@
         "fitted": 3,
         "wings": 18
       }
+    },
+    "model-torun": {
+      "first_pack": 5211,
+      "packs": 2,
+      "buildings": 23532,
+      "heights": {
+        "reported": 322,
+        "floors": 2765,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 20649,
+        "default": 39,
+        "podium": 18,
+        "part_height": 80,
+        "part_floors": 7
+      },
+      "street_fits": {
+        "large": 217,
+        "conflicts": 101,
+        "fitted": 77,
+        "wings": 348
+      }
+    },
+    "model-zamosc": {
+      "first_pack": 5213,
+      "packs": 2,
+      "buildings": 22327,
+      "heights": {
+        "reported": 3,
+        "floors": 3019,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 19319,
+        "default": 21,
+        "podium": 3,
+        "part_floors": 4,
+        "part_height": 13
+      },
+      "street_fits": {
+        "large": 50,
+        "conflicts": 16,
+        "fitted": 11,
+        "wings": 50
+      }
+    },
+    "model-wroclaw-east": {
+      "first_pack": 5215,
+      "packs": 3,
+      "buildings": 33107,
+      "heights": {
+        "reported": 13480,
+        "floors": 7200,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12443,
+        "default": 30,
+        "part_height": 872,
+        "podium": 157,
+        "part_floors": 479
+      },
+      "street_fits": {
+        "large": 298,
+        "conflicts": 137,
+        "fitted": 104,
+        "wings": 485
+      }
+    },
+    "model-swidnica": {
+      "first_pack": 5218,
+      "packs": 1,
+      "buildings": 12348,
+      "heights": {
+        "reported": 1,
+        "floors": 930,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11305,
+        "default": 141,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 82,
+        "conflicts": 12,
+        "fitted": 10,
+        "wings": 40
+      }
+    },
+    "model-kalwaria-zebrzydowska": {
+      "first_pack": 5219,
+      "packs": 1,
+      "buildings": 12269,
+      "heights": {
+        "reported": 0,
+        "floors": 791,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11384,
+        "default": 94,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 4
+      }
+    },
+    "model-birkenau": {
+      "first_pack": 5220,
+      "packs": 2,
+      "buildings": 17025,
+      "heights": {
+        "reported": 40,
+        "floors": 2132,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14756,
+        "default": 122,
+        "part_floors": 13,
+        "part_height": 5,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 33,
+        "conflicts": 9,
+        "fitted": 7,
+        "wings": 38
+      }
+    },
+    "model-tarnowskie-gory": {
+      "first_pack": 5222,
+      "packs": 2,
+      "buildings": 27319,
+      "heights": {
+        "reported": 11,
+        "floors": 3910,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23250,
+        "default": 207,
+        "podium": 1,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 74,
+        "conflicts": 19,
+        "fitted": 17,
+        "wings": 79
+      }
+    },
+    "model-krzemionki": {
+      "first_pack": 5224,
+      "packs": 1,
+      "buildings": 5862,
+      "heights": {
+        "reported": 0,
+        "floors": 689,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5067,
+        "default": 118
+      },
+      "street_fits": {
+        "large": 26,
+        "conflicts": 4,
+        "fitted": 4,
+        "wings": 16
+      }
+    },
+    "model-gdynia": {
+      "first_pack": 5225,
+      "packs": 2,
+      "buildings": 22238,
+      "heights": {
+        "reported": 485,
+        "floors": 5631,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16191,
+        "default": 17,
+        "part_floors": 45,
+        "podium": 14,
+        "part_height": 32
+      },
+      "street_fits": {
+        "large": 156,
+        "conflicts": 46,
+        "fitted": 35,
+        "wings": 146
+      }
     }
   },
-  "buildings": 64579804,
-  "records": 65656903,
-  "bytes": 568010124,
+  "buildings": 64755831,
+  "records": 65835223,
+  "bytes": 569572001,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 371273,
-    "conflicts": 130999,
-    "fitted": 99611,
-    "wings": 465245
+    "large": 372218,
+    "conflicts": 131346,
+    "fitted": 99878,
+    "wings": 466451
   }
 }

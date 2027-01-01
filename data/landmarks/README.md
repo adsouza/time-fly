@@ -1706,6 +1706,12 @@ Garden of Kroměříž, the village of Holašovice, Litomyšl Castle, the Villa 
 minaret of Lednice and a hop warehouse in Žatec. The models are in
 [`world/moravia/`](../../crates/timefly_landmarks_frangistan/src/world/moravia/mod.rs).
 
+**Poland's World Heritage towns (ranks 1782 to 1792)** is the seventy-eighth group: St Mary's in Kraków, the Royal
+Castle in Warsaw, the town halls of Toruń and Zamość, the Centennial Hall in Wrocław, the Church of Peace at Świdnica,
+Kalwaria Zebrzydowska, the memorial at Birkenau, the silver mine of Tarnowskie Góry, the flint mines of Krzemionki and
+the insurance building in Gdynia. The models are in
+[`world/vistula/`](../../crates/timefly_landmarks_frangistan/src/world/vistula/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

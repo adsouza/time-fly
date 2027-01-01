@@ -232148,6 +232148,992 @@
           ]
         }
       ]
+    },
+    {
+      "id": "krakow-st-mary",
+      "rank": 1782,
+      "group": "krakow-st-mary",
+      "name": "St Mary's, Kraków",
+      "category": "Religious buildings",
+      "anchor": [
+        50.06166,
+        19.93945
+      ],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [
+          106,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1478,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "krakow-st-mary",
+            "phase": "gothic"
+          },
+          "caption": "a man plays a trumpet up there and stops halfway through. I think somebody took his sandwich",
+          "top_m": 82.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mariacki_Church (built from 1290 to 1300; again from 1355 to 1365; the nave's vault from 1395 to 1397; the north tower raised in the first half of the 15th century; the crown of 1666)",
+            "https://mariacki.com/en/st-marys-basilica/st-marys-towers/ (the bugle tower 82 m, its spire of 1478 by Maciej Heringk with eight small ones; the bugle at 54 m; the bell tower 69 m, its cap of 1592)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the bell tower's first roof; the walls' heights"
+          ]
+        },
+        {
+          "from": 1666,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "krakow-st-mary",
+            "phase": "crown"
+          },
+          "caption": "the tall tower's got a gold crown on. The short one's sulking under its new hat",
+          "top_m": 82.2,
+          "sources": [
+            "https://mariacki.com/en/st-marys-basilica/st-marys-towers/ (the bugle tower 82 m, its spire of 1478 by Maciej Heringk with eight small ones; the bugle at 54 m; the bell tower 69 m, its cap of 1592)",
+            "https://en.wikipedia.org/wiki/Mariacki_Church (built from 1290 to 1300; again from 1355 to 1365; the nave's vault from 1395 to 1397; the north tower raised in the first half of the 15th century; the crown of 1666)",
+            "Builder's estimates: the crown's size"
+          ]
+        },
+        {
+          "from": 1753,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "krakow-st-mary",
+            "phase": "now"
+          },
+          "caption": "still playing every hour, and he still never finishes the tune. It's driving me mad",
+          "top_m": 82.2,
+          "sources": [
+            "https://mariacki.com/en/st-marys-basilica/st-marys-towers/ (the bugle tower 82 m, its spire of 1478 by Maciej Heringk with eight small ones; the bugle at 54 m; the bell tower 69 m, its cap of 1592)",
+            "https://en.wikipedia.org/wiki/Mariacki_Church (built from 1290 to 1300; again from 1355 to 1365; the nave's vault from 1395 to 1397; the north tower raised in the first half of the 15th century; the crown of 1666)",
+            "https://whc.unesco.org/en/list/29",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the porch; the heights of the nave and the choir"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warsaw-royal-castle",
+      "rank": 1783,
+      "group": "warsaw-royal-castle",
+      "name": "Royal Castle, Warsaw",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        52.24789,
+        21.01479
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          118,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1619,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "warsaw-royal-castle",
+            "phase": "king"
+          },
+          "caption": "the king's moved here from Kraków. He's brought his own clock, and it's got its own tower",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Castle,_Warsaw (five wings from 1598 to 1619; the main front 90 m long; the clock tower 60 m with a spire of 13 m; the river front from 1740 to 1747; shelled on 17 September 1939; blown up in 1944; built again from 1971 to 1984)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wings' heights; the colour; the north end"
+          ]
+        },
+        {
+          "from": 1747,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "warsaw-royal-castle",
+            "phase": "river"
+          },
+          "caption": "they've given it a fancy side for the boats to look at",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Castle,_Warsaw (five wings from 1598 to 1619; the main front 90 m long; the clock tower 60 m with a spire of 13 m; the river front from 1740 to 1747; shelled on 17 September 1939; blown up in 1944; built again from 1971 to 1984)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the river front's gables; the colour"
+          ]
+        },
+        {
+          "from": 1944,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "warsaw-royal-castle",
+            "phase": "rubble"
+          },
+          "caption": "they blew it up on purpose. People are hiding the pieces, so it can come back",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Castle,_Warsaw (five wings from 1598 to 1619; the main front 90 m long; the clock tower 60 m with a spire of 13 m; the river front from 1740 to 1747; shelled on 17 September 1939; blown up in 1944; built again from 1971 to 1984)",
+            "Builder's estimates: the heaps; which piece of wall was left"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "warsaw-royal-castle",
+            "phase": "now"
+          },
+          "caption": "it came back! Every brick they saved went where it was before. The clock's ticking again",
+          "top_m": 60.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Castle,_Warsaw (five wings from 1598 to 1619; the main front 90 m long; the clock tower 60 m with a spire of 13 m; the river front from 1740 to 1747; shelled on 17 September 1939; blown up in 1944; built again from 1971 to 1984)",
+            "https://whc.unesco.org/en/list/30",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wings' heights; the colour; the gables"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "torun-town-hall",
+      "rank": 1784,
+      "group": "torun-town-hall",
+      "name": "Old Town Hall, Toruń",
+      "category": "government & civic",
+      "anchor": [
+        53.01052,
+        18.60437
+      ],
+      "yaw_deg": 159,
+      "footprint": {
+        "rect": [
+          66,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1399,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "torun-town-hall",
+            "phase": "gothic"
+          },
+          "caption": "it's a market, a court and a prison in one. Handy, if you steal a cake",
+          "top_m": 46.0,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/poland/torun-old-town-hall/ (about 44 by 52 m; the tower of 1274, raised in 1385, 7.7 m square; four wings from 1391 to 1399; a third floor, turrets and gables from 1602 to 1605; the fire of 1703; roofed again from 1722)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's roof and height; the windows' number"
+          ]
+        },
+        {
+          "from": 1605,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "torun-town-hall",
+            "phase": "spire"
+          },
+          "caption": "one more floor, pointy corners and a spire you can see from the river",
+          "top_m": 66.8,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/poland/torun-old-town-hall/ (about 44 by 52 m; the tower of 1274, raised in 1385, 7.7 m square; four wings from 1391 to 1399; a third floor, turrets and gables from 1602 to 1605; the fire of 1703; roofed again from 1722)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the spire's height and shape; the gables' shape"
+          ]
+        },
+        {
+          "from": 1737,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "torun-town-hall",
+            "phase": "now"
+          },
+          "caption": "a war burnt the spire off and it never grew back. It smells of gingerbread down here",
+          "top_m": 43.4,
+          "sources": [
+            "https://medievalheritage.eu/en/main-page/heritage/poland/torun-old-town-hall/ (about 44 by 52 m; the tower of 1274, raised in 1385, 7.7 m square; four wings from 1391 to 1399; a third floor, turrets and gables from 1602 to 1605; the fire of 1703; roofed again from 1722)",
+            "https://whc.unesco.org/en/list/835",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the gables' shape; the turrets' height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zamosc-town-hall",
+      "rank": 1785,
+      "group": "zamosc-town-hall",
+      "name": "Town Hall, Zamość",
+      "category": "government & civic",
+      "anchor": [
+        50.717591,
+        23.252548
+      ],
+      "yaw_deg": 104.5,
+      "footprint": {
+        "rect": [
+          46,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1591,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zamosc-town-hall",
+            "phase": "first"
+          },
+          "caption": "one man's building a whole town at once. The town hall can't be too big. His palace is over there",
+          "top_m": 29.0,
+          "sources": [
+            "https://zabytek.pl/en/obiekty/zamosc-ratusz (Bernardo Morando's hall of 1591; raised with an attic from 1636 to 1651; the tower 52 m; the stairs of 1767 to 1770 on five arches)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first tower's height and roof; the colour"
+          ]
+        },
+        {
+          "from": 1651,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zamosc-town-hall",
+            "phase": "attic"
+          },
+          "caption": "it's got taller and it's wearing a crown. The palace must be furious",
+          "top_m": 52.2,
+          "sources": [
+            "https://zabytek.pl/en/obiekty/zamosc-ratusz (Bernardo Morando's hall of 1591; raised with an attic from 1636 to 1651; the tower 52 m; the stairs of 1767 to 1770 on five arches)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the attic's curls; the balcony"
+          ]
+        },
+        {
+          "from": 1770,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zamosc-town-hall",
+            "phase": "now"
+          },
+          "caption": "stairs like a big stone moustache! You can go up one side and down the other",
+          "top_m": 52.2,
+          "sources": [
+            "https://zabytek.pl/en/obiekty/zamosc-ratusz (Bernardo Morando's hall of 1591; raised with an attic from 1636 to 1651; the tower 52 m; the stairs of 1767 to 1770 on five arches)",
+            "https://whc.unesco.org/en/list/564",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the colour; the stairs' height; the attic's curls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wroclaw-centennial-hall",
+      "rank": 1786,
+      "group": "wroclaw-centennial-hall",
+      "name": "Centennial Hall, Wrocław",
+      "category": "Engineering",
+      "anchor": [
+        51.10688,
+        17.07731
+      ],
+      "yaw_deg": 118.5,
+      "footprint": {
+        "rect": [
+          166,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wroclaw-centennial-hall",
+            "phase": "now"
+          },
+          "caption": "the builders wouldn't take the props away. They thought it'd fall on them! It's still up",
+          "top_m": 42.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Centennial_Hall_(Wroc%C5%82aw) (Max Berg; built from 1911 to 1913; the dome 69 m across inside; 42 m high)",
+            "https://whc.unesco.org/en/list/1165",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the steps' heights and sizes; the ends of the four halls; and the story, which people like to tell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "swidnica-church-of-peace",
+      "rank": 1787,
+      "group": "swidnica-church-of-peace",
+      "name": "Church of Peace, Świdnica",
+      "category": "Religious buildings",
+      "anchor": [
+        50.8465,
+        16.49168
+      ],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [
+          74,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1657,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "swidnica-church-of-peace",
+            "phase": "now"
+          },
+          "caption": "they were only allowed wood, mud and straw, and one year. So they made it for 7,500 people",
+          "top_m": 29.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Holy_Trinity_Church_of_Peace_in_%C5%9Awidnica (by Albrecht von Saebisch and Andreas Kaemper; begun in August 1656, first used in June 1657; 44 by 30.5 m; 7,500 people)",
+            "https://en.wikipedia.org/wiki/Churches_of_Peace",
+            "https://whc.unesco.org/en/list/1054",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the side rooms, some of which came later; the windows; the bell tower of 1708 isn't here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kalwaria-zebrzydowska",
+      "rank": 1788,
+      "group": "kalwaria-zebrzydowska",
+      "name": "Kalwaria Zebrzydowska",
+      "category": "Religious buildings",
+      "anchor": [
+        49.86009,
+        19.67182
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          154,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true,
+        "height_m": 386
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -220,
+            -160,
+            458.9,
+            270
+          ],
+          [
+            60,
+            0,
+            386.0,
+            350
+          ],
+          [
+            -180,
+            -320,
+            444.8,
+            150
+          ],
+          [
+            40,
+            -300,
+            387.3,
+            150
+          ],
+          [
+            -60,
+            -120,
+            419.4,
+            80
+          ],
+          [
+            340,
+            80,
+            367.8,
+            200
+          ],
+          [
+            -300,
+            -260,
+            450.1,
+            110
+          ],
+          [
+            -80,
+            20,
+            393.3,
+            110
+          ],
+          [
+            320,
+            -100,
+            369.5,
+            110
+          ],
+          [
+            220,
+            100,
+            382.9,
+            110
+          ],
+          [
+            160,
+            -360,
+            374.1,
+            110
+          ],
+          [
+            -60,
+            -380,
+            386.7,
+            110
+          ],
+          [
+            -200,
+            -260,
+            456.0,
+            80
+          ],
+          [
+            220,
+            220,
+            363.8,
+            80
+          ],
+          [
+            -300,
+            -360,
+            405.7,
+            80
+          ],
+          [
+            60,
+            260,
+            368.2,
+            80
+          ],
+          [
+            0,
+            -140,
+            395.9,
+            60
+          ],
+          [
+            -40,
+            260,
+            365.5,
+            80
+          ],
+          [
+            -80,
+            -60,
+            409.3,
+            45
+          ],
+          [
+            -220,
+            60,
+            386.7,
+            60
+          ],
+          [
+            80,
+            60,
+            391.0,
+            60
+          ],
+          [
+            -20,
+            -80,
+            398.3,
+            45
+          ],
+          [
+            -100,
+            -120,
+            427.8,
+            45
+          ],
+          [
+            260,
+            -80,
+            376.4,
+            60
+          ],
+          [
+            -380,
+            -320,
+            394.2,
+            45
+          ],
+          [
+            -220,
+            180,
+            364.4,
+            60
+          ],
+          [
+            -80,
+            -260,
+            414.5,
+            45
+          ],
+          [
+            -160,
+            -460,
+            379.2,
+            60
+          ],
+          [
+            -260,
+            100,
+            367.5,
+            60
+          ],
+          [
+            160,
+            180,
+            372.1,
+            80
+          ],
+          [
+            120,
+            120,
+            381.2,
+            45
+          ],
+          [
+            300,
+            220,
+            357.0,
+            45
+          ],
+          [
+            -400,
+            -260,
+            396.1,
+            60
+          ],
+          [
+            320,
+            -60,
+            375.1,
+            45
+          ],
+          [
+            -260,
+            -420,
+            385.9,
+            60
+          ],
+          [
+            -240,
+            -220,
+            460.1,
+            45
+          ],
+          [
+            -180,
+            60,
+            381.6,
+            45
+          ],
+          [
+            40,
+            340,
+            352.3,
+            45
+          ],
+          [
+            260,
+            -320,
+            361.7,
+            80
+          ],
+          [
+            -200,
+            120,
+            367.2,
+            45
+          ],
+          [
+            -160,
+            240,
+            360.0,
+            45
+          ],
+          [
+            -40,
+            -260,
+            395.3,
+            45
+          ],
+          [
+            220,
+            -100,
+            378.0,
+            45
+          ],
+          [
+            -120,
+            -240,
+            435.7,
+            45
+          ],
+          [
+            -80,
+            -360,
+            397.8,
+            45
+          ],
+          [
+            200,
+            280,
+            353.9,
+            45
+          ],
+          [
+            -440,
+            80,
+            369.0,
+            110
+          ],
+          [
+            -200,
+            -440,
+            386.1,
+            45
+          ],
+          [
+            240,
+            -140,
+            370.3,
+            45
+          ],
+          [
+            0,
+            80,
+            386.1,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (GLO-30 moved to sit on the game's own ground; knobs fitted with matching pursuit)"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kalwaria-zebrzydowska",
+            "phase": "first"
+          },
+          "caption": "a church on a hill, and little chapels all over the woods. You need good shoes, or wings",
+          "top_m": 28.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kalwaria_Zebrzydowska_park (the church from 1603 to 1609 by Giovanni Maria Bernardoni and Paul Baudarth; 42 chapels)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first church's size; the cloister's corners"
+          ]
+        },
+        {
+          "from": 1720,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kalwaria-zebrzydowska",
+            "phase": "now"
+          },
+          "caption": "it's got two towers now, and a yard for everybody to sit down in. They've walked for days",
+          "top_m": 43.3,
+          "sources": [
+            "https://zabytek.pl/en/obiekty/kalwaria-zebrzydowska-kalwaria-krajobrazowy-zespol-manierystyczn (the church made bigger round the end of the 17th century, with a front with two towers; the monastery like a small fort)",
+            "https://en.wikipedia.org/wiki/Kalwaria_Zebrzydowska_park (the church from 1603 to 1609 by Giovanni Maria Bernardoni and Paul Baudarth; 42 chapels)",
+            "https://whc.unesco.org/en/list/905",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the towers' height; the yard's arches; the cloister, which is simpler"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "birkenau-memorial",
+      "rank": 1789,
+      "group": "birkenau-memorial",
+      "name": "Memorial at Birkenau",
+      "category": "monuments & public art",
+      "anchor": [
+        50.03473,
+        19.1693
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          60,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1967,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "birkenau-memorial",
+            "phase": "now"
+          },
+          "caption": "over a million people were murdered here, most of them because they were Jewish. People come to remember them",
+          "top_m": 7.8,
+          "sources": [
+            "https://mdwiki.org/wiki/International_Monument_to_the_Victims_of_Fascism (unveiled on 16 April 1967)",
+            "https://whc.unesco.org/en/list/31",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the stones' number and heights; the plates' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tarnowskie-gory-silver-mine",
+      "rank": 1790,
+      "group": "tarnowskie-gory-silver-mine",
+      "name": "Silver Mine, Tarnowskie Góry",
+      "category": "Engineering",
+      "anchor": [
+        50.42544,
+        18.84969
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1788,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tarnowskie-gory-silver-mine",
+            "phase": "works"
+          },
+          "caption": "a machine that drinks! It pulls up water all day and all night, and it breathes smoke",
+          "top_m": 32.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Historic_Silver_Mine_in_Tarnowskie_G%C3%B3ry (the engine at work from 19 January 1788; open to visitors from 5 September 1976)",
+            "Builder's estimates: the whole mine yard; the engine house's size; the engine stood at another shaft nearby"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tarnowskie-gory-silver-mine",
+            "phase": "now"
+          },
+          "caption": "you go down in a lift and then you get in a boat. Under the ground! I'd rather have the little train",
+          "top_m": 23.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Historic_Silver_Mine_in_Tarnowskie_G%C3%B3ry (the engine at work from 19 January 1788; open to visitors from 5 September 1976)",
+            "https://zabytek.pl/en/obiekty/tarnowskie-gory-tarnowskie-gory-podziemia-zabytkowej-kopalni-rud",
+            "https://whc.unesco.org/en/list/1539",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the steel frame; the engines; the train's track"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "krzemionki-flint-mines",
+      "rank": 1791,
+      "group": "krzemionki-flint-mines",
+      "name": "Flint Mines, Krzemionki",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        50.9712,
+        21.4945
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          82,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "krzemionki-flint-mines",
+            "phase": "work"
+          },
+          "caption": "they crawl down there with an antler and a lamp, and come back with stripy stones",
+          "top_m": 4.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Krzemionki (dug from about 3900 to 1600 BCE; more than 4,000 shafts about 9 m deep; axes carried up to 660 km)",
+            "https://whc.unesco.org/en/list/1599",
+            "Builder's estimates: the place, within some 300 m; the pits' number and size; the roofs and huts"
+          ]
+        },
+        {
+          "from": -1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "krzemionki-flint-mines",
+            "phase": "now"
+          },
+          "caption": "4,000 dents in a wood. Don't fall in. Everybody wants bronze now",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Krzemionki (dug from about 3900 to 1600 BCE; more than 4,000 shafts about 9 m deep; axes carried up to 660 km)",
+            "https://whc.unesco.org/en/list/1599",
+            "Builder's estimates: the place; the trees; the visitors' hut, which is of today"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gdynia-zus-building",
+      "rank": 1792,
+      "group": "gdynia-zus-building",
+      "name": "Insurance Building, Gdynia",
+      "category": "government & civic",
+      "anchor": [
+        54.519845,
+        18.534957
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          72,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gdynia-zus-building",
+            "phase": "now"
+          },
+          "caption": "ten years ago this was a beach with some goats. Now it's got a building like a ship",
+          "top_m": 37.0,
+          "sources": [
+            "https://zabytek.pl/en/obiekty/gdynia-zaklad-ubezpieczen-pracownikow-umyslowych-obecnie-urzad (by Roman Piotrowski; built in 1935 and 1936; five floors and seven; black granite below and pale stone above; two round ends)",
+            "https://whc.unesco.org/en/list/1715",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the flagpole; the windows' number"
+          ]
+        }
+      ]
     }
   ]
 }
