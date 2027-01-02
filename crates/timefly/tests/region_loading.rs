@@ -2274,6 +2274,9 @@ mod early {
         fn write(&mut self, slot: usize, bytes: &[u8]) -> bool {
             self.0.borrow_mut().write(slot, bytes)
         }
+        fn write_at(&mut self, slot: usize, offset: usize, bytes: &[u8]) -> bool {
+            self.0.borrow_mut().write_at(slot, offset, bytes)
+        }
         fn read(&mut self, slot: usize, len: usize) -> Option<Vec<u8>> {
             self.0.borrow_mut().read(slot, len)
         }

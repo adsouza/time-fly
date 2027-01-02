@@ -644,6 +644,7 @@ fn load_plant_assets(
         boulder_stand_in: stand_in.clone(),
         boulder_bound: stand_in,
     });
+    crate::scene::log_region_asset_load("plant_assets", start.elapsed().as_secs_f64() * 1e3);
 }
 
 /// A tile being placed.

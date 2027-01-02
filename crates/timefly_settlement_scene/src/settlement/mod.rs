@@ -228,39 +228,51 @@ impl Plugin for SettlementPlugin {
 /// tile placed does not pay for them: a frame's worth on the web, where placement runs on the
 /// main thread for [`tiles::WEB_SETTLEMENT_BUDGET_MS`] a frame.
 pub fn warm_settlement_tables() {
-    TABLES.into_iter().for_each(|warm| warm());
+    TABLES.into_iter().for_each(|(_, warm)| warm());
 }
 
 /// What [`warm_settlement_tables`] works out, a part at a time.
-const TABLES: [fn(); 4] = [
-    || {
+const TABLES: [(&str, fn()); 4] = [
+    ("settlement_table_kits", || {
         kits::shipped_kits();
-    },
-    || {
+    }),
+    ("settlement_table_sites", || {
         timefly_core::settlement::shipped_sites();
-    },
-    || {
+    }),
+    ("settlement_table_regions", || {
         timefly_core::culture::regions::Regions::shipped();
-    },
-    || {
+    }),
+    ("settlement_table_profiles", || {
         timefly_core::settlement::coverage::shipped_profiles();
-    },
+    }),
 ];
 
-/// At once, natively. On the web not before the globe is up: the tables are for the first region,
-/// and the page shouldn't wait for them. Some of them may still be on their way too.
+fn should_warm_tables(on_web: bool, worker_active: bool, on_globe: bool, packed_in: bool) -> bool {
+    !on_web || (!worker_active && on_globe && packed_in)
+}
+
+/// At once, natively. On the web not before the globe is up, and skipped while the region worker
+/// is active (it parses the settlement tables itself).
 fn may_warm_tables(status: Option<Res<crate::scene::GlobeRenderStatus>>) -> bool {
     use crate::scene::GlobeRenderStatus::Interactive;
     let on_globe = status.is_some_and(|status| matches!(*status, Interactive { .. }));
-    cfg!(not(target_arch = "wasm32")) || (on_globe && timefly_core::packed::all_in())
+    let worker_active = cfg!(target_arch = "wasm32") && crate::region::worker::active();
+    should_warm_tables(
+        cfg!(target_arch = "wasm32"),
+        worker_active,
+        on_globe,
+        timefly_core::packed::all_in(),
+    )
 }
 
 /// [`warm_settlement_tables`] once: natively on a thread of its own, on the web (no threads) a part
 /// a frame.
 fn warm_settlement_tables_later(mut done: Local<usize>) {
     if cfg!(target_arch = "wasm32") {
-        if let Some(warm) = TABLES.get(*done) {
+        if let Some((name, warm)) = TABLES.get(*done) {
+            let timer = crate::scene::AssetLoadTimer::start();
             warm();
+            timer.finish(name);
         }
         *done += 1;
     } else if *done == 0 {
@@ -329,4 +341,18 @@ fn add_settlement_systems(app: &mut App) {
                 .after(SettlementTileSystems)
                 .before(PlantTileSystems),
         );
+}
+
+#[cfg(test)]
+mod warm_tests {
+    use super::should_warm_tables;
+
+    #[test]
+    fn skips_main_thread_warming_on_web_when_worker_is_active() {
+        assert!(should_warm_tables(false, true, false, false));
+        assert!(!should_warm_tables(true, true, true, true));
+        assert!(!should_warm_tables(true, false, false, true));
+        assert!(!should_warm_tables(true, false, true, false));
+        assert!(should_warm_tables(true, false, true, true));
+    }
 }

@@ -443,27 +443,39 @@ impl Engine {
         }]
     }
 
-    /// A finished region: kept, sent, or both.
+    /// A finished region: kept, sent, or both. Kept-only neighbours stream directly to disk
+    /// so the worker never allocates a full serialized copy alongside `run`.
     fn deliver(&mut self, id: u32, to: Delivery, run: Box<RegionRun>, ms: f64) -> Vec<Vec<u8>> {
+        if !to.send {
+            let kept = to.keep
+                && self.shelf.put_stream(id, |write_at| {
+                    FromWorker::write_done_stream(id, &run, ms, write_at)
+                });
+            drop(run);
+            return vec![if kept {
+                FromWorker::Kept { id, ms }.to_bytes()
+            } else {
+                FromWorker::Failed {
+                    id,
+                    error: "no room to keep it on disk".to_owned(),
+                }
+                .to_bytes()
+            }];
+        }
         let done = FromWorker::Done { id, run, ms };
         let bytes = done.to_bytes();
         // Release the rest of `RegionRun` before writing to disk or queuing replies so peak
         // memory does not hold the full unpacked run alongside its serialized bytes.
-        let grid = match (to.send, done) {
-            (true, FromWorker::Done { run, .. }) => Some(run.grid),
-            _ => None,
+        let grid = match done {
+            FromWorker::Done { run, .. } => run.grid,
+            _ => unreachable!(),
         };
         let mut replies = Vec::new();
         if to.keep && self.shelf.put(id, &bytes) {
             replies.push(FromWorker::Kept { id, ms }.to_bytes());
-        } else if !to.send {
-            let error = "no room to keep it on disk".to_owned();
-            replies.push(FromWorker::Failed { id, error }.to_bytes());
         }
-        if let Some(grid) = grid {
-            replies.push(bytes);
-            self.settlements.keep(id, grid);
-        }
+        replies.push(bytes);
+        self.settlements.keep(id, grid);
         replies
     }
 
@@ -1151,5 +1163,45 @@ mod tests {
                 prop_assert_eq!(replied, expected);
             }
         }
+    }
+
+    #[test]
+    fn kept_only_deliver_streams_and_reads_back() {
+        let mut engine = Engine::new();
+        let _ = engine.open_shelf(Box::new(MemoryDisk::new(2)));
+        let run = RegionRun {
+            grid: timefly_core::region::grid_codec::fixtures::grid(),
+            times: timefly_worldgen::run::PrepTimes::default(),
+            boulder_warning: Some("cap".into()),
+            city_footprints_year: Some(1991),
+            prep_ms: 12.0,
+        };
+        let expected = FromWorker::Done {
+            id: 7,
+            run: Box::new(RegionRun {
+                grid: run.grid.clone(),
+                times: run.times,
+                boulder_warning: run.boulder_warning.clone(),
+                city_footprints_year: run.city_footprints_year,
+                prep_ms: run.prep_ms,
+            }),
+            ms: 34.0,
+        }
+        .to_bytes();
+        let replies = engine.deliver(
+            7,
+            Delivery {
+                send: false,
+                keep: true,
+            },
+            Box::new(run),
+            34.0,
+        );
+        assert_eq!(replies.len(), 1);
+        assert!(matches!(
+            FromWorker::from_bytes(&replies[0]).unwrap(),
+            FromWorker::Kept { id: 7, .. }
+        ));
+        assert_eq!(engine.shelf.get(7), Some(expected));
     }
 }

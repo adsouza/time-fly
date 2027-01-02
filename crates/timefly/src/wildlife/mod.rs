@@ -153,14 +153,24 @@ pub(super) struct Pose {
     roams: Option<(Entity, usize)>,
 }
 
-#[derive(Resource)]
-pub(super) struct Models {
-    parts: Vec<Vec<Part>>,
-    land_marks: Vec<marks::Look>,
+pub(super) const MODEL_COUNT: usize = carcass::BASE + carcass::Kill::ALL.len();
+
+#[derive(bevy::ecs::system::SystemParam)]
+pub(super) struct ModelAssets<'w> {
+    meshes: ResMut<'w, Assets<Mesh>>,
+    materials: ResMut<'w, Assets<coat::CoatMaterial>>,
+    binds: Option<ResMut<'w, Assets<SkinnedMeshInverseBindposes>>>,
 }
 
-struct Part {
+#[derive(Resource)]
+pub(super) struct Models {
+    parts: Vec<Option<Vec<Part>>>,
+    land_marks: Vec<Option<marks::Look>>,
+}
+
+pub(super) struct Part {
     body: Body,
+    bounds: Option<(Vec3, Vec3)>,
     mesh: Handle<Mesh>,
     paint: Handle<coat::CoatMaterial>,
     motion: Motion,
@@ -169,6 +179,48 @@ struct Part {
     /// Where the joints lie that a snake's body bends at ([`Motion::Spine`]).
     binds: Option<Handle<SkinnedMeshInverseBindposes>>,
 }
+
+impl Models {
+    pub(super) fn empty() -> Self {
+        Self {
+            parts: (0..MODEL_COUNT).map(|_| None).collect(),
+            land_marks: vec![None; MODEL_COUNT],
+        }
+    }
+
+    pub(super) fn ensure(&mut self, kind: usize, assets: &mut ModelAssets) -> &[Part] {
+        if self.parts[kind].is_none() {
+            let (parts, colour) = build_kind(self, kind, assets);
+            let (parts, look) = finalize_parts(kind, parts, colour);
+            self.parts[kind] = Some(parts);
+            self.land_marks[kind] = Some(look);
+        }
+        self.parts[kind].as_deref().expect("model just built")
+    }
+
+    pub(super) fn land_mark(&self, kind: usize) -> Option<marks::Look> {
+        self.land_marks.get(kind).copied().flatten()
+    }
+
+    #[cfg(test)]
+    pub(super) fn parts(&self, kind: usize) -> &[Part] {
+        self.parts[kind].as_deref().expect("model ensured")
+    }
+
+    #[cfg(test)]
+    pub(super) fn loaded_count(&self) -> usize {
+        self.parts.iter().filter(|p| p.is_some()).count()
+    }
+
+    #[cfg(test)]
+    pub(super) fn with_land_marks(land_marks: Vec<marks::Look>) -> Self {
+        Self {
+            parts: Vec::new(),
+            land_marks: land_marks.into_iter().map(Some).collect(),
+        }
+    }
+}
+
 /// Every land model by name with its parts' meshes and coat materials, at rest (the
 /// `animal_sheet` example). An ape also shows as `<name>_feeding`: the hand at its mouth and
 /// the jaw open on the leaves.
@@ -202,32 +254,46 @@ pub fn sheet() -> Vec<(String, Vec<(Mesh, coat::CoatMaterial)>)> {
         .collect()
 }
 
-/// The parts of `model`, whose main colour joins the `colours`. The coat's gradients follow
-/// `height`, by default the whole model's own (0: the groves, which take none).
+fn mesh_bounds(mesh: &Mesh) -> Option<(Vec3, Vec3)> {
+    let pts = mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3()?;
+    pts.iter().copied().fold(None, |acc, v| {
+        let p = Vec3::from(v);
+        Some(match acc {
+            Some((lo, hi)) => (lo.min(p), hi.max(p)),
+            None => (p, p),
+        })
+    })
+}
+
+/// The parts of `model` and its main colour. The coat's gradients follow `height`, by default the
+/// whole model's own (0: the groves, which take none).
 fn build_parts(
     model: Model,
     height: Option<f32>,
-    colours: &mut Vec<Color>,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<coat::CoatMaterial>,
     mut binds: Option<&mut Assets<SkinnedMeshInverseBindposes>>,
-) -> Vec<Part> {
-    colours.push(main_colour(&model).unwrap_or(Color::WHITE));
+) -> (Vec<Part>, Color) {
+    let colour = main_colour(&model).unwrap_or(Color::WHITE);
     let height = height.unwrap_or_else(|| model_height(&model));
-    model
+    let parts = model
         .into_iter()
         .map(|(Painted(mesh, colour, coat), motion)| {
             let snake = match motion {
                 Motion::Spine(snake) => Some(snake),
                 _ => None,
             };
+            let body = animal_body(&mesh);
+            let mesh = match snake {
+                Some(snake) => snake.rig(mesh),
+                None => mesh,
+            };
+            let bounds = mesh_bounds(&mesh);
             Part {
                 size: Size::Body(0.),
-                body: animal_body(&mesh),
-                mesh: meshes.add(match snake {
-                    Some(snake) => snake.rig(mesh),
-                    None => mesh,
-                }),
+                body,
+                bounds,
+                mesh: meshes.add(mesh),
                 paint: materials.add(coat::material(colour, coat, height)),
                 motion,
                 // The headless tests draw nothing and do without.
@@ -236,168 +302,179 @@ fn build_parts(
                     .map(|(snake, binds)| binds.add(snake.inverse_binds())),
             }
         })
-        .collect()
+        .collect();
+    (parts, colour)
+}
+
+fn build_kind(models: &mut Models, kind: usize, assets: &mut ModelAssets) -> (Vec<Part>, Color) {
+    if kind == drinking::BASE {
+        let elephant = modern::BASE + modern::Animal::Elephant as usize;
+        models.ensure(elephant, assets);
+        let standing = models.parts[elephant].as_deref().expect("elephant built");
+        return build_drinking_elephant(standing, assets);
+    }
+    if (horses::OTHER_COATS..on_foot::BASE).contains(&kind) {
+        models.ensure(horses::HORSE, assets);
+        let shape = models.parts[horses::HORSE].as_deref().expect("horse built");
+        return build_horse_coat(kind - horses::OTHER_COATS + 1, shape, &mut assets.materials);
+    }
+    let (model, height, with_binds) = kind_model(kind);
+    let binds = with_binds.then_some(assets.binds.as_deref_mut()).flatten();
+    build_parts(
+        model,
+        height,
+        &mut assets.meshes,
+        &mut assets.materials,
+        binds,
+    )
+}
+
+fn kind_model(kind: usize) -> (Model, Option<f32>, bool) {
+    match kind {
+        BROWSER => (browser(), None, true),
+        SLEEPER => (sleeper(), None, true),
+        BONES => (vec![(bones(), Motion::Still)], None, true),
+        HORNED => (grazers::horned(), None, true),
+        PLATED => (grazers::plated(), None, true),
+        k if k < theropods::TYRANNOSAUR => (early::model(k - early::LYSTRO), None, true),
+        k if k < cenozoic::BASE => (
+            dinosaur(k).unwrap_or_else(|| panic!("missing dinosaur model {k}")),
+            None,
+            true,
+        ),
+        k if k < modern::BASE => (
+            cenozoic::model(cenozoic::ALL[k - cenozoic::BASE]),
+            None,
+            true,
+        ),
+        k if k < drinking::BASE => (modern::model(modern::ALL[k - modern::BASE]), None, true),
+        k => extra_model(k),
+    }
+}
+
+fn extra_model(kind: usize) -> (Model, Option<f32>, bool) {
+    match kind {
+        k if k == drinking::BASE + 1 => {
+            let zebra = model_height(&modern::model(modern::Animal::Zebra));
+            (zebras::drinking(), Some(zebra), true)
+        }
+        bamboo::GROVE => (bamboo::grove(), Some(0.), true),
+        herds::LIONESS => (modern::lioness(), None, true),
+        k if k == desert::BASE => (desert::camel(false), None, true),
+        k if k == desert::BASE + 1 => (desert::camel(true), None, true),
+        bears::CLAWING => (modern::clawing_bear(modern::Animal::Grizzly), None, true),
+        bears::SUN_CLAWING => (modern::clawing_bear(modern::Animal::SunBear), None, true),
+        boughs::DRAPED => (modern::draped_leopard(), None, true),
+        k if (on_foot::BASE..carcass::BASE).contains(&k) => {
+            (on_foot::model(k - on_foot::BASE), None, false)
+        }
+        k if (carcass::BASE..MODEL_COUNT).contains(&k) => {
+            (carcass::Kill::ALL[k - carcass::BASE].model(), None, false)
+        }
+        _ => unreachable!("unexpected wildlife model index {kind}"),
+    }
+}
+
+fn build_drinking_elephant(
+    standing_parts: &[Part],
+    assets: &mut ModelAssets,
+) -> (Vec<Part>, Color) {
+    let standing = modern::model(modern::Animal::Elephant);
+    let (mut elephant, colour) = build_parts(
+        vec![(
+            modern::drinking_trunk(drinking::TRUNK),
+            Motion::Drink(drinking::TRUNK, 0.),
+        )],
+        Some(model_height(&standing)),
+        &mut assets.meshes,
+        &mut assets.materials,
+        assets.binds.as_deref_mut(),
+    );
+    elephant.extend(
+        standing_parts
+            .iter()
+            .filter(|p| !matches!(p.motion, Motion::Swing(_)))
+            .map(|p| Part {
+                size: p.size,
+                body: p.body.clone(),
+                bounds: p.bounds,
+                mesh: p.mesh.clone(),
+                paint: p.paint.clone(),
+                motion: match p.motion {
+                    Motion::Head(..) => p.motion,
+                    _ => Motion::Still,
+                },
+                binds: None,
+            }),
+    );
+    (elephant, colour)
+}
+
+/// The horse's other coats, on the same meshes.
+fn build_horse_coat(
+    coat: usize,
+    base: &[Part],
+    materials: &mut Assets<coat::CoatMaterial>,
+) -> (Vec<Part>, Color) {
+    let model = horses::model(coat);
+    let main = main_colour(&model).unwrap_or(Color::WHITE);
+    let height = model_height(&model);
+    let mut paints: Vec<(Color, timefly_wildlife::coat::Coat, Handle<_>)> = Vec::new();
+    let mut horse = Vec::with_capacity(model.len());
+    for ((Painted(_, colour, coat), motion), shape) in model.into_iter().zip(base) {
+        let known = paints.iter().find(|(c, k, _)| (*c, *k) == (colour, coat));
+        let paint = known.map(|(.., paint)| paint.clone()).unwrap_or_else(|| {
+            let paint = materials.add(coat::material(colour, coat, height));
+            paints.push((colour, coat, paint.clone()));
+            paint
+        });
+        horse.push(Part {
+            size: shape.size,
+            body: shape.body.clone(),
+            bounds: shape.bounds,
+            mesh: shape.mesh.clone(),
+            paint,
+            motion,
+            binds: None,
+        });
+    }
+    (horse, main)
+}
+
+fn finalize_parts(kind: usize, mut parts: Vec<Part>, colour: Color) -> (Vec<Part>, marks::Look) {
+    let (size, look) = if kind == bamboo::GROVE {
+        // It is never marked: any look keeps the places in line.
+        (Size::Plant, sightings::WALRUSES)
+    } else {
+        let (lo, hi) = parts
+            .iter()
+            .filter_map(|p| p.bounds)
+            .fold((Vec3::MAX, Vec3::MIN), |(lo, hi), (p_lo, p_hi)| {
+                (lo.min(p_lo), hi.max(p_hi))
+            });
+        let extent = hi - lo;
+        (
+            Size::Body(extent.max_element().max(0.)),
+            sightings::model_look(kind, extent, colour),
+        )
+    };
+    for p in &mut parts {
+        p.size = size;
+    }
+    (parts, look)
 }
 
 fn setup(
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<coat::CoatMaterial>>,
-    mut binds: Option<ResMut<Assets<SkinnedMeshInverseBindposes>>>,
     mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
     frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
     if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
         return;
     }
-    use Motion::*;
-    let mut colours = Vec::new();
-    let mut build = |model: Model, height: Option<f32>| {
-        let binds = binds.as_deref_mut();
-        build_parts(
-            model,
-            height,
-            &mut colours,
-            &mut meshes,
-            &mut materials,
-            binds,
-        )
-    };
-    let mut parts: Vec<Vec<Part>> = [
-        browser(),
-        sleeper(),
-        vec![(bones(), Still)],
-        grazers::horned(),
-        grazers::plated(),
-    ]
-    .into_iter()
-    .map(|m| build(m, None))
-    .collect();
-    assert_eq!(parts.len(), PLATED + 1);
-    assert_eq!(parts.len(), early::LYSTRO);
-    parts.extend(early::models().map(|m| build(m, None)));
-    let dinosaurs = (theropods::TYRANNOSAUR..cenozoic::BASE).filter_map(dinosaur);
-    parts.extend(dinosaurs.map(|m| build(m, None)));
-    assert_eq!(parts.len(), cenozoic::BASE);
-    parts.extend(
-        cenozoic::ALL
-            .iter()
-            .map(|&s| build(cenozoic::model(s), None)),
-    );
-    assert_eq!(parts.len(), modern::BASE);
-    parts.extend(modern::ALL.iter().map(|&s| build(modern::model(s), None)));
-    assert_eq!(parts.len(), drinking::BASE);
-    let standing = modern::model(modern::Animal::Elephant);
-    let mut elephant = build(
-        vec![(
-            modern::drinking_trunk(drinking::TRUNK),
-            Drink(drinking::TRUNK, 0.),
-        )],
-        Some(model_height(&standing)),
-    );
-    elephant.extend(
-        parts[modern::BASE + modern::Animal::Elephant as usize]
-            .iter()
-            .filter(|p| !matches!(p.motion, Swing(_)))
-            .map(|p| Part {
-                size: p.size,
-                body: p.body.clone(),
-                mesh: p.mesh.clone(),
-                paint: p.paint.clone(),
-                motion: match p.motion {
-                    Head(..) => p.motion,
-                    _ => Still,
-                },
-                binds: None,
-            }),
-    );
-    parts.push(elephant);
-    let zebra = model_height(&modern::model(modern::Animal::Zebra));
-    parts.push(build(zebras::drinking(), Some(zebra)));
-    assert_eq!(parts.len(), bamboo::GROVE);
-    parts.push(build(bamboo::grove(), Some(0.)));
-    parts.push(build(modern::lioness(), None));
-    parts.push(build(desert::camel(false), None));
-    parts.push(build(desert::camel(true), None));
-    assert_eq!(parts.len(), bears::CLAWING);
-    parts.push(build(modern::clawing_bear(modern::Animal::Grizzly), None));
-    parts.push(build(modern::clawing_bear(modern::Animal::SunBear), None));
-    assert_eq!(parts.len(), boughs::DRAPED);
-    parts.push(build(modern::draped_leopard(), None));
-    // The horse's other coats, on the same meshes.
-    assert_eq!(parts.len(), horses::OTHER_COATS);
-    for coat in 1..horses::COATS.len() {
-        let model = horses::model(coat);
-        colours.push(main_colour(&model).unwrap_or(Color::WHITE));
-        let height = model_height(&model);
-        let mut paints: Vec<(Color, timefly_wildlife::coat::Coat, Handle<_>)> = Vec::new();
-        let mut horse = Vec::with_capacity(model.len());
-        for ((Painted(_, colour, coat), motion), shape) in
-            model.into_iter().zip(&parts[horses::HORSE])
-        {
-            let known = paints.iter().find(|(c, k, _)| (*c, *k) == (colour, coat));
-            let paint = known.map(|(.., paint)| paint.clone()).unwrap_or_else(|| {
-                let paint = materials.add(coat::material(colour, coat, height));
-                paints.push((colour, coat, paint.clone()));
-                paint
-            });
-            horse.push(Part {
-                size: shape.size,
-                body: shape.body.clone(),
-                mesh: shape.mesh.clone(),
-                paint,
-                motion,
-                binds: None,
-            });
-        }
-        parts.push(horse);
-    }
-    assert_eq!(parts.len(), on_foot::BASE);
-    for model in on_foot::models() {
-        parts.push(build_parts(
-            model,
-            None,
-            &mut colours,
-            &mut meshes,
-            &mut materials,
-            None,
-        ));
-    }
-    assert_eq!(parts.len(), carcass::BASE);
-    for model in carcass::models() {
-        parts.push(build_parts(
-            model,
-            None,
-            &mut colours,
-            &mut meshes,
-            &mut materials,
-            None,
-        ));
-    }
-    let mut land_marks = Vec::with_capacity(parts.len());
-    for (kind, model) in parts.iter_mut().enumerate() {
-        let size = if kind == bamboo::GROVE {
-            // It is never marked: any look keeps the places in line.
-            land_marks.push(sightings::WALRUSES);
-            Size::Plant
-        } else {
-            let (lo, hi) = model
-                .iter()
-                .filter_map(|p| meshes.get(&p.mesh)?.attribute(Mesh::ATTRIBUTE_POSITION))
-                .filter_map(|a| a.as_float3())
-                .flatten()
-                .fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &v| {
-                    (lo.min(v.into()), hi.max(v.into()))
-                });
-            let extent = hi - lo;
-            land_marks.push(sightings::model_look(kind, extent, colours[kind]));
-            Size::Body(extent.max_element().max(0.))
-        };
-        for p in model {
-            p.size = size;
-        }
-    }
-    commands.insert_resource(Models { parts, land_marks });
+    let timer = crate::scene::AssetLoadTimer::start();
+    commands.insert_resource(Models::empty());
+    timer.finish("wildlife_models");
 }
 
 /// Shrub tiles surveyed for encounters in one frame, nearest first.
@@ -406,7 +483,7 @@ fn populate(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     tiles: Option<Res<PlantTiles>>,
-    models: Option<Res<Models>>,
+    (models, mut assets): (Option<ResMut<Models>>, ModelAssets),
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
     surveyed: Query<(), With<Surveyed>>,
     (colonies, herds, mut sightings): (
@@ -415,7 +492,7 @@ fn populate(
         ResMut<sightings::Sightings>,
     ),
 ) {
-    let (Some(view), Some(tiles), Some(models)) = (view, tiles, models) else {
+    let (Some(view), Some(tiles), Some(mut models)) = (view, tiles, models) else {
         return;
     };
     if !timefly_core::fauna::has_land_fauna(view.grid.spec.snapshot)
@@ -491,7 +568,7 @@ fn populate(
         let setting = roaming::Setting {
             view: &view,
             tiles: &tiles,
-            models: &models,
+            models: std::cell::RefCell::new((&mut *models, &mut assets)),
             tile: tile.entity,
             centre,
             half,
@@ -541,16 +618,21 @@ fn populate(
                     yaw,
                     scale,
                     seed,
-                } => spawn(
-                    &mut commands,
-                    &models,
-                    tile.entity,
-                    kind,
-                    at,
-                    yaw,
-                    scale,
-                    seed,
-                ),
+                } => {
+                    let mut access = setting.models.borrow_mut();
+                    let (models, assets) = &mut *access;
+                    spawn(
+                        &mut commands,
+                        models,
+                        assets,
+                        tile.entity,
+                        kind,
+                        at,
+                        yaw,
+                        scale,
+                        seed,
+                    );
+                }
                 survey::Placement::Dipped {
                     kind,
                     at,
@@ -559,10 +641,13 @@ fn populate(
                     lean,
                     angle,
                 } => {
+                    let mut access = setting.models.borrow_mut();
+                    let (models, assets) = &mut *access;
+                    let parts = models.ensure(kind, assets);
                     spawn_parts(
                         &mut commands,
                         tile.entity,
-                        &models.parts[kind],
+                        parts,
                         kind,
                         at,
                         yaw,
@@ -623,7 +708,8 @@ fn trunks(
 #[allow(clippy::too_many_arguments)]
 fn spawn(
     commands: &mut Commands,
-    models: &Models,
+    models: &mut Models,
+    assets: &mut ModelAssets,
     parent: Entity,
     kind: usize,
     at: DVec3,
@@ -634,7 +720,7 @@ fn spawn(
     spawn_parts(
         commands,
         parent,
-        &models.parts[kind],
+        models.ensure(kind, assets),
         kind,
         at,
         yaw,
@@ -1141,5 +1227,60 @@ mod tests {
             .map(|(_, t)| *t)
             .unwrap();
         assert!(tusks_e.scale.x < 0.5);
+    }
+
+    #[test]
+    fn wildlife_models_start_empty_and_load_on_demand() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut app = App::new();
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<coat::CoatMaterial>>()
+            .init_resource::<Assets<SkinnedMeshInverseBindposes>>()
+            .add_systems(Startup, setup);
+        app.update();
+        assert_eq!(app.world().resource::<Models>().loaded_count(), 0);
+
+        let (horse_body, horse_size) = app
+            .world_mut()
+            .run_system_once(|mut models: ResMut<Models>, mut assets: ModelAssets| {
+                let elephant = modern::BASE + modern::Animal::Elephant as usize;
+                models.ensure(elephant, &mut assets);
+                let horse_size = models.ensure(horses::HORSE, &mut assets)[0].size;
+                let horse_body = models.land_mark(horses::HORSE).unwrap().body;
+                (horse_body, horse_size)
+            })
+            .unwrap();
+
+        // Simulate RENDER_WORLD stripping CPU mesh vertices across frames.
+        app.world_mut()
+            .resource_scope(|_, mut meshes: Mut<Assets<Mesh>>| {
+                let ids: Vec<_> = meshes.ids().collect();
+                for id in ids {
+                    meshes.remove(id);
+                }
+            });
+
+        app.world_mut()
+            .run_system_once(move |mut models: ResMut<Models>, mut assets: ModelAssets| {
+                let other_size = models.ensure(horses::OTHER_COATS, &mut assets)[0].size;
+                assert!(matches!(
+                    (other_size, horse_size),
+                    (Size::Body(a), Size::Body(b)) if (a - b).abs() < 1e-6
+                ));
+                assert_eq!(
+                    models.land_mark(horses::OTHER_COATS).unwrap().body,
+                    horse_body
+                );
+                let drink_size = models.ensure(drinking::BASE, &mut assets)[0].size;
+                assert!(matches!(drink_size, Size::Body(m) if m > 0.0));
+                assert!(models.land_mark(drinking::BASE).is_some());
+
+                for kind in 0..MODEL_COUNT {
+                    assert!(!models.ensure(kind, &mut assets).is_empty(), "kind {kind}");
+                    assert!(models.land_mark(kind).is_some(), "kind {kind}");
+                }
+                assert_eq!(models.loaded_count(), MODEL_COUNT);
+            })
+            .unwrap();
     }
 }

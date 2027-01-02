@@ -349,7 +349,7 @@ pub fn rock_mesh(f: &RockFeature, mesh: &RockMesh) -> Mesh {
     let positions: Vec<[f32; 3]> = mesh.positions.iter().map(|p| p.map(|c| c / s)).collect();
     Mesh::new(
         PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
+        RenderAssetUsages::RENDER_WORLD,
     )
     .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, mesh.normals.clone())

@@ -84,6 +84,7 @@ pub enum Bed {
 
 impl Bed {
     /// The beds heard all over the world.
+    #[cfg(test)]
     const EVERYWHERE: [Bed; 14] = [
         Bed::Wind,
         Bed::Surf,
@@ -538,14 +539,62 @@ pub fn levels(s: &Surroundings, land_fauna: bool) -> Vec<BedLevel> {
     beds
 }
 
-/// The beds' files: those heard everywhere, and a place's own while it is near.
+/// Most beds kept decoded in memory at once (`MAX_BEDS + 1` play together, with room for
+/// short-lived transitions).
+const MAX_BANKED_BEDS: usize = 6;
+
+/// The beds' files, loaded lazily when wanted and evicted LRU when idle.
 #[derive(Resource, Default)]
-pub(super) struct BedBank(HashMap<Bed, Handle<AudioSource>>);
+pub(super) struct BedBank {
+    handles: HashMap<Bed, Handle<AudioSource>>,
+    last_wanted: HashMap<Bed, u64>,
+    tick: u64,
+}
 
 impl BedBank {
     /// Every bed's file handle.
     pub(super) fn handles(&self) -> impl Iterator<Item = &Handle<AudioSource>> {
-        self.0.values()
+        self.handles.values()
+    }
+
+    fn get(&self, bed: Bed) -> Option<&Handle<AudioSource>> {
+        self.handles.get(&bed)
+    }
+
+    fn request(&mut self, bed: Bed, server: &AssetServer) -> bool {
+        self.tick = self.tick.wrapping_add(1);
+        self.last_wanted.insert(bed, self.tick);
+        if self.handles.contains_key(&bed) {
+            return false;
+        }
+        self.handles.insert(bed, load(server, bed));
+        true
+    }
+
+    fn retain(&mut self, mut keep: impl FnMut(Bed) -> bool) {
+        self.handles.retain(|&bed, _| {
+            let kept = keep(bed);
+            if !kept {
+                self.last_wanted.remove(&bed);
+            }
+            kept
+        });
+    }
+
+    fn trim(&mut self, keep: impl Fn(Bed) -> bool, max: usize) {
+        while self.handles.len() > max {
+            let victim = self
+                .handles
+                .keys()
+                .copied()
+                .filter(|&bed| !keep(bed))
+                .min_by_key(|&bed| (self.last_wanted.get(&bed).copied().unwrap_or(0), bed));
+            let Some(bed) = victim else {
+                break;
+            };
+            self.handles.remove(&bed);
+            self.last_wanted.remove(&bed);
+        }
     }
 }
 
@@ -567,38 +616,35 @@ impl Playing {
 /// How often the fields are read (s).
 const SURVEY_EVERY_S: f64 = 0.25;
 
-pub(super) fn preload(
-    view: Option<Res<PlantView>>,
-    server: Res<AssetServer>,
-    mut bank: ResMut<BedBank>,
-) {
-    if view.is_none() || !bank.0.is_empty() {
-        return;
-    }
-    for bed in Bed::EVERYWHERE {
-        bank.0.insert(bed, load(&server, bed));
-    }
-}
-
 fn load(server: &AssetServer, bed: Bed) -> Handle<AudioSource> {
     server.load(format!("sounds/{}", bed.file()))
 }
 
-/// Loads the mix's town beds, and lets go of other towns' once a new one is wanted.
-pub(super) fn load_wanted(mix: Res<BedMix>, server: Res<AssetServer>, mut bank: ResMut<BedBank>) {
+/// Loads any bed the mix asks for, swaps out old place beds when a new place bed arrives,
+/// trims idle beds LRU above [`MAX_BANKED_BEDS`], and clears idle beds when outside a region.
+pub(super) fn load_wanted(
+    view: Option<Res<PlantView>>,
+    mix: Res<BedMix>,
+    playing: Option<Res<Playing>>,
+    server: Res<AssetServer>,
+    mut bank: ResMut<BedBank>,
+) {
     let wanted = |bed: Bed| mix.0.iter().any(|level| level.bed == bed);
-    let missing: Vec<Bed> = mix
+    let is_playing = |bed: Bed| playing.as_ref().is_some_and(|p| p.0.contains_key(&bed));
+    let new_place = mix
         .0
         .iter()
-        .map(|level| level.bed)
-        .filter(|bed| bed.of_a_place() && !bank.0.contains_key(bed))
-        .collect();
-    if missing.is_empty() {
-        return;
+        .any(|level| level.bed.of_a_place() && !bank.handles.contains_key(&level.bed));
+    if new_place {
+        bank.retain(|bed| !bed.of_a_place() || wanted(bed) || is_playing(bed));
     }
-    bank.0.retain(|bed, _| !bed.of_a_place() || wanted(*bed));
-    for bed in missing {
-        bank.0.insert(bed, load(&server, bed));
+    for level in &mix.0 {
+        bank.request(level.bed, &server);
+    }
+    if view.is_none() {
+        bank.retain(|bed| wanted(bed) || is_playing(bed));
+    } else {
+        bank.trim(|bed| wanted(bed) || is_playing(bed), MAX_BANKED_BEDS);
     }
 }
 
@@ -729,7 +775,7 @@ pub(super) fn run_beds(
             follow(&mut playing, &mut instances, level, (handle, pan, glide));
             continue;
         }
-        let Some(file) = bank.0.get(&level.bed) else {
+        let Some(file) = bank.get(level.bed) else {
             continue;
         };
         if let Some(data) = sources.get(file) {
@@ -958,45 +1004,120 @@ mod tests {
         assert!(!mexico_city.indigenous_americas);
     }
 
-    #[test]
-    fn a_towns_recording_loads_when_wanted_and_makes_way_for_the_next() {
+    fn test_view() -> PlantView {
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::region::biome::BiomeClass;
+        use timefly_core::terrain::LodSettings;
+        use timefly_core::vegetation::continent::Continent;
+        use timefly_core::vegetation::place::fixtures::grid_with;
+        let grid = std::sync::Arc::new(grid_with(
+            geo_to_render(latlon_to_geo(49.26, 4.03)),
+            YearsBp(0.0),
+            BiomeClass::TemperateBroadleaf,
+            Continent::Eurasia,
+            0,
+            |_, _| 0.0,
+        ));
+        PlantView {
+            grid,
+            camera_local_m: DVec3::ZERO,
+            heading: bevy::math::DVec2::NEG_Y,
+            settings: LodSettings::region(),
+        }
+    }
+
+    fn bank_app() -> App {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default()))
             .init_asset::<AudioSource>()
             .init_resource::<BedBank>()
             .init_resource::<BedMix>()
+            .init_resource::<Playing>()
+            .insert_resource(test_view())
             .add_systems(Update, load_wanted);
-        let mut banked = |wanted: &[Bed]| {
-            app.world_mut().resource_mut::<BedMix>().0 = wanted
-                .iter()
-                .map(|&bed| BedLevel {
-                    bed,
-                    db: -10.0,
-                    toward: None,
-                    rate: 1.0,
-                })
-                .collect();
-            app.update();
-            let mut beds: Vec<Bed> = app
-                .world()
-                .resource::<BedBank>()
-                .0
-                .keys()
-                .copied()
-                .collect();
-            beds.sort();
-            beds
-        };
+        app
+    }
+
+    fn banked_after(app: &mut App, wanted: &[Bed]) -> Vec<Bed> {
+        app.world_mut().resource_mut::<BedMix>().0 = wanted
+            .iter()
+            .map(|&bed| BedLevel {
+                bed,
+                db: -10.0,
+                toward: None,
+                rate: 1.0,
+            })
+            .collect();
+        app.update();
+        let mut beds: Vec<Bed> = app
+            .world()
+            .resource::<BedBank>()
+            .handles
+            .keys()
+            .copied()
+            .collect();
+        beds.sort();
+        beds
+    }
+
+    #[test]
+    fn a_towns_recording_loads_when_wanted_and_makes_way_for_the_next() {
+        let mut app = bank_app();
         let (tours, berlin) = (Bed::Street(Street::Tours), Bed::Street(Street::Berlin));
-        // The beds heard everywhere are `preload`'s.
-        assert_eq!(banked(&[Bed::Wind]), []);
-        assert_eq!(banked(&[Bed::Wind, tours]), [tours]);
+        assert_eq!(banked_after(&mut app, &[Bed::Wind]), [Bed::Wind]);
         assert_eq!(
-            banked(&[Bed::Wind]),
-            [tours],
-            "kept until another is wanted"
+            banked_after(&mut app, &[Bed::Wind, tours]),
+            [Bed::Wind, tours]
         );
-        assert_eq!(banked(&[berlin]), [berlin]);
+        assert_eq!(
+            banked_after(&mut app, &[Bed::Wind]),
+            [Bed::Wind, tours],
+            "kept until another town is wanted or the cap evicts it"
+        );
+        assert_eq!(banked_after(&mut app, &[berlin]), [Bed::Wind, berlin]);
+    }
+
+    #[test]
+    fn everywhere_beds_load_lazily_and_evict_lru_above_cap() {
+        let mut app = bank_app();
+        assert!(app.world().resource::<BedBank>().handles.is_empty());
+
+        let beds = &Bed::EVERYWHERE[..MAX_BANKED_BEDS];
+        for &bed in beds {
+            banked_after(&mut app, &[bed]);
+        }
+        assert_eq!(
+            app.world().resource::<BedBank>().handles.len(),
+            MAX_BANKED_BEDS
+        );
+        // Protect beds[0] as playing and refresh beds[1] so beds[2] is evicted first.
+        app.world_mut()
+            .resource_mut::<Playing>()
+            .0
+            .insert(beds[0], Handle::default());
+        banked_after(&mut app, &[beds[1]]);
+
+        let extra = Bed::EVERYWHERE[MAX_BANKED_BEDS];
+        let now = banked_after(&mut app, &[extra]);
+        assert_eq!(now.len(), MAX_BANKED_BEDS);
+        assert!(now.contains(&beds[0]), "playing bed kept");
+        assert!(now.contains(&beds[1]), "recently wanted bed kept");
+        assert!(!now.contains(&beds[2]), "oldest idle bed evicted");
+        assert!(now.contains(&extra), "new bed loaded");
+    }
+
+    #[test]
+    fn leaving_region_clears_idle_beds() {
+        let mut app = bank_app();
+        banked_after(&mut app, &[Bed::Wind, Bed::Surf]);
+        app.world_mut()
+            .resource_mut::<Playing>()
+            .0
+            .insert(Bed::Surf, Handle::default());
+        app.world_mut().remove_resource::<PlantView>();
+        assert_eq!(banked_after(&mut app, &[]), [Bed::Surf]);
+        app.world_mut().resource_mut::<Playing>().0.clear();
+        assert_eq!(banked_after(&mut app, &[]), []);
     }
 
     #[test]

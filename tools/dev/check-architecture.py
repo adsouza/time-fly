@@ -412,6 +412,8 @@ WRITERS = {
     # Caches made on first use by whichever needs the piece first.
     "AdSheet": {"settlement/ads.rs", "settlement/ads/billboards.rs", "subway.rs"},
     "KioskScreens": {"settlement/kiosks.rs", "settlement/street_detail.rs"},
+    "Models": {"wildlife/colonies.rs", "wildlife/mod.rs", "wildlife/sightings.rs"},
+    "ShipAssets": {"ships/boating.rs", "ships/harbour.rs", "ships/mod.rs"},
     # The trucks' and the docks' one look; the birds on the wires have another of that name.
     "Looks": {"settlement/docks.rs", "settlement/trucks.rs", "wildlife/wire_birds.rs"},
     "Patterns": {"settlement/homes.rs", "settlement/shops.rs"},

@@ -130,27 +130,38 @@ pub(super) fn model_look(kind: usize, extent: Vec3, colour: Color) -> marks::Loo
     }
 }
 
+fn sight_model_kind(sight: Sight) -> Option<usize> {
+    match sight {
+        Sight::Land(creature @ Creature::Ancient(_)) if is_herd(sight) => {
+            Some(model_index(creature))
+        }
+        Sight::Land(_) if is_herd(sight) => Some(horses::HORSE),
+        Sight::Land(creature) => Some(model_index(creature)),
+        _ => None,
+    }
+}
+
 /// Land models have their own marks. Shore groups and caravans use clusters, while
 /// nesting turtles and scorpions get one dot. Scorpions only draw within eight metres.
-pub(super) fn look(sight: Sight, models: &Models) -> marks::Look {
+pub(super) fn look(sight: Sight, models: &Models) -> Option<marks::Look> {
     let (dots, floor_m, color, half_len_m, half_width_m) = match sight {
         Sight::Land(creature @ Creature::Ancient(_)) if is_herd(sight) => {
-            return marks::Look {
+            return Some(marks::Look {
                 dots: 7,
                 floor_m: 9.,
-                ..models.land_marks[model_index(creature)]
-            };
+                ..models.land_mark(model_index(creature))?
+            });
         }
         Sight::Land(_) if is_herd(sight) => {
-            return marks::Look {
+            return Some(marks::Look {
                 dots: 9,
                 floor_m: 9.,
                 color: HORSES,
-                ..models.land_marks[horses::HORSE]
-            };
+                ..models.land_mark(horses::HORSE)?
+            });
         }
-        Sight::Land(creature) => return models.land_marks[model_index(creature)],
-        Sight::Shore(Animal::Walrus) => return WALRUSES,
+        Sight::Land(creature) => return models.land_mark(model_index(creature)),
+        Sight::Shore(Animal::Walrus) => return Some(WALRUSES),
         Sight::Shore(Animal::Turtle) => (1, 0.0, TURTLE, 0.5, 0.5),
         Sight::Shore(_) => (2, 3.0, POLAR_BEAR, 1.2, 0.5),
         Sight::Caravan(_) => (4, 10.0, CAMEL, 1.5, 0.45),
@@ -161,7 +172,7 @@ pub(super) fn look(sight: Sight, models: &Models) -> marks::Look {
     } else {
         (marks::ANIMAL_NEAR_M, marks::ANIMAL_FADE_M)
     };
-    marks::Look {
+    Some(marks::Look {
         dots,
         floor_m,
         color,
@@ -171,7 +182,7 @@ pub(super) fn look(sight: Sight, models: &Models) -> marks::Look {
         },
         near_m,
         fade_m,
-    }
+    })
 }
 
 const POLAR_BEAR: Srgba = Srgba::new(0.95, 0.92, 0.8, 0.95);
@@ -198,7 +209,12 @@ const SCORPION: Srgba = Srgba::new(0.88, 0.62, 0.16, 0.95);
 const CELLS_PER_FRAME: usize = 24;
 
 /// Looks at the nearest cells not yet seen, and forgets cells the camera has left behind.
-pub(super) fn update(view: Option<Res<PlantView>>, mut sightings: ResMut<Sightings>) {
+pub(super) fn update(
+    view: Option<Res<PlantView>>,
+    mut sightings: ResMut<Sightings>,
+    mut models: Option<ResMut<Models>>,
+    mut assets: ModelAssets,
+) {
     let Some(view) = view else {
         if sightings.grid.is_some() {
             *sightings = default();
@@ -215,6 +231,15 @@ pub(super) fn update(view: Option<Res<PlantView>>, mut sightings: ResMut<Sightin
     }
     if !has_land_fauna(view.grid.spec.snapshot) {
         return;
+    }
+    if let Some(models) = models.as_mut()
+        && models.is_added()
+    {
+        for found in sightings.cells.values().flatten() {
+            if let Some(kind) = sight_model_kind(found.sight) {
+                models.ensure(kind, &mut assets);
+            }
+        }
     }
     let eye = view.camera_local_m.xz();
     let reach = (REACH_M / CELL_M).ceil() as i32;
@@ -235,6 +260,11 @@ pub(super) fn update(view: Option<Res<PlantView>>, mut sightings: ResMut<Sightin
     todo.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
     for &(_, cell) in todo.iter().take(CELLS_PER_FRAME) {
         let found = scan(&land(&view), cell);
+        if let (Some(sight), Some(models)) = (found, models.as_deref_mut())
+            && let Some(kind) = sight_model_kind(sight.sight)
+        {
+            models.ensure(kind, &mut assets);
+        }
         sightings.cells.insert(cell, found);
     }
 }
@@ -268,7 +298,9 @@ mod tests {
     fn leaving_releases_the_view_and_colony_sounds() {
         use crate::wildlife::colonies::{self, Colonies, Din};
         let mut app = App::new();
-        app.init_resource::<Sightings>()
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<coat::CoatMaterial>>()
+            .init_resource::<Sightings>()
             .init_resource::<Colonies>()
             .add_systems(Update, (update, colonies::update));
         for _ in 0..2 {
@@ -364,7 +396,7 @@ mod tests {
                 .find(|s| s.sight == Sight::Land(creature))
                 .unwrap_or_else(|| panic!("missing {creature:?} at {age}"));
             let models = app.world().resource::<Models>();
-            let shape = look(s.sight, models);
+            let shape = look(s.sight, models).unwrap();
             let (strokes, opacity) =
                 marks::strokes(s.at, v.camera_local_m, shape, s.yaw, |_, _| s.at.y);
             assert!(!strokes.is_empty());
@@ -376,7 +408,7 @@ mod tests {
             }
             assert_eq!(opacity, 1.);
             let kind = model_index(creature);
-            let (near, far) = models.parts[kind][0].size.fade(animal_scale(kind));
+            let (near, far) = models.parts(kind)[0].size.fade(animal_scale(kind));
             assert_eq!(marks::opacity(shape, near.into()), 0.);
             assert_eq!(marks::opacity(shape, far.into()), 1.);
             app.world_mut().resource_mut::<PlantView>().camera_local_m = s.at + DVec3::Y * 50.;
@@ -419,7 +451,7 @@ mod tests {
             .all()
             .find(|s| s.sight == cat)
             .expect("a snow leopard near Everest");
-        let shape = look(cat, app.world().resource::<Models>());
+        let shape = look(cat, app.world().resource::<Models>()).unwrap();
         let eye = app.world().resource::<PlantView>().camera_local_m;
         let (strokes, opacity) = marks::strokes(sight.at, eye, shape, sight.yaw, |_, _| sight.at.y);
         assert!(matches!(strokes.as_slice(), [marks::Stroke::Line { .. }]));
@@ -602,8 +634,16 @@ mod tests {
 
     #[test]
     fn lone_animals_are_one_dot_and_herds_several() {
-        let app = wildlife_app();
-        let look = |s| super::look(s, app.world().resource::<Models>());
+        use bevy::ecs::system::RunSystemOnce;
+        let mut app = wildlife_app();
+        app.world_mut()
+            .run_system_once(|mut models: ResMut<Models>, mut assets: ModelAssets| {
+                models.ensure(model_index(MODERN), &mut assets);
+                models.ensure(model_index(WOOLLY), &mut assets);
+                models.ensure(horses::HORSE, &mut assets);
+            })
+            .unwrap();
+        let look = |s| super::look(s, app.world().resource::<Models>()).unwrap();
         // Every animal its own colour, none the colonies' black or the shadows' grey.
         let all = [
             Sight::Land(MODERN),

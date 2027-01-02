@@ -415,8 +415,10 @@ async fn ferries_in(
 pub fn stream_boating(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut sail_materials: ResMut<Assets<timefly_materials::ships::SailMaterial>>,
     ships: Res<Ships>,
-    assets: Option<Res<ShipAssets>>,
+    assets: Option<ResMut<ShipAssets>>,
     mut boating: ResMut<Boating>,
 ) {
     let same = match (&boating.grid, ships.grid()) {
@@ -429,7 +431,7 @@ pub fn stream_boating(
         boating.clear(&mut commands);
         boating.grid = ships.grid().cloned();
     }
-    let (Some(grid), Some(assets), false) = (&boating.grid, assets, boating.built) else {
+    let (Some(grid), Some(mut assets), false) = (&boating.grid, assets, boating.built) else {
         return;
     };
     let work = boating.work.get_or_insert_with(|| {
@@ -471,6 +473,7 @@ pub fn stream_boating(
     }
     for (s, one) in shown.iter().enumerate() {
         let v = &shipped_vessels()[one.vessel];
+        assets.ensure(one.vessel, &mut meshes, &mut materials, &mut sail_materials);
         let mut out = 0;
         for (r, round) in one.traffic.rounds.iter().enumerate() {
             for turn in 0..round.boats(one.traffic.fleet.headway_s) {

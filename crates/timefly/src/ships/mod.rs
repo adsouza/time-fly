@@ -302,14 +302,210 @@ pub struct KitAssets {
     range_m: f32,
 }
 
+type KitKey = (String, [u64; 3]);
+
+fn kit_key(v: &Vessel) -> KitKey {
+    (
+        v.type_id.clone(),
+        [
+            v.hull.length_m.to_bits(),
+            v.hull.beam_m.to_bits(),
+            v.hull.draft_m.to_bits(),
+        ],
+    )
+}
+
 impl ShipAssets {
+    pub(super) fn get(&self, vessel: usize) -> Option<&KitAssets> {
+        self.kits.get(vessel)?.as_ref()?.as_ref()
+    }
+
+    pub(super) fn ensure(
+        &mut self,
+        vessel: usize,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+        sail_materials: &mut Assets<SailMaterial>,
+    ) -> Option<&KitAssets> {
+        if self.kits.get(vessel)?.is_some() {
+            return self.kits[vessel].as_ref()?.as_ref();
+        }
+        let v = &shipped_vessels()[vessel];
+        let key = kit_key(v);
+        let built = if let Some(cached) = self.by_key.get(&key) {
+            cached.clone()
+        } else {
+            let made = self.build_kit(v, meshes, materials, sail_materials);
+            self.by_key.insert(key, made.clone());
+            made
+        };
+        self.kits[vessel] = Some(built);
+        self.kits[vessel].as_ref()?.as_ref()
+    }
+
+    #[cfg(test)]
+    pub(super) fn ensure_all(
+        &mut self,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+        sail_materials: &mut Assets<SailMaterial>,
+    ) {
+        for index in 0..self.kits.len() {
+            let _ = self.ensure(index, meshes, materials, sail_materials);
+        }
+    }
+
+    #[cfg(test)]
+    pub(super) fn built_count(&self) -> usize {
+        self.kits.iter().filter(|k| k.is_some()).count()
+    }
+
+    #[cfg(test)]
+    pub(super) fn unique_built_count(&self) -> usize {
+        self.by_key.len()
+    }
+
+    fn material(
+        &mut self,
+        materials: &mut Assets<StandardMaterial>,
+        paint: &kits::Paint,
+        sail: bool,
+        wood: Option<Wood>,
+    ) -> Handle<StandardMaterial> {
+        let look = (*paint, sail, wood);
+        if let Some((_, h)) = self.paint_cache.iter().find(|(l, _)| *l == look) {
+            return h.clone();
+        }
+        let images = wood.map(|w| &self.woods[w as usize]);
+        let h = materials.add(kit_material(paint, sail, images));
+        self.paint_cache.push((look, h.clone()));
+        h
+    }
+
+    fn sail_material(
+        &mut self,
+        sail_materials: &mut Assets<SailMaterial>,
+        paint: &kits::Paint,
+    ) -> Handle<SailMaterial> {
+        if let Some((_, h)) = self.sail_cache.iter().find(|(p, _)| p == paint) {
+            return h.clone();
+        }
+        let h = sail_materials.add(SailMaterial {
+            base: kit_material(paint, true, None),
+            extension: SailExtension {
+                look: SailLook {
+                    cloth: Vec4::new(0.0, 0.045, 3.4, 0.055),
+                    wind: Vec4::new(0.35, 0.55, 0.08, 0.035),
+                },
+            },
+        });
+        self.sail_cache.push((*paint, h.clone()));
+        h
+    }
+
+    fn build_kit(
+        &mut self,
+        v: &Vessel,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+        sail_materials: &mut Assets<SailMaterial>,
+    ) -> Option<KitAssets> {
+        let Some(kit) = kits::kit(&v.type_id) else {
+            return submarine_assets(v, meshes, &self.bottoms, &self.scopes)
+                .or_else(|| craft_assets(v, meshes, &self.bottoms, &self.finishes));
+        };
+        let geometry = meshes::kit_geometry(&kit, &v.hull);
+        let below =
+            below::below(&v.type_id, &v.hull, &kit.form, kit.strakes).map(|parts| BelowAssets {
+                hull: meshes.add(parts.hull),
+                screw: parts.screw.map(|(mesh, at)| (meshes.add(mesh), at)),
+                paint: parts
+                    .timber
+                    .map_or(&self.bottoms, |t| &self.planked[t.wood as usize])
+                    .clone(),
+            });
+        let body = geometry
+            .body
+            .iter()
+            .map(|piece| {
+                // Hulls shade round and darken toward the keel; the rest shades round.
+                let shape = piece.part.shape();
+                let mesh = if piece.colour == kit.hull_colour {
+                    shape.graded_mesh(-(v.hull.draft_m as f32), kit.form.deck_m)
+                } else {
+                    shape.smooth_mesh()
+                };
+                let (mesh, paint, wood) = dressed(piece, mesh, &kit);
+                (
+                    meshes.add(mesh),
+                    self.material(materials, paint, false, wood),
+                )
+            })
+            .collect();
+        let slides = water_slides::pieces(&kit)
+            .iter()
+            .map(|piece| {
+                let mesh = piece.part.shape().smooth_mesh();
+                let (mesh, paint, wood) = dressed(piece, mesh, &kit);
+                (
+                    meshes.add(mesh),
+                    self.material(materials, paint, false, wood),
+                )
+            })
+            .collect();
+        let oars = geometry.oars.as_ref().map(|(oar, pins)| {
+            let (mesh, paint, wood) = dressed(oar, oar.part.shape().smooth_mesh(), &kit);
+            (
+                meshes.add(mesh),
+                self.material(materials, paint, false, wood),
+                pins.clone(),
+            )
+        });
+        let wheels = geometry.wheel.as_ref().map(|(wheel, centre)| {
+            let shape = wheel.part.shape();
+            let (mesh, paint, wood) = dressed(wheel, shape.smooth_mesh(), &kit);
+            (
+                meshes.add(mesh),
+                self.material(materials, paint, false, wood),
+                vec![*centre],
+            )
+        });
+        let sails = geometry
+            .sails
+            .iter()
+            .map(|(sail, foot)| {
+                let cloth = &kit.colours[kit.sail_colour];
+                let mesh = sail_mesh(sail, cloth, &kit.colours[kit.spar_colour]);
+                (
+                    meshes.add(mesh),
+                    self.sail_material(sail_materials, cloth),
+                    *foot,
+                )
+            })
+            .collect();
+        Some(KitAssets {
+            exhaust: kits::exhausts(&kit, v.hull.length_m as f32),
+            below,
+            body,
+            slides,
+            oars,
+            wheels,
+            sails,
+            scope: None,
+            surface: None,
+            crew: Vec::new(),
+            company: timefly_ships::company::Company::default(),
+            range_m: SHIP_RANGE_M,
+        })
+    }
+
     fn company(&self, vessel: usize) -> Option<&timefly_ships::company::Company> {
-        Some(&self.kits.get(vessel)?.as_ref()?.company)
+        Some(&self.get(vessel)?.company)
     }
 
     /// What the `limb`th part of the crew of this vessel's boats is, if it is one of someone.
     fn crewman(&self, vessel: usize, limb: usize) -> Option<&craft::What> {
-        match &self.kits.get(vessel)?.as_ref()?.crew.get(limb)?.what {
+        match &self.get(vessel)?.crew.get(limb)?.what {
             CrewPart::Body(what) => Some(what),
             CrewPart::Oar(..) => None,
         }
@@ -336,13 +532,22 @@ struct BelowAssets {
     paint: Handle<StandardMaterial>,
 }
 
-/// The boats' meshes and materials: each kitted vessel's parts, by index into
-/// [`shipped_vessels`], and the wake.
+type PaintKey = (kits::Paint, bool, Option<Wood>);
+
+/// The boats' meshes and materials: shared palettes built up front, and each kitted vessel's
+/// parts built lazily and deduplicated by `(type_id, hull)`.
 #[derive(Resource, Clone)]
 pub struct ShipAssets {
     puff: Handle<Mesh>,
     smoke: Handle<StandardMaterial>,
-    pub kits: Vec<Option<KitAssets>>,
+    woods: [PaintImages; Wood::ALL.len()],
+    bottoms: Handle<StandardMaterial>,
+    scopes: Handle<StandardMaterial>,
+    planked: [Handle<StandardMaterial>; Wood::ALL.len()],
+    paint_cache: Vec<(PaintKey, Handle<StandardMaterial>)>,
+    sail_cache: Vec<(kits::Paint, Handle<SailMaterial>)>,
+    kits: Vec<Option<Option<KitAssets>>>,
+    by_key: std::collections::HashMap<KitKey, Option<KitAssets>>,
     /// Each [`craft::Finish`]'s, in [`craft::Finish::ALL`]'s order.
     pub finishes: [Handle<StandardMaterial>; craft::Finish::ALL.len()],
     pub wake: Handle<Mesh>,
@@ -529,7 +734,6 @@ pub(crate) fn load_ship_assets(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut sail_materials: ResMut<Assets<SailMaterial>>,
     mut images: ResMut<Assets<Image>>,
     mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
     frame: Option<Res<bevy::diagnostic::FrameCount>>,
@@ -537,6 +741,7 @@ pub(crate) fn load_ship_assets(
     if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
         return;
     }
+    let timer = crate::scene::AssetLoadTimer::start();
     let woods = Wood::ALL.map(|wood| PaintImages::new(&wood_texture(wood), &mut images));
     // The bottoms are painted by their vertex colours.
     let bottom = |wood: Option<&PaintImages>| StandardMaterial {
@@ -573,109 +778,6 @@ pub(crate) fn load_ship_assets(
         })
     });
     let planked = Wood::ALL.map(|wood| materials.add(bottom(Some(&woods[wood as usize]))));
-    // One material per distinct paint and wood (and per sail paint), shared by every kit.
-    type Look = (kits::Paint, bool, Option<Wood>);
-    let mut made: Vec<(Look, Handle<StandardMaterial>)> = Vec::new();
-    let mut material = |paint: &kits::Paint, sail: bool, wood: Option<Wood>| {
-        let look = (*paint, sail, wood);
-        if let Some((_, h)) = made.iter().find(|(l, _)| *l == look) {
-            return h.clone();
-        }
-        let images = wood.map(|w| &woods[w as usize]);
-        let h = materials.add(kit_material(paint, sail, images));
-        made.push((look, h.clone()));
-        h
-    };
-    let mut sail_made: Vec<(kits::Paint, Handle<SailMaterial>)> = Vec::new();
-    let mut sail_material = |paint: &kits::Paint| {
-        if let Some((_, h)) = sail_made.iter().find(|(p, _)| p == paint) {
-            return h.clone();
-        }
-        let h = sail_materials.add(SailMaterial {
-            base: kit_material(paint, true, None),
-            extension: SailExtension {
-                look: SailLook {
-                    cloth: Vec4::new(0.0, 0.045, 3.4, 0.055),
-                    wind: Vec4::new(0.35, 0.55, 0.08, 0.035),
-                },
-            },
-        });
-        sail_made.push((*paint, h.clone()));
-        h
-    };
-    let kits = shipped_vessels()
-        .iter()
-        .map(|v| {
-            let Some(kit) = kits::kit(&v.type_id) else {
-                return submarine_assets(v, &mut meshes, &bottoms, &scopes)
-                    .or_else(|| craft_assets(v, &mut meshes, &bottoms, &finishes));
-            };
-            let geometry = meshes::kit_geometry(&kit, &v.hull);
-            Some(KitAssets {
-                exhaust: kits::exhausts(&kit, v.hull.length_m as f32),
-                below: below::below(&v.type_id, &v.hull, &kit.form, kit.strakes).map(|parts| {
-                    BelowAssets {
-                        hull: meshes.add(parts.hull),
-                        screw: parts.screw.map(|(mesh, at)| (meshes.add(mesh), at)),
-                        paint: parts
-                            .timber
-                            .map_or(&bottoms, |t| &planked[t.wood as usize])
-                            .clone(),
-                    }
-                }),
-                body: geometry
-                    .body
-                    .iter()
-                    .map(|piece| {
-                        // Hulls shade round and darken toward the keel; the rest shades round.
-                        let shape = piece.part.shape();
-                        let mesh = if piece.colour == kit.hull_colour {
-                            shape.graded_mesh(-(v.hull.draft_m as f32), kit.form.deck_m)
-                        } else {
-                            shape.smooth_mesh()
-                        };
-                        let (mesh, paint, wood) = dressed(piece, mesh, &kit);
-                        (meshes.add(mesh), material(paint, false, wood))
-                    })
-                    .collect(),
-                slides: water_slides::pieces(&kit)
-                    .iter()
-                    .map(|piece| {
-                        let mesh = piece.part.shape().smooth_mesh();
-                        let (mesh, paint, wood) = dressed(piece, mesh, &kit);
-                        (meshes.add(mesh), material(paint, false, wood))
-                    })
-                    .collect(),
-                oars: geometry.oars.as_ref().map(|(oar, pins)| {
-                    let (mesh, paint, wood) = dressed(oar, oar.part.shape().smooth_mesh(), &kit);
-                    (meshes.add(mesh), material(paint, false, wood), pins.clone())
-                }),
-                wheels: geometry.wheel.as_ref().map(|(wheel, centre)| {
-                    let shape = wheel.part.shape();
-                    let (mesh, paint, wood) = dressed(wheel, shape.smooth_mesh(), &kit);
-                    (
-                        meshes.add(mesh),
-                        material(paint, false, wood),
-                        vec![*centre],
-                    )
-                }),
-                sails: geometry
-                    .sails
-                    .iter()
-                    .map(|(sail, foot)| {
-                        let cloth = &kit.colours[kit.sail_colour];
-                        let mesh = sail_mesh(sail, cloth, &kit.colours[kit.spar_colour]);
-                        (meshes.add(mesh), sail_material(cloth), *foot)
-                    })
-                    .collect(),
-                scope: None,
-                surface: None,
-                crew: Vec::new(),
-                company: timefly_ships::company::Company::default(),
-                range_m: SHIP_RANGE_M,
-            })
-        })
-        .collect();
     let foam = materials.add(StandardMaterial {
         base_color: Color::srgba(1.0, 1.0, 1.0, 1.0),
         alpha_mode: AlphaMode::Blend,
@@ -691,11 +793,19 @@ pub(crate) fn load_ship_assets(
             unlit: true,
             ..default()
         }),
-        kits,
+        woods,
+        bottoms,
+        scopes,
+        planked,
+        paint_cache: Vec::new(),
+        sail_cache: Vec::new(),
+        kits: vec![None; shipped_vessels().len()],
+        by_key: std::collections::HashMap::new(),
         finishes,
         wake: meshes.add(wake::wake_mesh()),
         foam,
     });
+    timer.finish("ship_assets");
 }
 
 /// Boats: their assets and systems.
@@ -1001,11 +1111,13 @@ fn stream_ships(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     routes: Res<VesselRoutes>,
-    assets: Option<Res<ShipAssets>>,
+    assets: Option<ResMut<ShipAssets>>,
     mut ships: ResMut<Ships>,
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut moving: ResMut<MovingObstacles>,
     mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut sail_materials: ResMut<Assets<SailMaterial>>,
     landuse: Option<Res<LandUse>>,
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
@@ -1050,7 +1162,7 @@ fn stream_ships(
     if ships.built || routes.age != Some(view.grid.spec.snapshot) {
         return;
     }
-    let Some(assets) = assets else {
+    let Some(mut assets) = assets else {
         return;
     };
     let trace = ships.tracing.get_or_insert_with(|| {
@@ -1104,6 +1216,14 @@ fn stream_ships(
             boats = count,
             "boats on the drawn water"
         );
+        if count > 0 {
+            assets.ensure(
+                shown.vessel,
+                &mut meshes,
+                &mut materials,
+                &mut sail_materials,
+            );
+        }
         for slot in 0..count {
             let seed = slot_seed(&v.id, slot);
             let (root, wake) = spawn_boat(&mut commands, &assets, &mut meshes, shown.vessel, seed);
@@ -1286,7 +1406,7 @@ fn fit_slides(
     if !water_slides::sailing(age) {
         return;
     }
-    for (mesh, material) in assets.kits[index].iter().flat_map(|k| &k.slides) {
+    for (mesh, material) in assets.get(index).iter().flat_map(|k| &k.slides) {
         commands.entity(root).with_child((
             Mesh3d(mesh.clone()),
             MeshMaterial3d(material.clone()),
@@ -1308,8 +1428,8 @@ fn spawn_boat(
     seed: u64,
 ) -> (Entity, Entity) {
     let root = spawn_hull(commands, assets, index, Rig::Set(seed));
-    let surface = assets.kits[index]
-        .as_ref()
+    let surface = assets
+        .get(index)
         .and_then(|k| k.surface.clone())
         .map(|mesh| meshes.add(mesh));
     let submarine = surface.is_some();
@@ -1397,7 +1517,7 @@ enum Rig {
 fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, rig: Rig) -> Entity {
     let furled = rig == Rig::Furled;
     let layer = RenderLayers::layer(TERRAIN_LAYER);
-    let kit = assets.kits[index].as_ref();
+    let kit = assets.get(index);
     let range = range_to(kit.map_or(SHIP_RANGE_M, |k| k.range_m));
     commands
         .spawn((Transform::default(), Visibility::Hidden))

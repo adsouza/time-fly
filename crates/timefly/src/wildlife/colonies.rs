@@ -28,12 +28,29 @@ fn look_for_haulouts(colonies: &mut Colonies, view: &PlantView) {
 #[derive(Component)]
 pub(super) struct Din;
 
+fn ensure_penned(
+    penned: &[timefly_core::fauna::paddocks::Penned],
+    models: Option<&mut Models>,
+    assets: &mut ModelAssets,
+) {
+    if let Some(models) = models {
+        for p in penned {
+            models.ensure(
+                model_index(timefly_core::fauna::Creature::Fossil(p.animal)),
+                assets,
+            );
+        }
+    }
+}
+
 /// Finds the region's colony spots when the region changes, and places a din at each.
 pub(super) fn update(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     mut colonies: ResMut<Colonies>,
     dins: Query<Entity, With<Din>>,
+    mut models: Option<ResMut<Models>>,
+    mut assets: ModelAssets,
 ) {
     let Some(view) = view else {
         if colonies.grid.is_some() {
@@ -50,6 +67,7 @@ pub(super) fn update(
         .is_some_and(|g| g.ptr_eq(&std::sync::Arc::downgrade(&view.grid)))
     {
         look_for_haulouts(&mut colonies, &view);
+        ensure_penned(&colonies.penned, models.as_deref_mut(), &mut assets);
         return;
     }
     let top = modern::shore_top_m(Animal::Penguin);
@@ -57,6 +75,7 @@ pub(super) fn update(
         .map(|(_, p)| p)
         .collect();
     colonies.penned = timefly_core::fauna::paddocks::penned(&view.grid, &view.settings);
+    ensure_penned(&colonies.penned, models.as_deref_mut(), &mut assets);
     colonies.haulouts.clear();
     colonies.looked_for = 0;
     colonies.grid = Some(std::sync::Arc::downgrade(&view.grid));

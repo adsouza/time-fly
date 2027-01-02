@@ -104,6 +104,7 @@ pub(super) fn load(
     if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
         return;
     }
+    let timer = crate::scene::AssetLoadTimer::start();
     commands.insert_resource(KiteAssets {
         roofs: buildings
             .forms
@@ -123,6 +124,7 @@ pub(super) fn load(
             ..default()
         }),
     });
+    timer.finish("kite_assets");
 }
 
 pub(super) fn roofs(

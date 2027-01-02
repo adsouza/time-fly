@@ -242,9 +242,10 @@ fn write_field(w: &mut Writer, f: &Field) {
     f.falls.write(w);
     write_joins(w, &f.river_joins);
     w.f32s(&f.elevation_m);
-    // `VolcanicSurface` is `repr(transparent)` over its byte.
-    let volcanic: Vec<u8> = f.volcanic.iter().map(|v| v.0).collect();
-    w.bytes(&volcanic);
+    // `VolcanicSurface` wraps its single byte; write directly without a temporary Vec<u8>.
+    w.len(f.volcanic.len());
+    w.0.reserve(f.volcanic.len());
+    w.0.extend(f.volcanic.iter().map(|v| v.0));
     w.quads(&f.surface);
     w.quads(&f.ecology);
     w.quads(&f.landuse);
@@ -261,6 +262,130 @@ fn write_field(w: &mut Writer, f: &Field) {
     w.u64s(&f.river_mask);
     w.u32s(&f.river_starts);
     w.u16s(&f.river_geometry);
+}
+
+/// Flush threshold for [`ChunkedWriter`]. Keeps peak serialization buffer small when streaming a
+/// finished region straight to disk.
+const STREAM_CHUNK_BYTES: usize = 256 * 1024;
+const STREAM_SLICE_ITEMS: usize = 16_384;
+
+/// A bounded-memory writer that flushes contiguous chunks with their byte offsets to `emit`.
+pub struct ChunkedWriter<'a> {
+    buf: Vec<u8>,
+    flushed: usize,
+    ok: bool,
+    emit: &'a mut dyn FnMut(usize, &[u8]) -> bool,
+}
+
+impl<'a> ChunkedWriter<'a> {
+    pub fn new(emit: &'a mut dyn FnMut(usize, &[u8]) -> bool) -> Self {
+        Self {
+            buf: Vec::with_capacity(STREAM_CHUNK_BYTES + 4096),
+            flushed: 0,
+            ok: true,
+            emit,
+        }
+    }
+
+    pub fn pos(&self) -> usize {
+        self.flushed + self.buf.len()
+    }
+
+    pub fn write_with(&mut self, f: impl FnOnce(&mut Writer)) {
+        if !self.ok {
+            return;
+        }
+        let mut w = Writer(std::mem::take(&mut self.buf));
+        f(&mut w);
+        self.buf = w.0;
+        if self.buf.len() >= STREAM_CHUNK_BYTES {
+            self.flush();
+        }
+    }
+
+    fn flush(&mut self) {
+        if !self.ok || self.buf.is_empty() {
+            return;
+        }
+        self.ok = (self.emit)(self.flushed, &self.buf);
+        self.flushed += self.buf.len();
+        self.buf.clear();
+    }
+
+    pub fn finish(mut self) -> Option<usize> {
+        self.flush();
+        self.ok.then_some(self.flushed)
+    }
+}
+
+fn write_chunked<T>(
+    out: &mut ChunkedWriter<'_>,
+    items: &[T],
+    per_chunk: usize,
+    mut write_item: impl FnMut(&mut Writer, &T),
+) {
+    out.write_with(|w| w.len(items.len()));
+    for chunk in items.chunks(per_chunk) {
+        out.write_with(|w| {
+            for item in chunk {
+                write_item(w, item);
+            }
+        });
+    }
+}
+
+fn write_field_stream(out: &mut ChunkedWriter<'_>, f: &Field) {
+    out.write_with(|w| {
+        w.u32(f.res);
+        w.f64(f.size_m);
+        w.len(f.ground_features.len());
+        for g in &f.ground_features {
+            write_feature(w, g);
+        }
+        w.len(f.level_ground.pads().len());
+        for g in f.level_ground.pads() {
+            write_feature(w, g);
+        }
+        w.len(f.strata.len());
+        for z in &f.strata {
+            z.write(w);
+        }
+        f.shore.write(w);
+        f.falls.write(w);
+        write_joins(w, &f.river_joins);
+    });
+    write_chunked(out, &f.elevation_m, STREAM_SLICE_ITEMS, |w, x| w.f32(*x));
+    write_chunked(out, &f.volcanic, STREAM_SLICE_ITEMS * 4, |w, v| w.u8(v.0));
+    write_chunked(out, &f.surface, STREAM_SLICE_ITEMS, |w, q| {
+        w.0.extend_from_slice(q)
+    });
+    write_chunked(out, &f.ecology, STREAM_SLICE_ITEMS, |w, q| {
+        w.0.extend_from_slice(q)
+    });
+    write_chunked(out, &f.landuse, STREAM_SLICE_ITEMS, |w, q| {
+        w.0.extend_from_slice(q)
+    });
+    write_chunked(out, &f.forest, STREAM_SLICE_ITEMS, |w, q| {
+        w.0.extend_from_slice(q)
+    });
+    write_chunked(out, f.surveyed_land.rows(), 4_096, |w, row| {
+        for x in row {
+            w.f32(*x);
+        }
+    });
+    write_chunked(out, &f.water_level_m, STREAM_SLICE_ITEMS, |w, x| w.f32(*x));
+    write_chunked(out, &f.river, STREAM_SLICE_ITEMS / 2, |w, q| {
+        for x in q {
+            w.0.extend_from_slice(&x.to_le_bytes());
+        }
+    });
+    write_chunked(out, &f.river_mask, STREAM_SLICE_ITEMS / 2, |w, x| w.u64(*x));
+    write_chunked(out, &f.river_starts, STREAM_SLICE_ITEMS, |w, x| w.u32(*x));
+    write_chunked(out, &f.river_geometry, STREAM_SLICE_ITEMS, |w, q| {
+        for x in q {
+            w.0.extend_from_slice(&x.to_le_bytes());
+        }
+    });
 }
 
 fn read_vec<T>(
@@ -422,6 +547,18 @@ impl RegionGrid {
         for b in &self.boulders {
             write_boulder(w, b);
         }
+    }
+
+    /// Writes the exact same bytes as [`Self::to_bytes`] through a bounded-memory chunked writer.
+    pub fn write_stream(&self, out: &mut ChunkedWriter<'_>) {
+        out.write_with(|w| {
+            w.0.extend_from_slice(MAGIC);
+            w.u32(VERSION);
+            write_spec(w, &self.spec);
+        });
+        write_field_stream(out, &self.inner);
+        write_field_stream(out, &self.apron);
+        write_chunked(out, &self.boulders, STREAM_SLICE_ITEMS / 4, write_boulder);
     }
 
     /// The region [`to_bytes`](Self::to_bytes) wrote.

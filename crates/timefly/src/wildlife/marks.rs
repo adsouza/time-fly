@@ -469,9 +469,9 @@ impl Marked<'_, '_> {
             Some(Mark::on_land(spot, haulout_look(h.herd), 0.0))
         }));
         if let Some(models) = &self.models {
-            marks.extend(self.colonies.penned.iter().map(|p| {
+            marks.extend(self.colonies.penned.iter().filter_map(|p| {
                 let kind = model_index(timefly_core::fauna::Creature::Fossil(p.animal));
-                Mark::on_land(p.at, alone(models.land_marks[kind]), p.yaw)
+                Some(Mark::on_land(p.at, alone(models.land_mark(kind)?), p.yaw))
             }));
             for s in self.sightings.all() {
                 // A herd or a caravan that has set out shows as it stands, each in its own coat.
@@ -479,12 +479,13 @@ impl Marked<'_, '_> {
                     .then(|| self.roaming.iter().find_map(|r| r.herd_at(s.at.xz())))
                     .flatten();
                 match herd {
-                    Some(herd) => marks.extend(herd.into_iter().map(|(kind, at, yaw)| {
-                        Mark::on_land(at, alone(models.land_marks[kind]), yaw)
+                    Some(herd) => marks.extend(herd.into_iter().filter_map(|(kind, at, yaw)| {
+                        Some(Mark::on_land(at, alone(models.land_mark(kind)?), yaw))
                     })),
                     None => {
-                        let look = sightings::look(s.sight, models);
-                        marks.push(Mark::on_land(s.at, look, s.yaw));
+                        if let Some(look) = sightings::look(s.sight, models) {
+                            marks.push(Mark::on_land(s.at, look, s.yaw));
+                        }
                     }
                 }
             }
@@ -1074,10 +1075,10 @@ mod tests {
                 .to_vec(),
             looked_for: 0,
         });
-        world.insert_resource(Models {
-            parts: Vec::new(),
-            land_marks: vec![haulout_look(Herd::Tens); drinking::BASE],
-        });
+        world.insert_resource(Models::with_land_marks(vec![
+            haulout_look(Herd::Tens);
+            drinking::BASE
+        ]));
         world.init_resource::<sightings::Sightings>();
         world.init_resource::<Ships>();
         let g = grid.clone();

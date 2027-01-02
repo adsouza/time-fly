@@ -1146,6 +1146,11 @@ pub fn set_why_not(why: &'static str) {
     WHY_NOT.with_borrow_mut(|w| *w = why);
 }
 
+/// Whether a live, unbroken worker link is currently installed on this thread.
+pub fn active() -> bool {
+    LINK.with_borrow(|l| l.as_ref().is_some_and(|l| l.broken().is_none()))
+}
+
 /// Reads the worker's replies, if there is one.
 pub fn tick(now_s: f64) {
     LINK.with_borrow_mut(|l| {

@@ -187,11 +187,15 @@ fn segment_distance(a: DVec2, b: DVec2, p: DVec2) -> f64 {
 }
 
 /// Moors and casts off boats as the shown settlement tiles change (module docs).
+#[allow(clippy::too_many_arguments)]
 pub fn moor_boats(
     mut commands: Commands,
     ships: Res<Ships>,
     tiles: Option<Res<SettlementTiles>>,
-    assets: Option<Res<ShipAssets>>,
+    assets: Option<ResMut<ShipAssets>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut sail_materials: ResMut<Assets<timefly_materials::ships::SailMaterial>>,
     mut harbours: ResMut<Harbours>,
 ) {
     let same_grid = |a: Option<&Arc<RegionGrid>>, b: Option<&Arc<RegionGrid>>| match (a, b) {
@@ -206,7 +210,8 @@ pub fn moor_boats(
         harbours.clear(&mut commands);
         harbours.grid = ships.grid.clone();
     }
-    let (Some(tiles), Some(assets), Some(grid), true) = (tiles, assets, ships.grid.clone(), ready)
+    let (Some(tiles), Some(mut assets), Some(grid), true) =
+        (tiles, assets, ships.grid.clone(), ready)
     else {
         return;
     };
@@ -324,6 +329,7 @@ pub fn moor_boats(
                     continue;
                 }
                 placed.push((berth.at_m, length));
+                assets.ensure(vessel, &mut meshes, &mut materials, &mut sail_materials);
                 let root = spawn_hull(&mut commands, &assets, vessel, Rig::Furled);
                 commands.entity(root).insert(Moored {
                     vessel,
