@@ -10,6 +10,7 @@ pub mod castles;
 pub mod crag;
 pub mod difference_engine;
 pub mod doors;
+pub mod flags;
 pub mod fountains;
 pub mod interiors;
 pub mod mine;

@@ -39,6 +39,25 @@ fn the_barracks_rise_in_the_1830s() {
 }
 
 #[test]
+fn fort_mchenry_flies_an_animated_flag_in_every_stage() {
+    use timefly_landmarks_kit::flags::Pattern;
+    for (year, want_stripes, want_cols) in
+        [(1805, 13, 6), (1820, 15, 3), (1857, 13, 6), (2026, 13, 6)]
+    {
+        let m = at("baltimore-fort-mchenry", year);
+        assert_eq!(m.flags.len(), 1, "{year}");
+        match &m.flags[0].pattern {
+            Pattern::Canton {
+                stripes, star_cols, ..
+            } => {
+                assert_eq!((*stripes, *star_cols), (want_stripes, want_cols), "{year}");
+            }
+            other => panic!("{year}: expected canton flag, got {other:?}"),
+        }
+    }
+}
+
+#[test]
 fn the_sugar_sign_and_the_blue_bottle_keep_their_years() {
     assert!(top("baltimore-bromo-seltzer-tower", 1929) > 100.);
     assert!(top("baltimore-bromo-seltzer-tower", 1950) < 90.);

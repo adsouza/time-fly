@@ -226,35 +226,17 @@ pub(super) fn tower_top(s: &mut Site, look: &Look) {
     }
 }
 
-/// The Stars and Stripes, blown toward Fifth Avenue by the west wind.
+/// The Stars and Stripes, flying in the prevailing wind.
 fn flagpole(s: &mut Site, foot: f32) {
     const FLAG: [Colour; 3] = [[178, 34, 52], [240, 240, 240], [44, 48, 100]];
     s.beam(POLE, point(TOWER, foot), point(TOWER, TIP), 0.08);
-    let top = TIP - 0.2;
-    let cloth = |u: f32, v: f32| {
-        let wave = 0.22 * u * (7. * u).sin();
-        Vec3::new(
-            TOWER.x + wave,
-            top - 1.5 * v - 0.25 * u * u,
-            TOWER.y + 0.1 + 2.6 * u,
-        )
-    };
-    let folds = s.steps(6, 2, 1);
-    let mut sheet = |c: Colour, [long, from, to]: [f32; 3], lift: f32| {
-        for i in 0..folds {
-            let [a, b] = [i, i + 1].map(|k| long * k as f32 / folds as f32);
-            for out in [Vec3::X, Vec3::NEG_X] {
-                let ring =
-                    [(a, from), (b, from), (b, to), (a, to)].map(|(u, v)| cloth(u, v) + lift * out);
-                face(s.m.part(c), &ring, out);
-            }
-        }
-    };
-    let stripe = |k: usize| k as f32 / 13.;
-    for k in 0..13 {
-        sheet(FLAG[k % 2], [1., stripe(k), stripe(k + 1)], 0.01);
-    }
-    sheet(FLAG[2], [0.4, 0., stripe(7)], 0.03);
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        point(TOWER, TIP - 0.2),
+        2.6,
+        1.5,
+        0.09,
+        timefly_landmarks_kit::flags::Pattern::us(13, 7, 5, 6, 173, FLAG[0], FLAG[1], FLAG[2]),
+    ));
 }
 
 /// A wind vane on a mast.

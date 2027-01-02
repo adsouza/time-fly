@@ -89,6 +89,15 @@ pub(super) fn gate(s: &mut Site) {
 fn flag(s: &mut Site, a: Colour, b: Colour) {
     let p = Vec2::new(GATE - 8., 1.);
     s.beam(OAK, point(p, 5.), point(p, 14.), 0.11);
-    s.block(a, [p.x + 1.5, p.y, 2.8, 0.08], 11.8, 13.8);
-    s.block(b, [p.x + 1.5, p.y, 0.9, 0.14], 12.3, 13.3);
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        point(p, 13.8),
+        2.8,
+        2.0,
+        0.12,
+        timefly_landmarks_kit::flags::Pattern::Emblem {
+            field: a,
+            emblem: b,
+            kind: timefly_landmarks_kit::flags::EmblemKind::Square,
+        },
+    ));
 }

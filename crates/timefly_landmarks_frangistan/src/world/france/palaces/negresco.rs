@@ -70,7 +70,16 @@ pub(super) fn hotel(s: &mut Site) {
             let x = -28. + 7. * i as f32;
             s.beam(OAK, Vec3::new(x, 21., 33.), Vec3::new(x, 24.6, 35.4), 0.07);
             let c = [[52, 78, 150], [236, 236, 232], [196, 52, 50]][i % 3];
-            s.block(c, [x, 35., 0.12, 1.2], 22.4, 24.);
+            s.m.flags.push(
+                timefly_landmarks_kit::flags::Flag::new(
+                    Vec3::new(x, 24.4, 35.4),
+                    1.4,
+                    1.2,
+                    0.08,
+                    timefly_landmarks_kit::flags::Pattern::Solid(c),
+                )
+                .with_way(Vec2::Y),
+            );
         }
         for i in 0..9 {
             palm(s, Vec2::new(-34. + 8.5 * i as f32, 39.));

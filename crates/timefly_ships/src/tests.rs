@@ -319,3 +319,38 @@ fn passenger_generations_have_distinct_profiles_and_working_funnels() {
         assert!(kit.colours.iter().any(|p| p.luminous));
     }
 }
+
+#[test]
+fn every_sail_carries_finite_unit_cloth_weights() {
+    let table = timefly_core::maritime::shipped_table();
+    let mut checked = 0usize;
+    for t in &table.types {
+        let Some(kit) = kits::kit(&t.id) else {
+            continue;
+        };
+        let g = meshes::kit_geometry(&kit, &t.hull);
+        for (sail, _) in &g.sails {
+            checked += 1;
+            let n = sail.cloth.positions().len();
+            assert_eq!(sail.cloth_uv.len(), n, "{}", t.id);
+            assert_eq!(sail.cloth_span.len(), n, "{}", t.id);
+            for &[belly, leech] in &sail.cloth_uv {
+                assert!(
+                    belly.is_finite() && (0.0..=1.0).contains(&belly),
+                    "{}: belly {belly}",
+                    t.id
+                );
+                assert!(
+                    leech.is_finite() && (0.0..=1.0).contains(&leech),
+                    "{}: leech {leech}",
+                    t.id
+                );
+            }
+            for &[span, phase] in &sail.cloth_span {
+                assert!(span.is_finite() && span > 0.0, "{}: span {span}", t.id);
+                assert!(phase.is_finite(), "{}: phase {phase}", t.id);
+            }
+        }
+    }
+    assert!(checked > 10, "expected sailing vessels, saw {checked}");
+}

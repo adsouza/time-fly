@@ -51,15 +51,15 @@ fn rubble(s: &mut Site, c: Colour, p: Vec2, r: f32, lo: f32) {
 /// A flag on a pole, in bands from the top down.
 fn banner(s: &mut Site, p: Vec2, y: f32, bands: &[Colour]) {
     s.beam(LIME, point(p, y), point(p, y + 9.), 0.12);
-    let h = 2.7 / bands.len() as f32;
-    for (i, &c) in bands.iter().enumerate() {
-        s.block(
-            c,
-            [p.x + 2.1, p.y, 4., 0.08],
-            y + 8.7 - h * (i + 1) as f32,
-            y + 8.7 - h * i as f32,
-        );
-    }
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        point(p, y + 8.7),
+        4.0,
+        2.7,
+        0.13,
+        timefly_landmarks_kit::flags::Pattern::HorizontalStripes(
+            bands.iter().map(|&c| (c, 1)).collect(),
+        ),
+    ));
 }
 
 /// A window with a frame, square, on a wall.

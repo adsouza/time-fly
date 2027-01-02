@@ -36,7 +36,13 @@ pub(super) fn hotel(s: &mut Site) {
         Vec3::new(18., 11., 21.),
         0.12,
     );
-    s.block([198, 58, 50], [19.6, 21., 3., 0.08], 9., 10.8);
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        Vec3::new(18., 10.8, 21.),
+        3.0,
+        1.8,
+        0.13,
+        timefly_landmarks_kit::flags::Pattern::Solid([198, 58, 50]),
+    ));
     bighorn(s, Vec2::new(-34., 28.), 0.8);
 }
 

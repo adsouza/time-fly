@@ -74,20 +74,13 @@ fn hull(s: &mut Site, ribs: &[Rib], draught: f32, paint: [Colour; 3], deck: Colo
 fn colours(s: &mut Site, foot: Vec3, high: f32, wide: f32) {
     s.rod(LINEN, foot, foot + Vec3::Y * high, 0.12);
     let tall = 0.55 * wide;
-    let lo = foot.y + high - tall - 0.1;
-    let n = s.steps(13, 7, 3);
-    for i in 0..n {
-        let y = lo + tall * i as f32 / n as f32;
-        let c = if i % 2 == 0 { STRIPE } else { LINEN };
-        s.block(
-            c,
-            [foot.x - 0.1 - 0.5 * wide, foot.z, wide, 0.05],
-            y,
-            y + tall / n as f32,
-        );
-    }
-    let blue = [foot.x - 0.1 - 0.2 * wide, foot.z, 0.4 * wide, 0.09];
-    s.block(CANTON, blue, lo + 0.46 * tall, lo + tall);
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        foot + Vec3::Y * (high - 0.1),
+        wide,
+        tall,
+        0.13,
+        timefly_landmarks_kit::flags::Pattern::us(13, 7, 5, 6, 182, STRIPE, LINEN, CANTON),
+    ));
 }
 
 /// The Arizona on the harbour's floor, her deck awash, and from 1962 the memorial across her.

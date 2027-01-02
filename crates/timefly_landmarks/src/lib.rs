@@ -16,7 +16,7 @@ pub use timefly_landmarks_engineering::{arches, bridges, channel_terminals, oil_
 #[cfg(test)]
 pub(crate) use timefly_landmarks_kit::interiors;
 pub use timefly_landmarks_kit::{
-    EMBED_M, GroundGrid, Mouth, RIVER_FOOTING_M, Seat, aircraft, beckon, doors, fountains,
+    EMBED_M, GroundGrid, Mouth, RIVER_FOOTING_M, Seat, aircraft, beckon, doors, flags, fountains,
     geometry, paintings, parts, power, sculpt, tanks,
 };
 

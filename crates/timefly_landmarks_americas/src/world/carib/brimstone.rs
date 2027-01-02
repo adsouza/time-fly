@@ -180,22 +180,15 @@ fn path(s: &mut Site) {
 
 fn flag(s: &mut Site, p: Vec2, y: f32) {
     s.beam(LIME, point(p, y), point(p, y + 12.), 0.14);
-    s.block(
-        [34, 50, 110],
-        [p.x + 2.4, p.y, 4.6, 0.08],
-        y + 8.6,
-        y + 11.6,
-    );
-    s.block(
-        [196, 48, 48],
-        [p.x + 2.4, p.y, 4.6, 0.12],
-        y + 9.8,
-        y + 10.4,
-    );
-    s.block(
-        [196, 48, 48],
-        [p.x + 2.4, p.y, 0.6, 0.12],
-        y + 8.6,
-        y + 11.6,
-    );
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        point(p, y + 11.6),
+        4.6,
+        3.0,
+        0.15,
+        timefly_landmarks_kit::flags::Pattern::Cross {
+            field: [34, 50, 110],
+            cross: [196, 48, 48],
+            width_milli: 160,
+        },
+    ));
 }

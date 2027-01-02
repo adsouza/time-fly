@@ -136,12 +136,14 @@ fn pole(s: &mut Site, p: Vec2, h: f32) {
         &[(0.34, LOW - 0.1), (0.26, h - 0.6), (0., h)],
         s.steps(8, 6, 4),
     );
-    let part = s.m.part([52, 74, 132]);
-    let q = [
-        point(p, h - 1.),
-        point(p + Vec2::new(0.4, -3.6), h - 2.4),
-        point(p, h - 3.6),
-    ];
-    face(part, &q, Vec3::X);
-    face(part, &[q[2], q[1], q[0]], Vec3::NEG_X);
+    s.m.flags.push(
+        timefly_landmarks_kit::flags::Flag::new(
+            point(p, h - 1.),
+            3.6,
+            2.6,
+            0.27,
+            timefly_landmarks_kit::flags::Pattern::Solid([52, 74, 132]),
+        )
+        .with_shape(timefly_landmarks_kit::flags::Shape::Pennant),
+    );
 }

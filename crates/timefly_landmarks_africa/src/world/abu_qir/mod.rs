@@ -199,14 +199,16 @@ fn pylon(s: &mut Site, lo: f32, [wide, high]: [f32; 2], deep: f32, door: f32) {
             let foot = Vec2::new(-0.5 * deep - 0.5, z + k * tower);
             let top = lo + 1.45 * high;
             s.beam(TIMBER, point(foot, lo), point(foot, top), 0.18);
-            let flag = [
-                point(foot, top),
-                point(foot, top - 1.6),
-                point(foot + Vec2::new(-0.4, 3.4), top - 1.1),
-            ];
-            for out in [Vec3::X, Vec3::NEG_X] {
-                face(s.m.part(PENNANT), &flag, out);
-            }
+            s.m.flags.push(
+                timefly_landmarks_kit::flags::Flag::new(
+                    point(foot, top),
+                    3.4,
+                    1.6,
+                    0.19,
+                    timefly_landmarks_kit::flags::Pattern::Solid(PENNANT),
+                )
+                .with_shape(timefly_landmarks_kit::flags::Shape::Pennant),
+            );
         }
     }
     let lintel = lo + 0.62 * high;

@@ -52,6 +52,7 @@ use bevy::asset::AssetEventSystems;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
+use bevy::mesh::MeshTag;
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
@@ -74,6 +75,9 @@ use timefly_core::region::REGION_SIZE_M;
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::terrain::{blended_water, curvature_drop_m};
 use timefly_geom::Builder;
+use timefly_materials::ships::{
+    SAIL_SHADER, SailExtension, SailLook, SailMaterial, register_sail_material,
+};
 pub use timefly_ships::{BoatPose, KitHeights, sails};
 use timefly_ships::{
     below, craft, cruise, double_ender, fleet, ice, kit_heights, kits, landing, meshes, steamboat,
@@ -278,7 +282,7 @@ pub struct KitAssets {
     pub body: Vec<(Handle<Mesh>, Handle<StandardMaterial>)>,
     /// The water slides that today's have on top ([`water_slides`]).
     slides: Vec<(Handle<Mesh>, Handle<StandardMaterial>)>,
-    pub sails: Vec<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
+    pub sails: Vec<(Handle<Mesh>, Handle<SailMaterial>, Vec3)>,
     /// The oar every thole carries, and the tholes with their sides (−1 port, 1 starboard).
     pub oars: Option<OarAssets>,
     /// The paddle wheel, and the middle of each axle that one turns on.
@@ -396,16 +400,39 @@ fn dressed<'a>(
 }
 
 /// A sail and its yards as one mesh in the `cloth`'s material: the vertex colours turn that to the
-/// `spar`'s on the yards.
+/// `spar`'s on the yards, while `UV_0` holds `[belly_give, leech_flutter]` (`[0, 0]` on rigid yards)
+/// and `UV_1` holds `[span_m, travel_phase]`.
 fn sail_mesh(sail: &meshes::Sail, cloth: &kits::Paint, spar: &kits::Paint) -> Mesh {
     let linear = |p: &kits::Paint| Color::srgb_from_array(p.srgb).to_linear().to_vec3();
-    let tinted = |b: &Builder, tint: Vec3| {
+    let with_attrs = |b: &Builder, tint: Vec3, uv0: Vec<[f32; 2]>, uv1: Vec<[f32; 2]>| {
         let mesh = b.smooth_mesh();
         let colours = vec![tint.extend(1.0).to_array(); mesh.count_vertices()];
         mesh.with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv0)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_UV_1, uv1)
     };
-    let mut mesh = tinted(&sail.cloth, Vec3::ONE);
-    let yards = tinted(&sail.yards, linear(spar) / linear(cloth));
+    let cloth_uv0: Vec<[f32; 2]> = sail
+        .cloth
+        .triangles()
+        .iter()
+        .flatten()
+        .map(|&i| sail.cloth_uv[i])
+        .collect();
+    let cloth_uv1: Vec<[f32; 2]> = sail
+        .cloth
+        .triangles()
+        .iter()
+        .flatten()
+        .map(|&i| sail.cloth_span[i])
+        .collect();
+    let yard_count = sail.yards.triangles().len() * 3;
+    let mut mesh = with_attrs(&sail.cloth, Vec3::ONE, cloth_uv0, cloth_uv1);
+    let yards = with_attrs(
+        &sail.yards,
+        linear(spar) / linear(cloth),
+        vec![[0.0, 0.0]; yard_count],
+        vec![[1.0, 0.0]; yard_count],
+    );
     mesh.merge(&yards).expect("both are tinted meshes");
     mesh
 }
@@ -502,6 +529,7 @@ pub(crate) fn load_ship_assets(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut sail_materials: ResMut<Assets<SailMaterial>>,
     mut images: ResMut<Assets<Image>>,
     mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
     frame: Option<Res<bevy::diagnostic::FrameCount>>,
@@ -556,6 +584,23 @@ pub(crate) fn load_ship_assets(
         let images = wood.map(|w| &woods[w as usize]);
         let h = materials.add(kit_material(paint, sail, images));
         made.push((look, h.clone()));
+        h
+    };
+    let mut sail_made: Vec<(kits::Paint, Handle<SailMaterial>)> = Vec::new();
+    let mut sail_material = |paint: &kits::Paint| {
+        if let Some((_, h)) = sail_made.iter().find(|(p, _)| p == paint) {
+            return h.clone();
+        }
+        let h = sail_materials.add(SailMaterial {
+            base: kit_material(paint, true, None),
+            extension: SailExtension {
+                look: SailLook {
+                    cloth: Vec4::new(0.0, 0.045, 3.4, 0.055),
+                    wind: Vec4::new(0.35, 0.55, 0.08, 0.035),
+                },
+            },
+        });
+        sail_made.push((*paint, h.clone()));
         h
     };
     let kits = shipped_vessels()
@@ -620,7 +665,7 @@ pub(crate) fn load_ship_assets(
                     .map(|(sail, foot)| {
                         let cloth = &kit.colours[kit.sail_colour];
                         let mesh = sail_mesh(sail, cloth, &kit.colours[kit.spar_colour]);
-                        (meshes.add(mesh), material(cloth, true, None), *foot)
+                        (meshes.add(mesh), sail_material(cloth), *foot)
                     })
                     .collect(),
                 scope: None,
@@ -659,6 +704,16 @@ pub struct ShipsPlugin;
 impl Plugin for ShipsPlugin {
     #[tracing::instrument(name = "ShipsPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
+        if app.world().contains_resource::<Assets<Shader>>() && register_sail_material(app) {
+            let shader = Shader::from_wesl(
+                include_str!("../../assets/shaders/sail.wesl"),
+                "embedded://timefly/sail.wesl",
+            );
+            let _ = app
+                .world_mut()
+                .resource_mut::<Assets<Shader>>()
+                .insert(SAIL_SHADER.id(), shader);
+        }
         add_headless_ship_systems(app);
     }
 }
@@ -666,7 +721,8 @@ impl Plugin for ShipsPlugin {
 /// Everything (tests): the app needs `Assets<Mesh>` and `Assets<StandardMaterial>`, and a
 /// [`PlantView`] the test writes.
 pub fn add_headless_ship_systems(app: &mut App) {
-    app.add_message::<RegionSnapshotChanged>()
+    app.init_asset::<SailMaterial>()
+        .add_message::<RegionSnapshotChanged>()
         .init_resource::<VesselRoutes>()
         .init_resource::<Ships>()
         .init_resource::<harbour::Harbours>()
@@ -1475,11 +1531,22 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, rig: R
                 }
             }
             for (mesh, material, foot) in kit.iter().flat_map(|k| &k.sails) {
-                let mut sail = part(mesh, material, Transform::from_translation(*foot));
-                if furled {
-                    sail.3 = Visibility::Hidden;
-                }
-                b.spawn((ShipSail, sail, NotShadowCaster));
+                let vis = if furled {
+                    Visibility::Hidden
+                } else {
+                    Visibility::Inherited
+                };
+                b.spawn((
+                    ShipSail,
+                    Mesh3d(mesh.clone()),
+                    MeshMaterial3d(material.clone()),
+                    Transform::from_translation(*foot),
+                    vis,
+                    layer.clone(),
+                    range.clone(),
+                    MeshTag::new((index as u32).wrapping_mul(2_654_435_761) >> 16),
+                    NotShadowCaster,
+                ));
             }
         })
         .id()

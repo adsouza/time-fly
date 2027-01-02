@@ -475,37 +475,22 @@ fn furniture(s: &mut Site) {
 fn flag(s: &mut Site, at: Vec2) {
     let top = GROUND + POLE_M;
     s.beam([206, 208, 208], point(at, GROUND), point(at, top), 0.06);
-    let [long, high] = [2.3, 1.3];
-    let stripe = high / 7.;
-    let mut cloth = |c: Colour, x: [f32; 2], y: [f32; 2]| {
-        // It hangs a little, and waves.
-        let at = |x: f32, y: f32| {
-            let wave = 0.09 * (x * 4.).sin() * x / long;
-            point(at, top - 0.1) + Vec3::new(x + 0.06, -y - 0.12 * x, wave)
-        };
-        let n = 6;
-        for k in 0..n {
-            let [a, b] = [k, k + 1].map(|k| x[0] + (x[1] - x[0]) * k as f32 / n as f32);
-            let quad = [at(a, y[0]), at(b, y[0]), at(b, y[1]), at(a, y[1])];
-            s.m.part(c)
-                .add(&quad, &[[0, 1, 2], [0, 2, 3], [2, 1, 0], [3, 2, 0]]);
-        }
-    };
-    const BLUE: Colour = [44, 58, 110];
-    cloth(BLUE, [0., 0.95], [0., 4. * stripe]);
-    for k in 0..7 {
-        let from = if k < 4 { 0.95 } else { 0. };
-        let c = if k % 2 == 0 {
-            [186, 44, 52]
-        } else {
-            [232, 230, 224]
-        };
-        cloth(
-            c,
-            [from, long],
-            [k as f32 * stripe, (k + 1) as f32 * stripe],
-        );
-    }
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        point(at, top - 0.1),
+        2.3,
+        1.3,
+        0.07,
+        timefly_landmarks_kit::flags::Pattern::us(
+            13,
+            7,
+            5,
+            6,
+            177,
+            [186, 44, 52],
+            [232, 230, 224],
+            [44, 58, 110],
+        ),
+    ));
 }
 
 /// How high (m) the flagpole stands.

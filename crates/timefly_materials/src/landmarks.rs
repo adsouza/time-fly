@@ -36,6 +36,8 @@ pub const GLASS_SHADER: Handle<Shader> = uuid_handle!("5d0c7b9e-2f41-4a86-b3e7-9
 pub const LAMP_SHADER: Handle<Shader> = uuid_handle!("b7c1e2a4-58d3-4f0e-9a61-2e8d4c7f5b03");
 /// `landmark_eyes.wesl`.
 pub const EYE_SHADER: Handle<Shader> = uuid_handle!("e41f7a92-0c6b-4d35-8b1e-6a2f93d7c058");
+/// `flag.wesl`.
+pub const FLAG_SHADER: Handle<Shader> = uuid_handle!("9f3a7c12-4d8e-4b2a-91c6-3e5f8a0d2b47");
 
 /// A landmark's lake.
 pub type PondMaterial = ExtendedMaterial<StandardMaterial, PondExtension>;
@@ -410,5 +412,47 @@ pub fn register_eye_material(app: &mut App) -> bool {
         return false;
     }
     app.add_plugins(MaterialPlugin::<EyeMaterial>::default());
+    true
+}
+
+/// Waving flags on landmarks (`flag.wesl`).
+pub type FlagMaterial = ExtendedMaterial<StandardMaterial, FlagExtension>;
+
+/// `flag.wesl`'s `FlagLook`.
+#[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, PartialEq)]
+pub struct FlagLook {
+    /// x: shade floor; y: wave amplitude (share of span); z: wave speed (rad/s at 5 m); w: sag.
+    pub cloth: Vec4,
+    /// x: gust depth; y: trailing-edge flutter; z: weave tile (m); w: weave contrast.
+    pub wind: Vec4,
+}
+
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
+pub struct FlagExtension {
+    #[uniform(100)]
+    pub look: FlagLook,
+}
+
+impl MaterialExtension for FlagExtension {
+    fn vertex_shader() -> ShaderRef {
+        FLAG_SHADER.into()
+    }
+    fn fragment_shader() -> ShaderRef {
+        FLAG_SHADER.into()
+    }
+    fn enable_prepass() -> bool {
+        false
+    }
+    fn enable_shadows() -> bool {
+        false
+    }
+}
+
+/// Registers the flag material plugin if not already added. Returns `true` if newly added.
+pub fn register_flag_material(app: &mut App) -> bool {
+    if app.is_plugin_added::<MaterialPlugin<FlagMaterial>>() {
+        return false;
+    }
+    app.add_plugins(MaterialPlugin::<FlagMaterial>::default());
     true
 }

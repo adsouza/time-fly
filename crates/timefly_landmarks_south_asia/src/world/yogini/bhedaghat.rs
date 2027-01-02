@@ -1379,14 +1379,16 @@ fn bull_pavilion(s: &mut Site) {
         let tip = foot + Vec3::Y * tall;
         s.beam(SOOT, foot, tip, 0.035);
         if s.near() {
-            let cloth = [
-                tip - Vec3::Y * 0.2,
-                tip - Vec3::Y * 1.5,
-                tip + Vec3::new(-0.5, -1.7, 0.2),
-            ];
-            for way in [Vec3::Z, Vec3::NEG_Z] {
-                face(s.m.part(FLAG), &cloth, way);
-            }
+            s.m.flags.push(
+                timefly_landmarks_kit::flags::Flag::new(
+                    tip - Vec3::Y * 0.2,
+                    0.6,
+                    1.3,
+                    0.04,
+                    timefly_landmarks_kit::flags::Pattern::Solid(FLAG),
+                )
+                .with_shape(timefly_landmarks_kit::flags::Shape::Pennant),
+            );
         }
     }
 }

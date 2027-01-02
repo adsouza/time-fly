@@ -712,9 +712,13 @@ pub(super) fn podor(s: &mut Site) {
     } else {
         [[52, 72, 142], [242, 242, 238], [206, 52, 52]]
     };
-    for (k, c) in flag.into_iter().enumerate() {
-        s.block(c, [0.8 + 1. * k as f32, 6., 1., 0.12], y + 11., y + 12.9);
-    }
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        Vec3::new(0., y + 12.9, 6.),
+        3.0,
+        1.9,
+        0.14,
+        timefly_landmarks_kit::flags::Pattern::VerticalStripes(flag.to_vec()),
+    ));
     for i in 0..s.steps(20, 14, 6) {
         let p = Vec2::new(-100. + 200. * odd(i), -48. - 36. * odd(i + 30));
         thorn(s, p, high(p), 5. + 2. * odd(i + 5));

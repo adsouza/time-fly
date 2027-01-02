@@ -99,13 +99,17 @@ pub(super) fn people(s: &mut Site) {
                 0.08,
             );
             // Black and white and red. That was the flag then.
-            for (k, c) in [[42, 38, 38], [236, 232, 222], [186, 46, 42]]
-                .into_iter()
-                .enumerate()
-            {
-                let v = y + 6.9 - 0.5 * k as f32;
-                s.block(c, [x + 1.1, 38., 2.1, 0.06], v - 0.5, v);
-            }
+            s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+                Vec3::new(x, y + 6.9, 38.),
+                2.1,
+                1.5,
+                0.09,
+                timefly_landmarks_kit::flags::Pattern::HorizontalStripes(vec![
+                    ([42, 38, 38], 1),
+                    ([236, 232, 222], 1),
+                    ([186, 46, 42], 1),
+                ]),
+            ));
         }
     }
     for i in 0..s.steps(20, 20, 12) {

@@ -94,7 +94,17 @@ pub(super) fn temple(s: &mut Site) {
                     [78, 142, 86],
                     [230, 190, 66],
                 ][i % 5];
-                s.block(c, [p.x, p.z, 0.06, 0.6], p.y - 0.6, p.y);
+                s.m.flags.push(
+                    timefly_landmarks_kit::flags::Flag::new(
+                        p,
+                        0.6,
+                        0.6,
+                        0.0,
+                        timefly_landmarks_kit::flags::Pattern::Solid(c),
+                    )
+                    .with_shape(timefly_landmarks_kit::flags::Shape::Hanging)
+                    .with_way(Vec2::Y),
+                );
             }
         }
     }

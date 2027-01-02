@@ -370,14 +370,17 @@ fn post(s: &mut Site, g: f32) {
         );
     }
     s.block(LIME, [t.x - 4., t.y + 12., 0.2, 0.2], g - 0.4, g + 9.);
-    for (k, c) in [[236, 196, 62], [62, 92, 162], [196, 52, 58]]
-        .into_iter()
-        .enumerate()
-    {
-        let y = g + [7.4, 6.8, 6.2][k];
-        let h = if k == 0 { 1.2 } else { 0.6 };
-        s.block(c, [t.x - 2.4, t.y + 12., 3., 0.08], y, y + h);
-    }
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        Vec3::new(t.x - 4., g + 8.6, t.y + 12.),
+        3.0,
+        2.4,
+        0.12,
+        timefly_landmarks_kit::flags::Pattern::HorizontalStripes(vec![
+            ([236, 196, 62], 2),
+            ([62, 92, 162], 1),
+            ([196, 52, 58], 1),
+        ]),
+    ));
     folk(
         s,
         &[

@@ -103,11 +103,19 @@ fn boat(s: &mut Site, p: Vec2) {
             0.9,
         );
         s.block([112, 90, 70], [0., 0., 9., 1.7], 1.5, 1.8);
-        s.rod(OAK, Vec3::new(0.6, 1.6, 0.), Vec3::new(0.6, 10., 0.), 0.1);
+        s.rod(OAK, Vec3::new(0.6, 1.6, 0.), Vec3::new(0.6, 10.8, 0.), 0.1);
         s.block([172, 122, 92], [-1.4, 0., 3.6, 0.08], 3., 8.6);
-        s.block([36, 36, 38], [0.1, 0., 0.5, 0.07], 10., 10.4);
-        s.block(WHITE, [0.6, 0., 0.5, 0.07], 10., 10.4);
-        s.block([36, 36, 38], [0.1, 0., 0.5, 0.07], 10.4, 10.8);
+        s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+            Vec3::new(0.6, 10.8, 0.),
+            1.0,
+            0.8,
+            0.11,
+            timefly_landmarks_kit::flags::Pattern::Emblem {
+                field: [36, 36, 38],
+                emblem: WHITE,
+                kind: timefly_landmarks_kit::flags::EmblemKind::Checkered2x2,
+            },
+        ));
     });
 }
 

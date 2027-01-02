@@ -741,32 +741,13 @@ impl<'a> Plan<'a> {
         );
         let top = y + STAFF_M;
         s.beam(STAFF, point(p, y - 0.1), point(p, top), 0.09);
-        // It flies to the left of the front in the west wind, a little slack.
-        let cloth = |u: f32, v: f32| {
-            let wave = 0.3 * u * (7. * u).sin();
-            Vec3::new(
-                p.x + wave,
-                top - 0.2 - 2. * v - 0.3 * u * u,
-                p.y + 0.1 + 3.4 * u,
-            )
-        };
-        let folds = s.steps(6, 2, 1);
-        let mut sheet = |c: Colour, [u1, v0, v1]: [f32; 3], lift: f32| {
-            let part = s.m.part(c);
-            for i in 0..folds {
-                let [a, b] = [i, i + 1].map(|k| u1 * k as f32 / folds as f32);
-                for out in [Vec3::X, Vec3::NEG_X] {
-                    let ring =
-                        [(a, v0), (b, v0), (b, v1), (a, v1)].map(|(u, v)| cloth(u, v) + lift * out);
-                    face(part, &ring, out);
-                }
-            }
-        };
-        let stripe = |k: usize| k as f32 / 13.;
-        for k in 0..13 {
-            sheet(FLAG[k % 2], [1., stripe(k), stripe(k + 1)], 0.01);
-        }
-        sheet(FLAG[2], [0.4, 0., stripe(7)], 0.03);
+        s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+            point(p, top - 0.2),
+            3.4,
+            2.0,
+            0.10,
+            timefly_landmarks_kit::flags::Pattern::us(13, 7, 5, 6, 170, FLAG[0], FLAG[1], FLAG[2]),
+        ));
     }
 }
 

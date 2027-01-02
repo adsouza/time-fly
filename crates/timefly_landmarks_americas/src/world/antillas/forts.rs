@@ -480,59 +480,33 @@ fn glacis(s: &mut Site, [a, b]: [[f32; 2]; 2], high: f32, far: f32) {
 /// A flag on a pole: the cross of Burgundy for Spain, or a plain one of today's.
 fn flag(s: &mut Site, p: Vec2, y: f32, now: bool) {
     s.beam(LIME, point(p, y), point(p, y + 11.), 0.13);
-    let at = |x: f32, h: f32| Vec3::new(p.x + x, y + h, p.y);
-    for (out, d) in [(Vec3::Z, 0.03), (Vec3::NEG_Z, -0.03)] {
-        let d = Vec3::Z * d;
-        face(
-            s.m.part(if now { [70, 110, 176] } else { LIME }),
-            &[at(0., 7.4), at(5., 7.4), at(5., 10.8), at(0., 10.8)],
-            out,
-        );
-        let red = s.m.part([196, 54, 48]);
-        if now {
-            face(
-                red,
-                &[
-                    at(1.6, 7.4) + d,
-                    at(5., 7.4) + d,
-                    at(5., 8.4) + d,
-                    at(1.6, 8.4) + d,
-                ],
-                out,
-            );
-            face(
-                red,
-                &[
-                    at(1.6, 9.8) + d,
-                    at(5., 9.8) + d,
-                    at(5., 10.8) + d,
-                    at(1.6, 10.8) + d,
-                ],
-                out,
-            );
-        } else {
-            face(
-                red,
-                &[
-                    at(0., 7.4) + d,
-                    at(0.6, 7.4) + d,
-                    at(5., 10.8) + d,
-                    at(4.4, 10.8) + d,
-                ],
-                out,
-            );
-            face(
-                red,
-                &[
-                    at(4.4, 7.4) + d,
-                    at(5., 7.4) + d,
-                    at(0.6, 10.8) + d,
-                    at(0., 10.8) + d,
-                ],
-                out,
-            );
+    let pattern = if now {
+        timefly_landmarks_kit::flags::Pattern::Canton {
+            stripes: 3,
+            stripe_a: [196, 54, 48],
+            stripe_b: [70, 110, 176],
+            canton: [70, 110, 176],
+            canton_fly_milli: 320,
+            canton_stripes: 3,
+            star: [70, 110, 176],
+            star_rows: 0,
+            star_cols: 0,
+            aspect_centi: 147,
         }
-    }
+    } else {
+        timefly_landmarks_kit::flags::Pattern::Saltire {
+            field: LIME,
+            cross: [196, 54, 48],
+            width_milli: 140,
+        }
+    };
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        point(p, y + 10.8),
+        5.0,
+        3.4,
+        0.14,
+        pattern,
+    ));
 }
 
 /// San Lorenzo, over the mouth of the Chagres. `-x` looks at the sea and `+x` at the forest.

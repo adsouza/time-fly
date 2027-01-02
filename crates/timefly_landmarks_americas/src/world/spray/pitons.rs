@@ -105,7 +105,13 @@ fn flag(s: &mut Site, y: f32) {
         Vec3::new(0., y + 5., 0.),
         0.12,
     );
-    s.block([112, 186, 226], [1.2, 0., 2.2, 0.1], y + 3.4, y + 4.9);
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        Vec3::new(0., y + 4.9, 0.),
+        2.2,
+        1.5,
+        0.13,
+        timefly_landmarks_kit::flags::Pattern::Solid([112, 186, 226]),
+    ));
 }
 
 /// The way up, which is mostly somebody else's rope.
