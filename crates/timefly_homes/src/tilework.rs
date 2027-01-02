@@ -235,7 +235,7 @@ type Draw = fn(f32, f32) -> Tint;
 pub(crate) fn coarse(surface: Surface) -> bool {
     matches!(
         surface,
-        S::Hexagons | S::Metro | S::Checks | S::Mosaic | S::Seventies | S::Terrazzo
+        S::Porcelain | S::Hexagons | S::Metro | S::Checks | S::Mosaic | S::Seventies | S::Terrazzo
     )
 }
 

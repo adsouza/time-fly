@@ -37,6 +37,7 @@ pub fn texture(surface: Surface) -> Option<Texture> {
         Surface::Carpet => carpet,
         Surface::Frosted => frosted,
         Surface::Towelling => towelling,
+        Surface::Porcelain => porcelain,
         // The patterned tiles, the sign and the keys draw their own colours.
         _ => |_, _| 1.0,
     };
@@ -219,6 +220,15 @@ fn towelling(u: f32, v: f32) -> f32 {
     0.62 + 0.3 * round + 0.12 * (own - 0.5) + 0.12 * (fbm(u, v, 4, 4, 3, 132) - 0.5)
 }
 
+fn porcelain(u: f32, v: f32) -> f32 {
+    let drift = 0.08 * fbm(u, v, 2, 2, 3, 141);
+    let sheen = 0.5 + 0.5 * ((u + v + drift) * std::f32::consts::TAU).sin();
+    let sheen = sheen * sheen;
+    let cloud = fbm(u, v, 3, 3, 3, 142);
+    let pore = periodic_noise(u, v, 36, 36, 143) - 0.5;
+    0.76 + 0.14 * sheen + 0.10 * cloud + 0.04 * pore
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -239,5 +249,17 @@ mod tests {
             assert!(spread > 15, "{s:?}: {spread}");
             assert!(levels > 6 && bytes.len() < 400_000);
         }
+    }
+
+    #[test]
+    fn porcelain_repeats_without_a_seam() {
+        let mut off = 0.0f32;
+        let n = 400;
+        for k in 0..n {
+            let t = (k as f32 + 0.5) / n as f32;
+            off += (porcelain(1e-4, t) - porcelain(1.0 - 1e-4, t)).abs();
+            off += (porcelain(t, 1e-4) - porcelain(t, 1.0 - 1e-4)).abs();
+        }
+        assert!(off / (n as f32) < 0.02, "{off}");
     }
 }
