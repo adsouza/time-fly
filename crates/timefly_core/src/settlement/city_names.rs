@@ -9,11 +9,18 @@
 //! - **From then on** the world's cities (`data/culture/cities/world_cities.json`, baked by
 //!   `tools/bakers/bake_world_cities.py` from Natural Earth): the United Nations' figures for the
 //!   metropolises and estimates for smaller places.
+//! - **Before [`DOCUMENTED_UNTIL_CE`]** the higher-confidence documented catalogues (curated
+//!   historical sites, medieval Franciscan friary market towns, OHM mapped footprints, and
+//!   Pleiades ancient sites, skipping pure OHM village points) fill gaps below the survey's
+//!   cities and towns.
 //!
-//! A city of either table is matched to the survey's records that share one of its names within
-//! [`SAME_CITY_KM`] (or, before [`WORLD_FROM_CE`], stand on its very spot), and the survey's
-//! name for the year stands, unless our table says it was given up by then. Where the survey has no record of
-//! it then (Delhi, Bangkok and Jakarta have none at all), it is named by its own table.
+//! A city of either sized table is matched to the survey's records that share one of its names
+//! within [`SAME_CITY_KM`] (or, before [`WORLD_FROM_CE`], stand on its very spot), and the
+//! survey's name for the year stands, unless our table says it was given up by then. Where the
+//! survey has no record of it then (Delhi, Bangkok and Jakarta have none at all), it is named by
+//! its own table.
+
+mod documented;
 
 use super::recorded::{RecordedCity, shipped_cities};
 use crate::culture::political::{GlobeBorders, MapCity};
@@ -24,11 +31,18 @@ use std::sync::OnceLock;
 
 /// From this year (CE) a city's size is the world table's.
 pub const WORLD_FROM_CE: YearCe = YearCe(1950.0);
+/// Historical documented sites (curated tables, OHM footprints, friary towns, and Pleiades)
+/// supplement `CityNames` before this year, matching when historical settlement dots are drawn.
+pub const DOCUMENTED_UNTIL_CE: YearCe = YearCe(1820.0);
 /// A survey record this near a sized city is of the same city if they share a name.
 pub const SAME_CITY_KM: f64 = 25.0;
 
 /// A survey city this near a recorded one is that city under the name of the day.
-const SAME_SPOT_KM: f64 = 2.0;
+pub(super) const SAME_SPOT_KM: f64 = 2.0;
+/// Two survey records this close (km) stand on the same spot even under different spellings
+/// (e.g. Forum Popilii / Forlimpopoli, Edison / Raritan Township), without merging distinct
+/// neighbouring villages > 1 km apart.
+const SAME_SURVEY_SPOT_KM: f64 = 0.5;
 /// The one survey city that is only a part of the recorded city on its spot.
 const A_PART: &str = "City of London";
 /// A survey record this near one of a sized city's, taking over in the year that one stops, is
@@ -90,7 +104,11 @@ pub fn table_names() -> impl Iterator<Item = &'static str> {
     let former = world.cities.iter().flat_map(|c| &c.5).map(|(name, _)| name);
     let today = world.cities.iter().map(|c| &c.0);
     let recorded = world.recorded.values().flatten().map(|(name, _)| name);
-    today.chain(former).chain(recorded).map(String::as_str)
+    today
+        .chain(former)
+        .chain(recorded)
+        .map(String::as_str)
+        .chain(documented::footprint_names())
 }
 
 impl World {
@@ -122,6 +140,21 @@ impl World {
     }
 }
 
+/// Ranking tier for tie-breaking unsized entries in [`CityNames`], ordered lowest to highest.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Prominence {
+    /// Ancient gazetteer point (Pleiades).
+    Gazetteer,
+    /// Curated historical site, OHM mapped footprint, or medieval Franciscan friary market town.
+    Site,
+    /// Unsized town from the OHM political survey (`globe.opg`).
+    SurveyTown,
+    /// Large curated historical city (area >= 20 ha, e.g. Mohenjo-daro, Harappa, Cahokia).
+    CuratedCity,
+    /// Sized city or unsized city from the OHM political survey (`globe.opg`).
+    City,
+}
+
 /// A city the globe can name in some year.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NamedCity {
@@ -131,6 +164,8 @@ pub struct NamedCity {
     pub people: f64,
     /// Whether the survey calls it a city and not a town, or it has a size.
     pub city: bool,
+    /// Source prominence for ordering unsized entries.
+    pub prominence: Prominence,
     name: Name,
 }
 
@@ -146,7 +181,10 @@ impl NamedCity {
     /// Its name on a map in language `lang`. Our own tables' names are English.
     pub fn label(&self, map: &GlobeBorders, lang: &str) -> Option<String> {
         match &self.name {
-            Name::Survey(i) => map.cities[*i].label(lang),
+            Name::Survey(i) => {
+                let raw = map.cities[*i].label(lang)?;
+                documented::clean_name(&raw).map(str::to_owned)
+            }
             Name::Table(name) => Some(name.clone()),
         }
     }
@@ -199,14 +237,22 @@ impl CityNames {
         let mut taken = HashSet::new();
         let mut out: Vec<NamedCity> = Vec::new();
         for city in sized {
-            let record = city
-                .records
-                .iter()
-                .copied()
-                .find(|&i| map.cities[i].stands_in(year) && !taken.contains(&i));
+            let record = city.records.iter().copied().find(|&i| {
+                map.cities[i].stands_in(year)
+                    && !taken.contains(&i)
+                    && map.cities[i]
+                        .label("en")
+                        .as_deref()
+                        .and_then(documented::clean_name)
+                        .is_some()
+            });
+            for &i in city.records {
+                if map.cities[i].stands_in(year) {
+                    taken.insert(i);
+                }
+            }
             let (lon, lat, name) = match record {
                 Some(i) => {
-                    taken.insert(i);
                     let record = &map.cities[i];
                     let name = if city.outdates(record, year) {
                         Name::Table(city.name.to_owned())
@@ -227,21 +273,13 @@ impl CityNames {
                 lat,
                 people: city.people,
                 city: true,
+                prominence: Prominence::City,
                 name,
             });
         }
-        let unsized_records = map
-            .cities
-            .iter()
-            .enumerate()
-            .filter(|(i, c)| c.stands_in(year) && (c.city || detail) && !taken.contains(i));
-        out.extend(unsized_records.map(|(i, c)| NamedCity {
-            lon: c.lon,
-            lat: c.lat,
-            people: 0.0,
-            city: c.city,
-            name: Name::Survey(i),
-        }));
+        let mut index = documented::EmittedIndex::from_emitted(map, &out);
+        extend_unsized_survey(map, year, detail, &taken, &mut index, &mut out);
+        documented::extend(year, detail, &mut index, &mut out);
         out
     }
 
@@ -280,6 +318,49 @@ impl CityNames {
     }
 }
 
+fn extend_unsized_survey(
+    map: &GlobeBorders,
+    year: YearCe,
+    detail: bool,
+    taken: &HashSet<usize>,
+    index: &mut documented::EmittedIndex,
+    out: &mut Vec<NamedCity>,
+) {
+    let mut unsized_records: Vec<_> = map
+        .cities
+        .iter()
+        .enumerate()
+        .filter(|(i, c)| c.stands_in(year) && (c.city || detail) && !taken.contains(i))
+        .collect();
+    // Stable sort puts survey cities before towns while preserving table order on ties.
+    unsized_records.sort_by_key(|(_, c)| !c.city);
+    for (i, c) in unsized_records {
+        let Some(label) = c.label("en") else {
+            continue;
+        };
+        if documented::clean_name(&label).is_none() {
+            continue;
+        }
+        let keys = documented::survey_keys(c);
+        if keys.is_empty() || index.is_duplicate_any(c.lat, c.lon, &keys, SAME_SURVEY_SPOT_KM) {
+            continue;
+        }
+        index.insert(c.lat, c.lon, keys);
+        out.push(NamedCity {
+            lon: c.lon,
+            lat: c.lat,
+            people: 0.0,
+            city: c.city,
+            prominence: if c.city {
+                Prominence::City
+            } else {
+                Prominence::SurveyTown
+            },
+            name: Name::Survey(i),
+        });
+    }
+}
+
 /// A city of either table in one year.
 struct Sized<'a> {
     lat: f64,
@@ -313,9 +394,9 @@ struct SurveyIndex<'a> {
     squares: HashMap<(i32, i32), Vec<usize>>,
 }
 
-const SQUARE_DEG: f64 = 0.5;
+pub(super) const SQUARE_DEG: f64 = 0.5;
 
-fn square(lat: f64, lon: f64) -> (i32, i32) {
+pub(super) fn square(lat: f64, lon: f64) -> (i32, i32) {
     let across = (360.0 / SQUARE_DEG) as i32;
     (
         (lat / SQUARE_DEG).floor() as i32,
@@ -420,7 +501,7 @@ const MARKED: [(&str, &str); 17] = [
 
 /// A name's letters and digits alone, in lower case and without marks, so "São Paulo" and
 /// "Sao Paulo" are one.
-fn folded(name: &str) -> String {
+pub(super) fn folded(name: &str) -> String {
     let mut out = String::with_capacity(name.len());
     for c in name.chars().flat_map(char::to_lowercase) {
         if c.is_ascii_alphanumeric() {

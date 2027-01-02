@@ -653,6 +653,7 @@ fn ranked_cities<'a>(view: &LabelView<'a>) -> Vec<(&'a NamedCity, Vec2, Vec3)> {
         b.people
             .total_cmp(&a.people)
             .then(b.city.cmp(&a.city))
+            .then(b.prominence.cmp(&a.prominence))
             .then(off_centre(*a_pos).total_cmp(&off_centre(*b_pos)))
     });
     ranked
