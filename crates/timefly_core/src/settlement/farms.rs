@@ -140,6 +140,118 @@ pub fn herded(lat: f64, lon: f64, age: YearsBp) -> &'static [Livestock] {
         .map_or(&[], |h| h.animals.as_slice())
 }
 
+/// Weighted mix of [`Livestock`] kinds kept at a farm (`[u16]` weights indexed by `Livestock`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct HerdMix {
+    weights: [u16; 9],
+}
+
+impl HerdMix {
+    /// Total weight across all livestock kinds.
+    pub fn total(&self) -> u32 {
+        self.weights.iter().map(|&w| u32::from(w)).sum()
+    }
+
+    /// Whether no livestock are kept.
+    pub fn is_empty(&self) -> bool {
+        self.total() == 0
+    }
+
+    /// Fraction in `[0.0, 1.0]` for `kind`.
+    pub fn share(&self, kind: Livestock) -> f32 {
+        let total = self.total();
+        if total == 0 {
+            0.0
+        } else {
+            f32::from(self.weights[kind as usize]) / total as f32
+        }
+    }
+
+    /// Whether `kind` has positive weight.
+    pub fn contains(&self, kind: Livestock) -> bool {
+        self.weights[kind as usize] > 0
+    }
+
+    /// Deterministic weighted pick from `seed`.
+    pub fn pick(&self, seed: u32) -> Option<Livestock> {
+        let total = self.total();
+        if total == 0 {
+            return None;
+        }
+        let mut r = seed % total;
+        for kind in Livestock::ALL {
+            let w = u32::from(self.weights[kind as usize]);
+            if r < w {
+                return Some(kind);
+            }
+            r -= w;
+        }
+        None
+    }
+}
+
+/// Minimum share threshold for [`keeps_livestock`] so trace (< 3%) herds do not trigger grazing
+/// features like sheep on solar farms.
+const KEEPS_MIN_SHARE: f32 = 0.03;
+
+/// Gridded modern livestock mix layered over [`herded`], preserving polar exclusions,
+/// `frontier::settled`, regional `Zebu` vs taurine `Cattle` taxonomy, and Andean `Llama` shares.
+/// Falls back to `livestock.json` weights before 1961 CE or in unmapped cells.
+pub fn herd_mix(lat: f64, lon: f64, age: YearsBp) -> HerdMix {
+    use super::livestock_grid::{
+        self, CH_BUFFALO, CH_CATTLE, CH_CHICKEN, CH_GOAT, CH_HORSE, CH_PIG, CH_SHEEP,
+    };
+    let base = herded(lat, lon, age);
+    if base.is_empty() {
+        return HerdMix::default();
+    }
+    if let Some(grid) = livestock_grid::shares(lat, lon, age) {
+        let mut weights = [0u16; 9];
+        // Scale by 2 so a 50/50 Cattle/Zebu split is exact integer math.
+        let bovines = u16::from(grid[CH_CATTLE]) * 2;
+        let has_cattle = base.contains(&Livestock::Cattle);
+        let has_zebu = base.contains(&Livestock::Zebu);
+        if has_zebu && !has_cattle {
+            weights[Livestock::Zebu as usize] = bovines;
+        } else if has_zebu && has_cattle {
+            weights[Livestock::Cattle as usize] = bovines / 2;
+            weights[Livestock::Zebu as usize] = bovines / 2;
+        } else {
+            weights[Livestock::Cattle as usize] = bovines;
+        }
+        weights[Livestock::Buffalo as usize] = u16::from(grid[CH_BUFFALO]) * 2;
+        weights[Livestock::Horse as usize] = u16::from(grid[CH_HORSE]) * 2;
+        weights[Livestock::Sheep as usize] = u16::from(grid[CH_SHEEP]) * 2;
+        weights[Livestock::Goat as usize] = u16::from(grid[CH_GOAT]) * 2;
+        weights[Livestock::Pig as usize] = u16::from(grid[CH_PIG]) * 2;
+        weights[Livestock::Chicken as usize] = u16::from(grid[CH_CHICKEN]) * 2;
+
+        if base.contains(&Livestock::Llama) {
+            let llama_count = base.iter().filter(|&&k| k == Livestock::Llama).count() as u32;
+            let other_count = (base.len() as u32).saturating_sub(llama_count).max(1);
+            let non_llama_sum: u32 = weights.iter().map(|&w| u32::from(w)).sum();
+            let llama_w = (non_llama_sum * llama_count) / other_count;
+            weights[Livestock::Llama as usize] = llama_w.min(u32::from(u16::MAX)) as u16;
+        }
+        return HerdMix { weights };
+    }
+    let mut weights = [0u16; 9];
+    for &kind in base {
+        weights[kind as usize] = weights[kind as usize].saturating_add(1);
+    }
+    HerdMix { weights }
+}
+
+/// Deterministic weighted pick from [`herd_mix`].
+pub fn choose_livestock(lat: f64, lon: f64, age: YearsBp, seed: u32) -> Option<Livestock> {
+    herd_mix(lat, lon, age).pick(seed)
+}
+
+/// Whether `kind` makes up at least 3% of the local livestock mix at `(lat, lon)` and `age`.
+pub fn keeps_livestock(lat: f64, lon: f64, age: YearsBp, kind: Livestock) -> bool {
+    herd_mix(lat, lon, age).share(kind) >= KEEPS_MIN_SHARE
+}
+
 pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     let candidates = std::mem::take(&mut layout.fields);
     if !site.farming || site.city || site.tier == Tier::Camp || candidates.is_empty() {
@@ -190,7 +302,7 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     let geo = crate::geo::render_to_geo(site.centre);
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
     let pen = (inputs.landuse)(geo).pasture.unwrap_or_default() > 0.02
-        && !herded(lat, lon, inputs.age()).is_empty();
+        && !herd_mix(lat, lon, inputs.age()).is_empty();
     for (_, edge, yaw) in options {
         if let Some(buildings) = farmyard(&carry, &basis, grid, site, modern, pen, edge, yaw) {
             ground.lay(layout, buildings, (edge, yaw), (strip, lane));
@@ -639,5 +751,50 @@ mod tests {
                 "{kind:?}"
             );
         }
+    }
+
+    #[test]
+    fn gridded_herd_mix_preserves_taxonomy_and_history() {
+        use super::{choose_livestock, herd_mix, keeps_livestock};
+        let now = YearsBp(0.);
+
+        assert!(herd_mix(31.5, -99.0, now).share(Cattle) >= 0.70);
+        assert!(herd_mix(42.0, -93.5, now).share(Pig) >= 0.50);
+        assert!(herd_mix(-34.0, 146.5, now).share(Sheep) >= 0.50);
+        assert!(keeps_livestock(-34.0, 146.5, now, Sheep));
+        assert!(!keeps_livestock(31.5, -99.0, now, Pig));
+
+        // South Asia keeps Zebu + Buffalo and never taurine Cattle.
+        let up = herd_mix(26.5, 80.5, now);
+        assert!(up.share(Zebu) >= 0.20 && up.share(Buffalo) >= 0.40);
+        assert_eq!(up.share(Cattle), 0.0);
+
+        // East Africa splits bovine share between taurine Cattle and Zebu.
+        let eth = herd_mix(9.0, 38.5, now);
+        assert!(eth.share(Cattle) > 0.20 && eth.share(Zebu) > 0.20);
+        assert!((eth.share(Cattle) - eth.share(Zebu)).abs() < 0.01);
+
+        // Central Andes keeps ~33% Llama alongside gridded Spanish stock.
+        let cusco = herd_mix(-13.5, -72.0, now);
+        assert!(cusco.share(Llama) > 0.30 && cusco.share(Llama) < 0.36);
+        assert!(cusco.share(Sheep) > 0.05 && cusco.share(Cattle) > 0.15);
+
+        // Islamic Near East and Maghreb keep zero pigs in the modern grid.
+        assert!(!herd_mix(33.0, 44.0, now).contains(Pig));
+        assert!(!herd_mix(33.5, -5.5, now).contains(Pig));
+
+        // Mongolia keeps horses, sheep, goats and cattle.
+        let mn = herd_mix(47.5, 103.0, now);
+        assert!(mn.share(Horse) >= 0.10 && mn.share(Sheep) >= 0.15 && mn.share(Goat) >= 0.10);
+
+        // Polar exclusions and historical fallback remain intact.
+        assert!(herd_mix(80.0, 0.0, now).is_empty());
+        assert_eq!(choose_livestock(80.0, 0.0, now, 7), None);
+        assert!(herd_mix(40.0, -83.0, YearsBp::of_year(1776)).is_empty());
+        assert!(herd_mix(40.0, -83.0, YearsBp::of_year(1857)).contains(Cattle));
+        assert_eq!(herd_mix(-13.5, -72.0, YearsBp(1000.)).share(Llama), 1.0);
+        let pre_grid = herd_mix(31.5, -99.0, YearsBp::of_year(1950));
+        assert!(pre_grid.contains(Cattle) && pre_grid.contains(Sheep) && pre_grid.contains(Horse));
+        assert!(choose_livestock(31.5, -99.0, now, 123).is_some());
     }
 }

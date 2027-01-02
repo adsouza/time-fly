@@ -14,7 +14,7 @@ use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::settlement::farms::{Livestock, herded};
+use timefly_core::settlement::farms::{Livestock, keeps_livestock};
 use timefly_core::settlement::sites::biome_at;
 use timefly_core::settlement::solar::{Kind, towers_near};
 use timefly_core::terrain::{blended_water, drawn_ground_m};
@@ -295,7 +295,7 @@ impl Land {
         Land {
             grid: Arc::downgrade(&view.grid),
             place: (lat, lon),
-            sheep: herded(lat, lon, spec.snapshot).contains(&Livestock::Sheep),
+            sheep: keeps_livestock(lat, lon, spec.snapshot, Livestock::Sheep),
             spots: spots.collect(),
             towers: Vec::new(),
             looked: None,

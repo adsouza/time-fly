@@ -52,6 +52,7 @@ pub mod frontier_town;
 pub mod japan;
 pub mod languages;
 pub mod layout;
+pub mod livestock_grid;
 pub mod madagascar;
 pub mod marinas;
 pub mod markers;
