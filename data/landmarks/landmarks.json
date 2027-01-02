@@ -282446,6 +282446,7 @@
     },
     {
       "id": "izadkhast",
+      "castle": true,
       "outside_city": true,
       "rank": 3040,
       "group": "izadkhast",
@@ -282510,6 +282511,7 @@
     },
     {
       "id": "narin-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 3041,
       "group": "narin-castle",
@@ -283165,6 +283167,7 @@
     },
     {
       "id": "karim-khan-arg",
+      "castle": true,
       "outside_city": true,
       "rank": 3051,
       "group": "karim-khan-arg",
@@ -284195,6 +284198,7 @@
     },
     {
       "id": "red-tower-alanya",
+      "castle": true,
       "outside_city": true,
       "rank": 3067,
       "group": "red-tower-alanya",
@@ -285543,6 +285547,7 @@
     },
     {
       "id": "mamure-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 3088,
       "group": "mamure-castle",
@@ -285607,6 +285612,7 @@
     },
     {
       "id": "becin-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 3089,
       "group": "becin-castle",
@@ -286240,6 +286246,7 @@
     },
     {
       "id": "korykos-sea-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 3099,
       "group": "korykos-sea-castle",
@@ -287106,6 +287113,7 @@
     },
     {
       "id": "van-fortress",
+      "castle": true,
       "outside_city": true,
       "rank": 3113,
       "group": "van-fortress",
@@ -287168,6 +287176,7 @@
     },
     {
       "id": "bodrum-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 3114,
       "group": "bodrum-castle",
@@ -288102,6 +288111,7 @@
     },
     {
       "id": "niksar-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 3129,
       "group": "niksar-castle",
@@ -288534,6 +288544,7 @@
     },
     {
       "id": "zerzevan-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 3136,
       "group": "zerzevan-castle",
@@ -289040,6 +289051,7 @@
     },
     {
       "id": "guvercinada-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 3144,
       "group": "guvercinada-castle",
@@ -289563,6 +289575,7 @@
     },
     {
       "id": "sharjah-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 3153,
       "group": "sharjah-fort",
@@ -289645,6 +289658,7 @@
     },
     {
       "id": "dibba-al-hisn",
+      "castle": true,
       "outside_city": true,
       "rank": 3154,
       "group": "dibba-al-hisn",
@@ -289835,7 +289849,7 @@
       "rank": 3157,
       "group": "sharjah-rock-art",
       "name": "The Khatm al-Melaha Rock Carvings",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         24.9892,
         56.3474
