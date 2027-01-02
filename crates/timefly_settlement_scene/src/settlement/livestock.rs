@@ -186,6 +186,7 @@ pub(super) fn load(
     if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
         return;
     }
+    let timer = crate::scene::AssetLoadTimer::start();
     let beasts: Vec<[Beast; COATS]> = Livestock::ALL
         .iter()
         .map(|&kind| std::array::from_fn(|coat| model(kind, coat)))
@@ -251,6 +252,7 @@ pub(super) fn load(
             ..default()
         }),
     });
+    timer.finish("livestock_assets");
 }
 
 /// What a sheep is drawn with, and the shells round its fleece ([`fleece`]).

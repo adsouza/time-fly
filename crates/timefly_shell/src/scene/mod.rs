@@ -250,3 +250,45 @@ pub fn claim_region_asset_turn(turn: Option<&mut RegionAssetTurn>, frame: Option
     turn.last_frame = Some(frame);
     true
 }
+
+/// Logs elapsed time and (on wasm32) linear memory after a deferred region-asset load step.
+pub fn log_region_asset_load(name: &'static str, ms: f64) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let (js_heap, linear) = crate::diagnostics::memory::web_memory();
+        let wasm_mib = linear.map(|b| (b as f64 / (1024.0 * 1024.0) * 10.0).round() / 10.0);
+        let js_mib = js_heap.map(|b| (b as f64 / (1024.0 * 1024.0) * 10.0).round() / 10.0);
+        tracing::info!(
+            asset = name,
+            ms = (ms * 10.0).round() / 10.0,
+            wasm_memory_mib = ?wasm_mib,
+            js_heap_mib = ?js_mib,
+            "region asset load complete"
+        );
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        tracing::info!(
+            asset = name,
+            ms = (ms * 10.0).round() / 10.0,
+            "region asset load complete"
+        );
+    }
+}
+
+/// Monotonic timer for logging deferred region-asset load steps.
+pub struct AssetLoadTimer {
+    started: bevy::platform::time::Instant,
+}
+
+impl AssetLoadTimer {
+    pub fn start() -> Self {
+        Self {
+            started: bevy::platform::time::Instant::now(),
+        }
+    }
+
+    pub fn finish(self, name: &'static str) {
+        log_region_asset_load(name, self.started.elapsed().as_secs_f64() * 1000.0);
+    }
+}

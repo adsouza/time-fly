@@ -691,7 +691,22 @@ fn a_boat_is_spawned_with_all_its_kit() {
     let mut app = app();
     app.update();
     let world = app.world_mut();
-    let kits = world.resource::<ShipAssets>().kits.clone();
+    world
+        .run_system_once(
+            |mut assets: ResMut<ShipAssets>,
+             mut meshes: ResMut<Assets<Mesh>>,
+             mut materials: ResMut<Assets<StandardMaterial>>,
+             mut sail_materials: ResMut<Assets<SailMaterial>>| {
+                assets.ensure_all(&mut meshes, &mut materials, &mut sail_materials);
+            },
+        )
+        .unwrap();
+    let kits: Vec<_> = {
+        let assets = world.resource::<ShipAssets>();
+        (0..assets.kits.len())
+            .map(|i| assets.get(i).cloned())
+            .collect()
+    };
     let (mut smoking, mut rowed, mut driven) = (0, 0, 0);
     for (index, kit) in kits.iter().enumerate() {
         let Some(kit) = kit else { continue };
@@ -750,22 +765,99 @@ fn a_boat_is_spawned_with_all_its_kit() {
     assert!(smoking > 0 && rowed > 0 && driven > 0);
 }
 
+#[test]
+fn ship_assets_load_lazily_and_deduplicate_by_key() {
+    use bevy::ecs::system::RunSystemOnce;
+    let mut app = app();
+    app.update();
+    let world = app.world_mut();
+    assert_eq!(world.resource::<ShipAssets>().built_count(), 0);
+    assert_eq!(world.resource::<ShipAssets>().unique_built_count(), 0);
+
+    let vessels = shipped_vessels();
+    let mut seen: std::collections::HashMap<KitKey, usize> = std::collections::HashMap::new();
+    let mut dup = None;
+    let mut other = None;
+    for (i, v) in vessels.iter().enumerate() {
+        if kits::kit(&v.type_id).is_none() {
+            continue;
+        }
+        let key = kit_key(v);
+        if let Some(&first) = seen.get(&key) {
+            dup.get_or_insert((first, i, key));
+        } else {
+            seen.insert(key, i);
+        }
+    }
+    let (a, b, dup_key) =
+        dup.expect("shipped_vessels contains duplicate kitted (type_id, hull) entries");
+    for (i, v) in vessels.iter().enumerate() {
+        if kits::kit(&v.type_id).is_some() && kit_key(v) != dup_key {
+            other = Some(i);
+            break;
+        }
+    }
+    let c = other.expect("shipped_vessels contains distinct kitted keys");
+
+    let (ha, hb, hc) = world
+        .run_system_once(
+            move |mut assets: ResMut<ShipAssets>,
+                  mut meshes: ResMut<Assets<Mesh>>,
+                  mut materials: ResMut<Assets<StandardMaterial>>,
+                  mut sail_materials: ResMut<Assets<SailMaterial>>| {
+                let first_mesh = |k: &KitAssets| k.body.first().map(|(h, _)| h.clone());
+                let ha = assets
+                    .ensure(a, &mut meshes, &mut materials, &mut sail_materials)
+                    .and_then(first_mesh);
+                assert_eq!(assets.built_count(), 1);
+                assert_eq!(assets.unique_built_count(), 1);
+                let hb = assets
+                    .ensure(b, &mut meshes, &mut materials, &mut sail_materials)
+                    .and_then(first_mesh);
+                assert_eq!(assets.built_count(), 2);
+                assert_eq!(assets.unique_built_count(), 1);
+                let hc = assets
+                    .ensure(c, &mut meshes, &mut materials, &mut sail_materials)
+                    .and_then(first_mesh);
+                assert_eq!(assets.built_count(), 3);
+                assert_eq!(assets.unique_built_count(), 2);
+                (ha, hb, hc)
+            },
+        )
+        .unwrap();
+    assert!(ha.is_some());
+    assert!(hc.is_some());
+    assert_eq!(ha, hb);
+    assert_ne!(ha, hc);
+}
+
 /// A submarine shows its periscope and the surface over it from the air, its hull only from under
 /// the water; it hardly rocks, and no harbour moors it.
 #[test]
 fn a_submarine_shows_its_periscope_above_and_its_hull_below() {
+    use bevy::ecs::system::RunSystemOnce;
     let mut app = app();
     app.update();
     let world = app.world_mut();
+    world
+        .run_system_once(
+            |mut assets: ResMut<ShipAssets>,
+             mut meshes: ResMut<Assets<Mesh>>,
+             mut materials: ResMut<Assets<StandardMaterial>>,
+             mut sail_materials: ResMut<Assets<SailMaterial>>| {
+                assets.ensure_all(&mut meshes, &mut materials, &mut sail_materials);
+            },
+        )
+        .unwrap();
     let vessels = shipped_vessels();
     let assets = world.resource::<ShipAssets>().clone();
     let mut seen = 0;
-    for (v, kit) in vessels.iter().zip(&assets.kits) {
+    for (index, v) in vessels.iter().enumerate() {
         if !submarine::is_submarine(&v.type_id) {
             continue;
         }
         seen += 1;
-        let kit = kit.as_ref().unwrap();
+        let kit = assets.get(index).unwrap();
         assert!(kit.below.is_some() && kit.surface.is_some(), "{}", v.id);
         assert!(kit.sails.is_empty() && kit.exhaust.is_empty(), "{}", v.id);
         assert!(v.era.0.0 >= 0.0 && sails(v, v.era.0), "{}", v.id);

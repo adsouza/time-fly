@@ -165,6 +165,7 @@ pub(super) fn load_settlement_assets(
     if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
         return;
     }
+    let timer = crate::scene::AssetLoadTimer::start();
     let (colour, normal) = ensure_kit_textures(&mut images);
     let kits = super::kits::shipped_kits();
     commands.insert_resource(SettlementAssets {
@@ -277,6 +278,7 @@ pub(super) fn load_settlement_assets(
             .map(|f| materials.add(settlement_crowd_material(f, &colour, &normal)))
             .collect(),
     });
+    timer.finish("settlement_assets");
 }
 
 /// A building's entity of the full or block tier.

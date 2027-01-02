@@ -296,17 +296,22 @@ fn meganeura() -> Model {
     ]
 }
 
-pub fn models() -> [Model; 6] {
+pub fn model(index: usize) -> Model {
     use coat::Skin::{Hide, Scales};
-    [
+    match index {
         // Lystrosaurus, a stem mammal, had bare, leathery skin.
-        skinned_all(quadruped(LYSTRO), Hide),
-        skinned_all(quadruped(PROTERO), Scales),
-        skinned_all(quadruped(PROCOLOPHONID), Scales),
-        arthropleura(),
-        meganeura(),
-        skinned_all(quadruped(SAIL), Scales),
-    ]
+        0 => skinned_all(quadruped(LYSTRO), Hide),
+        1 => skinned_all(quadruped(PROTERO), Scales),
+        2 => skinned_all(quadruped(PROCOLOPHONID), Scales),
+        3 => arthropleura(),
+        4 => meganeura(),
+        5 => skinned_all(quadruped(SAIL), Scales),
+        _ => panic!("early model index out of range: {index}"),
+    }
+}
+
+pub fn models() -> [Model; 6] {
+    std::array::from_fn(model)
 }
 
 #[cfg(test)]

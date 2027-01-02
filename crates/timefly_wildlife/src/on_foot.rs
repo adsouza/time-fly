@@ -52,24 +52,30 @@ pub fn up(kind: usize, seed: u32) -> usize {
         .unwrap_or(kind)
 }
 
+/// The model for entry `index` in [`RESTING`].
+pub fn model(index: usize) -> Model {
+    use Animal::*;
+    let body = match index {
+        0 => modern::on_foot(Lion, true),
+        1 => modern::on_foot(Lion, false),
+        2 => modern::on_foot(Tiger, false),
+        3 => modern::on_foot(Leopard, false),
+        4 => modern::on_foot(SnowLeopard, false),
+        5 => modern::on_foot(Grizzly, false),
+        6 => modern::on_foot(Polar, false),
+        7 => smilodon(),
+        8 => dyed(modern::on_foot(Lion, false), [191, 151, 91]),
+        9 => marsupial_lion(),
+        10 => dyed(modern::on_foot(Grizzly, false), [79, 57, 42]),
+        11 => modern::on_foot(SunBear, false),
+        _ => panic!("on_foot model index out of range: {index}"),
+    };
+    bitten::with_morsel(body)
+}
+
 /// Their models, in the order of [`RESTING`].
 pub fn models() -> [Model; 12] {
-    use Animal::*;
-    [
-        modern::on_foot(Lion, true),
-        modern::on_foot(Lion, false),
-        modern::on_foot(Tiger, false),
-        modern::on_foot(Leopard, false),
-        modern::on_foot(SnowLeopard, false),
-        modern::on_foot(Grizzly, false),
-        modern::on_foot(Polar, false),
-        smilodon(),
-        dyed(modern::on_foot(Lion, false), [191, 151, 91]),
-        marsupial_lion(),
-        dyed(modern::on_foot(Grizzly, false), [79, 57, 42]),
-        modern::on_foot(SunBear, false),
-    ]
-    .map(bitten::with_morsel)
+    std::array::from_fn(model)
 }
 
 /// `model` with its coat dyed `colour`.

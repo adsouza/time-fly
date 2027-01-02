@@ -106,10 +106,10 @@ fn known(tiles: &PlantTiles, centre: DVec2, half: f64) -> usize {
 }
 
 /// The tile a party sets out in.
-pub(super) struct Setting<'a> {
+pub(super) struct Setting<'a, 'w> {
     pub view: &'a PlantView,
     pub tiles: &'a PlantTiles,
-    pub models: &'a Models,
+    pub models: std::cell::RefCell<(&'a mut Models, &'a mut ModelAssets<'w>)>,
     pub tile: Entity,
     pub centre: DVec2,
     pub half: f64,
@@ -118,7 +118,7 @@ pub(super) struct Setting<'a> {
     pub cleared: &'a dyn Fn(f64, f64) -> bool,
 }
 
-impl Setting<'_> {
+impl Setting<'_, '_> {
     fn ground(&self, p: DVec2) -> f64 {
         height(self.view, p)
     }
@@ -163,7 +163,9 @@ impl Setting<'_> {
     }
 
     fn limbs(&self, kind: usize) -> Vec<limbs::Limb> {
-        limbs::limbs(self.models.parts[kind].iter().map(|p| p.motion))
+        let mut access = self.models.borrow_mut();
+        let (models, assets) = &mut *access;
+        limbs::limbs(models.ensure(kind, assets).iter().map(|p| p.motion))
     }
 
     /// The tile as those that set out on `range` find it; `None` where nothing grows.
@@ -364,10 +366,13 @@ fn send(
     let joints = joints(commands, setting.tile, &party, spine.len());
     let mut beasts = Vec::new();
     for (i, (beast, figure)) in party.beasts().iter().zip(&figures).enumerate() {
+        let mut access = setting.models.borrow_mut();
+        let (models, assets) = &mut *access;
+        let parts = models.ensure(beast.kind, assets);
         let watcher = spawn_parts(
             commands,
             setting.tile,
-            &setting.models.parts[beast.kind],
+            parts,
             beast.kind,
             figure.at,
             0.,

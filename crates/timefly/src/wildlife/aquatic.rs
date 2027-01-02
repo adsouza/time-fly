@@ -997,6 +997,7 @@ fn setup(
     if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
         return;
     }
+    let timer = crate::scene::AssetLoadTimer::start();
     *done = true;
     let mut spawn = |part,
                      mesh: Handle<Mesh>,
@@ -1045,6 +1046,7 @@ fn setup(
     });
     spawn(Part::Spray, meshes.add(plume()), mist, None);
     spawn(Part::Foam, ships.wake.clone(), ships.foam.clone(), None);
+    timer.finish("aquatic_models");
 }
 
 #[derive(Default)]

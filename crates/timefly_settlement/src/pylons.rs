@@ -701,7 +701,7 @@ pub fn wires(wires: &[Wire], voltage: Voltage, origin: Vec3) -> Mesh {
     }
     Mesh::new(
         PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
+        RenderAssetUsages::RENDER_WORLD,
     )
     .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, at)
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, along)

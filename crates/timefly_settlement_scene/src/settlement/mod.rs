@@ -228,23 +228,23 @@ impl Plugin for SettlementPlugin {
 /// tile placed does not pay for them: a frame's worth on the web, where placement runs on the
 /// main thread for [`tiles::WEB_SETTLEMENT_BUDGET_MS`] a frame.
 pub fn warm_settlement_tables() {
-    TABLES.into_iter().for_each(|warm| warm());
+    TABLES.into_iter().for_each(|(_, warm)| warm());
 }
 
 /// What [`warm_settlement_tables`] works out, a part at a time.
-const TABLES: [fn(); 4] = [
-    || {
+const TABLES: [(&str, fn()); 4] = [
+    ("settlement_table_kits", || {
         kits::shipped_kits();
-    },
-    || {
+    }),
+    ("settlement_table_sites", || {
         timefly_core::settlement::shipped_sites();
-    },
-    || {
+    }),
+    ("settlement_table_regions", || {
         timefly_core::culture::regions::Regions::shipped();
-    },
-    || {
+    }),
+    ("settlement_table_profiles", || {
         timefly_core::settlement::coverage::shipped_profiles();
-    },
+    }),
 ];
 
 fn should_warm_tables(on_web: bool, worker_active: bool, on_globe: bool, packed_in: bool) -> bool {
@@ -269,8 +269,10 @@ fn may_warm_tables(status: Option<Res<crate::scene::GlobeRenderStatus>>) -> bool
 /// a frame.
 fn warm_settlement_tables_later(mut done: Local<usize>) {
     if cfg!(target_arch = "wasm32") {
-        if let Some(warm) = TABLES.get(*done) {
+        if let Some((name, warm)) = TABLES.get(*done) {
+            let timer = crate::scene::AssetLoadTimer::start();
             warm();
+            timer.finish(name);
         }
         *done += 1;
     } else if *done == 0 {

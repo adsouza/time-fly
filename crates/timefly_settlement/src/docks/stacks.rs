@@ -1,6 +1,7 @@
 //! The containers of a dock that stand still: plain boxes on the liveries' texture, in one mesh,
 //! without the sides that another container hides.
 
+use bevy_asset::RenderAssetUsages;
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::transport::docks::cycle::SIDE_BAYS;
@@ -188,14 +189,14 @@ pub fn mesh(berth: &Berth, year: CalendarYear) -> Mesh {
             }
         }
     }
-    faces.mesh()
+    faces.mesh(RenderAssetUsages::RENDER_WORLD)
 }
 
 /// One container by itself, all sides but the underside. Its origin is the middle of that.
 pub fn single(livery: usize) -> Mesh {
     let mut faces = Faces::default();
     faces.container(Vec3::ZERO, livery, [(true, 1.0), (true, -1.0)], true);
-    faces.mesh()
+    faces.mesh(RenderAssetUsages::default())
 }
 
 #[derive(Default)]
@@ -245,8 +246,8 @@ impl Faces {
         self.indices.extend([0, 1, 2, 0, 2, 3].map(|k| first + k));
     }
 
-    fn mesh(self) -> Mesh {
-        Mesh::new(PrimitiveTopology::TriangleList, Default::default())
+    fn mesh(self, usage: RenderAssetUsages) -> Mesh {
+        Mesh::new(PrimitiveTopology::TriangleList, usage)
             .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.points)
             .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, self.normals)
             .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, self.uv)
