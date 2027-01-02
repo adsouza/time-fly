@@ -215,33 +215,129 @@ pub struct SettlementTiles {
     pub(super) dirty: bool,
     /// The grid or membership of the drawn set changed since publication.
     pub(super) draw_dirty: bool,
+    /// Total settlement tiles currently needed around the camera.
+    pub(super) needed_tiles: u32,
+    /// Needed tiles already shown at their wanted detail level.
+    pub(super) placed_tiles: u32,
+    /// `(settled, total)` survey pack bundles currently tracked for active tiles.
+    pub(super) survey_packs: (u32, u32),
+}
+
+/// Progress counters from the latest `apply_caps` pass for [`crate::scene::BuildingConstruction`].
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct SpawnStatus {
+    pub(super) spawned_full: u32,
+    pub(super) remaining_full: u32,
+    pub(super) spawned_blocks: u32,
+    pub(super) remaining_blocks: u32,
+}
+
+impl SpawnStatus {
+    pub(super) const fn pending(self) -> bool {
+        self.remaining_full > 0 || self.remaining_blocks > 0
+    }
+}
+
+#[derive(Copy, Clone, Debug, Default)]
+struct ConstructionInputs {
+    has_grid: bool,
+    assets_loaded: bool,
+    settled: bool,
+    ready_has_buildings: bool,
+    shown_has_buildings: bool,
+    inflight: bool,
+    placed_tiles: u32,
+    needed_tiles: u32,
+    survey_packs: (u32, u32),
+    spawns: SpawnStatus,
+}
+
+fn choose_construction_stage(
+    input: ConstructionInputs,
+) -> Option<crate::scene::BuildingConstructionStage> {
+    use crate::scene::BuildingConstructionStage as Stage;
+
+    if !input.has_grid {
+        return None;
+    }
+    if !input.assets_loaded && (input.shown_has_buildings || input.ready_has_buildings) {
+        Some(Stage::LoadingModels)
+    } else if input.spawns.remaining_full > 0 {
+        Some(Stage::SpawningBuildings {
+            done: input.spawns.spawned_full,
+            total: input
+                .spawns
+                .spawned_full
+                .saturating_add(input.spawns.remaining_full),
+        })
+    } else if input.spawns.remaining_blocks > 0 {
+        Some(Stage::PopulatingSkyline {
+            done: input.spawns.spawned_blocks,
+            total: input
+                .spawns
+                .spawned_blocks
+                .saturating_add(input.spawns.remaining_blocks),
+        })
+    } else if input.ready_has_buildings {
+        Some(Stage::InstallingTiles {
+            done: input.placed_tiles.min(input.needed_tiles),
+            total: input.needed_tiles,
+        })
+    } else if !input.settled && input.shown_has_buildings {
+        let (packs_done, packs_total) = input.survey_packs;
+        if input.inflight {
+            Some(Stage::PlacingTiles {
+                done: input.placed_tiles.min(input.needed_tiles),
+                total: input.needed_tiles,
+            })
+        } else if packs_done < packs_total {
+            Some(Stage::LoadingSurveys {
+                done: packs_done,
+                total: packs_total,
+            })
+        } else {
+            None
+        }
+    } else {
+        None
+    }
 }
 
 impl SettlementTiles {
     /// Whether settlement tiles or throttled building spawns are actively constructing buildings
-    /// in the current region (empty regions with no buildings return `false`).
-    pub(super) fn constructing_buildings(&self, spawns_pending: bool) -> bool {
-        if self.grid.is_none() {
-            return false;
-        }
-        if spawns_pending {
-            return true;
-        }
-        if self
+    /// in the current region, and the current granular phase (empty regions with no buildings
+    /// return `BuildingConstruction::default()`).
+    pub(super) fn construction_status(
+        &self,
+        assets_loaded: bool,
+        spawns: SpawnStatus,
+    ) -> crate::scene::BuildingConstruction {
+        let ready_has_buildings = self
             .ready
             .iter()
-            .any(|(_, _, layout)| !layout.buildings.is_empty())
-        {
-            return true;
-        }
+            .any(|(_, _, layout)| !layout.buildings.is_empty());
+        let shown_has_buildings = self
+            .shown
+            .values()
+            .any(|tile| !tile.layout.buildings.is_empty());
         let inflight =
             !self.placing.is_empty() || !self.remote.asked.is_empty() || !self.stepped.is_empty();
-        !self.settled
-            && inflight
-            && self
-                .shown
-                .values()
-                .any(|tile| !tile.layout.buildings.is_empty())
+        let stage = choose_construction_stage(ConstructionInputs {
+            has_grid: self.grid.is_some(),
+            assets_loaded,
+            settled: self.settled,
+            ready_has_buildings,
+            shown_has_buildings,
+            inflight,
+            placed_tiles: self.placed_tiles,
+            needed_tiles: self.needed_tiles,
+            survey_packs: self.survey_packs,
+            spawns,
+        });
+        crate::scene::BuildingConstruction {
+            active: stage.is_some(),
+            stage,
+        }
     }
     /// Follows the region: drops the tiles when the snapshot changes or a new grid arrives
     /// (reading the new grid's land-use steps and the Great Wall's course into a fresh source),
@@ -562,6 +658,9 @@ impl SettlementTiles {
             .clear();
         self.settled = false;
         self.dirty = true;
+        self.needed_tiles = 0;
+        self.placed_tiles = 0;
+        self.survey_packs = (0, 0);
     }
 }
 
@@ -809,14 +908,13 @@ pub(super) fn stream_settlement_tiles(
     }
     let active = active_tile_details(tiles, &needed);
     packs.release_idle(&active);
+    tiles.needed_tiles = needed.len() as u32;
+    tiles.placed_tiles = needed.len().saturating_sub(active.len()) as u32;
+    tiles.survey_packs = packs.pack_counts();
 
     // Report once every needed tile is placed at its wanted detail after a change.
-    let all = needed.iter().all(|(k, d)| {
-        tiles
-            .shown
-            .get(k)
-            .is_some_and(|t| t.layout.survey.detail >= wanted_detail(*d))
-    }) && tiles.ready.is_empty()
+    let all = active.is_empty()
+        && tiles.ready.is_empty()
         && tiles.placing.is_empty()
         && tiles.remote.asked.is_empty()
         && tiles.stepped.is_empty();
@@ -1095,7 +1193,9 @@ fn start_tasks(
 
 /// The full tier's range and the block tier's for a building of `band`, with transition
 /// distances scaled by `lod_scale` while keeping [`BUILDING_BLOCK_RANGE_M`] and its outer fade
-/// band unchanged.
+/// band unchanged. On WebGL2 ([`crate::scene::SUDDEN_LODS`]) switches abruptly with empty fade
+/// margins so Bevy omits `VISIBILITY_RANGE_DITHER` (`discard`) and preserves TBDR hidden-surface
+/// removal.
 pub fn tier_ranges_scaled(
     band: Band,
     lod_scale: f32,
@@ -1103,12 +1203,29 @@ pub fn tier_ranges_scaled(
     bevy::camera::visibility::VisibilityRange,
     bevy::camera::visibility::VisibilityRange,
 ) {
+    tier_ranges_scaled_for(band, lod_scale, crate::scene::SUDDEN_LODS)
+}
+
+fn tier_ranges_scaled_for(
+    band: Band,
+    lod_scale: f32,
+    sudden: bool,
+) -> (
+    bevy::camera::visibility::VisibilityRange,
+    bevy::camera::visibility::VisibilityRange,
+) {
     use bevy::camera::visibility::VisibilityRange;
     let s = lod_scale.clamp(crate::scene::MODEL_LOD_MIN, 1.0);
     let f = BUILDING_FULL_RANGE_M * s;
+    let (start, end) = band.block_reach_scaled(s);
+    if sudden {
+        return (
+            VisibilityRange::abrupt(0.0, f),
+            VisibilityRange::abrupt(start, end),
+        );
+    }
     let half = (TIER_BAND_M * s) / 2.0;
     let city = (CITY_BAND_M * s) / 2.0;
-    let (start, end) = band.block_reach_scaled(s);
     let start_margin = if start == f {
         f - half..f + half
     } else {
@@ -1209,5 +1326,121 @@ mod tests {
             false,
             true
         ));
+    }
+
+    #[test]
+    fn construction_stage_reports_each_phase_and_skips_empty_regions() {
+        use crate::scene::BuildingConstructionStage as Stage;
+
+        let base = ConstructionInputs {
+            has_grid: true,
+            assets_loaded: true,
+            needed_tiles: 25,
+            placed_tiles: 6,
+            ..default()
+        };
+        // No grid or empty region with no buildings stays inactive.
+        assert_eq!(
+            choose_construction_stage(ConstructionInputs::default()),
+            None
+        );
+        assert_eq!(
+            choose_construction_stage(ConstructionInputs {
+                inflight: true,
+                survey_packs: (1, 4),
+                ..base
+            }),
+            None
+        );
+        // Missing settlement models while buildings wait.
+        assert_eq!(
+            choose_construction_stage(ConstructionInputs {
+                assets_loaded: false,
+                shown_has_buildings: true,
+                ..base
+            }),
+            Some(Stage::LoadingModels)
+        );
+        // Full building spawns take precedence over block skyline spawns and tile queues.
+        assert_eq!(
+            choose_construction_stage(ConstructionInputs {
+                ready_has_buildings: true,
+                spawns: SpawnStatus {
+                    spawned_full: 64,
+                    remaining_full: 136,
+                    spawned_blocks: 500,
+                    remaining_blocks: 200,
+                },
+                ..base
+            }),
+            Some(Stage::SpawningBuildings {
+                done: 64,
+                total: 200,
+            })
+        );
+        // Block skyline spawns report when full buildings are caught up.
+        assert_eq!(
+            choose_construction_stage(ConstructionInputs {
+                spawns: SpawnStatus {
+                    spawned_full: 200,
+                    remaining_full: 0,
+                    spawned_blocks: 1_500,
+                    remaining_blocks: 2_000,
+                },
+                ..base
+            }),
+            Some(Stage::PopulatingSkyline {
+                done: 1_500,
+                total: 3_500,
+            })
+        );
+        // Ready tiles waiting for rate-limited installation.
+        assert_eq!(
+            choose_construction_stage(ConstructionInputs {
+                ready_has_buildings: true,
+                ..base
+            }),
+            Some(Stage::InstallingTiles { done: 6, total: 25 })
+        );
+        // In-flight tile placement with buildings already shown.
+        assert_eq!(
+            choose_construction_stage(ConstructionInputs {
+                shown_has_buildings: true,
+                inflight: true,
+                ..base
+            }),
+            Some(Stage::PlacingTiles { done: 6, total: 25 })
+        );
+        // Waiting on survey pack downloads while no tile job is in flight.
+        assert_eq!(
+            choose_construction_stage(ConstructionInputs {
+                shown_has_buildings: true,
+                survey_packs: (2, 5),
+                ..base
+            }),
+            Some(Stage::LoadingSurveys { done: 2, total: 5 })
+        );
+        // Settled region reports None even if survey_packs counts are non-empty.
+        assert_eq!(
+            choose_construction_stage(ConstructionInputs {
+                settled: true,
+                shown_has_buildings: true,
+                inflight: true,
+                ..base
+            }),
+            None
+        );
+    }
+
+    #[test]
+    fn sudden_tier_ranges_have_empty_margins_and_no_gap() {
+        let (full, block) = tier_ranges_scaled_for(Band::Any, 1.0, true);
+        assert_eq!(full.start_margin, 0.0..0.0);
+        assert_eq!(full.end_margin.start, full.end_margin.end);
+        assert_eq!(full.end_margin.start, BUILDING_FULL_RANGE_M);
+        assert_eq!(block.start_margin.start, block.start_margin.end);
+        assert_eq!(block.start_margin.start, BUILDING_FULL_RANGE_M);
+        assert_eq!(block.end_margin.start, block.end_margin.end);
+        assert_eq!(block.end_margin.end, BUILDING_BLOCK_RANGE_M);
     }
 }

@@ -47,6 +47,10 @@ pub const SETTLEMENT_VERTEX_ATTRIBUTES: [(MeshVertexAttribute, u32); 4] = [
 pub const SETTLEMENT_BLOCK_DEF: &str = "SETTLEMENT_BLOCK";
 /// `settlement.wesl` shader def for instanced block-tier crowds.
 pub const SETTLEMENT_CROWD_DEF: &str = "SETTLEMENT_CROWD";
+/// `settlement.wesl` shader def for WebGL2's compact fragment path (skips multi-branch procedural
+/// facades, ivy loops, normal-map TBN, and dynamic constant-array lookups that spill registers on
+/// mobile TBDR GPUs).
+pub const SETTLEMENT_SIMPLE_DEF: &str = "SETTLEMENT_SIMPLE";
 
 /// One block-tier building (or its platform) as `settlement.wesl` reads it from vertex buffer 1.
 #[derive(Copy, Clone, Debug, PartialEq, Pod, Zeroable)]
@@ -140,6 +144,9 @@ fn settlement_shader_defs(key: SettlementMaterialKey) -> Vec<&'static str> {
         if !SUDDEN_LODS {
             defs.push("VISIBILITY_RANGE_DITHER");
         }
+    }
+    if SUDDEN_LODS {
+        defs.push(SETTLEMENT_SIMPLE_DEF);
     }
     defs
 }
@@ -273,6 +280,7 @@ mod tests {
                     defs.contains(&"VISIBILITY_RANGE_DITHER"),
                     crowd && !SUDDEN_LODS
                 );
+                assert_eq!(defs.contains(&SETTLEMENT_SIMPLE_DEF), SUDDEN_LODS);
             }
         }
         let ext = SettlementExtension {

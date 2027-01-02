@@ -21,6 +21,8 @@ const TELLING = [
     ["ground tiles", "ground_at"],
     ["terrain shadows", "draws_relief"],
     ["rocks", "collar_coverage"],
+    ["buildings (crowd)", "inst_world_from_local"],
+    ["buildings", "street_block_vertex"],
     ["buildings", "filtered_band"],
     ["dragonfly", "flap_phase"],
     ["clouds", "cloud_depth"],

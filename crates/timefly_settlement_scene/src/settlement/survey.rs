@@ -94,6 +94,20 @@ impl SurveyPacks<'_, '_> {
     pub fn release_idle(&mut self, active: &[(SettlementTileKey, super::tiles::TileDetail)]) {
         self.cache.release_idle(active);
     }
+    /// Counts `(settled, total)` survey pack bundles currently tracked for active tiles.
+    pub fn pack_counts(&self) -> (u32, u32) {
+        let Some(assets) = &self.assets else {
+            return (0, 0);
+        };
+        let total = self.cache.handles.len() as u32;
+        let settled = self
+            .cache
+            .handles
+            .values()
+            .filter(|load| load.is_omitted() || load.get(assets).is_some())
+            .count() as u32;
+        (settled, total)
+    }
     pub fn retain(&mut self, generation: u64, keys: &HashSet<SettlementTileKey>) {
         if self.cache.generation != Some(generation) {
             *self.cache = PackCache {

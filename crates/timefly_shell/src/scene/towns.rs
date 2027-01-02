@@ -35,12 +35,52 @@ impl RoadDecks {
     }
 }
 
+/// Current phase of [`BuildingConstruction`], surfaced on the second line of the WebGL2 status
+/// notice so players see steady progress while nearby districts load and spawn.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum BuildingConstructionStage {
+    /// Waiting for deferred settlement meshes and materials to finish loading.
+    LoadingModels,
+    /// Downloading building and road survey packs for nearby tiles.
+    LoadingSurveys { done: u32, total: u32 },
+    /// Placing settlement layouts for tiles in range (worker or main-thread steps).
+    PlacingTiles { done: u32, total: u32 },
+    /// Installing placed tile layouts into the scene (rate-limited per frame on WebGL2).
+    InstallingTiles { done: u32, total: u32 },
+    /// Spawning detailed nearby building entities (throttled per frame on WebGL2).
+    SpawningBuildings { done: u32, total: u32 },
+    /// Populating distant skyline block-tier instances.
+    PopulatingSkyline { done: u32, total: u32 },
+}
+
+impl BuildingConstructionStage {
+    /// Whether `self` and `other` represent the same phase (possibly with updated counts).
+    pub const fn same_phase(self, other: Self) -> bool {
+        matches!(
+            (self, other),
+            (Self::LoadingModels, Self::LoadingModels)
+                | (Self::LoadingSurveys { .. }, Self::LoadingSurveys { .. })
+                | (Self::PlacingTiles { .. }, Self::PlacingTiles { .. })
+                | (Self::InstallingTiles { .. }, Self::InstallingTiles { .. })
+                | (
+                    Self::SpawningBuildings { .. },
+                    Self::SpawningBuildings { .. }
+                )
+                | (
+                    Self::PopulatingSkyline { .. },
+                    Self::PopulatingSkyline { .. }
+                )
+        )
+    }
+}
+
 /// Whether early frames in a region are still installing or spawning nearby buildings.
 /// Surfaced on WebGL2 as a non-blocking status notice so players know brief construction work is
 /// temporary rather than normal steady-state performance.
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct BuildingConstruction {
     pub active: bool,
+    pub stage: Option<BuildingConstructionStage>,
 }
 
 /// Snapshot of the buildings visible to other features after settlement streaming.
