@@ -147,7 +147,7 @@ pub struct FlightIntent {
 
 impl FlightIntent {
     /// Whether the wheel's dolly alone moves the fly. It goes where the view looks, so the view keeps
-    /// its angle: turned by height, it would look ahead by 100 m and the wheel could go no lower.
+    /// its angle: turned by height, it would look ahead by 10 m and the wheel could go no lower.
     fn only_zooms(&self) -> bool {
         self.scroll_dolly && self.scroll_lines != 0.0 && self.movement.move_local == Vec3::ZERO
     }

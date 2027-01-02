@@ -1918,12 +1918,19 @@ fn indoors_the_view_tilts_far_up_and_comes_back_outside() {
         flat(0.0),
     );
     assert_eq!(level.pitch, s.pitch);
-    // Forward flight smoothly re-aligns pitch toward 0° (straight ahead).
+    // Forward flight smoothly re-aligns pitch toward the height's angle.
     let mut fwd = s;
     for _ in 0..60 {
         fwd = drag(fwd, 0.0, 1.0, outside);
     }
-    assert!(fwd.pitch.abs() < 0.05, "{}", fwd.pitch.to_degrees());
+    let want =
+        pitch_for_look_deg(timefly_core::flight::chase::height_look_pitch_deg(20.0)).to_radians();
+    assert!(
+        (fwd.pitch - want).abs() < 0.05,
+        "{} vs {}",
+        fwd.pitch.to_degrees(),
+        want.to_degrees()
+    );
 }
 
 #[test]
@@ -1980,7 +1987,8 @@ fn tilting_outdoors_moves_the_eye_and_keeps_the_fly_near_the_centre() {
             let pose = region_chase_pose(&s, |_, _| 0.0);
             let what = format!("{deg}° at {agl} m: {pose:?}");
             let below = below_centre_deg(&pose, s.pos_m);
-            let kept = -1e-3..=CHASE_FLY_BELOW_CENTRE_DEG + 1e-3;
+            let up = timefly_core::flight::chase::height_fly_above_centre_deg(agl);
+            let kept = -up - 1e-3..=CHASE_FLY_BELOW_CENTRE_DEG + 1e-3;
             assert!(kept.contains(&below), "{below}° below in {what}");
             // The eye comes down as the view tilts up, and never drops below the fly outdoors.
             let above = (pose.eye - s.pos_m).normalize().y;
@@ -2260,16 +2268,6 @@ mod chase {
                 },
             })
             .insert_resource(fly);
-        // The chase's own rules, without the room it makes for the landing spot (a hovering fly
-        // high up would move the eye): `terrain::landing_mark`'s tests cover that.
-        app.add_systems(
-            Update,
-            (|mut landing: ResMut<LandingSpot>| {
-                landing.set_if_neq(LandingSpot::default());
-            })
-            .after(FlySystems::Step)
-            .before(FlySystems::Apply),
-        );
         app
     }
 
@@ -2598,7 +2596,7 @@ mod chase {
         }
     }
 
-    /// The camera looks straight ahead below 100 m, also as the buttons take the fly up or down
+    /// The camera looks straight ahead below 10 m, also as the buttons take the fly up or down
     /// (owner, 2026-12-31), and below 10 m pinching and spreading do nothing (2026-12-27).
     #[test]
     fn near_the_ground_the_camera_looks_ahead_and_pinches_do_nothing() {
@@ -2647,7 +2645,7 @@ mod chase {
         let mut low = 0;
         while fly(&app).pos_m.y < 1_100.0 {
             app.update();
-            if fly(&app).pos_m.y <= 600.0 {
+            if fly(&app).pos_m.y <= 510.0 {
                 assert!(
                     look(&app).abs() < 1e-3,
                     "{} at {}",
@@ -3331,7 +3329,7 @@ mod chase {
     }
 
     /// The wheel goes where the view looks, so the view keeps its angle while it alone moves the
-    /// fly: turned by height it would look ahead by 100 m, and zooming in would stop there.
+    /// fly: turned by height it would look ahead by 10 m, and zooming in would stop there.
     #[test]
     fn zooming_in_from_overhead_reaches_the_ground() {
         let grid = grid(|_, _| 0.0);
@@ -4763,7 +4761,8 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
                 continue;
             }
             let way = Vec3::new(0.0, up, -forward);
-            let low = run_at(12.0, -60.0, way);
+            let low_start = if up < 0.0 { 8.0 } else { 0.6 };
+            let low = run_at(low_start, -60.0, way);
             assert!(low.abs() < 0.1, "low, {way}: {low}");
             for agl_m in [10_000.0, 30_000.0] {
                 let high = run_at(agl_m, 0.0, way);
@@ -4771,23 +4770,24 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
             }
         }
     }
-    // Level, it swings between 100 m and 800 m.
-    for (agl_m, want) in [(80.0, 0.0), (100.0, 0.0), (450.0, 45.0), (800.0, 90.0)] {
+    // Level, it swings on a log scale between 10 m and 100 m.
+    let mid_agl = (10.0_f64 * 100.0).sqrt();
+    for (agl_m, want) in [(5.0, 0.0), (10.0, 0.0), (mid_agl, 45.0), (100.0, 90.0)] {
         for forward in [-1.0, 1.0] {
             let level = run_at(agl_m, -30.0, Vec3::new(0.0, 0.0, -forward));
             assert!((level - want).abs() < 0.1, "{agl_m} m: {level} vs {want}");
         }
     }
     // Hovering and pure strafing hold the last angle at every altitude.
-    for agl_m in [80.0, 450.0, 2_000.0, 30_000.0] {
+    for agl_m in [5.0, mid_agl, 200.0, 30_000.0] {
         assert!((run_at(agl_m, -37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
         assert!((run_at(agl_m, -37.0, Vec3::X) - 37.0).abs() < 1e-3);
     }
 
-    // Cruising forward while ascending from 80 m past 800 m smoothly swings the camera from 0°
-    // behind to 90° overhead across 100..800 m without any abrupt jump at 800 m.
+    // Cruising forward while ascending from 8 m past 100 m smoothly swings the camera from 0°
+    // behind to 90° overhead across 10..100 m without any abrupt jump at 100 m.
     let mut climb = FlyState {
-        pos_m: DVec3::new(0.0, 80.0, 0.0),
+        pos_m: DVec3::new(0.0, 8.0, 0.0),
         yaw: 0.0,
         pitch: 0.0,
         ..default()
@@ -4807,18 +4807,18 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
             "at {} m: {prev_look}° -> {look}°",
             climb.pos_m.y
         );
-        if (300.0..=600.0).contains(&climb.pos_m.y) && (10.0..=80.0).contains(&look) {
+        if (20.0..=60.0).contains(&climb.pos_m.y) && (10.0..=80.0).contains(&look) {
             saw_mid = true;
         }
         prev_look = look;
-        if climb.pos_m.y > 1_000.0 && (look - 90.0).abs() < 0.2 {
+        if climb.pos_m.y > 120.0 && (look - 90.0).abs() < 0.2 {
             break;
         }
     }
     assert!(saw_mid, "never saw smooth mid-transition angle");
     assert!(
         (prev_look - 90.0).abs() < 0.5,
-        "settled at {prev_look}° above 800 m"
+        "settled at {prev_look}° above 100 m"
     );
 
     // Manual tilt during movement is never fought on that frame, however high.
@@ -4842,10 +4842,10 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
         assert!((tilted.pitch - expected).abs() < 1e-6, "{agl_m} m");
     }
 
-    // Straight up and down smoothly swing between 90° overhead at 800 m and 0° directly behind at
-    // 100 m AGL (staying 0° at and below it).
+    // Straight up and down smoothly swing between 90° overhead at 100 m and 0° directly behind at
+    // 10 m AGL (staying 0° at and below it).
     let mut low_down = FlyState {
-        pos_m: DVec3::new(0.0, 1_000.0, 0.0),
+        pos_m: DVec3::new(0.0, 200.0, 0.0),
         yaw: 0.0,
         pitch: -90f32.to_radians(),
         ..default()
@@ -4865,11 +4865,11 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
             "descending at {} m: {prev_down}° -> {look}°",
             low_down.pos_m.y
         );
-        if (300.0..=600.0).contains(&low_down.pos_m.y) && (15.0..=75.0).contains(&look) {
+        if (20.0..=60.0).contains(&low_down.pos_m.y) && (15.0..=75.0).contains(&look) {
             saw_down_mid = true;
         }
         prev_down = look;
-        if low_down.pos_m.y <= 50.0 && look < 0.2 {
+        if low_down.pos_m.y <= 5.0 && look < 0.2 {
             break;
         }
     }
@@ -4900,25 +4900,25 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
             "ascending at {} m: {prev_up}° -> {look}°",
             low_up.pos_m.y
         );
-        if low_up.pos_m.y <= 100.0 {
+        if low_up.pos_m.y <= 10.0 {
             assert!(
                 look < 1e-3,
-                "stayed behind below 100 m ascending: {look}° at {} m",
+                "stayed behind below 10 m ascending: {look}° at {} m",
                 low_up.pos_m.y
             );
         }
-        if (300.0..=600.0).contains(&low_up.pos_m.y) && (15.0..=75.0).contains(&look) {
+        if (20.0..=60.0).contains(&low_up.pos_m.y) && (15.0..=75.0).contains(&look) {
             saw_up_mid = true;
         }
         prev_up = look;
-        if low_up.pos_m.y > 900.0 && (look - 90.0).abs() < 0.2 {
+        if low_up.pos_m.y > 120.0 && (look - 90.0).abs() < 0.2 {
             break;
         }
     }
     assert!(saw_up_mid, "never saw mid-transition angle ascending");
     assert!(
         (prev_up - 90.0).abs() < 0.5,
-        "settled at {prev_up}° above 800 m ascending"
+        "settled at {prev_up}° above 100 m ascending"
     );
 
     // At the ground clearance floor (even over elevated terrain), holding descend (`Q` or `W+Q`)

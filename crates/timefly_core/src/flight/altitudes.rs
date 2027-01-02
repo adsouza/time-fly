@@ -55,13 +55,12 @@ pub const CHASE_ELEVATION_DEG: f64 = 20.0;
 pub const TOUCH_LOW_AGL_M: f64 = 10.0;
 /// At and below this height above the ground (m), the chase camera of a moving fly sits directly
 /// behind it (`0°`), whichever way it moves. Between this and [`CHASE_OVERHEAD_MIN_AGL_M`], it
-/// smoothly swings between behind (`0°`) and directly overhead (`90°`) (owner, 2026-12-30: 100 m
-/// and 800 m; 2026-12-31: descents and ascents too).
-pub const CHASE_BEHIND_MAX_AGL_M: f64 = 100.0;
+/// smoothly swings (log-spaced) between behind (`0°`) and directly overhead (`90°`).
+pub const CHASE_BEHIND_MAX_AGL_M: f64 = 10.0;
 /// At and above this height above the ground (m), the chase camera of a moving fly sits directly
 /// overhead (`90°`), and entering a region at or above it (e.g. diving from the globe at
 /// [`REGION_CLOUD_BASE_M`]) starts overhead to match the globe camera.
-pub const CHASE_OVERHEAD_MIN_AGL_M: f64 = 800.0;
+pub const CHASE_OVERHEAD_MIN_AGL_M: f64 = 100.0;
 /// Low down (M4 Task 11) the chase closes in: `CHASE_NEAR_M + CHASE_NEAR_PER_AGL × agl` (m),
 /// until that reaches M3's distance at 118 m ([`crate::flight::chase::chase_distance_m`]).
 pub const CHASE_NEAR_M: f64 = 1.0;

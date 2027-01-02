@@ -3,8 +3,8 @@
 //! ground they are heading for (owner's request, 2026-12-08). The rules are the core's
 //! [`timefly_core::flight::landing`]; this module gathers the fly and draws.
 //!
-//! - **Where and when.** At the fly's [`LandingSpot`] (`crate::fly_camera`'s, which the chase
-//!   camera also makes room for), with its strength, while the region camera is active.
+//! - **Where and when.** At the fly's [`LandingSpot`] (`crate::fly_camera`'s), with its strength,
+//!   while the region camera is active.
 //! - **Drawing.** A gizmo line loop of its own group ([`LandingMarkGizmos`]) on the terrain's
 //!   layer, so only the region camera draws it: [`RING_POINTS`] points of an
 //!   [`mark_radius_m`] ring (a constant size on screen) draped on the drawn surface, lifted
@@ -125,7 +125,9 @@ mod tests {
     use bevy::render::storage::ShaderBuffer;
     use bevy::time::TimeUpdateStrategy;
     use timefly_core::deep_time::YearsBp;
-    use timefly_core::flight::chase::height_look_pitch_deg;
+    use timefly_core::flight::chase::{
+        chase_distance_m, height_fly_above_centre_deg, height_look_pitch_deg,
+    };
     use timefly_core::flight::landing::MARK_MAX_ALPHA;
     use timefly_core::flight::speed::vertical_speed_multiple;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
@@ -136,7 +138,7 @@ mod tests {
 
     use super::*;
     use crate::flight_input::{FlightAxes, FlightInputSystems, FlightIntent, Throttles};
-    use crate::fly_camera::{FlyCameraPlugin, FlyState};
+    use crate::fly_camera::{FlyCameraPlugin, FlyState, MIN_PITCH_DEG};
     use crate::navigation::NavPhase;
     use crate::navigation::Navigation;
     use crate::region::ActiveRegion;
@@ -195,15 +197,14 @@ mod tests {
             .init_resource::<Navigation>();
         app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Flying;
         let (cruise, climb) = throttles;
-        let axes = FlightAxes {
-            move_local: Vec3::new(0.0, climb, -cruise),
-            ..default()
-        };
-        app.add_systems(
+        app.insert_resource(Drive(cruise, climb)).add_systems(
             Update,
-            (move |mut intent: ResMut<FlightIntent>, mut t: ResMut<Throttles>| {
-                intent.movement = axes;
-                t.set(cruise, climb);
+            (|drive: Res<Drive>, mut intent: ResMut<FlightIntent>, mut t: ResMut<Throttles>| {
+                intent.movement = FlightAxes {
+                    move_local: Vec3::new(0.0, drive.1, -drive.0),
+                    ..default()
+                };
+                t.set(drive.0, drive.1);
             })
             .after(FlightInputSystems::Gather)
             .before(FlySystems::Step),
@@ -211,6 +212,9 @@ mod tests {
         add_landing_mark_systems(&mut app);
         app
     }
+
+    #[derive(Resource, Copy, Clone)]
+    struct Drive(f32, f32);
 
     /// Runs a few frames with the region camera active, and returns the mark in region-local
     /// metres, its alpha and the fly's position then.
@@ -340,49 +344,210 @@ mod tests {
         };
         let ring: Vec<DVec3> = mark.points.iter().map(|&p| origin.to_local(p)).collect();
         assert!(!ring.is_empty());
-        let look = (-fwd.y).asin().to_degrees();
+        let look = (-fwd.y).clamp(-1.0, 1.0).asin().to_degrees();
         (below(centre(&ring)), below(fly), look)
     }
 
-    /// [`seen_after`] a second of coming down from `agl_m` as fast as the controls take the fly,
-    /// flying `cruise` times its speed ahead, with a tilt of the player's own or not.
-    fn coming_down(agl_m: f64, cruise: f32, own_tilt: bool) -> (f64, f64, f64) {
-        let climb = -vertical_speed_multiple(agl_m) as f32;
-        let mut app = app(agl_m, (0.0, 30_000.0), (cruise, climb));
-        app.world_mut().resource_mut::<FlyState>().pitch =
-            -(height_look_pitch_deg(agl_m).to_radians() as f32);
-        app.add_systems(
-            Update,
-            (move |mut intent: ResMut<FlightIntent>| intent.keep_tilt = own_tilt)
-                .after(FlightInputSystems::Gather)
-                .before(FlySystems::Step),
-        );
-        seen_after(&mut app, 60)
+    /// Returns `(agl_m, eye_distance_m, fly_below_centre_deg, look_down_deg)`.
+    fn camera_metrics(app: &mut App) -> (f64, f64, f64, f64) {
+        let origin = *app.world().resource::<RenderOrigin>();
+        let world = app.world_mut();
+        let cam = *world
+            .query_filtered::<&Transform, With<RegionCamera>>()
+            .single(world)
+            .unwrap();
+        let fly = world.resource::<FlyState>().pos_m;
+        let eye = origin.to_local(cam.translation);
+        let (fwd, up) = (cam.forward().as_dvec3(), cam.up().as_dvec3());
+        let to_fly = fly - eye;
+        let fly_below = (-to_fly.dot(up)).atan2(to_fly.dot(fwd)).to_degrees();
+        let look = (-fwd.y).clamp(-1.0, 1.0).asin().to_degrees();
+        (
+            fly.y - f64::from(GROUND_M),
+            to_fly.length(),
+            fly_below,
+            look,
+        )
     }
 
     #[test]
-    fn the_ring_stays_on_the_screen_whatever_the_height_and_speed() {
-        for agl in [40.0, 90.0, 300.0, 450.0, 800.0, 2_000.0, 20_000.0] {
-            for cruise in [0.0, 1.0, 2.0, 4.0] {
-                let (ring, fly, look) = coming_down(agl, cruise, false);
-                let what = format!("{agl} m, cruise {cruise}, looking {look}° down");
-                // Half the view is 30° high; the camera's glide lags a little behind the rule.
-                assert!((-25.0..19.0).contains(&ring), "{what}: ring {ring}°");
-                assert!(fly.abs() < 14.0, "{what}: fly {fly}°");
-                if cruise == 0.0 && agl > 1_000.0 {
-                    assert!(ring.abs() < 0.5 && fly.abs() < 0.5 && look > 89.5, "{what}");
+    fn high_up_a_descent_is_seen_from_overhead_with_the_ring_where_it_leads() {
+        for (cruise, climb) in [(0.0, -1.0), (2.0, -2.0), (2.0, -0.5)] {
+            let mut a = app(20_000.0, (0.0, 30_000.0), (cruise, climb));
+            // As a dive from the globe leaves it.
+            a.world_mut().resource_mut::<FlyState>().pitch = MIN_PITCH_DEG.to_radians();
+            let (ring, fly, look) = seen_after(&mut a, 60);
+            let agl = a.world().resource::<FlyState>().pos_m.y;
+            let what = format!("cruise {cruise}, climb {climb}, at {agl} m");
+            assert!((look - 90.0).abs() < 0.5, "{what}: looks {look}°");
+            assert!(fly.abs() < 0.5, "{what}: fly {fly}° off centre");
+            if cruise == 0.0 {
+                assert!(ring.abs() < 0.5, "{what}: ring {ring}° off centre");
+            } else {
+                assert!(ring < -10.0, "{what}: ring {ring}°, not up the view");
+            }
+        }
+    }
+
+    #[test]
+    fn camera_position_and_angle_depend_only_on_height_regardless_of_motion() {
+        /// Builds an identical app with `LandingSpot` cleared before `FlySystems::Apply`, so we
+        /// can prove the real app's camera matches it regardless of whether the landing ring is
+        /// visible.
+        fn app_without_spot(start_agl: f64, drive: (f32, f32)) -> App {
+            let mut a = app(start_agl, (0.0, 30_000.0), drive);
+            a.world_mut().resource_mut::<FlyState>().pitch =
+                -(height_look_pitch_deg(start_agl).to_radians() as f32);
+            a.add_systems(
+                Update,
+                (|mut landing: ResMut<LandingSpot>| {
+                    landing.set_if_neq(LandingSpot::default());
+                })
+                .after(FlySystems::Step)
+                .before(FlySystems::Apply),
+            );
+            a
+        }
+
+        fn activate(a: &mut App) {
+            for _ in 0..3 {
+                a.update();
+                let world = a.world_mut();
+                let mut q = world.query_filtered::<&mut Camera, With<RegionCamera>>();
+                for mut camera in q.iter_mut(world) {
+                    camera.is_active = true;
+                }
+            }
+        }
+
+        for start_agl in [30.0, 50.0, 100.0, 800.0] {
+            let climb = vertical_speed_multiple(start_agl) as f32;
+            let modes = [
+                ("hover", 0.0, 0.0),
+                ("cruise", 2.0, 0.0),
+                ("ascend", 0.0, climb),
+                ("descend", 0.0, -climb),
+                ("cruise+descend", 2.0, -climb),
+            ];
+            for (name, cruise, vy) in modes {
+                let mut a = app(start_agl, (0.0, 30_000.0), (cruise, vy));
+                a.world_mut().resource_mut::<FlyState>().pitch =
+                    -(height_look_pitch_deg(start_agl).to_radians() as f32);
+                let mut baseline = app_without_spot(start_agl, (cruise, vy));
+                activate(&mut a);
+                activate(&mut baseline);
+                for _ in 0..15 {
+                    a.update();
+                    baseline.update();
+                }
+                let (agl, dist, fly_below, look) = camera_metrics(&mut a);
+                let (_, base_dist, base_fly_below, base_look) = camera_metrics(&mut baseline);
+                let what = format!(
+                    "{start_agl} m {name} (now {agl:.1} m): dist {dist:.3} vs {base_dist:.3}, \
+                     look {look:.3}° vs {base_look:.3}°, fly {fly_below:.3}°"
+                );
+                assert!(
+                    (dist - base_dist).abs() < 1e-9,
+                    "{what} (distance differed)"
+                );
+                assert!(
+                    (look - base_look).abs() < 1e-9,
+                    "{what} (look angle differed)"
+                );
+                assert!(
+                    (fly_below - base_fly_below).abs() < 1e-9,
+                    "{what} (fly shifted off screen centre)"
+                );
+                if vy == 0.0 {
+                    let want_dist = chase_distance_m(agl);
+                    let want_look = height_look_pitch_deg(agl);
+                    let want_fly_below = -height_fly_above_centre_deg(agl);
+                    assert!(
+                        (dist / want_dist - 1.0).abs() <= 0.01,
+                        "{what}: expected dist {want_dist:.3}"
+                    );
+                    assert!(
+                        (look - want_look).abs() <= 0.5,
+                        "{what}: expected look {want_look:.3}°"
+                    );
+                    assert!(
+                        (fly_below - want_fly_below).abs() <= 0.5,
+                        "{what}: expected fly_below {want_fly_below:.3}°"
+                    );
+                }
+            }
+        }
+
+        // Continuous transitions in a single app: starting/stopping ascent and descent flips
+        // `LandingSpot` on and off, and must match the spot-less baseline on every frame.
+        for start_agl in [30.0, 100.0] {
+            let mut a = app(start_agl, (0.0, 30_000.0), (0.0, 0.0));
+            a.world_mut().resource_mut::<FlyState>().pitch =
+                -(height_look_pitch_deg(start_agl).to_radians() as f32);
+            let mut baseline = app_without_spot(start_agl, (0.0, 0.0));
+            activate(&mut a);
+            activate(&mut baseline);
+            let climb = vertical_speed_multiple(start_agl) as f32;
+            let phases = [
+                ("hover", 0.0, 0.0, true),
+                ("descend", 0.0, -climb, true),
+                ("hover2", 0.0, 0.0, true),
+                ("ascend", 0.0, climb, false),
+                ("hover3", 0.0, 0.0, true),
+                ("cruise", 2.0, 0.0, false),
+                ("cruise+descend", 2.0, -climb, true),
+                ("cruise2", 2.0, 0.0, false),
+            ];
+            for (phase, cruise, vy, expect_spot) in phases {
+                *a.world_mut().resource_mut::<Drive>() = Drive(cruise, vy);
+                *baseline.world_mut().resource_mut::<Drive>() = Drive(cruise, vy);
+                for frame in 0..10 {
+                    a.update();
+                    baseline.update();
+                    if frame == 0 {
+                        let has_spot = a.world().resource::<LandingSpot>().spot.is_some();
+                        assert_eq!(
+                            has_spot, expect_spot,
+                            "{start_agl} m {phase}: LandingSpot presence mismatch"
+                        );
+                    }
+                    let (agl, dist, fly_below, look) = camera_metrics(&mut a);
+                    let (_, base_dist, base_fly_below, base_look) = camera_metrics(&mut baseline);
+                    let what = format!(
+                        "{start_agl} m {phase} frame {frame} (agl {agl:.1} m): \
+                         dist {dist:.3} vs {base_dist:.3}, look {look:.3}° vs {base_look:.3}°, \
+                         fly {fly_below:.3}°"
+                    );
+                    assert!((dist - base_dist).abs() < 1e-9, "{what} (distance jumped)");
+                    assert!(
+                        (look - base_look).abs() < 1e-9,
+                        "{what} (look angle jumped)"
+                    );
+                    assert!(
+                        (fly_below - base_fly_below).abs() < 1e-9,
+                        "{what} (fly shifted off centre)"
+                    );
                 }
             }
         }
     }
 
     #[test]
-    fn a_tilt_of_the_players_own_is_not_moved_for_the_ring() {
-        let (ring, _, look) = coming_down(2_000.0, 1.0, true);
-        assert!(look > 89.5, "{look}");
-        assert!((-25.0..0.0).contains(&ring), "{ring}");
-        let (_, _, forward) = coming_down(2_000.0, 1.0, false);
-        assert!(forward < 80.0, "{forward}");
+    fn the_hover_and_vertical_descent_ring_stays_in_view_at_full_strength_heights() {
+        for agl in [30.0, 40.0, 50.0, 100.0, 800.0, 2_000.0] {
+            let mut a = app(agl, (0.0, 30_000.0), (0.0, 0.0));
+            a.world_mut().resource_mut::<FlyState>().pitch =
+                -(height_look_pitch_deg(agl).to_radians() as f32);
+            let (ring, fly, look) = seen_after(&mut a, 60);
+            let what = format!("{agl} m hover: ring {ring:.2}°, fly {fly:.2}°, look {look:.2}°");
+            assert!((-28.0..=29.0).contains(&ring), "{what}");
+            if agl >= 50.0 {
+                assert!(ring < 13.5, "{what}: behind bottom HUD");
+            }
+            if agl >= 100.0 {
+                assert!(ring.abs() < 0.5 && fly.abs() < 0.5 && look > 89.5, "{what}");
+            }
+        }
     }
 
     #[test]
@@ -398,7 +563,7 @@ mod tests {
         let (points, alpha, _) = run(&mut app(3_000.0, (0.0, 60_000.0), (4.0, 0.0)));
         assert!(points.is_empty());
         assert_eq!(alpha, 0.0);
-        // Faded past seeing (7 m, under a tenth of full): nothing, and the chase's own rig.
+        // Faded past seeing (7 m, under a tenth of full): nothing.
         let mut low = app(7.0, (0.0, 0.0), (0.0, 0.0));
         let (points, _, _) = run(&mut low);
         assert!(points.is_empty());
