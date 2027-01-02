@@ -46,6 +46,7 @@ mod qamariya;
 mod rafidain;
 mod simurgh;
 mod sycamore;
+mod tandir;
 mod taurus;
 mod wahidi;
 mod yazd;
@@ -77,6 +78,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| arabia::build(s, id))
         .or_else(|| gulf::build(s, id))
         .or_else(|| caucasus::build(s, id))
+        .or_else(|| tandir::build(s, id))
         .or_else(|| zeytin::build(s, id))
         .or_else(|| kilim::build(s, id))
         .or_else(|| esnaf::build(s, id))

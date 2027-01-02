@@ -288471,6 +288471,636 @@
           ]
         }
       ]
+    },
+    {
+      "id": "koramaz-columbarium",
+      "outside_city": true,
+      "rank": 3135,
+      "group": "koramaz-columbarium",
+      "name": "The Columbaria of Koramaz",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.8027,
+        35.684
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          78,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "koramaz-columbarium",
+            "phase": "built"
+          },
+          "caption": "it's a round room with lots of little holes, and there's a pot in every one, and there's a person in every pot. They're ashes. It's very quiet and everybody's got a shelf",
+          "top_m": 22.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6473 (the rooms, the holes, the pigeons and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where in the valley it is, how big the room is, how the front comes off, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "koramaz-columbarium",
+            "phase": "now"
+          },
+          "caption": "somebody cut a chimney in the roof and the pigeons moved in. It was all ready for them. A hole each",
+          "top_m": 22.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6473 (the rooms, the holes, the pigeons and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where in the valley it is, how big the room is, how the front comes off, the chimney, and which pigeon's which"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zerzevan-castle",
+      "outside_city": true,
+      "rank": 3136,
+      "group": "zerzevan-castle",
+      "name": "Zerzevan Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.6086,
+        40.4991
+      ],
+      "yaw_deg": 158,
+      "footprint": {
+        "rect": [
+          394,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 530,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zerzevan-castle",
+            "phase": "built"
+          },
+          "caption": "the soldiers had a secret club under the ground with a picture of a bull. By now there's been a church for ages and nobody's said anything about downstairs",
+          "top_m": 48.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6472 (the club, the walls, the cellars and the years)",
+            "https://en.wikipedia.org/wiki/Zerzevan_Castle (how high and how long it all is)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the houses, which tower's where, the steps down, the lid, which I've taken off, and how steep it is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "zerzevan-castle",
+            "phase": "now"
+          },
+          "caption": "there's fifty-four water tanks and a room for four hundred people to hide in. I tried hiding. It's not hard for me",
+          "top_m": 46.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6472 (the club, the walls, the cellars and the years)",
+            "https://en.wikipedia.org/wiki/Zerzevan_Castle (how high and how long it all is)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which bits of wall are left, where the club is, the lid, which I've taken off, and how steep it is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karatepe-aslantas",
+      "outside_city": true,
+      "rank": 3137,
+      "group": "karatepe-aslantas",
+      "name": "Karatepe-Aslantas",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.2945,
+        36.25306
+      ],
+      "yaw_deg": 200,
+      "footprint": {
+        "rect": [
+          150,
+          134
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "karatepe-aslantas",
+            "phase": "built"
+          },
+          "caption": "the king's having his dinner on the wall, with music, and there's lions on the door to see who's late. All the writing's done twice, in two languages",
+          "top_m": 30.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6470 (the gate, the slabs, the god, the writing and the years)",
+            "https://turkisharchaeonews.net/node/320 (the dinner, the walls and the towers)",
+            "https://www.wikiwand.com/en/articles/Karatepe (the king, the lions, the sphinxes and the boat)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which way it faces, which picture's where, how high the walls are, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "karatepe-aslantas",
+            "phase": "now"
+          },
+          "caption": "because it was written twice, and they could read one, they could work out the other one. So always say everything twice. Always say everything twice",
+          "top_m": 30.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6470 (the gate, the slabs, the god, the writing and the years)",
+            "https://turkisharchaeonews.net/node/320 (the dinner, the walls and the towers)",
+            "https://www.wikiwand.com/en/articles/Karatepe (the king, the lions, the sphinxes and the boat)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which way it faces, which picture's where, how big the roof is, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beypazari",
+      "outside_city": true,
+      "rank": 3138,
+      "group": "beypazari",
+      "name": "Beypazari",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.17097,
+        31.91781
+      ],
+      "yaw_deg": 41,
+      "footprint": {
+        "rect": [
+          146,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beypazari",
+            "phase": "built"
+          },
+          "caption": "there's a little room on the roof for your best things. If there's a fire you save that bit first. I'd put a jam tart in it, and me",
+          "top_m": 30.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6469 (the houses, the top room, the plaster and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which house is which, the street, the carrots, and how steep it is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "beypazari",
+            "phase": "now"
+          },
+          "caption": "the walls have got a special plaster on, and it's called sweet plaster. I licked it. It isn't",
+          "top_m": 30.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6469 (the houses, the top room, the plaster and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which house is which, the street, the carrots, how steep it is, and what it tastes of"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "izmir-clock-tower",
+      "outside_city": true,
+      "rank": 3139,
+      "group": "izmir-clock-tower",
+      "name": "The Izmir Clock Tower",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.41888,
+        27.12869
+      ],
+      "yaw_deg": 22,
+      "footprint": {
+        "rect": [
+          122,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "izmir-clock-tower",
+            "phase": "built"
+          },
+          "caption": "it's for the sultan's twenty-five years of being the sultan. I got a clock once too, but I only got to stand on it",
+          "top_m": 25.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6471 (the clock tower and the year)",
+            "https://en.wikipedia.org/wiki/%C4%B0zmir_Clock_Tower (how high it is, the fountains, the clocks and the earthquakes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the paving, the trees, the pigeons, and what time it is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "izmir-clock-tower",
+            "phase": "now"
+          },
+          "caption": "the top fell off in an earthquake, twice, and they put it back twice. The pigeons just waited",
+          "top_m": 25.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6471 (the clock tower and the year)",
+            "https://en.wikipedia.org/wiki/%C4%B0zmir_Clock_Tower (how high it is, the fountains, the clocks and the earthquakes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the paving, the palm trees, the pigeons, and what time it is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mor-gabriel",
+      "outside_city": true,
+      "rank": 3140,
+      "group": "mor-gabriel",
+      "name": "Mor Gabriel Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        37.32179,
+        41.53848
+      ],
+      "yaw_deg": 66,
+      "footprint": {
+        "rect": [
+          174,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 512,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mor-gabriel",
+            "phase": "built"
+          },
+          "caption": "the emperor paid for the big church, and the ceiling's gold, in tiny bits. I counted up to nine hundred and then I had to have a lie down",
+          "top_m": 20.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6534 (the church, the mosaics and the years)",
+            "https://www.wikiwand.com/en/articles/Mor_Gabriel_Monastery (Theodora's dome, the board and who lives there)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, where the walls go, the other rooms, the bell board, and how many bits"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mor-gabriel",
+            "phase": "now"
+          },
+          "caption": "there's monks and nuns and a lot of boys doing their homework. It's been going since 397. That's a lot of homework",
+          "top_m": 27.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6534 (the church, the mosaics and the years)",
+            "https://www.wikiwand.com/en/articles/Mor_Gabriel_Monastery (Theodora's dome, the board and who lives there)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, where the walls go, the other rooms, the bell tower, and the olive trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kemaliye",
+      "outside_city": true,
+      "rank": 3141,
+      "group": "kemaliye",
+      "name": "Kemaliye",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.2636,
+        38.4967
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          170,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kemaliye",
+            "phase": "built"
+          },
+          "caption": "there aren't any trees to build with, so they put the wood in the river at the next town, and it comes here by itself. I'd never thought of posting a house",
+          "top_m": 47.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6535 (the houses, the snakes, the water, the logs, the tin and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which house is which, how steep it is, the logs, and where the water goes"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kemaliye",
+            "phase": "now"
+          },
+          "caption": "there's a snake on the keyhole to stop bad things getting in. I went in through the keyhole. It didn't say anything, so I must be all right",
+          "top_m": 47.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6535 (the houses, the snakes, the water, the logs, the tin and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which house is which, how steep it is, which ones have tin on, and where the water goes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ankara-second-parliament",
+      "outside_city": true,
+      "rank": 3142,
+      "group": "ankara-second-parliament",
+      "name": "The Second Parliament, Ankara",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.94138,
+        32.85162
+      ],
+      "yaw_deg": 326,
+      "footprint": {
+        "rect": [
+          154,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1924,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ankara-second-parliament",
+            "phase": "built"
+          },
+          "caption": "the first one was too small, so they built another one next door. Everybody's got a chair now. I had the lamp",
+          "top_m": 20.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6823 (the city and the years)",
+            "https://en.wikipedia.org/wiki/Republic_Museum (the building, who drew it and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which way it faces, how high it is, the flags, and the gardens"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ankara-second-parliament",
+            "phase": "now"
+          },
+          "caption": "they all moved out in 1960, to an even bigger one. It's a museum now, and you can sit and be cross in the big room and nobody votes",
+          "top_m": 20.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6823 (the city and the years)",
+            "https://en.wikipedia.org/wiki/Republic_Museum (the building, who drew it and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which way it faces, how high it is, the flags, the gardens, and if you're allowed to sit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metu-campus",
+      "outside_city": true,
+      "rank": 3143,
+      "group": "metu-campus",
+      "name": "The METU Campus, Ankara",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.8973,
+        32.7816
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          226,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "metu-campus",
+            "phase": "built"
+          },
+          "caption": "there's nothing here but a school and a lot of sticks. They say the sticks are a forest. I said it's very nice. You have to, with babies",
+          "top_m": 20.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7019 (the building, the trees, the spades and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which bit's which, how high it is, the pool, where the trees are, and what I said"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "metu-campus",
+            "phase": "now"
+          },
+          "caption": "it was a forest! They were right! I've been all through it and I'm sorry I looked at it like that",
+          "top_m": 20.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7019 (the building, the trees, the spades and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which bit's which, how high it is, the pool, and where the trees are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guvercinada-castle",
+      "outside_city": true,
+      "rank": 3144,
+      "group": "guvercinada-castle",
+      "name": "Guvercinada Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.8634,
+        27.2477
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          382,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1826,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "guvercinada-castle",
+            "phase": "built"
+          },
+          "caption": "it means Pigeon Island. The wall goes all the way round and it's only three metres high. I think that's because the pigeons weren't bothered",
+          "top_m": 24.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7030 (the island, the towers and the years)",
+            "https://kureansiklopedi.com/detay/guvercinada-castle-0fb97 (the walls, the towers, the middle one and the breakwater)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the island's shape, which tower's where, how high the middle one is, the trees, and the boats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "guvercinada-castle",
+            "phase": "now"
+          },
+          "caption": "it isn't an island any more. They built it a road in 1957 so you don't get your feet wet. The pigeons didn't ask for it",
+          "top_m": 24.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7030 (the island, the towers and the years)",
+            "https://kureansiklopedi.com/detay/guvercinada-castle-0fb97 (the walls, the towers, the middle one and the breakwater)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the island's shape, which tower's where, how high the middle one is, the palm trees, and the boats"
+          ]
+        }
+      ]
     }
   ]
 }

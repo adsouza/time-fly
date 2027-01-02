@@ -2147,6 +2147,12 @@ Ayvalik; Harput; Niksar Castle; Pisirici Kastel, Gaziantep; Basilica Therma; Jus
 Cave. All twelve are in one module. The models are in
 [`world/zeytin/`](../../crates/timefly_landmarks_west_asia/src/world/zeytin/mod.rs).
 
+**A castle with a club downstairs, a house with a hat on and a forest made of sticks (ranks 3135 to 3144)** is the one
+hundred and fifty-first group: The Columbaria of Koramaz; Zerzevan Castle; Karatepe-Aslantas; Beypazari; The Izmir
+Clock Tower; Mor Gabriel Monastery; Kemaliye; The Second Parliament, Ankara; The METU Campus, Ankara; and Guvercinada
+Castle. All ten are in one module. The models are in
+[`world/tandir/`](../../crates/timefly_landmarks_west_asia/src/world/tandir/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

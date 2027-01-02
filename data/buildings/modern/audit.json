@@ -53340,18 +53340,194 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-koramaz-columbarium": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6214,
+      "packs": 1,
+      "buildings": 5700,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4986,
+        "default": 713
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-zerzevan-castle": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6215,
+      "packs": 1,
+      "buildings": 917,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 863,
+        "default": 54
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-karatepe-aslantas": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6216,
+      "packs": 1,
+      "buildings": 1255,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 821,
+        "default": 433
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-beypazari": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6217,
+      "packs": 1,
+      "buildings": 5481,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4588,
+        "default": 901
+      },
+      "street_fits": {
+        "large": 39,
+        "conflicts": 9,
+        "fitted": 7,
+        "wings": 15
+      }
+    },
+    "model-izmir-clock-tower": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6218,
+      "packs": 3,
+      "buildings": 44478,
+      "heights": {
+        "reported": 4,
+        "floors": 82,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 44412,
+        "default": 5,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 32,
+        "conflicts": 17,
+        "fitted": 9,
+        "wings": 35
+      }
+    },
+    "model-mor-gabriel": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6221,
+      "packs": 1,
+      "buildings": 863,
+      "heights": {
+        "reported": 0,
+        "floors": 9,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 447,
+        "default": 407
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kemaliye": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6222,
+      "packs": 1,
+      "buildings": 1221,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 556,
+        "default": 665
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-metu-campus": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6223,
+      "packs": 1,
+      "buildings": 13998,
+      "heights": {
+        "reported": 249,
+        "floors": 325,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13436,
+        "default": 162,
+        "part_height": 9,
+        "podium": 2,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 274,
+        "conflicts": 53,
+        "fitted": 43,
+        "wings": 221
+      }
+    },
+    "model-guvercinada-castle": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6224,
+      "packs": 1,
+      "buildings": 13261,
+      "heights": {
+        "reported": 0,
+        "floors": 36,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12682,
+        "default": 563
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 7,
+        "fitted": 4,
+        "wings": 24
+      }
     }
   },
-  "buildings": 71384556,
-  "records": 72530713,
-  "bytes": 629518603,
+  "buildings": 71471730,
+  "records": 72618128,
+  "bytes": 630268155,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 403450,
-    "conflicts": 139442,
-    "fitted": 106130,
-    "wings": 493393
+    "large": 403825,
+    "conflicts": 139528,
+    "fitted": 106193,
+    "wings": 493688
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

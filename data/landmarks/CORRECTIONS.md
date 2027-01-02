@@ -7893,6 +7893,46 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1500, the year, the shape of the cave, how the front comes off, and which drip's where; at 2018, the shape of the cave, how the front comes off, the path, the lights, and which drip's where.
 
+### The Columbaria of Koramaz (rank 3135)
+
+* Guesses and notes: at 100 CE, the year, where in the valley it is, how big the room is, how the front comes off, and the trees; at 2018, where in the valley it is, how big the room is, how the front comes off, the chimney, and which pigeon's which.
+
+### Zerzevan Castle (rank 3136)
+
+* Guesses and notes: at 530 CE, the houses, which tower's where, the steps down, the lid, which I've taken off, and how steep it is; at 2018, which bits of wall are left, where the club is, the lid, which I've taken off, and how steep it is.
+
+### Karatepe-Aslantas (rank 3137)
+
+* Guesses and notes: at 700 BCE, the year, which way it faces, which picture's where, how high the walls are, and the trees; at 2018, which way it faces, which picture's where, how big the roof is, and the trees.
+
+### Beypazari (rank 3138)
+
+* Guesses and notes: at 1890, the year, which house is which, the street, the carrots, and how steep it is; at 2018, which house is which, the street, the carrots, how steep it is, and what it tastes of.
+
+### The Izmir Clock Tower (rank 3139)
+
+* Guesses and notes: at 1901, the paving, the trees, the pigeons, and what time it is; at 2018, the paving, the palm trees, the pigeons, and what time it is.
+
+### Mor Gabriel Monastery (rank 3140)
+
+* Guesses and notes: at 512 CE, how high it is, where the walls go, the other rooms, the bell board, and how many bits; at 2018, how high it is, where the walls go, the other rooms, the bell tower, and the olive trees.
+
+### Kemaliye (rank 3141)
+
+* Guesses and notes: at 1890, the year, which house is which, how steep it is, the logs, and where the water goes; at 2018, which house is which, how steep it is, which ones have tin on, and where the water goes.
+
+### The Second Parliament, Ankara (rank 3142)
+
+* Guesses and notes: at 1924, which way it faces, how high it is, the flags, and the gardens; at 2018, which way it faces, how high it is, the flags, the gardens, and if you're allowed to sit.
+
+### The METU Campus, Ankara (rank 3143)
+
+* Guesses and notes: at 1963, which bit's which, how high it is, the pool, where the trees are, and what I said; at 2018, which bit's which, how high it is, the pool, and where the trees are.
+
+### Guvercinada Castle (rank 3144)
+
+* Guesses and notes: at 1826, the island's shape, which tower's where, how high the middle one is, the trees, and the boats; at 2018, the island's shape, which tower's where, how high the middle one is, the palm trees, and the boats.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

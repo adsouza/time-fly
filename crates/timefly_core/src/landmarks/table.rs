@@ -230,6 +230,7 @@ use std::sync::LazyLock;
 /// A princess with a snake, a tomb with its own sunbeam and seven men having a nap: 3099–3110.
 /// Kings in holes, a very long bridge and a hospital with a band: 3111–3122.
 /// A castle made with milk, a leaning minaret and a ceiling full of onions: 3123–3134.
+/// A castle with a club downstairs, a house with a hat on and a forest made of sticks: 3135–3144.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
