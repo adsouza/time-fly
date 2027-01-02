@@ -100,9 +100,9 @@ struct SettlementVertexOutput {
     @if(!SETTLEMENT_BLOCK)
     // Metres on the face, in textures (look.params.x), offset by the seed.
     @location(2) uv: vec2<f32>,
-    @if(!SETTLEMENT_BLOCK)
+    @if(!SETTLEMENT_BLOCK && !SETTLEMENT_SIMPLE)
     @location(3) world_tangent: vec3<f32>,
-    @if(!SETTLEMENT_BLOCK)
+    @if(!SETTLEMENT_BLOCK && !SETTLEMENT_SIMPLE)
     @location(4) world_bitangent: vec3<f32>,
     @location(5) @interpolate(flat) instance_index: u32,
     @location(10) @interpolate(flat) tag: u32,
@@ -1229,6 +1229,8 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     @if(!SETTLEMENT_BLOCK) {
         let offset = vec2<f32>(unit(seed), unit(seed ^ 0x5bd1e995u));
         out.uv = metres / look.params.x + offset;
+    }
+    @if(!SETTLEMENT_BLOCK && !SETTLEMENT_SIMPLE) {
         out.world_tangent = normalize((world_from_local * vec4<f32>(axis_a, 0.0)).xyz);
         out.world_bitangent = normalize((world_from_local * vec4<f32>(axis_b, 0.0)).xyz);
     }
@@ -1268,7 +1270,7 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
             out.openings.x = f32(select(SASH_FRONT, CHURCH_WINDOW, church));
             out.part.y = HEAD_CODE;
         }
-        @if(!SETTLEMENT_BLOCK)
+        @if(!SETTLEMENT_BLOCK && !SETTLEMENT_SIMPLE)
         out.world_tangent = cross(in.normal, face_axis_b(in.normal));
     }
     if u32(code) == STREET_BLOCK || u32(code) == STREET_YARD {
@@ -1298,6 +1300,106 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     return out;
 }
 
+// Compact WebGL2 fragment path: keeps kit wall/roof textures (full tier), mean colours (block
+// tier), per-building tonal variation, simple modern glazing and night glow, PBR lighting, shade
+// floor, and distance fog while stripping the multi-branch procedural facade, ivy loops, TBN, and
+// dynamically indexed constant arrays that spill registers on mobile TBDR GPUs.
+@if(SETTLEMENT_SIMPLE)
+@fragment
+fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
+    @if(VISIBILITY_RANGE_DITHER)
+    visibility_range_dither(in.position, in.visibility_range_dither);
+    let tag = in.tag;
+    let material = min((tag >> 24u) & 63u, 4u);
+    let seed = tag & 0xFFFFFFu;
+    let face = normalize(in.world_normal);
+    @if(SETTLEMENT_BLOCK)
+    let block = true;
+    @if(!SETTLEMENT_BLOCK)
+    let block = in.part.y > 0.5;
+    let code = u32(in.openings.x);
+    let town = code >= SASH_FRONT && code <= PACKED_WALL;
+    let roof = u32(in.part.x) != 0u && (town || !(block && abs(face.y) < 0.5));
+    let entry = material * 2u + u32(roof);
+    let jitter = finish_tint(seed, roof);
+    let mean_colour = look.means[entry].rgb;
+    @if(!SETTLEMENT_BLOCK)
+    let surface = look.surfaces[entry];
+    @if(!SETTLEMENT_BLOCK)
+    let texel = textureSample(colour_array, colour_sampler, in.uv, i32(surface.x)).rgb;
+    @if(!SETTLEMENT_BLOCK)
+    let base = select(texel * surface.yzw, mean_colour, block);
+    @if(SETTLEMENT_BLOCK)
+    let base = mean_colour;
+
+    let facade = u32(look.means[material * 2u].w + 0.5);
+    var albedo = base * jitter;
+    var roughness = 0.92;
+    var lamps = vec3<f32>(0.0);
+
+    if !roof && facade > 0u && code != FOUNDATION && abs(face.y) < 0.5 {
+        let grid = fract(in.face_m / vec2<f32>(3.2, 3.1));
+        let win = step(0.18, grid.x) * step(grid.x, 0.82)
+            * step(0.24, grid.y) * step(grid.y, 0.82);
+        let dist = length(in.world_position.xyz - view.world_position.xyz);
+        let detail = 1.0 - smoothstep(180.0, 650.0, dist);
+        let glazing = mix(0.32, win * 0.72, detail);
+        albedo = mix(albedo, GLASS * 1.15, glazing);
+        roughness = mix(roughness, GLASS_ROUGHNESS, glazing);
+        let night = night_here();
+        if night > 0.0 {
+            let dusk = smoothstep(0.15, 0.7, night) * exp2(NIGHT_STOPS * night);
+            let lit = mix(0.35, 1.0, unit(seed ^ 0x3c6ef372u));
+            lamps = LAMP_WARM * (0.28 * glazing * lit * dusk);
+        }
+    } else if roof && facade > 0u && face.y > 0.97 {
+        albedo = mix(albedo, FLAT_ROOFS_MEAN * jitter, 0.65);
+    }
+
+    var mesh: VertexOutput;
+    mesh.position = in.position;
+    mesh.world_position = in.world_position;
+    mesh.world_normal = face;
+    @if(VERTEX_UVS_A && !SETTLEMENT_BLOCK)
+    mesh.uv = in.uv;
+    @if(VERTEX_UVS_A && SETTLEMENT_BLOCK)
+    mesh.uv = vec2<f32>(0.0);
+    @if(VERTEX_UVS_B && !SETTLEMENT_BLOCK)
+    mesh.uv_b = in.uv;
+    @if(VERTEX_UVS_B && SETTLEMENT_BLOCK)
+    mesh.uv_b = vec2<f32>(0.0);
+    @if(VERTEX_TANGENTS)
+    mesh.world_tangent = vec4<f32>(1.0, 0.0, 0.0, 1.0);
+    @if(VERTEX_COLORS)
+    mesh.color = vec4<f32>(1.0);
+    @if(VERTEX_OUTPUT_INSTANCE_INDEX)
+    mesh.instance_index = in.instance_index;
+    @if(VISIBILITY_RANGE_DITHER)
+    mesh.visibility_range_dither = in.visibility_range_dither;
+
+    var pbr_input = pbr_input_from_standard_material(mesh, is_front);
+    @if(DISTANCE_FOG)
+    if use_fog_only(in.world_position.xyz) {
+        var fog_input = pbr_input_new();
+        fog_input.material.flags = STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT;
+        fog_input.world_position = in.world_position;
+        fog_input.frag_coord = in.position;
+        var out: FragmentOutput;
+        out.color = main_pass_post_lighting_processing(
+            fog_input, vec4<f32>(fog.base_color.rgb, 1.0),
+        );
+        return out;
+    }
+    pbr_input.material.base_color = vec4<f32>(albedo, 1.0);
+    pbr_input.material.perceptual_roughness = roughness;
+    var color = apply_pbr_lighting(pbr_input);
+    color = vec4<f32>(max(color.rgb, albedo * look.params.y * daylight_share()) + lamps, 1.0);
+    var out: FragmentOutput;
+    out.color = main_pass_post_lighting_processing(pbr_input, color);
+    return out;
+}
+
+@if(!SETTLEMENT_SIMPLE)
 @fragment
 fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     @if(VISIBILITY_RANGE_DITHER)

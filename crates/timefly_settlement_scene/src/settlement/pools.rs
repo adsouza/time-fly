@@ -49,7 +49,7 @@ use super::meshes::{
 use super::textures::ensure_kit_textures;
 use super::tiles::{
     Band, PlacedBuilding, PlatformFace, STREET_BLOCK_DETAIL_M, SettlementSettings,
-    SettlementTileKey, SettlementTiles, ShownTile, TileLayout, city_block_packed,
+    SettlementTileKey, SettlementTiles, ShownTile, SpawnStatus, TileLayout, city_block_packed,
     tier_ranges_scaled,
 };
 use crate::scatter::ScatterAnchor;
@@ -736,6 +736,12 @@ pub(super) fn install_settlement_tiles(
         installed += 1;
     }
     tiles.ready = kept;
+    if installed > 0 {
+        tiles.placed_tiles = tiles
+            .placed_tiles
+            .saturating_add(installed as u32)
+            .min(tiles.needed_tiles);
+    }
     if tiles.dirty || (tiles.shown.is_empty() && !boxes.0.is_empty()) {
         // One chunk per tile, made once at its install: a change copies the chunks' pointers,
         // never every building's boxes (a dense region rebuilt a list of ~100,000 boxes, about
@@ -840,8 +846,9 @@ pub(super) struct CapState {
     warned: bool,
     /// The shown tiles' revision ([`SettlementTiles::shown_revision`]) last ranked.
     revision: u64,
-    /// More building entities wait to be spawned ([`SLOTS_SPAWNED_PER_FRAME`]).
-    pub(super) pending: bool,
+    /// Remaining and spawned building counts when more entities wait for later frames
+    /// ([`SLOTS_SPAWNED_PER_FRAME`]).
+    pub(super) spawn_status: SpawnStatus,
     /// Scratch lists kept between frames: the buildings' ranks in each tier's reach and the
     /// spawns wanted.
     ranks: Ranks,
@@ -856,9 +863,11 @@ pub(super) struct CapState {
     lod_scale: Option<f32>,
 }
 
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn publish_drawn(
     mut tiles: ResMut<SettlementTiles>,
     cap_state: Res<CapState>,
+    assets: Option<Res<SettlementAssets>>,
     fly: Option<Res<crate::application::position::FlyPlace>>,
     mut last_place: Local<Option<(f64, f64, f64)>>,
     mut drawn: ResMut<crate::scene::DrawnSettlements>,
@@ -875,9 +884,9 @@ pub(super) fn publish_drawn(
                 .filter_map(|(&key, tile)| tile.drawing().then_some(key)),
         );
     }
-    let active = tiles.constructing_buildings(cap_state.pending);
-    if construction.active != active {
-        construction.active = active;
+    let status = tiles.construction_status(assets.is_some(), cap_state.spawn_status);
+    if *construction != status {
+        *construction = status;
     }
     let low = fly
         .as_ref()
@@ -937,7 +946,11 @@ pub(super) fn apply_caps(
         state.lod_scale = Some(scale);
     }
     let moved = state.at.is_none_or(|a| a.distance(camera) >= CAP_REFRESH_M);
-    if !moved && !state.pending && !scale_changed && state.revision == tiles.shown_revision {
+    if !moved
+        && !state.spawn_status.pending()
+        && !scale_changed
+        && state.revision == tiles.shown_revision
+    {
         return;
     }
     // A tile that left took its ranks out of the cap's count, so the last cap proves nothing.
@@ -990,7 +1003,7 @@ pub(super) fn apply_caps(
         cfg!(all(feature = "webgl", target_arch = "wasm32")),
         crate::region::worker::on_mobile(),
     );
-    state.pending = select_frame_spawns(
+    let (remaining_full, remaining_blocks) = select_frame_spawns(
         &mut spawns,
         settings.block_crowds,
         SLOTS_SPAWNED_PER_FRAME,
@@ -1007,6 +1020,24 @@ pub(super) fn apply_caps(
         livestock.as_deref(),
         &mut commands,
     );
+    state.spawn_status = if remaining_full > 0 || remaining_blocks > 0 {
+        let mut spawned_full = 0_u32;
+        let mut spawned_blocks = 0_u32;
+        for tile in tiles.shown.values() {
+            let full = tile.full.iter().filter(|slot| slot.is_some()).count();
+            spawned_full = spawned_full.saturating_add(full as u32);
+            spawned_blocks =
+                spawned_blocks.saturating_add(tile.occupied_slots.saturating_sub(full) as u32);
+        }
+        SpawnStatus {
+            spawned_full,
+            remaining_full,
+            spawned_blocks,
+            remaining_blocks,
+        }
+    } else {
+        SpawnStatus::default()
+    };
     state.spawns = spawns;
 }
 
@@ -1140,21 +1171,30 @@ fn compare_spawns(a: &Spawn, b: &Spawn) -> std::cmp::Ordering {
 }
 
 /// Keeps at most `max_slots` total spawns and at most `max_entities` real ECS entity spawns for
-/// this frame (nearest/mapped first). Returns `true` when more spawns wait for later frames.
+/// this frame (nearest/mapped first). Returns `(remaining_full, remaining_blocks)` waiting for
+/// later frames.
 fn select_frame_spawns(
     spawns: &mut Vec<Spawn>,
     block_crowds: bool,
     max_slots: usize,
     max_entities: usize,
-) -> bool {
+) -> (u32, u32) {
     if !block_crowds || max_entities >= max_slots {
         let limit = max_slots.min(max_entities);
-        let pending = spawns.len() > limit;
-        if pending {
-            spawns.select_nth_unstable_by(limit, compare_spawns);
-            spawns.truncate(limit);
+        if spawns.len() <= limit {
+            return (0, 0);
         }
-        return pending;
+        spawns.select_nth_unstable_by(limit, compare_spawns);
+        let (mut remaining_full, mut remaining_blocks) = (0_u32, 0_u32);
+        for s in &spawns[limit..] {
+            if s.block {
+                remaining_blocks = remaining_blocks.saturating_add(1);
+            } else {
+                remaining_full = remaining_full.saturating_add(1);
+            }
+        }
+        spawns.truncate(limit);
+        return (remaining_full, remaining_blocks);
     }
     let mut crowd_spawns = Vec::new();
     let mut entity_spawns = Vec::new();
@@ -1165,20 +1205,20 @@ fn select_frame_spawns(
             entity_spawns.push(spawn);
         }
     }
-    let entity_pending = entity_spawns.len() > max_entities;
-    if entity_pending {
+    let remaining_full = entity_spawns.len().saturating_sub(max_entities) as u32;
+    if remaining_full > 0 {
         entity_spawns.select_nth_unstable_by(max_entities, compare_spawns);
         entity_spawns.truncate(max_entities);
     }
     let crowd_limit = max_slots.saturating_sub(entity_spawns.len());
-    let crowd_pending = crowd_spawns.len() > crowd_limit;
-    if crowd_pending {
+    let remaining_blocks = crowd_spawns.len().saturating_sub(crowd_limit) as u32;
+    if remaining_blocks > 0 {
         crowd_spawns.select_nth_unstable_by(crowd_limit, compare_spawns);
         crowd_spawns.truncate(crowd_limit);
     }
     spawns.extend(crowd_spawns);
     spawns.extend(entity_spawns);
-    entity_pending || crowd_pending
+    (remaining_full, remaining_blocks)
 }
 
 #[cfg(test)]
@@ -1213,13 +1253,17 @@ mod cap_tests {
                 at: i,
             })
             .collect();
-        let pending = select_frame_spawns(
+        let (remaining_full, remaining_blocks) = select_frame_spawns(
             &mut spawns,
             true,
             SLOTS_SPAWNED_PER_FRAME,
             WEBGL_MOBILE_ENTITY_SPAWNS_PER_FRAME,
         );
-        assert!(pending);
+        assert_eq!(
+            remaining_full,
+            100 - WEBGL_MOBILE_ENTITY_SPAWNS_PER_FRAME as u32
+        );
+        assert_eq!(remaining_blocks, 0);
         let crowds = spawns.iter().filter(|s| s.block).count();
         let entities = spawns.iter().filter(|s| !s.block).count();
         assert_eq!(crowds, 200);

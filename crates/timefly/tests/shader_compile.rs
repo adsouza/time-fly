@@ -1225,3 +1225,69 @@ fn dump_composed_wgsl() {
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
     assert!(!dumped.is_empty());
 }
+
+#[test]
+fn settlement_simple_strips_heavy_facades_and_discard() {
+    let files: Vec<(String, String)> = app_shader_files()
+        .into_iter()
+        .filter(|(f, _)| {
+            matches!(
+                f.as_str(),
+                "settlement.wesl" | "daylight.wesl" | "growth.wesl" | "noise.wesl"
+            )
+        })
+        .collect();
+    let mut simple_count = 0usize;
+    let mut crowd_simple = 0usize;
+    let mut glsl_errors = Vec::new();
+    let (_, failures) = compile_all_collecting(
+        bevy_shaders(),
+        &files,
+        Backend::WebGl2,
+        &mut |name, defs, wgsl| {
+            if name != "settlement.wesl" {
+                return;
+            }
+            let simple = defs
+                .iter()
+                .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == "SETTLEMENT_SIMPLE"));
+            if !simple {
+                return;
+            }
+            simple_count += 1;
+            if let Err(e) = check_glsl(wgsl) {
+                glsl_errors.push(format!("simple settlement GLSL error: {e}"));
+            }
+            for forbidden in [
+                "discard",
+                "filtered_band",
+                "brownstone",
+                "fn ivy(",
+                "BRICK_HUES",
+            ] {
+                assert!(
+                    !wgsl.contains(forbidden),
+                    "SETTLEMENT_SIMPLE variant unexpectedly kept {forbidden}"
+                );
+            }
+            assert!(
+                wgsl.contains("street_block_vertex"),
+                "SETTLEMENT_SIMPLE should retain street_block_vertex for frame-cost labeling"
+            );
+            if defs
+                .iter()
+                .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == "SETTLEMENT_CROWD"))
+            {
+                crowd_simple += 1;
+                assert!(wgsl.contains("inst_world_from_local"));
+            }
+        },
+    );
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert!(glsl_errors.is_empty(), "{}", glsl_errors.join("\n\n"));
+    assert_eq!(
+        simple_count, 3,
+        "full, block, and block+crowd simple variants"
+    );
+    assert_eq!(crowd_simple, 1);
+}

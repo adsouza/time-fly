@@ -115,6 +115,11 @@ test("times the costliest programs between two looks at everything", () => {
     assert.equal(programLabel(9, "struct SkyParams {} float polar_cap() {}"), "sky #9");
     assert.equal(programLabel(10, "float polar_cap() {} struct GlobeParams {}"), "atmosphere #10");
     assert.equal(programLabel(11, "struct GlobeParams {}"), "globe crossfade #11");
+    assert.equal(
+        programLabel(12, "mat4 inst_world_from_local() {} vec3 street_block_vertex() {}"),
+        "buildings (crowd) #12",
+    );
+    assert.equal(programLabel(13, "vec3 street_block_vertex() {}"), "buildings #13");
 });
 
 test("reports a line for each", () => {

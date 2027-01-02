@@ -13,8 +13,8 @@ use crate::navigation::{
     CAPTION_TEXT, FALLBACK_NOTICE_TEXT, NavigationNotices, NavigationSystems, RESUME_CAPTION_TEXT,
     ReconstructionMotion, doing_text, line_phrases,
 };
-use crate::scene::BuildingConstruction;
 use crate::scene::fonts::FontRole;
+use crate::scene::{BuildingConstruction, BuildingConstructionStage};
 use crate::terrain::ground_tiles::{GroundWarmUp, GroundWarmUpStage};
 use timefly_core::work::Doing;
 
@@ -67,6 +67,8 @@ const GROUND_TEXT: &str = "Preparing the ground\u{2026}";
 pub const BUILDING_TEXT: &str = "Constructing buildings\u{2026}";
 /// Minimum time [`BuildingNotice`] stays up once shown (s), so brief bursts do not flicker.
 pub const BUILDING_HOLD_S: f32 = 0.6;
+/// Font size of the granular second line below [`BUILDING_TEXT`].
+const BUILDING_DETAIL_FONT_PX: f32 = 14.0;
 
 /// The second line below [`GROUND_TEXT`], describing the current phase of [`GroundWarmUp`].
 pub const fn ground_detail_text(stage: GroundWarmUpStage) -> &'static str {
@@ -77,6 +79,37 @@ pub const fn ground_detail_text(stage: GroundWarmUpStage) -> &'static str {
         GroundWarmUpStage::CompilingShader => {
             "Compiling terrain shader\u{2026} (may pause briefly)"
         }
+    }
+}
+
+/// The second line below [`BUILDING_TEXT`], describing the current phase of
+/// [`BuildingConstruction`].
+pub fn building_detail_text(stage: BuildingConstructionStage) -> String {
+    match stage {
+        BuildingConstructionStage::LoadingModels => "Loading building models\u{2026}".to_owned(),
+        BuildingConstructionStage::LoadingSurveys { done, total } => {
+            counted_detail("Downloading building surveys", done, total)
+        }
+        BuildingConstructionStage::PlacingTiles { done, total } => {
+            counted_detail("Laying out areas", done, total)
+        }
+        BuildingConstructionStage::InstallingTiles { done, total } => {
+            counted_detail("Preparing districts", done, total)
+        }
+        BuildingConstructionStage::SpawningBuildings { done, total } => {
+            counted_detail("Placing nearby buildings", done, total)
+        }
+        BuildingConstructionStage::PopulatingSkyline { done, total } => {
+            counted_detail("Building the skyline", done, total)
+        }
+    }
+}
+
+fn counted_detail(label: &str, done: u32, total: u32) -> String {
+    if total > 0 {
+        format!("{label}\u{2026} {done}/{total}")
+    } else {
+        format!("{label}\u{2026}")
     }
 }
 
@@ -145,35 +178,68 @@ pub struct FallbackNotice;
 pub struct BuildingNotice {
     shown: bool,
     up_s: f32,
+    stage: Option<BuildingConstructionStage>,
+    stage_up_s: f32,
 }
 
+/// The smaller second line under [`BUILDING_TEXT`] showing the current
+/// [`BuildingConstructionStage`].
+#[derive(Component)]
+pub struct BuildingNoticeDetail;
+
 impl BuildingNotice {
-    /// Advances the notice by `dt_s` given whether building construction is `active` and whether a
-    /// higher-priority navigation overlay is `blocked` on top.
-    pub(crate) fn advance(&mut self, active: bool, blocked: bool, dt_s: f32) -> bool {
+    /// Advances the notice by `dt_s` given whether building construction is `active`, its current
+    /// `stage`, and whether a higher-priority navigation overlay is `blocked` on top.
+    ///
+    /// Returns `(shown, detail_stage)`: switches between distinct phases wait for [`STEP_HOLD_S`]
+    /// so brief bursts do not flicker, while progress counts within the same phase update at once.
+    pub(crate) fn advance(
+        &mut self,
+        active: bool,
+        stage: Option<BuildingConstructionStage>,
+        blocked: bool,
+        dt_s: f32,
+    ) -> (bool, Option<BuildingConstructionStage>) {
         if blocked {
             self.shown = false;
             self.up_s = 0.0;
-            return false;
+            self.stage = None;
+            self.stage_up_s = 0.0;
+            return (false, None);
         }
         let dt = dt_s.max(0.0);
         if active {
             if self.shown {
                 self.up_s += dt;
+                self.stage_up_s += dt;
             } else {
                 self.shown = true;
                 self.up_s = 0.0;
+                self.stage_up_s = 0.0;
             }
-            return true;
+            if let Some(next) = stage {
+                let same_phase = self.stage.is_some_and(|cur| cur.same_phase(next));
+                if self.stage.is_none() || self.stage_up_s >= STEP_HOLD_S {
+                    if !same_phase {
+                        self.stage_up_s = 0.0;
+                    }
+                    self.stage = Some(next);
+                } else if same_phase {
+                    self.stage = Some(next);
+                }
+            }
+            return (true, self.stage);
         }
         if self.shown {
             self.up_s += dt;
             if self.up_s >= BUILDING_HOLD_S {
                 self.shown = false;
                 self.up_s = 0.0;
+                self.stage = None;
+                self.stage_up_s = 0.0;
             }
         }
-        self.shown
+        (self.shown, self.shown.then_some(self.stage).flatten())
     }
 }
 
@@ -434,12 +500,37 @@ fn spawn_notices(
                 ..default()
             },
         ))
-        .with_child((
-            Text::new(BUILDING_TEXT),
-            narrative_style(DOING_FONT_PX),
-            caption_panel(),
-            BackgroundColor(LINE_BACKING),
-        ));
+        .with_children(|overlay| {
+            overlay
+                .spawn((
+                    Node {
+                        max_width: percent(100),
+                        flex_direction: FlexDirection::Column,
+                        align_items: AlignItems::Center,
+                        row_gap: px(2),
+                        ..caption_panel()
+                    },
+                    BackgroundColor(LINE_BACKING),
+                    Pickable::IGNORE,
+                ))
+                .with_children(|panel| {
+                    panel.spawn((
+                        Text::new(BUILDING_TEXT),
+                        narrative_style(DOING_FONT_PX),
+                        TextLayout::justify(Justify::Center),
+                    ));
+                    panel.spawn((
+                        BuildingNoticeDetail,
+                        Text::default(),
+                        narrative_style(BUILDING_DETAIL_FONT_PX),
+                        TextLayout::justify(Justify::Center),
+                        Node {
+                            display: Display::None,
+                            ..default()
+                        },
+                    ));
+                });
+        });
 }
 
 /// The overlay nodes' own queries: mutually exclusive so all can be borrowed together.
@@ -478,6 +569,7 @@ type CaptionTextNode = (
     Without<DescendingCaptionDetail>,
     Without<ReconstructLineText>,
 );
+type BuildingDetailNode = (With<BuildingNoticeDetail>, Without<BuildingNotice>);
 
 /// The caption, line and notice nodes.
 #[derive(SystemParam)]
@@ -599,18 +691,31 @@ fn present_building_notice(
     ground: Option<Res<GroundWarmUp>>,
     construction: Option<Res<BuildingConstruction>>,
     time: Res<Time<Real>>,
-    mut pill: Query<(&mut BuildingNotice, &mut Node)>,
+    mut pill: Query<(&mut BuildingNotice, &mut Node), Without<BuildingNoticeDetail>>,
+    mut detail: Query<(&mut Node, &mut Text), BuildingDetailNode>,
 ) {
-    let active = cfg!(feature = "webgl") && construction.is_some_and(|c| c.active);
+    let construction = construction.as_deref().copied().unwrap_or_default();
+    let active = cfg!(feature = "webgl") && construction.active;
     let blocked = notices.age.is_some()
         || notices.resume_held.is_some()
         || notices.caption
         || notices.notice
         || (cfg!(feature = "webgl") && ground.is_some());
     let dt = time.delta_secs();
+    let mut shown_stage = None;
     for (mut notice, mut node) in &mut pill {
-        let shown = notice.advance(active, blocked, dt);
+        let (shown, stage) = notice.advance(active, construction.stage, blocked, dt);
         show_node(&mut node, shown);
+        shown_stage = stage;
+    }
+    let detail_line = shown_stage.map(building_detail_text);
+    for (mut node, mut text) in &mut detail {
+        show_node(&mut node, detail_line.is_some());
+        if let Some(line) = &detail_line
+            && text.0 != *line
+        {
+            text.0.clone_from(line);
+        }
     }
 }
 
@@ -798,14 +903,82 @@ mod tests {
     #[test]
     fn the_building_construction_notice_holds_briefly_and_yields_to_overlays() {
         let mut notice = BuildingNotice::default();
-        assert!(!notice.advance(false, false, 0.1));
-        assert!(notice.advance(true, false, 0.1));
-        // Holds briefly after work finishes so short bursts do not flicker.
-        assert!(notice.advance(false, false, 0.2));
-        assert!(!notice.advance(false, false, BUILDING_HOLD_S));
+        let placing_1 = Some(BuildingConstructionStage::PlacingTiles { done: 1, total: 20 });
+        let placing_2 = Some(BuildingConstructionStage::PlacingTiles { done: 2, total: 20 });
+        let spawning = Some(BuildingConstructionStage::SpawningBuildings {
+            done: 64,
+            total: 200,
+        });
+        assert_eq!(notice.advance(false, None, false, 0.1), (false, None));
+        assert_eq!(
+            notice.advance(true, placing_1, false, 0.1),
+            (true, placing_1)
+        );
+        // Counts within the same phase update immediately without waiting for STEP_HOLD_S.
+        assert_eq!(
+            notice.advance(true, placing_2, false, 0.05),
+            (true, placing_2)
+        );
+        // A different phase waits for STEP_HOLD_S so brief bursts do not flicker.
+        assert_eq!(
+            notice.advance(true, spawning, false, 0.05),
+            (true, placing_2)
+        );
+        // Holds briefly after a short burst finishes, keeping the last detail line steady.
+        assert_eq!(notice.advance(false, None, false, 0.2), (true, placing_2));
+        assert_eq!(
+            notice.advance(false, None, false, BUILDING_HOLD_S),
+            (false, None)
+        );
+        // After STEP_HOLD_S elapses, switching to a new phase takes effect immediately.
+        assert_eq!(
+            notice.advance(true, placing_1, false, 0.05),
+            (true, placing_1)
+        );
+        assert_eq!(
+            notice.advance(true, spawning, false, STEP_HOLD_S),
+            (true, spawning)
+        );
         // Yields immediately to higher-priority overlays.
-        assert!(notice.advance(true, false, 0.05));
-        assert!(!notice.advance(true, true, 0.05));
+        assert_eq!(notice.advance(true, spawning, true, 0.05), (false, None));
+    }
+
+    #[test]
+    fn building_detail_text_formats_every_stage() {
+        assert_eq!(
+            building_detail_text(BuildingConstructionStage::LoadingModels),
+            "Loading building models…"
+        );
+        assert_eq!(
+            building_detail_text(BuildingConstructionStage::LoadingSurveys { done: 2, total: 5 }),
+            "Downloading building surveys… 2/5"
+        );
+        assert_eq!(
+            building_detail_text(BuildingConstructionStage::PlacingTiles { done: 4, total: 25 }),
+            "Laying out areas… 4/25"
+        );
+        assert_eq!(
+            building_detail_text(BuildingConstructionStage::PlacingTiles { done: 0, total: 0 }),
+            "Laying out areas…"
+        );
+        assert_eq!(
+            building_detail_text(BuildingConstructionStage::InstallingTiles { done: 7, total: 25 }),
+            "Preparing districts… 7/25"
+        );
+        assert_eq!(
+            building_detail_text(BuildingConstructionStage::SpawningBuildings {
+                done: 64,
+                total: 200,
+            }),
+            "Placing nearby buildings… 64/200"
+        );
+        assert_eq!(
+            building_detail_text(BuildingConstructionStage::PopulatingSkyline {
+                done: 2048,
+                total: 3500,
+            }),
+            "Building the skyline… 2048/3500"
+        );
     }
 
     #[test]
@@ -828,5 +1001,11 @@ mod tests {
         assert_eq!(node.align_items, AlignItems::Center);
         assert_eq!(node.display, Display::None);
         assert_eq!(*pickable, Pickable::IGNORE);
+        let (detail_node, detail_text) = world
+            .query_filtered::<(&Node, &Text), With<BuildingNoticeDetail>>()
+            .single(world)
+            .expect("building construction detail line");
+        assert_eq!(detail_node.display, Display::None);
+        assert!(detail_text.0.is_empty());
     }
 }
