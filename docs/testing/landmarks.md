@@ -1792,6 +1792,20 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2891 | The Sudd, 7.905, 30.915 | From 1900: wide blue channels between reeds, a camp full of cows, and elephants. From 2018: the same without the elephants. |
 | 2892 | The Mbi Falls, 4.922, 17.6315 | From 1900: a wide waterfall in four parts, and a smaller one below. From 2018: the same with visitors. |
 | 2893 | The Blue Lake, Nimba, 7.5403, -8.498 | From 1975: a huge stepped red hole with yellow machines at the bottom. From 2018: the same hole with a blue lake in it and trees on the steps. |
+| 2894 | Zee Ain, 19.93062, 41.4428 | From 1600: a white hill covered in tall grey stone houses, with a stream and bananas below. From 2018: the same hill with most of the roofs gone. |
+| 2895 | Rijal Almaa, 18.21246, 42.27342 | From 1850: dark tall stone houses with white lines and coloured windows, and a market in front. From 2018: the same houses with a few visitors. |
+| 2896 | The Beehives of Kherfi, 20.8053, 40.7558 | From 1530: long low stone rows full of square holes, below a stone tower. From 2018: the same rows with some of them broken. |
+| 2897 | Al-Azlam Fort, 27.0398, 36.0195 | From 1510: a square stone fort with four round towers, a line of camels and tents. From 2018: broken walls and one tower. |
+| 2898 | Al-Muazzam Fort and Pool, 27.7405, 37.509 | From 1622: a big square pool of water with a small fort behind and a line of camels. From 2018: the same pool full of sand and the fort broken. |
+| 2899 | Al-Buwayr Station, Hejaz Railway, 24.94714, 38.98893 | From 1908: a dark stone station with a steam train at it. From 2018: a rusty engine and bare carriages on the sand, and no rails. |
+| 2900 | The Pool of Al-Jumaymah, Darb Zubaydah, 29.60556, 43.60374 | From 790 CE: a square stone pool with steps down one whole side, tents and camels. From 2018: the same pool half full, with camels. |
+| 2901 | Bir Haddaj, Tayma, 27.63491, 38.55344 | From 550 BCE: a wide round well with wooden wheels all round it and camels pulling ropes. From 2018: the same well with paving round it and no camels. |
+| 2902 | The Samallaqi Dam, 21.1293, 40.5123 | From 680 CE: a long stepped stone wall across a valley with a lake behind it. From 2018: the same wall with fields behind it. |
+| 2903 | Dammam Well Number Seven, 26.32092, 50.12729 | From 1938: a tall steel tower with a shed and two round tanks. From 2018: a small steel pipe with red wheels in a ring of palms. |
+| 2904 | The Khaybar Kites, 25.3376, 39.3403 | From 5000 BCE: long low walls on dark ground that lead gazelles into a star shape. From 2018: the same walls with gaps in. |
+| 2905 | The Farasan Islands, 16.791, 41.9387 | From 1900: a pale shore with mangroves, flamingos, gazelles and a sailing boat. From 2018: the same with fewer gazelles. |
+| 2906 | Wadi al-Disah, 27.6605, 36.49 | From 1900: a green valley with a stream and palms between tall red cliffs, and black tents. From 2018: the same without the tents. |
+| 2907 | The Coral Coast of Haql, 29.1968, 34.9065 | From 1900: a bare shore beside bright shallow water full of coral, and a sailing boat. From 2018: the same with a white boat and visitors. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

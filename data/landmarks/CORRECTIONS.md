@@ -6929,6 +6929,62 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1975, how deep it was, the steps, and the machines; at 2018, how big it's drawn, the steps, and the trees.
 
+### Zee Ain (rank 2894)
+
+* Guesses and notes: at 1600, where each house stands and how tall it is, and the mosque's shape; at 2018, which houses still have a roof, and where the bananas are.
+
+### Rijal Almaa (rank 2895)
+
+* Guesses and notes: at 1850, how many houses are drawn, how tall each one is, the colours, and the market; at 2018, how many houses are drawn, how tall each one is, and the colours.
+
+### The Beehives of Kherfi (rank 2896)
+
+* Guesses and notes: at 1530, how many rows, how long they are, and the fort's shape; at 2018, how many rows, which ones have fallen, and the fort's shape.
+
+### Al-Azlam Fort (rank 2897)
+
+* Guesses and notes: at 1510, the walls' height, the towers, the gate and the tents; at 2018, how much of each wall is left.
+
+### Al-Muazzam Fort and Pool (rank 2898)
+
+* Guesses and notes: at 1622, how deep it was, the steps, the fort's height and the tents; at 2018, how much of each wall is left.
+
+### Al-Buwayr Station, Hejaz Railway (rank 2899)
+
+* Guesses and notes: at 1908, how long by camel, the engine, the carriages, and the buildings' shape; at 2018, which trucks are left, how they stand, and the buildings' shape.
+
+### The Pool of Al-Jumaymah, Darb Zubaydah (rank 2900)
+
+* Guesses and notes: at 790 CE, the year, how full it was, and the tents; at 2018, how full it was, and the camels.
+
+### Bir Haddaj, Tayma (rank 2901)
+
+* Guesses and notes: at 550 BCE, whether the wheels were there so early, and how many camels; at 2018, how many wheels are drawn, and the paving.
+
+### The Samallaqi Dam (rank 2902)
+
+* Guesses and notes: at 680 CE, the year, because some people say it's much older; the water, and the steps; at 2018, how full it is, the fields, and the steps.
+
+### Dammam Well Number Seven (rank 2903)
+
+* Guesses and notes: at 1938, the tower's height, the tanks and the sheds; at 2018, the palms, the sign and the pipes' shape.
+
+### The Khaybar Kites (rank 2904)
+
+* Guesses and notes: at 5000 BCE, the year, this one's shape, the long rectangle's place, and the gazelles; at 2018, this one's shape, the long rectangle's place, and the gaps.
+
+### The Farasan Islands (rank 2905)
+
+* Guesses and notes: at 1900, the shore's shape, the mangroves, and how many of each animal; at 2018, the shore's shape, the mangroves, and how many of each animal.
+
+### Wadi al-Disah (rank 2906)
+
+* Guesses and notes: at 1900, the cliffs' shape and height, the stream, the tents and the ibex; at 2018, the cliffs' shape and height, the stream and the ibex.
+
+### The Coral Coast of Haql (rank 2907)
+
+* Guesses and notes: at 1900, the shore's shape, the corals, and how many of each animal; at 2018, the shore's shape, the corals, the boat, and how many of each animal.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

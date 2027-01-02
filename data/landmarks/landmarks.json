@@ -273515,6 +273515,861 @@
           ]
         }
       ]
+    },
+    {
+      "id": "zee-ain",
+      "outside_city": true,
+      "rank": 2894,
+      "group": "zee-ain",
+      "name": "Zee Ain",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        19.93062,
+        41.4428
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zee-ain",
+            "phase": "old"
+          },
+          "caption": "the hill's white and the houses are grey, so you can count them. There's forty-nine. There's a stream that never stops, so somebody thought of bananas",
+          "top_m": 52.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6031 (the houses, the hill, the spring and the bananas)",
+            "https://whc.unesco.org/en/tentativelists/6640 (the houses and how many floors)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house stands and how tall it is, and the mosque's shape"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zee-ain",
+            "phase": "now"
+          },
+          "caption": "everybody's moved to a house with a tap. The stream's still going. It hasn't been told",
+          "top_m": 52.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6031 (the houses, the hill, the spring and the bananas)",
+            "https://whc.unesco.org/en/tentativelists/6640 (the houses and how many floors)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which houses still have a roof, and where the bananas are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rijal-almaa",
+      "outside_city": true,
+      "rank": 2895,
+      "group": "rijal-almaa",
+      "name": "Rijal Almaa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        18.21246,
+        42.27342
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rijal-almaa",
+            "phase": "old"
+          },
+          "caption": "every house is a castle, and they're all next door to each other. They've put white stones round the windows so the windows know where to stop",
+          "top_m": 36.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6030 (the houses and the white stones)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many houses are drawn, how tall each one is, the colours, and the market"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "rijal-almaa",
+            "phase": "now"
+          },
+          "caption": "the people who live here made it a museum, and they put their own things in it. So if you want your pot back you have to buy a ticket",
+          "top_m": 36.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6030 (the houses and the white stones)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many houses are drawn, how tall each one is, and the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kherfi-beehives",
+      "outside_city": true,
+      "rank": 2896,
+      "group": "kherfi-beehives",
+      "name": "The Beehives of Kherfi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        20.8053,
+        40.7558
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1530,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kherfi-beehives",
+            "phase": "old"
+          },
+          "caption": "it's a block of flats and everybody in it's a bee. There's one thousand three hundred flats. There's a castle on top in case anybody wants the honey, and I did, and there was",
+          "top_m": 40.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6640 (how many hives, how old and the fort)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many rows, how long they are, and the fort's shape"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kherfi-beehives",
+            "phase": "now"
+          },
+          "caption": "some of them have fallen in. It's very quiet, for bees",
+          "top_m": 40.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6640 (how many hives, how old and the fort)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many rows, which ones have fallen, and the fort's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-azlam-fort",
+      "outside_city": true,
+      "rank": 2897,
+      "group": "al-azlam-fort",
+      "name": "Al-Azlam Fort",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        27.0398,
+        36.0195
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1510,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-azlam-fort",
+            "phase": "old"
+          },
+          "caption": "they're walking from Egypt to Mecca with more than a thousand camels. This is the middle. They've left half their dinner here for the way back, so nobody gets to be hungry and nobody gets to peek",
+          "top_m": 17.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6028 (the road, the camels and where the fort is)",
+            "https://www.birdsofsaudiarabia.com/2019/03/al-azlam-fort-alozlam-castle-wadi-al.html (who built it again and when, and how big)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the walls' height, the towers, the gate and the tents"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "al-azlam-fort",
+            "phase": "now"
+          },
+          "caption": "there's some walls and there's some bits of walls. The camels go by lorry",
+          "top_m": 17.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6028 (the road, the camels and where the fort is)",
+            "https://www.birdsofsaudiarabia.com/2019/03/al-azlam-fort-alozlam-castle-wadi-al.html (who built it again and when, and how big)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-muazzam-fort",
+      "outside_city": true,
+      "rank": 2898,
+      "group": "al-muazzam-fort",
+      "name": "Al-Muazzam Fort and Pool",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        27.7405,
+        37.509
+      ],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1622,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-muazzam-fort",
+            "phase": "old"
+          },
+          "caption": "they made a hole as big as a field for the rain to go in. Then they stood next to it and looked up",
+          "top_m": 19.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6027 (the fort, the pool and the road)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how deep it was, the steps, the fort's height and the tents"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "al-muazzam-fort",
+            "phase": "now"
+          },
+          "caption": "the pool's got sand in. I went all round it and didn't get wet at all",
+          "top_m": 19.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6027 (the fort, the pool and the road)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-buwayr-station",
+      "outside_city": true,
+      "rank": 2899,
+      "group": "al-buwayr-station",
+      "name": "Al-Buwayr Station, Hejaz Railway",
+      "category": "Engineering landmarks",
+      "anchor": [
+        24.94714,
+        38.98893
+      ],
+      "yaw_deg": 145,
+      "footprint": {
+        "rect": [
+          262,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1908,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-buwayr-station",
+            "phase": "old"
+          },
+          "caption": "it used to be forty days on a camel. Now it's a train, and it stops here for a drink. The camels think it won't last",
+          "top_m": 16.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6026 (the station, the first train and the engines)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how long by camel, the engine, the carriages, and the buildings' shape"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "al-buwayr-station",
+            "phase": "now"
+          },
+          "caption": "the train came in and never went out again. Somebody took the rails. It's still waiting for the whistle",
+          "top_m": 16.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6026 (the station, the first train and the engines)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which trucks are left, how they stand, and the buildings' shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-jumaymah-pool",
+      "outside_city": true,
+      "rank": 2900,
+      "group": "al-jumaymah-pool",
+      "name": "The Pool of Al-Jumaymah, Darb Zubaydah",
+      "category": "Engineering landmarks",
+      "anchor": [
+        29.60556,
+        43.60374
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 790,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-jumaymah-pool",
+            "phase": "old"
+          },
+          "caption": "there was a queen called Zubaydah, and she had pools dug all the way to Mecca, so nobody'd be thirsty. Nobody made her. There's eleven lots of steps so you don't have to queue",
+          "top_m": 14.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6577 (the pool, its steps and the road)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how full it was, and the tents"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-jumaymah-pool",
+            "phase": "now"
+          },
+          "caption": "it still fills up when it rains. She's been gone a thousand years and she's still getting the drinks in",
+          "top_m": 14.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6577 (the pool, its steps and the road)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how full it was, and the camels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haddaj-well",
+      "outside_city": true,
+      "rank": 2901,
+      "group": "haddaj-well",
+      "name": "Bir Haddaj, Tayma",
+      "category": "Engineering landmarks",
+      "anchor": [
+        27.63491,
+        38.55344
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          202,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haddaj-well",
+            "phase": "old"
+          },
+          "caption": "it's a well, and it's so big that the camels all pull at once, and they all go different ways, and nobody bumps. I had to sit in the middle and that was the wrong place",
+          "top_m": 17.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6575 (where it is and that it's one of the biggest)",
+            "https://www.birdsofsaudiarabia.com/2021/07/haddaj-well-tayma.html (who they say built it, how wide, and how many wheels)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: whether the wheels were there so early, and how many camels"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "haddaj-well",
+            "phase": "now"
+          },
+          "caption": "they've done up all the wheels and given the camels the day off. It's been quite a long day",
+          "top_m": 17.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6575 (where it is and that it's one of the biggest)",
+            "https://www.birdsofsaudiarabia.com/2021/07/haddaj-well-tayma.html (who they say built it, how wide, and how many wheels)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many wheels are drawn, and the paving"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "samallaqi-dam",
+      "outside_city": true,
+      "rank": 2902,
+      "group": "samallaqi-dam",
+      "name": "The Samallaqi Dam",
+      "category": "Engineering landmarks",
+      "anchor": [
+        21.1293,
+        40.5123
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 680,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "samallaqi-dam",
+            "phase": "old"
+          },
+          "caption": "they've put a wall right across the valley with no cement in it, only stones being heavy. The water's having a think",
+          "top_m": 32.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6637 (how long and tall it is, and the wells)",
+            "https://saudipedia.com/en/al-samallagi-ancient-dam (who might have built it and how wide)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, because some people say it's much older; the water, and the steps"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "samallaqi-dam",
+            "phase": "now"
+          },
+          "caption": "it's filled up with mud, so there's fields where the lake was. The wall's still holding it. It's holding a farm",
+          "top_m": 32.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6637 (how long and tall it is, and the wells)",
+            "https://saudipedia.com/en/al-samallagi-ancient-dam (who might have built it and how wide)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how full it is, the fields, and the steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dammam-well-seven",
+      "outside_city": true,
+      "rank": 2903,
+      "group": "dammam-well-seven",
+      "name": "Dammam Well Number Seven",
+      "category": "Engineering landmarks",
+      "anchor": [
+        26.32092,
+        50.12729
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1938,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dammam-well-seven",
+            "phase": "old"
+          },
+          "caption": "they dug six holes and there wasn't much down them. So they did one more, and they went nearly a mile, and everything's been different ever since",
+          "top_m": 40.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6639 (when it was dug, when the oil came, and when it stopped)",
+            "Builder's estimates: the tower's height, the tanks and the sheds"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dammam-well-seven",
+            "phase": "now"
+          },
+          "caption": "it gave them thirty-two million barrels and then it had a rest. They've put palm trees round it, like a birthday",
+          "top_m": 11.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6639 (when it was dug, when the oil came, and when it stopped)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the palms, the sign and the pipes' shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khaybar-kite",
+      "outside_city": true,
+      "rank": 2904,
+      "group": "khaybar-kite",
+      "name": "The Khaybar Kites",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        25.3376,
+        39.3403
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          842,
+          682
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khaybar-kite",
+            "phase": "old"
+          },
+          "caption": "the walls start wide and they end small, and the gazelles think it's just a wall until it isn't. They ought to have asked me. I could see it",
+          "top_m": 13.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6636 (the walls, the traps and the rectangles)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, this one's shape, the long rectangle's place, and the gazelles"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khaybar-kite",
+            "phase": "now"
+          },
+          "caption": "nobody knew what it was till somebody went over in an aeroplane. There's nine hundred and seventeen of them. I'd have said, but nobody asks",
+          "top_m": 13.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6636 (the walls, the traps and the rectangles)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: this one's shape, the long rectangle's place, and the gaps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "farasan-islands",
+      "outside_city": true,
+      "rank": 2905,
+      "group": "farasan-islands",
+      "name": "The Farasan Islands",
+      "category": "Natural landmarks",
+      "anchor": [
+        16.791,
+        41.9387
+      ],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [
+          462,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "farasan-islands",
+            "phase": "old"
+          },
+          "caption": "there's gazelles, on an island. I asked how they got here and they all looked at each other",
+          "top_m": 12.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6370 (the animals, the coral rock and the people)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shore's shape, the mangroves, and how many of each animal"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "farasan-islands",
+            "phase": "now"
+          },
+          "caption": "the whole island's old coral, so you're standing on a reef and there's another one going on in the water. The gazelles are still looking at each other",
+          "top_m": 12.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6370 (the animals, the coral rock and the people)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shore's shape, the mangroves, and how many of each animal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadi-al-disah",
+      "outside_city": true,
+      "rank": 2906,
+      "group": "wadi-al-disah",
+      "name": "Wadi al-Disah",
+      "category": "Natural landmarks",
+      "anchor": [
+        27.6605,
+        36.49
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          602,
+          522
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-al-disah",
+            "phase": "old"
+          },
+          "caption": "it's all desert, and then there's a crack, and there's a river in it with palm trees, like somebody was keeping it for later",
+          "top_m": 108.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6638 (the animals and the rocks)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the cliffs' shape and height, the stream, the tents and the ibex"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-al-disah",
+            "phase": "now"
+          },
+          "caption": "the goats with the big horns go straight up the wall. They don't even look. I've got wings and I look",
+          "top_m": 108.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6638 (the animals and the rocks)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the cliffs' shape and height, the stream and the ibex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haql-reef",
+      "outside_city": true,
+      "rank": 2907,
+      "group": "haql-reef",
+      "name": "The Coral Coast of Haql",
+      "category": "Natural landmarks",
+      "anchor": [
+        29.1968,
+        34.9065
+      ],
+      "yaw_deg": 145,
+      "footprint": {
+        "rect": [
+          422,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haql-reef",
+            "phase": "old"
+          },
+          "caption": "the beach has got nothing on it. Then you put your head under, and that's where everybody is",
+          "top_m": 41.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6701 (the corals, the fish and the big animals)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shore's shape, the corals, and how many of each animal"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "haql-reef",
+            "phase": "now"
+          },
+          "caption": "most coral's poorly because the sea's got warm. This lot doesn't mind so much. Nobody's told it what's coming, so it's just getting on",
+          "top_m": 41.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6701 (the corals, the fish and the big animals)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shore's shape, the corals, the boat, and how many of each animal"
+          ]
+        }
+      ]
     }
   ]
 }

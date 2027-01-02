@@ -49187,18 +49187,284 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-zee-ain": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5935,
+      "packs": 1,
+      "buildings": 2014,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1968,
+        "default": 46
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-rijal-almaa": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5936,
+      "packs": 1,
+      "buildings": 2205,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2137,
+        "default": 68
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kherfi-beehives": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5937,
+      "packs": 1,
+      "buildings": 1012,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 924,
+        "default": 88
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-al-azlam-fort": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5938,
+      "packs": 1,
+      "buildings": 33,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 19,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-al-muazzam-fort": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5939,
+      "packs": 1,
+      "buildings": 9,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-al-buwayr-station": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5940,
+      "packs": 1,
+      "buildings": 4,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-al-jumaymah-pool": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5941,
+      "packs": 1,
+      "buildings": 2959,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2622,
+        "default": 346
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 10
+      }
+    },
+    "model-haddaj-well": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5942,
+      "packs": 1,
+      "buildings": 5818,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5763,
+        "default": 68
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 19
+      }
+    },
+    "model-samallaqi-dam": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5943,
+      "packs": 1,
+      "buildings": 2326,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2240,
+        "default": 86
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-dammam-well-seven": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5944,
+      "packs": 2,
+      "buildings": 24355,
+      "heights": {
+        "reported": 14,
+        "floors": 145,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 24303,
+        "default": 59
+      },
+      "street_fits": {
+        "large": 307,
+        "conflicts": 53,
+        "fitted": 41,
+        "wings": 207
+      }
+    },
+    "model-khaybar-kite": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5946,
+      "packs": 1,
+      "buildings": 301,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 173,
+        "default": 128
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-farasan-islands": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5947,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-wadi-al-disah": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5948,
+      "packs": 1,
+      "buildings": 11,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-haql-reef": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5949,
+      "packs": 1,
+      "buildings": 1016,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 966,
+        "default": 50
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 69398254,
-  "records": 70537673,
-  "bytes": 612445419,
+  "buildings": 69440318,
+  "records": 70579925,
+  "bytes": 612816000,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 392230,
-    "conflicts": 136969,
-    "fitted": 104150,
-    "wings": 485543
+    "large": 392584,
+    "conflicts": 137030,
+    "fitted": 104198,
+    "wings": 485779
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

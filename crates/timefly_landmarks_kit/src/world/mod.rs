@@ -25,6 +25,7 @@ pub mod limbs;
 pub mod masonry;
 pub mod maya;
 pub mod mining;
+pub mod outdoors;
 mod own_site;
 pub mod parks;
 pub mod persia;
