@@ -1,0 +1,11 @@
+[{"id": "ghirza-tombs", "center": [30.9478, 14.555], "half_width_m": 5000, "sheds": true, "models": ["ghirza-tombs"]},
+ {"id": "haua-fteah", "center": [32.9001, 22.0514], "half_width_m": 5000, "sheds": true, "models": ["haua-fteah"]},
+ {"id": "qasr-al-haj", "center": [32.0447, 12.1648], "half_width_m": 5000, "sheds": true, "models": ["qasr-al-haj"]},
+ {"id": "awjila-mosque", "center": [29.1276, 21.2909], "half_width_m": 5000, "sheds": true, "models": ["awjila-mosque"]},
+ {"id": "venns-town", "center": [-4.6549, 55.4444], "half_width_m": 5000, "sheds": true, "models": ["venns-town"]},
+ {"id": "silhouette-island", "center": [-4.4931, 55.2514], "half_width_m": 5000, "sheds": true, "models": ["silhouette-island"]},
+ {"id": "farenya-house", "center": [10.2878, -13.9816], "half_width_m": 5000, "sheds": true, "models": ["farenya-house"]},
+ {"id": "baro-pond", "center": [10.613, -9.7025], "half_width_m": 5000, "sheds": true, "models": ["baro-pond"]},
+ {"id": "niani", "center": [11.3765, -8.3872], "half_width_m": 5000, "sheds": true, "models": ["niani"]},
+ {"id": "fougoumba-hut", "center": [10.8683, -12.1135], "half_width_m": 5000, "sheds": true, "models": ["fougoumba-hut"]},
+ {"id": "bassari-village", "center": [12.3761, -12.9217], "half_width_m": 5000, "sheds": true, "models": ["bassari-village"]}]

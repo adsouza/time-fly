@@ -1,0 +1,10 @@
+[{"id": "bastam", "center": [36.4842, 55.0003], "half_width_m": 5000, "sheds": true, "models": ["bastam"]},
+ {"id": "ribat-i-sharaf", "center": [36.2664, 60.6553], "half_width_m": 5000, "sheds": true, "models": ["ribat-i-sharaf"]},
+ {"id": "lar-bazaar", "center": [27.6838, 54.3385], "half_width_m": 5000, "sheds": true, "models": ["lar-bazaar"]},
+ {"id": "imam-reza-shrine", "center": [36.288, 59.6157], "half_width_m": 5000, "sheds": true, "models": ["imam-reza-shrine"]},
+ {"id": "kangavar", "center": [34.5013, 47.9593], "half_width_m": 5000, "sheds": true, "models": ["kangavar"]},
+ {"id": "chahar-qapi", "center": [34.5223, 45.579], "half_width_m": 5000, "sheds": true, "models": ["chahar-qapi"]},
+ {"id": "konar-sandal", "center": [28.4494, 57.7784], "half_width_m": 5000, "sheds": true, "models": ["konar-sandal"]},
+ {"id": "damavand", "center": [35.9544, 52.1103], "half_width_m": 5000, "sheds": true, "models": ["damavand"]},
+ {"id": "lake-hamoun", "center": [31.03, 61.25], "half_width_m": 5000, "sheds": true, "models": ["lake-hamoun"]},
+ {"id": "harra-forest", "center": [26.83, 55.72], "half_width_m": 5000, "sheds": true, "models": ["harra-forest"], "bare": true}]

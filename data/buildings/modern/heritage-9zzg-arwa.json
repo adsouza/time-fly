@@ -1,0 +1,12 @@
+[{"id": "qana-port", "center": [14.0066, 48.3265], "half_width_m": 5000, "sheds": true, "models": ["qana-port"]},
+ {"id": "jiblah", "center": [13.9221, 44.1459], "half_width_m": 5000, "sheds": true, "models": ["jiblah"]},
+ {"id": "bayt-al-faqih", "center": [14.5168, 43.3284], "half_width_m": 5000, "sheds": true, "models": ["bayt-al-faqih"]},
+ {"id": "hudaydah-houses", "center": [14.7911, 42.942], "half_width_m": 5000, "sheds": true, "models": ["hudaydah-houses"]},
+ {"id": "shaharah-bridge", "center": [16.1845, 43.7078], "half_width_m": 5000, "sheds": true, "models": ["shaharah-bridge"]},
+ {"id": "sharma-beach", "center": [14.825, 50.0361], "half_width_m": 5000, "sheds": true, "models": ["sharma-beach"]},
+ {"id": "wadi-hadramawt", "center": [16.1659, 49.1001], "half_width_m": 5000, "sheds": true, "models": ["wadi-hadramawt"]},
+ {"id": "ashrafiya", "center": [13.5692, 44.0113], "half_width_m": 5000, "sheds": true, "models": ["ashrafiya"]},
+ {"id": "mokha", "center": [13.3199, 43.2475], "half_width_m": 5000, "sheds": true, "models": ["mokha"]},
+ {"id": "saada", "center": [16.94, 43.7645], "half_width_m": 5000, "sheds": true, "models": ["saada"]},
+ {"id": "dar-al-hajar", "center": [15.441, 44.1252], "half_width_m": 5000, "sheds": true, "models": ["dar-al-hajar"]},
+ {"id": "baraqish", "center": [16.0186, 44.8045], "half_width_m": 5000, "sheds": true, "models": ["baraqish"]}]

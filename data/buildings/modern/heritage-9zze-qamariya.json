@@ -1,0 +1,11 @@
+[{"id": "ein-kerem", "center": [31.7664, 35.1609], "half_width_m": 5000, "sheds": true, "models": ["ein-kerem"]},
+ {"id": "thula", "center": [15.5735, 43.8995], "half_width_m": 5000, "sheds": true, "models": ["thula"]},
+ {"id": "al-hajjarah", "center": [15.0675, 43.7176], "half_width_m": 5000, "sheds": true, "models": ["al-hajjarah"]},
+ {"id": "jabal-bura", "center": [14.872, 43.42], "half_width_m": 5000, "sheds": true, "models": ["jabal-bura"]},
+ {"id": "hawf", "center": [16.6322, 53.027], "half_width_m": 5000, "sheds": true, "models": ["hawf"]},
+ {"id": "qarnawu", "center": [16.1279, 44.8144], "half_width_m": 5000, "sheds": true, "models": ["qarnawu"]},
+ {"id": "amiriya-madrasa", "center": [14.4117, 44.8364], "half_width_m": 5000, "sheds": true, "models": ["amiriya-madrasa"]},
+ {"id": "zafar", "center": [14.212, 44.404], "half_width_m": 5000, "sheds": true, "models": ["zafar"]},
+ {"id": "kawkaban", "center": [15.5036, 43.9013], "half_width_m": 5000, "sheds": true, "models": ["kawkaban"]},
+ {"id": "jabal-iraf", "center": [13.1234, 44.2597], "half_width_m": 5000, "sheds": true, "models": ["jabal-iraf"]},
+ {"id": "haid-al-jazil", "center": [15.1657, 48.4215], "half_width_m": 5000, "sheds": true, "models": ["haid-al-jazil"]}]

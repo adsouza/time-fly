@@ -1,0 +1,10 @@
+[{"id": "batroun-wall", "center": [34.2551, 35.6555], "half_width_m": 5000, "sheds": true, "models": ["batroun-wall"]},
+ {"id": "sidon-sea-castle", "center": [33.5672, 35.371], "half_width_m": 5000, "sheds": true, "models": ["sidon-sea-castle"]},
+ {"id": "anfeh", "center": [34.361, 35.7268], "half_width_m": 5000, "sheds": true, "models": ["anfeh"]},
+ {"id": "nahr-el-kalb", "center": [33.9555, 35.5975], "half_width_m": 5000, "sheds": true, "models": ["nahr-el-kalb"]},
+ {"id": "hama-norias", "center": [35.138, 36.747], "half_width_m": 5000, "sheds": true, "models": ["hama-norias"]},
+ {"id": "eshmun-temple", "center": [33.5857, 35.3979], "half_width_m": 5000, "sheds": true, "models": ["eshmun-temple"]},
+ {"id": "menjez-temple", "center": [34.6027, 36.2516], "half_width_m": 5000, "sheds": true, "models": ["menjez-temple"]},
+ {"id": "mount-hermon-temple", "center": [33.4164, 35.8573], "half_width_m": 5000, "sheds": true, "models": ["mount-hermon-temple"]},
+ {"id": "ugarit", "center": [35.6016, 35.7822], "half_width_m": 5000, "sheds": true, "models": ["ugarit"]},
+ {"id": "ebla", "center": [35.798, 36.797], "half_width_m": 5000, "sheds": true, "models": ["ebla"]}]

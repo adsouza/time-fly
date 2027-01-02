@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 97_093
+    assert len(tiles) == len(pins) == 101_087
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -360,6 +360,22 @@ def test_model_streets_in_shipped_packs():
         # Only paths: standing stones, a rock covered in antelopes, an iron.
         "bouar-megaliths",
         "aka-camp",
+        # Only paths: a stone village on a marble hill, a village of tall stone.
+        "al-jumaymah-pool",
+        # Only paths: Jerash's oval plaza, the Roman towns of Gadara, Pella and.
+        "qasr-bshir",
+        # Only paths: a desert prince's palace by the Sea of Galilee, the White.
+        "hula-lake",
+        "har-karkom",
+        # Only paths: the white mountain town of Al-Qarrah, Tarim's tall mud.
+        "shabwa",
+        # Only paths: the incense port of Qana, Queen Arwa's mosque in Jiblah.
+        "qana-port",
+        "sharma-beach",
+        # Only paths: Yemen's terraces, the forts of Rustaq and al-Hazm, the.
+        "babak-fort",
+        # Only paths: the shrines of Bayazid in Bastam and Imam Reza in Mashhad.
+        "damavand",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"
@@ -374,6 +390,30 @@ def test_model_streets_in_shipped_packs():
                 assert _nearby_street(index, lon, lat, path=True), site["id"]
     # These have no mapped way to them: by river, by sea, through the jungle, and over rock.
     assert missing == paths | {
+        # No mapped way: the shrines of Bayazid in Bastam and Imam Reza in Mashhad.
+        "lake-hamoun",
+        "harra-forest",
+        # No mapped way: Yemen's terraces, the forts of Rustaq and al-Hazm, the.
+        "bar-al-hakman",
+        "daymaniyat",
+        # No mapped way: the incense port of Qana, Queen Arwa's mosque in Jiblah.
+        "wadi-hadramawt",
+        # No mapped way: the white mountain town of Al-Qarrah, Tarim's tall mud.
+        "habban",
+        # No mapped way: the empty village of Lifta, the spring of Ein Kerem, walled.
+        "qarnawu",
+        "jabal-iraf",
+        # No mapped way: Jerash's oval plaza, the Roman towns of Gadara, Pella and.
+        "jordan-harra",
+        # No mapped way: a desert palace, a school's gate, the barracks with the.
+        "wasit-gate",
+        # No mapped way: a stone village on a marble hill, a village of tall stone.
+        "kherfi-beehives",
+        "khaybar-kite",
+        "farasan-islands",
+        "wadi-al-disah",
+        # No mapped way: farmers' tombs, a square full of cisterns, a great cave, a.
+        "ghirza-tombs",
         # No mapped way: standing stones, a rock covered in antelopes, an iron.
         "mbaere-bodingue",
         "gola-forest",

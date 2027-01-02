@@ -209,6 +209,18 @@ use std::sync::LazyLock;
 /// Stone chimneys, a night mountain and the first of the Nile: 2857–2868.
 /// The royal drums, a lake of floating islands and an old lighthouse: 2869–2880.
 /// A train that stopped, a shoebill swamp and a tree made of guns: 2881–2893.
+/// Tombs, a round granary and a king's hut from Libya to Guinea: 2831–2843.
+/// A white hill, a well full of camels and a star made of walls: 2894–2907.
+/// A minaret that leans, a mountain made of mats and a hill made of towns: 2908–2919.
+/// An egg made of columns, a fort for horses and a desert you can read: 2920–2932.
+/// A wheel that groans, a library made of mud and a castle in the sea: 2933–2943.
+/// A street that never ends, the first arch and a picture of four loaves: 2944–2954.
+/// A harbour that sank, a village like a wheel and a hill made of pencils: 2955–2966.
+/// A town upstairs, a village on a rock and trees that drink the fog: 2967–2978.
+/// A palace made of icing, a lake in a volcano and a house with three sides: 2979–2990.
+/// A house that's mostly rock, a bridge between two mountains and the home of coffee: 2991–3002.
+/// A mountain cut into stairs, a cave with a lake in it and windmills lying on their side: 3003–3014.
+/// A gold dome, a blue mosque and a lake that went away: 3015–3026.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

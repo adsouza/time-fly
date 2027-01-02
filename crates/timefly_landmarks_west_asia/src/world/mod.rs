@@ -20,16 +20,27 @@ pub use timefly_landmarks_kit::world::{
 
 mod anatolia;
 mod arabia;
+mod arwa;
 mod catalhoyuk;
 mod caucasus;
 mod damascus;
+mod decapolis;
 mod gulf;
 mod hattusa;
+mod hejaz;
 mod isfahan;
 mod jordan;
 mod levant;
+mod magan;
 mod mesopotamia;
+mod outpost;
 mod persia;
+mod phoenicia;
+mod qamariya;
+mod rafidain;
+mod simurgh;
+mod sycamore;
+mod wahidi;
 mod yazd;
 
 timefly_landmarks_kit::own_site!();
@@ -57,6 +68,17 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| arabia::build(s, id))
         .or_else(|| gulf::build(s, id))
         .or_else(|| caucasus::build(s, id))
+        .or_else(|| simurgh::build(s, id))
+        .or_else(|| magan::build(s, id))
+        .or_else(|| arwa::build(s, id))
+        .or_else(|| wahidi::build(s, id))
+        .or_else(|| qamariya::build(s, id))
+        .or_else(|| sycamore::build(s, id))
+        .or_else(|| outpost::build(s, id))
+        .or_else(|| phoenicia::build(s, id))
+        .or_else(|| decapolis::build(s, id))
+        .or_else(|| rafidain::build(s, id))
+        .or_else(|| hejaz::build(s, id))
 }
 
 pub fn build_direct(

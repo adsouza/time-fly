@@ -2019,6 +2019,78 @@ Bodingue; An Aka Camp, Lobaye; The Gola Forest; The Sudd; The Mbi Falls; and The
 one module. The models are in
 [`world/bouar/`](../../crates/timefly_landmarks_africa/src/world/bouar/mod.rs).
 
+**Tombs, a round granary and a king's hut from Libya to Guinea (ranks 2831 to 2843)** is the one hundred and twenty-
+sixth group: The Tombs of Ghirza; The Square of the Cisterns, Ptolemais; The Haua Fteah; Qasr al-Haj; The Old Mosque,
+Awjila; Lady Mary's Square, Tripoli; Venn's Town; The Dauban Mausoleum, Silhouette; The Ruins at Farenya; The Pond at
+Baro; Niani; The Crowning Hut, Fougoumba; and A Bassari Village. All thirteen are in one module. The models are in
+[`world/granary/`](../../crates/timefly_landmarks_africa/src/world/granary/mod.rs).
+
+**A white hill, a well full of camels and a star made of walls (ranks 2894 to 2907)** is the one hundred and thirty-
+first group: Zee Ain; Rijal Almaa; The Beehives of Kherfi; Al-Azlam Fort; Al-Muazzam Fort and Pool; Al-Buwayr Station,
+Hejaz Railway; The Pool of Al-Jumaymah, Darb Zubaydah; Bir Haddaj, Tayma; The Samallaqi Dam; Dammam Well Number Seven;
+The Khaybar Kites; The Farasan Islands; Wadi al-Disah; and The Coral Coast of Haql. All fourteen are in one module.
+The models are in
+[`world/hejaz/`](../../crates/timefly_landmarks_west_asia/src/world/hejaz/mod.rs).
+
+**A minaret that leans, a mountain made of mats and a hill made of towns (ranks 2908 to 2919)** is the one hundred and
+thirty-second group: Al-Ukhaidir Fortress; The Gate of Wasit; The Qishla, Baghdad; The Ziggurat of Nippur; The
+Ziggurat of Aqar Quf; Bestansur; The Shrine of Al-Kifl; The Hunchback of Mosul; Lalish; Wadi al-Salam; The Mosul Gate,
+Amedi; and Kirkuk Citadel. All twelve are in one module. The models are in
+[`world/rafidain/`](../../crates/timefly_landmarks_west_asia/src/world/rafidain/mod.rs).
+
+**An egg made of columns, a fort for horses and a desert you can read (ranks 2920 to 2932)** is the one hundred and
+thirty-third group: The Oval Plaza, Jerash; Gadara; Pella; Abila; Qasr al-Mushatta; Al Qastal; Qasr Bshir; Shobak
+Castle; The Monastery at Lot's Cave; Dana; Mujib; Azraq; and The Black Desert. All thirteen are in one module. The
+models are in
+[`world/decapolis/`](../../crates/timefly_landmarks_west_asia/src/world/decapolis/mod.rs).
+
+**A wheel that groans, a library made of mud and a castle in the sea (ranks 2933 to 2943)** is the one hundred and
+thirty-fourth group: The Sea Wall of Batroun; Sidon Sea Castle; Anfeh; The Dog River Stones; The Norias of Hama; The
+Temple of Eshmun; The Black Temple of Menjez; The Temple on Mount Hermon; Tripoli Citadel; The Palace of Ugarit; and
+Ebla. All eleven are in one module. The models are in
+[`world/phoenicia/`](../../crates/timefly_landmarks_west_asia/src/world/phoenicia/mod.rs).
+
+**A street that never ends, the first arch and a picture of four loaves (ranks 2944 to 2954)** is the one hundred and
+thirty-fifth group: Dura-Europos; Raqqa's Baghdad Gate; The Gate at Tel Dan; Qasr al-Hayr al-Sharqi; Apamea; Maaloula;
+Arwad; Tartus Cathedral; Bar'am Synagogue; Capernaum; and Tabgha. All eleven are in one module. The models are in
+[`world/outpost/`](../../crates/timefly_landmarks_west_asia/src/world/outpost/mod.rs).
+
+**A harbour that sank, a village like a wheel and a hill made of pencils (ranks 2955 to 2966)** is the one hundred and
+thirty-sixth group: Khirbat al-Minya; The White Tower of Ramla; Mount Zion; Belvoir Castle; Caesarea; Bet She'an;
+Nahalal; The Hula; Mount Arbel; The Carpentry, Makhtesh Ramon; Har Karkom; and Timna. All twelve are in one module.
+The models are in
+[`world/sycamore/`](../../crates/timefly_landmarks_west_asia/src/world/sycamore/mod.rs).
+
+**A town upstairs, a village on a rock and trees that drink the fog (ranks 2967 to 2978)** is the one hundred and
+thirty-seventh group: Lifta; Ein Kerem; Thula; Al-Hajjarah; Jabal Bura; Hawf; Ma'in; The Amiriya, Rada; Zafar; Shibam
+and Kawkaban; Jabal Iraf; and Haid al-Jazil. All twelve are in one module. The models are in
+[`world/qamariya/`](../../crates/timefly_landmarks_west_asia/src/world/qamariya/mod.rs).
+
+**A palace made of icing, a lake in a volcano and a house with three sides (ranks 2979 to 2990)** is the one hundred
+and thirty-eighth group: Al-Qarrah; The Mihdar Mosque, Tarim; The Sultan's Palace, Mukalla; The Palace of Seiyun; Bayt
+Baws; Shabwa; Timna of Qataban; The Salt Pans of Aden; The Tanks of Aden; Habban; Al-Hawtah; and Shuran. All twelve
+are in one module. The models are in
+[`world/wahidi/`](../../crates/timefly_landmarks_west_asia/src/world/wahidi/mod.rs).
+
+**A house that's mostly rock, a bridge between two mountains and the home of coffee (ranks 2991 to 3002)** is the one
+hundred and thirty-ninth group: Qana; Queen Arwa's Mosque, Jiblah; The Fort of Bayt al-Faqih; The Sea Houses of
+Hudaydah; The Bridge of Shaharah; Sharma Beach; Wadi Hadramawt; The Ashrafiya, Taizz; Mokha; Saada; The House of the
+Rock; and Baraqish. All twelve are in one module. The models are in
+[`world/arwa/`](../../crates/timefly_landmarks_west_asia/src/world/arwa/mod.rs).
+
+**A mountain cut into stairs, a cave with a lake in it and windmills lying on their side (ranks 3003 to 3014)** is the
+one hundred and fortieth group: The Terraces of Yemen; Rustaq Fort; Al-Hazm Castle; The Hallaniyat Islands; Bar al
+Hakman; Jabal Samhan; The Daymaniyat Islands; Ras al Jinz; The Castle of Salut; Babak's Castle; The Ali Sadr Cave; and
+The Windmills of Nashtifan. All twelve are in one module. The models are in
+[`world/magan/`](../../crates/timefly_landmarks_west_asia/src/world/magan/mod.rs).
+
+**A gold dome, a blue mosque and a lake that went away (ranks 3015 to 3026)** is the one hundred and forty-first
+group: The Shrine of Bayazid, Bastam; Ribat-i Sharaf; The Qaisariye Bazaar, Lar; The Blue Mosque, Tabriz; The Shrine
+of Imam Reza, Mashhad; The Risbaf Mill, Isfahan; The Temple at Kangavar; Chahar Qapi, Qasr-e Shirin; Konar Sandal,
+Jiroft; The Top of Mount Damavand; Lake Hamoun; and The Harra Forest, Qeshm. All twelve are in one module. The models
+are in
+[`world/simurgh/`](../../crates/timefly_landmarks_west_asia/src/world/simurgh/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

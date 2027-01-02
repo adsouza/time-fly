@@ -1,0 +1,12 @@
+[{"id": "yemen-terraces", "center": [15.7025, 43.552], "half_width_m": 5000, "sheds": true, "models": ["yemen-terraces"]},
+ {"id": "rustaq-fort", "center": [23.3917, 57.4263], "half_width_m": 5000, "sheds": true, "models": ["rustaq-fort"]},
+ {"id": "al-hazm", "center": [23.5508, 57.4728], "half_width_m": 5000, "sheds": true, "models": ["al-hazm"]},
+ {"id": "hallaniyat", "center": [17.5125, 56.02], "half_width_m": 5000, "sheds": true, "models": ["hallaniyat"]},
+ {"id": "bar-al-hakman", "center": [20.813, 58.7265], "half_width_m": 5000, "sheds": true, "models": ["bar-al-hakman"]},
+ {"id": "jabal-samhan", "center": [17.1125, 54.7115], "half_width_m": 5000, "sheds": true, "models": ["jabal-samhan"]},
+ {"id": "daymaniyat", "center": [23.8593, 58.102], "half_width_m": 5000, "sheds": true, "models": ["daymaniyat"], "bare": true},
+ {"id": "ras-al-jinz", "center": [22.4215, 59.8345], "half_width_m": 5000, "sheds": true, "models": ["ras-al-jinz"]},
+ {"id": "salut", "center": [22.7484, 57.2295], "half_width_m": 5000, "sheds": true, "models": ["salut"]},
+ {"id": "babak-fort", "center": [38.8365, 46.981], "half_width_m": 5000, "sheds": true, "models": ["babak-fort"]},
+ {"id": "alisadr-cave", "center": [35.305, 48.301], "half_width_m": 5000, "sheds": true, "models": ["alisadr-cave"]},
+ {"id": "nashtifan-windmills", "center": [34.4316, 60.1748], "half_width_m": 5000, "sheds": true, "models": ["nashtifan-windmills"]}]

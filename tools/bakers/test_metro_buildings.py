@@ -506,7 +506,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 2487
+    assert len(assigned) == 2624
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -961,6 +961,36 @@ def test_mapped_buildings_around_models():
         "aka-camp",
         "gola-forest",
         "mbaere-bodingue",
+        # No house for a kilometre: farmers' tombs, a square full of cisterns, a great cave, a.
+        "ghirza-tombs",
+        "haua-fteah",
+        "bassari-village",
+        # No house for a kilometre: a stone village on a marble hill, a village of tall stone.
+        "farasan-islands",
+        "wadi-al-disah",
+        "khaybar-kite",
+        "kherfi-beehives",
+        # No house for a kilometre: a desert palace, a school's gate, the barracks with the.
+        "wasit-gate",
+        # No house for a kilometre: Jerash's oval plaza, the Roman towns of Gadara, Pella and.
+        "qasr-bshir",
+        "jordan-harra",
+        # No house for a kilometre: a desert prince's palace by the Sea of Galilee, the White.
+        "makhtesh-ramon",
+        "har-karkom",
+        # No house for a kilometre: the white mountain town of Al-Qarrah, Tarim's tall mud.
+        "shuran-crater",
+        # No house for a kilometre: the incense port of Qana, Queen Arwa's mosque in Jiblah.
+        "wadi-hadramawt",
+        # No house for a kilometre: Yemen's terraces, the forts of Rustaq and al-Hazm, the.
+        "hallaniyat",
+        "bar-al-hakman",
+        "babak-fort",
+        "daymaniyat",
+        # No house for a kilometre: the shrines of Bayazid in Bastam and Imam Reza in Mashhad.
+        "lake-hamoun",
+        "damavand",
+        "harra-forest",
     }
 
 
@@ -979,7 +1009,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 2591
+    assert len(routes) == len(audit["approaches"]) == 2725
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

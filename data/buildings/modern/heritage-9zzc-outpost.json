@@ -1,0 +1,9 @@
+[{"id": "dura-europos", "center": [34.7473, 40.7272], "half_width_m": 5000, "sheds": true, "models": ["dura-europos"]},
+ {"id": "raqqa-baghdad-gate", "center": [35.9429, 39.0269], "half_width_m": 5000, "sheds": true, "models": ["raqqa-baghdad-gate"]},
+ {"id": "tel-dan-gate", "center": [33.2479, 35.6547], "half_width_m": 5000, "sheds": true, "models": ["tel-dan-gate"]},
+ {"id": "qasr-al-hayr-al-sharqi", "center": [35.074, 39.0719], "half_width_m": 5000, "sheds": true, "models": ["qasr-al-hayr-al-sharqi"]},
+ {"id": "apamea", "center": [35.42, 36.4017], "half_width_m": 5000, "sheds": true, "models": ["apamea"]},
+ {"id": "maaloula", "center": [33.8446, 36.5461], "half_width_m": 5000, "sheds": true, "models": ["maaloula"]},
+ {"id": "arwad", "center": [34.874, 35.8687], "half_width_m": 5000, "sheds": true, "models": ["arwad", "tartus-cathedral"]},
+ {"id": "baram-synagogue", "center": [33.0433, 35.4145], "half_width_m": 5000, "sheds": true, "models": ["baram-synagogue"]},
+ {"id": "capernaum", "center": [32.8773, 35.562], "half_width_m": 5000, "sheds": true, "models": ["capernaum", "tabgha"]}]

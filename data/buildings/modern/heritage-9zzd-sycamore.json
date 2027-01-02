@@ -1,0 +1,10 @@
+[{"id": "khirbat-al-minya", "center": [32.8647, 35.5364], "half_width_m": 5000, "sheds": true, "models": ["khirbat-al-minya"]},
+ {"id": "ramla-white-tower", "center": [31.9276, 34.866], "half_width_m": 5000, "sheds": true, "models": ["ramla-white-tower"]},
+ {"id": "belvoir-castle", "center": [32.5956, 35.5215], "half_width_m": 5000, "sheds": true, "models": ["belvoir-castle"]},
+ {"id": "bet-shean", "center": [32.5028, 35.5023], "half_width_m": 5000, "sheds": true, "models": ["bet-shean"]},
+ {"id": "nahalal", "center": [32.6902, 35.1967], "half_width_m": 5000, "sheds": true, "models": ["nahalal"]},
+ {"id": "hula-lake", "center": [33.0763, 35.6064], "half_width_m": 5000, "sheds": true, "models": ["hula-lake"]},
+ {"id": "mount-arbel", "center": [32.8243, 35.4984], "half_width_m": 5000, "sheds": true, "models": ["mount-arbel"]},
+ {"id": "makhtesh-ramon", "center": [30.6157, 34.8393], "half_width_m": 5000, "sheds": true, "models": ["makhtesh-ramon"]},
+ {"id": "har-karkom", "center": [30.287, 34.7415], "half_width_m": 5000, "sheds": true, "models": ["har-karkom"]},
+ {"id": "timna", "center": [29.7683, 34.9567], "half_width_m": 5000, "sheds": true, "models": ["timna"]}]
