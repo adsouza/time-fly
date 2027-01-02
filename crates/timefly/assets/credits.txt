@@ -417,7 +417,8 @@ Surveyed river centrelines
   2026-12-10, joined, clipped and simplified to 55 m. https://download.geofabrik.de/europe/
 
 Skyline and metro footprints and heights for buildings and building parts
-  (c) OpenStreetMap contributors, Overture Maps Foundation, buildings release 2026-11-18.0.
+  (c) OpenStreetMap contributors, Overture Maps Foundation, buildings releases 2026-11-18.0
+  and 2026-12-16.0.
   https://www.openstreetmap.org/copyright
   https://docs.overturemaps.org/attribution/#buildings
   The skyline database (data/culture/skylines) and metro database (assets/modern-buildings
