@@ -7981,6 +7981,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1780, the year, just where in the old town it is, how high it is, the front wall, the huts, the boats, and the camels; at 2018, just where in the old town it is, how high it is, the front wall, and the palm trees.
 
+### The Khatm al-Melaha Rock Carvings (rank 3157)
+
+* Guesses and notes: at 2500 BCE, the year, which rock's where, how big they are, which picture's on which, the wild donkeys, and the trees; at 2018, which rock's where, how big they are, which picture's on which, and where the fence goes.
+
+### Mleiha (rank 3158)
+
+* Guesses and notes: at 100 BCE, the year, which tower's where, how many there are, what the rooms are for, the horses and the camels, and the tree; at 2018, how much of each bit is left, which towers are up, and the tree.
+
+### The Tombs of Jabal Al Yamh (rank 3159)
+
+* Guesses and notes: at 2700 BCE, the year, which tomb's where, how many I've put, how steep it is, where the houses are, and the goats; at 2018, which tomb's where, which ones were put back, and how steep it is.
+
+### The Hamad Town Burial Mounds (rank 3160)
+
+* Guesses and notes: at 1800 BCE, the year, which mound's where, how many I've put, which one's open, the donkeys, and the palm trees; at 2018, which mound's where, how many I've put, and which one's open.
+
+### The Barbar Temple (rank 3161)
+
+* Guesses and notes: at 2000 BCE, how high it was, the roof, the poles, which hole's in which stone, the cows, and the palm trees; at 2018, how much of each bit is left, how high it is, whether there's water in it today, and the palm trees.
+
+### Saar (rank 3162)
+
+* Guesses and notes: at 1900 BCE, which house is where, how many I've put, the roofs, how high it all is, how many graves there are, and the palm trees; at 2018, which house is where, how much of each is left, and how many graves there are.
+
+### The Hawar Islands (rank 3163)
+
+* Guesses and notes: at 1900, how many birds I've put, which bit of the island it is, how high the cliff is, and where the dugongs are.
+
+### Bab Al Bahrain (rank 3164)
+
+* Guesses and notes: at 1949, how high it is, which window's where, the shops, the donkeys, and the boats; at 1991, how high it is, which window's where, the blue bits, the fountain, and the palm trees.
+
+### Awali (rank 3165)
+
+* Guesses and notes: at 1937, which house is where, which one's the club and which one's the church, the roofs, the tennis, the water tower, and who's in the pool; at 2018, which house is where, which one's the club and which one's the church, the roofs, the tennis, the water tower, and who's in the pool.
+
+### Anthedon (rank 3166)
+
+* Guesses and notes: at 150 CE, how high it all was, which house is where, how long the harbour wall is, the ships, and exactly where it is, because there's a town on top; at 2018, how much of each bit is left, and exactly where it is, and nobody's been able to go and check properly for a while.
+
+### Herod's Winter Palace at Jericho (rank 3167)
+
+* Guesses and notes: at 10 BCE, how high it all was, the roofs, which plant's where, where the bath and the big pool are, and the palm trees; at 2018, how much of each bit is left, and how much water there is in the river.
+
+### Saint John the Baptist's Monastery (rank 3168)
+
+* Guesses and notes: at 1900, how high it all is, which window's where, the towers, and the donkeys; at 2018, how high it all is, which window's where, and the towers.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

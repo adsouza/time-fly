@@ -289828,6 +289828,718 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sharjah-rock-art",
+      "outside_city": true,
+      "rank": 3157,
+      "group": "sharjah-rock-art",
+      "name": "The Khatm al-Melaha Rock Carvings",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        24.9892,
+        56.3474
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          150,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sharjah-rock-art",
+            "phase": "built"
+          },
+          "caption": "somebody's done an ibex and somebody's done their own hand. It takes ages, because you've got to hit it with another rock. I did a dot. It's me",
+          "top_m": 9.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6642 (the rocks, the animals, the hands, the boats and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which rock's where, how big they are, which picture's on which, the wild donkeys, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sharjah-rock-art",
+            "phase": "now"
+          },
+          "caption": "there's a camel now, and a boat, because people kept coming back and adding one. Then they put a fence up, so the last thing anybody added was a fence",
+          "top_m": 9.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6642 (the rocks, the animals, the hands, the boats and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which rock's where, how big they are, which picture's on which, and where the fence goes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mleiha",
+      "outside_city": true,
+      "rank": 3158,
+      "group": "mleiha",
+      "name": "Mleiha",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        25.1171,
+        55.8716
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          210,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mleiha",
+            "phase": "built"
+          },
+          "caption": "if you're important you get a white tower on top of you, with pointy bits. Everybody's trying to be important. It's very tiring to watch",
+          "top_m": 15.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6643 (the fort, the palace, the tombs, the coins and the years)",
+            "https://saa.shj.ae/ (the white tower tombs, and how deep and how high they are)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which tower's where, how many there are, what the rooms are for, the horses and the camels, and the tree"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mleiha",
+            "phase": "now"
+          },
+          "caption": "the fort's as high as my knees, and I've got a lot of knees. But they found the place where it made its own money. I've looked. There isn't any left",
+          "top_m": 15.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6643 (the fort, the palace, the tombs, the coins and the years)",
+            "https://saa.shj.ae/ (the white tower tombs, and how deep and how high they are)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each bit is left, which towers are up, and the tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hatta-tombs",
+      "outside_city": true,
+      "rank": 3159,
+      "group": "hatta-tombs",
+      "name": "The Tombs of Jabal Al Yamh",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        24.7175,
+        56.1317
+      ],
+      "yaw_deg": 300,
+      "footprint": {
+        "rect": [
+          250,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hatta-tombs",
+            "phase": "built"
+          },
+          "caption": "they carried every one of those stones up here, and then they carried their grandad. The goats just walked it",
+          "top_m": 33.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6664 (how many tombs there are, the ridge, the ones put back and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which tomb's where, how many I've put, how steep it is, where the houses are, and the goats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hatta-tombs",
+            "phase": "now"
+          },
+          "caption": "about a third of them have been put back, and they put them back with the same stones. So it's a five thousand year old house that's nearly new",
+          "top_m": 33.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6664 (how many tombs there are, the ridge, the ones put back and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which tomb's where, which ones were put back, and how steep it is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hamad-town-mounds",
+      "outside_city": true,
+      "rank": 3160,
+      "group": "hamad-town-mounds",
+      "name": "The Hamad Town Burial Mounds",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        26.1495,
+        50.5128
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          226,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hamad-town-mounds",
+            "phase": "built"
+          },
+          "caption": "you get a room each, with a cupboard for your jug, and then they put a hill on you. I like how they remembered the jug",
+          "top_m": 13.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1568 (the mounds, how big they are, the wall, the room in the middle and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which mound's where, how many I've put, which one's open, the donkeys, and the palm trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hamad-town-mounds",
+            "phase": "now"
+          },
+          "caption": "there's a town all the way round and nobody's built on the lumps. It's the only place in the whole town where nobody complains about anybody's music",
+          "top_m": 13.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1568 (the mounds, how big they are, the wall, the room in the middle and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which mound's where, how many I've put, and which one's open"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barbar-temple",
+      "outside_city": true,
+      "rank": 3161,
+      "group": "barbar-temple",
+      "name": "The Barbar Temple",
+      "category": "Religious buildings",
+      "anchor": [
+        26.22624,
+        50.48403
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          178,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barbar-temple",
+            "phase": "built"
+          },
+          "caption": "there's a god who lives at the bottom of the stairs, in the nice water. You go down and say hello. He didn't say it back, but the water went bloop",
+          "top_m": 18.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1570 (the three temples, the oval, the spring, the stones and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it was, the roof, the poles, which hole's in which stone, the cows, and the palm trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "barbar-temple",
+            "phase": "now"
+          },
+          "caption": "it's three temples, one on top of another, because every time they wanted a better one they just stood it on the last one. It's how I do my washing",
+          "top_m": 18.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1570 (the three temples, the oval, the spring, the stones and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each bit is left, how high it is, whether there's water in it today, and the palm trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saar",
+      "outside_city": true,
+      "rank": 3162,
+      "group": "saar",
+      "name": "Saar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        26.184,
+        50.49
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          226,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saar",
+            "phase": "built"
+          },
+          "caption": "every house is the same, and every door's got its own way of being shut. I went home to the wrong one and had half a dinner",
+          "top_m": 15.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1571 (the street, the houses, the temple, the columns, the graves and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which house is where, how many I've put, the roofs, how high it all is, how many graves there are, and the palm trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "saar",
+            "phase": "now"
+          },
+          "caption": "there's the whole town, just without the top. You can walk up the high street and look in everybody's kitchen. Mind the cemetery. It's like a big box of chocolates, except",
+          "top_m": 15.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1571 (the street, the houses, the temple, the columns, the graves and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which house is where, how much of each is left, and how many graves there are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hawar-islands",
+      "outside_city": true,
+      "rank": 3163,
+      "group": "hawar-islands",
+      "name": "The Hawar Islands",
+      "category": "Natural landmarks",
+      "anchor": [
+        25.648,
+        50.777
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          382,
+          330
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hawar-islands",
+            "phase": "now"
+          },
+          "caption": "there's two hundred thousand cormorants, and they all go to work at the same time. I got caught in it. I had to fly to somewhere I didn't even want to go",
+          "top_m": 14.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1579 (the cormorants, the dugongs, the oryx and the gazelles)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many birds I've put, which bit of the island it is, how high the cliff is, and where the dugongs are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bab-al-bahrain",
+      "outside_city": true,
+      "rank": 3164,
+      "group": "bab-al-bahrain",
+      "name": "Bab Al Bahrain",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        26.234,
+        50.5755
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          170,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1949,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bab-al-bahrain",
+            "phase": "built"
+          },
+          "caption": "it's the front door of Bahrain, and there isn't a wall. Everybody goes through it anyway. I went round, and a man looked at me",
+          "top_m": 26.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6354 (the gate, the years and the changes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, which window's where, the shops, the donkeys, and the boats"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bab-al-bahrain",
+            "phase": "now"
+          },
+          "caption": "they gave it pointy arches in 1986, and the sea used to be just there, and now it's gone for a walk. It's still the door. I don't know what it's the door to, if you're a boat",
+          "top_m": 26.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6354 (the gate, the years and the changes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, which window's where, the blue bits, the fountain, and the palm trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "awali",
+      "outside_city": true,
+      "rank": 3165,
+      "group": "awali",
+      "name": "Awali",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        26.0877,
+        50.5482
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          250,
+          214
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "awali",
+            "phase": "built"
+          },
+          "caption": "it's so hot that they made a town that's cold. Every house has got a box that hums. I went in to get warm and then I had to come out to get warm",
+          "top_m": 24.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6397 (the town, the cold houses, the club, the pool, the church and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which house is where, which one's the club and which one's the church, the roofs, the tennis, the water tower, and who's in the pool"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "awali",
+            "phase": "now"
+          },
+          "caption": "it's gone all leafy. There's still a pool and there's still a club, and the sand's still outside waiting for somebody to leave the gate open",
+          "top_m": 24.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6397 (the town, the cold houses, the club, the pool, the church and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which house is where, which one's the club and which one's the church, the roofs, the tennis, the water tower, and who's in the pool"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anthedon",
+      "outside_city": true,
+      "rank": 3166,
+      "group": "anthedon",
+      "name": "Anthedon",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.5494,
+        34.4558
+      ],
+      "yaw_deg": 127,
+      "footprint": {
+        "rect": [
+          266,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "anthedon",
+            "phase": "built"
+          },
+          "caption": "the wall's so thick you could have your bed in it. All the ships come in with jars and go out with different jars. Nobody'll tell me what was wrong with the first jars",
+          "top_m": 23.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5719 (the wall, the temple, the houses, the harbour and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all was, which house is where, how long the harbour wall is, the ships, and exactly where it is, because there's a town on top"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "anthedon",
+            "phase": "now"
+          },
+          "caption": "the sea's been taking it a bit at a time, and there are people living on top, and it's been a very hard place to live. There's still a bit of a wall, and a bit of a floor with a pattern on",
+          "top_m": 23.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5719 (the wall, the temple, the houses, the harbour and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each bit is left, and exactly where it is, and nobody's been able to go and check properly for a while"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "herod-winter-palace",
+      "outside_city": true,
+      "rank": 3167,
+      "group": "herod-winter-palace",
+      "name": "Herod's Winter Palace at Jericho",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.8534,
+        35.4353
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          250,
+          226
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -10,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "herod-winter-palace",
+            "phase": "built"
+          },
+          "caption": "he's got a river going through the middle of his house, and a garden in a hole. If you want the salt you've got to go over a bridge",
+          "top_m": 24.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6947 (the palaces, the big room, the garden in the hole, the pool, the round room and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all was, the roofs, which plant's where, where the bath and the big pool are, and the palm trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "herod-winter-palace",
+            "phase": "now"
+          },
+          "caption": "it's mostly mud now, and it was mostly mud then, but with paint on. You can still see the steps where the flowerpots went. Nobody's watered them for two thousand years",
+          "top_m": 24.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6947 (the palaces, the big room, the garden in the hole, the pool, the round room and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each bit is left, and how much water there is in the river"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qasr-al-yahud",
+      "outside_city": true,
+      "rank": 3168,
+      "group": "qasr-al-yahud",
+      "name": "Saint John the Baptist's Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        31.83818,
+        35.53893
+      ],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [
+          170,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-al-yahud",
+            "phase": "built"
+          },
+          "caption": "it's a castle with monks in, and its hat's shaped like a melon. Everybody's on their way to get in the river. I only put one foot in, because it was the same river yesterday",
+          "top_m": 28.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6155 (the monastery, how big it is, the dome, the earthquake and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which window's where, the towers, and the donkeys"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-al-yahud",
+            "phase": "now"
+          },
+          "caption": "the ground shook in 1927 and the top fell off, so they made a new one out of concrete. It isn't a melon any more. It's just a dome",
+          "top_m": 28.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6155 (the monastery, how big it is, the dome, the earthquake and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which window's where, and the towers"
+          ]
+        }
+      ]
     }
   ]
 }

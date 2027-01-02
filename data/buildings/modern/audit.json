@@ -53706,18 +53706,113 @@
         "fitted": 33,
         "wings": 129
       }
+    },
+    "model-sharjah-rock-art": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6237,
+      "packs": 1,
+      "buildings": 2693,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2650,
+        "default": 49
+      },
+      "street_fits": {
+        "large": 19,
+        "conflicts": 6,
+        "fitted": 3,
+        "wings": 11
+      }
+    },
+    "model-hatta-tombs": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6238,
+      "packs": 1,
+      "buildings": 6,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-hawar-islands": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6239,
+      "packs": 1,
+      "buildings": 82,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 44,
+        "default": 38
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-awali": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6240,
+      "packs": 2,
+      "buildings": 18998,
+      "heights": {
+        "reported": 1,
+        "floors": 26,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 18963,
+        "default": 107
+      },
+      "street_fits": {
+        "large": 118,
+        "conflicts": 39,
+        "fitted": 26,
+        "wings": 125
+      }
+    },
+    "model-anthedon": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6242,
+      "packs": 4,
+      "buildings": 57033,
+      "heights": {
+        "reported": 4,
+        "floors": 130,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 56830,
+        "default": 83
+      },
+      "street_fits": {
+        "large": 57,
+        "conflicts": 10,
+        "fitted": 8,
+        "wings": 22
+      }
     }
   },
-  "buildings": 71533739,
-  "records": 72680462,
-  "bytes": 630810594,
+  "buildings": 71612551,
+  "records": 72759395,
+  "bytes": 631486526,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 404442,
-    "conflicts": 139663,
-    "fitted": 106284,
-    "wings": 494104
+    "large": 404636,
+    "conflicts": 139718,
+    "fitted": 106321,
+    "wings": 494262
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

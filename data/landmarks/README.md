@@ -2159,6 +2159,12 @@ Island; The Abu Dhabi Sabkha; Al Fahidi, Khor Dubai; Jazirat al-Hamra; Sharjah F
 Mosque; and The Friday Mosque of Julfar. All twelve are in one module. The models are in
 [`world/barjeel/`](../../crates/timefly_landmarks_west_asia/src/world/barjeel/mod.rs).
 
+**A door without a wall, a well with a god in, and a lot of people under lumps (ranks 3157 to 3168)** is the one
+hundred and fifty-third group: The Khatm al-Melaha Rock Carvings; Mleiha; The Tombs of Jabal Al Yamh; The Hamad Town
+Burial Mounds; The Barbar Temple; Saar; The Hawar Islands; Bab Al Bahrain; Awali; Anthedon; Herod's Winter Palace at
+Jericho; and Saint John the Baptist's Monastery. All twelve are in one module. The models are in
+[`world/dilmun/`](../../crates/timefly_landmarks_west_asia/src/world/dilmun/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

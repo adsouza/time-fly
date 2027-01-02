@@ -1,0 +1,5 @@
+[{"id": "sharjah-rock-art", "center": [24.9892, 56.3474], "half_width_m": 5000, "sheds": true, "models": ["sharjah-rock-art"]},
+ {"id": "hatta-tombs", "center": [24.7175, 56.1317], "half_width_m": 5000, "sheds": true, "models": ["hatta-tombs"]},
+ {"id": "hawar-islands", "center": [25.648, 50.777], "half_width_m": 5000, "sheds": true, "models": ["hawar-islands"]},
+ {"id": "awali", "center": [26.0877, 50.5482], "half_width_m": 5000, "sheds": true, "models": ["awali"]},
+ {"id": "anthedon", "center": [31.5494, 34.4558], "half_width_m": 5000, "sheds": true, "models": ["anthedon"]}]
