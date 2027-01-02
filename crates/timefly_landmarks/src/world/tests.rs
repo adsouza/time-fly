@@ -3,7 +3,7 @@ use crate::Seat;
 use crate::models;
 use crate::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::landmarks::{standing_at, table::shipped};
+use timefly_core::landmarks::{Entry, standing_at, table::shipped};
 pub(super) use timefly_landmarks_kit::test_models::occupied;
 
 pub(super) fn at(id: &str, year: i32) -> Model {
@@ -11,71 +11,79 @@ pub(super) fn at(id: &str, year: i32) -> Model {
     let stage = standing_at(e, YearsBp::of_year(year)).unwrap();
     models::build(&stage.params, &Seat::default(), Lod::Full).unwrap()
 }
-#[test]
-fn architecture_stages_fit_their_sites() {
-    let mut tested = std::collections::BTreeSet::new();
-    for e in &shipped().entries {
-        if e.stages[0].model() != "world_site" {
+/// Checks that each stage of `e` keeps to its footprint and its height, and gets no heavier far off.
+fn fits_its_site(e: &Entry) {
+    assert!(standing_at(e, (e.stages[0].from - 1).age()).is_none());
+    // Vista Rock goes on past its footprint, over ground that the park levels: a footprint as
+    // large as the rock would fill in the pond at its foot.
+    let past = if e.id == "belvedere-castle" { 31. } else { 0. };
+    let [l, w] = e.footprint.rect.map(|v| v as f32 + 2. * past);
+    let mine = super::mouth(&e.id).is_some();
+    for stage in &e.stages {
+        if !stage.state.has_footprint() {
             continue;
         }
-        tested.insert(e.rank);
-        assert!(standing_at(e, (e.stages[0].from - 1).age()).is_none());
-        // Vista Rock goes on past its footprint, over ground that the park levels: a footprint as
-        // large as the rock would fill in the pond at its foot.
-        let past = if e.id == "belvedere-castle" { 31. } else { 0. };
-        let [l, w] = e.footprint.rect.map(|v| v as f32 + 2. * past);
-        let mine = super::mouth(&e.id).is_some();
-        for stage in &e.stages {
-            if !stage.state.has_footprint() {
-                continue;
-            }
-            assert_eq!(stage.params.site(), Some(e.id.as_str()));
-            // Half a kilometre of hewn rock takes more than any building.
-            let mut previous = if mine { 160_000 } else { 65_000 };
-            for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let model = models::build(&stage.params, &Seat::default(), lod).unwrap();
-                let mut count = 0;
-                let mut top = 0_f32;
-                for triangle in model.triangles() {
-                    count += 1;
-                    for p in triangle {
-                        // A mine runs on from its mouth, under the ground.
-                        if mine && (p.x > l / 2. || p.y < -5.) {
-                            continue;
-                        }
-                        assert!(
-                            p.is_finite() && p.x.abs() <= l / 2. && p.z.abs() <= w / 2.,
-                            "{} {lod:?} {p}",
-                            e.id
-                        );
-                        top = top.max(p.y);
+        assert_eq!(stage.params.site(), Some(e.id.as_str()));
+        // Half a kilometre of hewn rock takes more than any building.
+        let mut previous = if mine { 160_000 } else { 65_000 };
+        for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+            let model = models::build(&stage.params, &Seat::default(), lod).unwrap();
+            let mut count = 0;
+            let mut top = 0_f32;
+            for triangle in model.triangles() {
+                count += 1;
+                for p in triangle {
+                    // A mine runs on from its mouth, under the ground.
+                    if mine && (p.x > l / 2. || p.y < -5.) {
+                        continue;
                     }
-                }
-                if let Some(height) = stage.top_m {
                     assert!(
-                        (top - height as f32).abs() < 1.5,
-                        "{} {top} vs {height}",
+                        p.is_finite() && p.x.abs() <= l / 2. && p.z.abs() <= w / 2.,
+                        "{} {lod:?} {p}",
                         e.id
                     );
+                    top = top.max(p.y);
                 }
-                assert!(
-                    count > 0 && count <= previous,
-                    "{} {lod:?} {count} vs {previous}",
-                    e.id
-                );
-                assert!(
-                    !model.colliders.is_empty()
-                        && model.colliders.iter().all(|b| b.centre.is_finite()
-                            && b.half.is_finite()
-                            && b.half.min_element() > 0.),
-                    "{}",
-                    e.id
-                );
-                previous = count;
             }
+            if let Some(height) = stage.top_m {
+                assert!(
+                    (top - height as f32).abs() < 1.5,
+                    "{} {top} vs {height}",
+                    e.id
+                );
+            }
+            assert!(
+                count > 0 && count <= previous,
+                "{} {lod:?} {count} vs {previous}",
+                e.id
+            );
+            assert!(
+                !model.colliders.is_empty()
+                    && model.colliders.iter().all(|b| b.centre.is_finite()
+                        && b.half.is_finite()
+                        && b.half.min_element() > 0.),
+                "{}",
+                e.id
+            );
+            previous = count;
         }
     }
-    assert_eq!(tested.len(), 2902);
+}
+#[test]
+fn architecture_stages_fit_their_sites() {
+    let sites: Vec<_> = shipped()
+        .entries
+        .iter()
+        .filter(|e| e.stages[0].model() == "world_site")
+        .collect();
+    std::thread::scope(|scope| {
+        for t in 0..4 {
+            let share = sites.iter().skip(t).step_by(4);
+            scope.spawn(move || share.for_each(|e| fits_its_site(e)));
+        }
+    });
+    let ranks: std::collections::BTreeSet<_> = sites.iter().map(|e| e.rank).collect();
+    assert_eq!(ranks.len(), 2902);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
