@@ -52961,18 +52961,183 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-amasya-royal-tombs": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6182,
+      "packs": 1,
+      "buildings": 11035,
+      "heights": {
+        "reported": 17,
+        "floors": 5028,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5766,
+        "default": 244
+      },
+      "street_fits": {
+        "large": 43,
+        "conflicts": 11,
+        "fitted": 9,
+        "wings": 29
+      }
+    },
+    "model-midas-monument": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6183,
+      "packs": 1,
+      "buildings": 874,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 792,
+        "default": 82
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-van-fortress": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6184,
+      "packs": 3,
+      "buildings": 36530,
+      "heights": {
+        "reported": 12,
+        "floors": 57,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 36372,
+        "default": 140
+      },
+      "street_fits": {
+        "large": 72,
+        "conflicts": 11,
+        "fitted": 11,
+        "wings": 62
+      }
+    },
+    "model-uzunkopru-bridge": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6187,
+      "packs": 1,
+      "buildings": 9369,
+      "heights": {
+        "reported": 2,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9261,
+        "default": 107
+      },
+      "street_fits": {
+        "large": 19,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 9
+      }
+    },
+    "model-malabadi-bridge": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6188,
+      "packs": 1,
+      "buildings": 1474,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1345,
+        "default": 127
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-aspendos": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6189,
+      "packs": 1,
+      "buildings": 8429,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7927,
+        "default": 558
+      },
+      "street_fits": {
+        "large": 209,
+        "conflicts": 19,
+        "fitted": 17,
+        "wings": 73
+      }
+    },
+    "model-kibyra": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6190,
+      "packs": 1,
+      "buildings": 6206,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5716,
+        "default": 491
+      },
+      "street_fits": {
+        "large": 48,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-yildiz-palace": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6191,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kizilirmak-delta": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6191,
+      "packs": 1,
+      "buildings": 481,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 427,
+        "default": 54
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 71067669,
-  "records": 72212911,
-  "bytes": 626795979,
+  "buildings": 71142067,
+  "records": 72287445,
+  "bytes": 627444381,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 401957,
-    "conflicts": 139098,
-    "fitted": 105875,
-    "wings": 492319
+    "large": 402349,
+    "conflicts": 139143,
+    "fitted": 105915,
+    "wings": 492495
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

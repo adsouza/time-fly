@@ -7797,6 +7797,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 200 CE, how near everything is to the gate, which side of the road the gym's on, how many posts, and the houses; at 2018, how near everything is to the gate, which side of the road the gym's on, which posts are standing, the houses, and the chicken.
 
+### The Royal Tombs of Amasya (rank 3111)
+
+* Guesses and notes: at 185 BCE, the year, how steep the hill is, the posts, the houses, and which tomb's which; at 2018, how steep the hill is, how high the castle is, the houses, and the boats.
+
+### The Midas Monument (rank 3112)
+
+* Guesses and notes: at 650 BCE, the year, how wide it is, how the pattern goes, the fires, and the houses; at 2018, how wide it is, how the pattern goes, the rocks, and the houses.
+
+### Van Fortress (rank 3113)
+
+* Guesses and notes: at 750 BCE, the year, how high the walls are, the king's house, which tomb's where, and the houses; at 2018, how much of each wall is left, which tomb's where, and where the low walls in the grass are.
+
+### Bodrum Castle (rank 3114)
+
+* Guesses and notes: at 1513, how high it all is, which tower's which shape, the rooms in the yard, and the boats; at 2018, how high it all is, which tower's which shape, how many jars, the flag, and the boats.
+
+### Uzunkopru (rank 3115)
+
+* Guesses and notes: at 1443, how high it is, which bit's drawn, because it's really more than twice this long, and which arch is which size; at 2018, how high it is, which bit's drawn, because it's really more than twice this long, which arch is which size, and the houses.
+
+### Malabadi Bridge (rank 3116)
+
+* Guesses and notes: at 1147, where the bends are, the rooms, how the small arches go, and the tents; at 2018, where the bends are, the carvings, how the small arches go, and the trees.
+
+### Aspendos (rank 3117)
+
+* Guesses and notes: at 170 CE, the story, which everybody tells, the front of the stage, how near the aqueduct is, which is really further, and the tree; at 2018, the front of the stage, how near the aqueduct is, which is really further, and the tree.
+
+### Kibyra (rank 3118)
+
+* Guesses and notes: at 200 CE, the year, how near the little theatre is, which is really further, its roof, and the trees; at 2018, how near the little theatre is, which is really further, which seats are left, if there's a crack, and the trees.
+
+### Yildiz Palace (rank 3119)
+
+* Guesses and notes: at 1898, how high it all is, the pond's shape, the island, the guards, and which tree's where; at 2018, how high it all is, the pond's shape, the island, the ducks, and if the fly's in any.
+
+### Bayezid's Hospital, Edirne (rank 3120)
+
+* Guesses and notes: at 1488, how high it all is, where the small domes are, the band, the trees, and the legs; at 2018, how high it all is, where the small domes are, the trees, and the pigeon.
+
+### Nuruosmaniye Mosque (rank 3121)
+
+* Guesses and notes: at 1755, how high the minarets are, the steps, the library's shape, and the houses; at 2018, how high the minarets are, the steps, how many shops, and the houses.
+
+### The Kizilirmak Delta (rank 3122)
+
+* Guesses and notes: at 1500, the year, the lake's shape, the dunes, the huts, and how many of everything; at 2018, the lake's shape, the dunes, the tower, and how many of everything.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

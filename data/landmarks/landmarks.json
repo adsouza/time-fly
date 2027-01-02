@@ -286975,6 +286975,756 @@
           ]
         }
       ]
+    },
+    {
+      "id": "amasya-royal-tombs",
+      "outside_city": true,
+      "rank": 3111,
+      "group": "amasya-royal-tombs",
+      "name": "The Royal Tombs of Amasya",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.6531,
+        35.8295
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          482,
+          432
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -185,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amasya-royal-tombs",
+            "phase": "built"
+          },
+          "caption": "there's a row of kings up there in holes. The biggest hole's fifteen metres tall, and there was only one of him",
+          "top_m": 149.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tombs_of_the_kings_of_Pontus (whose they are, how big they are and the years)",
+            "https://en.wikipedia.org/wiki/Mount_Har%C5%9Fena (the hill, how high it is and the castle)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how steep the hill is, the posts, the houses, and which tomb's which"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amasya-royal-tombs",
+            "phase": "now"
+          },
+          "caption": "the houses hang out over the river, so you could fish from bed. The kings have been looking down at it for over two thousand years. They've never once waved",
+          "top_m": 149.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tombs_of_the_kings_of_Pontus (whose they are, how big they are and the years)",
+            "https://en.wikipedia.org/wiki/Mount_Har%C5%9Fena (the hill, how high it is and the castle)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how steep the hill is, how high the castle is, the houses, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midas-monument",
+      "outside_city": true,
+      "rank": 3112,
+      "group": "midas-monument",
+      "name": "The Midas Monument",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.20012,
+        30.71346
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          252,
+          232
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "midas-monument",
+            "phase": "built"
+          },
+          "caption": "it's the front of a house and there's no house. I flew into the door and it was just rock. I did it twice, to be sure",
+          "top_m": 30.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6040 (how high it is, the pattern and the years)",
+            "https://en.wikipedia.org/wiki/Midas_Monument (who it's for, the writing and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how wide it is, how the pattern goes, the fires, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "midas-monument",
+            "phase": "now"
+          },
+          "caption": "somebody called Ates wrote on it that it's for Midas. That's the one with the gold. It isn't gold, so he can't have leant on it",
+          "top_m": 30.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6040 (how high it is, the pattern and the years)",
+            "https://en.wikipedia.org/wiki/Midas_Monument (who it's for, the writing and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how wide it is, how the pattern goes, the rocks, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "van-fortress",
+      "outside_city": true,
+      "rank": 3113,
+      "group": "van-fortress",
+      "name": "Van Fortress",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.5023,
+        43.3391
+      ],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [
+          1498,
+          662
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "van-fortress",
+            "phase": "built"
+          },
+          "caption": "it's a rock that's more than a kilometre long, and a king's got the whole thing. He wrote down everything he'd ever done on the side of it. It's ever so long, and he wins every time",
+          "top_m": 117.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6114 (the rock, the kings, the tombs, the writing and the town)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how high the walls are, the king's house, which tomb's where, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "van-fortress",
+            "phase": "now"
+          },
+          "caption": "the old town was just below the rock. In 1915 it was destroyed, and the people who lived there were gone. It's grass now. I go over it slowly",
+          "top_m": 116.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6114 (the rock, the kings, the tombs, the writing and the town)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, which tomb's where, and where the low walls in the grass are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bodrum-castle",
+      "outside_city": true,
+      "rank": 3114,
+      "group": "bodrum-castle",
+      "name": "Bodrum Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.03177,
+        27.4291
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1513,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bodrum-castle",
+            "phase": "built"
+          },
+          "caption": "there was a Wonder of the World up the road, and the knights needed some stones. So now there's a castle, and there isn't a Wonder of the World",
+          "top_m": 60.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6121 (the knights, the towers and the years)",
+            "https://en.wikipedia.org/wiki/Bodrum_Castle (the years, the towers, the stones, the minaret and the museum)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which tower's which shape, the rooms in the yard, and the boats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bodrum-castle",
+            "phase": "now"
+          },
+          "caption": "it's a museum for things that sank. The ships went down thousands of years ago and the jars have still got to queue",
+          "top_m": 60.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6121 (the knights, the towers and the years)",
+            "https://en.wikipedia.org/wiki/Bodrum_Castle (the years, the towers, the stones, the minaret and the museum)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which tower's which shape, how many jars, the flag, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uzunkopru-bridge",
+      "outside_city": true,
+      "rank": 3115,
+      "group": "uzunkopru-bridge",
+      "name": "Uzunkopru",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.2753,
+        26.6769
+      ],
+      "yaw_deg": 141,
+      "footprint": {
+        "rect": [
+          662,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1443,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uzunkopru-bridge",
+            "phase": "built"
+          },
+          "caption": "it's got a hundred and seventy-four arches, and the river's only under a few of them. They took sixteen years. I think they'd stopped looking",
+          "top_m": 26.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6042 (the arches, how long it is, the animals and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, which bit's drawn, because it's really more than twice this long, and which arch is which size"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uzunkopru-bridge",
+            "phase": "now"
+          },
+          "caption": "there's lions and elephants and birds carved on it. I found the elephant. It's the only one for miles, so it was easy",
+          "top_m": 26.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6042 (the arches, how long it is, the animals and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, which bit's drawn, because it's really more than twice this long, which arch is which size, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "malabadi-bridge",
+      "outside_city": true,
+      "rank": 3116,
+      "group": "malabadi-bridge",
+      "name": "Malabadi Bridge",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.1535,
+        41.2038
+      ],
+      "yaw_deg": 10,
+      "footprint": {
+        "rect": [
+          382,
+          292
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1147,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "malabadi-bridge",
+            "phase": "built"
+          },
+          "caption": "it goes over in one jump, and the jump's more than forty metres. There's little rooms inside with windows, for if you get tired halfway across a bridge",
+          "top_m": 35.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6113 (the year, the big arch, the rooms and how high it is)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the bends are, the rooms, how the small arches go, and the tents"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "malabadi-bridge",
+            "phase": "now"
+          },
+          "caption": "there's a lion carved on it, and a sun, and some people. They've been there since 1147 and they still haven't got to the other side",
+          "top_m": 35.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6113 (the year, the big arch, the rooms and how high it is)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the bends are, the carvings, how the small arches go, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aspendos",
+      "outside_city": true,
+      "rank": 3117,
+      "group": "aspendos",
+      "name": "Aspendos",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.93895,
+        31.17219
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          382,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 170,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aspendos",
+            "phase": "built"
+          },
+          "caption": "there's a story that two men wanted to marry the king's daughter. One built the theatre and one brought the water. I'd have gone for the one with the water. You can't drink a play",
+          "top_m": 40.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6036 (the theatre, the builder, the seats and the aqueduct)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the story, which everybody tells, the front of the stage, how near the aqueduct is, which is really further, and the tree"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aspendos",
+            "phase": "now"
+          },
+          "caption": "you can still see a show here. There's about eight thousand seats and they're all stone, so bring a cushion. I sat on somebody's cushion, and then they sat on it too",
+          "top_m": 40.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6036 (the theatre, the builder, the seats and the aqueduct)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the front of the stage, how near the aqueduct is, which is really further, and the tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kibyra",
+      "outside_city": true,
+      "rank": 3118,
+      "group": "kibyra",
+      "name": "Kibyra",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.15823,
+        29.4961
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          402,
+          332
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kibyra",
+            "phase": "built"
+          },
+          "caption": "there's ten thousand people come to watch the gladiators. Down the hill there's a floor with Medusa on it. You're not supposed to look at her, and she's the nicest thing here",
+          "top_m": 39.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6123 (the stadium, the seats, the Medusa floor and the quakes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how near the little theatre is, which is really further, its roof, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kibyra",
+            "phase": "now"
+          },
+          "caption": "there were two big earthquakes, and Medusa hasn't got a crack in her. I think the earthquakes looked at her",
+          "top_m": 39.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6123 (the stadium, the seats, the Medusa floor and the quakes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how near the little theatre is, which is really further, which seats are left, if there's a crack, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yildiz-palace",
+      "outside_city": true,
+      "rank": 3119,
+      "group": "yildiz-palace",
+      "name": "Yildiz Palace",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.05209,
+        29.013
+      ],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [
+          332,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yildiz-palace",
+            "phase": "built"
+          },
+          "caption": "the sultan was frightened of everybody, so he lived up here in a wood with twelve thousand people. I'd have picked fewer people",
+          "top_m": 34.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6044 (the buildings, the sultan, the pool and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the pond's shape, the island, the guards, and which tree's where"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "yildiz-palace",
+            "phase": "now"
+          },
+          "caption": "this is the Chalet, where the visitors stayed. He had thirty-six thousand photographs, so he could see everywhere without going out. I checked, and I'm not in any",
+          "top_m": 34.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6044 (the buildings, the sultan, the pool and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the pond's shape, the island, the ducks, and if the fly's in any"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bayezid-complex-edirne",
+      "outside_city": true,
+      "rank": 3120,
+      "group": "bayezid-complex-edirne",
+      "name": "Bayezid's Hospital, Edirne",
+      "category": "Religious buildings",
+      "anchor": [
+        41.68563,
+        26.54436
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          332,
+          272
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1488,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bayezid-complex-edirne",
+            "phase": "built"
+          },
+          "caption": "if you're poorly here they play you music, and there's a fountain going. I had a sore leg. I've got five others, but I said all six",
+          "top_m": 42.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6117 (the mosque, the hospital, the music and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, where the small domes are, the band, the trees, and the legs"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bayezid-complex-edirne",
+            "phase": "now"
+          },
+          "caption": "it's got about a hundred domes, and I counted ninety-eight and then a pigeon moved. The hospital's a museum, so you can't be ill in it any more",
+          "top_m": 42.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6117 (the mosque, the hospital, the music and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, where the small domes are, the trees, and the pigeon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nuruosmaniye-mosque",
+      "outside_city": true,
+      "rank": 3121,
+      "group": "nuruosmaniye-mosque",
+      "name": "Nuruosmaniye Mosque",
+      "category": "Religious buildings",
+      "anchor": [
+        41.01034,
+        28.97039
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          192,
+          192
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1755,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nuruosmaniye-mosque",
+            "phase": "built"
+          },
+          "caption": "everybody else's yard is a square, and this one's a horseshoe. I said is that for luck, and the builder said no, it's for baroque",
+          "top_m": 58.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6122 (the mosque, the builder, the dome, the yard and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the minarets are, the steps, the library's shape, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nuruosmaniye-mosque",
+            "phase": "now"
+          },
+          "caption": "the Grand Bazaar's just outside the gate, and it's got a roof, and thousands of shops. I've been in all of them and I've never bought a thing",
+          "top_m": 58.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6122 (the mosque, the builder, the dome, the yard and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the minarets are, the steps, how many shops, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kizilirmak-delta",
+      "outside_city": true,
+      "rank": 3122,
+      "group": "kizilirmak-delta",
+      "name": "The Kizilirmak Delta",
+      "category": "Natural landmarks",
+      "anchor": [
+        41.6767,
+        36.0645
+      ],
+      "yaw_deg": 334,
+      "footprint": {
+        "rect": [
+          602,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kizilirmak-delta",
+            "phase": "old"
+          },
+          "caption": "the sea's just there, and the river comes all this way and then can't decide. So there's lakes. The trees are standing in one and they don't seem bothered",
+          "top_m": 23.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6125 (the birds, the buffalo, the dunes and the lakes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the lake's shape, the dunes, the huts, and how many of everything"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kizilirmak-delta",
+            "phase": "now"
+          },
+          "caption": "there's three hundred and fifty-two sorts of bird, and I think all of them eat flies. So I'm stopping on this buffalo. It's got its nose out and everything else in",
+          "top_m": 23.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6125 (the birds, the buffalo, the dunes and the lakes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the lake's shape, the dunes, the tower, and how many of everything"
+          ]
+        }
+      ]
     }
   ]
 }
