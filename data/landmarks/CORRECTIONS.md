@@ -6825,6 +6825,58 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1905, its four floors, the lamp, the houses, and the light going round; at 2023, which bits fell, the stairs, the heap and the houses.
 
+### The Standing Stones of Bouar (rank 2881)
+
+* Guesses and notes: at 3000 BCE, which stream, how many stones, the rope and the houses; at 2018, which stream, how many stones and which ones fell.
+
+### The Lengo Engravings (rank 2882)
+
+* Guesses and notes: at 2018, exactly where the rock is, and where each thing is on it.
+
+### The Iron Makers of Pendere-Sengue, Bangui (rank 2883)
+
+* Guesses and notes: at 200 CE, the year, the furnaces' shape, the heaps and the huts; at 2006, the squares, the heaps and the houses.
+
+### The Tata of Ndele (rank 2884)
+
+* Guesses and notes: at 2018, the walls' plan, how much is left of each, and the trees.
+
+### The Zinga Railway (rank 2885)
+
+* Guesses and notes: at 1930, the engine, the trucks, the steamer's shape and where the sheds are; at 2018, the engines' shape, the wreck's shape and where the sheds are.
+
+### Notre-Dame Cathedral, Bangui (rank 2886)
+
+* Guesses and notes: at 1937, how tall everything is, the round window, and how long it is; at 2015, how tall everything is, the round window, how long it is, and the door being stiff.
+
+### Providence Island, Monrovia (rank 2887)
+
+* Guesses and notes: at 1822, the tents, the huts, the boxes, and how big the tree was then; at 2018, how tall the tree is, how many huts, and the steps.
+
+### The Mbaere and the Bodingue (rank 2888)
+
+* Guesses and notes: at 1900, the rivers' shape and how many of each animal; at 2018, the rivers' shape and how many of each animal.
+
+### An Aka Camp, Lobaye (rank 2889)
+
+* Guesses and notes: at 1900, which bit of forest, the net, and how many people are at home; at 2003, which bit of forest, the net, and the two houses with corners.
+
+### The Gola Forest (rank 2890)
+
+* Guesses and notes: at 1900, which bit of forest, the rock, and how many of each animal; at 2016, which bit of forest, the rock, and how many of each animal.
+
+### The Sudd (rank 2891)
+
+* Guesses and notes: at 1900, the channels' shape, how many of each animal, and the cow camp; at 2018, the channels' shape, how many of each animal, the cow camp, and how big the digging machine was.
+
+### The Mbi Falls (rank 2892)
+
+* Guesses and notes: at 1900, the cliff's shape, how the water splits and how high each bit is; at 2018, the cliff's shape, how the water splits and how high each bit is.
+
+### The Blue Lake, Nimba (rank 2893)
+
+* Guesses and notes: at 1975, how deep it was, the steps, and the machines; at 2018, how big it's drawn, the steps, and the trees.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -1766,6 +1766,19 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2878 | Bushbushle, -1.263, 41.4337 | From 1900: a red dry plain with baobabs, many antelopes and a muddy pool. From 2018: the same with few antelopes. |
 | 2879 | The Hobyo Dunes, 4.43537, 47.49358 | From 1900: a great white and orange dune over grassland, with ostriches. From 2018: the same with camels. |
 | 2880 | The Old Lighthouse, Mogadishu, 2.0323, 45.3453 | From 1905: a tall white lighthouse in four steps on a rocky shore. From 2023: a broken tower with its stairs showing and rubble below. |
+| 2881 | The Standing Stones of Bouar, 5.9676, 15.6115 | From 3000 BCE: grey standing stones on a low red mound, and people pulling another on a rope. From 2018: the same stones with some fallen, and cows. |
+| 2882 | The Lengo Engravings, 5.6945, 22.8195 | From 2018: a long flat red-brown rock with pale antelopes, knives and circles cut in it. |
+| 2883 | The Iron Makers of Pendere-Sengue, Bangui, 4.43306, 18.55481 | From 200 CE: three small clay furnaces by a stream, with dark heaps and round huts. From 2006: low heaps with three neat square holes and tin-roofed houses behind. |
+| 2884 | The Tata of Ndele, 8.4041, 20.65126 | From 2018: broken brown walls of a big walled house, with trees growing inside. |
+| 2885 | The Zinga Railway, 3.71464, 18.58655 | From 1930: a little train beside sheds on a river bank, and a white steamer. From 2018: rusty engines under a rusty shed, and a rusty wreck in the river. |
+| 2886 | Notre-Dame Cathedral, Bangui, 4.36995, 18.578 | From 1937: a red brick church with two square towers and a round window. From 2015: the same with a bigger crowd. |
+| 2887 | Providence Island, Monrovia, 6.3196, -10.80075 | From 1822: a huge tree on a small island, with white tents and boxes. From 2018: the same tree with round brick huts and curved stone steps. |
+| 2888 | The Mbaere and the Bodingue, 3.762, 17.385 | From 1900: two brown rivers joining in tall forest, with gorillas and antelopes in a clearing. From 2018: the same with fewer elephants. |
+| 2889 | An Aka Camp, Lobaye, 3.75, 18.4 | From 1900: a ring of small leaf houses round a clearing in tall trees. From 2003: the same with two square houses. |
+| 2890 | The Gola Forest, 7.35, -10.65 | From 1900: a brown stream in tall forest, with small hippos on the bank. From 2016: the same with two visitors. |
+| 2891 | The Sudd, 7.905, 30.915 | From 1900: wide blue channels between reeds, a camp full of cows, and elephants. From 2018: the same without the elephants. |
+| 2892 | The Mbi Falls, 4.922, 17.6315 | From 1900: a wide waterfall in four parts, and a smaller one below. From 2018: the same with visitors. |
+| 2893 | The Blue Lake, Nimba, 7.5403, -8.498 | From 1975: a huge stepped red hole with yellow machines at the bottom. From 2018: the same hole with a blue lake in it and trees on the steps. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

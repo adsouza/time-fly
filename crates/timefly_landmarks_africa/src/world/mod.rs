@@ -25,6 +25,7 @@ mod amarna;
 mod assal;
 mod bangombe;
 mod barotse;
+mod bouar;
 mod bushveld;
 mod cairo;
 mod callers;
@@ -118,6 +119,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| assal::build(s, id))
         .or_else(|| abbe::build(s, id))
         .or_else(|| gishora::build(s, id))
+        .or_else(|| bouar::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

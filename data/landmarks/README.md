@@ -2012,6 +2012,13 @@ Rwihinda; Bushbushle; The Hobyo Dunes; and The Old Lighthouse, Mogadishu. All tw
 in
 [`world/gishora/`](../../crates/timefly_landmarks_africa/src/world/gishora/mod.rs).
 
+**A train that stopped, a shoebill swamp and a tree made of guns (ranks 2881 to 2893)** is the one hundred and
+thirtieth group: The Standing Stones of Bouar; The Lengo Engravings; The Iron Makers of Pendere-Sengue, Bangui; The
+Tata of Ndele; The Zinga Railway; Notre-Dame Cathedral, Bangui; Providence Island, Monrovia; The Mbaere and the
+Bodingue; An Aka Camp, Lobaye; The Gola Forest; The Sudd; The Mbi Falls; and The Blue Lake, Nimba. All thirteen are in
+one module. The models are in
+[`world/bouar/`](../../crates/timefly_landmarks_africa/src/world/bouar/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

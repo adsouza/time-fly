@@ -271983,6 +271983,761 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bouar-megaliths",
+      "outside_city": true,
+      "rank": 2881,
+      "group": "bouar-megaliths",
+      "name": "The Standing Stones of Bouar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        5.9676,
+        15.6115
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          182,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bouar-megaliths",
+            "phase": "old"
+          },
+          "caption": "everybody's pulling one rope and there's a stone on the other end. I asked what it's for and they said it's for standing up",
+          "top_m": 15.6,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4003 (where they are and which way they look)",
+            "https://en.wikipedia.org/wiki/Bouar (how many groups and how old)",
+            "https://satyori.com/archaeoastronomy/bouar-megaliths-central-africa/ (how tall the stones are, and that others say they're younger)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which stream, how many stones, the rope and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bouar-megaliths",
+            "phase": "now"
+          },
+          "caption": "some of them are still standing up. Some of them had a sit down. There's about seventy lots of them and every one's by where a stream starts, like they were thirsty",
+          "top_m": 15.6,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4003 (where they are and which way they look)",
+            "https://en.wikipedia.org/wiki/Bouar (how many groups and how old)",
+            "https://satyori.com/archaeoastronomy/bouar-megaliths-central-africa/ (how tall the stones are, and that others say they're younger)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which stream, how many stones and which ones fell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lengo-engravings",
+      "outside_city": true,
+      "rank": 2882,
+      "group": "lengo-engravings",
+      "name": "The Lengo Engravings",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        5.6945,
+        22.8195
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lengo-engravings",
+            "phase": "now"
+          },
+          "caption": "there's eight antelopes, and two cats, and eighty-one throwing knives. Somebody counted. Nobody knows who did it, and the antelopes aren't saying, because of the knives",
+          "top_m": 16.4,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4006 (what's on the rock and how many)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: exactly where the rock is, and where each thing is on it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bangui-iron",
+      "outside_city": true,
+      "rank": 2883,
+      "group": "bangui-iron",
+      "name": "The Iron Makers of Pendere-Sengue, Bangui",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        4.43306,
+        18.55481
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          186,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bangui-iron",
+            "phase": "old"
+          },
+          "caption": "they've got red stones and a fire, and they blow and blow, and in the end there's a knife in it. I'd have given up at stones",
+          "top_m": 34.5,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4005 (what was dug up and where)",
+            "Builder's estimates: the year, the furnaces' shape, the heaps and the huts"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bangui-iron",
+            "phase": "now"
+          },
+          "caption": "somebody's digging it up again with a very small brush. They found a bracelet that weighs two kilos. That's not a bracelet, that's a telling off",
+          "top_m": 34.5,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4005 (what was dug up and where)",
+            "Builder's estimates: the squares, the heaps and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ndele-tata",
+      "outside_city": true,
+      "rank": 2884,
+      "group": "ndele-tata",
+      "name": "The Tata of Ndele",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        8.4041,
+        20.65126
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ndele-tata",
+            "phase": "now"
+          },
+          "caption": "the Sultan lived here, and he sold people. The walls are falling down by themselves. The people who live in the town now come from everybody: the ones who did the selling and the ones who got sold",
+          "top_m": 21.6,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4004 (who lived here, the walls and when it ended)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the walls' plan, how much is left of each, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zinga-railway",
+      "outside_city": true,
+      "rank": 2885,
+      "group": "zinga-railway",
+      "name": "The Zinga Railway",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        3.71464,
+        18.58655
+      ],
+      "yaw_deg": 350,
+      "footprint": {
+        "rect": [
+          202,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zinga-railway",
+            "phase": "old"
+          },
+          "caption": "the big boat can't get past the rocks. So everybody gets off, and goes on a train for six kilometres, and gets on a little boat. It's quicker than it sounds. It isn't very quick",
+          "top_m": 22.2,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4007 (the line, the shed, the boats and when it stopped)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the engine, the trucks, the steamer's shape and where the sheds are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "zinga-railway",
+            "phase": "now"
+          },
+          "caption": "the trains are still in their shed, two of them, gone all orange. Somebody's had the rails. They think it's just a long stop",
+          "top_m": 22.2,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4007 (the line, the shed, the boats and when it stopped)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the engines' shape, the wreck's shape and where the sheds are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bangui-cathedral",
+      "outside_city": true,
+      "rank": 2886,
+      "group": "bangui-cathedral",
+      "name": "Notre-Dame Cathedral, Bangui",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        4.36995,
+        18.578
+      ],
+      "yaw_deg": 137,
+      "footprint": {
+        "rect": [
+          42,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bangui-cathedral",
+            "phase": "new"
+          },
+          "caption": "it's made of red bricks, and there's two towers so they match. I went in one and came out of the other and nobody said anything",
+          "top_m": 23.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_(Bangui) (the bricks, the year and the door)",
+            "https://www.atlasobscura.com/places/notre-dame-of-bangui-cathedral (the two towers and the three doors)",
+            "https://whc.unesco.org/fr/listesindicatives/4011 (the town)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how tall everything is, the round window, and how long it is"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bangui-cathedral",
+            "phase": "now"
+          },
+          "caption": "the Pope came and pushed the door. It was the first one he did, before the big one at his house. It was a bit stiff",
+          "top_m": 23.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_(Bangui) (the bricks, the year and the door)",
+            "https://www.atlasobscura.com/places/notre-dame-of-bangui-cathedral (the two towers and the three doors)",
+            "https://whc.unesco.org/fr/listesindicatives/4011 (the town)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how tall everything is, the round window, how long it is, and the door being stiff"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "providence-island",
+      "outside_city": true,
+      "rank": 2887,
+      "group": "providence-island",
+      "name": "Providence Island, Monrovia",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        6.3196,
+        -10.80075
+      ],
+      "yaw_deg": 114,
+      "footprint": {
+        "rect": [
+          210,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1822,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "providence-island",
+            "phase": "old"
+          },
+          "caption": "they've come all the way over the sea to be free. They've got some tents and some boxes and a very big tree. There were people here already, and somebody should've asked them",
+          "top_m": 24.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6247 (who landed and when, the tree, the huts, the metal tree and the bridge)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the tents, the huts, the boxes, and how big the tree was then"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "providence-island",
+            "phase": "now"
+          },
+          "caption": "the tree's still here. And there's another tree, and it's made of guns, and none of them work, on purpose. That's the best thing anybody's done with one",
+          "top_m": 24.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6247 (who landed and when, the tree, the huts, the metal tree and the bridge)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how tall the tree is, how many huts, and the steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mbaere-bodingue",
+      "outside_city": true,
+      "rank": 2888,
+      "group": "mbaere-bodingue",
+      "name": "The Mbaere and the Bodingue",
+      "category": "Natural landmarks",
+      "anchor": [
+        3.762,
+        17.385
+      ],
+      "yaw_deg": 10,
+      "footprint": {
+        "rect": [
+          422,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mbaere-bodingue",
+            "phase": "old"
+          },
+          "caption": "two rivers have bumped into each other in the trees. They were both so surprised they've gone off together",
+          "top_m": 31.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4009 (the two rivers and the animals)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the rivers' shape and how many of each animal"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mbaere-bodingue",
+            "phase": "now"
+          },
+          "caption": "there's a monkey here that isn't anywhere else. I asked it where else it had looked",
+          "top_m": 31.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4009 (the two rivers and the animals)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the rivers' shape and how many of each animal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aka-camp",
+      "outside_city": true,
+      "rank": 2889,
+      "group": "aka-camp",
+      "name": "An Aka Camp, Lobaye",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        3.75,
+        18.4
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aka-camp",
+            "phase": "old"
+          },
+          "caption": "the ladies build the houses, out of leaves. All the doors look at the middle. So if you've got a caterpillar for tea, everybody knows you've got a caterpillar for tea",
+          "top_m": 33.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/4012 (how many houses, who builds them and which way they face)",
+            "Builder's estimates: which bit of forest, the net, and how many people are at home"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aka-camp",
+            "phase": "now"
+          },
+          "caption": "they all sing at once, and everybody's singing something different, and it goes. It's on a list of the best things people do. I did a bit. I'm not on the list",
+          "top_m": 33.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/4012 (how many houses, who builds them and which way they face)",
+            "Builder's estimates: which bit of forest, the net, and the two houses with corners"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gola-forest",
+      "outside_city": true,
+      "rank": 2890,
+      "group": "gola-forest",
+      "name": "The Gola Forest",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.35,
+        -10.65
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gola-forest",
+            "phase": "old"
+          },
+          "caption": "there's a hippo in here that's only as big as a pig. It's got the same face. It looks cross about it",
+          "top_m": 46.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6650 (the animals and the park's year)",
+            "Builder's estimates: which bit of forest, the rock, and how many of each animal"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gola-forest",
+            "phase": "now"
+          },
+          "caption": "they've made it a park, and the trees go over into the next country, and they've made that bit a park too. The bird with no hair's got a mud house under the rock. It doesn't need to sign anything",
+          "top_m": 46.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6650 (the animals and the park's year)",
+            "Builder's estimates: which bit of forest, the rock, and how many of each animal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sudd",
+      "outside_city": true,
+      "rank": 2891,
+      "group": "sudd",
+      "name": "The Sudd",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.905,
+        30.915
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          522,
+          442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sudd",
+            "phase": "old"
+          },
+          "caption": "the Nile gets this far and forgets what it was doing. There's a bird with a shoe for a face. I watched it for an hour and then I checked it was a bird",
+          "top_m": 11.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6276 (the water, the birds, the antelopes and the canal)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the channels' shape, how many of each animal, and the cow camp"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sudd",
+            "phase": "now"
+          },
+          "caption": "somebody tried to dig it a short cut, with a machine as big as a house. They got most of the way and stopped. The Nile hadn't noticed",
+          "top_m": 11.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6276 (the water, the birds, the antelopes and the canal)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the channels' shape, how many of each animal, the cow camp, and how big the digging machine was"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mbi-falls",
+      "outside_city": true,
+      "rank": 2892,
+      "group": "mbi-falls",
+      "name": "The Mbi Falls",
+      "category": "Natural landmarks",
+      "anchor": [
+        4.922,
+        17.6315
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          382,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mbi-falls",
+            "phase": "old"
+          },
+          "caption": "it's a nice flat river, and then it isn't. There was a leaf on it, going along. I shouted",
+          "top_m": 64.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4010 (where it is and how wide)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Copernicus GLO-30 heights (how far it drops)",
+            "Builder's estimates: the cliff's shape, how the water splits and how high each bit is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mbi-falls",
+            "phase": "now"
+          },
+          "caption": "you go over the bridge and it's just a river. You have to get out and walk to find out what it does next. Most people are in a hurry",
+          "top_m": 64.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/4010 (where it is and how wide)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Copernicus GLO-30 heights (how far it drops)",
+            "Builder's estimates: the cliff's shape, how the water splits and how high each bit is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blue-lake-nimba",
+      "outside_city": true,
+      "rank": 2893,
+      "group": "blue-lake-nimba",
+      "name": "The Blue Lake, Nimba",
+      "category": "Natural landmarks",
+      "anchor": [
+        7.5403,
+        -8.498
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          862,
+          722
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "blue-lake-nimba",
+            "phase": "mine"
+          },
+          "caption": "they're taking the mountain away. It goes to the sea on a train, and then it's cars. I don't know if they asked the mountain",
+          "top_m": 92.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6246 (the mine and the lake's name)",
+            "https://en.wikipedia.org/wiki/Lamco (the company and when the good ore ran out)",
+            "https://www.atlasobscura.com/places/mount-nimba-historic-lamco-mining-site (when it was busy)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how deep it was, the steps, and the machines"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "blue-lake-nimba",
+            "phase": "now"
+          },
+          "caption": "they stopped, and it rained, and now there's a lake where the inside of the mountain was. It's very blue. It's like it's sorry",
+          "top_m": 92.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6246 (the mine and the lake's name)",
+            "https://en.wikipedia.org/wiki/Lamco (the company and when the good ore ran out)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how big it's drawn, the steps, and the trees"
+          ]
+        }
+      ]
     }
   ]
 }

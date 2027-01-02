@@ -48731,18 +48731,265 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-bouar-megaliths": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5900,
+      "packs": 1,
+      "buildings": 14047,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 13992,
+        "ghsl_2018": 54,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lengo-engravings": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5901,
+      "packs": 1,
+      "buildings": 1126,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1126,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bangui-iron": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5902,
+      "packs": 6,
+      "buildings": 88471,
+      "heights": {
+        "reported": 0,
+        "floors": 16,
+        "open_buildings_2023": 88366,
+        "ghsl_2018": 91,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-ndele-tata": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5908,
+      "packs": 1,
+      "buildings": 4067,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 4062,
+        "ghsl_2018": 5,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-zinga-railway": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5909,
+      "packs": 1,
+      "buildings": 370,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 369,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bangui-cathedral": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5910,
+      "packs": 5,
+      "buildings": 65809,
+      "heights": {
+        "reported": 7,
+        "floors": 5,
+        "open_buildings_2023": 65665,
+        "ghsl_2018": 134,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 5,
+        "fitted": 2,
+        "wings": 4
+      }
+    },
+    "model-providence-island": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5915,
+      "packs": 3,
+      "buildings": 48445,
+      "heights": {
+        "reported": 1,
+        "floors": 3201,
+        "open_buildings_2023": 44983,
+        "ghsl_2018": 279,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 50,
+        "conflicts": 11,
+        "fitted": 7,
+        "wings": 27
+      }
+    },
+    "model-mbaere-bodingue": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5918,
+      "packs": 1,
+      "buildings": 13,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 13,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-aka-camp": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5919,
+      "packs": 1,
+      "buildings": 10,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 10,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gola-forest": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5920,
+      "packs": 1,
+      "buildings": 7,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 7,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-sudd": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5921,
+      "packs": 1,
+      "buildings": 6,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 6,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mbi-falls": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5922,
+      "packs": 1,
+      "buildings": 166,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 166,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-blue-lake-nimba": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5923,
+      "packs": 1,
+      "buildings": 903,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 891,
+        "ghsl_2018": 11,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 69151770,
-  "records": 70291094,
-  "bytes": 610374022,
+  "buildings": 69375210,
+  "records": 70514558,
+  "bytes": 612238264,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 392078,
-    "conflicts": 136927,
-    "fitted": 104123,
-    "wings": 485421
+    "large": 392156,
+    "conflicts": 136944,
+    "fitted": 104133,
+    "wings": 485455
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

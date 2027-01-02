@@ -208,6 +208,7 @@ use std::sync::LazyLock;
 /// A salt lake, a stone lady and a vine bridge from Guinea to Djibouti: 2844–2856.
 /// Stone chimneys, a night mountain and the first of the Nile: 2857–2868.
 /// The royal drums, a lake of floating islands and an old lighthouse: 2869–2880.
+/// A train that stopped, a shoebill swamp and a tree made of guns: 2881–2893.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
