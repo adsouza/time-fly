@@ -6625,6 +6625,58 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 2018, exactly where it is, the creek, the boats, and the birds.
 
+### The Salt Crater, Pedra de Lume (rank 2818)
+
+* Guesses and notes: at 1830, the year, how many squares there were, and where the hole comes out; at 1925, how many posts, how many buckets, and where the squares stop; at 2018, how many posts are left, the sheds, and the colours.
+
+### Ngwenya (rank 2819)
+
+* Guesses and notes: at 23000 BCE, the cave's shape, who's digging, and why they want it; at 1970, the diggers, how many steps, the train, and it being Japan; at 2018, the cave's shape, how far apart they are, and how deep the lake is.
+
+### The Cova Crater (rank 2820)
+
+* Guesses and notes: at 1850, the year, whose bit's whose, how high the edge is, and the warm; at 2018, whose bit's whose, how high the edge is, and the trees being for that.
+
+### Chã das Caldeiras (rank 2821)
+
+* Guesses and notes: at 2010, how many houses, which are the round ones, and what they say; at 2015, which houses, the shape of it, the night, the cow, and the doors; at 2018, which houses, the shape of it, and what they said.
+
+### The Square, Nova Sintra (rank 2822)
+
+* Guesses and notes: at 1900, the year, the bandstand, the church, the hedge, and the whaling; at 2018, the bandstand, the church, and what sort of flowers.
+
+### The Plató, Praia (rank 2823)
+
+* Guesses and notes: at 1900, the year, what the church and the town hall look like, and the bandstand; at 2018, what the church and the town hall look like, and the bench.
+
+### The Square, São Filipe (rank 2824)
+
+* Guesses and notes: at 1900, the year, the houses, the church, the guns, and how high the cliff is; at 2018, the houses, the church, the guns, and how high the cliff is.
+
+### The Museum of Resistance, Tarrafal (rank 2825)
+
+* Guesses and notes: at 2018, the gate's shape, which building's where, and the trees.
+
+### The Loango Memorial (rank 2826)
+
+* Guesses and notes: at 2018, the stone's shape, and where the trees are.
+
+### Conkouati Beach (rank 2827)
+
+* Guesses and notes: at 2018, how many of everybody, them all being here at once, and why they've come.
+
+### Raso (rank 2828)
+
+* Guesses and notes: at 2018, how many, the holes, how high the cliff is, and the sneezing.
+
+### The Court of the Makoko, Mbé (rank 2829)
+
+* Guesses and notes: at 1880, the house, the fence, the seat, who's sitting where, it being here and not in the wood, and what he thinks; at 2018, the house, the fence, the seat, and which house is his.
+
+### Qohaito (rank 2830)
+
+* Guesses and notes: at 500 CE, the year, the roof, the corners, the houses, and what the camels look at; at 2018, which four, and where the bits fell.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

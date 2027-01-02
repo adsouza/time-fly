@@ -204,6 +204,7 @@ use std::sync::LazyLock;
 /// Rivers, swamps and old places of Zambia: 2782–2793.
 /// Bones, forts and hills from Zambia to the sea: 2794–2805.
 /// Craters, perfume and turtles in the Comoros: 2806–2817.
+/// Salt, red earth and squares from Cabo Verde to Eritrea: 2818–2830.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

@@ -47806,18 +47806,259 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-pedra-de-lume": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5847,
+      "packs": 1,
+      "buildings": 2728,
+      "heights": {
+        "reported": 1,
+        "floors": 8,
+        "open_buildings_2023": 2630,
+        "ghsl_2018": 105,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 10,
+        "fitted": 9,
+        "wings": 27
+      }
+    },
+    "model-ngwenya-mines": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5848,
+      "packs": 1,
+      "buildings": 3975,
+      "heights": {
+        "reported": 8,
+        "floors": 0,
+        "open_buildings_2023": 3943,
+        "ghsl_2018": 26,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-cova-do-paul": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5849,
+      "packs": 1,
+      "buildings": 1382,
+      "heights": {
+        "reported": 1,
+        "floors": 1,
+        "open_buildings_2023": 1375,
+        "ghsl_2018": 5,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cha-das-caldeiras": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5850,
+      "packs": 1,
+      "buildings": 532,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 526,
+        "ghsl_2018": 2,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-nova-sintra": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5851,
+      "packs": 1,
+      "buildings": 2078,
+      "heights": {
+        "reported": 0,
+        "floors": 8,
+        "open_buildings_2023": 2025,
+        "ghsl_2018": 45,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-praia-plato": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5852,
+      "packs": 2,
+      "buildings": 19335,
+      "heights": {
+        "reported": 5,
+        "floors": 109,
+        "open_buildings_2023": 19282,
+        "ghsl_2018": 78,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 117,
+        "conflicts": 80,
+        "fitted": 50,
+        "wings": 189
+      }
+    },
+    "model-sao-filipe": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5854,
+      "packs": 1,
+      "buildings": 2215,
+      "heights": {
+        "reported": 0,
+        "floors": 9,
+        "open_buildings_2023": 2198,
+        "ghsl_2018": 23,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 13,
+        "conflicts": 8,
+        "fitted": 6,
+        "wings": 21
+      }
+    },
+    "model-tarrafal-camp": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5855,
+      "packs": 1,
+      "buildings": 4011,
+      "heights": {
+        "reported": 0,
+        "floors": 17,
+        "open_buildings_2023": 3993,
+        "ghsl_2018": 16,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 9,
+        "fitted": 8,
+        "wings": 26
+      }
+    },
+    "model-loango-memorial": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5856,
+      "packs": 1,
+      "buildings": 3368,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3354,
+        "ghsl_2018": 13,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-conkouati": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5857,
+      "packs": 1,
+      "buildings": 9,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 9,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-raso-islet": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5858,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mbe-makoko": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5858,
+      "packs": 1,
+      "buildings": 324,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 322,
+        "ghsl_2018": 1,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-qohaito": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5859,
+      "packs": 1,
+      "buildings": 1357,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1356,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 68913343,
-  "records": 70052447,
-  "bytes": 608322807,
+  "buildings": 68954657,
+  "records": 70093953,
+  "bytes": 608695043,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 391805,
-    "conflicts": 136804,
-    "fitted": 104038,
-    "wings": 485116
+    "large": 391986,
+    "conflicts": 136912,
+    "fitted": 104112,
+    "wings": 485382
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

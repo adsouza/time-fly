@@ -1716,6 +1716,19 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2815 | The Islets of Mohéli, -12.3854, 43.7383 | From 2018: a wooded islet with a tongue of sand in blue sea, a whale and her calf, and boats. |
 | 2816 | The Coelacanth Coast, -11.844, 43.2868 | From 1960: a black beach with outrigger canoes and people round a big blue fish. From 2018: a board with the fish's picture, and stone houses. |
 | 2817 | The Simamboini Mangrove, -11.927, 43.4428 | From 2018: a creek through mangroves on stilts, with canoes and birds. |
+| 2818 | The Salt Crater, Pedra de Lume, 16.7732, -22.9014 | From 1830: a wide tan crater with a few pink, white and blue pans. From 1925: a ropeway with buckets over the edge and more pans. From 2018: posts without wire, and thatched sheds. |
+| 2819 | Ngwenya, -26.2023, 31.0337 | From 23000 BCE: a red cliff with a low cave in a green hill, people with lumps of red. From 1970: a stepped red pit with yellow diggers, a shed and trucks. From 2018: the pit holding a green lake. |
+| 2820 | The Cova Crater, 17.10776, -25.06271 | From 1850: a round crater with a patchwork floor, stone houses and cattle. From 2018: many more trees round the rim. |
+| 2821 | Chã das Caldeiras, 14.96719, -24.36687 | From 2010: houses and round huts among vines on black ash. From 2015: a black lava tongue over half the village. From 2018: people and barrels back beside it. |
+| 2822 | The Square, Nova Sintra, 14.87, -24.696 | From 1900: a square with a red-roofed bandstand, flower hedges, low painted houses and a church. From 2018: lamps. |
+| 2823 | The Plató, Praia, 14.91769, -23.50914 | From 1900: a square with palms, a cream church with two towers and a yellow town hall with a clock. From 2018: the bandstand replaced by a statue. |
+| 2824 | The Square, São Filipe, 14.8951, -24.5002 | From 1900: painted houses with balconies and a pale blue church above a brown cliff and black beach. From 2018: a bandstand in the square, people on the beach. |
+| 2825 | The Museum of Resistance, Tarrafal, 15.26414, -23.74387 | From 2018: a walled rectangle with an arched gate, six long low buildings and trees. |
+| 2826 | The Loango Memorial, -4.65305, 11.84527 | From 2018: a pale stone on steps between two rows of mango trees. |
+| 2827 | Conkouati Beach, -4.0069, 11.2245 | From 2018: a pale beach with elephants and turtles, and tall forest behind. |
+| 2828 | Raso, 16.6092, -24.5961 | From 2018: a bare brown island above black cliffs, small brown larks and seabirds. |
+| 2829 | The Court of the Makoko, Mbé, -3.306, 15.895 | From 1880: a fenced yard with a thatched hall, a red canopy, drums and a French flag. From 2018: a tin-roofed hall. |
+| 2830 | Qohaito, 14.86647, 39.42995 | From 500 CE: a stone building with twelve pillars on a stepped platform, houses and camels. From 2018: four pillars standing among blocks. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

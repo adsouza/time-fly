@@ -1986,6 +1986,12 @@ Ylang Gardens, Anjouan; Nyumbadju; The Palace of Mbaé Trambwé; The Turtle Beac
 Coelacanth Coast; and The Simamboini Mangrove. All twelve are in one module. The models are in
 [`world/ylang/`](../../crates/timefly_landmarks_africa/src/world/ylang/mod.rs).
 
+**Salt, red earth and squares from Cabo Verde to Eritrea (ranks 2818 to 2830)** is the one hundred and twenty-fifth
+group: The Salt Crater, Pedra de Lume; Ngwenya; The Cova Crater; Chã das Caldeiras; The Square, Nova Sintra; The
+Plató, Praia; The Square, São Filipe; The Museum of Resistance, Tarrafal; The Loango Memorial; Conkouati Beach; Raso;
+The Court of the Makoko, Mbé; and Qohaito. All thirteen are in one module. The models are in
+[`world/lume/`](../../crates/timefly_landmarks_africa/src/world/lume/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

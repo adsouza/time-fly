@@ -269039,6 +269039,770 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pedra-de-lume",
+      "outside_city": true,
+      "rank": 2818,
+      "group": "pedra-de-lume",
+      "name": "The Salt Crater, Pedra de Lume",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        16.7732,
+        -22.9014
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1282,
+          1082
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1830,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pedra-de-lume",
+            "phase": "old"
+          },
+          "caption": "it's a volcano, and the sea gets in underneath, and then the sun drinks the water and leaves the salt. They got fed up carrying it over the top so they made a hole in the side. That's my sort of door",
+          "top_m": 31.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6106 (the tunnel, the cable, the salt and the money)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: the year, how many squares there were, and where the hole comes out"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pedra-de-lume",
+            "phase": "rope"
+          },
+          "caption": "there's a wire, and the buckets go along it by themselves, right over the edge and down to the boats. I rode in one. I got salt in everything. I've got a lot of places to get salt in",
+          "top_m": 31.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6106 (the tunnel, the cable, the salt and the money)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: how many posts, how many buckets, and where the squares stop"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pedra-de-lume",
+            "phase": "now"
+          },
+          "caption": "the buckets have gone home but the legs are still standing there. And people lie in the water and they can't sink. Even the big ones!",
+          "top_m": 31.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6106 (the tunnel, the cable, the salt and the money)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: how many posts are left, the sheds, and the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ngwenya-mines",
+      "outside_city": true,
+      "rank": 2819,
+      "group": "ngwenya-mines",
+      "name": "Ngwenya",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -26.2023,
+        31.0337
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          622,
+          562
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -23000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ngwenya-mines",
+            "phase": "ochre"
+          },
+          "caption": "they've come all the way up here for the red. They haven't got houses, they haven't got a pot, and they've already decided they'd look better red",
+          "top_m": 84.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5421 (how old, the iron, the pit and the red)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: the cave's shape, who's digging, and why they want it"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ngwenya-mines",
+            "phase": "iron"
+          },
+          "caption": "this one's for iron. It goes down in steps, and every step's as big as a house. They've taken a whole hill to Japan",
+          "top_m": 84.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5421 (how old, the iron, the pit and the red)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: the diggers, how many steps, the train, and it being Japan"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ngwenya-mines",
+            "phase": "now"
+          },
+          "caption": "it's a lake now, and nobody asked for a lake. But up there's the little hole they started with, and it's forty thousand years older, and it's still red",
+          "top_m": 84.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5421 (how old, the iron, the pit and the red)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: the cave's shape, how far apart they are, and how deep the lake is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cova-do-paul",
+      "outside_city": true,
+      "rank": 2820,
+      "group": "cova-do-paul",
+      "name": "The Cova Crater",
+      "category": "Natural landmarks",
+      "anchor": [
+        17.10776,
+        -25.06271
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1242,
+          1162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cova-do-paul",
+            "phase": "farm"
+          },
+          "caption": "it's a volcano with a farm in the bottom. They get beans twice a year. I think it's because it's still a bit warm, but nobody'd say",
+          "top_m": 91.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6105 (the crater, the crops and the pines)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: the year, whose bit's whose, how high the edge is, and the warm"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cova-do-paul",
+            "phase": "now"
+          },
+          "caption": "they've planted pine trees all round to catch the cloud. It works. I went in dry and I came out as a wet fly",
+          "top_m": 92.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6105 (the crater, the crops and the pines)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: whose bit's whose, how high the edge is, and the trees being for that"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cha-das-caldeiras",
+      "outside_city": true,
+      "rank": 2821,
+      "group": "cha-das-caldeiras",
+      "name": "Chã das Caldeiras",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.96719,
+        -24.36687
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cha-das-caldeiras",
+            "phase": "before"
+          },
+          "caption": "they live IN the volcano. And it's all ash, and they poke a hole in it and put a grape in, and it grows! And they make wine, and they say it tastes of volcano, and they're pleased",
+          "top_m": 24.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6100 (the villages, the round houses, the wine and 2014)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many houses, which are the round ones, and what they say"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "cha-das-caldeiras",
+            "phase": "buried"
+          },
+          "caption": "it came in the night, but slowly, about as fast as a cow. So everybody got out, and they took the doors. And then it sat down on top of the village",
+          "top_m": 24.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6100 (the villages, the round houses, the wine and 2014)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which houses, the shape of it, the night, the cow, and the doors"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "cha-das-caldeiras",
+            "phase": "now"
+          },
+          "caption": "they've come back. They've built on top of it. They said to the volcano, that was very rude, and now we're having lunch",
+          "top_m": 24.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6100 (the villages, the round houses, the wine and 2014)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which houses, the shape of it, and what they said"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nova-sintra",
+      "outside_city": true,
+      "rank": 2822,
+      "group": "nova-sintra",
+      "name": "The Square, Nova Sintra",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.87,
+        -24.696
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          162,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nova-sintra",
+            "phase": "old"
+          },
+          "caption": "everybody's brother's gone off on a whaling boat. So Mr Tavares wrote them a song, and it's ever so sad, and they have it every Sunday and feel much better",
+          "top_m": 16.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6099 (the square, the one-storey houses, the flowers and Mr Tavares)",
+            "Builder's estimates: the year, the bandstand, the church, the hedge, and the whaling"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nova-sintra",
+            "phase": "now"
+          },
+          "caption": "they call it the island of flowers. Every house has got a garden with its dinner in it, and then flowers round the dinner",
+          "top_m": 16.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6099 (the square, the one-storey houses, the flowers and Mr Tavares)",
+            "Builder's estimates: the bandstand, the church, and what sort of flowers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "praia-plato",
+      "outside_city": true,
+      "rank": 2823,
+      "group": "praia-plato",
+      "name": "The Plató, Praia",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.91769,
+        -23.50914
+      ],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [
+          174,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "praia-plato",
+            "phase": "old"
+          },
+          "caption": "it's flat on top and steep all round, like a cake. So they've put the church and the town hall on it, in case anybody tries to take a slice",
+          "top_m": 18.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6103 (the plateau, the square and what's round it)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, what the church and the town hall look like, and the bandstand"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "praia-plato",
+            "phase": "now"
+          },
+          "caption": "it's been its own country since 1975, and this is the middle of it. There's people on that bench who've been arguing since about then",
+          "top_m": 18.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6103 (the plateau, the square and what's round it)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: what the church and the town hall look like, and the bench"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sao-filipe",
+      "outside_city": true,
+      "rank": 2824,
+      "group": "sao-filipe",
+      "name": "The Square, São Filipe",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.8951,
+        -24.5002
+      ],
+      "yaw_deg": 170,
+      "footprint": {
+        "rect": [
+          194,
+          214
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sao-filipe",
+            "phase": "old"
+          },
+          "caption": "the big ones are called sobrados, and the family lived upstairs with the breeze, and the people who did the work were downstairs without one. The sea's black down there. It isn't dirty, it's the sand",
+          "top_m": 37.5,
+          "sources": [
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the houses, the church, the guns, and how high the cliff is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sao-filipe",
+            "phase": "now"
+          },
+          "caption": "two old guns, looking at the sea. Nobody's told them. I wasn't going to",
+          "top_m": 37.5,
+          "sources": [
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the houses, the church, the guns, and how high the cliff is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tarrafal-camp",
+      "outside_city": true,
+      "rank": 2825,
+      "group": "tarrafal-camp",
+      "name": "The Museum of Resistance, Tarrafal",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.26414,
+        -23.74387
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tarrafal-camp",
+            "phase": "now"
+          },
+          "caption": "people were locked up here for not agreeing. The last ones walked out of that gate on the first of May 1974. Now it's a museum and the gate stays open. I went in and out of it a few times. Just because you can",
+          "top_m": 11.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6102 (the years, the walls and the museum)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the gate's shape, which building's where, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loango-memorial",
+      "outside_city": true,
+      "rank": 2826,
+      "group": "loango-memorial",
+      "name": "The Loango Memorial",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -4.65305,
+        11.84527
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "loango-memorial",
+            "phase": "now"
+          },
+          "caption": "people were walked here from ever so far away, and put on ships, and they didn't come back. It was more than two million. I can't count that. I just sat on the stone for a bit",
+          "top_m": 17.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5373 (the stone, the mango trees and how many people)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the stone's shape, and where the trees are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conkouati",
+      "outside_city": true,
+      "rank": 2827,
+      "group": "conkouati",
+      "name": "Conkouati Beach",
+      "category": "Natural landmarks",
+      "anchor": [
+        -4.0069,
+        11.2245
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "conkouati",
+            "phase": "now"
+          },
+          "caption": "there's elephants on the beach! They've just come out to have a look at the sea. And those are leatherbacks, they're the biggest turtles there are, and they've come out to have a look at the elephants",
+          "top_m": 27.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5375 (the turtles and the elephants)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: how many of everybody, them all being here at once, and why they've come"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "raso-islet",
+      "outside_city": true,
+      "rank": 2828,
+      "group": "raso-islet",
+      "name": "Raso",
+      "category": "Natural landmarks",
+      "anchor": [
+        16.6092,
+        -24.5961
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "raso-islet",
+            "phase": "now"
+          },
+          "caption": "there's a lark who lives here, and it's the only place in the world it ever thought of living. It's brown, and the island's brown, so you've got to wait till one sneezes",
+          "top_m": 22.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6101 (the lark, the shearwaters and the chicks)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: how many, the holes, how high the cliff is, and the sneezing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mbe-makoko",
+      "outside_city": true,
+      "rank": 2829,
+      "group": "mbe-makoko",
+      "name": "The Court of the Makoko, Mbé",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -3.306,
+        15.895
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1880,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mbe-makoko",
+            "phase": "treaty"
+          },
+          "caption": "that's the king, and he's called the Makoko, and that man's Mr Brazza and he's got a flag and a piece of paper. The king thinks it says let's be friends. It doesn't quite say that",
+          "top_m": 16.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5374 (the king, the twelve, and the paper)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the house, the fence, the seat, who's sitting where, it being here and not in the wood, and what he thinks"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mbe-makoko",
+            "phase": "now"
+          },
+          "caption": "there's still a Makoko. He's got twelve people to help him, and a spring that's only for him. I didn't have any. I asked first, and then I didn't",
+          "top_m": 16.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5374 (the king, the twelve, and the paper)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the house, the fence, the seat, and which house is his"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qohaito",
+      "outside_city": true,
+      "rank": 2830,
+      "group": "qohaito",
+      "name": "Qohaito",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.86647,
+        39.42995
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qohaito",
+            "phase": "temple"
+          },
+          "caption": "it's so high up that you can see the sea and it's miles away and a mile and a half down. The camels come up here to get cool. They stop, and they look at the twelve pillars, and then they have a drink",
+          "top_m": 13.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5600 (how high, when, and the sea)",
+            "https://en.wikipedia.org/wiki/Qohaito (the temple's size and its twelve pillars)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the roof, the corners, the houses, and what the camels look at"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "qohaito",
+            "phase": "now"
+          },
+          "caption": "there's four still standing. They had twelve. The others have sat down. Some people say it was a temple, and some say it was a church, and the pillars just say it was heavy",
+          "top_m": 13.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5600 (how high, when, and the sea)",
+            "https://en.wikipedia.org/wiki/Qohaito (the temple's size and its twelve pillars)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which four, and where the bits fell"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -42,6 +42,7 @@ mod lekhubu;
 mod limpopo;
 mod linyanti;
 mod lofty;
+mod lume;
 mod maghreb;
 mod mares;
 mod medieval;
@@ -110,6 +111,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| barotse::build(s, id))
         .or_else(|| lekhubu::build(s, id))
         .or_else(|| ylang::build(s, id))
+        .or_else(|| lume::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))
