@@ -278069,6 +278069,734 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lifta",
+      "outside_city": true,
+      "rank": 2967,
+      "group": "lifta",
+      "name": "Lifta",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.7958,
+        35.196
+      ],
+      "yaw_deg": 200,
+      "footprint": {
+        "rect": [
+          262,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lifta",
+            "phase": "old"
+          },
+          "caption": "there's four hundred and ten houses, and one spring, and everybody's on the way to it or on the way back. There's figs. There's somebody's wedding most weeks",
+          "top_m": 81.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6061 (the houses, the spring and the terraces)",
+            "https://en.wikipedia.org/wiki/Lifta (how many people, when they had to go, and who lived there after)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house stands, how high it is, and that only some of them are here"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "lifta",
+            "phase": "now"
+          },
+          "caption": "everybody had to go in the winter of 1948, and they weren't let back. Some of the houses are still here. The figs still come, and the spring still runs, and there's nobody to tell",
+          "top_m": 81.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6061 (the houses, the spring and the terraces)",
+            "https://en.wikipedia.org/wiki/Lifta (how many people, when they had to go, and who lived there after)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which houses are standing, and how much of each"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ein-kerem",
+      "outside_city": true,
+      "rank": 2968,
+      "group": "ein-kerem",
+      "name": "Ein Kerem",
+      "category": "Religious buildings",
+      "anchor": [
+        31.7664,
+        35.1609
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ein-kerem",
+            "phase": "old"
+          },
+          "caption": "two cousins met at this spring, and they were both having a baby, and one of the babies jumped. People still come to have a look at the water. The mosque sits on top and keeps it cool",
+          "top_m": 59.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6062 (the spring and the churches)",
+            "https://en.wikipedia.org/wiki/Ein_Karem (the years of the church and the mosque, and 1948)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the houses, and how high the church and the mosque are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ein-kerem",
+            "phase": "now"
+          },
+          "caption": "the people who lived here had to go in 1948, and other people live here now. The bells are the same and the water's the same. It doesn't ask who you are",
+          "top_m": 59.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6062 (the spring and the churches)",
+            "https://en.wikipedia.org/wiki/Ein_Karem (the years of the church and the mosque, and 1948)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the houses, the trees, and how high the church and the mosque are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thula",
+      "outside_city": true,
+      "rank": 2969,
+      "group": "thula",
+      "name": "Thula",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.5735,
+        43.8995
+      ],
+      "yaw_deg": 20,
+      "footprint": {
+        "rect": [
+          362,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thula",
+            "phase": "old"
+          },
+          "caption": "there's a town, and a cliff over the town, and a castle on the cliff. I asked a man how many stairs. He said all of them",
+          "top_m": 116.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1719 (the wall, the towers, the fort and the pools)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where the houses are, how high the cliff is, and where the stairs go"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thula",
+            "phase": "now"
+          },
+          "caption": "the castle came down a bit at a time, but the town's still up. The pool's got steps right to the bottom, so you can always reach, even when there's hardly any",
+          "top_m": 116.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1719 (the wall, the towers, the fort and the pools)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the houses are, how high the cliff is, and how much of the wall is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-hajjarah",
+      "outside_city": true,
+      "rank": 2970,
+      "group": "al-hajjarah",
+      "name": "Al-Hajjarah",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.0675,
+        43.7176
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          342,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-hajjarah",
+            "phase": "old"
+          },
+          "caption": "they needed a wall, and they needed houses, and they only had enough stones for one of them. So the houses stand in a ring and hold hands",
+          "top_m": 98.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1722 (the houses on the rock)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how many houses there were, and how high they are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-hajjarah",
+            "phase": "now"
+          },
+          "caption": "they got taller. If you live at the top you can see tomorrow's weather. If you live at the bottom you get told",
+          "top_m": 98.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1722 (the houses on the rock)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many houses there are, and how high each one is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jabal-bura",
+      "outside_city": true,
+      "rank": 2971,
+      "group": "jabal-bura",
+      "name": "Jabal Bura",
+      "category": "Natural landmarks",
+      "anchor": [
+        14.872,
+        43.42
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          402,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jabal-bura",
+            "phase": "old"
+          },
+          "caption": "everything round here dried up, and this forest wasn't listening. There's baboons. They sit down in a row and talk about you",
+          "top_m": 108.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1723 (the forest and its birds)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the stream, where the bare hills are, and the baboons"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jabal-bura",
+            "phase": "now"
+          },
+          "caption": "it's got a name on a list now, so nobody's allowed to chop it. The baboons have read the list. You can tell",
+          "top_m": 108.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1723 (the forest and its birds)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the stream, where the bare hills are, and the baboons"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hawf",
+      "outside_city": true,
+      "rank": 2972,
+      "group": "hawf",
+      "name": "Hawf",
+      "category": "Natural landmarks",
+      "anchor": [
+        16.6322,
+        53.027
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          402,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hawf",
+            "phase": "now"
+          },
+          "caption": "every summer the sea gets up and comes and stands in the trees. It isn't rain, it's only wet air being friendly. The trees comb it and drink what comes off",
+          "top_m": 106.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1726 (the fog and the trees)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many trees, how low the cloud is, and the camels, the cows and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qarnawu",
+      "outside_city": true,
+      "rank": 2973,
+      "group": "qarnawu",
+      "name": "Ma'in",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        16.1279,
+        44.8144
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          612,
+          612
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qarnawu",
+            "phase": "built"
+          },
+          "caption": "they had a whole kingdom and it was for smells. Everybody in the world wanted some. You burn it and it goes up, and then you have to buy more. That's clever",
+          "top_m": 32.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6844 (the walls, the gates and the temple)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the houses, how high the wall was, and where the temple is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "qarnawu",
+            "phase": "now"
+          },
+          "caption": "the smell went out of fashion. There's the front door, and some of the wall, and some goats, and they smell for nothing",
+          "top_m": 32.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6844 (the walls, the gates and the temple)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the goats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amiriya-madrasa",
+      "outside_city": true,
+      "rank": 2974,
+      "group": "amiriya-madrasa",
+      "name": "The Amiriya, Rada",
+      "category": "Religious buildings",
+      "anchor": [
+        14.4117,
+        44.8364
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          142,
+          132
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1504,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amiriya-madrasa",
+            "phase": "built"
+          },
+          "caption": "it's a school with six domes on, and it's got the king's name on so you know who to thank. He'd never been so pleased with anything. He had thirteen years",
+          "top_m": 25.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6845 (the school, the six domes and who built it)",
+            "https://en.wikipedia.org/wiki/Amiriya_Madrasa (the years and who mended it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how big it is, the arches, the stairs, which way it faces, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "amiriya-madrasa",
+            "phase": "now"
+          },
+          "caption": "it was falling down, and a lady called Selma came and mended it, and it took more than twenty years. They had to remember how to make the plaster first. I can't even do socks",
+          "top_m": 25.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6845 (the school, the six domes and who built it)",
+            "https://en.wikipedia.org/wiki/Amiriya_Madrasa (the years and who mended it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how big it is, the arches, the stairs, which way it faces, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zafar",
+      "outside_city": true,
+      "rank": 2975,
+      "group": "zafar",
+      "name": "Zafar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.212,
+        44.404
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          402,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zafar",
+            "phase": "built"
+          },
+          "caption": "the king's got the highest house, so he can see all his dams. There's more than eighty. He doesn't like to think of water getting away",
+          "top_m": 96.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6846 (the palace and the dams)",
+            "https://en.wikipedia.org/wiki/Zafar,_Yemen (the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, what the palace looked like, the animals on it, and the shape of the dam and its lake"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "zafar",
+            "phase": "now"
+          },
+          "caption": "the farmers built their houses out of the palace. So there's a king's front step, and it's in somebody's kitchen, and it's doing very well",
+          "top_m": 80.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6846 (the palace and the dams)",
+            "https://en.wikipedia.org/wiki/Zafar,_Yemen (the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, the houses, and the kitchen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kawkaban",
+      "outside_city": true,
+      "rank": 2976,
+      "group": "kawkaban",
+      "name": "Shibam and Kawkaban",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.5036,
+        43.9013
+      ],
+      "yaw_deg": 300,
+      "footprint": {
+        "rect": [
+          422,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kawkaban",
+            "phase": "old"
+          },
+          "caption": "there's two towns and they're the same town, only one of them's upstairs. It's a thousand and fifty steps. If you forget the bread it's two thousand one hundred",
+          "top_m": 149.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6847 (the two towns, the steps and the gate)",
+            "https://en.wikipedia.org/wiki/Kawkaban (how high it is, and 2016)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where the steps go, how high the cliff is, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kawkaban",
+            "phase": "now"
+          },
+          "caption": "somebody broke the gate from an aeroplane, and some of the houses, and seven people died. The steps are still there. Somebody's going up them with the bread",
+          "top_m": 149.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6847 (the two towns, the steps and the gate)",
+            "https://en.wikipedia.org/wiki/Kawkaban (how high it is, and 2016)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which houses are broken, where the steps go, and the bread"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jabal-iraf",
+      "outside_city": true,
+      "rank": 2977,
+      "group": "jabal-iraf",
+      "name": "Jabal Iraf",
+      "category": "Natural landmarks",
+      "anchor": [
+        13.1234,
+        44.2597
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          402,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jabal-iraf",
+            "phase": "old"
+          },
+          "caption": "there's a plant that lives up here and hardly anywhere else, and it's named after the mountain. I saw a leopard. She was all spots, and then she was a rock",
+          "top_m": 173.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6848 (the trees, the aloe and the animals)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how high the cliff is, where the trees are, and the leopard"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jabal-iraf",
+            "phase": "now"
+          },
+          "caption": "the junipers are still here, and the baboons, and the plant with the mountain's name. I looked for the leopard. I expect she looked at me",
+          "top_m": 173.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6848 (the trees, the aloe and the animals)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the cliff is, where the trees are, and the baboons"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haid-al-jazil",
+      "outside_city": true,
+      "rank": 2978,
+      "group": "haid-al-jazil",
+      "name": "Haid al-Jazil",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.1657,
+        48.4215
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haid-al-jazil",
+            "phase": "old"
+          },
+          "caption": "there's a rock standing up in the middle of the valley, and somebody looked at it and said, up there. They made the houses out of mud, and the mud was at the bottom",
+          "top_m": 122.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6849 (the village on the rock)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how high the rock is, where the path goes, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "haid-al-jazil",
+            "phase": "now"
+          },
+          "caption": "somebody counted, and there were seventeen people. They must be very good at remembering the milk",
+          "top_m": 122.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6849 (the village on the rock)",
+            "https://en.wikipedia.org/wiki/Haid_al-Jazil (how many people)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the rock is, which houses are broken, and where the path goes"
+          ]
+        }
+      ]
     }
   ]
 }

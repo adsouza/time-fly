@@ -2061,6 +2061,11 @@ Nahalal; The Hula; Mount Arbel; The Carpentry, Makhtesh Ramon; Har Karkom; and T
 The models are in
 [`world/sycamore/`](../../crates/timefly_landmarks_west_asia/src/world/sycamore/mod.rs).
 
+**A town upstairs, a village on a rock and trees that drink the fog (ranks 2967 to 2978)** is the one hundred and
+thirty-seventh group: Lifta; Ein Kerem; Thula; Al-Hajjarah; Jabal Bura; Hawf; Ma'in; The Amiriya, Rada; Zafar; Shibam
+and Kawkaban; Jabal Iraf; and Haid al-Jazil. All twelve are in one module. The models are in
+[`world/qamariya/`](../../crates/timefly_landmarks_west_asia/src/world/qamariya/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

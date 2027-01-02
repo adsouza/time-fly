@@ -7221,6 +7221,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1250 BCE, where the ovens and the holes are, the temple's shape and its cloth roof, and how high the columns are; at 2018, where the holes are, and how high the columns are.
 
+### Lifta (rank 2967)
+
+* Guesses and notes: at 1931, where each house stands, how high it is, and that only some of them are here; at 2018, which houses are standing, and how much of each.
+
+### Ein Kerem (rank 2968)
+
+* Guesses and notes: at 1900, the year, the houses, and how high the church and the mosque are; at 2018, the houses, the trees, and how high the church and the mosque are.
+
+### Thula (rank 2969)
+
+* Guesses and notes: at 1550, the year, where the houses are, how high the cliff is, and where the stairs go; at 2018, where the houses are, how high the cliff is, and how much of the wall is left.
+
+### Al-Hajjarah (rank 2970)
+
+* Guesses and notes: at 1150, the year, how many houses there were, and how high they are; at 2018, how many houses there are, and how high each one is.
+
+### Jabal Bura (rank 2971)
+
+* Guesses and notes: at 1900, the year, the stream, where the bare hills are, and the baboons; at 2018, the stream, where the bare hills are, and the baboons.
+
+### Hawf (rank 2972)
+
+* Guesses and notes: at 1900, how many trees, how low the cloud is, and the camels, the cows and the boats.
+
+### Ma'in (rank 2973)
+
+* Guesses and notes: at 300 BCE, the year, the houses, how high the wall was, and where the temple is; at 2018, how much of each wall is left, and the goats.
+
+### The Amiriya, Rada (rank 2974)
+
+* Guesses and notes: at 1504, how big it is, the arches, the stairs, which way it faces, and the houses; at 2018, how big it is, the arches, the stairs, which way it faces, and the houses.
+
+### Zafar (rank 2975)
+
+* Guesses and notes: at 300 CE, the year, what the palace looked like, the animals on it, and the shape of the dam and its lake; at 2018, how much of each wall is left, the houses, and the kitchen.
+
+### Shibam and Kawkaban (rank 2976)
+
+* Guesses and notes: at 1900, the year, where the steps go, how high the cliff is, and the houses; at 2018, which houses are broken, where the steps go, and the bread.
+
+### Jabal Iraf (rank 2977)
+
+* Guesses and notes: at 1900, the year, how high the cliff is, where the trees are, and the leopard; at 2018, how high the cliff is, where the trees are, and the baboons.
+
+### Haid al-Jazil (rank 2978)
+
+* Guesses and notes: at 1900, the year, how high the rock is, where the path goes, and the houses; at 2018, how high the rock is, which houses are broken, and where the path goes.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
