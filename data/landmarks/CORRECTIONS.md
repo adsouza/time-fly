@@ -7413,6 +7413,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1850, the year, how many mills there are, the houses, and the sacks; at 2018, how many mills there are and which ones are broken, and the houses.
 
+### The Shrine of Bayazid, Bastam (rank 3015)
+
+* Guesses and notes: at 1313, how the yard goes round, the walls, the tomb roofs, the houses, and the trees; at 2018, how the yard goes round, the walls, the tomb roofs, the houses, and the trees.
+
+### Ribat-i Sharaf (rank 3016)
+
+* Guesses and notes: at 1154, how high the walls are, the little domes, and the camels; at 2018, how high the walls are, and which roofs are gone.
+
+### The Qaisariye Bazaar, Lar (rank 3017)
+
+* Guesses and notes: at 1615, exactly where it is, the year, how long the streets are, the doors, the wind towers, and the houses; at 2018, exactly where it is, how long the streets are, the doors, the wind towers, and the houses.
+
+### The Blue Mosque, Tabriz (rank 3018)
+
+* Guesses and notes: at 1465, how high it all is, the minarets, and how blue the outside was; at 1780, how much of each wall was left, and the heaps; at 2018, how high it all is, and which tiles are left.
+
+### The Shrine of Imam Reza, Mashhad (rank 3019)
+
+* Guesses and notes: at 1690, the year, which yards were there, the minarets, and the houses; at 2018, how many yards I've drawn, which isn't all of them, how high the minarets are, and the buildings round the outside.
+
+### The Risbaf Mill, Isfahan (rank 3020)
+
+* Guesses and notes: at 1932, the front, the clock, the chimneys, which way it faces, and the bales; at 2018, the front, the clock, the chimneys, and which way it faces.
+
+### The Temple at Kangavar (rank 3021)
+
+* Guesses and notes: at 600 CE, the year, what was in the middle, the roof, and how high the columns are; at 2018, how much of each wall is left, and where the stones are lying.
+
+### Chahar Qapi, Qasr-e Shirin (rank 3022)
+
+* Guesses and notes: at 610 CE, the year, that it was for a fire, how high the dome was, and the rooms round it; at 2018, how much of each wall is left, and the rooms round it.
+
+### Konar Sandal, Jiroft (rank 3023)
+
+* Guesses and notes: at 2500 BCE, the year, how many steps it had, the houses, and the pots; at 2018, the mound's shape, where they've dug, and the palms.
+
+### The Top of Mount Damavand (rank 3024)
+
+* Guesses and notes: at 1900, how wide the crater is, where the smoke comes out, where the snow stays, and the frozen waterfall, which is really lower down.
+
+### Lake Hamoun (rank 3025)
+
+* Guesses and notes: at 1900, where the village is, its houses, the boats, and how many birds there are; at 2001, where the village is, the boats, and how dry it was that year.
+
+### The Harra Forest, Qeshm (rank 3026)
+
+* Guesses and notes: at 1900, where the creeks go, how many birds there are, and the boats.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

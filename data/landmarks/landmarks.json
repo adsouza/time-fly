@@ -280927,6 +280927,744 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bastam",
+      "outside_city": true,
+      "rank": 3015,
+      "group": "bastam",
+      "name": "The Shrine of Bayazid, Bastam",
+      "category": "Religious buildings",
+      "anchor": [
+        36.4842,
+        55.0003
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1313,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bastam",
+            "phase": "built"
+          },
+          "caption": "Bayazid didn't want much. He's just outside, with a little fence. It's everybody else who wanted the towers",
+          "top_m": 25.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5198 (the shrine and the tower)",
+            "https://en.wikipedia.org/wiki/Sheikh_Bastami_Mosque (the years, the minaret and the iwans)",
+            "https://en.wikipedia.org/wiki/Kashaneh_Tower (how high, how many corners and the year)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the yard goes round, the walls, the tomb roofs, the houses, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bastam",
+            "phase": "now"
+          },
+          "caption": "the tall one's got thirty corners. I walked round it to count and then I didn't know which one I'd started at",
+          "top_m": 25.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5198 (the shrine and the tower)",
+            "https://en.wikipedia.org/wiki/Sheikh_Bastami_Mosque (the years, the minaret and the iwans)",
+            "https://en.wikipedia.org/wiki/Kashaneh_Tower (how high, how many corners and the year)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the yard goes round, the walls, the tomb roofs, the houses, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ribat-i-sharaf",
+      "outside_city": true,
+      "rank": 3016,
+      "group": "ribat-i-sharaf",
+      "name": "Ribat-i Sharaf",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.26643,
+        60.65533
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          242,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1154,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ribat-i-sharaf",
+            "phase": "built"
+          },
+          "caption": "it's an inn, and it's the only thing there is for a whole day in any direction. A queen's just had it mended. The camels have got their own yard",
+          "top_m": 21.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5211 (the road and its inns)",
+            "https://en.wikipedia.org/wiki/Ribat-i_Sharaf (the years, the two yards and the four iwans)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the walls are, the little domes, and the camels"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ribat-i-sharaf",
+            "phase": "now"
+          },
+          "caption": "nobody's stayed the night for ages. You can have any room you like, but there isn't any breakfast",
+          "top_m": 21.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5211 (the road and its inns)",
+            "https://en.wikipedia.org/wiki/Ribat-i_Sharaf (the years, the two yards and the four iwans)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the walls are, and which roofs are gone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lar-bazaar",
+      "outside_city": true,
+      "rank": 3017,
+      "group": "lar-bazaar",
+      "name": "The Qaisariye Bazaar, Lar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        27.6838,
+        54.3385
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1615,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "lar-bazaar",
+            "phase": "built"
+          },
+          "caption": "it's four streets with a lid on. You go in hot and you come out with a carpet",
+          "top_m": 25.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5196 (the bazaar and when it was mended)",
+            "https://destinationiran.com/?p=17230 (the cross, the eight-sided dome and how high it is)",
+            "Builder's estimates: exactly where it is, the year, how long the streets are, the doors, the wind towers, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lar-bazaar",
+            "phase": "now"
+          },
+          "caption": "in 1960 there was an earthquake, and the bazaar stayed where it was. It had things to sell",
+          "top_m": 25.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5196 (the bazaar and when it was mended)",
+            "https://destinationiran.com/?p=17230 (the cross, the eight-sided dome and how high it is)",
+            "Builder's estimates: exactly where it is, how long the streets are, the doors, the wind towers, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blue-mosque-tabriz",
+      "outside_city": true,
+      "rank": 3018,
+      "group": "blue-mosque-tabriz",
+      "name": "The Blue Mosque, Tabriz",
+      "category": "Religious buildings",
+      "anchor": [
+        38.0735,
+        46.3008
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          162,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1465,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "blue-mosque-tabriz",
+            "phase": "built"
+          },
+          "caption": "somebody said blue, and somebody else said how much blue, and the first one just kept nodding",
+          "top_m": 37.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5202 (the tiles, the domes and the earthquake)",
+            "https://en.wikipedia.org/wiki/Blue_Mosque,_Tabriz (the years and what fell down)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the minarets, and how blue the outside was"
+          ]
+        },
+        {
+          "from": 1780,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "blue-mosque-tabriz",
+            "phase": "quake"
+          },
+          "caption": "the ground shook, and all the domes came down, and the front door didn't. It's still holding itself open for people",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5202 (the tiles, the domes and the earthquake)",
+            "https://en.wikipedia.org/wiki/Blue_Mosque,_Tabriz (the years and what fell down)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall was left, and the heaps"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "blue-mosque-tabriz",
+            "phase": "now"
+          },
+          "caption": "they've put the roof back, but they couldn't find all the blue. So the brown bits are where the blue bits go, if you see one",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5202 (the tiles, the domes and the earthquake)",
+            "https://en.wikipedia.org/wiki/Blue_Mosque,_Tabriz (the years and what fell down)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, and which tiles are left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "imam-reza-shrine",
+      "outside_city": true,
+      "rank": 3019,
+      "group": "imam-reza-shrine",
+      "name": "The Shrine of Imam Reza, Mashhad",
+      "category": "Religious buildings",
+      "anchor": [
+        36.288,
+        59.6157
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          432,
+          412
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1690,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "imam-reza-shrine",
+            "phase": "old"
+          },
+          "caption": "there's a gold dome and a blue dome, and they're next door, and they've never once argued about which is better",
+          "top_m": 44.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6194 (the dome and how high it is, and the visitors)",
+            "https://en.wikipedia.org/wiki/Imam_Reza_shrine (the yards and the minarets)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which yards were there, the minarets, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "imam-reza-shrine",
+            "phase": "now"
+          },
+          "caption": "twenty million people come every year. Everybody's carrying something they'd like to ask about, and it's very full, and it's very gentle",
+          "top_m": 49.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6194 (the dome and how high it is, and the visitors)",
+            "https://en.wikipedia.org/wiki/Imam_Reza_shrine (the yards and the minarets)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many yards I've drawn, which isn't all of them, how high the minarets are, and the buildings round the outside"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "risbaf-mill",
+      "outside_city": true,
+      "rank": 3020,
+      "group": "risbaf-mill",
+      "name": "The Risbaf Mill, Isfahan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.6387,
+        51.6682
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          312,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "risbaf-mill",
+            "phase": "built"
+          },
+          "caption": "it eats wool at one end and there's thread at the other. I don't know what happens in the middle, but it's ever so loud about it",
+          "top_m": 37.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6196 (the mills of Isfahan)",
+            "https://en.wikipedia.org/wiki/Risbaf_National_Corporation (the year and who drew it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the front, the clock, the chimneys, which way it faces, and the bales"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "risbaf-mill",
+            "phase": "now"
+          },
+          "caption": "it's stopped. They want to make it into a museum, and it's being very patient. It's got pigeons for now",
+          "top_m": 37.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6196 (the mills of Isfahan)",
+            "https://en.wikipedia.org/wiki/Risbaf_National_Corporation (the year and who drew it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the front, the clock, the chimneys, and which way it faces"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kangavar",
+      "outside_city": true,
+      "rank": 3021,
+      "group": "kangavar",
+      "name": "The Temple at Kangavar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.50133,
+        47.9593
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          412,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kangavar",
+            "phase": "built"
+          },
+          "caption": "it might be a temple for a river lady, or it might be a king's house. I asked a column. It said it's only holding the roof",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5189 (how big it is, the stairs and the argument)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, what was in the middle, the roof, and how high the columns are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kangavar",
+            "phase": "now"
+          },
+          "caption": "there's one good corner left, and it's a very good one. The stairs still come from both sides, so you could still meet somebody",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5189 (how big it is, the stairs and the argument)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and where the stones are lying"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chahar-qapi",
+      "outside_city": true,
+      "rank": 3022,
+      "group": "chahar-qapi",
+      "name": "Chahar Qapi, Qasr-e Shirin",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.52226,
+        45.57904
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 610,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chahar-qapi",
+            "phase": "built"
+          },
+          "caption": "it's got four doors so the fire could look out of all of them. It's not allowed to go out. It's allowed to look, though",
+          "top_m": 32.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5188 (the four doors and who built it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, that it was for a fire, how high the dome was, and the rooms round it"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chahar-qapi",
+            "phase": "now"
+          },
+          "caption": "the dome's come down and the doors have got bigger all by themselves. It gets the whole sky in now, and it didn't even have to ask",
+          "top_m": 32.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5188 (the four doors and who built it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the rooms round it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "konar-sandal",
+      "outside_city": true,
+      "rank": 3023,
+      "group": "konar-sandal",
+      "name": "Konar Sandal, Jiroft",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.4494,
+        57.7784
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          402,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "konar-sandal",
+            "phase": "built"
+          },
+          "caption": "they make green stone pots with scorpion men on. If you've got scorpion legs you can carry six pots. It's just sensible",
+          "top_m": 34.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5210 (the mound and the city)",
+            "https://en.wikipedia.org/wiki/Konar_Sandal (how high and how old)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how many steps it had, the houses, and the pots"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "konar-sandal",
+            "phase": "now"
+          },
+          "caption": "everybody forgot it. Then there was a big flood, and all the pots came up to see what was going on",
+          "top_m": 29.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5210 (the mound and the city)",
+            "https://en.wikipedia.org/wiki/Konar_Sandal (how high and how old)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the mound's shape, where they've dug, and the palms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damavand",
+      "outside_city": true,
+      "rank": 3024,
+      "group": "damavand",
+      "name": "The Top of Mount Damavand",
+      "category": "Natural landmarks",
+      "anchor": [
+        35.95437,
+        52.11034
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          502,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "damavand",
+            "phase": "now"
+          },
+          "caption": "there's a bad king tied up inside, called Zahhak. It smells of eggs. I don't think that's his fault, I think that's just what it's like in there",
+          "top_m": 131.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5278 (the mountain and its snow)",
+            "https://en.wikipedia.org/wiki/Mount_Damavand (the crater, the sulphur, the frozen waterfall and Zahhak)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how wide the crater is, where the smoke comes out, where the snow stays, and the frozen waterfall, which is really lower down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-hamoun",
+      "outside_city": true,
+      "rank": 3025,
+      "group": "lake-hamoun",
+      "name": "Lake Hamoun",
+      "category": "Natural landmarks",
+      "anchor": [
+        31.03,
+        61.25
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          442,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lake-hamoun",
+            "phase": "old"
+          },
+          "caption": "the houses are reeds and the boats are reeds and the cows are eating the rest. You've got to keep an eye on your house",
+          "top_m": 10.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5276 (the lake, the boats and the fish)",
+            "https://en.wikipedia.org/wiki/Lake_Hamun (how it dried up)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the village is, its houses, the boats, and how many birds there are"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-hamoun",
+            "phase": "dry"
+          },
+          "caption": "the river stopped coming. Everybody's boat is just where they left it, and it's waiting, like a dog by a door",
+          "top_m": 10.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5276 (the lake, the boats and the fish)",
+            "https://en.wikipedia.org/wiki/Lake_Hamun (how it dried up)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the village is, the boats, and how dry it was that year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harra-forest",
+      "outside_city": true,
+      "rank": 3026,
+      "group": "harra-forest",
+      "name": "The Harra Forest, Qeshm",
+      "category": "Natural landmarks",
+      "anchor": [
+        26.83,
+        55.72
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          462,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "harra-forest",
+            "phase": "now"
+          },
+          "caption": "the sea comes in and the trees go for a paddle, and then it goes out and they pretend they didn't. They've still got salt on",
+          "top_m": 10.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5277 (the trees and the birds)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the creeks go, how many birds there are, and the boats"
+          ]
+        }
+      ]
     }
   ]
 }

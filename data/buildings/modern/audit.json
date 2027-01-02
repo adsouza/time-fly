@@ -51329,18 +51329,205 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-bastam": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6072,
+      "packs": 1,
+      "buildings": 31,
+      "heights": {
+        "reported": 14,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 15,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ribat-i-sharaf": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6073,
+      "packs": 1,
+      "buildings": 436,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 421,
+        "default": 15
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lar-bazaar": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6074,
+      "packs": 1,
+      "buildings": 389,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 376,
+        "default": 22
+      },
+      "street_fits": {
+        "large": 19,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 14
+      }
+    },
+    "model-imam-reza-shrine": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6075,
+      "packs": 8,
+      "buildings": 128814,
+      "heights": {
+        "reported": 3274,
+        "floors": 149,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 125430,
+        "default": 68,
+        "part_height": 494,
+        "podium": 5,
+        "part_floors": 16
+      },
+      "street_fits": {
+        "large": 213,
+        "conflicts": 54,
+        "fitted": 43,
+        "wings": 157
+      }
+    },
+    "model-kangavar": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6083,
+      "packs": 1,
+      "buildings": 6420,
+      "heights": {
+        "reported": 10,
+        "floors": 20,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6115,
+        "default": 300
+      },
+      "street_fits": {
+        "large": 31,
+        "conflicts": 9,
+        "fitted": 7,
+        "wings": 32
+      }
+    },
+    "model-chahar-qapi": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6084,
+      "packs": 1,
+      "buildings": 4646,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4506,
+        "default": 146
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 8
+      }
+    },
+    "model-konar-sandal": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6085,
+      "packs": 1,
+      "buildings": 3918,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3120,
+        "default": 798
+      },
+      "street_fits": {
+        "large": 51,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-damavand": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6086,
+      "packs": 1,
+      "buildings": 10,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lake-hamoun": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6087,
+      "packs": 1,
+      "buildings": 11,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 11
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-harra-forest": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6088,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 70287196,
-  "records": 71428317,
-  "bytes": 620079818,
+  "buildings": 70431871,
+  "records": 71573655,
+  "bytes": 621307060,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 395260,
-    "conflicts": 137657,
-    "fitted": 104685,
-    "wings": 487708
+    "large": 395586,
+    "conflicts": 137728,
+    "fitted": 104741,
+    "wings": 487919
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

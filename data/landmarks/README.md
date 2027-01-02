@@ -2084,6 +2084,13 @@ Hakman; Jabal Samhan; The Daymaniyat Islands; Ras al Jinz; The Castle of Salut; 
 The Windmills of Nashtifan. All twelve are in one module. The models are in
 [`world/magan/`](../../crates/timefly_landmarks_west_asia/src/world/magan/mod.rs).
 
+**A gold dome, a blue mosque and a lake that went away (ranks 3015 to 3026)** is the one hundred and forty-first
+group: The Shrine of Bayazid, Bastam; Ribat-i Sharaf; The Qaisariye Bazaar, Lar; The Blue Mosque, Tabriz; The Shrine
+of Imam Reza, Mashhad; The Risbaf Mill, Isfahan; The Temple at Kangavar; Chahar Qapi, Qasr-e Shirin; Konar Sandal,
+Jiroft; The Top of Mount Damavand; Lake Hamoun; and The Harra Forest, Qeshm. All twelve are in one module. The models
+are in
+[`world/simurgh/`](../../crates/timefly_landmarks_west_asia/src/world/simurgh/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
