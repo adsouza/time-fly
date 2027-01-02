@@ -1,0 +1,11 @@
+[{"id": "sumela-monastery", "center": [40.6901, 39.6584], "half_width_m": 5000, "sheds": true, "models": ["sumela-monastery"]},
+ {"id": "st-nicholas-myra", "center": [36.2517, 29.9853], "half_width_m": 5000, "sheds": true, "models": ["st-nicholas-myra", "myra-tombs"]},
+ {"id": "st-paul-tarsus", "center": [36.9141, 34.8978], "half_width_m": 5000, "sheds": true, "models": ["st-paul-tarsus"]},
+ {"id": "st-peter-antioch", "center": [36.2094, 36.1782], "half_width_m": 5000, "sheds": true, "models": ["st-peter-antioch"]},
+ {"id": "sagalassos", "center": [37.6771, 30.5179], "half_width_m": 5000, "sheds": true, "models": ["sagalassos"]},
+ {"id": "perge", "center": [36.9603, 30.8541], "half_width_m": 5000, "sheds": true, "models": ["perge"]},
+ {"id": "aizanoi-zeus-temple", "center": [39.2012, 29.6096], "half_width_m": 5000, "sheds": true, "models": ["aizanoi-zeus-temple"]},
+ {"id": "zeugma", "center": [37.0574, 37.8716], "half_width_m": 5000, "sheds": true, "models": ["zeugma"]},
+ {"id": "ahlat-tombstones", "center": [38.7421, 42.458], "half_width_m": 5000, "sheds": true, "models": ["ahlat-tombstones"]},
+ {"id": "haci-bektas-complex", "center": [38.9428, 34.5624], "half_width_m": 5000, "sheds": true, "models": ["haci-bektas-complex"]},
+ {"id": "birgi-cakiraga-mansion", "center": [38.256, 28.0652], "half_width_m": 5000, "sheds": true, "models": ["birgi-cakiraga-mansion"]}]

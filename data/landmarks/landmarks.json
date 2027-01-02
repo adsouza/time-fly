@@ -284706,6 +284706,775 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sumela-monastery",
+      "outside_city": true,
+      "rank": 3075,
+      "group": "sumela-monastery",
+      "name": "Sumela Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        40.6901,
+        39.65836
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          332,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1860,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sumela-monastery",
+            "phase": "built"
+          },
+          "caption": "it's hanging on a cliff with its fingernails, and there's monks in it having soup",
+          "top_m": 169.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1397 (the years, the cousins and the seventy-two rooms)",
+            "https://en.wikipedia.org/wiki/Sumela_Monastery (the aqueduct, the stairs, the cave church, the building with the balcony and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how high each building is, how high the cliff is, the paintings' colours, and the trees"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sumela-monastery",
+            "phase": "now"
+          },
+          "caption": "they shut it for three years to take the loose rocks off the cliff. Imagine that being your job. You'd have to start at the top",
+          "top_m": 169.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1397 (the years, the cousins and the seventy-two rooms)",
+            "https://en.wikipedia.org/wiki/Sumela_Monastery (the aqueduct, the stairs, the cave church, the building with the balcony and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high each building is, how high the cliff is, the paintings' colours, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-nicholas-myra",
+      "outside_city": true,
+      "rank": 3076,
+      "group": "st-nicholas-myra",
+      "name": "The Church of St Nicholas, Myra",
+      "category": "Religious buildings",
+      "anchor": [
+        36.24438,
+        29.98546
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          212,
+          192
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1050,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-nicholas-myra",
+            "phase": "built"
+          },
+          "caption": "it's where Father Christmas is buried. Don't tell the little ones. Say he's having a lie down",
+          "top_m": 22.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1399 (the church)",
+            "https://en.wikipedia.org/wiki/Myra (the church's years, the tombs, their paint and the theatre)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the domes, the stripes, the orange trees, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-nicholas-myra",
+            "phase": "now"
+          },
+          "caption": "some sailors took him to Italy in 1087, so he's not in. But everybody still comes to his house in case",
+          "top_m": 22.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1399 (the church)",
+            "https://en.wikipedia.org/wiki/Myra (the church's years, the tombs, their paint and the theatre)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the new roof, the statue, the orange trees, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-paul-tarsus",
+      "outside_city": true,
+      "rank": 3077,
+      "group": "st-paul-tarsus",
+      "name": "St Paul's Church, Tarsus",
+      "category": "Religious buildings",
+      "anchor": [
+        36.91411,
+        34.89778
+      ],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [
+          202,
+          192
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-paul-tarsus",
+            "phase": "built"
+          },
+          "caption": "it's very plain on the outside, like a parcel. Paul was a tentmaker, so I think he'd say it was sensible",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1409 (Paul and Tarsus)",
+            "https://en.wikipedia.org/wiki/Saint_Paul%27s_Church,_Tarsus (the year, how big, the belfry and the museum)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the porch, the wall, the trees, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-paul-tarsus",
+            "phase": "now"
+          },
+          "caption": "it's a museum now, and people come to sing in it. There's a well of his up the road that's thirty-eight metres deep. Don't drop anything",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1409 (Paul and Tarsus)",
+            "https://en.wikipedia.org/wiki/Saint_Paul%27s_Church,_Tarsus (the year, how big, the belfry and the museum)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the porch, the wall, the trees, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-peter-antioch",
+      "outside_city": true,
+      "rank": 3078,
+      "group": "st-peter-antioch",
+      "name": "The Cave Church of St Peter, Antioch",
+      "category": "Religious buildings",
+      "anchor": [
+        36.20938,
+        36.17824
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          262,
+          252
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-peter-antioch",
+            "phase": "old"
+          },
+          "caption": "it's a cave with a front on. There's a tunnel out of the back, in case somebody horrible comes in at the front",
+          "top_m": 92.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5613 (how big the cave is, and when it's from)",
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Peter (the front of 1863, the two arches before it and the tunnel)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shape of the front, the terrace, the big stone head, and the other caves"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-peter-antioch",
+            "phase": "now"
+          },
+          "caption": "it's got a new front, with three doors. And there's a drip inside that's holy. I got one on the head, so I'm probably all right now",
+          "top_m": 92.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5613 (how big the cave is, and when it's from)",
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Peter (the front of 1863, the two arches before it and the tunnel)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the star windows, the terrace, the big stone head, the steps, and the other caves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "myra-tombs",
+      "outside_city": true,
+      "rank": 3079,
+      "group": "myra-tombs",
+      "name": "The Rock Tombs of Myra",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.25905,
+        29.98522
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          332,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "myra-tombs",
+            "phase": "built"
+          },
+          "caption": "the theatre fell down in an earthquake and they've just done it again. The people in the cliff didn't complain about the noise",
+          "top_m": 90.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5408 (the cities of Lycia)",
+            "https://en.wikipedia.org/wiki/Myra (the church's years, the tombs, their paint and the theatre)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the stage, where each tomb is, which colour's which, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "myra-tombs",
+            "phase": "now"
+          },
+          "caption": "the paint's gone off the tombs, but they've still got their doors. It's a whole street and nobody's ever in",
+          "top_m": 90.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5408 (the cities of Lycia)",
+            "https://en.wikipedia.org/wiki/Myra (the church's years, the tombs, their paint and the theatre)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, what's left of the stage, where each tomb is, and the greenhouses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sagalassos",
+      "outside_city": true,
+      "rank": 3080,
+      "group": "sagalassos",
+      "name": "Sagalassos",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.6771,
+        30.51793
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          312,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sagalassos",
+            "phase": "built"
+          },
+          "caption": "it's a fountain with more statues than taps. It's a long way up a mountain, so you'd be thirsty by then",
+          "top_m": 105.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5409 (the city and its years)",
+            "https://interactive.archaeology.org/sagalassos/fieldnotes/?p=263 (how long and high the fountain is, its water and its years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many posts and statues it has and what colour, the square, the hero's tower, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sagalassos",
+            "phase": "now"
+          },
+          "caption": "it was in bits for over a thousand years. They've stood it all up again and turned it on, and it's the same spring, and it still works",
+          "top_m": 105.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5409 (the city and its years)",
+            "https://interactive.archaeology.org/sagalassos/fieldnotes/?p=263 (how long and high the fountain is, its water and its years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many posts and statues it has and what colour, the square, the hero's tower, and how much is left of the rest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perge",
+      "outside_city": true,
+      "rank": 3081,
+      "group": "perge",
+      "name": "Perge",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.9603,
+        30.8541
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          462,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "perge",
+            "phase": "built"
+          },
+          "caption": "the street's got a stream down the middle, with steps in it, so it does a little jump every so often. I followed it all the way down and then I followed it back",
+          "top_m": 55.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5411 (the gate, the street and the water)",
+            "https://en.wikipedia.org/wiki/Perga (the towers and their hats, the yard, the river god and the years)",
+            "https://turkisharchaeonews.net/site/perge (how big the stadium, the market and the fountain are)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, how long the street is, which is really longer, how near the running place is, how many posts, the walls, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "perge",
+            "phase": "now"
+          },
+          "caption": "the towers are still big and round, like two people who've come to the door to say there's nobody home",
+          "top_m": 55.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5411 (the gate, the street and the water)",
+            "https://en.wikipedia.org/wiki/Perga (the towers and their hats, the yard, the river god and the years)",
+            "https://turkisharchaeonews.net/site/perge (how big the stadium, the market and the fountain are)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, how long the street is, which is really longer, how near the running place is, which posts are standing, and what's left of the walls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aizanoi-zeus-temple",
+      "outside_city": true,
+      "rank": 3082,
+      "group": "aizanoi-zeus-temple",
+      "name": "The Temple of Zeus, Aizanoi",
+      "category": "Religious buildings",
+      "anchor": [
+        39.20121,
+        29.60957
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          292,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 95,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aizanoi-zeus-temple",
+            "phase": "built"
+          },
+          "caption": "it's brand new, and it's got a downstairs. Zeus isn't in. He does weather, so he's out a lot",
+          "top_m": 24.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5724 (the temple and the room under it)",
+            "https://en.wikipedia.org/wiki/Aizanoi (how big the temple is, how many posts, the year and the earthquake)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which way it faces, how high it is, the roof, the yard round it, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aizanoi-zeus-temple",
+            "phase": "now"
+          },
+          "caption": "there was an earthquake in 1970 and it wobbled, and they mended it. The rest had fallen off ages ago and doesn't count",
+          "top_m": 24.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5724 (the temple and the room under it)",
+            "https://en.wikipedia.org/wiki/Aizanoi (how big the temple is, how many posts, the year and the earthquake)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which way it faces, how high it is, which posts are standing, the stone face, and the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zeugma",
+      "outside_city": true,
+      "rank": 3083,
+      "group": "zeugma",
+      "name": "Zeugma",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.0574,
+        37.8716
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          352,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zeugma",
+            "phase": "built"
+          },
+          "caption": "everybody in the whole world who wants to get across goes across here, on boats that don't go anywhere. And all the floors are pictures, so nobody looks where they're walking",
+          "top_m": 77.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5726 (the two towns, the houses and the roof)",
+            "https://en.wikipedia.org/wiki/Zeugma,_Commagene (the bridge of boats and the dam)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house is, how wide the river was, the temple on the hill, the bridge's planks, and what's in the pictures"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "zeugma",
+            "phase": "now"
+          },
+          "caption": "they built a dam in 2000 and the river came up over a lot of it. They got the pictures out first. There's a roof on what's left, so it's the driest it's ever been",
+          "top_m": 72.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5726 (the two towns, the houses and the roof)",
+            "https://en.wikipedia.org/wiki/Zeugma,_Commagene (the bridge of boats and the dam)",
+            "https://archaeology.org/issues/november-december-2012/features/features-zeugma-after-the-flood/ (how much went under, and the roof over the houses)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how wide the lake is, how big the roof is, what's in the pictures, and where each wall is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ahlat-tombstones",
+      "outside_city": true,
+      "rank": 3084,
+      "group": "ahlat-tombstones",
+      "name": "The Tombstones of Ahlat",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.74209,
+        42.45803
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          332,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1481,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ahlat-tombstones",
+            "phase": "built"
+          },
+          "caption": "there's thousands, and they're taller than the people were. I think it's so they don't get missed",
+          "top_m": 22.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1401 (the graveyards)",
+            "https://dailysabah.com/travel/2018/09/08/ahlat-thousands-of-years-of-history-written-on-tombstones (how many stones, how high, and Emir Bayindir's tomb)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each stone is, how high each one is, how high the tombs are and where they stand, and the sheep"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ahlat-tombstones",
+            "phase": "now"
+          },
+          "caption": "they've started leaning a bit. It looks as if they're all trying to hear the same thing",
+          "top_m": 22.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1401 (the graveyards)",
+            "https://dailysabah.com/travel/2018/09/08/ahlat-thousands-of-years-of-history-written-on-tombstones (how many stones, how high, and Emir Bayindir's tomb)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each stone is, how high each one is, which have fallen, and how high the tombs are and where they stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haci-bektas-complex",
+      "outside_city": true,
+      "rank": 3085,
+      "group": "haci-bektas-complex",
+      "name": "The Haji Bektash Complex",
+      "category": "Religious buildings",
+      "anchor": [
+        38.94285,
+        34.56243
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          272
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haci-bektas-complex",
+            "phase": "built"
+          },
+          "caption": "there's three yards, and they get quieter. By the last one you can hear me, and I'm trying not to be heard",
+          "top_m": 30.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5735 (the three yards and the years)",
+            "https://www.ancient-history-sites.com/sites/haji-bektash-veli-complex/ (the fountains, the pond, the two tombs and the mulberry tree)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, how big each yard is, the gates, the cooking rooms, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "haci-bektas-complex",
+            "phase": "now"
+          },
+          "caption": "it was shut in 1925, and then it was a museum in 1964. People still come and turn round and round in the yard, and nobody says it's a museum, stop that",
+          "top_m": 30.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5735 (the three yards and the years)",
+            "https://www.ancient-history-sites.com/sites/haji-bektash-veli-complex/ (the fountains, the pond, the two tombs and the mulberry tree)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, how big each yard is, the gates, the mosque's place, and who's dancing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "birgi-cakiraga-mansion",
+      "outside_city": true,
+      "rank": 3086,
+      "group": "birgi-cakiraga-mansion",
+      "name": "The Cakiraga Mansion, Birgi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.25598,
+        28.06524
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          232,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1761,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "birgi-cakiraga-mansion",
+            "phase": "built"
+          },
+          "caption": "it's got a winter floor and a summer floor. So you don't change your jumper, you just go upstairs",
+          "top_m": 38.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5728 (Birgi and the mansion)",
+            "https://en.wikipedia.org/wiki/%C3%87ak%C4%B1ra%C4%9Fa_Mansion (the year, the three floors, the two painted cities and the garden)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the shape of it, the outside paintings, the garden, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "birgi-cakiraga-mansion",
+            "phase": "now"
+          },
+          "caption": "the paintings are still there. There's all of Istanbul on a wall, and you can't see a single person in it. I expect they were having tea",
+          "top_m": 38.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5728 (Birgi and the mansion)",
+            "https://en.wikipedia.org/wiki/%C3%87ak%C4%B1ra%C4%9Fa_Mansion (the year, the three floors, the two painted cities and the garden)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the shape of it, the outside paintings, the garden, and the houses"
+          ]
+        }
+      ]
     }
   ]
 }

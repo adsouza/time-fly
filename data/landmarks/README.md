@@ -2116,6 +2116,13 @@ Tower, Alanya; Termessos; Harran; Ishak Pasha Palace; Simena, Kekova; Mevlana's 
 Aksaray. All twelve are in one module. The models are in
 [`world/taurus/`](../../crates/timefly_landmarks_west_asia/src/world/taurus/mod.rs).
 
+**A monastery on a cliff, Father Christmas's house and a fountain up a mountain (ranks 3075 to 3086)** is the one
+hundred and forty-sixth group: Sumela Monastery; The Church of St Nicholas, Myra; St Paul's Church, Tarsus; The Cave
+Church of St Peter, Antioch; The Rock Tombs of Myra; Sagalassos; Perge; The Temple of Zeus, Aizanoi; Zeugma; The
+Tombstones of Ahlat; The Haji Bektash Complex; and The Cakiraga Mansion, Birgi. All twelve are in one module. The
+models are in
+[`world/anadolu/`](../../crates/timefly_landmarks_west_asia/src/world/anadolu/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

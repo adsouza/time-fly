@@ -19,6 +19,7 @@ pub use timefly_landmarks_kit::world::{
 };
 
 mod alborz;
+mod anadolu;
 mod anatolia;
 mod arabia;
 mod arwa;
@@ -72,6 +73,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| arabia::build(s, id))
         .or_else(|| gulf::build(s, id))
         .or_else(|| caucasus::build(s, id))
+        .or_else(|| anadolu::build(s, id))
         .or_else(|| taurus::build(s, id))
         .or_else(|| kavir::build(s, id))
         .or_else(|| alborz::build(s, id))

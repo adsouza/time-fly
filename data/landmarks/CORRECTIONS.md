@@ -7653,6 +7653,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1229, how high it all is but the gate, the lumps on the walls, the hall's roof, the houses, and how many camels; at 2018, how high it all is but the gate, the lumps on the walls, the hall's roof, the carpets, and the houses.
 
+### Sumela Monastery (rank 3075)
+
+* Guesses and notes: at 1860, the year, how high each building is, how high the cliff is, the paintings' colours, and the trees; at 2019, how high each building is, how high the cliff is, the paintings' colours, and the trees.
+
+### The Church of St Nicholas, Myra (rank 3076)
+
+* Guesses and notes: at 1050, how high it is, the domes, the stripes, the orange trees, and the houses; at 2018, how high it is, the new roof, the statue, the orange trees, and the houses.
+
+### St Paul's Church, Tarsus (rank 3077)
+
+* Guesses and notes: at 1862, how high it is, the porch, the wall, the trees, and the houses; at 2018, how high it is, the porch, the wall, the trees, and the houses.
+
+### The Cave Church of St Peter, Antioch (rank 3078)
+
+* Guesses and notes: at 1100, the shape of the front, the terrace, the big stone head, and the other caves; at 2018, the star windows, the terrace, the big stone head, the steps, and the other caves.
+
+### The Rock Tombs of Myra (rank 3079)
+
+* Guesses and notes: at 150 CE, how high it all is, the stage, where each tomb is, which colour's which, and the houses; at 2018, how high it all is, what's left of the stage, where each tomb is, and the greenhouses.
+
+### Sagalassos (rank 3080)
+
+* Guesses and notes: at 180 CE, how many posts and statues it has and what colour, the square, the hero's tower, and the houses; at 2018, how many posts and statues it has and what colour, the square, the hero's tower, and how much is left of the rest.
+
+### Perge (rank 3081)
+
+* Guesses and notes: at 200 CE, how high it all is, how long the street is, which is really longer, how near the running place is, how many posts, the walls, and the houses; at 2018, how high it all is, how long the street is, which is really longer, how near the running place is, which posts are standing, and what's left of the walls.
+
+### The Temple of Zeus, Aizanoi (rank 3082)
+
+* Guesses and notes: at 95 CE, which way it faces, how high it is, the roof, the yard round it, and the houses; at 2018, which way it faces, how high it is, which posts are standing, the stone face, and the sheep.
+
+### Zeugma (rank 3083)
+
+* Guesses and notes: at 200 CE, where each house is, how wide the river was, the temple on the hill, the bridge's planks, and what's in the pictures; at 2018, how wide the lake is, how big the roof is, what's in the pictures, and where each wall is.
+
+### The Tombstones of Ahlat (rank 3084)
+
+* Guesses and notes: at 1481, where each stone is, how high each one is, how high the tombs are and where they stand, and the sheep; at 2018, where each stone is, how high each one is, which have fallen, and how high the tombs are and where they stand.
+
+### The Haji Bektash Complex (rank 3085)
+
+* Guesses and notes: at 1550, how high it all is, how big each yard is, the gates, the cooking rooms, and the houses; at 2018, how high it all is, how big each yard is, the gates, the mosque's place, and who's dancing.
+
+### The Cakiraga Mansion, Birgi (rank 3086)
+
+* Guesses and notes: at 1761, how high it is, the shape of it, the outside paintings, the garden, and the houses; at 2018, how high it is, the shape of it, the outside paintings, the garden, and the houses.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
