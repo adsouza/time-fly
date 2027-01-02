@@ -7365,6 +7365,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 500 BCE, the year, the houses, the temple, and how high the towers are; at 2018, how much of each wall is left, and the goats.
 
+### The Terraces of Yemen (rank 3003)
+
+* Guesses and notes: at 1700, the year, which hill it is, how big the steps are, the village, and what's growing; at 2018, which hill it is, how big the steps are, the village, and what's growing.
+
+### Rustaq Fort (rank 3004)
+
+* Guesses and notes: at 1780, the year, how high the towers are, which wall goes where, and the gardens; at 2018, how high the towers are, which wall goes where, and the gardens.
+
+### Al-Hazm Castle (rank 3005)
+
+* Guesses and notes: at 1715, how high it is, the windows, the flags, the cannons, and the gardens; at 2018, how high it is, the windows, the flags, the cannons, and the gardens.
+
+### The Hallaniyat Islands (rank 3006)
+
+* Guesses and notes: at 1900, how many birds there are, that they're on this island as well as the next one, the dolphins, and that it's drawn smaller than it is.
+
+### Bar al Hakman (rank 3007)
+
+* Guesses and notes: at 1900, where the creeks go, how many birds there are, the flamingos, and the mangroves.
+
+### Jabal Samhan (rank 3008)
+
+* Guesses and notes: at 1900, that the cliff's drawn much lower than it is, where the leopard is, and the trees.
+
+### The Daymaniyat Islands (rank 3009)
+
+* Guesses and notes: at 1900, the island's shape, how many turtles and birds there are, and the boats.
+
+### Ras al Jinz (rank 3010)
+
+* Guesses and notes: at 2200 BCE, the houses, the boats, and that the turtles were here as well; at 2018, how many turtles there are, how much of the village you can see, and that they're here in the daytime so you can see them.
+
+### The Castle of Salut (rank 3011)
+
+* Guesses and notes: at 600 BCE, the year, the houses, how high the walls are, and the gardens; at 2018, how much of each wall is left, and the trees.
+
+### Babak's Castle (rank 3012)
+
+* Guesses and notes: at 830 CE, the walls and the towers, the steps, the trees, and how high the rock is; at 2018, how much of each wall is left, the steps, the trees, and how high the rock is.
+
+### The Ali Sadr Cave (rank 3013)
+
+* Guesses and notes: at 500 BCE, the year, the cave's shape, the lamp, and that the top's been taken off so you can see in; at 2018, the cave's shape, the lights, the boats, and that the top's been taken off so you can see in.
+
+### The Windmills of Nashtifan (rank 3014)
+
+* Guesses and notes: at 1850, the year, how many mills there are, the houses, and the sacks; at 2018, how many mills there are and which ones are broken, and the houses.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

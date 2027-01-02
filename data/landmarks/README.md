@@ -2078,6 +2078,12 @@ Hudaydah; The Bridge of Shaharah; Sharma Beach; Wadi Hadramawt; The Ashrafiya, T
 Rock; and Baraqish. All twelve are in one module. The models are in
 [`world/arwa/`](../../crates/timefly_landmarks_west_asia/src/world/arwa/mod.rs).
 
+**A mountain cut into stairs, a cave with a lake in it and windmills lying on their side (ranks 3003 to 3014)** is the
+one hundred and fortieth group: The Terraces of Yemen; Rustaq Fort; Al-Hazm Castle; The Hallaniyat Islands; Bar al
+Hakman; Jabal Samhan; The Daymaniyat Islands; Ras al Jinz; The Castle of Salut; Babak's Castle; The Ali Sadr Cave; and
+The Windmills of Nashtifan. All twelve are in one module. The models are in
+[`world/magan/`](../../crates/timefly_landmarks_west_asia/src/world/magan/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

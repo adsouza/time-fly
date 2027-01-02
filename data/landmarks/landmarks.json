@@ -280251,6 +280251,682 @@
           ]
         }
       ]
+    },
+    {
+      "id": "yemen-terraces",
+      "outside_city": true,
+      "rank": 3003,
+      "group": "yemen-terraces",
+      "name": "The Terraces of Yemen",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.7025,
+        43.552
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yemen-terraces",
+            "phase": "old"
+          },
+          "caption": "they wanted a field and they only had a mountain. So they cut it into stairs, and now they've got forty thin fields, and ever such strong legs",
+          "top_m": 123.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6875 (the terraces and how old they are)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which hill it is, how big the steps are, the village, and what's growing"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "yemen-terraces",
+            "phase": "now"
+          },
+          "caption": "if one wall falls down, the field above it comes to visit the field below. So everybody mends everybody's wall",
+          "top_m": 123.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6875 (the terraces and how old they are)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which hill it is, how big the steps are, the village, and what's growing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rustaq-fort",
+      "outside_city": true,
+      "rank": 3004,
+      "group": "rustaq-fort",
+      "name": "Rustaq Fort",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        23.3917,
+        57.4263
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          252,
+          252
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1780,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rustaq-fort",
+            "phase": "built"
+          },
+          "caption": "it was a fort before it was this fort. Every time they got a new idea they put it on top, and now it's mostly ideas",
+          "top_m": 37.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/497 (the castle, its towers and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how high the towers are, which wall goes where, and the gardens"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "rustaq-fort",
+            "phase": "now"
+          },
+          "caption": "there's a stream that goes in under the wall, so if you got stuck inside you could still have a drink. I'd want biscuits as well",
+          "top_m": 37.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/497 (the castle, its towers and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the towers are, which wall goes where, and the gardens"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-hazm",
+      "outside_city": true,
+      "rank": 3005,
+      "group": "al-hazm",
+      "name": "Al-Hazm Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        23.5508,
+        57.4728
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          202,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1715,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-hazm",
+            "phase": "built"
+          },
+          "caption": "the man who's building it likes it so much that he's going to stay in it for ever. He's picked the spot",
+          "top_m": 28.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/497 (the two floors, the yard and the two towers)",
+            "https://en.wikipedia.org/wiki/Al_Hazm_Castle (the years, the door and who's buried there)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the windows, the flags, the cannons, and the gardens"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "al-hazm",
+            "phase": "now"
+          },
+          "caption": "he's still in it. There's a big carved door, and nobody's woken him yet. You have to be very quiet, or very interesting",
+          "top_m": 28.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/497 (the two floors, the yard and the two towers)",
+            "https://en.wikipedia.org/wiki/Al_Hazm_Castle (the years, the door and who's buried there)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the windows, the flags, the cannons, and the gardens"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hallaniyat",
+      "outside_city": true,
+      "rank": 3006,
+      "group": "hallaniyat",
+      "name": "The Hallaniyat Islands",
+      "category": "Natural landmarks",
+      "anchor": [
+        17.5125,
+        56.02
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          462,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hallaniyat",
+            "phase": "now"
+          },
+          "caption": "there's a bird here called a booby, and it's all right, it doesn't mind. There's a whole lot of them, sitting on the floor, looking after the floor",
+          "top_m": 63.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5832 (the islands, the cliff and the birds)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many birds there are, that they're on this island as well as the next one, the dolphins, and that it's drawn smaller than it is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bar-al-hakman",
+      "outside_city": true,
+      "rank": 3007,
+      "group": "bar-al-hakman",
+      "name": "Bar al Hakman",
+      "category": "Natural landmarks",
+      "anchor": [
+        20.813,
+        58.7265
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          482,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bar-al-hakman",
+            "phase": "now"
+          },
+          "caption": "when the sea goes out it forgets to tidy up, and then thousands of birds come and do the washing-up. They don't use a cloth. They use their face",
+          "top_m": 10.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5833 (the mud, the creeks, the mangroves and the birds)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the creeks go, how many birds there are, the flamingos, and the mangroves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jabal-samhan",
+      "outside_city": true,
+      "rank": 3008,
+      "group": "jabal-samhan",
+      "name": "Jabal Samhan",
+      "category": "Natural landmarks",
+      "anchor": [
+        17.1125,
+        54.7115
+      ],
+      "yaw_deg": 65,
+      "footprint": {
+        "rect": [
+          482,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jabal-samhan",
+            "phase": "now"
+          },
+          "caption": "you're walking along and it's ordinary, and then there isn't any more of it. There's a leopard here. You won't see it. It's seen you",
+          "top_m": 166.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5834 (the cliffs, the trees and the leopards)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: that the cliff's drawn much lower than it is, where the leopard is, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daymaniyat",
+      "outside_city": true,
+      "rank": 3009,
+      "group": "daymaniyat",
+      "name": "The Daymaniyat Islands",
+      "category": "Natural landmarks",
+      "anchor": [
+        23.8593,
+        58.102
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          442,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "daymaniyat",
+            "phase": "now"
+          },
+          "caption": "there's nine islands, and I've been on all of them, and I got told off on all of them. It was terns. They take it in turns",
+          "top_m": 25.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5839 (how many islands, the turtles and the terns)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the island's shape, how many turtles and birds there are, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ras-al-jinz",
+      "outside_city": true,
+      "rank": 3010,
+      "group": "ras-al-jinz",
+      "name": "Ras al Jinz",
+      "category": "Natural landmarks",
+      "anchor": [
+        22.4215,
+        59.8345
+      ],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [
+          402,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ras-al-jinz",
+            "phase": "built"
+          },
+          "caption": "they make boats out of reeds and tar, and they've been to India and back. They brought a comb. It's such a long way to go for a comb",
+          "top_m": 36.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5840 (the turtles, the village and the things from India)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the houses, the boats, and that the turtles were here as well"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ras-al-jinz",
+            "phase": "now"
+          },
+          "caption": "the turtles come up at night and dig a hole and go home again, and they look so cross about it. The village has gone. The holes haven't",
+          "top_m": 36.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5840 (the turtles, the village and the things from India)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many turtles there are, how much of the village you can see, and that they're here in the daytime so you can see them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salut",
+      "outside_city": true,
+      "rank": 3011,
+      "group": "salut",
+      "name": "The Castle of Salut",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        22.7484,
+        57.2295
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "salut",
+            "phase": "built"
+          },
+          "caption": "they say King Solomon stopped here and ordered a thousand streams. I've had nights like that, where you can't stop thinking of things",
+          "top_m": 35.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5939 (the castle, the round tower, the years and the story)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the houses, how high the walls are, and the gardens"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "salut",
+            "phase": "now"
+          },
+          "caption": "there's a round tower in the field that was already old when the castle was new. So even the old thing had an old thing",
+          "top_m": 35.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5939 (the castle, the round tower, the years and the story)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babak-fort",
+      "outside_city": true,
+      "rank": 3012,
+      "group": "babak-fort",
+      "name": "Babak's Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.8365,
+        46.981
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 830,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babak-fort",
+            "phase": "built"
+          },
+          "caption": "there's only one way up, and it goes through a crack so thin you've got to breathe in. Babak's been up there for years, saying no",
+          "top_m": 108.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5217 (the forest and the fort)",
+            "https://en.wikipedia.org/wiki/Babak_Fort (how high it is, the way in and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the walls and the towers, the steps, the trees, and how high the rock is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babak-fort",
+            "phase": "now"
+          },
+          "caption": "they got him out in 837, and then they broke it. People still climb all the way up. Nobody says no any more, and they look a bit sorry",
+          "top_m": 108.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5217 (the forest and the fort)",
+            "https://en.wikipedia.org/wiki/Babak_Fort (how high it is, the way in and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, the steps, the trees, and how high the rock is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alisadr-cave",
+      "outside_city": true,
+      "rank": 3013,
+      "group": "alisadr-cave",
+      "name": "The Ali Sadr Cave",
+      "category": "Natural landmarks",
+      "anchor": [
+        35.305,
+        48.301
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          272
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "alisadr-cave",
+            "phase": "old"
+          },
+          "caption": "somebody's come in with a lamp. They said hello, and the cave said hello, and now they can't both stop",
+          "top_m": 42.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5220 (the cave)",
+            "https://en.wikipedia.org/wiki/Ali-Sadr_Cave (how long, how deep and who found it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the cave's shape, the lamp, and that the top's been taken off so you can see in"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alisadr-cave",
+            "phase": "now"
+          },
+          "caption": "it's a lake, but somebody put the hill down on it. You go round in a boat. I've taken the lid off for you. I'll put it back",
+          "top_m": 42.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5220 (the cave)",
+            "https://en.wikipedia.org/wiki/Ali-Sadr_Cave (how long, how deep and who found it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the cave's shape, the lights, the boats, and that the top's been taken off so you can see in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nashtifan-windmills",
+      "outside_city": true,
+      "rank": 3014,
+      "group": "nashtifan-windmills",
+      "name": "The Windmills of Nashtifan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.4316,
+        60.1748
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nashtifan-windmills",
+            "phase": "old"
+          },
+          "caption": "the name means the storm's sting. Anybody else would have moved. They put the storm in a box and made it do the flour",
+          "top_m": 31.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6192 (the two floors, the walls and the millstones)",
+            "https://www.amusingplanet.com/2014/07/the-ancient-windmills-of-nashtifan.html (the name, how high and how many blades)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how many mills there are, the houses, and the sacks"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nashtifan-windmills",
+            "phase": "now"
+          },
+          "caption": "they go round lying-down instead of standing-up, like a roundabout for a very thin horse. They still work. I went round eleven times and I've had to sit here",
+          "top_m": 31.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6192 (the two floors, the walls and the millstones)",
+            "https://www.amusingplanet.com/2014/07/the-ancient-windmills-of-nashtifan.html (the name, how high and how many blades)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many mills there are and which ones are broken, and the houses"
+          ]
+        }
+      ]
     }
   ]
 }
