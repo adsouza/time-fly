@@ -4,7 +4,7 @@
 //! the page's graphics away.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
 use bevy::ecs::system::StaticSystemParam;
 use bevy::prelude::*;
@@ -20,9 +20,13 @@ use bevy::render::{
 
 use super::pages::Job;
 use super::render::{DrawingPipeline, PaintParam, bind_jobs};
-use super::select::{BIAS, Tile};
-use super::{GroundWarmUp, SAVED_FORMATS};
+use super::select::{Tile, base_detail};
+use super::{GroundWarmUp, GroundWarmUpStage, SAVED_FORMATS};
 use crate::terrain::material::GroundPaint;
+
+/// Render frames spent advertising [`GroundWarmUpStage::CompilingShader`] before issuing the
+/// blocking first draw, so the main world can update the text and present a frame first.
+const COMPILE_ANNOUNCE_FRAMES: u8 = 2;
 
 /// Marker resource inserted in the main world when the render app's `first_draw` system is active.
 #[derive(Resource, Default, Debug)]
@@ -33,7 +37,17 @@ pub struct GroundFirstDrawInstalled;
 struct FirstDraw {
     paint: Option<GroundPaint>,
     done: Option<Arc<AtomicBool>>,
+    stage: Option<Arc<AtomicU8>>,
+    announce_frames: u8,
     drawn: bool,
+}
+
+impl FirstDraw {
+    fn set_stage(&self, stage: GroundWarmUpStage) {
+        if let Some(slot) = &self.stage {
+            slot.store(stage as u8, Ordering::Release);
+        }
+    }
 }
 
 pub(super) fn add_first_draw(app: &mut App) {
@@ -58,6 +72,10 @@ fn extract(mut first: ResMut<FirstDraw>, warm_up: Extract<Option<Res<GroundWarmU
     if first.paint.is_some() || due.is_some() {
         first.paint = due.map(|warm_up| warm_up.paint.clone());
         first.done = due.map(|warm_up| warm_up.drawn.clone());
+        first.stage = due.map(|warm_up| warm_up.stage.clone());
+        if due.is_none() {
+            first.announce_frames = 0;
+        }
     }
 }
 
@@ -79,6 +97,8 @@ fn draw(
         cache.get_render_pipeline(pipeline.id),
         globals.buffer.binding(),
     ) else {
+        first.set_stage(GroundWarmUpStage::BuildingPipeline);
+        first.announce_frames = 0;
         return;
     };
     let Ok(paint) = paint.as_bind_group(
@@ -89,10 +109,22 @@ fn draw(
         &buffers,
         &mut param.into_inner(),
     ) else {
+        first.set_stage(GroundWarmUpStage::UploadingTextures);
+        first.announce_frames = 0;
         return;
     };
+    // Let the browser present the "Compiling..." line before the draw stalls the main thread.
+    first.set_stage(GroundWarmUpStage::CompilingShader);
+    if first.announce_frames < COMPILE_ANNOUNCE_FRAMES {
+        first.announce_frames += 1;
+        return;
+    }
     // From a kilometre up, with pixels a milliradian wide.
-    let lens = [BIAS as f32, 1e-3, 1e3, 1e3];
+    let (base_bias, _) = base_detail(
+        cfg!(all(feature = "webgl", target_arch = "wasm32")),
+        crate::region::worker::on_mobile(),
+    );
+    let lens = [base_bias as f32, 1e-3, 1e3, 1e3];
     let tile = Tile {
         level: 0,
         at: IVec2::ZERO,
@@ -144,6 +176,8 @@ fn draw(
     *first = FirstDraw {
         paint: None,
         done: None,
+        stage: None,
+        announce_frames: 0,
         drawn: true,
     };
 }
@@ -167,6 +201,7 @@ mod tests {
                     paint,
                     due,
                     drawn: Arc::new(AtomicBool::new(false)),
+                    stage: Arc::new(AtomicU8::new(GroundWarmUpStage::Starting as u8)),
                 });
             }
             render.insert_resource(main);
@@ -174,6 +209,7 @@ mod tests {
             render.run_system_once(extract).unwrap();
             let first = render.resource::<FirstDraw>();
             assert_eq!(first.paint.is_some(), first.done.is_some());
+            assert_eq!(first.paint.is_some(), first.stage.is_some());
             first.paint.is_some()
         };
         assert!(!taken(None, false));
