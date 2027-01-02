@@ -1275,6 +1275,87 @@ fn receive_tile(
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+fn start_early_fill(
+    spec: RegionSpec,
+    globe: &GlobeData,
+    cache: &mut TileCacheWriter,
+    needed: &[(u8, u8)],
+    frames: &[Option<Arc<Grid>>],
+    cached_fill: Option<&CachedLatticeFill>,
+) -> EarlyFillTask {
+    let tiles = cache.tile_set(needed);
+    let fallback = !tiles.missing(needed).is_empty();
+    let inputs = GenInputs {
+        spec,
+        timeline: globe.timeline.clone(),
+        crust: globe.crust.clone(),
+        tiles,
+        frames: frames.to_vec(),
+        fallback,
+        hydro: None,
+        climate: None,
+        landuse: None,
+    };
+    let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let reused = cached_fill
+        .and_then(|c| c.entry.as_ref())
+        .filter(|e| e.matches(&inputs))
+        .cloned();
+    let task = match reused {
+        Some(fill) => bevy::tasks::AsyncComputeTaskPool::get().spawn(async move { Some(fill) }),
+        None => {
+            let worker_cancel = cancel.clone();
+            let needed_copy = needed.to_vec();
+            bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
+                generate::fill_until_cancelled(&inputs, needed_copy, &worker_cancel).map(Arc::new)
+            })
+        }
+    };
+    EarlyFillTask {
+        task: Some(task),
+        cancel: crate::work::CancelOnDrop(cancel),
+    }
+}
+
+fn step_tile_load(
+    tile: &mut PendingTile,
+    server: &AssetServer,
+    now_s: f64,
+    purpose: RequestPurpose,
+    trace: &mut Option<ResMut<ReplayTrace>>,
+) -> (LoadStep, TileStep) {
+    let path = tile.handle.path().cloned();
+    let settings = tile.settings.clone();
+    let state = tile.load.step(
+        server,
+        &mut tile.handle,
+        now_s,
+        |e| classify_grid_load_error(e).retryable,
+        || match path {
+            Some(path) => load_checked(server, &path.to_string(), settings),
+            None => Handle::default(),
+        },
+    );
+    let load = match state {
+        LoadStep::Loaded => TileLoad::Loaded,
+        LoadStep::Failed(_) => TileLoad::Failed,
+        LoadStep::Waiting | LoadStep::TimedOut(_) => TileLoad::Loading,
+    };
+    let timed_out = matches!(state, LoadStep::TimedOut(_));
+    let step = timefly_flow::decide_tile(purpose, load, timed_out);
+    if step != TileStep::Wait
+        && let Some(trace) = trace.as_deref_mut()
+    {
+        trace.record(ReplayEvent::Tile {
+            purpose,
+            load,
+            timed_out,
+        });
+    }
+    (state, step)
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn advance_tiles(
     mut trace: Option<ResMut<ReplayTrace>>,
@@ -1327,34 +1408,7 @@ pub(super) fn advance_tiles(
     let _ = landuse_gate.region_landuse(spec.snapshot, landuse, &server, &mut grids, now_s);
     let mut failure = None;
     pending.retain_mut(|tile| {
-        let path = tile.handle.path().cloned();
-        let settings = tile.settings.clone();
-        let state = tile.load.step(
-            &server,
-            &mut tile.handle,
-            now_s,
-            |e| classify_grid_load_error(e).retryable,
-            || match path {
-                Some(path) => load_checked(&server, &path.to_string(), settings),
-                None => Handle::default(),
-            },
-        );
-        let load = match state {
-            LoadStep::Loaded => TileLoad::Loaded,
-            LoadStep::Failed(_) => TileLoad::Failed,
-            LoadStep::Waiting | LoadStep::TimedOut(_) => TileLoad::Loading,
-        };
-        let timed_out = matches!(state, LoadStep::TimedOut(_));
-        let step = timefly_flow::decide_tile(purpose, load, timed_out);
-        if step != TileStep::Wait
-            && let Some(trace) = trace.as_deref_mut()
-        {
-            trace.record(ReplayEvent::Tile {
-                purpose,
-                load,
-                timed_out,
-            });
-        }
+        let (state, step) = step_tile_load(tile, &server, now_s, purpose, &mut trace);
         match step {
             TileStep::Wait => return true,
             TileStep::FailJob => {
@@ -1401,40 +1455,14 @@ pub(super) fn advance_tiles(
         && settings.mode == GenMode::Parallel
         && let Some(globe) = globe.as_deref()
     {
-        let tiles = cache.tile_set(needed);
-        let fallback = !tiles.missing(needed).is_empty();
-        let inputs = GenInputs {
+        *early = Some(start_early_fill(
             spec,
-            timeline: globe.timeline.clone(),
-            crust: globe.crust.clone(),
-            tiles,
-            frames: frames.clone(),
-            fallback,
-            hydro: None,
-            climate: None,
-            landuse: None,
-        };
-        let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let reused = cached_fill
-            .as_deref()
-            .and_then(|c| c.entry.as_ref())
-            .filter(|e| e.matches(&inputs))
-            .cloned();
-        let task = match reused {
-            Some(fill) => bevy::tasks::AsyncComputeTaskPool::get().spawn(async move { Some(fill) }),
-            None => {
-                let worker_cancel = cancel.clone();
-                let needed_copy = needed.clone();
-                bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
-                    generate::fill_until_cancelled(&inputs, needed_copy, &worker_cancel)
-                        .map(Arc::new)
-                })
-            }
-        };
-        *early = Some(EarlyFillTask {
-            task: Some(task),
-            cancel: crate::work::CancelOnDrop(cancel),
-        });
+            globe,
+            &mut cache,
+            needed,
+            frames,
+            cached_fill.as_deref(),
+        ));
     }
     #[cfg(target_arch = "wasm32")]
     let _ = (&settings, &cached_fill);

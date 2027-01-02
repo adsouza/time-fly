@@ -527,6 +527,92 @@ mod tests {
     }
 
     #[test]
+    fn plural_names_cover_every_lineage() {
+        let plurals: Vec<&str> = Hominin::ALL.into_iter().map(Hominin::plural).collect();
+        assert_eq!(
+            plurals,
+            vec![
+                "Early Homo sapiens",
+                "Neanderthals",
+                "Denisovans",
+                "Homo erectus",
+                "Homo floresiensis",
+                "Australopithecus",
+            ]
+        );
+    }
+
+    #[test]
+    fn region_label_late_covers_every_overlap_and_region() {
+        // Neanderthal alone
+        assert_eq!(
+            region_label_late(48.8, 2.3, NEANDERTHAL),
+            "Neanderthals · Europe"
+        );
+        assert_eq!(
+            region_label_late(36.83, 44.22, NEANDERTHAL),
+            "Neanderthals · West Asia"
+        );
+        // Neanderthal + Sapiens
+        assert_eq!(
+            region_label_late(48.8, 2.3, NEANDERTHAL_SAPIENS),
+            "Neanderthals and early Homo sapiens · Europe"
+        );
+        assert_eq!(
+            region_label_late(32.67, 34.97, NEANDERTHAL_SAPIENS),
+            "Neanderthals and early Homo sapiens · Levant"
+        );
+        assert_eq!(
+            region_label_late(36.83, 44.22, NEANDERTHAL_SAPIENS),
+            "Neanderthals and early Homo sapiens · West Asia"
+        );
+        // Denisovan alone
+        assert_eq!(
+            region_label_late(33.0, 92.0, DENISOVAN),
+            "Denisovans · Tibetan Plateau"
+        );
+        assert_eq!(
+            region_label_late(15.0, 105.0, DENISOVAN),
+            "Denisovans · Southeast Asia"
+        );
+        assert_eq!(
+            region_label_late(35.0, 110.0, DENISOVAN),
+            "Denisovans · East Asia"
+        );
+        // Denisovan + Sapiens
+        assert_eq!(
+            region_label_late(33.0, 92.0, DENISOVAN_SAPIENS),
+            "Denisovans and early Homo sapiens · Tibetan Plateau"
+        );
+        assert_eq!(
+            region_label_late(15.0, 105.0, DENISOVAN_SAPIENS),
+            "Denisovans and early Homo sapiens · Southeast Asia"
+        );
+        assert_eq!(
+            region_label_late(35.0, 110.0, DENISOVAN_SAPIENS),
+            "Denisovans and early Homo sapiens · East Asia"
+        );
+        // Sapiens alone
+        assert_eq!(
+            region_label_late(0.0, 20.0, SAPIENS),
+            "Early Homo sapiens · Africa"
+        );
+        assert_eq!(
+            region_label_late(20.0, 78.0, SAPIENS),
+            "Early Homo sapiens · South Asia"
+        );
+        assert_eq!(
+            region_label_late(-25.0, 135.0, SAPIENS),
+            "Early Homo sapiens · Sahul"
+        );
+        assert_eq!(
+            region_label_late(22.0, 56.0, SAPIENS),
+            "Early Homo sapiens · Arabia"
+        );
+        assert_eq!(region_label_late(0.0, 0.0, &[]), "");
+    }
+
+    #[test]
     fn australopithecus_neither_builds_camps_nor_makes_fire() {
         assert!(!Hominin::Australopithecus.builds_camps());
         assert!(!Hominin::Australopithecus.has_fire());
