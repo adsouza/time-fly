@@ -148,6 +148,72 @@
    "source": "Carlson, K. T. (ed.) (2001). A Stó:lō–Coast Salish Historical Atlas. Douglas & McIntyre."
   },
   {
+   "id": "oregon-washington-coast",
+   "name": "Oregon and Washington outer coast villages",
+   "boxes": [
+    [
+     41.0,
+     -125.0,
+     47.0,
+     -122.6
+    ],
+    [
+     47.0,
+     -125.0,
+     48.1,
+     -123.85
+    ]
+   ],
+   "native_until": 1850,
+   "family": "northwest-plank",
+   "native_from": 1,
+   "style": "longhouses",
+   "note": "Outer coast plank-house villages (Yurok, Tolowa, Tillamook, Lower Chinook, Quinault, Quileute) until coastal settlement around 1850.",
+   "source": "Ames, K. M. & Maschner, H. D. G. (1999). Peoples of the Northwest Coast: Their Archaeology and Prehistory. Thames & Hudson."
+  },
+  {
+   "id": "bc-coast",
+   "name": "British Columbia outer coast villages",
+   "boxes": [
+    [
+     48.43,
+     -128.5,
+     51.8,
+     -123.85
+    ],
+    [
+     51.8,
+     -130.8,
+     56.0,
+     -126.0
+    ]
+   ],
+   "native_until": 1862,
+   "family": "northwest-plank",
+   "native_from": 1,
+   "style": "longhouses",
+   "note": "Nuu-chah-nulth, Kwakwaka'wakw, Nuxalk and Tsimshian cedar plank-house villages along the outer coast.",
+   "source": "Ames, K. M. & Maschner, H. D. G. (1999). Peoples of the Northwest Coast: Their Archaeology and Prehistory. Thames & Hudson."
+  },
+  {
+   "id": "southeast-alaska",
+   "name": "Southeast Alaska villages",
+   "boxes": [
+    [
+     54.3,
+     -139.0,
+     60.0,
+     -130.0
+    ]
+   ],
+   "native_until": 1867,
+   "family": "northwest-plank",
+   "native_from": 1,
+   "style": "longhouses",
+   "note": "Tlingit cedar plank-house villages of Southeast Alaska until the Alaska purchase (1867).",
+   "source": "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press."
+  },
+  {
    "id": "colorado-plateau",
    "name": "Pueblo villages",
    "boxes": [
@@ -704,9 +770,90 @@
    "note": "Selkirk's Red River Settlement (1812) and the Métis river lots round the Forks.",
    "source": "Friesen, G. (1984). The Canadian Prairies: A History. University of Toronto Press."
   },
-  {"id": "st-louis", "name": "St. Louis", "boxes": [[38.48, -90.39, 38.78, -90.01]], "native_until": 1764, "native_from": 1000, "family": "eastern-woodlands", "style": "plaza", "note": "Laclède's French town of 1764.", "source": "Primm, J. N. (1998). Lion of the Valley: St. Louis, Missouri, 1764–1980. Missouri Historical Society Press."},
-  {"id": "dallas-fort-worth", "name": "Dallas and Fort Worth", "boxes": [[32.63, -96.99, 32.93, -96.61], [32.58, -97.51, 32.88, -97.12]], "native_until": 1849, "native_from": 1000, "family": "plains", "style": "ring", "note": "Bryan's cabin of 1841 and the army post of 1849.", "source": "Texas State Historical Association, Handbook of Texas: Dallas; Fort Worth. https://www.tshaonline.org/handbook"},
-  {"id": "missouri-river-towns", "name": "Kansas and Nebraska Territory's first towns", "boxes": [[41.1, -96.19, 41.4, -95.81], [40.68, -96.88, 40.98, -96.5], [38.9, -95.88, 39.2, -95.49], [38.82, -95.43, 39.12, -95.05], [42.35, -96.59, 42.65, -96.21]], "native_until": 1854, "native_from": 1000, "family": "plains", "style": "ring", "note": "Omaha, Lincoln (Lancaster), Topeka, Lawrence and Sioux City, laid out as the Kansas–Nebraska Act opened the land to settlers in 1854.", "source": "Reps, J. W. (1979). Cities of the American West: A History of Frontier Urban Planning. Princeton University Press."},
+  {
+   "id": "st-louis",
+   "name": "St. Louis",
+   "boxes": [
+    [
+     38.48,
+     -90.39,
+     38.78,
+     -90.01
+    ]
+   ],
+   "native_until": 1764,
+   "native_from": 1000,
+   "family": "eastern-woodlands",
+   "style": "plaza",
+   "note": "Laclède's French town of 1764.",
+   "source": "Primm, J. N. (1998). Lion of the Valley: St. Louis, Missouri, 1764–1980. Missouri Historical Society Press."
+  },
+  {
+   "id": "dallas-fort-worth",
+   "name": "Dallas and Fort Worth",
+   "boxes": [
+    [
+     32.63,
+     -96.99,
+     32.93,
+     -96.61
+    ],
+    [
+     32.58,
+     -97.51,
+     32.88,
+     -97.12
+    ]
+   ],
+   "native_until": 1849,
+   "native_from": 1000,
+   "family": "plains",
+   "style": "ring",
+   "note": "Bryan's cabin of 1841 and the army post of 1849.",
+   "source": "Texas State Historical Association, Handbook of Texas: Dallas; Fort Worth. https://www.tshaonline.org/handbook"
+  },
+  {
+   "id": "missouri-river-towns",
+   "name": "Kansas and Nebraska Territory's first towns",
+   "boxes": [
+    [
+     41.1,
+     -96.19,
+     41.4,
+     -95.81
+    ],
+    [
+     40.68,
+     -96.88,
+     40.98,
+     -96.5
+    ],
+    [
+     38.9,
+     -95.88,
+     39.2,
+     -95.49
+    ],
+    [
+     38.82,
+     -95.43,
+     39.12,
+     -95.05
+    ],
+    [
+     42.35,
+     -96.59,
+     42.65,
+     -96.21
+    ]
+   ],
+   "native_until": 1854,
+   "native_from": 1000,
+   "family": "plains",
+   "style": "ring",
+   "note": "Omaha, Lincoln (Lancaster), Topeka, Lawrence and Sioux City, laid out as the Kansas–Nebraska Act opened the land to settlers in 1854.",
+   "source": "Reps, J. W. (1979). Cities of the American West: A History of Frontier Urban Planning. Princeton University Press."
+  },
   {
    "id": "plains",
    "name": "Great Plains",
@@ -737,7 +884,7 @@
     ]
    ],
    "native_until": 1769,
-   "family": "north-american",
+   "family": "camps",
    "note": "Villages of brush, tule and bark houses until the missions from San Diego (1769).",
    "source": "Heizer, R. F. (ed.) (1978). Handbook of North American Indians, vol. 8: California. Smithsonian Institution."
   },
@@ -753,7 +900,7 @@
     ]
    ],
    "native_until": 1851,
-   "family": "north-american",
+   "family": "camps",
    "note": "Washoe and Paiute camps until Mormon Station (Genoa, 1851).",
    "source": "d'Azevedo, W. L. (ed.) (1986). Handbook of North American Indians, vol. 11: Great Basin. Smithsonian Institution."
   },
@@ -775,7 +922,7 @@
     ]
    ],
    "native_until": 1860,
-   "family": "north-american",
+   "family": "camps",
    "note": "Paiute and Shoshone camps until the Comstock Lode (1859) and Virginia City; the railroad towns followed (1868–1869).",
    "source": "d'Azevedo, W. L. (ed.) (1986). Handbook of North American Indians, vol. 11: Great Basin. Smithsonian Institution."
   },
@@ -791,7 +938,7 @@
     ]
    ],
    "native_until": 1847,
-   "family": "north-american",
+   "family": "camps",
    "note": "Ute and Shoshone camps until Salt Lake City (1847) and the Mormon towns along the Wasatch (Provo 1849, Parowan 1851).",
    "source": "d'Azevedo, W. L. (ed.) (1986). Handbook of North American Indians, vol. 11: Great Basin. Smithsonian Institution."
   },
@@ -807,7 +954,7 @@
     ]
    ],
    "native_until": 1864,
-   "family": "north-american",
+   "family": "camps",
    "note": "O'odham villages on the Gila, Yavapai, Apache and Ute camps until Prescott (1864) and Phoenix (1868).",
    "source": "Ortiz, A. (ed.) (1983). Handbook of North American Indians, vol. 10: Southwest. Smithsonian Institution."
   },
@@ -823,7 +970,7 @@
     ]
    ],
    "native_until": 1850,
-   "family": "north-american",
+   "family": "camps",
    "note": "Camps and villages until the gold rush and the Mormon settlements (1847–1850).",
    "source": "Heizer, R. F. (ed.) (1978). Handbook of North American Indians, vol. 8: California. Smithsonian Institution."
   },
@@ -839,7 +986,7 @@
     ]
    ],
    "native_until": 1860,
-   "family": "north-american",
+   "family": "camps",
    "note": "Nez Perce, Yakama, Cayuse and Spokane villages until Walla Walla (1859) and the Idaho gold camps (1860–1863).",
    "source": "Walker, D. E. (ed.) (1998). Handbook of North American Indians, vol. 12: Plateau. Smithsonian Institution."
   },
@@ -855,7 +1002,7 @@
     ]
    ],
    "native_until": 1862,
-   "family": "north-american",
+   "family": "camps",
    "note": "Blackfoot, Crow, Shoshone and Salish camps until the Montana gold camps (Bannack 1862, Helena 1864) and the Union Pacific's towns (1867–1868).",
    "source": "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press."
   },
@@ -909,7 +1056,7 @@
     ]
    ],
    "native_until": 1898,
-   "family": "north-american",
+   "family": "northern-arctic",
    "note": "Camps, winter houses and fur posts until the Klondike and Nome gold rushes (1896–1899).",
    "source": "Helm, J. (ed.) (1981). Handbook of North American Indians, vol. 6: Subarctic. Smithsonian Institution."
   },
@@ -928,6 +1075,23 @@
    "family": "north-american",
    "note": "Beothuk camps until the English fishing settlements round Conception Bay (Cupids, 1610) and St. John's.",
    "source": "Pope, P. E. (2004). Fish into Wine: The Newfoundland Plantation in the Seventeenth Century. University of North Carolina Press."
+  },
+  {
+   "id": "boreal-canada",
+   "name": "Boreal Canada",
+   "boxes": [
+    [
+     48.0,
+     -95.0,
+     60.0,
+     -55.0
+    ]
+   ],
+   "native_until": 1850,
+   "family": "northern-arctic",
+   "native_from": 1,
+   "note": "Subarctic Cree, Innu and Anishinaabe conical lodges and winter camps across the boreal shield.",
+   "source": "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press."
   },
   {
    "id": "north-america-north-west",
@@ -1071,18 +1235,18 @@
   },
   {
    "id": "new-granada",
-   "name": "Colombia and Venezuela",
+   "name": "Colombia and Panama (Chibchan)",
    "boxes": [
     [
      0.0,
      -80.0,
      12.5,
-     -60.0
+     -72.5
     ]
    ],
    "native_until": 1538,
    "family": "chibchan",
-   "note": "Muisca, Tairona and Caribbean towns of round thatched houses until Bogotá (1538).",
+   "note": "Muisca, Tairona and Isthmian towns of round thatched houses until Bogotá (1538); Venezuela and the Orinoco east of 72.5° W build lowland gabled longhouses.",
    "source": "Restall, M. (2003). Seven Myths of the Spanish Conquest. Oxford University Press."
   },
   {

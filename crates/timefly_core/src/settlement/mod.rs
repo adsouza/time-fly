@@ -46,6 +46,7 @@ pub mod families;
 pub mod farm_work;
 pub mod farms;
 pub mod field;
+pub mod foragers;
 pub mod friaries;
 pub mod frontier_town;
 pub mod japan;

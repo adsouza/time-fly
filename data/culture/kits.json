@@ -520,13 +520,13 @@
         }
       },
       "forms": {
-        "house": "For its climate: a longhouse or wattle-and-daub house under a steep roof in the eastern woods and on the Northwest Coast (the Iroquois, Cahokia, the Haida); a flat-roofed room block of adobe and stone in the arid west, cold or hot (the Pueblos of the Colorado Plateau's steppe, the Hohokam of the Sonoran desert), where the Plains' earth lodges also draw flat-roofed until their domed form is built.",
+        "house": "For its climate: a pit house roofed with poles, earth and thatch in cold regions (northern and interior basins), a longhouse or wattle-and-daub house under a steep roof of thatch in temperate and warm woodlands (the eastern woods and the Southeast).",
         "shelter": "For its climate: a tipi on the Plains and in the north, a domed wigwam in the eastern woods, a wickiup of brush in the desert.",
         "courtyard_house": "A pueblo's room block round its plaza, drawn as the courtyard block under a flat roof.",
         "stepped": "A platform mound in tiers (Cahokia's Monks Mound, the Hohokam platform mounds), its temple not yet drawn."
       },
       "meshes": {
-        "house": {"cold": "house", "temperate": "thatched_house", "warm": "house"},
+        "house": {"cold": "pit_house", "temperate": "thatched_house", "warm": "thatched_house"},
         "shelter": {"cold": "hide_tent", "temperate": "brush_hut", "warm": "brush_hut"}
       },
       "streets": "Houses round a plaza and its mound (the Mississippians), longhouses inside a palisade (the Iroquois), plank houses in a row along the beach (the Northwest Coast), room blocks stepped round a plaza (the Pueblos).",

@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "licence": "CC BY-NC 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+  "source": "D-PLACE dplace-dataset-binford v3.3 (commit 62827a777dd87af4ee13b67447384ccf3ae73eef), classified with Beck et al. (2023) 1901-1930 Koppen-Geiger 0.1-degree map",
+  "citations": [
+    "Kirby, K. R., Gray, R. D., Greenhill, S. J., Jordan, F. M., Gomes-Ng, S., Bibiko, H.-J., Blasi, D. E., Botero, C. A., Bowern, C., Ember, C. R., Leehr, D., Low, B. S., McCarter, J., Divale, W., & Gavin, M. C. (2016). D-PLACE: A global database of cultural, linguistic and environmental diversity. PLOS ONE 11(7): e0158391. https://doi.org/10.1371/journal.pone.0158391",
+    "Binford, L. R. (2001). Constructing Frames of Reference: An Analytical Method for Archaeological Theory Building Using Hunter-Gatherer and Environmental Data Sets. University of California Press. (D-PLACE dplace-dataset-binford v3.3)",
+    "Murdock, G. P., Textor, R., Barry, H. III, White, D. R., Gray, J. P., & Divale, W. T. (1999). Ethnographic Atlas. World Cultures 10:24-136. (D-PLACE dplace-dataset-ea v3.3)",
+    "Beck, H. E., McVicar, T. R., Vergopolan, N., Berg, A., Lutsko, N. J., Dufour, A., Zeng, Z., Jiang, X., van Dijk, A. I. J. M., & Miralles, D. G. (2023). High-resolution (1 km) Koppen-Geiger maps for 1901-2099 based on constrained CMIP6 projections. Scientific Data 10, 724."
+  ],
+  "caveats": [
+    "Binford's dataset records mostly 19th- and 20th-century societies, many displaced onto marginal land; values are a guide for earlier foragers, not a direct prehistoric record.",
+    "Geographic coverage is heavily weighted toward North America and Australia, with sparse coverage in Europe, China, and the Near East; biome medians generalize better globally than nearest-neighbour interpolation.",
+    "Uses mobile bands (B009 == Mobile) so sedentary plank-village and acorn-village complexes do not inflate pre-farming mobile camp densities.",
+    "D-PLACE binford/variables.csv mislabels B022 and B024 descriptions as mean household size; their numeric values represent households per small camp (GRP1/HH) and aggregated camp (GRP2/HH).",
+    "Separate CC BY-NC 4.0 file (non-commercial use only)."
+  ],
+  "default": {
+    "n_mobile": 236,
+    "density_per_km2": 0.0491,
+    "camp_people": 24.5,
+    "shelters_min": 3,
+    "shelters_max": 7,
+    "note": "Global mobile hunter-gatherer median."
+  },
+  "biomes": {
+    "TropicalRainforest": {
+      "n_mobile": 20,
+      "density_per_km2": 0.2549,
+      "camp_people": 22.8,
+      "shelters_min": 4,
+      "shelters_max": 7,
+      "n_all": 24
+    },
+    "MonsoonSavanna": {
+      "n_mobile": 29,
+      "density_per_km2": 0.2,
+      "camp_people": 24.0,
+      "shelters_min": 3,
+      "shelters_max": 8,
+      "n_all": 34
+    },
+    "HotDesert": {
+      "n_mobile": 24,
+      "density_per_km2": 0.0155,
+      "camp_people": 16.8,
+      "shelters_min": 2,
+      "shelters_max": 6,
+      "n_all": 27
+    },
+    "ColdDesert": {
+      "n_mobile": 33,
+      "density_per_km2": 0.0212,
+      "camp_people": 16.8,
+      "shelters_min": 3,
+      "shelters_max": 6,
+      "note": "Pooled Koppen arid desert (BWh + BWk) mobile bands; unpooled BWk (n=9) skews toward Great Basin marsh oases.",
+      "n_all": 9
+    },
+    "Steppe": {
+      "n_mobile": 44,
+      "density_per_km2": 0.0439,
+      "camp_people": 23.3,
+      "shelters_min": 3,
+      "shelters_max": 9,
+      "n_all": 50
+    },
+    "Mediterranean": {
+      "n_mobile": 8,
+      "density_per_km2": 0.2114,
+      "camp_people": 25.3,
+      "shelters_min": 2,
+      "shelters_max": 7,
+      "n_all": 48
+    },
+    "TemperateBroadleaf": {
+      "n_mobile": 46,
+      "density_per_km2": 0.0466,
+      "camp_people": 27.7,
+      "shelters_min": 3,
+      "shelters_max": 7,
+      "n_all": 57
+    },
+    "TemperateRainforest": {
+      "n_mobile": 7,
+      "density_per_km2": 0.1335,
+      "camp_people": 17.9,
+      "shelters_min": 1,
+      "shelters_max": 5,
+      "n_all": 13
+    },
+    "Boreal": {
+      "n_mobile": 34,
+      "density_per_km2": 0.0098,
+      "camp_people": 28.1,
+      "shelters_min": 3,
+      "shelters_max": 7,
+      "n_all": 54
+    },
+    "Tundra": {
+      "n_mobile": 15,
+      "density_per_km2": 0.0093,
+      "camp_people": 24.0,
+      "shelters_min": 2,
+      "shelters_max": 5,
+      "n_all": 23
+    },
+    "IceCap": {
+      "n_mobile": 15,
+      "density_per_km2": 0.0093,
+      "camp_people": 24.0,
+      "shelters_min": 2,
+      "shelters_max": 5,
+      "note": "Inherits Tundra mobile bands (n_mobile=0 in Binford for IceCap).",
+      "n_all": 0
+    },
+    "Alpine": {
+      "n_mobile": 15,
+      "density_per_km2": 0.0093,
+      "camp_people": 24.0,
+      "shelters_min": 2,
+      "shelters_max": 5,
+      "note": "Inherits Tundra mobile bands (n_mobile=0 in Binford for Alpine).",
+      "n_all": 0
+    }
+  }
+}

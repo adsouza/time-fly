@@ -223,6 +223,15 @@ pub fn density_per_km2(lu: &LandUseSample, farming: bool) -> f32 {
     }
 }
 
+/// [`density_per_km2`] with biome-specific mobile forager densities from D-PLACE Binford v3.3
+/// (`culture/forager_camps.json`) when land use gives no density and nobody farms.
+pub fn density_for(lu: &LandUseSample, farming: bool, biome: Option<BiomeClass>) -> f32 {
+    match (lu.density_per_km2, farming, biome) {
+        (None, false, Some(b)) => super::foragers::profile(Some(b)).density_per_km2,
+        _ => density_per_km2(lu, farming),
+    }
+}
+
 /// A lattice site's tier from its density (D7's table): only camps before farming unless HYDE
 /// reports built-up ground (`lu.built > 0`, e.g. modern Arctic or coastal towns); a hamlet
 /// needs built-up ground, cropland or pasture, which farming land is taken to have where HYDE says
@@ -251,7 +260,16 @@ pub fn lattice_tier(lu: &LandUseSample, density: f32, farming: bool, water_near:
 /// The chance a lattice cell of `area_km2` keeps a site of `tier` where `density_per_km2` people
 /// live (at most [`MAX_SITE_P`]).
 fn tier_chance(density_per_km2: f32, area_km2: f64, tier: Tier) -> f64 {
-    (f64::from(density_per_km2) * area_km2 / f64::from(people(tier))).min(MAX_SITE_P)
+    tier_chance_for(density_per_km2, area_km2, tier, None)
+}
+
+fn tier_chance_for(
+    density_per_km2: f32,
+    area_km2: f64,
+    tier: Tier,
+    biome: Option<BiomeClass>,
+) -> f64 {
+    (f64::from(density_per_km2) * area_km2 / f64::from(people_for(tier, biome))).min(MAX_SITE_P)
 }
 
 /// The chance a farming cell of `area_km2` keeps an outlying hamlet: where the village score
@@ -288,6 +306,13 @@ fn people(tier: Tier) -> f32 {
     }
 }
 
+fn people_for(tier: Tier, biome: Option<BiomeClass>) -> f32 {
+    match (tier, biome) {
+        (Tier::Camp, Some(b)) => super::foragers::profile(Some(b)).camp_people,
+        _ => people(tier),
+    }
+}
+
 /// The building count range of a lattice tier (D7's table).
 pub fn building_range(tier: Tier) -> (u32, u32) {
     match tier {
@@ -296,6 +321,18 @@ pub fn building_range(tier: Tier) -> (u32, u32) {
         Tier::Village => (20, 80),
         Tier::MarketTown => (80, 300),
         Tier::Town => (300, 1_500),
+    }
+}
+
+/// [`building_range`] with biome-specific mobile forager shelter counts from D-PLACE Binford v3.3
+/// (`culture/forager_camps.json`) for [`Tier::Camp`].
+pub fn building_range_for(tier: Tier, biome: Option<BiomeClass>) -> (u32, u32) {
+    match (tier, biome) {
+        (Tier::Camp, Some(b)) => {
+            let p = super::foragers::profile(Some(b));
+            (p.shelters_min, p.shelters_max)
+        }
+        _ => building_range(tier),
     }
 }
 
@@ -320,6 +357,25 @@ pub struct CellDecision {
     /// Turned away for a documented site's clearance.
     pub near_documented: bool,
     pub site: Option<Site>,
+}
+
+/// Reads the biome for forager camp scaling only when a cell can plausibly become a camp
+/// (non-farming, or HYDE density below [`HAMLET_DENSITY`]), keeping farming sites independent of
+/// the grid's biome bytes.
+fn forager_biome(
+    inputs: &SiteInputs,
+    lu: &LandUseSample,
+    farms: bool,
+    age: YearsBp,
+    x: f64,
+    z: f64,
+    seed: u32,
+) -> Option<BiomeClass> {
+    if !farms || lu.density_per_km2.is_none_or(|d| d < HAMLET_DENSITY) {
+        biome_at(inputs.grid, age, x, z, seed)
+    } else {
+        None
+    }
 }
 
 /// Decides one lattice cell. `placed` lists the documented sites near enough to matter, as
@@ -367,11 +423,14 @@ pub fn decide_cell(
     }
     let age = inputs.age();
     let farms = farming(&lu, age, inputs.first_farming);
-    let density = density_per_km2(&lu, farms);
+    let biome = forager_biome(inputs, &lu, farms, age, x, z, cell.seed);
+    let density = density_for(&lu, farms, biome);
     let area_km2 = cell.area_m2(SITE_CELL_M) / 1e6;
-    let chance = |tier: Tier| tier_chance(density, area_km2, tier);
+    let chance = |tier: Tier| tier_chance_for(density, area_km2, tier, biome);
     let rural = rural_chance(&lu, farms, area_km2);
-    let upper = keep_bound(&lu, farms, area_km2);
+    let upper = chance(lattice_tier(&lu, density, farms, true))
+        .max(chance(lattice_tier(&lu, density, farms, false)))
+        .max(rural);
     if d.keep >= upper {
         d.p = upper;
         return d;
@@ -441,7 +500,7 @@ pub fn decide_cell(
     {
         return d;
     }
-    let (lo, hi) = building_range(tier);
+    let (lo, hi) = building_range_for(tier, biome);
     let buildings = lo
         + ((f64::from(hi - lo + 1) * seed_unit(cell.seed, STREAM_BUILDINGS)) as u32).min(hi - lo);
     d.site = Some(Site {
