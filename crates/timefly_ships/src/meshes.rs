@@ -232,12 +232,94 @@ fn bowl(hull: &Hull, form: &HullForm) -> Shell {
 #[derive(Default)]
 pub struct Sail {
     pub cloth: Builder,
+    /// Per-position `[belly_give, leech_flutter]` weights matching `cloth.positions()`.
+    pub cloth_uv: Vec<[f32; 2]>,
+    /// Per-position `[span_m, travel_phase]` matching `cloth.positions()`.
+    pub cloth_span: Vec<[f32; 2]>,
     pub yards: Builder,
+}
+
+/// Emits a `(cols + 1) × (rows + 1)` grid of sail cloth vertices with per-vertex animation
+/// weights `(belly_give, leech_flutter)` and travel phase.
+fn add_quad_sail(
+    sail: &mut Sail,
+    cols: usize,
+    rows: usize,
+    span_m: f32,
+    eval: impl Fn(f32, f32) -> (Vec3, f32, f32, f32),
+) {
+    let mut pts = Vec::with_capacity((cols + 1) * (rows + 1));
+    for r in 0..=rows {
+        let t = r as f32 / rows as f32;
+        for c in 0..=cols {
+            let s = c as f32 / cols as f32;
+            let (p, belly, leech, phase) = eval(s, t);
+            pts.push(p);
+            sail.cloth_uv.push([belly, leech]);
+            sail.cloth_span.push([span_m, phase]);
+        }
+    }
+    let stride = cols + 1;
+    let mut tris = Vec::with_capacity(cols * rows * 2);
+    for r in 0..rows {
+        for c in 0..cols {
+            let i = r * stride + c;
+            tris.push([i, i + 1, i + stride + 1]);
+            tris.push([i, i + stride + 1, i + stride]);
+        }
+    }
+    sail.cloth.add(&pts, &tris);
+}
+
+/// Emits a subdivided triangular sail with tack `a`, head/peak `b`, and clew `c`. Edges stay pinned
+/// (`belly_give = 0` on all three edges) while `leech_flutter` peaks along the free leech `bc`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "explicit triangular sail geometry"
+)]
+fn add_tri_sail(
+    sail: &mut Sail,
+    steps: usize,
+    span_m: f32,
+    a: Vec3,
+    b: Vec3,
+    c: Vec3,
+    belly_dir: Vec3,
+    camber_m: f32,
+) {
+    let mut pts = Vec::new();
+    let mut row_start = Vec::with_capacity(steps + 1);
+    for r in 0..=steps {
+        row_start.push(pts.len());
+        let cols = steps - r;
+        let u = r as f32 / steps as f32;
+        for k in 0..=cols {
+            let v = k as f32 / steps as f32;
+            let w = (1.0 - u - v).max(0.0);
+            let belly = (27.0 * u * v * w).clamp(0.0, 1.0);
+            let leech = (4.0 * u * v).clamp(0.0, 1.0) * (1.0 - w);
+            pts.push(a * w + b * u + c * v + belly_dir * (camber_m * belly));
+            sail.cloth_uv.push([belly, leech]);
+            sail.cloth_span.push([span_m, v]);
+        }
+    }
+    let mut tris = Vec::with_capacity(steps * steps);
+    for r in 0..steps {
+        let lo = row_start[r];
+        let hi = row_start[r + 1];
+        let cols = steps - r;
+        for k in 0..cols {
+            tris.push([lo + k, lo + k + 1, hi + k]);
+            if k + 1 < cols {
+                tris.push([lo + k + 1, hi + k + 1, hi + k]);
+            }
+        }
+    }
+    sail.cloth.add(&pts, &tris);
 }
 
 /// Adds the sail of `rig`.
 pub fn sail(sail: &mut Sail, rig: &Rig) {
-    let Sail { cloth, yards } = sail;
     use std::f32::consts::PI;
     match *rig {
         Rig::None => {}
@@ -247,12 +329,20 @@ pub fn sail(sail: &mut Sail, rig: &Rig) {
             foot_m,
         } => {
             let w = width_m / 2.0;
-            cloth.sheet(4, 6, |s, t| {
-                let belly = 0.08 * width_m * (PI * s).sin() * (PI * t).sin();
-                Vec3::new(0.15 + belly, foot_m + height_m * t, -w + width_m * s)
+            add_quad_sail(sail, 5, 6, width_m, |s, t| {
+                let ss = (PI * s).sin().max(0.0);
+                let st = (PI * t).sin().max(0.0);
+                let belly = ss * st;
+                let leech = (st * (1.0 - ss) + 0.55 * (1.0 - t) * (1.0 - t) * ss).clamp(0.0, 1.0);
+                let p = Vec3::new(
+                    0.15 + 0.08 * width_m * belly,
+                    foot_m + height_m * t,
+                    -w + width_m * s,
+                );
+                (p, belly, leech, 1.0 - t)
             });
             let top = foot_m + height_m + 0.08;
-            yards.cuboid(
+            sail.yards.cuboid(
                 Vec3::new(0.15, top, 0.0),
                 Vec3::new(0.16, 0.16, width_m + 0.4),
                 Quat::IDENTITY,
@@ -287,38 +377,50 @@ pub fn sail(sail: &mut Sail, rig: &Rig) {
             battens,
         } => {
             // Fore-and-aft along the hull, its luff a little ahead of the mast, its head peaked
-            // up aft; flat between the battens.
+            // up aft; two rows per batten panel keep every batten pinned rigidly.
+            let n = battens.max(1) as usize;
             let fore = 0.25 * width_m;
             let corner = |s: f32, t: f32| {
                 let x = fore - width_m * s;
                 let peak = 0.25 * height_m * s * t;
                 Vec3::new(x, foot_m + height_m * t + peak, 0.1)
             };
-            cloth.sheet(battens.max(1) as usize, 2, corner);
-            for k in 0..=battens.max(1) {
-                let t = k as f32 / battens.max(1) as f32;
-                yards.prism(corner(0.0, t), corner(1.0, t), 0.06);
+            add_quad_sail(sail, 4, n * 2, width_m, |s, t| {
+                let panel_mid = (PI * t * n as f32).sin().abs();
+                let belly = 0.65 * (PI * s).sin().max(0.0) * panel_mid;
+                let leech = 0.55 * s * s * panel_mid;
+                (corner(s, t), belly, leech, s)
+            });
+            for k in 0..=n {
+                let t = k as f32 / n as f32;
+                sail.yards.prism(corner(0.0, t), corner(1.0, t), 0.06);
             }
         }
         Rig::Sloop { height_m: h } => {
             // Sheet the boom out and give each sail a shallow belly.
             let tack = Vec3::new(0., 0.11, 0.) * h;
             let clew = Vec3::new(-0.32, 0.11, 0.085) * h;
-            yards.prism(tack, clew, 0.004 * h);
-            for (foot, head, corner) in [
-                (tack, Vec3::Y * (0.98 * h), clew),
-                (
-                    Vec3::new(0.3, 0.035, 0.) * h,
-                    Vec3::new(0.01, 0.83, 0.) * h,
-                    Vec3::new(0.035, 0.09, 0.05) * h,
-                ),
-            ] {
-                let belly = (foot + head + corner) / 3. + Vec3::Z * (0.025 * h);
-                cloth.add(
-                    &[foot, head, corner, belly],
-                    &[[0, 1, 3], [1, 2, 3], [2, 0, 3]],
-                );
-            }
+            sail.yards.prism(tack, clew, 0.004 * h);
+            add_tri_sail(
+                sail,
+                5,
+                0.35 * h,
+                tack,
+                Vec3::Y * (0.98 * h),
+                clew,
+                Vec3::Z,
+                0.025 * h,
+            );
+            add_tri_sail(
+                sail,
+                4,
+                0.30 * h,
+                Vec3::new(0.3, 0.035, 0.) * h,
+                Vec3::new(0.01, 0.83, 0.) * h,
+                Vec3::new(0.035, 0.09, 0.05) * h,
+                Vec3::Z,
+                0.02 * h,
+            );
         }
         Rig::Gaff {
             height_m: h,
@@ -331,21 +433,30 @@ pub fn sail(sail: &mut Sail, rig: &Rig) {
             let clew = Vec3::new(-boom_m, 0.12 * h, 0.22 * boom_m);
             let throat = Vec3::new(0., 0.7 * h, 0.);
             let peak = Vec3::new(-0.85 * boom_m, 0.97 * h, 0.3 * boom_m);
-            yards.prism(tack, clew, 0.005 * h);
-            yards.prism(throat, peak, 0.004 * h);
-            let belly = (tack + clew + throat + peak) / 4. + Vec3::Z * (0.03 * h);
-            cloth.add(
-                &[tack, throat, peak, clew, belly],
-                &[[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]],
-            );
+            sail.yards.prism(tack, clew, 0.005 * h);
+            sail.yards.prism(throat, peak, 0.004 * h);
+            add_quad_sail(sail, 5, 5, boom_m, |s, t| {
+                let bot = tack.lerp(clew, s);
+                let top = throat.lerp(peak, s);
+                let belly = (PI * s).sin().max(0.0) * (PI * t).sin().max(0.0);
+                let leech = s * s * (PI * t).sin().max(0.0);
+                (
+                    bot.lerp(top, t) + Vec3::Z * (0.03 * h * belly),
+                    belly,
+                    leech,
+                    s,
+                )
+            });
             if jib_m > 0. {
-                let foot = Vec3::new(jib_m, 0.04 * h, 0.);
-                let head = Vec3::new(0.02 * h, 0.78 * h, 0.);
-                let corner = Vec3::new(0.15 * jib_m, 0.1 * h, 0.12 * jib_m);
-                let belly = (foot + head + corner) / 3. + Vec3::Z * (0.02 * h);
-                cloth.add(
-                    &[foot, head, corner, belly],
-                    &[[0, 1, 3], [1, 2, 3], [2, 0, 3]],
+                add_tri_sail(
+                    sail,
+                    4,
+                    jib_m,
+                    Vec3::new(jib_m, 0.04 * h, 0.),
+                    Vec3::new(0.02 * h, 0.78 * h, 0.),
+                    Vec3::new(0.15 * jib_m, 0.1 * h, 0.12 * jib_m),
+                    Vec3::Z,
+                    0.02 * h,
                 );
             }
         }
@@ -358,8 +469,8 @@ pub fn sail(sail: &mut Sail, rig: &Rig) {
             let tack = Vec3::new(0.45 * yard_m, foot_m, 0.1);
             let peak = Vec3::new(-0.55 * yard_m, foot_m + peak_m, 0.1);
             let clew = Vec3::new(-0.35 * yard_m, foot_m, 0.1);
-            cloth.add(&[tack, peak, clew], &[[0, 1, 2]]);
-            yards.prism(tack - (peak - tack) * 0.05, peak, 0.08);
+            add_tri_sail(sail, 6, yard_m, tack, peak, clew, Vec3::Z, 0.035 * yard_m);
+            sail.yards.prism(tack - (peak - tack) * 0.05, peak, 0.08);
         }
     }
 }

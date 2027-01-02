@@ -174,6 +174,10 @@ impl Builder {
         &self.positions
     }
 
+    pub fn triangles(&self) -> &[[usize; 3]] {
+        &self.triangles
+    }
+
     pub fn mesh(&self) -> Mesh {
         flat_mesh(&self.positions, &self.triangles)
     }

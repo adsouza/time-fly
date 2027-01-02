@@ -847,3 +847,14 @@ fn an_awash_boat_floats_at_the_surface_drawn_above_and_below() {
     let under = off_level(&mut app);
     assert!(under < 0.06, "{under}");
 }
+
+#[test]
+fn the_sail_shader_reads_the_look_it_is_given() {
+    let wesl = include_str!("../../assets/shaders/sail.wesl");
+    for field in ["cloth", "wind"] {
+        let field = format!("{field}: vec4<f32>,");
+        assert!(wesl.contains(&field), "sail.wesl lacks `{field}`");
+    }
+    assert!(wesl.contains("@binding(100) var<uniform> look: SailLook;"));
+    assert!(wesl.contains("globals.time"), "the sail stands still");
+}
