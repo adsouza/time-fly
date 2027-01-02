@@ -46358,18 +46358,38 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "gap-jersey-city-bayonne": {
+      "first_pack": 5774,
+      "packs": 2,
+      "buildings": 26115,
+      "heights": {
+        "reported": 17639,
+        "floors": 49,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8691,
+        "default": 4,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 227,
+        "conflicts": 76,
+        "fitted": 67,
+        "wings": 336
+      }
     }
   },
-  "buildings": 68708620,
-  "records": 69847450,
-  "bytes": 606577830,
+  "buildings": 68734735,
+  "records": 69873835,
+  "bytes": 606796427,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 391536,
-    "conflicts": 136725,
-    "fitted": 103969,
-    "wings": 484774
+    "large": 391763,
+    "conflicts": 136801,
+    "fitted": 104036,
+    "wings": 485110
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

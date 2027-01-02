@@ -92,6 +92,7 @@ MODEL_FILES = (
     *(name for name in HERITAGE if LATER_TOWNS_AFTER < name <= SECOND_DOWNTOWNS_AFTER),
     "metro-downtowns-2.json",
     *(name for name in HERITAGE if name > SECOND_DOWNTOWNS_AFTER),
+    "jersey-city.json",
 )
 
 

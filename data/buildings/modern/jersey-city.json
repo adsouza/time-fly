@@ -1,0 +1,14 @@
+[
+  {
+    "id": "jersey-city-bayonne",
+    "name": "Jersey City and Bayonne",
+    "center": [40.71, -74.085],
+    "half_width_m": 7000,
+    "sites": [
+      ["Journal Square", 40.7321, -74.0631],
+      ["West Side", 40.72, -74.08],
+      ["Greenville", 40.703, -74.083],
+      ["Bayonne", 40.6687, -74.1143]
+    ]
+  }
+]

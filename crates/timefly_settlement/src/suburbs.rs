@@ -160,10 +160,6 @@ impl Plan {
     }
 }
 
-/// How far (m) the present-day survey's buildings may stand from open ground inside its windows,
-/// a park or a lake.
-const SURVEY_GAP_M: f64 = 1_000.0;
-
 #[derive(Clone)]
 struct Lots {
     district: District,
@@ -179,16 +175,10 @@ struct Lots {
 
 impl Lots {
     fn modern_covered(&self, p: DVec2) -> bool {
-        self.near_modern(p, 0.0)
-    }
-
-    /// Whether `p` lies within `reach_m` of a loaded box of the present-day building survey,
-    /// along each axis.
-    fn near_modern(&self, p: DVec2, reach_m: f64) -> bool {
         let q = self.region_origin + self.region_rot.rotate(p);
         self.modern_coverage
             .iter()
-            .any(|&[lo, hi]| q.cmpge(lo - reach_m).all() && q.cmple(hi + reach_m).all())
+            .any(|&[lo, hi]| q.cmpge(lo).all() && q.cmple(hi).all())
     }
 
     fn inside(&self, p: DVec2) -> bool {
@@ -400,6 +390,7 @@ impl Lots {
 #[derive(Clone)]
 pub struct Infill {
     pub site: Site,
+    basis: FrameBasis,
     lots: Lots,
     tile: DVec2,
     metres: f64,
@@ -446,6 +437,7 @@ impl Infill {
             .collect();
         Self {
             site,
+            basis: *basis,
             tile: tile_position(lat, lon),
             metres: 40_030_174. / 16384. * lat.to_radians().cos(),
             survey_stands: present,
@@ -489,9 +481,18 @@ impl Infill {
     /// Whether district-local `p` lies in a tile the modern survey's buildings stand in. The
     /// survey of an old city's middle is of its streets alone.
     fn surveyed(&self, p: DVec2) -> bool {
-        self.survey_stands
-            && surveyed(self.tile + p / self.metres)
-            && self.lots.near_modern(p, SURVEY_GAP_M)
+        if !self.survey_stands || !surveyed(self.tile + p / self.metres) {
+            return false;
+        }
+        if self.lots.modern_covered(p) {
+            return true;
+        }
+        if self.lots.modern_coverage.is_empty() {
+            return false;
+        }
+        let q = self.lots.region_origin + self.lots.region_rot.rotate(p);
+        let (lat, lon) = geo_to_latlon(render_to_geo(self.basis.local_to_dir(q.x, q.y)));
+        timefly_core::settlement::city::survey::in_building_window(lat, lon)
     }
 
     /// Whether district-local `p` lies in a tile whose streets are today's mapped ones.
@@ -1402,5 +1403,104 @@ mod tests {
                 .all(|b| b.footprint.centre[0] > 0.),
             "covered west side must not receive duplicate detached infill"
         );
+    }
+
+    #[test]
+    fn unsurveyed_gap_between_building_windows_is_not_treated_as_surveyed() {
+        let gap_centre = geo_to_render(latlon_to_geo(40.660, -74.172));
+        let d = District {
+            mask: (1 << 25) - 1,
+            core: 200,
+            cell_m: 100.,
+            turn: 0.,
+            per_ha: 100.,
+            main: Surface::Garden,
+            lanes: Surface::Garden,
+            temple: None,
+            bazaars: 0,
+            port: false,
+            carthage: false,
+            atlas: None,
+            play: None,
+            hospital: None,
+            school: None,
+            worship: None,
+            station: None,
+            water_tower: false,
+            homesteads: false,
+            compact: false,
+            town: None,
+        };
+        let site = Site {
+            origin: SiteOrigin::Fabric(d),
+            tier: Tier::Town,
+            kit: KitId(0),
+            centre: gap_centre,
+            seed: 7,
+            buildings: 300,
+            city: false,
+            farming: false,
+            platform_top_m: None,
+            setting: Setting::OPEN,
+            style: Style::Metro,
+            room_m: None,
+        };
+        let basis = RegionFrame {
+            center: site.centre,
+        }
+        .basis();
+        let survey = Survey::default();
+        let carry = SiteCarry::new(&basis, &site).unwrap();
+        let to_local = |lat: f64, lon: f64| {
+            DVec2::from(
+                basis
+                    .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                    .unwrap(),
+            )
+        };
+        // Approximate the Newark (north of 40.692) and Jersey City/Bayonne (east of -74.168) frames.
+        let north_lo = to_local(40.692, -74.209);
+        let north_hi = to_local(40.781, -74.091);
+        let east_lo = to_local(40.647, -74.168);
+        let east_hi = to_local(40.773, -74.002);
+        let infill = Infill::new(d, site, &basis, &carry, &survey, true, YearCe(2026.))
+            .with_modern_coverage(
+                &[
+                    [north_lo.min(north_hi), north_lo.max(north_hi)],
+                    [east_lo.min(east_hi), east_lo.max(east_hi)],
+                ],
+                DVec2::ZERO,
+                0.,
+            );
+        // ~330 m west of the Jersey City/Bayonne building window (covered by streets, not buildings).
+        assert!(!infill.surveyed(DVec2::ZERO));
+        // Inside the adjacent Jersey City/Bayonne building window.
+        assert!(infill.surveyed(to_local(40.660, -74.160)));
+        // Open park ground inside a building window (Central Park) remains suppressed.
+        let park_centre = geo_to_render(latlon_to_geo(40.771, -73.974));
+        let park_site = Site {
+            centre: park_centre,
+            ..site
+        };
+        let park_basis = RegionFrame {
+            center: park_centre,
+        }
+        .basis();
+        let park_carry = SiteCarry::new(&park_basis, &park_site).unwrap();
+        let park_infill = Infill::new(
+            d,
+            park_site,
+            &park_basis,
+            &park_carry,
+            &survey,
+            true,
+            YearCe(2026.),
+        )
+        .with_modern_coverage(
+            &[[DVec2::new(5000., 5000.), DVec2::new(6000., 6000.)]],
+            DVec2::ZERO,
+            0.,
+        );
+        assert!(park_infill.surveyed(DVec2::ZERO));
     }
 }
