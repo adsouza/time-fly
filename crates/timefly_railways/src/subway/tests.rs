@@ -657,3 +657,46 @@ fn platform_waiters_sit_on_benches_across_cities_and_eras() {
     }
     assert!(side_checked >= 10, "side_checked={side_checked}");
 }
+
+#[test]
+fn floor_mesh_has_slab_uvs_and_stairs_clear_beams_and_turnstiles() {
+    let &(station, ref plan) = PLANS
+        .iter()
+        .find(|(s, _)| s.stop == "635")
+        .expect("14 St-Union Sq");
+    let built = interior(plan, station, NOW);
+    let Some(bevy_mesh::VertexAttributeValues::Float32x2(uvs)) =
+        built.floor.attribute(bevy_mesh::Mesh::ATTRIBUTE_UV_0)
+    else {
+        panic!("floor mesh missing UV_0");
+    };
+    assert!(!uvs.is_empty());
+    assert!(uvs.iter().any(|uv| uv[0] != 0.0 || uv[1] != 0.0));
+
+    // Verify beam clipping removes any span crossing a stairwell.
+    for hall in &plan.halls {
+        let y = hall.floor + hall.height - 0.12;
+        let [left, right] = &hall.walls;
+        for ((p, _), (q, _)) in spaced(left, 4.57).zip(spaced(right, 4.57)) {
+            for [a, b] in interior::clip_beam_against_stairs(p, q, y, &plan.runs) {
+                for run in &plan.runs {
+                    if run.foot() < y + 0.5 && run.top.y > y - 0.5 {
+                        let quad = run.plan(0.0, run.length, run.half);
+                        assert!(inside(a, b, &quad).is_none(), "beam clips stair in 635");
+                    }
+                }
+            }
+        }
+    }
+
+    // Verify turnstiles keep clear of street stair feet.
+    for (p, _) in plan.turnstiles() {
+        for run in plan.runs.iter().filter(|r| r.street.is_some()) {
+            let foot = run.at(run.length, 0.0, 0.0).xz();
+            let d = p - foot;
+            if run.along.perp_dot(d).abs() < run.half + 0.5 && run.along.dot(d) > 0.0 {
+                assert!(run.along.dot(d) >= 1.35, "turnstile too close: {d:?}");
+            }
+        }
+    }
+}

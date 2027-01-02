@@ -301,3 +301,59 @@ fn a_quiet_place_is_asked_a_few_times_a_second_and_a_new_one_at_once() {
     captions.showing = Some(("Mantenos".into(), 0.0));
     assert!(captions.looks(here(1), 0.1));
 }
+
+#[test]
+fn metro_hides_surface_landmarks_and_chronology_but_keeps_city_names() {
+    use crate::application::flight::FlyState;
+    use crate::application::view::Underground;
+    use crate::globe::political::FlightCaption;
+    use bevy::math::DVec3;
+    use timefly_core::flight::underground::{Cavity, Room};
+
+    let room = Room {
+        ends: [DVec3::new(-10.0, -12.0, 0.0), DVec3::new(10.0, -12.0, 0.0)],
+        half_width_m: 5.0,
+        height_m: 4.0,
+    };
+    let names = |app: &App| app.world().resource::<PlaceNames>().0.clone();
+    let mut app = app();
+    let giza = (29.9792, 31.1342);
+    app.insert_resource(place_in_region(giza, 0.0));
+    app.insert_resource(FlightCaption {
+        place: Some("Giza".into()),
+        jurisdictions: "Egypt".into(),
+        history: Vec::new(),
+    });
+    app.insert_resource(FlyState {
+        pos_m: DVec3::new(0.0, -10.0, 0.0),
+        ..default()
+    });
+    frames(&mut app, 2.0);
+    assert!(names(&app).iter().any(|n| n == "Great Pyramid of Khufu"));
+
+    // Inside a metro station: surface landmark is hidden, city/jurisdiction stays.
+    app.insert_resource(Underground {
+        stations: Cavity(vec![room]),
+        ..default()
+    });
+    frames(&mut app, 1.0);
+    assert!(!names(&app).iter().any(|n| n == "Great Pyramid of Khufu"));
+    assert_eq!(names(&app), ["Giza", "Egypt"]);
+
+    // Inside a dark subway tunnel: same.
+    app.insert_resource(Underground {
+        dark: true,
+        ..default()
+    });
+    frames(&mut app, 1.0);
+    assert!(!names(&app).iter().any(|n| n == "Great Pyramid of Khufu"));
+    assert_eq!(names(&app), ["Giza", "Egypt"]);
+
+    // Inside a landmark's mine: landmark name still shows.
+    app.insert_resource(Underground {
+        mines: Cavity(vec![room]),
+        ..default()
+    });
+    frames(&mut app, 1.0);
+    assert!(names(&app).iter().any(|n| n == "Great Pyramid of Khufu"));
+}

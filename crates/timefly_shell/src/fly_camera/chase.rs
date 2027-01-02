@@ -3,10 +3,11 @@
 use super::swim::{SWIM_CHASE_M, keep_eye_in_water, water_chase_pose};
 use super::*;
 use crate::application::dive::Waters;
-use crate::application::view::{Canals, IceFloes, REGION_NEAR_M};
+use crate::application::view::{Canals, IceFloes, LandmarkRooms, REGION_NEAR_M};
 use timefly_core::flight::chase::{CHASE_SINK_OVER_DEG, region_chase_elevation_deg_at};
 use timefly_core::flight::dive::SWIM_MPS;
 use timefly_core::flight::obstacles::sweep_share;
+use timefly_core::flight::underground::Room as UndergroundRoom;
 
 /// The chase camera's smoothing time constant (s).
 pub const CHASE_SMOOTHING_S: f64 = 0.2;
@@ -18,6 +19,11 @@ pub const INDOOR_FAR_M: f64 = 2.5;
 /// Looking up indoors, the eye comes no nearer the fly than this (m) to stay off the floor; with
 /// less room than that beneath it, the eye rises instead and the fly leaves the view.
 pub const INDOOR_NEAREST_M: f64 = 0.5;
+/// The chase camera's distance (m) behind the fly when inside a small indoor space (a home, a
+/// subway car, a narrow tunnel/corridor, or a small landmark room).
+pub const SMALL_SPACE_CHASE_M: f64 = 0.5;
+const SMALL_SPACE_WIDTH_M: f64 = 6.0;
+const SMALL_SPACE_HEIGHT_M: f64 = 5.0;
 
 /// Halvings of the search for the lowest eye that clears the ground behind the fly.
 const CLEAR_HALVINGS: usize = 12;
@@ -168,6 +174,65 @@ pub fn region_chase_pose(fly: &FlyState, ground_m: impl Fn(f64, f64) -> f64) -> 
     region_chase_pose_among(fly, ground_m, &[])
 }
 
+fn room_is_small(r: &UndergroundRoom) -> bool {
+    let length_m = r.ends[0].xz().distance(r.ends[1].xz());
+    let narrow_m = (2.0 * r.half_width_m).min(length_m);
+    narrow_m <= SMALL_SPACE_WIDTH_M && r.height_m <= SMALL_SPACE_HEIGHT_M
+}
+
+fn obstacle_room_is_small(o: &Obstacle) -> bool {
+    match *o {
+        Obstacle::OrientedBox { half_m, .. } | Obstacle::MovingBox { half_m, .. } => {
+            let narrow_m = 2.0 * f64::from(half_m.x.min(half_m.z));
+            let height_m = 2.0 * f64::from(half_m.y);
+            narrow_m <= SMALL_SPACE_WIDTH_M && height_m <= SMALL_SPACE_HEIGHT_M
+        }
+        Obstacle::Sphere { radius_m, .. } => 2.0 * f64::from(radius_m) <= SMALL_SPACE_HEIGHT_M,
+        Obstacle::Capsule {
+            height_m, radius_m, ..
+        } => {
+            2.0 * f64::from(radius_m) <= SMALL_SPACE_WIDTH_M
+                && f64::from(height_m) <= SMALL_SPACE_HEIGHT_M
+        }
+        Obstacle::Shell { .. }
+        | Obstacle::Slab { .. }
+        | Obstacle::Plate { .. }
+        | Obstacle::Rock(_) => false,
+    }
+}
+
+/// Returns `Some(SMALL_SPACE_CHASE_M)` when `fly` is inside a home, a subway car, a narrow
+/// tunnel/corridor, or a small landmark room.
+pub(super) fn small_space_chase_m(
+    underground: Option<&Underground>,
+    rooms: Option<&LandmarkRooms>,
+    fly: DVec3,
+) -> Option<f64> {
+    if Underground::at_home(underground, fly) {
+        return Some(SMALL_SPACE_CHASE_M);
+    }
+    if let Some(u) = underground {
+        if u.car.contains(fly) {
+            return Some(SMALL_SPACE_CHASE_M);
+        }
+        if [&u.mines.0, &u.stations.0]
+            .into_iter()
+            .flatten()
+            .any(|r| r.contains(fly) && room_is_small(r))
+        {
+            return Some(SMALL_SPACE_CHASE_M);
+        }
+    }
+    if rooms
+        .into_iter()
+        .flat_map(|r| &r.0)
+        .any(|o| o.holds(fly, 0.0) && obstacle_room_is_small(o))
+    {
+        return Some(SMALL_SPACE_CHASE_M);
+    }
+    None
+}
+
 /// [`region_chase_pose`] keeping the eye clear of `obstacles` when tilted up indoors. Where the
 /// ground behind the fly rises into an eye lower than [`CHASE_ELEVATION_DEG`], the eye goes up
 /// round the fly as far as that first ([`clear_elevation_deg`]), which leaves the view's
@@ -177,12 +242,23 @@ pub fn region_chase_pose_among(
     ground_m: impl Fn(f64, f64) -> f64,
     obstacles: &[Obstacle],
 ) -> ChasePose {
+    region_chase_pose_capped(fly, ground_m, obstacles, None)
+}
+
+/// [`region_chase_pose_among`] optionally capped to `max_chase_m` inside a small space.
+fn region_chase_pose_capped(
+    fly: &FlyState,
+    ground_m: impl Fn(f64, f64) -> f64,
+    obstacles: &[Obstacle],
+    max_chase_m: Option<f64>,
+) -> ChasePose {
     let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let agl = p.y - ground_m(p.x, p.z);
     let look = chase_look_pitch_deg(fly.pitch);
     let wanted_elev = region_chase_elevation_deg_at(look, agl);
-    let far = chase_distance_m(agl);
+    let base_far = chase_distance_m(agl);
+    let far = max_chase_m.map_or(base_far, |cap| base_far.min(cap));
     let room = |reach: f64| {
         let down = p - DVec3::Y * reach;
         let share = sweep_share(p, down, CHASE_ARM_RADIUS_M, obstacles);
@@ -429,13 +505,13 @@ impl FlyChase {
         fly: &FlyState,
         ground: impl Fn(f64, f64) -> f64,
         obstacles: &[Obstacle],
+        max_chase_m: Option<f64>,
         dt: f64,
     ) -> Followed {
-        let want = region_chase_pose_among(fly, &ground, obstacles);
+        let want = region_chase_pose_capped(fly, &ground, obstacles, max_chase_m);
 
-        // Smooth in the fly's frame (`ChaseGlide`); then the spring arm keeps trunks and boulders
-        // from between the camera and the fly (ruling R11-1), and the result is lifted again, so
-        // the glide never dips into the ground (cut again if the lift put a trunk in the way).
+        // Smooth in the fly's frame (`ChaseGlide`); pass the uncapped `chase_distance_m(agl)` so
+        // entering or leaving a small space glides over `CHASE_SMOOTHING_S` instead of snapping.
         let fly_m = fly.pos_m;
         let agl = fly_m.y - ground(fly_m.x, fly_m.z);
         let glided = self
@@ -505,6 +581,7 @@ fn regions(altitude: Altitude) -> bool {
 type Surroundings<'w> = (
     Option<Res<'w, NearObstacles>>,
     Option<Res<'w, Underground>>,
+    Option<Res<'w, LandmarkRooms>>,
     Option<Res<'w, DiveState>>,
     Option<Res<'w, IceFloes>>,
     Option<Res<'w, Canals>>,
@@ -523,7 +600,7 @@ pub fn apply_fly(
     mut chase: ResMut<FlyChase>,
     mut pose: ResMut<FlyPose>,
     mut altitude: ResMut<FlyAltitude>,
-    (near, underground, dive, floes, canals): Surroundings,
+    (near, underground, rooms, dive, floes, canals): Surroundings,
     mut cameras: Query<(&mut Transform, &Camera, Option<&mut Projection>)>,
 ) {
     let region = scene
@@ -562,12 +639,21 @@ pub fn apply_fly(
         let ground = Underground::floor_from(underground.as_deref(), fly_m, |x, z| {
             flight_surface_m(grid, &scene.settings, x, z)
         });
-        chase.follow_fly(&fly, &ground, obstacles, dt)
+        let max_chase_m = small_space_chase_m(underground.as_deref(), rooms.as_deref(), fly_m);
+        chase.follow_fly(&fly, &ground, obstacles, max_chase_m, dt)
     };
     // The near plane follows the eye's distance to the fly and its height, and keeps out of what is
-    // beside the eye.
+    // beside the eye. Inside a train car (whose cabin boxes omit poles and riders), clamp to
+    // `NEAR_LEAST_M` so close stanchions and passengers are not clipped.
     let eye_to_fly_m = (shown.eye - fly_m).length();
-    let near_m = clear_near_m(shown.eye, eye_to_fly_m, eye_agl_m, obstacles);
+    let in_car = underground
+        .as_deref()
+        .is_some_and(|u| u.car.contains(fly_m) || u.car.contains(shown.eye));
+    let near_m = if in_car {
+        NEAR_LEAST_M
+    } else {
+        clear_near_m(shown.eye, eye_to_fly_m, eye_agl_m, obstacles)
+    };
     if let Some(mut projection) = projection
         && let Projection::Perspective(p) = projection.as_ref()
         && (p.near != near_m || p.near_clip_plane.w != -near_m)

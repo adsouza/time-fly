@@ -24,8 +24,9 @@ use timefly_core::region::grid::{ECOLOGY_WATER_FADE, Field, RegionGrid};
 use timefly_core::work::Checkpoint;
 
 /// How steeply the ground leaves the sea's level at the shore, on either side (rise over run),
-/// up to [`QUAY_M`] on land and [`BERTH_M`] in the water.
-const SHORE_SLOPE: f64 = 0.1;
+/// up to [`QUAY_M`] on land and [`BERTH_M`] in the water. Steep enough that a harbour's quay or
+/// seawall sits above the swash and is not read as a gentle swimming beach.
+const SHORE_SLOPE: f64 = 0.25;
 /// How high (m) the ground stands behind the shore at least: out of the swash's reach.
 const QUAY_M: f64 = 1.5;
 /// How deep (m) the water off the shore is at least.
@@ -172,14 +173,23 @@ fn shore_ground_m(
     // Level with the other side's slope within a node of the shore, or the steeper side would
     // draw it off its place.
     let bank = (off - NODE_M).max(0.0) * BANK_SLOPE;
+    let blend = |own: f64, target: f64| {
+        if rejoined >= 1.0 {
+            target
+        } else {
+            own + (target - own) * rejoined
+        }
+    };
     if land_m >= 0.0 {
         let least = (off * SHORE_SLOPE).min(quay_m);
         let own = ground.map_or(least, |g| g.clamp(least, least + bank));
-        (own + (drawn - own) * rejoined).max(least)
+        let target = if drawn > 0.0 { drawn } else { least };
+        blend(own, target)
     } else {
         let most = -(off * SHORE_SLOPE).min(BERTH_M);
         let own = bed.map_or(most, |b| b.clamp(most - bank, most));
-        (own + (drawn - own) * rejoined).min(most)
+        let target = if drawn < 0.0 { drawn } else { most };
+        blend(own, target)
     }
 }
 
@@ -419,6 +429,15 @@ mod tests {
                 );
             }
         }
+        // Once rejoined with the texels, a low dry ground keeps its drawn height without a step.
+        assert_eq!(
+            shore_ground_m(REJOINED_M, 0.3, Some(0.3), None, QUAY_M),
+            0.3
+        );
+        assert_eq!(
+            shore_ground_m(-REJOINED_M, -0.4, None, Some(-0.4), QUAY_M),
+            -0.4
+        );
         assert_eq!(shore_ground_m(300.0, 4.0, Some(4.0), None, QUAY_M), 4.0);
         assert_eq!(shore_ground_m(-300.0, -6.0, None, Some(-6.0), QUAY_M), -6.0);
         // Low ground keeps its height behind the shore.

@@ -55,7 +55,8 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 pub use chase::{
     CHASE_ARM_EASE_S, CHASE_ARM_RADIUS_M, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, INDOOR_FAR_M,
-    INDOOR_NEAREST_M, critically_damped, region_chase_pose, region_chase_pose_among, region_near_m,
+    INDOOR_NEAREST_M, SMALL_SPACE_CHASE_M, critically_damped, region_chase_pose,
+    region_chase_pose_among, region_near_m,
 };
 pub use chase::{ChaseGlide, FlyChase, FlyFlourish, FlyTurn, apply_fly};
 pub use landing::LandingSpot;

@@ -164,7 +164,7 @@ pub(super) fn holds_on(
     /// poorer ground too are sure to be there.
     const SURE: f32 = 0.7;
     let side = Plot::Small.tile_m();
-    let floor = TileFloor::read(waters, tile.as_dvec2() * side, side);
+    let floor = TileFloor::read_ebbed(waters, tile.as_dvec2() * side, side);
     let wrecks = footprints(&region.grid.spec);
     let poorer = |p| {
         if wrecks.iter().any(|w| w.holds(p)) {
@@ -352,7 +352,7 @@ pub(super) fn plant_bed(
         .get_or_insert_with(|| materials.add(growth_material()));
     for ((plot, tile), _) in missing.into_iter().take(TILES_PER_FRAME) {
         let side = plot.tile_m();
-        let floor = TileFloor::read(&waters, tile.as_dvec2() * side, side);
+        let floor = TileFloor::read_ebbed(&waters, tile.as_dvec2() * side, side);
         let middle = (tile.as_dvec2() + 0.5) * side;
         let ground = |p| {
             if wrecks.iter().any(|w| w.holds(p)) {

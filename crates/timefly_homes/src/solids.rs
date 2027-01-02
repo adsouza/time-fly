@@ -170,7 +170,7 @@ fn rooms(house: &House) -> Vec<(Rect, [f32; 2])> {
     let top = if shell.open {
         f32::INFINITY
     } else {
-        shell.eaves
+        (shell.eaves - SLAB_M).max(shell.floor)
     };
     let second = second_floor(house);
     match &shell.plan {
@@ -294,6 +294,13 @@ pub fn outer(house: &House) -> Vec<Solid> {
             }
             out.extend(parts.into_iter().map(|[lo, hi]| Solid::between(lo, hi)));
         }
+    } else {
+        let y = [shell.eaves - SLAB_M, shell.eaves];
+        match &shell.plan {
+            Plan::Block(r) => out.push(slab(*r, y)),
+            Plan::Court(o, i) => out.extend(less(*o, Some(*i)).into_iter().map(|r| slab(r, y))),
+            Plan::Round(_) => {}
+        }
     }
     out
 }
@@ -398,4 +405,42 @@ pub fn inner(home: &Home, shell: &Shell) -> Vec<Solid> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn flat_roofed_building_keeps_its_roof_slab_solid() {
+        let floor = Rect::new([-5.0, -4.0], [5.0, 4.0]);
+        let house = House {
+            homes: Vec::new(),
+            holes: Vec::new(),
+            shell: Shell {
+                plan: Plan::Block(floor),
+                ground: None,
+                floor: 0.0,
+                eaves: 10.0,
+                roof: Vec::new(),
+                open: false,
+                blind: Vec::new(),
+                balconies: None,
+            },
+        };
+        let roof_point = Vec3::new(0.0, house.shell.eaves - SLAB_M * 0.5, 0.0);
+        assert!(
+            outer(&house).iter().any(|s| {
+                let d = (roof_point - s.centre).abs();
+                d.x <= s.half.x && d.y <= s.half.y && d.z <= s.half.z
+            }),
+            "flat roof slab must be solid in outer()"
+        );
+        assert!(
+            hollow(&house)
+                .iter()
+                .all(|(_, y)| roof_point.y > y[1] + 1e-4),
+            "flat roof slab must not be hollowed out"
+        );
+    }
 }

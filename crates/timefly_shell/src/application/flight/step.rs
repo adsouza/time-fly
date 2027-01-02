@@ -311,7 +311,8 @@ pub fn sweep_fly(
                 let fast = into as f32 > BOUNCE_MIN_MPS;
                 let pushed = pushing.is_some_and(|(held, _)| held == *o);
                 if fast && since >= BOUNCE_COOLDOWN_S && bumped.is_none() && !pushed {
-                    bounce = c.normal * into * f64::from(BOUNCE_RESTITUTION);
+                    let carry = o.velocity_mps().dot(c.normal).max(0.0);
+                    bounce = c.normal * (carry + into * f64::from(BOUNCE_RESTITUTION));
                     since = 0.0;
                     pushing = Some((*o, c.normal.as_vec3()));
                     bumped = Some(FlyBumped {

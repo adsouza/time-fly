@@ -39,7 +39,7 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::transport::subway::{self as stations, Station};
 use timefly_railways::subway::{
-    Era, Interior, Plan, Street, herringbone_texture, interior, street, tile_texture,
+    Era, Interior, Plan, Street, floor_texture, herringbone_texture, interior, street, tile_texture,
 };
 use timefly_wording::ads::City;
 
@@ -112,6 +112,7 @@ struct Paints {
     iron: Handle<StandardMaterial>,
     globes: Handle<StandardMaterial>,
     tiled: Handle<StandardMaterial>,
+    floor: Handle<StandardMaterial>,
     woven: Handle<StandardMaterial>,
     plain: Handle<StandardMaterial>,
     glass: Handle<StandardMaterial>,
@@ -521,6 +522,10 @@ fn spawn_inside(
             ChildOf(root),
         ))
         .with_child((
+            part(meshes.add(built.floor), &paints.floor),
+            NotShadowCaster,
+        ))
+        .with_child((
             part(meshes.add(built.plain), &paints.plain),
             NotShadowCaster,
         ))
@@ -617,6 +622,10 @@ impl Paints {
             globes: materials.add(unlit.clone()),
             tiled: materials.add(StandardMaterial {
                 base_color_texture: Some(images.add(tiles(tile_texture()))),
+                ..unlit.clone()
+            }),
+            floor: materials.add(StandardMaterial {
+                base_color_texture: Some(images.add(tiles(floor_texture()))),
                 ..unlit.clone()
             }),
             woven: materials.add(StandardMaterial {
@@ -885,7 +894,7 @@ mod tests {
 
     #[test]
     fn the_tiles_have_every_mip_level() {
-        for picture in [tile_texture(), herringbone_texture()] {
+        for picture in [tile_texture(), floor_texture(), herringbone_texture()] {
             let image = tiles(picture);
             let levels = image.texture_descriptor.mip_level_count;
             let texels: u32 = (0..levels).map(|l| (image.width() >> l).pow(2)).sum();

@@ -743,13 +743,16 @@ pub fn outside(home: &Home, style: &Style) -> Vec<Patch> {
                 }
             }
         } else if !way.door {
-            // Casements standing open, square to the wall.
-            for x in [x0 - 0.03, x1] {
-                for (z0, z1) in [(0.02, 0.06), (half - 0.04, half)] {
-                    bar(style.trim, [x, y0, z0], [x + 0.03, y1, z1]);
-                }
-                for y in [y0, y1 - 0.04] {
-                    bar(style.trim, [x, y, 0.06], [x + 0.03, y + 0.04, half - 0.04]);
+            // Casements standing open, square to the wall (clamped so wide panes don't jut far out).
+            let proj = half.min(0.32);
+            if proj > 0.10 {
+                for x in [x0 - 0.03, x1] {
+                    for (z0, z1) in [(0.02, 0.06), (proj - 0.04, proj)] {
+                        bar(style.trim, [x, y0, z0], [x + 0.03, y1, z1]);
+                    }
+                    for y in [y0, y1 - 0.04] {
+                        bar(style.trim, [x, y, 0.06], [x + 0.03, y + 0.04, proj - 0.04]);
+                    }
                 }
             }
         }

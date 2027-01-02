@@ -147,11 +147,12 @@ pub(super) fn seat(shape: &Shape, cab: bool, variant: usize, era: Era) -> Reader
             };
             for &i in taken.iter().filter(|i| (**i as f32) < count) {
                 let x = a + (i as f32 + 0.5) * (b - a) / count;
+                let near_pole = (x - (a - 0.03)).abs() < 0.35 || (b + 0.03 - x).abs() < 0.35;
                 let place = Place {
                     at: Vec3::new(x, 0.0, wall * side),
                     side,
                 };
-                reader(&mut all, &place, n, era, shape.city());
+                reader(&mut all, &place, n, era, shape.city(), near_pole);
                 n += 1;
             }
         }
@@ -210,7 +211,7 @@ impl Rider {
     }
 }
 
-fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
+fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City, near_pole: bool) {
     let Rider {
         seed,
         dress,
@@ -218,13 +219,14 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
         baby,
     } = Rider::new(n, era, city);
     let reading = match n % 5 {
+        0 | 3 if near_pole => Reading::Tabloid,
         0 | 3 => Reading::Broadsheet,
         2 => Reading::Tabloid,
         _ => Reading::Book,
     };
     let [out, up, front] = match reading {
-        Reading::Broadsheet => [0.31, 0.93, 0.4],
-        Reading::Tabloid => [0.23, 0.92, 0.41],
+        Reading::Broadsheet => [0.31, 0.80, 0.42],
+        Reading::Tabloid => [0.23, 0.79, 0.43],
         // By its lower corners, clear of what is on the cover.
         Reading::Book => [0.135, 0.835, 0.375],
     };
@@ -280,9 +282,9 @@ fn reader(all: &mut Readers, place: &Place, n: usize, era: Era, city: City) {
             let paper = edition(voice, YearCe::from(era.year), tabloid, seed);
             let held = Newspaper {
                 tabloid,
-                spine: Vec3::new(0.5, 0.93, 0.0),
+                spine: Vec3::new(0.53, 0.82, 0.0),
                 fold: 0.42,
-                lean: 0.22,
+                lean: 0.30,
                 from_right: opens_from_right(voice),
                 pick: n,
             };
@@ -482,7 +484,7 @@ mod tests {
         };
         for n in 0..60 {
             let mut all = Readers::default();
-            reader(&mut all, &place, n, era, City::NewYork);
+            reader(&mut all, &place, n, era, City::NewYork, false);
             let holds = Rider::new(n, era, City::NewYork).baby.is_some();
             assert_eq!(all.papers.is_empty(), holds, "{n}");
         }

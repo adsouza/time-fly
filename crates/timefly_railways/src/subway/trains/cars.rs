@@ -1047,16 +1047,17 @@ impl Works {
                         STANDING,
                     );
                 }
+                let pole_top = ceiling_height_at(&s.ceiling_line(), z(0.45).abs());
                 for x in [a - 0.03, b + 0.03] {
                     let foot = Vec3::new(x, 0.0, z(0.45));
                     let turn = foot.with_y(0.9);
-                    inside.bar(foot, foot.with_y(2.2), [0.017; 2], 6, metal);
-                    inside.bar(turn, turn.with_z(z(0.02)), [0.014; 2], 5, metal);
+                    inside.bar(foot, foot.with_y(pole_top), [0.017; 2], 6, metal);
+                    inside.bar(turn, turn.with_z(z(0.0)), [0.014; 2], 5, metal);
                 }
                 // A rail over the seats, with straps on it in the old cars.
                 let y = if s.bulbs { 2.02 } else { 1.94 };
                 let rail = |x| Vec3::new(x, y, z(0.45));
-                inside.bar(rail(a), rail(b), [0.014; 2], 5, metal);
+                inside.bar(rail(a - 0.03), rail(b + 0.03), [0.014; 2], 5, metal);
                 let count = ((b - a) / 0.42) as usize;
                 for i in (0..count).filter(|_| s.bulbs) {
                     let x = a + (i as f32 + 0.5) * (b - a) / count as f32;
@@ -1087,6 +1088,19 @@ impl Works {
             }
         }
     }
+}
+
+/// Linearly interpolates the ceiling height of a car's cross-section at `abs_z` from the centre.
+fn ceiling_height_at(line: &[[f32; 2]], abs_z: f32) -> f32 {
+    for pair in line.windows(2) {
+        let ([z0, y0], [z1, y1]) = (pair[0], pair[1]);
+        let (lo, hi) = (z0.min(z1), z0.max(z1));
+        if (lo..=hi).contains(&abs_z) && (z1 - z0).abs() > 1e-5 {
+            let t = (abs_z - z0) / (z1 - z0);
+            return y0 + (y1 - y0) * t;
+        }
+    }
+    line.last().map_or(2.2, |p| p[1])
 }
 
 /// A patch of sprayed paint with a ragged round edge.

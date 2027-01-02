@@ -30,6 +30,8 @@ use crate::terrain::TerrainScene;
 use crate::terrain::view::view_ranges;
 
 const LAST_YEAR_EXCLUSIVE: CalendarYear = CalendarYear(1820);
+/// Little castles hide once the fly drops below this height above the ground (m).
+const CASTLE_MIN_AGL_M: f64 = 50.0;
 
 pub(super) struct SettlementMarkersPlugin;
 
@@ -66,6 +68,7 @@ struct MarkerBatch {
     globe: GlobeDots,
     landmarks: bool,
     wall_loaded: bool,
+    low_agl: bool,
 }
 
 fn spawn(mut commands: Commands, mut materials: ResMut<Assets<MarkerMaterial>>) {
@@ -330,19 +333,42 @@ impl MarkerBatch {
             ShotWorld::Region => Some(view.scene.filter(|s| s.grid.spec.snapshot == age)?),
         };
         let grid_key = grid.map(|s| Arc::downgrade(&s.grid)).unwrap_or_default();
-        let changed = self.age != Some(age)
-            || !self.grid.ptr_eq(&grid_key)
-            || (self.landmarks && self.wall_loaded != view.sections.is_some());
+        let (low_agl, changed) = match grid {
+            Some(scene) => {
+                let low = self.landmarks && self.below_castle_height(scene, view.eye);
+                (
+                    low,
+                    self.age != Some(age)
+                        || !self.grid.ptr_eq(&grid_key)
+                        || (self.landmarks
+                            && (self.wall_loaded != view.sections.is_some()
+                                || self.low_agl != low)),
+                )
+            }
+            None => (
+                false,
+                self.age != Some(age)
+                    || !self.grid.ptr_eq(&grid_key)
+                    || (self.landmarks && self.wall_loaded != view.sections.is_some()),
+            ),
+        };
         let draw = match grid {
-            Some(scene) => self.in_region(scene, age, changed, view),
+            Some(scene) => self.in_region(scene, age, changed, low_agl, view),
             None => self.on_globe(age, place.altitude_m, changed, view)?,
         };
         if changed {
             self.age = Some(age);
             self.grid = grid_key;
             self.wall_loaded = view.sections.is_some();
+            self.low_agl = low_agl;
         }
         Some(draw)
+    }
+
+    /// Whether the fly is below [`CASTLE_MIN_AGL_M`] above the region's ground.
+    fn below_castle_height(&self, scene: &TerrainScene, eye: bevy::math::DVec3) -> bool {
+        let foot = flight_surface_m(&scene.grid, &scene.settings, eye.x, eye.z);
+        eye.y - foot < CASTLE_MIN_AGL_M
     }
 
     /// Stars over the region's terrain, fading as the fly descends towards the buildings.
@@ -351,6 +377,7 @@ impl MarkerBatch {
         scene: &TerrainScene,
         age: YearsBp,
         changed: bool,
+        low_agl: bool,
         view: &View,
     ) -> BatchDraw {
         let eye = view.eye;
@@ -362,7 +389,7 @@ impl MarkerBatch {
         };
         let points = changed.then(|| {
             if self.landmarks {
-                landmarks::regional(&scene.grid, view.sections)
+                landmarks::regional(&scene.grid, view.sections, !low_agl)
             } else {
                 regional_centres(age, &scene.grid)
             }

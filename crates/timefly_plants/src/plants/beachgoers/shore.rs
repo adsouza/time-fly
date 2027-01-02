@@ -10,6 +10,7 @@ use timefly_core::hydrology::params::RIBBON_NONE_M;
 use timefly_core::region::{biome::BiomeClass, grid::RegionGrid};
 use timefly_core::settlement::bathing::bathed_in;
 use timefly_core::settlement::city::footprint::covers;
+use timefly_core::terrain::swash::swash_swing_m;
 use timefly_core::terrain::{LodSettings, blended_height_m, blended_water, drawn_ground_m};
 use timefly_core::vegetation::{
     lattice::TileRect,
@@ -146,12 +147,13 @@ impl<'a> Shore<'a> {
         false
     }
 
-    /// How deep the sea is at `p`, and how high it stands.
-    fn sea(&self, p: DVec2) -> Option<[f32; 2]> {
+    /// How deep the sea is at `p`, how high it stands, and how far the swash swings there.
+    fn sea(&self, p: DVec2) -> Option<[f32; 3]> {
         let water = blended_water(self.grid, p.x, p.y);
         let still = f64::from(water.ribbon_m) >= RIBBON_NONE_M;
         let deep = water.level_m - self.ground(p);
-        (still && deep > PLAY_M[0]).then_some([deep, water.level_m])
+        let swing = swash_swing_m(self.grid, p.x, p.y, &water);
+        (still && deep > PLAY_M[0]).then_some([deep, water.level_m, swing])
     }
 
     fn spot(&self, p: DVec2) -> Option<Spot> {
@@ -163,9 +165,10 @@ impl<'a> Shore<'a> {
             let rise = self.rise(p);
             return (rise.length() < STEEP).then_some(Spot::Sand(-rise));
         }
-        let [deep, _] = self.sea(p)?;
-        let good = [PLAY_M, STAND_M, SWIM_M].iter();
-        let good = good.clone().any(|[lo, hi]| (*lo..*hi).contains(&deep));
+        let [deep, _, swing] = self.sea(p)?;
+        let good = (PLAY_M[0]..PLAY_M[1]).contains(&deep) && safe_for_splash(deep, swing)
+            || (STAND_M[0]..STAND_M[1]).contains(&deep) && safe_for_stand(deep, swing)
+            || (SWIM_M[0]..SWIM_M[1]).contains(&deep);
         (good && self.off_sand(p)).then_some(Spot::Sea(deep))
     }
 
@@ -261,12 +264,9 @@ impl Group<'_, '_> {
         });
     }
 
-    /// People on their towels, or standing about, where the sand falls along `fall`.
+    /// People on their towels, where the sand falls along `fall`.
     fn on_the_sand(&mut self, fall: Vec2) {
         let kind = self.roll(11);
-        if kind > 0.84 {
-            return self.stand_about();
-        }
         // Their feet to the sea, or level if it is steep.
         let aside = 1.1 * (self.roll(12) - 0.5);
         let sea = fall.normalize_or(Vec2::from_angle(TAU * self.roll(13)));
@@ -277,8 +277,8 @@ impl Group<'_, '_> {
         };
         let side = way.perp();
         let many = match kind {
-            ..0.24 => 1,
-            ..0.66 => 2,
+            ..0.28 => 1,
+            ..0.76 => 2,
             _ => 3,
         };
         let shaded = self.roll(14) < 0.5;
@@ -329,18 +329,6 @@ impl Group<'_, '_> {
         self.add(at, way, (Act::Bask, kind));
     }
 
-    fn stand_about(&mut self) {
-        let many = 2 + usize::from(self.roll(21) < 0.4);
-        for k in 0..many {
-            let way = Vec2::from_angle(TAU * (self.roll(22) + k as f32 / many as f32));
-            let small = k > 0 && self.roll(23 + k as u64) < 0.35;
-            let kind = if small { Kind::Child } else { Kind::Adult };
-            let y = self.shore.ground(self.p + (0.62 * way).as_dvec2());
-            let at = self.local(0.62 * way, y);
-            self.add(at, -way, (Act::Stand { deep: 0.0 }, kind));
-        }
-    }
-
     /// People in the sea where it is `deep`.
     fn in_the_sea(&mut self, deep: f32) {
         let r = self.roll(11);
@@ -376,7 +364,8 @@ impl Group<'_, '_> {
         }
     }
 
-    /// Someone in the sea, if it is as deep as they like there.
+    /// Someone in the sea, if it is as deep as they like there (at both ends of the swash when
+    /// standing or splashing on the bed).
     fn wade(
         &mut self,
         off: Vec2,
@@ -385,10 +374,28 @@ impl Group<'_, '_> {
         what: impl Fn(f32) -> (Act, Kind),
     ) {
         let there = self.shore.sea(self.p + off.as_dvec2());
-        if let Some([deep, level]) = there
+        if let Some([deep, level, swing]) = there
             && (lo..hi).contains(&deep)
         {
-            self.add(self.local(off, level), way, what(deep));
+            let (act, kind) = what(deep);
+            let safe = match act {
+                Act::Splash { .. } => safe_for_splash(deep, swing),
+                Act::Stand { .. } => safe_for_stand(deep, swing),
+                _ => true,
+            };
+            if safe {
+                self.add(self.local(off, level), way, (act, kind));
+            }
         }
     }
+}
+
+/// Whether splashing children stay wet at the swash trough and unsubmerged at its crest.
+fn safe_for_splash(deep: f32, swing: f32) -> bool {
+    deep - swing >= 0.10 && deep + swing <= 0.65
+}
+
+/// Whether standing bathers stay wet at the swash trough and chest-deep or less at its crest.
+fn safe_for_stand(deep: f32, swing: f32) -> bool {
+    deep - swing >= 0.10 && deep + swing <= 1.15
 }

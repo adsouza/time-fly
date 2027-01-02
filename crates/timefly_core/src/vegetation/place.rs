@@ -1006,7 +1006,7 @@ impl<'a> Stand<'a> {
             && !self.mangrove
             && standing
             && self.grove.is_none()
-            && (swash_crest_m(grid, x, z) > 0.0 || on_bare_shore(grid, x, z, height))
+            && (swash_crest_m(grid, x, z) > -0.15 || on_bare_shore(grid, x, z, height))
         {
             d.in_swash = true;
             return;
@@ -1530,7 +1530,7 @@ pub fn beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
 
 fn mostly_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
     let ground = shore_ground(grid, x, z);
-    ground.sand >= ground.shingle + ground.rock
+    ground.sand > 0.5 && ground.sand >= ground.shingle + ground.rock
 }
 
 /// Low, gently sloping shingle of the sea's shore, for close-up pebbles.

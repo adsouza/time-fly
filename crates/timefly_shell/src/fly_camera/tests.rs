@@ -3726,6 +3726,82 @@ mod chase {
         assert_eq!(region_near_m(1e6, 10.0), REGION_NEAR_M);
     }
 
+    #[test]
+    fn small_spaces_pull_the_camera_closer_and_large_halls_do_not() {
+        use crate::application::view::LandmarkRooms;
+        use timefly_core::flight::chase::chase_distance_m;
+        use timefly_core::flight::underground::{Cavity, Room};
+
+        let grid = grid(|_, _| 0.0);
+        let room = |a: [f64; 3], b: [f64; 3], half_width_m, height_m| Room {
+            ends: [DVec3::from(a), DVec3::from(b)],
+            half_width_m,
+            height_m,
+        };
+        let mut app = app(&grid, skimming());
+        for _ in 0..10 {
+            app.update();
+        }
+        let outdoor_d = chase_distance_m(2.0);
+        let eye_dist = |app: &mut App| {
+            let fly = app.world().resource::<FlyState>().pos_m;
+            (camera(app).translation.as_dvec3() - fly).length()
+        };
+        assert!((eye_dist(&mut app) - outdoor_d).abs() < 1e-2);
+
+        // Inside a home: settles at SMALL_SPACE_CHASE_M.
+        app.insert_resource(Underground {
+            homes: Cavity(vec![room([-4.0, 0.0, 0.0], [4.0, 0.0, 0.0], 3.0, 3.0)]),
+            ..default()
+        });
+        for _ in 0..120 {
+            app.update();
+        }
+        let home_d = eye_dist(&mut app);
+        assert!(
+            (home_d - SMALL_SPACE_CHASE_M).abs() < 0.02,
+            "expected ~{SMALL_SPACE_CHASE_M} m inside a home, got {home_d}"
+        );
+
+        // Leaving the home glides out smoothly rather than snapping on frame 1.
+        app.world_mut().remove_resource::<Underground>();
+        app.update();
+        let after_one_frame = eye_dist(&mut app);
+        assert!(
+            after_one_frame < outdoor_d - 0.5,
+            "expected smooth glide out of home, got {after_one_frame} (outdoor {outdoor_d})"
+        );
+
+        // Inside a subway car: also settles at SMALL_SPACE_CHASE_M.
+        app.insert_resource(Underground {
+            car: Cavity(vec![room([-10.0, 0.0, 0.0], [10.0, 0.0, 0.0], 1.5, 2.3)]),
+            ..default()
+        });
+        for _ in 0..120 {
+            app.update();
+        }
+        assert!((eye_dist(&mut app) - SMALL_SPACE_CHASE_M).abs() < 0.02);
+
+        // Large cathedral or wide mine hall: stays at outdoor chase distance.
+        app.insert_resource(Underground {
+            mines: Cavity(vec![room([-20.0, 0.0, 0.0], [20.0, 0.0, 0.0], 8.0, 14.0)]),
+            ..default()
+        });
+        app.insert_resource(LandmarkRooms(vec![Obstacle::OrientedBox {
+            centre_m: DVec3::new(0.0, 12.0, 0.0),
+            half_m: Vec3::new(10.0, 12.5, 15.0),
+            yaw: 0.0,
+        }]));
+        for _ in 0..120 {
+            app.update();
+        }
+        assert!(
+            (eye_dist(&mut app) - outdoor_d).abs() < 0.05,
+            "expected outdoor chase distance {outdoor_d} m in large hall, got {}",
+            eye_dist(&mut app)
+        );
+    }
+
     /// The depth OpenGL keeps for `distance_m`, back as a distance. naga writes the clip depth out
     /// as `2 z - w` for its clip space, and the viewport halves it again.
     fn depth_read_back_m(near_m: f32, distance_m: f32) -> f32 {
@@ -4731,6 +4807,7 @@ fn a_fast_car_crossing_between_frames_hits_a_hovering_fly() {
     let hover = |z| sweep_fly(low(0., z, 0.), DVec3::ZERO, 0.01, false, flat(0.), &[car]);
     let (fly, bump) = hover(0.);
     assert!(fly.pos_m.x > 8.);
+    assert!(fly.bounce.x > 60.0, "{:?}", fly.bounce);
     let bump = bump.unwrap();
     assert_eq!(bump.normal, Vec3::X);
     assert!((bump.speed_mps - 60.).abs() < 0.01);

@@ -2866,10 +2866,12 @@ mod water {
     /// medium rivers appear on the apron and globe.
     /// Re-pinned on 2027-01-01: a tributary that stops short of a larger river is led on into it.
     /// Leaving the leads out reproduces the old hash.
+    /// Re-pinned on 2027-01-01: unmapped Holocene coasts no longer generate synthetic beaches
+    /// (`shore::texel_levels` returns `None`).
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0xb05c_ffde_b2ed_44c6;
+        const GOLDEN: u64 = 0xd18a_4f36_9717_d26e;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

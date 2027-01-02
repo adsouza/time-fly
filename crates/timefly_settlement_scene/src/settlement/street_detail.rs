@@ -45,6 +45,8 @@ type Queued<'a> = (f64, ChunkId, DVec2, DVec2, &'a [Piece]);
 /// A chunk's entity.
 struct Built {
     parent: Entity,
+    /// Height (m) that `parent` is raised to so `VisibilityRange` works in high-altitude cities.
+    height: f32,
     /// What holds the lamps of its traffic signals, apart as they change with the buses.
     lamps: Option<Entity>,
 }
@@ -129,12 +131,13 @@ pub(super) fn draw(
             (id, origin, tile_origin, eye, pieces),
             &stairs,
         );
-        if let Some(assets) = &livestock {
-            stand_horses(&mut commands, assets, parent, origin, pieces);
-        }
         let standing = stairs.clear(pieces);
+        let height = street_height(&standing);
+        if let Some(assets) = &livestock {
+            stand_horses(&mut commands, assets, parent, origin, height, pieces);
+        }
         let middle = origin + CHUNK_M / 2.;
-        let middle = DVec3::new(middle.x, street_height(&standing).into(), middle.y);
+        let middle = DVec3::new(middle.x, height.into(), middle.y);
         kiosks::hang(
             &mut commands,
             &mut screens,
@@ -149,12 +152,19 @@ pub(super) fn draw(
         );
         let lamps = drawn.lamps(
             &mut commands,
-            (parent, id, &standing),
+            (parent, id, height, &standing),
             lights,
             &mut meshes,
             &mut materials,
         );
-        drawn.built.insert(id, Built { parent, lamps });
+        drawn.built.insert(
+            id,
+            Built {
+                parent,
+                height,
+                lamps,
+            },
+        );
     }
 }
 
@@ -189,15 +199,22 @@ impl Drawn {
                 if built.lamps.is_none() || !(anew || changed(corner(id))) {
                     continue;
                 }
-                let (parent, old) = (built.parent, built.lamps);
+                let (parent, height, old) = (built.parent, built.height, built.lamps);
                 if let Some(lamps) = old {
                     commands.entity(lamps).try_despawn();
                 }
-                let stairs = Stairs::of_chunk(terrain, corner(id), corner(id));
+                let stairs = Stairs::of_chunk(terrain, corner(id), corner(id) + CHUNK_M / 2.);
                 let pieces = stairs.clear(&chunk.street);
-                let of = (parent, id, &pieces[..]);
+                let of = (parent, id, height, &pieces[..]);
                 let lamps = self.lamps(commands, of, lights, meshes, materials);
-                self.built.insert(id, Built { parent, lamps });
+                self.built.insert(
+                    id,
+                    Built {
+                        parent,
+                        height,
+                        lamps,
+                    },
+                );
             }
         }
     }
@@ -207,7 +224,7 @@ impl Drawn {
     fn lamps(
         &mut self,
         commands: &mut Commands,
-        (parent, id, pieces): (Entity, ChunkId, &[Piece]),
+        (parent, id, height, pieces): (Entity, ChunkId, f32, &[Piece]),
         lights: Option<&Lights>,
         meshes: &mut Assets<Mesh>,
         materials: &mut Assets<StandardMaterial>,
@@ -225,7 +242,9 @@ impl Drawn {
                 .entry(colour)
                 .or_insert_with(|| materials.add(crate::landmarks::material(colour)));
             commands.spawn((
-                Mesh3d(meshes.add(builder.mesh())),
+                // Shift vertices down by `height` (not `holder`'s Transform) so VisibilityRange
+                // measures from the raised chunk parent in high-altitude cities.
+                Mesh3d(meshes.add(builder.mesh().translated_by(Vec3::Y * -height))),
                 MeshMaterial3d(material.clone()),
                 Transform::default(),
                 RenderLayers::layer(TERRAIN_LAYER),
@@ -253,10 +272,11 @@ fn stand_horses(
     assets: &LivestockAssets,
     parent: Entity,
     origin: DVec2,
+    height: f32,
     pieces: &[Piece],
 ) {
     let centre = origin + CHUNK_M / 2.;
-    let centre = Vec3::new(centre.x as f32, 0., centre.y as f32);
+    let centre = Vec3::new(centre.x as f32, height, centre.y as f32);
     for (at, yaw) in horses(pieces) {
         let at = at.iter().map(|p| *p - centre);
         stand_at_trough(commands, assets, parent, at, yaw);
@@ -614,6 +634,7 @@ impl Texture {
 mod tests {
     use super::*;
     use bevy::asset::AssetPlugin;
+    use bevy::ecs::system::RunSystemOnce;
     use timefly_settlement::street_detail::Piece;
 
     #[test]
@@ -901,7 +922,7 @@ mod tests {
         world
             .run_system_once(
                 move |mut commands: Commands, assets: Res<LivestockAssets>| {
-                    stand_horses(&mut commands, &assets, parent, DVec2::ZERO, &pieces);
+                    stand_horses(&mut commands, &assets, parent, DVec2::ZERO, 5.0, &pieces);
                 },
             )
             .unwrap();
@@ -910,7 +931,7 @@ mod tests {
             .collect();
         assert_eq!(stood.len(), 2);
         for (t, x) in stood.iter().zip([9.5, 10.5]) {
-            assert_eq!(t.translation, Vec3::new(x, 5.0, -8.5));
+            assert_eq!(t.translation, Vec3::new(x, 0.0, -8.5));
             // The trough lies on the side they face, −z of them.
             assert!((t.rotation * Vec3::X).z < -0.999);
         }
@@ -990,5 +1011,70 @@ mod tests {
         }
         // Far past KEEP_M, chunk (5, 0) and its waiters are despawned.
         assert!(faces_at(&mut app, 9_000.0).is_empty());
+    }
+
+    #[test]
+    fn signal_lamps_sit_at_the_housing_height_for_elevated_cities() {
+        for base_y in [20.0_f32, 2_240.0_f32] {
+            let mut app = App::new();
+            app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
+                .init_asset::<Mesh>()
+                .init_asset::<StandardMaterial>();
+            let piece = Piece::Signal {
+                at: Vec3::new(10.0, base_y, 20.0),
+                arm: 0.0,
+                reach: 0.0,
+                faces: vec![0.0],
+                pedestrian: Vec::new(),
+                style: timefly_core::settlement::city::street_detail::Style(0),
+            };
+            let pieces = [piece];
+            let height = street_height(&pieces);
+            assert!((height - base_y).abs() < 1e-4);
+            let mut drawn = Drawn::default();
+            let parent = app
+                .world_mut()
+                .spawn(Transform::from_xyz(0.0, height, 0.0))
+                .id();
+            let holder = app
+                .world_mut()
+                .run_system_once(
+                    move |mut commands: Commands,
+                          mut meshes: ResMut<Assets<Mesh>>,
+                          mut materials: ResMut<Assets<StandardMaterial>>| {
+                        drawn.lamps(
+                            &mut commands,
+                            (parent, (parent, 0, 0), height, &pieces),
+                            None,
+                            &mut meshes,
+                            &mut materials,
+                        )
+                    },
+                )
+                .unwrap()
+                .expect("signal lamps spawned");
+            let meshes = app.world().resource::<Assets<Mesh>>();
+            let children = app.world().get::<Children>(holder).unwrap();
+            let mut saw_vertex = false;
+            for child in children.iter() {
+                let mesh = meshes
+                    .get(&app.world().get::<Mesh3d>(child).unwrap().0)
+                    .unwrap();
+                let Some(bevy::mesh::VertexAttributeValues::Float32x3(pos)) =
+                    mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+                else {
+                    panic!("lamp mesh missing positions");
+                };
+                for p in pos {
+                    saw_vertex = true;
+                    let world_y = height + p[1];
+                    assert!(
+                        world_y > base_y && world_y < base_y + 10.0,
+                        "lamp vertex floated to {world_y} above base {base_y}"
+                    );
+                }
+            }
+            assert!(saw_vertex);
+        }
     }
 }

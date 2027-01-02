@@ -59,6 +59,7 @@ impl Surface {
     /// How far (m) one repeat of its texture reaches where nothing else lays it on.
     fn repeat_m(self) -> f32 {
         match self {
+            Surface::Skin => 0.08,
             Surface::Weave => 0.1,
             _ => 0.16,
         }

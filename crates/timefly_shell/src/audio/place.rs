@@ -18,6 +18,7 @@ use super::mix;
 use super::underwater::InWater;
 use super::{Effects, PlacedLoops};
 use crate::application::dive::DiveState;
+use crate::application::view::Underground;
 use crate::render_origin::RenderOrigin;
 use crate::scene::PlantView;
 use crate::scene::RegionCamera;
@@ -176,6 +177,16 @@ impl CueBank {
     }
 }
 
+/// Whether the listener is underground inside a station, car, mine, or dark tunnel.
+fn listener_underground(underground: Option<&Underground>, at_m: DVec3) -> bool {
+    underground.is_some_and(|u| u.dark) || Underground::holds(underground, at_m)
+}
+
+/// Whether `cue` at `at_m` is audible when the listener is underground.
+fn audible_underground(underground: Option<&Underground>, cue: Cue, at_m: DVec3) -> bool {
+    cue.is_subway() || Underground::holds(underground, at_m)
+}
+
 /// How far (m) `voice` carries to a listener in the water with it: `None` unless the nymph is
 /// `submerged` and the call is made there.
 fn in_water_reach_m(voice: Voice, submerged: bool) -> Option<f32> {
@@ -191,6 +202,7 @@ pub(super) fn play_one_shots(
     sources: Res<Assets<AudioSource>>,
     mut bank: ResMut<CueBank>,
     dive: Option<Res<DiveState>>,
+    underground: Option<Res<Underground>>,
     effects: Res<AudioChannel<Effects>>,
     in_water: Res<AudioChannel<InWater>>,
 ) {
@@ -198,9 +210,13 @@ pub(super) fn play_one_shots(
         requests.clear();
         return;
     };
+    let under = listener_underground(underground.as_deref(), ear.at_m);
     let submerged = dive.is_some_and(|d| d.submerged());
     let now = time.elapsed_secs_f64();
     for request in requests.read() {
+        if under && !audible_underground(underground.as_deref(), request.voice.cue, request.at_m) {
+            continue;
+        }
         let through_water = in_water_reach_m(request.voice, submerged);
         let Some((db, pan)) = ear.hears_one_shot(request, through_water) else {
             continue;
@@ -258,14 +274,19 @@ pub(super) fn run_loops(
     camera: Query<(&Camera, &GlobalTransform), With<RegionCamera>>,
     sources: Res<Assets<AudioSource>>,
     bank: Res<CueBank>,
+    underground: Option<Res<Underground>>,
     mut instances: ResMut<Assets<AudioInstance>>,
     mut loops: ResMut<Loops>,
     channel: Res<AudioChannel<PlacedLoops>>,
 ) {
     let heard = listener(view, camera).map_or_else(Vec::new, |ear| {
+        let under = listener_underground(underground.as_deref(), ear.at_m);
         choose_loops(
             sources_near
                 .iter()
+                .filter(|(_, s)| {
+                    !under || audible_underground(underground.as_deref(), s.voice.cue, s.at_m)
+                })
                 .filter_map(|(e, s)| ear.hears(s.voice, s.at_m).map(|(db, pan)| (e, db, pan)))
                 .collect(),
         )
@@ -380,5 +401,52 @@ mod tests {
         assert_eq!(chosen.len(), MAX_LOOPS);
         assert_eq!(chosen[0].0, e(1));
         assert!(chosen.iter().all(|(_, db, _)| *db >= -(MAX_LOOPS as f32)));
+    }
+
+    #[test]
+    fn underground_silences_street_sirens_while_keeping_metro_sounds() {
+        use timefly_core::flight::underground::{Cavity, Room};
+        let room = Room {
+            ends: [DVec3::new(-10.0, -12.0, 0.0), DVec3::new(10.0, -12.0, 0.0)],
+            half_width_m: 5.0,
+            height_m: 4.0,
+        };
+        let in_station = Underground {
+            stations: Cavity(vec![room]),
+            ..default()
+        };
+        let in_car = Underground {
+            car: Cavity(vec![room]),
+            ..default()
+        };
+        let in_dark = Underground {
+            dark: true,
+            ..default()
+        };
+        let street = DVec3::new(0.0, 1.0, 0.0);
+        let below = DVec3::new(0.0, -10.0, 0.0);
+
+        // Outdoors, street siren is audible.
+        assert!(!listener_underground(Some(&in_station), street));
+
+        for (name, u) in [
+            ("station", &in_station),
+            ("car", &in_car),
+            ("dark", &in_dark),
+        ] {
+            let at = if name == "dark" { street } else { below };
+            assert!(listener_underground(Some(u), at), "{name}");
+            assert!(!audible_underground(Some(u), Cue::Siren, street), "{name}");
+            assert!(
+                audible_underground(Some(u), Cue::SubwayChime, street),
+                "{name}"
+            );
+            if name != "dark" {
+                assert!(
+                    audible_underground(Some(u), Cue::ElectricTrain, below),
+                    "{name}"
+                );
+            }
+        }
     }
 }

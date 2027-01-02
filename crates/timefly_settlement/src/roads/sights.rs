@@ -9,12 +9,14 @@ use timefly_core::{
 
 /// The Mall, whose own ground takes in its elms, paves only its walk (m across).
 const WALK: (&str, f64) = ("central-park-the-mall", 14.);
+/// Landmarks outside Central Park that draw their own walls and paving.
+const OWN_GROUND: &[&str] = &["baltimore-fort-mchenry"];
 
 /// The ground on which the region's sights have paths of their own.
 pub(crate) fn paved(works: &Works) -> Vec<Area> {
-    let sights = works
-        .landmarks()
-        .filter(|l| l.entry.group == CENTRAL_PARK_SIGHTS);
+    let sights = works.landmarks().filter(|l| {
+        l.entry.group == CENTRAL_PARK_SIGHTS || OWN_GROUND.contains(&l.entry.id.as_str())
+    });
     sights
         .map(|l| {
             let footprint = &l.entry.footprint;
@@ -125,5 +127,17 @@ mod tests {
         assert!(outside(line([9., 1.], [11., -1.]), &[area]).is_empty());
         let past = line([0., 4.], [20., 4.]);
         assert_eq!(outside(past.clone(), &[area]), past);
+    }
+
+    #[test]
+    fn fort_mchenry_excludes_map_footpaths_from_its_ground() {
+        let source = flat_source_in(39.2632, -76.5799, 2., CalendarYear(2026));
+        let areas = paved(&source.works);
+        let fort = source
+            .works
+            .landmarks()
+            .find(|l| l.entry.id == "baltimore-fort-mchenry")
+            .expect("Fort McHenry landmark");
+        assert!(areas.iter().any(|a| a.centre.distance(fort.centre) < 1.));
     }
 }

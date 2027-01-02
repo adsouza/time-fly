@@ -760,8 +760,8 @@ Chao Phraya's banks moved with its cuts ([Made land](#made-land)).
 Baltimore's box takes in the Inner Harbor, Fells Point, Canton, the Middle Branch and the Patapsco
 past Fort McHenry, all of which the coarse mask left as land.
 [An outline](hydrology/baltimore-inner-harbor.json) adds the water between the Inner Harbor's piers
-and goes about 50 m past its west and north quays, whose corner the region's texels round off: the
-ships there lay at the edge of the land. Today's
+up to its west and north quays, keeping Pier 1, the marina docks, World Trade Center Baltimore and
+Pier 3 joined to the land. Today's
 shore stands in for every earlier year, so the piers and wharves filled in since the 1700s are
 already land in 1776.
 

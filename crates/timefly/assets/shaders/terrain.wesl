@@ -847,9 +847,9 @@ fn field_shore_shares(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> 
     return out;
 }
 
-// The shares of rock and shingle in the shore at xz, by the texels round it that record them
-// (`spatial::shore_ground`), blended between the fields like tints_at.
-fn shore_ground_at(params: TerrainParams, xz: vec2<f32>) -> vec2<f32> {
+// The shares of rock and shingle in the shore at xz, and the share of texels that record a shore
+// in z (`spatial::shore_ground`), blended between the fields like tints_at.
+fn shore_ground_at(params: TerrainParams, xz: vec2<f32>) -> vec3<f32> {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
     var shares = vec3<f32>(0.0);
@@ -859,7 +859,7 @@ fn shore_ground_at(params: TerrainParams, xz: vec2<f32>) -> vec2<f32> {
     if s > 0.0 {
         shares += s * field_shore_shares(apron_ecology, params.apron, xz);
     }
-    return shares.xy / max(shares.z, 1e-3);
+    return vec3<f32>(shares.xy / max(shares.z, 1e-3), clamp(shares.z, 0.0, 1.0));
 }
 
 // The riparian weight and the mangrove share of one field at xz, bilinear over its four
@@ -3711,19 +3711,19 @@ fn paint(
     // so a low plain inland gets none; it is read through the warp, so the height bounds keep
     // the sand at the coast.
     let beach_shore = max(shore, heights.shore);
-    let beach = beach_shore * (1.0 - barren) * (1.0 - smoothstep(1.0, 9.0, height + 6.0 * n60))
+    let made = shore_ground_at(params, xz);
+    let beach = beach_shore * made.z * (1.0 - barren) * (1.0 - smoothstep(1.0, 9.0, height + 6.0 * n60))
         * (1.0 - mangrove);
     // What that shore is made of: ledges of bare rock, higher and more ragged than any beach and
     // off built ground above it, then shingle, then sand. Part shares break into patches.
     var ledge = 0.0;
     var pebbles = 0.0;
     if beach_shore > 0.0 {
-        let made = shore_ground_at(params, xz);
         let ragged = 0.35 * n60 + 0.2 * n9;
         let up = 1.0 - smoothstep(LEDGE_TOP_M.x, LEDGE_TOP_M.y, height + 6.0 * n60 + 3.0 * n9);
         let built_over = min(max(settled, smoothstep(0.02, 0.2, lu.z)), 1.0);
         let strand = 1.0 - smoothstep(LEDGE_TOWN_M.x, LEDGE_TOWN_M.y, height + 3.0 * n60);
-        ledge = smoothstep(0.05, 0.5, beach_shore) * (1.0 - barren) * (1.0 - mangrove) * up
+        ledge = smoothstep(0.05, 0.5, beach_shore) * made.z * (1.0 - barren) * (1.0 - mangrove) * up
             * smoothstep(0.38, 0.62, made.x + ragged * made.x * (1.0 - made.x) * 4.0)
             * max(strand, 1.0 - built_over);
         let loose = made.y / max(1.0 - made.x, 1e-3);

@@ -238,7 +238,7 @@ fn update_near_obstacles(
         let built = if SubwayObstacles::is_shut_in(subway) {
             cars.to_vec()
         } else {
-            [built, inside, cars].concat()
+            [built, inside, cars, &mobile.0].concat()
         };
         near.set_if_neq(NearObstacles(with_moving(&[], &built, p)));
         tops.set_if_neq(NearTreeTops::default());
@@ -655,5 +655,56 @@ mod tests {
         for b in within.filter(|b| !list.contains(b)) {
             assert!(b.ground_distance_m(fly.xz()) >= d[MAX_OBSTACLES - 1]);
         }
+    }
+
+    #[test]
+    fn underground_includes_moving_trains_unless_shut_in() {
+        use timefly_core::flight::underground::{Cavity, Room};
+
+        let room = Room {
+            ends: [DVec3::new(-20.0, -12.0, 0.0), DVec3::new(20.0, -12.0, 0.0)],
+            half_width_m: 6.0,
+            height_m: 5.0,
+        };
+        let train = Obstacle::MovingBox {
+            centre_m: DVec3::new(5.0, -10.5, 0.0),
+            half_m: Vec3::new(8.0, 1.5, 1.4),
+            yaw: 0.0,
+            travel_m: Vec3::X * 0.5,
+            sample_s: 1.0 / 60.0,
+        };
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins);
+        add_obstacle_systems(&mut app);
+        app.init_resource::<PlantTiles>()
+            .insert_resource(crate::fly_camera::FlyState {
+                pos_m: DVec3::new(0.0, -10.5, 0.0),
+                ..default()
+            })
+            .insert_resource(mobile::Mobile(vec![train]))
+            .insert_resource(Underground {
+                stations: Cavity(vec![room]),
+                ..default()
+            })
+            .insert_resource(SubwayObstacles {
+                shut_in: false,
+                ..default()
+            });
+        app.world_mut()
+            .run_system_cached(update_near_obstacles)
+            .unwrap();
+        assert!(
+            app.world().resource::<NearObstacles>().0.contains(&train),
+            "moving underground train must collide when not shut in"
+        );
+
+        app.world_mut().resource_mut::<SubwayObstacles>().shut_in = true;
+        app.world_mut()
+            .run_system_cached(update_near_obstacles)
+            .unwrap();
+        assert!(
+            !app.world().resource::<NearObstacles>().0.contains(&train),
+            "shut-in rider must not be ejected by moving train body"
+        );
     }
 }

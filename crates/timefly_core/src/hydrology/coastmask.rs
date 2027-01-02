@@ -702,10 +702,12 @@ const MARGIN_STEP_M: f64 = 50.0;
 /// scanlines a coast running east-west reads a few times its distance). `None` farther off.
 pub fn surveyed_coast(dir: RenderDir, reach_m: f64, year: CalendarYear) -> Option<SurveyedCoast> {
     let p = dir.0.normalize();
+    let is_fine = fine_land_m(dir, year).is_some();
     let f = land_m(p, year);
-    // The function rises at most about five times faster than the distance (a coast running
-    // east-west between scanlines a minute apart, its crossings clamped to four units).
-    if f.abs() > 6.0 * reach_m {
+    // Inside a fine harbour/city SDF box `f` is already Euclidean signed distance in metres.
+    // Outside it, the function rises at most about five times faster than the distance.
+    let limit = if is_fine { reach_m } else { 6.0 * reach_m };
+    if f.abs() > limit {
         return None;
     }
     let (north, east) = crate::region::frame::RegionFrame { center: dir }.north_east();
@@ -713,18 +715,20 @@ pub fn surveyed_coast(dir: RenderDir, reach_m: f64, year: CalendarYear) -> Optio
     let at = |t: DVec3| land_m((p + t * step).normalize(), year);
     let gradient = DVec2::new(at(east) - f, at(north) - f) / MARGIN_STEP_M;
     let g = gradient.length();
-    if g < 1e-3 {
+    if !is_fine && g < 1e-3 {
         return None;
     }
-    let margin_m = f / g;
+    let margin_m = if is_fine { f } else { f / g };
     if margin_m.abs() > reach_m {
         return None;
     }
-    let down = -gradient / g;
-    Some(SurveyedCoast {
-        margin_m,
-        seaward: (east * down.x + north * down.y).normalize(),
-    })
+    let seaward = if g < 1e-3 {
+        east
+    } else {
+        let down = -gradient / g;
+        (east * down.x + north * down.y).normalize()
+    };
+    Some(SurveyedCoast { margin_m, seaward })
 }
 
 /// Whether the survey (Natural Earth's land) holds water at `dir` in `year`.

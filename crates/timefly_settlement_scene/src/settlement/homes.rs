@@ -305,7 +305,7 @@ fn open_homes(
         ResMut<OpenShops>,
     ),
     mut homes: ResMut<Homes>,
-    (mut drawn, mut chunks): (Query<&mut Mesh3d>, mapped::Chunks),
+    (mut drawn, mut chunks): (Query<(&mut Mesh3d, Option<&Visibility>)>, mapped::Chunks),
 ) {
     let homes = &mut *homes;
     let mut changed = false;
@@ -317,7 +317,7 @@ fn open_homes(
     if let (Some(view), Some(kit), Some(fly)) = (view, kit, spot) {
         let night = night.map_or(0.0, |n| n.0);
         homes.look_round(&tiles, fly);
-        let far = homes.far(&tiles, &chunks, (fly, night));
+        let far = homes.far(&tiles, (&drawn, &chunks), (fly, night));
         changed |= !far.is_empty();
         for key in far {
             homes.shut(
@@ -328,9 +328,15 @@ fn open_homes(
                 key,
             );
         }
-        changed |= homes.finish(&mut commands, &tiles, &kit, &mut assets, &mut chunks);
+        changed |= homes.finish(
+            &mut commands,
+            &tiles,
+            &kit,
+            &mut assets,
+            (&drawn, &mut chunks),
+        );
         let from = (&*kit, &*assets.meshes, &*assets.patterns);
-        homes.start(&tiles, from, &chunks, &view, night);
+        homes.start(&tiles, from, (&drawn, &chunks), &view, night);
         homes.swap_meshes(&tiles, &mut drawn);
         homes.publish_boxes(&tiles, &mut boxes, fly, changed);
     }
@@ -343,9 +349,16 @@ fn open_homes(
 }
 
 /// Whether the people of the building `b` have their windows open: only buildings drawn as their
-/// own forms can.
+/// own forms can, and (except saloons) within `Solid::homely()`'s footprint and height caps.
 fn airs(b: &PlacedBuilding) -> bool {
-    is_saloon(b) || b.band != Band::CityBlock && pcg(b.seed ^ 0x51a7_33c5).is_multiple_of(ONE_IN)
+    if is_saloon(b) {
+        return true;
+    }
+    let area_m2 = 4.0 * b.building.footprint.half[0] * b.building.footprint.half[1];
+    b.band != Band::CityBlock
+        && area_m2 <= 900.0
+        && b.building.height_m <= 40.0
+        && pcg(b.seed ^ 0x51a7_33c5).is_multiple_of(ONE_IN)
 }
 
 /// Whether it is a saloon, which always stands open.
@@ -438,7 +451,7 @@ impl Homes {
     fn far(
         &self,
         tiles: &SettlementTiles,
-        chunks: &mapped::Chunks,
+        (drawn, chunks): (&Query<(&mut Mesh3d, Option<&Visibility>)>, &mapped::Chunks),
         (fly, night): (DVec3, f32),
     ) -> Vec<Key> {
         let full = [false, true].map(|shops| self.full(shops));
@@ -449,7 +462,7 @@ impl Homes {
                 let away = home.away(fly);
                 let shown = tiles.shown.get(&key.0);
                 let gone = match &home.drawn {
-                    Drawn::Built { .. } => false,
+                    Drawn::Built { .. } => !built_visible(tiles, **key, drawn),
                     Drawn::Mapped(hidden) => !mapped::stands(chunks, hidden),
                 };
                 gone || shown.is_none_or(|t| t.entity != home.tile)
@@ -467,7 +480,10 @@ impl Homes {
         commands: &mut Commands,
         tiles: &SettlementTiles,
         assets: &mut Drawing,
-        (drawn, chunks): (&mut Query<&mut Mesh3d>, &mut mapped::Chunks),
+        (drawn, chunks): (
+            &mut Query<(&mut Mesh3d, Option<&Visibility>)>,
+            &mut mapped::Chunks,
+        ),
         key: Key,
     ) {
         let Some(home) = self.open.remove(&key) else {
@@ -476,7 +492,8 @@ impl Homes {
         commands.entity(home.root).despawn();
         match home.drawn {
             Drawn::Built { cut, whole } => {
-                if let Some(mut mesh) = drawn_as(tiles, key).and_then(|e| drawn.get_mut(e).ok())
+                if let Some((mut mesh, _)) =
+                    drawn_as(tiles, key).and_then(|e| drawn.get_mut(e).ok())
                     && mesh.0 == cut
                 {
                     mesh.0 = whole;
@@ -493,7 +510,7 @@ impl Homes {
         &mut self,
         tiles: &SettlementTiles,
         (kit, meshes, patterns): (&SettlementAssets, &Assets<Mesh>, &Patterns),
-        chunks: &mapped::Chunks,
+        (drawn, chunks): (&Query<(&mut Mesh3d, Option<&Visibility>)>, &mapped::Chunks),
         view: &PlantView,
         night: f32,
     ) {
@@ -505,7 +522,7 @@ impl Homes {
             !self.open.contains_key(key)
                 && !self.shut.contains(key)
                 && !full[usize::from(self.stalls.contains_key(key))]
-                && (drawn_as(tiles, **key).is_some() || mapped::drawn(tiles, chunks, **key))
+                && (built_visible(tiles, **key, drawn) || mapped::drawn(tiles, chunks, **key))
         });
         let Some(&key) = next else { return };
         let Some(tile) = tiles.shown.get(&key.0) else {
@@ -590,7 +607,10 @@ impl Homes {
         tiles: &SettlementTiles,
         kit: &SettlementAssets,
         assets: &mut Drawing,
-        chunks: &mut mapped::Chunks,
+        (drawn_q, chunks): (
+            &Query<(&mut Mesh3d, Option<&Visibility>)>,
+            &mut mapped::Chunks,
+        ),
     ) -> bool {
         let Some(done) = self
             .making
@@ -621,7 +641,7 @@ impl Homes {
         };
         let cut = assets.meshes.add(made.inside.cut.clone());
         let drawn = match key.1 {
-            Slot::Built(k) => Some(Drawn::Built {
+            Slot::Built(k) => built_visible(tiles, key, drawn_q).then(|| Drawn::Built {
                 cut: cut.clone(),
                 whole: whole(kit, &shown.layout.buildings[k]).clone(),
             }),
@@ -683,10 +703,15 @@ impl Homes {
 
     /// Draws every open building with its windows cut through. The settlements spawn a building's
     /// entity afresh when it comes back into its tier, so this is looked at each frame.
-    fn swap_meshes(&self, tiles: &SettlementTiles, drawn: &mut Query<&mut Mesh3d>) {
+    fn swap_meshes(
+        &self,
+        tiles: &SettlementTiles,
+        drawn: &mut Query<(&mut Mesh3d, Option<&Visibility>)>,
+    ) {
         for (key, home) in &self.open {
             if let Drawn::Built { cut, .. } = &home.drawn
-                && let Some(mut mesh) = drawn_as(tiles, *key).and_then(|e| drawn.get_mut(e).ok())
+                && let Some((mut mesh, _)) =
+                    drawn_as(tiles, *key).and_then(|e| drawn.get_mut(e).ok())
                 && mesh.0 != *cut
             {
                 mesh.0 = cut.clone();
@@ -736,6 +761,17 @@ pub(super) fn warmth(grid: &RegionGrid, at: DVec3, seed: u32) -> Warmth {
 fn drawn_as(tiles: &SettlementTiles, (key, slot): Key) -> Option<Entity> {
     let Slot::Built(k) = slot else { return None };
     tiles.shown.get(&key)?.full.get(k).copied().flatten()
+}
+
+/// Whether a `Slot::Built` building's exterior entity exists and is not hidden.
+fn built_visible(
+    tiles: &SettlementTiles,
+    key: Key,
+    drawn: &Query<(&mut Mesh3d, Option<&Visibility>)>,
+) -> bool {
+    drawn_as(tiles, key)
+        .and_then(|e| drawn.get(e).ok())
+        .is_some_and(|(_, v)| !matches!(v, Some(Visibility::Hidden)))
 }
 
 /// The shopfronts within `reach` (m) of `at`: their middles at the ground, half their widths and
