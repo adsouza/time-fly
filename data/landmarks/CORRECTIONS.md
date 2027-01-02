@@ -7845,6 +7845,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1500, the year, the lake's shape, the dunes, the huts, and how many of everything; at 2018, the lake's shape, the dunes, the tower, and how many of everything.
 
+### The Yivli Minaret, Antalya (rank 3123)
+
+* Guesses and notes: at 1373, how the tiles went, the doors, the orange trees, and the houses; at 2018, which tiles are left, whose water it is, where the window is, the orange trees, and the houses.
+
+### Haci Bayram and the Temple of Augustus (rank 3124)
+
+* Guesses and notes: at 14 CE, how high it is, the roof, the altar, the houses, and if there's another list; at 2018, how high it all is, how much of the walls is left, the tomb's shape, and the trees.
+
+### The Ivriz Relief (rank 3125)
+
+* Guesses and notes: at 730 BCE, the year, which way it faces, how high the rock is, the colours, and the jars; at 2018, which way it faces, how high the rock is, the channel, the bridge, and the picnic tables.
+
+### Assos (rank 3126)
+
+* Guesses and notes: at 340 BCE, the year, how near the harbour is, which is really further, which way the wall goes, the houses, and if he looked at a fly; at 2018, how many columns are up, how near the harbour is, which is really further, which bits of wall are left, and the houses.
+
+### Ayvalik (rank 3127)
+
+* Guesses and notes: at 1890, which works is where, how high the chimneys are, the barrels, and the houses; at 2018, which works is where, which chimneys lost their tops, the minaret, and the houses.
+
+### Harput (rank 3128)
+
+* Guesses and notes: at 1157, how high it all is, which tower's where, how near the mosque is, which is really further, and the houses; at 2018, how high it all is, which bits of wall are left, which way it leans, how near the mosque is, which is really further, and the houses.
+
+### Niksar Castle (rank 3129)
+
+* Guesses and notes: at 1158, where on the hill it is, how big the hole was, the walls, the towers, and the trees; at 2018, where on the hill the school is, where the coins were, which bits of wall are left, and the houses.
+
+### Pisirici Kastel, Gaziantep (rank 3130)
+
+* Guesses and notes: at 1283, the steps, which pool's where, the roof, which I've taken off, and the houses; at 2018, the steps, which pool's where, the roof, which I've taken off, the railings, and the houses.
+
+### Basilica Therma (rank 3131)
+
+* Guesses and notes: at 180 CE, how high it is, which way it faces, the roof, and the houses; at 2018, how high it is, which way it faces, which arches are whole, and the houses.
+
+### Justinian's Bridge (rank 3132)
+
+* Guesses and notes: at 562 CE, the gate, what the round room's for, how wide the river was, and the boats; at 2018, where the stream bends, what's left of the sides, the sheep, and the trees.
+
+### Priene (rank 3133)
+
+* Guesses and notes: at 323 BCE, how high the temple is, how many houses, the stairs, which I haven't drawn, and how steep it is; at 2018, which columns are up, which walls are left, how steep it is, and the pine trees.
+
+### Ballica Cave (rank 3134)
+
+* Guesses and notes: at 1500, the year, the shape of the cave, how the front comes off, and which drip's where; at 2018, the shape of the cave, how the front comes off, the path, the lights, and which drip's where.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

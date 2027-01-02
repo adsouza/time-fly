@@ -11,6 +11,7 @@ use timefly_landmarks_kit::world::outdoors::{
 };
 
 mod bridges;
+pub(super) use bridges::span;
 mod rocks;
 mod sultans;
 

@@ -1,0 +1,11 @@
+[{"id": "haci-bayram", "center": [39.9442, 32.8583], "half_width_m": 5000, "sheds": true, "models": ["haci-bayram", "ankara-second-parliament"]},
+ {"id": "ivriz-relief", "center": [37.4093, 34.173], "half_width_m": 5000, "sheds": true, "models": ["ivriz-relief"]},
+ {"id": "assos", "center": [39.4903, 26.3368], "half_width_m": 5000, "sheds": true, "models": ["assos"]},
+ {"id": "ayvalik", "center": [39.3189, 26.6932], "half_width_m": 5000, "sheds": true, "models": ["ayvalik"]},
+ {"id": "harput", "center": [38.7037, 39.2566], "half_width_m": 5000, "sheds": true, "models": ["harput"]},
+ {"id": "niksar-castle", "center": [40.5925, 36.949], "half_width_m": 5000, "sheds": true, "models": ["niksar-castle"]},
+ {"id": "gaziantep-pisirici-kastel", "center": [37.0594, 37.3891], "half_width_m": 5000, "sheds": true, "models": ["gaziantep-pisirici-kastel"]},
+ {"id": "basilica-therma", "center": [39.4947, 35.3761], "half_width_m": 5000, "sheds": true, "models": ["basilica-therma"]},
+ {"id": "justinian-bridge", "center": [40.7376, 30.373], "half_width_m": 5000, "sheds": true, "models": ["justinian-bridge"]},
+ {"id": "priene", "center": [37.6593, 27.2969], "half_width_m": 5000, "sheds": true, "models": ["priene"]},
+ {"id": "ballica-cave", "center": [40.2274, 36.3016], "half_width_m": 5000, "sheds": true, "models": ["ballica-cave"]}]

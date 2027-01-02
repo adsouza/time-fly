@@ -53126,18 +53126,232 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-haci-bayram": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6192,
+      "packs": 3,
+      "buildings": 35177,
+      "heights": {
+        "reported": 78,
+        "floors": 472,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 34802,
+        "default": 35,
+        "podium": 4,
+        "part_floors": 7,
+        "part_height": 14
+      },
+      "street_fits": {
+        "large": 276,
+        "conflicts": 93,
+        "fitted": 62,
+        "wings": 278
+      }
+    },
+    "model-ivriz-relief": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6195,
+      "packs": 1,
+      "buildings": 2510,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1963,
+        "default": 547
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-assos": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6196,
+      "packs": 1,
+      "buildings": 1469,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1032,
+        "default": 462
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 7,
+        "fitted": 7,
+        "wings": 32
+      }
+    },
+    "model-ayvalik": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6197,
+      "packs": 1,
+      "buildings": 15484,
+      "heights": {
+        "reported": 0,
+        "floors": 13,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14944,
+        "default": 534
+      },
+      "street_fits": {
+        "large": 26,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 9
+      }
+    },
+    "model-harput": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6198,
+      "packs": 1,
+      "buildings": 14558,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13211,
+        "default": 1407
+      },
+      "street_fits": {
+        "large": 76,
+        "conflicts": 30,
+        "fitted": 21,
+        "wings": 82
+      }
+    },
+    "model-niksar-castle": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6199,
+      "packs": 1,
+      "buildings": 7722,
+      "heights": {
+        "reported": 0,
+        "floors": 20,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7058,
+        "default": 644
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 2,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gaziantep-pisirici-kastel": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6200,
+      "packs": 8,
+      "buildings": 116062,
+      "heights": {
+        "reported": 11,
+        "floors": 347,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 115643,
+        "default": 223,
+        "part_floors": 82,
+        "podium": 30
+      },
+      "street_fits": {
+        "large": 353,
+        "conflicts": 90,
+        "fitted": 65,
+        "wings": 262
+      }
+    },
+    "model-basilica-therma": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6208,
+      "packs": 1,
+      "buildings": 6266,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6082,
+        "default": 184
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-justinian-bridge": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6209,
+      "packs": 3,
+      "buildings": 39677,
+      "heights": {
+        "reported": 64,
+        "floors": 132,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 38847,
+        "default": 811
+      },
+      "street_fits": {
+        "large": 312,
+        "conflicts": 73,
+        "fitted": 58,
+        "wings": 235
+      }
+    },
+    "model-priene": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6212,
+      "packs": 1,
+      "buildings": 1931,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1771,
+        "default": 159
+      },
+      "street_fits": {
+        "large": 14,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ballica-cave": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6213,
+      "packs": 1,
+      "buildings": 1633,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1377,
+        "default": 256
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 71142067,
-  "records": 72287445,
-  "bytes": 627444381,
+  "buildings": 71384556,
+  "records": 72530713,
+  "bytes": 629518603,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 402349,
-    "conflicts": 139143,
-    "fitted": 105915,
-    "wings": 492495
+    "large": 403450,
+    "conflicts": 139442,
+    "fitted": 106130,
+    "wings": 493393
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

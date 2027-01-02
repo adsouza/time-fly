@@ -287725,6 +287725,752 @@
           ]
         }
       ]
+    },
+    {
+      "id": "yivli-minare",
+      "outside_city": true,
+      "rank": 3123,
+      "group": "yivli-minare",
+      "name": "The Yivli Minaret, Antalya",
+      "category": "Religious buildings",
+      "anchor": [
+        36.88661,
+        30.70448
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          158,
+          146
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1373,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yivli-minare",
+            "phase": "built"
+          },
+          "caption": "yivli means it's got grooves. It's like a great big stick of celery, with blue tiles on. I go up it in the grooves, so it isn't cheating",
+          "top_m": 42.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6119 (the minaret, how high it is, the tiles, the domes and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the tiles went, the doors, the orange trees, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "yivli-minare",
+            "phase": "now"
+          },
+          "caption": "it's on the football team's badge, so lots of people wear it. There's a window in the floor and you can see water going under. The Romans left it running",
+          "top_m": 42.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6119 (the minaret, how high it is, the tiles, the domes and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which tiles are left, whose water it is, where the window is, the orange trees, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haci-bayram",
+      "outside_city": true,
+      "rank": 3124,
+      "group": "haci-bayram",
+      "name": "Haci Bayram and the Temple of Augustus",
+      "category": "Religious buildings",
+      "anchor": [
+        39.94421,
+        32.85828
+      ],
+      "yaw_deg": 238,
+      "footprint": {
+        "rect": [
+          162,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 14,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haci-bayram",
+            "phase": "built"
+          },
+          "caption": "the emperor wrote a list of everything good he'd ever done, and it's on the wall, in two languages. I asked where the other list was",
+          "top_m": 22.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6124 (the temple, the emperor's list, the mosque, the tomb and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the roof, the altar, the houses, and if there's another list"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "haci-bayram",
+            "phase": "now"
+          },
+          "caption": "the mosque's so close to the temple that they're touching. It's been nearly six hundred years and neither of them's said excuse me",
+          "top_m": 33.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6124 (the temple, the emperor's list, the mosque, the tomb and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, how much of the walls is left, the tomb's shape, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ivriz-relief",
+      "outside_city": true,
+      "rank": 3125,
+      "group": "ivriz-relief",
+      "name": "The Ivriz Relief",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.40928,
+        34.17299
+      ],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [
+          142,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -730,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ivriz-relief",
+            "phase": "built"
+          },
+          "caption": "the big one's a god with grapes and wheat, and the little one's the king saying thank you. I'd say thank you for grapes",
+          "top_m": 40.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6244 (the king, the god, how big they are, the spring and the years)",
+            "https://en.wikipedia.org/wiki/%C4%B0vriz_monuments (what he's holding, the writing and where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which way it faces, how high the rock is, the colours, and the jars"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ivriz-relief",
+            "phase": "now"
+          },
+          "caption": "the king's had his hands up for two thousand seven hundred years. The water still comes out just under him, so it's working",
+          "top_m": 40.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6244 (the king, the god, how big they are, the spring and the years)",
+            "https://en.wikipedia.org/wiki/%C4%B0vriz_monuments (what he's holding, the writing and where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which way it faces, how high the rock is, the channel, the bridge, and the picnic tables"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assos",
+      "outside_city": true,
+      "rank": 3126,
+      "group": "assos",
+      "name": "Assos",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.49034,
+        26.33685
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -340,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "assos",
+            "phase": "built"
+          },
+          "caption": "Aristotle stayed here for three years and looked at animals very hard. He had a good look at me. I held still, and then I didn't",
+          "top_m": 61.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6242 (the temple, the wall, the theatre, the harbour, Aristotle and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how near the harbour is, which is really further, which way the wall goes, the houses, and if he looked at a fly"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "assos",
+            "phase": "now"
+          },
+          "caption": "there's a few of the columns stood up again, and behind them it's just sea. I sat on one. I think it's the best seat there is, and it's not even a seat",
+          "top_m": 61.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6242 (the temple, the wall, the theatre, the harbour, Aristotle and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many columns are up, how near the harbour is, which is really further, which bits of wall are left, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ayvalik",
+      "outside_city": true,
+      "rank": 3127,
+      "group": "ayvalik",
+      "name": "Ayvalik",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.3189,
+        26.6932
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          262,
+          252
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ayvalik",
+            "phase": "built"
+          },
+          "caption": "everybody makes olive oil, and there's more than twenty chimneys. I landed on a barrel and I slid all the way off it. I went back and did it again",
+          "top_m": 34.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6243 (the oil works, the chimneys, the trees, the churches and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which works is where, how high the chimneys are, the barrels, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ayvalik",
+            "phase": "now"
+          },
+          "caption": "there's more than two million olive trees and some are over five hundred years old. They look it. The church is a mosque now and it kept the clock",
+          "top_m": 34.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6243 (the oil works, the chimneys, the trees, the churches and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which works is where, which chimneys lost their tops, the minaret, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harput",
+      "outside_city": true,
+      "rank": 3128,
+      "group": "harput",
+      "name": "Harput",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.7037,
+        39.2566
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          352,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1157,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "harput",
+            "phase": "built"
+          },
+          "caption": "they ran out of water when they were building the castle, and they had lots of milk. So they used the milk. I don't know what they put in their tea",
+          "top_m": 79.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6349 (the mosque, how much it leans, the church and the years)",
+            "https://en.wikipedia.org/wiki/Harput_Castle (the milk, and who had it when)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which tower's where, how near the mosque is, which is really further, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "harput",
+            "phase": "now"
+          },
+          "caption": "the minaret leans, like the one in Pisa, and nobody comes and does the photo where you hold it up. So I did it. I think it helped",
+          "top_m": 79.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6349 (the mosque, how much it leans, the church and the years)",
+            "https://en.wikipedia.org/wiki/Harput_Castle (the milk, and who had it when)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which bits of wall are left, which way it leans, how near the mosque is, which is really further, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "niksar-castle",
+      "outside_city": true,
+      "rank": 3129,
+      "group": "niksar-castle",
+      "name": "Niksar Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.5925,
+        36.949
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1158,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "niksar-castle",
+            "phase": "built"
+          },
+          "caption": "it's a school for doctors, and it's got a hole in the roof. That's so you can see what you're doing. When it rains you can see it and you're wet",
+          "top_m": 58.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6344 (the school, the castle, the coins and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where on the hill it is, how big the hole was, the walls, the towers, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "niksar-castle",
+            "phase": "now"
+          },
+          "caption": "somebody hid eighteen thousand nine hundred and thirty-four coins up here and never came back. I do that with crumbs",
+          "top_m": 58.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6344 (the school, the castle, the coins and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where on the hill the school is, where the coins were, which bits of wall are left, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gaziantep-pisirici-kastel",
+      "outside_city": true,
+      "rank": 3130,
+      "group": "gaziantep-pisirici-kastel",
+      "name": "Pisirici Kastel, Gaziantep",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.05945,
+        37.38907
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          126,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1283,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gaziantep-pisirici-kastel",
+            "phase": "built"
+          },
+          "caption": "it's a whole bathroom under the street. You go down and there's pools, and it's cold, and you can hear people's feet going past on top of you",
+          "top_m": 21.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6345 (the pools, the tunnels and the years)",
+            "https://www.dailysabah.com/religion/2017/01/26/underground-mosque-to-open-for-worship-in-gaziantep (how deep it is, the pools and the rooms)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the steps, which pool's where, the roof, which I've taken off, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "gaziantep-pisirici-kastel",
+            "phase": "now"
+          },
+          "caption": "there's tunnels under the whole town for the water. People used it till the nineteen-fifties, and then they got taps. Taps haven't got an echo",
+          "top_m": 21.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6345 (the pools, the tunnels and the years)",
+            "https://www.dailysabah.com/religion/2017/01/26/underground-mosque-to-open-for-worship-in-gaziantep (how deep it is, the pools and the rooms)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the steps, which pool's where, the roof, which I've taken off, the railings, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "basilica-therma",
+      "outside_city": true,
+      "rank": 3131,
+      "group": "basilica-therma",
+      "name": "Basilica Therma",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.49472,
+        35.37611
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          134,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "basilica-therma",
+            "phase": "built"
+          },
+          "caption": "the water's forty-five degrees and nobody's heating it. It just comes up like that. The Romans were so pleased that they built it a front",
+          "top_m": 21.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6350 (the pools, how hot it is, the front, the teachers and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, which way it faces, the roof, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "basilica-therma",
+            "phase": "now"
+          },
+          "caption": "in 1905 they paid the teachers with the money from the bath. So the more people washed, the more sums there were. I'd have stayed dirty",
+          "top_m": 21.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6350 (the pools, how hot it is, the front, the teachers and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, which way it faces, which arches are whole, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "justinian-bridge",
+      "outside_city": true,
+      "rank": 3132,
+      "group": "justinian-bridge",
+      "name": "Justinian's Bridge",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.7376,
+        30.373
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          432,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 562,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "justinian-bridge",
+            "phase": "built"
+          },
+          "caption": "it's got twelve arches, and a great big gate at one end, and a little round room at the other. That's for if you're scared of bridges, I think",
+          "top_m": 22.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6347 (the arches, how long it is, the ends, the river and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the gate, what the round room's for, how wide the river was, and the boats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "justinian-bridge",
+            "phase": "now"
+          },
+          "caption": "the river moved. It went three kilometres that way, and the bridge stayed here in case it comes back. There's a little stream, to be polite",
+          "top_m": 22.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6347 (the arches, how long it is, the ends, the river and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the stream bends, what's left of the sides, the sheep, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "priene",
+      "outside_city": true,
+      "rank": 3133,
+      "group": "priene",
+      "name": "Priene",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.65925,
+        27.2969
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -323,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "priene",
+            "phase": "built"
+          },
+          "caption": "Alexander said he'd pay for the temple if they put his name on. The streets are dead straight, and they're on the side of a mountain, so some of them are stairs",
+          "top_m": 88.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6348 (the streets, the temple, the theatre and the years)",
+            "https://en.wikipedia.org/wiki/Priene (the cliff, Alexander and the five columns)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the temple is, how many houses, the stairs, which I haven't drawn, and how steep it is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "priene",
+            "phase": "now"
+          },
+          "caption": "five of the columns got stood up again, and they're three metres too short. Everybody's too polite to say",
+          "top_m": 88.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6348 (the streets, the temple, the theatre and the years)",
+            "https://en.wikipedia.org/wiki/Priene (the cliff, Alexander and the five columns)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which columns are up, which walls are left, how steep it is, and the pine trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ballica-cave",
+      "outside_city": true,
+      "rank": 3134,
+      "group": "ballica-cave",
+      "name": "Ballica Cave",
+      "category": "Natural landmarks",
+      "anchor": [
+        40.22735,
+        36.3016
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          242,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ballica-cave",
+            "phase": "old"
+          },
+          "caption": "I've taken the front off so you can see. The ones on the ceiling with fat middles are called onions. They go drip, and then you wait, and then they go drip",
+          "top_m": 82.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6403 (the halls, the onions, the bats and how old it is)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the shape of the cave, how the front comes off, and which drip's where"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ballica-cave",
+            "phase": "now"
+          },
+          "caption": "it took more than three million years and there's a handrail. The bats were asleep, all folded up. I said sorry and I went out on tiptoe, and I've got six",
+          "top_m": 82.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6403 (the halls, the onions, the bats and how old it is)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shape of the cave, how the front comes off, the path, the lights, and which drip's where"
+          ]
+        }
+      ]
     }
   ]
 }
