@@ -273706,6 +273706,7 @@
     },
     {
       "id": "al-azlam-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 2897,
       "group": "al-azlam-fort",
@@ -273768,6 +273769,7 @@
     },
     {
       "id": "al-muazzam-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 2898,
       "group": "al-muazzam-fort",
@@ -275491,6 +275493,7 @@
     },
     {
       "id": "qasr-bshir",
+      "castle": true,
       "outside_city": true,
       "rank": 2926,
       "group": "qasr-bshir",
@@ -275553,6 +275556,7 @@
     },
     {
       "id": "shobak-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 2927,
       "group": "shobak-castle",
@@ -276002,6 +276006,7 @@
     },
     {
       "id": "sidon-sea-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 2934,
       "group": "sidon-sea-castle",
@@ -276442,6 +276447,7 @@
     },
     {
       "id": "tripoli-citadel",
+      "castle": true,
       "outside_city": true,
       "rank": 2941,
       "group": "tripoli-citadel",
@@ -277508,6 +277514,7 @@
     },
     {
       "id": "belvoir-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 2958,
       "group": "belvoir-castle",
@@ -277950,7 +277957,7 @@
       "rank": 2965,
       "group": "har-karkom",
       "name": "Har Karkom",
-      "category": "Natural landmarks",
+      "category": "rock art",
       "anchor": [
         30.287,
         34.7415
@@ -280314,6 +280321,7 @@
     },
     {
       "id": "rustaq-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 3004,
       "group": "rustaq-fort",
@@ -280376,6 +280384,7 @@
     },
     {
       "id": "al-hazm",
+      "castle": true,
       "outside_city": true,
       "rank": 3005,
       "group": "al-hazm",
@@ -280678,6 +280687,7 @@
     },
     {
       "id": "salut",
+      "castle": true,
       "outside_city": true,
       "rank": 3011,
       "group": "salut",
@@ -280740,6 +280750,7 @@
     },
     {
       "id": "babak-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 3012,
       "group": "babak-fort",

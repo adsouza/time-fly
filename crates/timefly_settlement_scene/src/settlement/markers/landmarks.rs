@@ -352,7 +352,7 @@ mod tests {
             ]
         );
         // The rocks of Lengo, which have been known since 2018, are the last to come.
-        for (age, count) in [(8_745., 13), (3_645., 35), (0., 52)] {
+        for (age, count) in [(8_745., 13), (3_645., 36), (0., 53)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }
