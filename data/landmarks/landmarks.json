@@ -276627,6 +276627,694 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dura-europos",
+      "outside_city": true,
+      "rank": 2944,
+      "group": "dura-europos",
+      "name": "Dura-Europos",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.7473,
+        40.7272
+      ],
+      "yaw_deg": 162,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dura-europos",
+            "phase": "new"
+          },
+          "caption": "if you come across the desert, this is the door. There's two big towers and somebody up each one, and they want to know who you are. I said I was a fly. They let me in",
+          "top_m": 26.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1295 (who built it when, the walls, and the pictures in the synagogue and the church)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year of this gate, how high it was, and what the houses behind it looked like"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "dura-europos",
+            "phase": "now"
+          },
+          "caption": "nobody's asking any more. They filled the houses by the wall with sand, to make it stronger, and it kept all the paintings in. It was like putting them to bed",
+          "top_m": 26.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1295 (who built it when, the walls, and the pictures in the synagogue and the church)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the rooms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "raqqa-baghdad-gate",
+      "outside_city": true,
+      "rank": 2945,
+      "group": "raqqa-baghdad-gate",
+      "name": "Raqqa's Baghdad Gate",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.9429,
+        39.0269
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          182,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "raqqa-baghdad-gate",
+            "phase": "new"
+          },
+          "caption": "it's only bricks. But they've got arches on, and little arches on top of the arches, and none of the little ones go anywhere. They're just showing you they can",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1302 (the town, its walls and the bricks)",
+            "https://next.archnet.org/sites/3502 (how big the gate is, its arch, the two blind windows and the row of little ones)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, because people don't agree about it, how high it was, the corner tower, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "raqqa-baghdad-gate",
+            "phase": "now"
+          },
+          "caption": "there isn't a door and there isn't much wall. You could walk round it. Everybody still goes through",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1302 (the town, its walls and the bricks)",
+            "https://next.archnet.org/sites/3502 (how big the gate is, its arch, the two blind windows and the row of little ones)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of the wall is left, and the palm trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tel-dan-gate",
+      "outside_city": true,
+      "rank": 2946,
+      "group": "tel-dan-gate",
+      "name": "The Gate at Tel Dan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.24787,
+        35.65474
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          142,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tel-dan-gate",
+            "phase": "new"
+          },
+          "caption": "somebody leaned some bricks on some other bricks, over nothing, and then they stood back. It didn't fall down. So they did two more",
+          "top_m": 21.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1469 (the three arches and the springs)",
+            "https://en.wikipedia.org/wiki/Tel_Dan (the year, the mud bricks and the black stones)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it was, the white plaster, the steps, and the town behind it"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tel-dan-gate",
+            "phase": "now"
+          },
+          "caption": "it's mud and it's nearly four thousand years old, so it's got its own roof to keep the rain off. It's the best looked after mud there is",
+          "top_m": 21.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1469 (the three arches and the springs)",
+            "https://en.wikipedia.org/wiki/Tel_Dan (the year, the mud bricks and the black stones)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the steps that show, and how high the roof is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qasr-al-hayr-al-sharqi",
+      "outside_city": true,
+      "rank": 2947,
+      "group": "qasr-al-hayr-al-sharqi",
+      "name": "Qasr al-Hayr al-Sharqi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.07397,
+        39.07187
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          372,
+          272
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 728,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-al-hayr-al-sharqi",
+            "phase": "new"
+          },
+          "caption": "there's a big castle and a small castle and they don't touch. I think they had a row. There's a tower in between, and it's being nice to both of them",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1298 (the two castles, how big they are, and the towers)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the walls were, the houses inside, where the gates were, and the palm trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-al-hayr-al-sharqi",
+            "phase": "now"
+          },
+          "caption": "the small one's still got its walls up. The big one's lying down. There's nobody for miles, and there's goats, and the goats use the good gate",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1298 (the two castles, how big they are, and the towers)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the goats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apamea",
+      "outside_city": true,
+      "rank": 2948,
+      "group": "apamea",
+      "name": "Apamea",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.42,
+        36.4017
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "apamea",
+            "phase": "new"
+          },
+          "caption": "it's one street and it goes on for ever. I started at breakfast. Some of the columns are twisty, like the man doing them wanted to see if anybody was looking",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1297 (the street, how long and wide it is, and the columns)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which columns are twisted, the shops, the houses behind, and the elephants, because those were for kings a long time before"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "apamea",
+            "phase": "now"
+          },
+          "caption": "they all fell over, and somebody came and stood them up again, hundreds of them. There isn't a town. It's a very grand way to get to a field",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1297 (the street, how long and wide it is, and the columns)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which columns stand, and the goats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maaloula",
+      "outside_city": true,
+      "rank": 2949,
+      "group": "maaloula",
+      "name": "Maaloula",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.84457,
+        36.54609
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          282,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 325,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "maaloula",
+            "phase": "old"
+          },
+          "caption": "she was running away, and there was a mountain in front, and the mountain opened. So she went through. Then everybody moved in, to be near a mountain like that",
+          "top_m": 93.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1299 (the houses, the convent, the gap and the language)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the houses, how high the cliff is, and what the first convent looked like"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maaloula",
+            "phase": "now"
+          },
+          "caption": "some of the houses are blue. They still say good morning the way people did two thousand years ago, and if you get it wrong they don't mind",
+          "top_m": 93.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1299 (the houses, the convent, the gap and the language)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house stands, which ones are blue, and the convent's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arwad",
+      "outside_city": true,
+      "rank": 2950,
+      "group": "arwad",
+      "name": "Arwad",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.8563,
+        35.8587
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          722,
+          742
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "arwad",
+            "phase": "old"
+          },
+          "caption": "it's an island and it's full up. There's a wall round it with stones as big as a shed, and some knights in the castle who haven't heard that everybody else went home",
+          "top_m": 27.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1303 (the island, its old wall and the castle)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of the old wall stood by then, the houses, the castle's height, and the ships"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "arwad",
+            "phase": "now"
+          },
+          "caption": "there isn't a gap anywhere. If you want to sit down, somebody's got to stand up. So they all go and sit in the boats",
+          "top_m": 27.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1303 (the island, its old wall and the castle)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house stands, how much of the old wall is left, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartus-cathedral",
+      "outside_city": true,
+      "rank": 2951,
+      "group": "tartus-cathedral",
+      "name": "Tartus Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        34.89174,
+        35.87862
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          162,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1290,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tartus-cathedral",
+            "phase": "new"
+          },
+          "caption": "it's a church with its shoulders up. They built it strong because people kept coming round to shout. It's got two towers at the back for the vestry, and for throwing things",
+          "top_m": 25.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1301 (the year, how big it is, and the towers)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the roof, the houses round it, and the horse"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tartus-cathedral",
+            "phase": "now"
+          },
+          "caption": "it's a museum now. There's coffins in the garden with faces on. I said good morning. You never know",
+          "top_m": 25.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1301 (the year, how big it is, and the towers)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many coffins are outside, and the palm trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baram-synagogue",
+      "outside_city": true,
+      "rank": 2952,
+      "group": "baram-synagogue",
+      "name": "Bar'am Synagogue",
+      "category": "Religious buildings",
+      "anchor": [
+        33.04326,
+        35.41449
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          122,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 220,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baram-synagogue",
+            "phase": "new"
+          },
+          "caption": "there's three doors, and a window like half a pie, and they all look the same way, because that's where Jerusalem is. Elazar built it. He wrote it under the window so you'd know",
+          "top_m": 19.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1470 (the old synagogues)",
+            "https://en.wikipedia.org/wiki/Kfar_Bar%27am_synagogue (the doors, the window, the porch, and when it was built)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how big it was, the roof, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "baram-synagogue",
+            "phase": "now"
+          },
+          "caption": "it's the best front anybody's got. You go in, and you're outside again",
+          "top_m": 19.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1470 (the old synagogues)",
+            "https://en.wikipedia.org/wiki/Kfar_Bar%27am_synagogue (the doors, the window, the porch, and when it was built)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capernaum",
+      "outside_city": true,
+      "rank": 2953,
+      "group": "capernaum",
+      "name": "Capernaum",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.88078,
+        35.57537
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "capernaum",
+            "phase": "new"
+          },
+          "caption": "all the houses are black and the synagogue's white, so it looks like it's had a bath. The round thing's a church. It's on top of Peter's house. He was a fisherman. He'd have said, mind the nets",
+          "top_m": 21.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1471 (the places)",
+            "https://www.jewishvirtuallibrary.org/capernaum (how big the synagogue and the eight-sided church are, and where the house was)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the roofs, the houses, and how high everything was"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "capernaum",
+            "phase": "now"
+          },
+          "caption": "they've put a new church over Peter's house, and it's on legs, so it isn't touching. There's a hole in the floor and you can look down and see his kitchen",
+          "top_m": 21.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1471 (the places)",
+            "https://www.jewishvirtuallibrary.org/capernaum (how big the synagogue and the eight-sided church are, and where the house was)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the new church's shape and height, how much of each wall is left, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tabgha",
+      "outside_city": true,
+      "rank": 2954,
+      "group": "tabgha",
+      "name": "Tabgha",
+      "category": "Religious buildings",
+      "anchor": [
+        32.87389,
+        35.54869
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 480,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tabgha",
+            "phase": "new"
+          },
+          "caption": "there was five loaves and two fish and five thousand people, and there was some left over. They did a picture of it on the floor. It's only got four loaves. I think whoever did it got hungry",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1473 (the lake)",
+            "https://en.wikipedia.org/wiki/Church_of_the_Multiplication (the churches, the years and the floor)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the church's shape and height, and the picture, which is really indoors and a lot smaller"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tabgha",
+            "phase": "now"
+          },
+          "caption": "somebody knocked it down and it was fields for thirteen hundred years, and the fish were under there the whole time. So they built it again round them",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1473 (the lake)",
+            "https://en.wikipedia.org/wiki/Church_of_the_Multiplication (the churches, the years and the floor)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the church's height, and the picture, which is really indoors and a lot smaller"
+          ]
+        }
+      ]
     }
   ]
 }

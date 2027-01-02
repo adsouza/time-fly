@@ -2050,6 +2050,11 @@ Temple of Eshmun; The Black Temple of Menjez; The Temple on Mount Hermon; Tripol
 Ebla. All eleven are in one module. The models are in
 [`world/phoenicia/`](../../crates/timefly_landmarks_west_asia/src/world/phoenicia/mod.rs).
 
+**A street that never ends, the first arch and a picture of four loaves (ranks 2944 to 2954)** is the one hundred and
+thirty-fifth group: Dura-Europos; Raqqa's Baghdad Gate; The Gate at Tel Dan; Qasr al-Hayr al-Sharqi; Apamea; Maaloula;
+Arwad; Tartus Cathedral; Bar'am Synagogue; Capernaum; and Tabgha. All eleven are in one module. The models are in
+[`world/outpost/`](../../crates/timefly_landmarks_west_asia/src/world/outpost/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

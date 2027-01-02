@@ -7129,6 +7129,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 2350 BCE, the porch, the stairs in the tower, how high the walls are, the library's shape, and what's in it; at 2018, how much of the walls is left, and that the fire baked the tablets.
 
+### Dura-Europos (rank 2944)
+
+* Guesses and notes: at 100 BCE, the year of this gate, how high it was, and what the houses behind it looked like; at 2018, how much of each wall is left, and the rooms.
+
+### Raqqa's Baghdad Gate (rank 2945)
+
+* Guesses and notes: at 1100, the year, because people don't agree about it, how high it was, the corner tower, and the houses; at 2018, how much of the wall is left, and the palm trees.
+
+### The Gate at Tel Dan (rank 2946)
+
+* Guesses and notes: at 1750 BCE, how high it was, the white plaster, the steps, and the town behind it; at 2018, the steps that show, and how high the roof is.
+
+### Qasr al-Hayr al-Sharqi (rank 2947)
+
+* Guesses and notes: at 728 CE, how high the walls were, the houses inside, where the gates were, and the palm trees; at 2018, how much of each wall is left, and the goats.
+
+### Apamea (rank 2948)
+
+* Guesses and notes: at 180 CE, which columns are twisted, the shops, the houses behind, and the elephants, because those were for kings a long time before; at 2018, which columns stand, and the goats.
+
+### Maaloula (rank 2949)
+
+* Guesses and notes: at 325 CE, the year, the houses, how high the cliff is, and what the first convent looked like; at 2018, where each house stands, which ones are blue, and the convent's shape.
+
+### Arwad (rank 2950)
+
+* Guesses and notes: at 1300, how much of the old wall stood by then, the houses, the castle's height, and the ships; at 2018, where each house stands, how much of the old wall is left, and the boats.
+
+### Tartus Cathedral (rank 2951)
+
+* Guesses and notes: at 1290, how high it is, the roof, the houses round it, and the horse; at 2018, how many coffins are outside, and the palm trees.
+
+### Bar'am Synagogue (rank 2952)
+
+* Guesses and notes: at 220 CE, how big it was, the roof, and the houses; at 2018, how much of each wall is left, and the trees.
+
+### Capernaum (rank 2953)
+
+* Guesses and notes: at 450 CE, the year, the roofs, the houses, and how high everything was; at 2018, the new church's shape and height, how much of each wall is left, and the boats.
+
+### Tabgha (rank 2954)
+
+* Guesses and notes: at 480 CE, the church's shape and height, and the picture, which is really indoors and a lot smaller; at 2018, the church's height, and the picture, which is really indoors and a lot smaller.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

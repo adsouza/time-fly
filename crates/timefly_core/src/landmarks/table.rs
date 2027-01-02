@@ -214,6 +214,7 @@ use std::sync::LazyLock;
 /// A minaret that leans, a mountain made of mats and a hill made of towns: 2908–2919.
 /// An egg made of columns, a fort for horses and a desert you can read: 2920–2932.
 /// A wheel that groans, a library made of mud and a castle in the sea: 2933–2943.
+/// A street that never ends, the first arch and a picture of four loaves: 2944–2954.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
