@@ -559,6 +559,37 @@ impl SurveyGround<f32> {
         })
     }
 
+    /// Highest indexed elevation strictly below `max_y` in a square around a sample.
+    pub fn roof_height_below(&self, x: f64, z: f64, radius: f64, max_y: f32) -> Option<f32> {
+        if self.is_empty() {
+            return None;
+        }
+        let rect = OrientedRect {
+            centre: [x, z],
+            half: [radius; 2],
+            yaw: 0.,
+        };
+        let touches = touching(&self.triangles, self.origin, &rect);
+        let value = |i: u32| self.triangles[i as usize].1;
+        let mut top: Option<f32> = None;
+        for key in cells_under(&rect) {
+            for &i in self.cell_slice(key) {
+                let h = value(i);
+                if h >= max_y {
+                    continue;
+                }
+                if top.is_some_and(|best| h <= best) {
+                    break;
+                }
+                if touches(i) {
+                    top = Some(h);
+                    break;
+                }
+            }
+        }
+        top
+    }
+
     /// Highest active skyline surface intersecting a proposed building part. Leaves each square at
     /// the first triangle no higher than one already found: the shore behind a boat harbour's piers
     /// can be over a thousand slivers under one hotel, all at one height (the Ala Wai in Honolulu,

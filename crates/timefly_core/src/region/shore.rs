@@ -193,28 +193,28 @@ pub fn rule(biome: BiomeClass, relief_m: f64, dir: DVec3) -> [f64; 2] {
     [bare, share(rock + (1.0 - rock) * shingle) - bare]
 }
 
-/// The levels a texel of the coast records: the map's where it is known, by its place today
-/// (`present`, latitude and longitude in degrees) and in the Holocene, the rule's elsewhere. Only
-/// the rule asks how high the land stands (`relief_m`).
+/// The levels a texel of the coast records: in the Holocene, only where OSM/Overture (or a
+/// named shore) indicates a beach, shingle, or rock shore; in pre-Holocene deep time (or with no
+/// present-day position), the rule's elsewhere. Only the rule asks how high the land stands
+/// (`relief_m`).
 pub fn texel_levels(
     age: YearsBp,
     present: Option<(f64, f64)>,
     biome: BiomeClass,
     relief_m: impl FnOnce() -> f64,
     dir: DVec3,
-) -> ShoreLevels {
-    let (seen, known) = match present {
-        Some((lat, lon)) if age.0 <= SHORE_MAP_MAX_AGE_Y => mapped(lat, lon),
-        _ => ([0.0; 2], 0.0),
-    };
-    let known = smoothstep(0.0, 0.5, known);
-    let guess = if known < 1.0 {
-        rule(biome, relief_m(), dir)
-    } else {
-        [0.0; 2]
-    };
-    let [rock, shingle] = [0, 1].map(|k| guess[k] + (seen[k] - guess[k]) * known);
-    ShoreLevels::of(rock, shingle)
+) -> Option<ShoreLevels> {
+    if let Some((lat, lon)) = present
+        && age.0 <= SHORE_MAP_MAX_AGE_Y
+    {
+        let ([rock, shingle], known) = mapped(lat, lon);
+        if known < 0.1 {
+            return None;
+        }
+        return Some(ShoreLevels::of(rock, shingle));
+    }
+    let [rock, shingle] = rule(biome, relief_m(), dir);
+    Some(ShoreLevels::of(rock, shingle))
 }
 
 #[cfg(test)]
@@ -299,9 +299,34 @@ mod tests {
             let biome = BiomeClass::TemperateBroadleaf;
             texel_levels(YearsBp(age), Some((lat, lon)), biome, || 0.0, at(lat, lon))
         };
-        assert!(level(0.0).shingle >= 2, "{:?}", level(0.0));
+        assert!(level(0.0).unwrap().shingle >= 2, "{:?}", level(0.0));
         assert_eq!(level(5_000.0), level(0.0));
-        assert_eq!(level(20_000.0), ShoreLevels::default());
+        assert_eq!(level(20_000.0), Some(ShoreLevels::default()));
+    }
+
+    /// Unmapped Holocene coasts do not fall back to sandy beaches.
+    #[test]
+    fn unmapped_holocene_shore_is_not_a_beach() {
+        let level = |lat, lon| {
+            texel_levels(
+                YearsBp(0.0),
+                Some((lat, lon)),
+                BiomeClass::TemperateBroadleaf,
+                || 0.0,
+                at(lat, lon),
+            )
+        };
+        assert_eq!(level(39.2645, -76.5776), None, "Fort McHenry");
+        assert_eq!(
+            level(-33.8915, 151.2767),
+            Some(ShoreLevels::default()),
+            "Bondi"
+        );
+        assert_eq!(
+            level(-22.9715, -43.1825),
+            Some(ShoreLevels::default()),
+            "Copacabana"
+        );
     }
 
     #[test]

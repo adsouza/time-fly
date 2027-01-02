@@ -507,3 +507,59 @@ fn nothing_of_a_building_stands_before_its_open_windows() {
     println!("{} kinds, {balconied} with balconies", kinds.len());
     assert!(stopped.is_empty(), "{} {stopped:#?}", stopped.len());
 }
+
+#[test]
+fn oversized_or_tall_built_buildings_are_not_opened_and_hidden_ones_shut() {
+    use timefly_core::settlement::{
+        Building as Outline, KitId, MaterialId, OrientedRect, layout::FORM_HOUSE,
+    };
+    let make_b = |half: [f64; 2], height_m: f32, seed: u32| PlacedBuilding {
+        building: Outline {
+            footprint: OrientedRect {
+                centre: [0.0, 0.0],
+                half,
+                yaw: 0.0,
+            },
+            height_m,
+            form: FORM_HOUSE,
+            material: MaterialId(0),
+        },
+        ground_m: 40.0,
+        seed,
+        kit: KitId(0),
+        mesh: 0,
+        platform_base_m: None,
+        platform: Default::default(),
+        temperate: true,
+        band: Band::Any,
+        block_offset: [0.0; 3],
+        chimney: None,
+    };
+    let qualifying_seed = (0u32..1000)
+        .find(|&s| pcg(s ^ 0x51a7_33c5).is_multiple_of(ONE_IN))
+        .expect("a seed passing ONE_IN");
+    assert!(airs(&make_b([10.0, 10.0], 12.0, qualifying_seed)));
+    assert!(
+        !airs(&make_b([20.0, 15.0], 12.0, qualifying_seed)),
+        "1200 m² > 900 m² cap"
+    );
+    assert!(
+        !airs(&make_b([10.0, 10.0], 45.0, qualifying_seed)),
+        "45 m > 40 m cap"
+    );
+
+    let mut app = town(DVec3::new(0.0, 48.0, 0.0));
+    let open = |w: &World| w.resource::<Homes>().open.len();
+    assert!(run_until(&mut app, |w| open(w) >= 1), "no home opened");
+    let key = *app.world().resource::<Homes>().open.keys().next().unwrap();
+    let entity = drawn_as(app.world().resource::<SettlementTiles>(), key).expect("drawn entity");
+    app.world_mut()
+        .entity_mut(entity)
+        .insert(Visibility::Hidden);
+    app.update();
+    app.update();
+    assert!(
+        !app.world().resource::<Homes>().open.contains_key(&key),
+        "hiding a built exterior must shut its home"
+    );
+}

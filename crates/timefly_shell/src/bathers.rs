@@ -6,8 +6,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
-use bevy::math::DVec2;
+use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
+use timefly_core::terrain::blended_water;
 use timefly_core::{geo::render_to_geo, region::grid::RegionGrid, settlement::skins::peoples_at};
 use timefly_people::bathers::{Act, Bather, Crowd, Design, Fashion, Posed, Shape, drops, spray};
 use timefly_people::figure::BONES;
@@ -17,6 +18,8 @@ use crate::audio::{Carried, Cue, SoundAt, SoundLoop, Voice, play_at};
 use crate::people::{daylit, head_on};
 use crate::render_origin::RenderOrigin;
 use crate::scene::{RegionCamera, TERRAIN_LAYER};
+use crate::terrain::TerrainScene;
+use crate::water::{Swell, swash_level_at};
 
 /// Within how far (m) of the camera people are there, past how far they are gone, and how far off
 /// they draw.
@@ -32,6 +35,11 @@ const SPLASH_DB: f32 = -4.0;
 const MOST_KEPT: usize = 120;
 /// The most people who come in a frame.
 const NEW_A_FRAME: usize = 6;
+
+/// Marks a [`Bathers`] party standing or swimming in open water (sea or lake) rather than a
+/// walled swimming pool, holding its region-local anchor so floating swimmers ride swash and swell.
+#[derive(Component, Copy, Clone, Debug, PartialEq)]
+pub struct OnOpenWater(pub DVec3);
 
 /// The people at the pools of this entity, in its own space.
 #[derive(Component)]
@@ -259,18 +267,48 @@ fn arrive(
     root
 }
 
+/// Whether `act` floats freely on the water surface (rather than standing on the bed or ground).
+fn floats(act: Act) -> bool {
+    matches!(
+        act,
+        Act::Round { .. } | Act::Float | Act::Tread | Act::Laps { .. }
+    )
+}
+
+/// Live vertical wave offset (m) for a floating swimmer at region-local `xz`.
+fn wave_lift_m(grid: &RegionGrid, swell: &Swell, xz: DVec2, time_s: f32) -> f32 {
+    let depth = blended_water(grid, xz.x, xz.y).thickness_m;
+    swash_level_at(grid, xz, time_s) + swell.height_m(xz, depth)
+}
+
 /// Moves everyone, and the limbs of those in view.
 fn swim(
     time: Res<Time<Virtual>>,
-    present: Query<(Entity, &Present)>,
+    scene: Option<Res<TerrainScene>>,
+    camera: Query<&GlobalTransform, With<RegionCamera>>,
+    open: Query<&OnOpenWater>,
+    present: Query<(Entity, &Present, &ChildOf)>,
     seen: Query<&ViewVisibility>,
     mut places: Query<&mut Transform>,
 ) {
     let t = time.elapsed_secs();
-    for (root, there) in &present {
+    let wrapped_t = time.elapsed_secs_wrapped();
+    let eye_y = camera.iter().next().map_or(0.0, |c| c.translation().y);
+    let wave = scene
+        .as_deref()
+        .map(|s| (&s.grid, Swell::new(&s.grid, wrapped_t, eye_y)));
+    for (root, there, parent) in &present {
         let Present { one, who, neck, .. } = there;
+        let mut at = one.place(t);
+        if floats(one.act)
+            && let Some((grid, swell)) = &wave
+            && let Ok(anchor) = open.get(parent.parent())
+        {
+            let xz = anchor.0.xz() + at.translation.xz().as_dvec2();
+            at.translation.y += wave_lift_m(grid, swell, xz, wrapped_t);
+        }
         if let Ok(mut place) = places.get_mut(root) {
-            place.set_if_neq(Transform::from_isometry(one.place(t)));
+            place.set_if_neq(Transform::from_isometry(at));
         }
         let trunk = there.parts[0].0;
         if !seen.get(trunk).is_ok_and(|seen| seen.get()) {

@@ -9,22 +9,25 @@
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
 use timefly_core::deep_time::CalendarYear;
-use timefly_core::transport::subway::{BED_M, City, Design, Division, STAIR_WALL_M, Station};
+use timefly_core::transport::subway::{
+    BED_M, City, Design, Division, SLOPE, STAIR_WALL_M, Station,
+};
 use timefly_wording::ads;
 
 use super::letters::{self, Board};
-use super::paint::{ALL, Colour, Faces, Paint, STANDING, TILE_M, dim, rgb};
+use super::paint::{ALL, Colour, FLOOR_M, Faces, Paint, STANDING, TILE_M, dim, rgb};
 use super::posters;
 use super::waiters::{self, Bench, PlatformPeople};
 use super::{
-    BODY_HALF_M, BuiltHall, Era, Plan, Run, SIGNS_EVERY_M, TUNNEL_M, Use, Wall, city_hall, inside,
-    joined, spaced, vault,
+    BuiltHall, Era, Plan, Run, SIGNS_EVERY_M, TUNNEL_M, Use, Wall, city_hall, inside, joined,
+    spaced, vault,
 };
 
 /// The parts of a station's inside: its tiled faces, its plain ones and its lights, and vaults of
 /// herringbone tile where it has any.
 pub struct Interior {
     pub tiled: Mesh,
+    pub floor: Mesh,
     pub plain: Mesh,
     pub glow: Mesh,
     /// The advertisements on the walls, which are on the year's sheet of them.
@@ -169,6 +172,7 @@ pub(super) struct Works<'a> {
     pub era: Era,
     pub look: Look,
     pub tiled: Paint,
+    pub floor: Paint,
     pub plain: Paint,
     pub glow: Paint,
     pub woven: Paint,
@@ -187,6 +191,7 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         era,
         look: Look::of(station),
         tiled: Paint::default(),
+        floor: Paint::default(),
         plain: Paint::default(),
         glow: Paint::default(),
         woven: Paint::default(),
@@ -223,6 +228,7 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
     let people = seat_people(&w);
     Interior {
         tiled: w.tiled.mesh(),
+        floor: w.floor.mesh(),
         plain: w.plain.mesh(),
         glow: w.glow.mesh(),
         woven: (!w.woven.is_empty()).then(|| w.woven.mesh()),
@@ -517,6 +523,14 @@ impl Works<'_> {
         self.plain.face(&corners, facing);
     }
 
+    fn tiled_floor(&mut self, piece: &[Vec2], y: f32, colour: Colour) {
+        let corners: Vec<_> = piece
+            .iter()
+            .map(|&p| (up(p, y), colour, p / FLOOR_M))
+            .collect();
+        self.floor.face(&corners, Vec3::Y);
+    }
+
     /// The tiled vault over a hall, with the walls at its ends and over the stairs' feet.
     fn vault(&mut self, hall: &BuiltHall) {
         let runs = &self.plan.runs;
@@ -567,7 +581,7 @@ impl Works<'_> {
             self.flat(piece, *y, c, Vec3::NEG_Y);
         }
         for (piece, y, _) in &self.plan.floors {
-            self.flat(piece, *y, dim(rgb(0x9b978d), Light::FLOOR), Vec3::Y);
+            self.tiled_floor(piece, *y, dim(rgb(0x9b978d), Light::FLOOR));
         }
         for space in &self.plan.spaces {
             let (y, light) = match space.kind {
@@ -635,7 +649,7 @@ impl Works<'_> {
         let y = hall.floor;
         let tops = self.plan.platform_tops(hall);
         for piece in tops.iter().flatten() {
-            self.flat(piece, y, dim(rgb(0xa09c92), Light::FLOOR), Vec3::Y);
+            self.tiled_floor(piece, y, dim(rgb(0xa09c92), Light::FLOOR));
         }
         let last = hall.platforms.len() - 1;
         for (i, [left, right]) in hall.platforms.iter().enumerate() {
@@ -768,13 +782,12 @@ impl Works<'_> {
         if hall.vaulted {
             return;
         }
-        // Beams across the hall, but where a stair comes down through them.
+        // Beams across the hall, clipped cleanly around any stairwell that intersects them.
         let y = hall.floor + hall.height - BEAM_M / 2.0;
         let [left, right] = &hall.walls;
         let beams: Vec<[Vec2; 2]> = spaced(left, 4.57)
             .zip(spaced(right, 4.57))
-            .map(|((p, _), (q, _))| [p, q])
-            .filter(|[p, q]| !self.in_a_stair((p + q) / 2.0, y - 0.5, y + 0.5))
+            .flat_map(|((p, _), (q, _))| clip_beam_against_stairs(p, q, y, &self.plan.runs))
             .collect();
         for &[p, q] in &beams {
             self.plain.block(
@@ -797,6 +810,9 @@ impl Works<'_> {
             };
             let under_beam = beams.iter().any(|b| near_line(p, b));
             let top = hall.floor + hall.height - if under_beam { BEAM_M } else { 0.0 };
+            if self.in_a_stair(p, low, top) {
+                continue;
+            }
             let along = up(
                 (hall.walls[0][1] - hall.walls[0][0]).normalize_or_zero(),
                 0.0,
@@ -1010,13 +1026,22 @@ impl Works<'_> {
                 );
             }
             let rail = v - 0.07 * v.signum();
-            self.plain.bar(
-                run.at(0.15, rail, run.floor(0.15) + 0.92),
-                run.at(run.length, rail, run.foot() + 0.92),
-                [0.025, 0.025],
-                6,
-                dim(rgb(0xa8adb0), Light::WALL),
-            );
+            // On mezzanine-to-platform stairs, start the wall-mounted rail once it lies below
+            // the floor so bare diagonal bars do not poke up inside the guardrail.
+            let u_start = if run.street.is_none() {
+                (0.92 / SLOPE as f32).min(run.length)
+            } else {
+                0.15
+            };
+            if u_start < run.length - 0.1 {
+                self.plain.bar(
+                    run.at(u_start, rail, run.floor(u_start) + 0.92),
+                    run.at(run.length, rail, run.foot() + 0.92),
+                    [0.025, 0.025],
+                    6,
+                    dim(rgb(0xa8adb0), Light::WALL),
+                );
+            }
         }
         // The ceiling over it, and the edge of the street or floor it goes in under.
         let c = [
@@ -1031,21 +1056,18 @@ impl Works<'_> {
         let edge = |y: f32, v: f32| run.at(run.open, v, y);
         let high = run.top.y + if run.street.is_some() { 0.1 } else { 0.0 };
         let low = run.soffit(run.open);
-        self.plain.quad(
-            [
-                edge(low, -half),
-                edge(low, half),
-                edge(high, half),
-                edge(high, -half),
-            ],
-            dim(rgb(0xcfc9b8), day(run.open)),
-            -down,
-        );
+        let fascia_shade = day(run.open) * 0.9;
+        let fascia = [
+            (edge(low, -half), Vec2::new(-half, -low)),
+            (edge(low, half), Vec2::new(half, -low)),
+            (edge(high, half), Vec2::new(half, -high)),
+            (edge(high, -half), Vec2::new(-half, -high)),
+        ]
+        .map(|(p, uv)| (p, dim(self.look.tile, fascia_shade), uv / TILE_M));
+        self.tiled.face(&fascia, -down);
+        self.stairwell(run);
         if run.street.is_none() {
-            self.stairwell(run);
             self.guard(run);
-        } else if self.station.direct {
-            self.stairwell(run);
         }
     }
 
@@ -1055,8 +1077,14 @@ impl Works<'_> {
         // Up to the ceiling, or past a vault.
         let hall = self.plan.hall_under(run);
         let top = low + hall.map_or(run.arrival, |h| h.height);
+        let top = if run.street.is_some() {
+            top.min(run.top.y)
+        } else {
+            top
+        };
         let back = -(STAIR_WALL_M as f32);
-        let half = BODY_HALF_M;
+        let wall_t = STAIR_WALL_M as f32;
+        let half = run.half + wall_t;
         let l = Light::WALL;
         let tile = [dim(self.look.tile, l * 0.9), dim(self.look.tile, l * 0.85)];
         let p = |u: f32, v: f32| run.at(u, v, 0.0).xz();
@@ -1079,15 +1107,15 @@ impl Works<'_> {
             }
         }
         // The ends of its walls, either side of the way out.
-        for v in [half - 0.1, -half + 0.1] {
-            let (a, b) = (p(run.length, v - 0.1), p(run.length, v + 0.1));
+        for (v0, v1) in [(run.half, half), (-half, -run.half)] {
+            let (a, b) = (p(run.length, v0), p(run.length, v1));
             self.tiled.band((a, b), (low, top), tile, 0.0, run.along);
         }
     }
 
     /// The railing round the opening in the floor a stair goes down through.
     fn guard(&mut self, run: &Run) {
-        let half = BODY_HALF_M - 0.08;
+        let half = run.half + STAIR_WALL_M as f32 - 0.08;
         let y = run.top.y;
         let steel = dim(rgb(0x8f9698), Light::WALL);
         let far = run.open + 0.1;
@@ -1110,23 +1138,57 @@ impl Works<'_> {
     }
 
     fn turnstiles(&mut self) {
-        for (p, along) in self.plan.turnstiles() {
+        let all: Vec<_> = self.plan.turnstiles().collect();
+        for (i, &(p, along)) in all.iter().enumerate() {
             let y = -self.station.floor as f32;
             let (body, dir) = (dim(rgb(0xa9b0b2), Light::WALL), up(along, 0.0));
             self.plain.block(
                 up(p, y + 0.5),
                 dir,
-                Vec3::new(0.55, 0.5, 0.12),
+                Vec3::new(0.45, 0.5, 0.12),
                 body,
                 STANDING,
             );
+            // Emit tripod arms only into an interior lane towards a neighbouring cabinet.
+            let next_in_row = all.iter().enumerate().any(|(j, &(q, _))| {
+                j != i && (q - p).dot(along.perp()) > 0.5 && q.distance(p) < 1.3
+            });
+            if !next_in_row {
+                continue;
+            }
             let hub = up(p + along.perp() * 0.13, y + 0.82);
             let out = up(along.perp(), 0.0);
             for k in 0..3 {
                 let (s, c) = (k as f32 * std::f32::consts::TAU / 3.0 + 0.4).sin_cos();
-                let tip = hub + out * 0.42 + (dir * c + Vec3::Y * s) * 0.2;
+                let tip = hub + out * 0.36 + (dir * c + Vec3::Y * s) * 0.2;
                 self.plain.bar(hub, tip, [0.02; 2], 5, body);
             }
         }
     }
+}
+
+/// Clips a ceiling beam `[p, q]` at height `y` against all stairwells intersecting `y ± 0.5`.
+pub(super) fn clip_beam_against_stairs(p: Vec2, q: Vec2, y: f32, runs: &[Run]) -> Vec<[Vec2; 2]> {
+    let mut parts = vec![[p, q]];
+    let pad = STAIR_WALL_M as f32;
+    for run in runs {
+        if !(run.foot() < y + 0.5 && run.top.y > y - 0.5) {
+            continue;
+        }
+        let quad = run.plan(-pad, run.length + 0.15, run.half + pad + 0.15);
+        parts = parts
+            .into_iter()
+            .flat_map(|[a, b]| match inside(a, b, &quad) {
+                Some((t0, t1)) => [
+                    (t0 > 1e-3).then(|| [a, a.lerp(b, t0)]),
+                    (t1 < 1.0 - 1e-3).then(|| [a.lerp(b, t1), b]),
+                ]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>(),
+                None => vec![[a, b]],
+            })
+            .collect();
+    }
+    parts
 }

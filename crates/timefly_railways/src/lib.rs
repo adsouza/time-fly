@@ -622,12 +622,19 @@ impl Build {
                 }
             }
             ramps::bank(&mut self.profiles);
-            bridge::connect(&mut self.profiles);
+            let drop_wet = bridge::connect(&mut self.profiles);
+            let mut k = 0;
+            self.profiles.retain(|_| {
+                let keep = !drop_wet[k];
+                k += 1;
+                keep
+            });
             mountain::grade(&mut self.profiles);
             let bores = mouths::sink(&mut self.profiles, &std::mem::take(&mut self.mouths));
             self.profiles.extend(bores.into_iter().map(|bore| {
                 bore.profile(|a, b| bridge::Profile::sample(grid, center, a, b, None))
             }));
+            bridge::prune_orphan_yard_edges(&mut self.profiles);
             // Profiles are popped from the end. Build surveyed decks before
             // laying streetcar rails, preserving order within each network.
             if self

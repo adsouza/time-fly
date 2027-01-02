@@ -279,10 +279,10 @@ impl Grown {
                 patch_m: 60.0,
                 plot: Plot::Large,
             },
-            // Up to the edge of the water, where it shows from the air.
+            // Beyond the breaking swash edge, where it shows from the air.
             Seagrass => Needs {
                 ma: [0.0, 80.0],
-                depth_m: [0.1, 16.0],
+                depth_m: [0.35, 16.0],
                 warmth_c: [7.0, 40.0],
                 ground: [0.6, 1.0, 0.1, 0.0],
                 per_m2: 4.0,

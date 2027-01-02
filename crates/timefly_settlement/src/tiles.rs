@@ -1343,6 +1343,43 @@ fn modern_host_style(
     }
 }
 
+/// Returns the supporting roof elevation (world m) beneath `f`'s centre and at least 3 of 4
+/// inset corners, strictly below `max_roof` and within 2 m of `base_world`.
+fn elevated_support_y(
+    placed_tops: &SurveyGround<f32>,
+    skyline_roofs: Option<&SurveyGround<f32>>,
+    ground_ref: f32,
+    f: &OrientedRect,
+    base_world: f32,
+    max_roof: f32,
+) -> Option<f32> {
+    let sample = |[px, pz]: [f64; 2]| {
+        placed_tops
+            .roof_height_below(px, pz, 0.25, max_roof)
+            .or_else(|| {
+                skyline_roofs?
+                    .roof_height_below(px, pz, 0.25, max_roof)
+                    .map(|h| ground_ref + h)
+            })
+    };
+    let centre_y = sample(f.centre)?;
+    if base_world > centre_y + 2.0 {
+        return None;
+    }
+    let supported = f
+        .corners()
+        .into_iter()
+        .filter(|c| {
+            let p = [
+                f.centre[0] + (c[0] - f.centre[0]) * 0.7,
+                f.centre[1] + (c[1] - f.centre[1]) * 0.7,
+            ];
+            sample(p).is_some_and(|y| y >= base_world - 2.0)
+        })
+        .count();
+    (supported >= 3).then_some(centre_y)
+}
+
 fn seat_roof_attachments(
     host: &PlacedBuilding,
     host_top_m: f32,
@@ -1589,11 +1626,10 @@ impl TileJob {
             None if self.inputs.has_modern() => {
                 self.step_modern(source);
                 if !self.inputs.has_modern() {
-                    // Seat deferred elevated `base > 0` parts in ascending order now that all
-                    // ground-level hosts are placed, rejecting orphan floating pieces.
-                    self.seat_pending_modern_elevated(source);
                     // The tile's present-day buildings are in: its mapped playgrounds,
-                    // car parks and pitches lie between them.
+                    // car parks and pitches lie between them. Deferred elevated `base > 0`
+                    // parts wait until `Stage::Field` finishes so surviving skyline hosts
+                    // are known too.
                     self.seat_mapped_playgrounds(source);
                     self.seat_mapped_grounds(source);
                     crate::roads::sidewalks_to_walls(source, &mut self.survey);
@@ -1812,6 +1848,7 @@ impl TileJob {
         next: usize,
     ) -> Stage {
         let Some(pair) = self.sites.get(next) else {
+            self.seat_pending_modern_elevated(source);
             return if self.survey.detail.street() {
                 self.seat_troughs(source, basis);
                 self.find_fronts(source, basis)
@@ -2107,6 +2144,10 @@ impl TileJob {
             let roof = placed.roof_mean(family);
             self.survey
                 .paint_skyline_roof(&placed.building.footprint, roof);
+            let [a, b, c, d] = placed.building.footprint.corners().map(DVec2::from);
+            let top = placed.ground_m + placed.building.height_m;
+            self.placed_modern_tops.insert_with([a, b, c], top);
+            self.placed_modern_tops.insert_with([a, c, d], top);
         }
         self.buildings.push(placed);
         true
@@ -3601,7 +3642,8 @@ impl TileJob {
     }
 
     /// Seats deferred `base > 0` modern building parts in ascending elevation order, verifying
-    /// each part sits on a surviving lower building/roof and embedding it slightly to avoid gaps.
+    /// each part sits on a surviving lower building/roof beneath its interior and embedding it
+    /// slightly to avoid gaps.
     fn seat_pending_modern_elevated(&mut self, source: &SettlementSource) {
         if self.pending_modern_elevated.is_empty() {
             return;
@@ -3618,7 +3660,7 @@ impl TileJob {
                 pad,
                 tank,
             } = item;
-            let f = &b.footprint;
+            let f = b.footprint;
             let corners = f.corners().map(DVec2::from);
             let [x, z] = f.centre;
             let host_height_m = b.height_m;
@@ -3644,23 +3686,24 @@ impl TileJob {
                 continue;
             };
             let ground_ref = placed.ground_m + BUILDING_EMBED_M;
-            let placed_support = std::iter::once(f.centre)
-                .chain(f.corners())
-                .filter_map(|[cx, cz]| self.placed_modern_tops.height_near(cx, cz, 1.0))
-                .reduce(f32::max);
-            let prior_support = prior.map(|h| ground_ref + h);
-            let Some(support_y) = (match (placed_support, prior_support) {
-                (Some(a), Some(b)) => Some(a.max(b)),
-                (a, b) => a.or(b),
-            }) else {
-                // No ground-level, lower-tier, or skyline roof host survived beneath this part.
-                continue;
-            };
             let bottom = base.max(prior.unwrap_or_default());
             let base_world = ground_ref + bottom;
             let top_world = placed.ground_m + placed.building.height_m;
-            // Reject orphan parts whose base floats well above the highest supporting roof.
-            if base_world > support_y + 2.0 || top_world <= base_world + 0.5 {
+            let max_roof = top_world - 0.5;
+            let skyline_ok = !self.replacements.overlaps(&f)
+                && !self.survey.lanes.overlaps(&f)
+                && !self.survey.ground.overlaps(&f);
+            let Some(support_y) = elevated_support_y(
+                &self.placed_modern_tops,
+                skyline_ok.then_some(&skyline.roofs),
+                ground_ref,
+                &f,
+                base_world,
+                max_roof,
+            ) else {
+                continue;
+            };
+            if top_world <= base_world + 0.5 {
                 continue;
             }
             let seated_base = base_world.min(support_y);
@@ -4481,7 +4524,7 @@ mod mapped_neighbour_tests {
                 job.inputs =
                     crate::survey::Inputs::with_modern_test_rows(&[(Some(0), 50), (base, 120)]);
             }
-            job.step(&source);
+            while !job.step(&source) {}
             let grade = 77.;
             let placed = if base.is_some() {
                 *job.buildings
@@ -4535,6 +4578,64 @@ mod mapped_neighbour_tests {
         assert!(prior.buildings.is_empty());
     }
 
+    /// Drops elevated parts spanning open courtyards, missing displaced hosts, or relying on
+    /// taller neighbours.
+    #[test]
+    fn elevated_parts_require_interior_support_below_their_top() {
+        let source = dry_source(0., 0.);
+        let mut reference = modern_job(&source, 0, None);
+        reference.step(&source);
+        let f = reference.buildings[0].building.footprint;
+        let [a, b, c, d] = f.corners().map(DVec2::from);
+        // Grazing one outer corner only: courtyard gap must be dropped.
+        let sliver = [a, a.lerp(b, 0.1), a.lerp(d, 0.1)];
+        source
+            .mapped_skyline
+            .write()
+            .unwrap()
+            .roofs
+            .insert_with(sliver, 5.);
+        let mut gap = modern_job(&source, 0, Some(50));
+        while !gap.step(&source) {}
+        assert!(gap.buildings.is_empty(), "courtyard gap part must drop");
+
+        // Displaced skyline host (`replacements` overlaps `f`) must be dropped.
+        source
+            .mapped_skyline
+            .write()
+            .unwrap()
+            .roofs
+            .insert_with([a, b, c], 5.);
+        source
+            .mapped_skyline
+            .write()
+            .unwrap()
+            .roofs
+            .insert_with([a, c, d], 5.);
+        let mut displaced = modern_job(&source, 0, Some(50));
+        displaced.replacements.insert([a, b, c]);
+        displaced.replacements.insert([a, c, d]);
+        while !displaced.step(&source) {}
+        assert!(
+            displaced.buildings.is_empty(),
+            "part over replaced skyline host must drop"
+        );
+
+        // Taller neighbouring tower (`height = 20 m > top = 12 m`) must not fake support.
+        let mut tall_nbr = modern_job(&source, 0, Some(50));
+        tall_nbr.placed_modern_tops.insert_with([a, b, c], 20.);
+        tall_nbr.placed_modern_tops.insert_with([a, c, d], 20.);
+        let mut lanes = (*tall_nbr.survey.lanes).clone();
+        lanes.insert([a, b, c]);
+        lanes.insert([a, c, d]);
+        tall_nbr.survey.lanes = std::sync::Arc::new(lanes);
+        while !tall_nbr.step(&source) {}
+        assert!(
+            tall_nbr.buildings.is_empty(),
+            "taller neighbour must not fake support"
+        );
+    }
+
     #[test]
     fn elevated_parts_leave_ground_open_and_collide_only_between_base_and_top() {
         let source = dry_source(0., 0.);
@@ -4555,7 +4656,7 @@ mod mapped_neighbour_tests {
             .insert_with([a, b, c], 5.);
         let mut job = modern_job(&source, 0, Some(50));
         let roofs = job.survey.roofs.clone();
-        job.step(&source);
+        while !job.step(&source) {}
         let placed = job.buildings[0];
         assert!((placed.ground_m - (ground + 5.)).abs() < 1e-4);
         assert_eq!(placed.building.height_m, 7.);
@@ -4580,7 +4681,7 @@ mod mapped_neighbour_tests {
         for rows in [[podium, tower], [tower, podium]] {
             let mut job = modern_job(&source, 0, None);
             job.inputs = crate::survey::Inputs::with_modern_test_rows(&rows);
-            job.step(&source);
+            while !job.step(&source) {}
             assert_eq!(job.buildings.len(), 2);
             job.buildings
                 .sort_by(|a, b| a.ground_m.total_cmp(&b.ground_m));
@@ -4610,7 +4711,7 @@ mod mapped_neighbour_tests {
         };
         prior(8.);
         let mut elevated = modern_job(&source, 0, Some(50));
-        elevated.step(&source);
+        while !elevated.step(&source) {}
         assert_eq!(elevated.buildings[0].building.height_m, 4.);
         assert!(elevated.replacements.is_empty());
         for ix in [0, -1] {

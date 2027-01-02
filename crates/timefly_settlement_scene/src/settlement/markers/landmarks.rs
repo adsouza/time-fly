@@ -238,13 +238,18 @@ pub(super) fn globe(age: YearsBp, wall: Option<&lines::Sections>) -> GlobeDots {
     }))
 }
 
-/// The region's stars, squares, castles, rowing boats and drops. A mine or a wreck has none here: its own spade or ship stands
+/// The region's stars, squares, castles (when `show_castles`), rowing boats and drops. A mine or a wreck has none here: its own spade or ship stands
 /// over it at every height and leads the way in ([`crate::landmarks::eyes`]).
-pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec<MarkerDot> {
+pub(super) fn regional(
+    grid: &RegionGrid,
+    wall: Option<&lines::Sections>,
+    show_castles: bool,
+) -> Vec<MarkerDot> {
     let basis = grid.spec.frame().basis();
     sites(grid.spec.snapshot, wall)
         .iter()
         .filter(|site| !matches!(site.glyph, Glyph::Spade | Glyph::Ship | Glyph::Statue))
+        .filter(|site| show_castles || site.glyph != Glyph::Castle)
         .filter_map(|site| {
             let (x, z) = basis.dir_to_local(site.direction())?;
             (x.abs().max(z.abs()) <= REGION_SIZE_M * 0.5).then(|| MarkerDot {
@@ -370,7 +375,7 @@ mod tests {
             apron: field(REGION_SIZE_M * 8.),
             boulders: Vec::new(),
         };
-        let dots = regional(&grid, None);
+        let dots = regional(&grid, None, true);
         assert_eq!(dots.len(), 1);
         assert!(dots[0].glyph == Glyph::Accent && dots[0].size == FULL_RANGE_M as f32);
     }
@@ -409,7 +414,7 @@ mod tests {
             boulders: Vec::new(),
         };
         let near = |dot: &&MarkerDot| dot.centre.xz().length() < 100.;
-        assert_eq!(regional(&grid, None).iter().find(near), None);
+        assert_eq!(regional(&grid, None, true).iter().find(near), None);
     }
 
     #[test]
@@ -433,7 +438,7 @@ mod tests {
             boulders: Vec::new(),
         };
         let near = |dot: &&MarkerDot| dot.centre.xz().length() < 100.;
-        assert_eq!(regional(&grid, None).iter().find(near), None);
+        assert_eq!(regional(&grid, None, true).iter().find(near), None);
     }
 
     #[test]
@@ -458,7 +463,7 @@ mod tests {
             apron: field(REGION_SIZE_M * 8.),
             boulders: Vec::new(),
         };
-        let dots = regional(&grid, None);
+        let dots = regional(&grid, None, true);
         let mark = dots.iter().find(|d| d.glyph == Glyph::Rowboat).unwrap();
         assert!(mark.centre.xz().length() < 1. && mark.size == 1_600.);
         // A place in a big city with landmarks of its own stays off the globe.
@@ -494,7 +499,7 @@ mod tests {
             apron: field(REGION_SIZE_M * 8.),
             boulders: Vec::new(),
         };
-        let dots = regional(&grid, None);
+        let dots = regional(&grid, None, true);
         let mark = dots.iter().find(|d| d.glyph == Glyph::Droplet).unwrap();
         assert!(
             mark.centre.xz().length() < 1. && mark.size == 3_840.,
@@ -528,9 +533,18 @@ mod tests {
             apron: field(REGION_SIZE_M * 8.),
             boulders: Vec::new(),
         };
-        let dots = regional(&grid, None);
+        let dots = regional(&grid, None, true);
         let mark = dots.iter().find(|d| d.glyph == Glyph::Castle).unwrap();
         assert!(mark.centre.xz().length() < 1.);
+        // Castles hide below 50 m AGL, while other regional marks stay.
+        let low = regional(&grid, None, false);
+        assert!(
+            low.iter()
+                .find(|d| d.glyph == Glyph::Castle && d.centre.xz().length() < 1.)
+                .is_none()
+        );
+        let stars = regional(&grid, None, false);
+        assert!(!stars.is_empty());
     }
 
     #[test]
@@ -568,7 +582,7 @@ mod tests {
                 .candidates()
                 .contains(&(centre.0 * EARTH_RADIUS_KM).as_vec3())
         );
-        let stars = regional(&grid, None);
+        let stars = regional(&grid, None, true);
         let star = stars.iter().find(|s| s.centre.xz().length() < 1.).unwrap();
         assert_eq!(star.centre.y, 111.);
         assert_eq!(star.size, 180. * 32.);

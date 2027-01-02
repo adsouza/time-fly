@@ -316,6 +316,11 @@ mod tests {
                     s[3] = SURFACE_SHORE;
                 }
                 for e in f.ecology_mut() {
+                    e[timefly_core::region::grid::ECOLOGY_CONTINENT] =
+                        timefly_core::region::grid::encode_continent_shore(
+                            0,
+                            timefly_core::region::shore::ShoreLevels::default(),
+                        );
                     e[3] = 0;
                 }
             }

@@ -4,7 +4,6 @@
 //! Traced from the USDA orthophoto of 25 May 2023, whose pixels measure 0.22 m here: the points
 //! below are its pixels, and [`at`] turns them into metres. Local `+x` is east, `+z` south.
 use super::*;
-use crate::parts::crown;
 use crate::parts::prism_colliders_in_rows;
 
 const TURF: Colour = [104, 126, 68];
@@ -585,8 +584,15 @@ fn flag(s: &mut Site, phase: Phase) {
 }
 
 fn tree(s: &mut Site, p: Vec2, r: f32) {
-    s.block([96, 78, 60], [p.x, p.y, 0.7, 0.7], 0., r);
-    let c = Vec3::new(p.x, r * 1.7, p.y);
-    crown(s.m.part([74, 104, 56]), c, r, 1.);
-    s.m.collide(c, Vec3::splat(r * 1.2));
+    let h = r * 2.8;
+    s.block([96, 78, 60], [p.x, p.y, 0.55, 0.55], 0., h * 0.4);
+    let profile = [
+        (r * 0.28, h * 0.28),
+        (r * 0.92, h * 0.45),
+        (r * 1.0, h * 0.62),
+        (r * 0.68, h * 0.84),
+        (r * 0.12, h),
+    ];
+    s.roundel([74, 104, 56], [p.x, p.y], &profile);
+    s.m.collide(Vec3::new(p.x, h * 0.58, p.y), Vec3::splat(r * 1.05));
 }

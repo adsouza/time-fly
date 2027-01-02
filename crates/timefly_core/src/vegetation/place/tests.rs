@@ -1367,8 +1367,16 @@ fn dry_beach_sand_keeps_off_swash_mangroves_ice_and_polar_shores() {
                 s[3] = shore;
             }
             for e in f.ecology_mut() {
-                e[ECOLOGY_CONTINENT] =
-                    encode_continent_mangrove(Continent::Americas as u8, mangrove);
+                e[ECOLOGY_CONTINENT] = if mangrove > 0 {
+                    encode_continent_mangrove(Continent::Americas as u8, mangrove)
+                } else if shore != 0 {
+                    crate::region::grid::encode_continent_shore(
+                        Continent::Americas as u8,
+                        crate::region::shore::ShoreLevels::default(),
+                    )
+                } else {
+                    Continent::Americas as u8
+                };
             }
         }
         g
@@ -1453,6 +1461,12 @@ fn dry_beach_sand_keeps_off_swash_mangroves_ice_and_polar_shores() {
         f.water_level_m_mut().fill(0.0);
         for s in f.surface_mut() {
             s[3] = SURFACE_SHORE;
+        }
+        for e in f.ecology_mut() {
+            e[ECOLOGY_CONTINENT] = crate::region::grid::encode_continent_shore(
+                Continent::Americas as u8,
+                crate::region::shore::ShoreLevels::default(),
+            );
         }
     }
     assert!(

@@ -8,6 +8,8 @@ use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 pub(super) const TILE_M: f32 = 0.152;
 /// One repeat of the herringbone (m), four tiles' breadths.
 pub(super) const WEAVE_M: f32 = 0.6;
+/// One repeat of the mezzanine and platform floor slabs (m): two 0.8 m concrete/terrazzo squares.
+pub(super) const FLOOR_M: f32 = 1.6;
 
 /// A linear colour.
 pub(super) type Colour = [f32; 3];
@@ -283,6 +285,30 @@ pub fn herringbone_texture() -> (u32, u32, Vec<u8>) {
             _ => (i, j),
         };
         0.86 + 0.13 * ((tile.0 * 5 + tile.1 * 3) % 7) as f32 / 6.0
+    })
+}
+
+/// The mezzanine and platform floors' picture: a 2×2 grid of concrete/terrazzo slabs with
+/// expansion joints, subtle per-slab tone variation, and fine mineral speckle.
+pub fn floor_texture() -> (u32, u32, Vec<u8>) {
+    const SIDE: usize = 128;
+    const HALF: usize = SIDE / 2;
+    let hash = |x: usize, y: usize| -> f32 {
+        let mut h = (x as u32)
+            .wrapping_mul(374_761_393)
+            .wrapping_add((y as u32).wrapping_mul(668_265_263));
+        h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
+        ((h ^ (h >> 16)) & 0xff) as f32 / 255.0 - 0.5
+    };
+    with_smaller(SIDE, |x, y| {
+        let (u, v) = (x % HALF, y % HALF);
+        if u < 2 || v < 2 {
+            return 0.76;
+        }
+        let (sx, sy) = (x / HALF, y / HALF);
+        let slab = 0.94 + 0.05 * ((sx * 3 + sy * 5) % 4) as f32 / 3.0;
+        let grain = 0.05 * hash(x, y) + 0.05 * hash(x / 2, y / 2);
+        (slab + grain).clamp(0.7, 1.0)
     })
 }
 

@@ -341,9 +341,22 @@ fn sync_caption_text(
     }
 }
 
+/// Whether the fly is inside an underground metro station or a dark subway tunnel.
+fn in_metro(
+    underground: Option<&crate::application::view::Underground>,
+    fly: Option<bevy::math::DVec3>,
+) -> bool {
+    let Some(u) = underground else {
+        return false;
+    };
+    u.dark || fly.is_some_and(|p| u.stations.contains(p))
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn update_caption(
     place: Res<FlyPlace>,
+    fly_eye: crate::application::flight::FlyEye,
+    underground: Option<Res<crate::application::view::Underground>>,
     geography: Option<Res<crate::globe::political::FlightCaption>>,
     named: Res<PlaceLine>,
     clock: Res<LoadClock>,
@@ -369,11 +382,12 @@ fn update_caption(
     captions.stay = captions.stay.wrapping_add(moves as u32);
     let now_s = clock.elapsed_s;
 
+    let metro = in_metro(underground.as_deref(), fly_eye.spot().map(|s| s.pos_m));
     let busy =
         notices.is_some_and(|n| n.clouded) || lines.iter().any(|n| n.display != Display::None);
     // Whose coast this is takes the big tables, which the web game's globe doesn't wait for.
     let told = place.0.filter(|_| timefly_core::packed::all_in());
-    step_chronology(&mut captions, told, busy, now_s, &wall);
+    step_chronology(&mut captions, told, busy || metro, now_s, &wall);
 
     let alpha = captions
         .showing
@@ -411,23 +425,31 @@ fn update_caption(
 
 /// Writes [`PlaceNames`]: at once when the survey's names change, and twice a second for a
 /// landmark, or a settlement that the survey doesn't name.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn name_the_place(
     fly: Res<FlyPlace>,
+    fly_eye: crate::application::flight::FlyEye,
+    underground: Option<Res<crate::application::view::Underground>>,
     geography: Option<Res<crate::globe::political::FlightCaption>>,
     settlement: Option<Res<crate::scene::NearbySettlement>>,
     wall: crate::landmarks::wall_scene::WallData,
     clock: Res<LoadClock>,
-    mut last: Local<Option<f64>>,
+    mut last: Local<Option<(f64, bool)>>,
     mut names: ResMut<PlaceNames>,
 ) {
     let now_s = clock.elapsed_s;
-    let waits = last.is_some_and(|then| (0.0..NAME_EVERY_S).contains(&(now_s - then)));
+    let metro = in_metro(underground.as_deref(), fly_eye.spot().map(|s| s.pos_m));
+    let waits = last.is_some_and(|(then, was_metro)| {
+        was_metro == metro && (0.0..NAME_EVERY_S).contains(&(now_s - then))
+    });
     if waits && !geography.as_ref().is_some_and(Res::is_changed) {
         return;
     }
-    *last = Some(now_s);
+    *last = Some((now_s, metro));
     let low = fly.0.filter(|p| p.world == ShotWorld::Region);
-    let landmark = low.and_then(|place| caption_input(place, &wall).landmark());
+    let landmark = (!metro)
+        .then(|| low.and_then(|place| caption_input(place, &wall).landmark()))
+        .flatten();
     let settlement = || {
         low?;
         settlement.as_ref()?.0.as_deref()

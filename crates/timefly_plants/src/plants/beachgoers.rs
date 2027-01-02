@@ -17,7 +17,7 @@ use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::{PlantView, TERRAIN_LAYER, shade_floor_emissive};
 use crate::settlement::SettlementTiles;
 use timefly_plant_models::beach::things;
-use timefly_shell::bathers::Bathers;
+use timefly_shell::bathers::{Bathers, OnOpenWater};
 
 use super::tiles::PlantTiles;
 use shore::{CELL_M, Shore};
@@ -107,6 +107,7 @@ fn spawn_party(
     }
     let mut beach = commands.spawn((
         Beach(party.at),
+        OnOpenWater(party.at),
         Transform::from_translation(origin.to_render(party.at)),
         Visibility::Inherited,
         Bathers::at(grid, party.at.xz(), &party.bathers),

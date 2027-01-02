@@ -240,7 +240,7 @@ mod tests {
             let n = (res * res) as usize;
             let mut f = Field::dry(res, 64.0, vec![elev; n], vec![[0, 0, 0, shore]; n]);
             f.water_level_m_mut().fill(water);
-            if shingle > 0 {
+            if shore != 0 {
                 let b = encode_continent_shore(0, ShoreLevels { rock: 0, shingle });
                 for e in f.ecology_mut() {
                     e[1] = b;

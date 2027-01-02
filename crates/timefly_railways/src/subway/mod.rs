@@ -39,7 +39,7 @@ use timefly_geom::Hole;
 pub use clocks::{PlatformClocks, Row};
 pub use entrances::Entrance;
 pub use interior::{Interior, interior};
-pub use paint::{herringbone_texture, tile_texture};
+pub use paint::{floor_texture, herringbone_texture, tile_texture};
 use street::SIDEWALK_M;
 pub use street::{Street, street};
 pub use waiters::PlatformPeople;
@@ -836,7 +836,7 @@ impl Plan {
         }
         for (p, along) in self.turnstiles() {
             let floor = self.spaces_floor();
-            slab(p - along * 0.55, p + along * 0.55, 0.24, floor, floor + 1.0);
+            slab(p - along * 0.45, p + along * 0.45, 0.24, floor, floor + 1.0);
         }
         for p in &self.piers {
             let side = p.along * joined::PIER_HALF_M;
@@ -997,7 +997,8 @@ impl Plan {
             .iter()
             .filter(|r| r.street.is_some() && self.design != Design::CityHall)
             .flat_map(|r| {
-                [-1.05f32, -0.1, 0.85].map(|v| (r.at(r.length + 1.2, v, 0.0).xz(), r.along))
+                // Space three cabinets symmetrically on the landing, well clear of the stair foot.
+                [-0.95f32, 0.0, 0.95].map(|v| (r.at(r.length + 1.85, v, 0.0).xz(), r.along))
             })
             // None where the next stair down begins.
             .filter(|(p, _)| {

@@ -22,6 +22,11 @@ fn beach(lat: f64, lon: f64, biome: BiomeClass) -> RegionGrid {
             (s[2], s[3]) = (0, SURFACE_SHORE);
         }
         for e in f.ecology_mut() {
+            e[timefly_core::region::grid::ECOLOGY_CONTINENT] =
+                timefly_core::region::grid::encode_continent_shore(
+                    0,
+                    timefly_core::region::shore::ShoreLevels::default(),
+                );
             e[3] = 0;
         }
     }
@@ -64,7 +69,8 @@ fn everyone_is_where_they_can_be() {
                     assert!((0.0..0.06).contains(&deep) && at.y > 0.1, "{at} {deep}");
                 }
                 Act::Stand { deep: said } | Act::Splash { deep: said } => {
-                    wet += usize::from(said > 0.0);
+                    assert!(said > 0.0, "nobody stands statically on dry sand");
+                    wet += 1;
                     assert!((said - deep).abs() < 0.01 && said < 1.4, "{said} {deep}");
                 }
                 Act::Round { .. } | Act::Float | Act::Tread => {

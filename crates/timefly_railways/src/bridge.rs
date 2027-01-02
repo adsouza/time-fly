@@ -225,9 +225,201 @@ fn prune_dead_end_wet_stubs(
     pruned
 }
 
-pub(super) fn connect(edges: &mut [Profile]) {
-    if !edges.iter().any(|e| e.samples.iter().any(Option::is_some)) {
+/// Prunes connected components of wet non-tram rail profiles that form cycles out over water
+/// (such as parallel pier tracks joined by crossovers) without crossing to a second shore.
+fn prune_dead_end_wet_cycles(
+    edges: &mut [Profile],
+    neighbors: impl Fn(DVec2, bool, usize) -> Vec<(usize, usize)>,
+    pruned: &mut [bool],
+) {
+    let mut seen = vec![false; edges.len()];
+    for start in 0..edges.len() {
+        if !is_wet_non_tram(&edges[start], pruned[start]) || seen[start] {
+            continue;
+        }
+        let component = wet_component(edges, &neighbors, pruned, &mut seen, start);
+        if component_is_one_shore_pier(edges, &neighbors, pruned, &component) {
+            for &i in &component {
+                edges[i].samples.fill(None);
+                pruned[i] = true;
+            }
+        }
+    }
+}
+
+fn is_wet_non_tram(edge: &Profile, is_pruned: bool) -> bool {
+    !is_pruned && edge.class & streetcars::NETWORK == 0 && edge.samples.iter().any(Option::is_some)
+}
+
+fn wet_component(
+    edges: &[Profile],
+    neighbors: impl Fn(DVec2, bool, usize) -> Vec<(usize, usize)>,
+    pruned: &[bool],
+    seen: &mut [bool],
+    start: usize,
+) -> Vec<usize> {
+    let mut queue = VecDeque::from([start]);
+    let mut component = Vec::new();
+    seen[start] = true;
+    while let Some(i) = queue.pop_front() {
+        component.push(i);
+        let n = edges[i].panels();
+        for (end_p, wet_end) in [(edges[i].a, edges[i].wet(0)), (edges[i].b, edges[i].wet(n))] {
+            if !wet_end {
+                continue;
+            }
+            for (j, j_idx) in neighbors(end_p, false, i) {
+                if is_wet_non_tram(&edges[j], pruned[j]) && !seen[j] && edges[j].wet(j_idx) {
+                    seen[j] = true;
+                    queue.push_back(j);
+                }
+            }
+        }
+    }
+    component
+}
+
+fn component_is_one_shore_pier(
+    edges: &[Profile],
+    neighbors: impl Fn(DVec2, bool, usize) -> Vec<(usize, usize)>,
+    pruned: &[bool],
+    component: &[usize],
+) -> bool {
+    let mut wet_pts = Vec::new();
+    let mut dry_pts = Vec::new();
+    for &i in component {
+        let e = &edges[i];
+        let n = e.panels();
+        if e.a.length() >= RADIUS - 50. || e.b.length() >= RADIUS - 50. {
+            return false;
+        }
+        for k in 0..=n {
+            let p = e.a.lerp(e.b, k as f64 / n as f64);
+            if e.wet(k) {
+                wet_pts.push(p);
+                if k > 0 && !e.wet(k - 1) || k < n && !e.wet(k + 1) {
+                    dry_pts.push(p);
+                }
+            }
+        }
+        for (end_p, k) in [(e.a, 0), (e.b, n)] {
+            if !e.wet(k) {
+                continue;
+            }
+            let has_wet_nbr = neighbors(end_p, false, i)
+                .into_iter()
+                .any(|(j, jk)| !pruned[j] && edges[j].wet(jk));
+            let has_dry_nbr = neighbors(end_p, false, i)
+                .into_iter()
+                .any(|(j, jk)| !edges[j].wet(jk));
+            if !has_wet_nbr && has_dry_nbr {
+                dry_pts.push(end_p);
+            }
+        }
+    }
+    if wet_pts.iter().any(|p| p.length() >= RADIUS - 50.) {
+        return false;
+    }
+    if dry_pts.is_empty() {
+        return true;
+    }
+    let dry_centroid = dry_pts.iter().copied().sum::<DVec2>() / dry_pts.len() as f64;
+    let max_dry_span = dry_pts
+        .iter()
+        .enumerate()
+        .flat_map(|(i, a)| dry_pts[i + 1..].iter().map(move |b| a.distance(*b)))
+        .fold(0.0_f64, f64::max);
+    let max_wet_dist = wet_pts
+        .iter()
+        .map(|p| p.distance(dry_centroid))
+        .fold(0.0_f64, f64::max);
+    max_wet_dist > 30.0 && max_wet_dist > max_dry_span * 1.25
+}
+
+/// Drops tiny isolated orphan yard segments strictly inside the draw radius (e.g. disconnected
+/// single-edge railyard scraps whose turnouts were dropped by small-scale extraction).
+pub(super) fn prune_orphan_yard_edges(edges: &mut Vec<Profile>) {
+    if edges.is_empty() {
         return;
+    }
+    let mut ends: HashMap<Key, Vec<(usize, DVec2)>> = HashMap::new();
+    for (i, e) in edges.iter().enumerate() {
+        ends.entry(bin(e.a)).or_default().push((i, e.a));
+        ends.entry(bin(e.b)).or_default().push((i, e.b));
+    }
+    let tol2 = SEAM_TOL_M * SEAM_TOL_M;
+    let mut seen = vec![false; edges.len()];
+    let mut drop = vec![false; edges.len()];
+    for start in 0..edges.len() {
+        if seen[start] {
+            continue;
+        }
+        let mut queue = VecDeque::from([start]);
+        let mut comp = Vec::new();
+        seen[start] = true;
+        while let Some(i) = queue.pop_front() {
+            comp.push(i);
+            for p in [edges[i].a, edges[i].b] {
+                let (bx, by) = bin(p);
+                for dx in -1..=1 {
+                    for dy in -1..=1 {
+                        let Some(list) = ends.get(&(bx + dx, by + dy)) else {
+                            continue;
+                        };
+                        for &(j, q) in list {
+                            if !seen[j] && p.distance_squared(q) <= tol2 {
+                                seen[j] = true;
+                                queue.push_back(j);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if is_orphan_yard_component(edges, &comp) {
+            for i in comp {
+                drop[i] = true;
+            }
+        }
+    }
+    let mut k = 0;
+    edges.retain(|_| {
+        let keep = !drop[k];
+        k += 1;
+        keep
+    });
+}
+
+fn is_orphan_yard_component(edges: &[Profile], comp: &[usize]) -> bool {
+    if comp.len() > 2 {
+        return false;
+    }
+    let mut total_m = 0.0;
+    for &i in comp {
+        let e = &edges[i];
+        if e.class != 0
+            || e.survey.is_some()
+            || e.sunk != mouths::Sunk::No
+            || e.a.length() >= RADIUS - 50.
+            || e.b.length() >= RADIUS - 50.
+        {
+            return false;
+        }
+        total_m += e.a.distance(e.b);
+    }
+    total_m < 300.0
+}
+
+/// Connects wet bridge profiles across seams and prunes dead-end wet spurs/piers.
+/// Returns a mask of edges that were wholly wet before pruning and cleared (so their submerged
+/// ballast strips are not drawn on the bed).
+pub(super) fn connect(edges: &mut [Profile]) -> Vec<bool> {
+    let was_all_wet: Vec<bool> = edges
+        .iter()
+        .map(|e| e.class & streetcars::NETWORK == 0 && e.samples.iter().all(Option::is_some))
+        .collect();
+    if !edges.iter().any(|e| e.samples.iter().any(Option::is_some)) {
+        return vec![false; edges.len()];
     }
     type EndEntry = (usize, usize, DVec2);
     let mut ends: HashMap<(Key, bool), Vec<EndEntry>> = HashMap::new();
@@ -249,7 +441,8 @@ pub(super) fn connect(edges: &mut [Profile]) {
             .map(|&(other, j, _)| (other, j))
             .collect()
     };
-    let pruned = prune_dead_end_wet_stubs(edges, neighbors);
+    let mut pruned = prune_dead_end_wet_stubs(edges, neighbors);
+    prune_dead_end_wet_cycles(edges, neighbors, &mut pruned);
     let mut queue: VecDeque<usize> = edges
         .iter()
         .enumerate()
@@ -287,6 +480,11 @@ pub(super) fn connect(edges: &mut [Profile]) {
                 .into_iter()
                 .any(|(j, jj)| !pruned[j] && edges[j].wet(jj));
     }
+    pruned
+        .into_iter()
+        .zip(was_all_wet)
+        .map(|(p, w)| p && w)
+        .collect()
 }
 
 #[derive(Default)]
@@ -766,5 +964,71 @@ mod tests {
         let mut pair = [anchor, clipped];
         connect(&mut pair);
         assert!(pair[1].samples[10].is_some());
+    }
+
+    #[test]
+    fn wet_pier_cycles_are_pruned_while_two_shore_crossings_stay() {
+        let wet = Some(Level {
+            water: 0.,
+            distance: 0.,
+        });
+        let edge = |ax: f64, ay: f64, bx: f64, by: f64, samples: Vec<Option<Level>>| Profile {
+            survey: None,
+            class: 0,
+            a: DVec2::new(ax, ay),
+            b: DVec2::new(bx, by),
+            ground: vec![0.; samples.len()],
+            grade: vec![0.; samples.len()],
+            step: 10.,
+            connected_wet_end: false,
+            sunk: mouths::Sunk::No,
+            open: Vec::new(),
+            samples,
+        };
+        // A Locust Point-style rail pier: two parallel wet tracks joined by a crossover out
+        // in the harbor, attached only to one dry shore fork.
+        let mut pier = [
+            edge(-100., 0., 0., 0., vec![None; 11]),
+            edge(0., 0., 200., 0., vec![wet; 21]),
+            edge(0., 10., 200., 10., vec![wet; 21]),
+            edge(200., 0., 200., 10., vec![wet; 2]),
+            edge(0., 0., 0., 10., vec![None; 2]),
+        ];
+        let drop = connect(&mut pier);
+        assert_eq!(drop, [false, true, true, true, false]);
+        assert!(
+            pier[1..=3]
+                .iter()
+                .all(|e| e.samples.iter().all(Option::is_none))
+        );
+
+        // A double-track bridge crossing between two distinct shores is kept.
+        let mut crossing = [
+            edge(-100., 0., 0., 0., vec![None; 11]),
+            edge(-100., 10., 0., 10., vec![None; 11]),
+            edge(0., 0., 150., 0., vec![wet; 16]),
+            edge(0., 10., 150., 10., vec![wet; 16]),
+            edge(150., 0., 250., 0., vec![None; 11]),
+            edge(150., 10., 250., 10., vec![None; 11]),
+        ];
+        let drop = connect(&mut crossing);
+        assert!(drop.iter().all(|&d| !d));
+        assert!(crossing[2].samples.iter().all(Option::is_some));
+        assert!(crossing[3].samples.iter().all(Option::is_some));
+    }
+
+    #[test]
+    fn orphan_yard_edges_are_dropped_while_connected_and_clipped_edges_stay() {
+        let mut edges = vec![
+            Profile::flat(DVec2::new(0., 0.), DVec2::new(200., 0.)),
+            Profile::flat(DVec2::new(500., 0.), DVec2::new(700., 0.)),
+            Profile::flat(DVec2::new(700., 0.), DVec2::new(900., 0.)),
+            Profile::flat(DVec2::new(900., 0.), DVec2::new(1100., 0.)),
+            Profile::flat(DVec2::new(0., 500.), DVec2::new(RADIUS - 10., 500.)),
+        ];
+        prune_orphan_yard_edges(&mut edges);
+        assert_eq!(edges.len(), 4);
+        assert_eq!(edges[0].a, DVec2::new(500., 0.));
+        assert_eq!(edges[3].b, DVec2::new(RADIUS - 10., 500.));
     }
 }

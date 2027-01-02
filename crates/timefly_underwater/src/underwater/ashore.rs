@@ -320,7 +320,8 @@ pub(super) fn walk(
 mod tests {
     use super::*;
     use bevy::asset::AssetPlugin;
-    use timefly_core::region::grid::SURFACE_SHORE;
+    use timefly_core::region::grid::{ECOLOGY_CONTINENT, SURFACE_SHORE, encode_continent_shore};
+    use timefly_core::region::shore::ShoreLevels;
     use timefly_wildlife::test_support::bank;
 
     /// A sandy beach that falls to a sea whose edge is along x = 0, seen from over `x`.
@@ -330,6 +331,9 @@ mod tests {
         for field in [&mut grid.inner, &mut grid.apron] {
             for s in field.surface_mut() {
                 s[3] = SURFACE_SHORE;
+            }
+            for e in field.ecology_mut() {
+                e[ECOLOGY_CONTINENT] = encode_continent_shore(0, ShoreLevels::default());
             }
         }
         PlantView {

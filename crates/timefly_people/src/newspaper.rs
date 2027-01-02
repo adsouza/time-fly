@@ -99,12 +99,13 @@ impl Newspaper {
     /// The page on `side` of the fold (-1 the left hand's) that others see, or the reader.
     fn page(&self, side: f32, outer: bool) -> Page {
         let half = Self::half(self.tabloid);
-        let (sin, cos) = self.fold.sin_cos();
-        // From the fold to its edge, which comes back towards the reader.
-        let along = Vec3::new(-sin, 0.0, side * cos);
-        let away = Vec3::new(cos, 0.0, side * sin);
-        let up = Vec3::Y * self.lean.cos() + away * self.lean.sin();
-        let ahead = away * self.lean.cos() - Vec3::Y * self.lean.sin();
+        let (lean_sin, lean_cos) = self.lean.sin_cos();
+        let up = Vec3::new(lean_sin, lean_cos, 0.0);
+        let forward = Vec3::new(lean_cos, -lean_sin, 0.0);
+        let (fold_sin, fold_cos) = self.fold.sin_cos();
+        // From the shared leaned spine to the edge, which comes back towards the reader.
+        let along = -forward * fold_sin + Vec3::Z * (side * fold_cos);
+        let ahead = forward * fold_cos + Vec3::Z * (side * fold_sin);
         let out = if outer { ahead } else { -ahead };
         Page {
             middle: self.spine + along * half.x,
@@ -215,6 +216,23 @@ mod tests {
                 assert!((b - a).cross(a - d).normalize().dot(piece.out) > 0.999);
                 assert!(a.distance(d) - b.distance(c) < 1e-5);
                 assert!(a.y > d.y && b.y > c.y);
+            }
+        }
+    }
+
+    #[test]
+    fn halves_meet_along_the_same_spine_when_leaned_and_folded() {
+        for paper in every() {
+            let half = Newspaper::half(paper.tabloid);
+            let left = paper.page(-1.0, true);
+            let right = paper.page(1.0, true);
+            for v in [-1.0_f32, 0.0, 1.0] {
+                let left_spine = left.middle - left.right * half.x + left.up * (v * half.y);
+                let right_spine = right.middle + right.right * half.x + right.up * (v * half.y);
+                assert!(
+                    left_spine.distance(right_spine) < 1e-4,
+                    "v={v}: {left_spine:?} vs {right_spine:?}"
+                );
             }
         }
     }

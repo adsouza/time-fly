@@ -1453,13 +1453,13 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             _ => None,
         };
         let sampler = self.sampler();
-        Some(shore::texel_levels(
+        shore::texel_levels(
             self.spec.snapshot,
             present,
             biome,
             || sampler.relief_behind(kind, carved.dir),
             carved.dir.0,
-        ))
+        )
     }
 
     /// A texel's mangrove level and forest bytes, read from the present-day maps where its
@@ -2428,9 +2428,10 @@ impl<F: CoarseField> Sampler<'_, F> {
                 at.year,
             )
         {
-            floor = raised_beach_height(coast.margin_m, floor).max(0.001);
-            floor = timefly_core::hydrology::coastmask::harbours::low_land_m(at.dir, floor);
-            floor = timefly_core::hydrology::coastmask::lost_land_m(at.dir, floor, at.year);
+            let raised = raised_beach_height(coast.margin_m, floor).max(0.001);
+            let raised = timefly_core::hydrology::coastmask::harbours::low_land_m(at.dir, raised);
+            let raised = timefly_core::hydrology::coastmask::lost_land_m(at.dir, raised, at.year);
+            floor = raised;
             // Continue the sea plane beneath the beach. Dry vertices otherwise
             // pull the water triangles below the rising ground at oblique shores.
             ground.beach = coast.margin_m < SURVEY_RAMP_M;

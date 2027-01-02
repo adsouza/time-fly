@@ -149,14 +149,29 @@ pub(super) struct TileFloor {
 }
 
 impl TileFloor {
-    /// The square `side` m wide from `corner` (region-local m).
+    /// The square `side` m wide from `corner` (region-local m), at the resting water level.
     pub fn read(waters: &Waters, corner: DVec2, side: f64) -> TileFloor {
+        Self::read_with(waters, corner, side, |w, at| w.column(at))
+    }
+
+    /// The square `side` m wide from `corner` (region-local m), at the swash's lowest level so
+    /// submerged bed growth stays underwater when waves draw back.
+    pub fn read_ebbed(waters: &Waters, corner: DVec2, side: f64) -> TileFloor {
+        Self::read_with(waters, corner, side, |w, at| w.ebbed(at))
+    }
+
+    fn read_with(
+        waters: &Waters,
+        corner: DVec2,
+        side: f64,
+        sample: impl Fn(&Waters, DVec2) -> Option<timefly_core::water::Column>,
+    ) -> TileFloor {
         let n = FLOOR_POINTS;
         let step = side / (n - 1) as f64;
         let points = (0..n * n)
             .map(|k| {
                 let at = corner + DVec2::new((k % n) as f64, (k / n) as f64) * step;
-                waters.column(at).map(|c| (c.bed_m, c.level_m))
+                sample(waters, at).map(|c| (c.bed_m, c.level_m))
             })
             .collect();
         TileFloor {

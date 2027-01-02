@@ -1568,6 +1568,13 @@ fn beach_scatter_requires_open_sandy_coast() {
         for s in f.surface_mut() {
             s[3] = SURFACE_SHORE;
         }
+        for e in f.ecology_mut() {
+            e[timefly_core::region::grid::ECOLOGY_CONTINENT] =
+                timefly_core::region::grid::encode_continent_shore(
+                    0,
+                    timefly_core::region::shore::ShoreLevels::default(),
+                );
+        }
     }
     assert!(beach_sand(g, 0., 0.));
     for f in [&mut g.inner, &mut g.apron] {
@@ -1619,6 +1626,13 @@ fn coconut_falls_once_from_the_curved_palm_and_bounces_on_sand() {
     for f in [&mut g.inner, &mut g.apron] {
         for s in f.surface_mut() {
             s[3] = SURFACE_SHORE;
+        }
+        for e in f.ecology_mut() {
+            e[timefly_core::region::grid::ECOLOGY_CONTINENT] =
+                timefly_core::region::grid::encode_continent_shore(
+                    0,
+                    timefly_core::region::shore::ShoreLevels::default(),
+                );
         }
     }
     for seed in [1, 4098, 8193] {

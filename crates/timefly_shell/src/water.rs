@@ -606,6 +606,30 @@ impl Swell {
     }
 }
 
+/// The swash's live water level (m) above resting water at region-local `xz` and wrapped clock
+/// `time_s`, mirroring `swash_level_at` in `water.wesl` and `swash_level_m` in `waves.wesl`.
+pub fn swash_level_at(grid: &RegionGrid, xz: DVec2, time_s: f32) -> f32 {
+    let swing = {
+        let water = timefly_core::terrain::blended_water(grid, xz.x, xz.y);
+        timefly_core::terrain::swash::swash_swing_m(grid, xz.x, xz.y, &water)
+    };
+    if swing <= 0.0 {
+        return 0.0;
+    }
+    let q = [
+        xz.x as f32 / SWASH_PHASE_SCALE_M,
+        xz.y as f32 / SWASH_PHASE_SCALE_M,
+    ];
+    let c = [q[0].floor(), q[1].floor()];
+    let noise = timefly_core::region::noise::gradient_noise3(
+        [c[0] as i32, c[1] as i32, 0],
+        [q[0] - c[0], q[1] - c[1], 0.0],
+        101,
+    );
+    let phase = 2.0 * std::f32::consts::TAU * noise;
+    swing * (std::f32::consts::TAU * (time_s / SWASH_PERIOD_S).fract() + phase).sin()
+}
+
 /// The water's vertex spacing (m) on a terrain patch of LOD `lod` with morph factor `k`: the
 /// patch's quad, `finest_quad_m × 2^lod`, grown by the morph (a fully morphed vertex is the next
 /// LOD's). Mirrored in `water.wesl`'s vertex stage.
