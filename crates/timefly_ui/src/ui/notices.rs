@@ -473,6 +473,11 @@ type CaptionDetailNode = (
     Without<ReconstructLine>,
     Without<BuildingNotice>,
 );
+type CaptionTextNode = (
+    With<DescendingCaptionText>,
+    Without<DescendingCaptionDetail>,
+    Without<ReconstructLineText>,
+);
 
 /// The caption, line and notice nodes.
 #[derive(SystemParam)]
@@ -481,16 +486,7 @@ struct NavUi<'w, 's> {
     notice: Query<'w, 's, &'static mut Node, NoticeNode>,
     reconstruct: Query<'w, 's, &'static mut Node, ReconstructNode>,
     reconstruct_text: Query<'w, 's, (&'static ReconstructLineText, &'static mut Text)>,
-    caption_text: Query<
-        'w,
-        's,
-        &'static mut Text,
-        (
-            With<DescendingCaptionText>,
-            Without<DescendingCaptionDetail>,
-            Without<ReconstructLineText>,
-        ),
-    >,
+    caption_text: Query<'w, 's, &'static mut Text, CaptionTextNode>,
     caption_detail: Query<'w, 's, (&'static mut Node, &'static mut Text), CaptionDetailNode>,
 }
 
