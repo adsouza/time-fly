@@ -2066,6 +2066,12 @@ thirty-seventh group: Lifta; Ein Kerem; Thula; Al-Hajjarah; Jabal Bura; Hawf; Ma
 and Kawkaban; Jabal Iraf; and Haid al-Jazil. All twelve are in one module. The models are in
 [`world/qamariya/`](../../crates/timefly_landmarks_west_asia/src/world/qamariya/mod.rs).
 
+**A palace made of icing, a lake in a volcano and a house with three sides (ranks 2979 to 2990)** is the one hundred
+and thirty-eighth group: Al-Qarrah; The Mihdar Mosque, Tarim; The Sultan's Palace, Mukalla; The Palace of Seiyun; Bayt
+Baws; Shabwa; Timna of Qataban; The Salt Pans of Aden; The Tanks of Aden; Habban; Al-Hawtah; and Shuran. All twelve
+are in one module. The models are in
+[`world/wahidi/`](../../crates/timefly_landmarks_west_asia/src/world/wahidi/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

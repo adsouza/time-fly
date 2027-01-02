@@ -37,6 +37,7 @@ mod phoenicia;
 mod qamariya;
 mod rafidain;
 mod sycamore;
+mod wahidi;
 mod yazd;
 
 timefly_landmarks_kit::own_site!();
@@ -64,6 +65,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| arabia::build(s, id))
         .or_else(|| gulf::build(s, id))
         .or_else(|| caucasus::build(s, id))
+        .or_else(|| wahidi::build(s, id))
         .or_else(|| qamariya::build(s, id))
         .or_else(|| sycamore::build(s, id))
         .or_else(|| outpost::build(s, id))

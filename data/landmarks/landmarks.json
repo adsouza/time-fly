@@ -278797,6 +278797,738 @@
           ]
         }
       ]
+    },
+    {
+      "id": "al-qarrah",
+      "outside_city": true,
+      "rank": 2979,
+      "group": "al-qarrah",
+      "name": "Al-Qarrah",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        13.7226,
+        45.2985
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          502,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-qarrah",
+            "phase": "old"
+          },
+          "caption": "it's a mountain with a white hat on, and the sultan lives in the hat. You can't get up. I asked how he got up. They said, slowly",
+          "top_m": 149.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6850 (the mountain, the white stone and the palaces)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the houses are, the path, and how high the cliffs are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "al-qarrah",
+            "phase": "now"
+          },
+          "caption": "the sultan's gone and some of the roofs went with him. The pool still fills up. It's the highest puddle I've ever met",
+          "top_m": 149.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6850 (the mountain, the white stone and the palaces)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which houses are broken, the path, and how high the cliffs are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tarim",
+      "outside_city": true,
+      "rank": 2980,
+      "group": "tarim",
+      "name": "The Mihdar Mosque, Tarim",
+      "category": "Religious buildings",
+      "anchor": [
+        16.0545,
+        48.9984
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tarim",
+            "phase": "built"
+          },
+          "caption": "it's about fifty metres high and it's mud. They say there's a mosque here for every day of the year. I don't know what they do on the extra one",
+          "top_m": 52.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6851 (the mosque and the mud)",
+            "https://en.wikipedia.org/wiki/Al-Muhdhar_Mosque (how high the minaret is and when it was built)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the mosque's size, its arches, the minaret's floors, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tarim",
+            "phase": "now"
+          },
+          "caption": "you have to keep putting new mud on, or the rain takes it home. So it's very old, and it's also from last Tuesday",
+          "top_m": 52.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6851 (the mosque and the mud)",
+            "https://en.wikipedia.org/wiki/Al-Muhdhar_Mosque (how high the minaret is and when it was built)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the mosque's size, its arches, the minaret's floors, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mukalla-palace",
+      "outside_city": true,
+      "rank": 2981,
+      "group": "mukalla-palace",
+      "name": "The Sultan's Palace, Mukalla",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.5315,
+        49.1274
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          242,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1925,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mukalla-palace",
+            "phase": "old"
+          },
+          "caption": "it's a white palace with its feet nearly in the sea. The sultan could fish out of the bedroom. I don't know if he did. I would",
+          "top_m": 29.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6852 (the palace, the white houses and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: what it looked like, the balconies, the dome, the boats, and how near the sea was"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mukalla-palace",
+            "phase": "now"
+          },
+          "caption": "it's a museum, so anybody can go in. They've still got the throne. You're not allowed to sit on it, even if you've come a long way",
+          "top_m": 29.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6852 (the palace, the white houses and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: what it looks like, the balconies, the dome, the boats, and how near the sea is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seiyun-palace",
+      "outside_city": true,
+      "rank": 2982,
+      "group": "seiyun-palace",
+      "name": "The Palace of Seiyun",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.9456,
+        48.7863
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "seiyun-palace",
+            "phase": "old"
+          },
+          "caption": "it's seven floors of mud with a tower on every corner. The sultan has got forty-five rooms. I've got the one window",
+          "top_m": 45.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6853 (the seven floors, the towers, the gates and the plaster)",
+            "https://en.wikipedia.org/wiki/Seiyun_Palace (how many rooms)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the windows go, the size of the block, and the houses round it"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "seiyun-palace",
+            "phase": "now"
+          },
+          "caption": "in 1938 they iced it. It's still mud inside, but you'd never think it. It's like finding out about a cake",
+          "top_m": 45.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6853 (the seven floors, the towers, the gates and the plaster)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the windows go, the size of the block, and the houses round it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bayt-baws",
+      "outside_city": true,
+      "rank": 2983,
+      "group": "bayt-baws",
+      "name": "Bayt Baws",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.2716,
+        44.2028
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bayt-baws",
+            "phase": "old"
+          },
+          "caption": "there's a drop on three sides, so they only had to build one door. It saved ever such a lot of wall",
+          "top_m": 73.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6854 (the drop on three sides and the gate)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where the houses are, how high the cliff is, and the pond"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bayt-baws",
+            "phase": "now"
+          },
+          "caption": "everybody moved down to where the taps are. So the goats have got the best view in Sanaa, and they look at the floor",
+          "top_m": 73.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6854 (the drop on three sides and the gate)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which houses are broken, how high the cliff is, and the goats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shabwa",
+      "outside_city": true,
+      "rank": 2984,
+      "group": "shabwa",
+      "name": "Shabwa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.3694,
+        47.0249
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          482,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shabwa",
+            "phase": "built"
+          },
+          "caption": "all the incense had to come in by one door, and the god had the first tenth. He never complained, so it must have been the right tenth",
+          "top_m": 37.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6855 (the hill, the salt and the years)",
+            "Pliny, Natural History, book 12 (the one gate, and the tenth for the god)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where the houses and the temple are, and what they looked like"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "shabwa",
+            "phase": "now"
+          },
+          "caption": "there's only the bottoms of the houses. But people still come for the salt. They were selling salt here before they were selling smells",
+          "top_m": 30.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6855 (the hill, the salt and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hajar-kahlan",
+      "outside_city": true,
+      "rank": 2985,
+      "group": "hajar-kahlan",
+      "name": "Timna of Qataban",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.0201,
+        45.8057
+      ],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [
+          502,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hajar-kahlan",
+            "phase": "built"
+          },
+          "caption": "you've got to sell everything in one square, and the rules are written on a stone in the middle. You can't say nobody told you. The stone told you",
+          "top_m": 36.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6856 (the size, the gates and the stone with the rules)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the houses, the temple, and where the square is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hajar-kahlan",
+            "phase": "now"
+          },
+          "caption": "the town's gone and the rules are still there. So it's still not allowed. I didn't sell anything",
+          "top_m": 36.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6856 (the size, the gates and the stone with the rules)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the goats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aden-salt-pans",
+      "outside_city": true,
+      "rank": 2986,
+      "group": "aden-salt-pans",
+      "name": "The Salt Pans of Aden",
+      "category": "Natural landmarks",
+      "anchor": [
+        12.848,
+        45.01
+      ],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [
+          422,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aden-salt-pans",
+            "phase": "old"
+          },
+          "caption": "you let the sea in and shut the door. Then the sun drinks the wet bit and leaves the salt. The windmills do the lifting, and they've never once complained about the wind",
+          "top_m": 23.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6857 (the salt works, the years and the birds)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the windmills, how many pans there are, their colours, and the flamingos"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aden-salt-pans",
+            "phase": "now"
+          },
+          "caption": "most of the windmills have stopped. The flamingos came to help, they said. They eat the pink out of the water and then they're pink. It doesn't work with peas",
+          "top_m": 23.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6857 (the salt works, the years and the birds)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the windmills, how many pans there are, their colours, and how many flamingos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aden-tanks",
+      "outside_city": true,
+      "rank": 2987,
+      "group": "aden-tanks",
+      "name": "The Tanks of Aden",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        12.7746,
+        45.0291
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          302,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aden-tanks",
+            "phase": "full"
+          },
+          "caption": "it hardly ever rains, and when it does it's all at once, so they gave the mountain some cups. When the top one's full it tips into the next one",
+          "top_m": 108.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6858 (the tanks and what they're for)",
+            "https://en.wikipedia.org/wiki/Cisterns_of_Tawila (how many there are, and who mended them)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how many tanks are drawn, their shapes, and the stairs"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aden-tanks",
+            "phase": "now"
+          },
+          "caption": "there used to be fifty-three and there's thirteen left, and they're empty. Everybody comes to look at where the water isn't",
+          "top_m": 108.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6858 (the tanks and what they're for)",
+            "https://en.wikipedia.org/wiki/Cisterns_of_Tawila (how many there are, and who mended them)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many tanks are drawn, their shapes, and the stairs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "habban",
+      "outside_city": true,
+      "rank": 2988,
+      "group": "habban",
+      "name": "Habban",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.3545,
+        47.0802
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "habban",
+            "phase": "old"
+          },
+          "caption": "the houses go up and up, and right on top there's one more little room. It's only for sitting in and being pleased",
+          "top_m": 67.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6859 (the mud houses and the little rooms on top)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the houses are, how high each one is, and the sultan's house on the hill"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "habban",
+            "phase": "now"
+          },
+          "caption": "some of them have got eight floors, and it's all mud. If you drop something off the top you've got time to go down and catch it",
+          "top_m": 67.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6859 (the mud houses and the little rooms on top)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the houses are, how high each one is, and the sultan's house on the hill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-hawtah",
+      "outside_city": true,
+      "rank": 2989,
+      "group": "al-hawtah",
+      "name": "Al-Hawtah",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.3836,
+        47.3989
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-hawtah",
+            "phase": "old"
+          },
+          "caption": "it's a market and you're not allowed to fight in it. There's a house with three sides. So nobody can get you in the fourth corner",
+          "top_m": 25.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6860 (the market, the rule and the house with three sides)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the house with three sides stands, its windows, and the stalls"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-hawtah",
+            "phase": "now"
+          },
+          "caption": "they're still buying and they're still not fighting. Somebody gave me a look about an onion, but that was all",
+          "top_m": 25.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6860 (the market, the rule and the house with three sides)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the house with three sides stands, its windows, the stalls, and the onion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shuran-crater",
+      "outside_city": true,
+      "rank": 2990,
+      "group": "shuran-crater",
+      "name": "Shuran",
+      "category": "Natural landmarks",
+      "anchor": [
+        14.0262,
+        48.3802
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          662,
+          662
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shuran-crater",
+            "phase": "old"
+          },
+          "caption": "it's a mountain and somebody's taken the lid off, and it's full of green sea. The sea got in underneath. It didn't ask",
+          "top_m": 79.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6861 (the lake and its trees)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, and that it's drawn at less than half its size"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shuran-crater",
+            "phase": "now"
+          },
+          "caption": "people come and swim in it. I stayed up at the top. It used to be a volcano, and it might only be having a sit down",
+          "top_m": 79.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6861 (the lake and its trees)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the swimmers, and that it's drawn at less than half its size"
+          ]
+        }
+      ]
     }
   ]
 }

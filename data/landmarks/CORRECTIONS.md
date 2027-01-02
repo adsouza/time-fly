@@ -7269,6 +7269,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1900, the year, how high the rock is, where the path goes, and the houses; at 2018, how high the rock is, which houses are broken, and where the path goes.
 
+### Al-Qarrah (rank 2979)
+
+* Guesses and notes: at 1700, where the houses are, the path, and how high the cliffs are; at 2018, which houses are broken, the path, and how high the cliffs are.
+
+### The Mihdar Mosque, Tarim (rank 2980)
+
+* Guesses and notes: at 1915, the mosque's size, its arches, the minaret's floors, and the houses; at 2018, the mosque's size, its arches, the minaret's floors, and the houses.
+
+### The Sultan's Palace, Mukalla (rank 2981)
+
+* Guesses and notes: at 1925, what it looked like, the balconies, the dome, the boats, and how near the sea was; at 2018, what it looks like, the balconies, the dome, the boats, and how near the sea is.
+
+### The Palace of Seiyun (rank 2982)
+
+* Guesses and notes: at 1930, how the windows go, the size of the block, and the houses round it; at 2018, how the windows go, the size of the block, and the houses round it.
+
+### Bayt Baws (rank 2983)
+
+* Guesses and notes: at 1900, the year, where the houses are, how high the cliff is, and the pond; at 2018, which houses are broken, how high the cliff is, and the goats.
+
+### Shabwa (rank 2984)
+
+* Guesses and notes: at 200 CE, the year, where the houses and the temple are, and what they looked like; at 2018, how much of each wall is left.
+
+### Timna of Qataban (rank 2985)
+
+* Guesses and notes: at 300 BCE, the year, the houses, the temple, and where the square is; at 2018, how much of each wall is left, and the goats.
+
+### The Salt Pans of Aden (rank 2986)
+
+* Guesses and notes: at 1930, the windmills, how many pans there are, their colours, and the flamingos; at 2018, the windmills, how many pans there are, their colours, and how many flamingos.
+
+### The Tanks of Aden (rank 2987)
+
+* Guesses and notes: at 1300, the year, how many tanks are drawn, their shapes, and the stairs; at 2018, how many tanks are drawn, their shapes, and the stairs.
+
+### Habban (rank 2988)
+
+* Guesses and notes: at 1930, where the houses are, how high each one is, and the sultan's house on the hill; at 2018, where the houses are, how high each one is, and the sultan's house on the hill.
+
+### Al-Hawtah (rank 2989)
+
+* Guesses and notes: at 1930, where the house with three sides stands, its windows, and the stalls; at 2018, where the house with three sides stands, its windows, the stalls, and the onion.
+
+### Shuran (rank 2990)
+
+* Guesses and notes: at 1900, the year, and that it's drawn at less than half its size; at 2018, the swimmers, and that it's drawn at less than half its size.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -50651,18 +50651,246 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-al-qarrah": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6025,
+      "packs": 1,
+      "buildings": 5963,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3052,
+        "default": 2911
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tarim": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6026,
+      "packs": 1,
+      "buildings": 11263,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10367,
+        "default": 896
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mukalla-palace": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6027,
+      "packs": 2,
+      "buildings": 16756,
+      "heights": {
+        "reported": 0,
+        "floors": 11,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16401,
+        "default": 367
+      },
+      "street_fits": {
+        "large": 32,
+        "conflicts": 10,
+        "fitted": 7,
+        "wings": 30
+      }
+    },
+    "model-seiyun-palace": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6029,
+      "packs": 1,
+      "buildings": 14441,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13343,
+        "default": 1103
+      },
+      "street_fits": {
+        "large": 24,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 6
+      }
+    },
+    "model-bayt-baws": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6030,
+      "packs": 3,
+      "buildings": 38429,
+      "heights": {
+        "reported": 4,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 37499,
+        "default": 954
+      },
+      "street_fits": {
+        "large": 43,
+        "conflicts": 14,
+        "fitted": 10,
+        "wings": 38
+      }
+    },
+    "model-shabwa": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6033,
+      "packs": 1,
+      "buildings": 178,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8,
+        "default": 170
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-hajar-kahlan": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6034,
+      "packs": 1,
+      "buildings": 3464,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1542,
+        "default": 1922
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-aden-salt-pans": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6035,
+      "packs": 3,
+      "buildings": 40558,
+      "heights": {
+        "reported": 1,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 38216,
+        "default": 2400
+      },
+      "street_fits": {
+        "large": 181,
+        "conflicts": 21,
+        "fitted": 15,
+        "wings": 75
+      }
+    },
+    "model-aden-tanks": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6038,
+      "packs": 2,
+      "buildings": 16533,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16196,
+        "default": 337
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 1
+      }
+    },
+    "model-habban": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6040,
+      "packs": 1,
+      "buildings": 2572,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1411,
+        "default": 1161
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-al-hawtah": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6041,
+      "packs": 1,
+      "buildings": 1980,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 572,
+        "default": 1408
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-shuran-crater": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6042,
+      "packs": 1,
+      "buildings": 530,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 383,
+        "default": 147
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 69956668,
-  "records": 71097609,
-  "bytes": 617258289,
+  "buildings": 70109335,
+  "records": 71250392,
+  "bytes": 618562339,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 394743,
-    "conflicts": 137575,
-    "fitted": 104628,
-    "wings": 487471
+    "large": 395067,
+    "conflicts": 137622,
+    "fitted": 104662,
+    "wings": 487621
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",
