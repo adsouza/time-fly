@@ -195,13 +195,40 @@ def bake_box(box, release, cell, dem_dir, cache=None):
 
 
 @traced
-def main(config_path, out_path, dem_dir, cache=None):
+def read_existing_boxes(path):
+    """Read raw TFS1 box records from an existing lake_shores.bin by box id."""
+    data = Path(path).read_bytes()
+    if data[:4] != MAGIC:
+        raise SystemExit(f"{path}: bad magic {data[:4]!r}")
+    (count,) = struct.unpack_from("<I", data, 4)
+    pos = 8
+    out = {}
+    for _ in range(count):
+        start = pos
+        (id_len,) = struct.unpack_from("<B", data, pos)
+        pos += 1
+        ident = data[pos : pos + id_len].decode("utf-8")
+        pos += id_len
+        _, _, _, _, _, size = struct.unpack_from("<dddIII", data, pos)
+        pos += 36 + size
+        out[ident] = data[start:pos]
+    if pos != len(data):
+        raise SystemExit(f"{path}: trailing bytes ({pos} != {len(data)})")
+    return out
+
+
+@traced
+def main(config_path, out_path, dem_dir, cache=None, patch_from=None):
     import zstandard
 
+    existing = read_existing_boxes(patch_from) if patch_from else {}
     config = json.load(open(config_path))
     blob = bytearray(MAGIC)
     baked = []
     for box in config["boxes"]:
+        if box["id"] in existing:
+            baked.append(existing[box["id"]])
+            continue
         cell = box.get("cell_arcsec", config["cell_arcsec"]) / 3600.0
         w, s, cols, rows, q = bake_box(box, config["release"], cell, dem_dir, cache)
         packed = zstandard.ZstdCompressor(level=19).compress(q.tobytes())
@@ -216,7 +243,14 @@ def main(config_path, out_path, dem_dir, cache=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (4, 5):
-        sys.exit(__doc__)
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--patch-from", default=None, help="Copy unchanged boxes verbatim from this file")
+    ap.add_argument("config_path")
+    ap.add_argument("out_path")
+    ap.add_argument("dem_dir")
+    ap.add_argument("cache", nargs="?", default=None)
+    args = ap.parse_args()
     configure(None)
-    main(*sys.argv[1:])
+    main(args.config_path, args.out_path, args.dem_dir, args.cache, args.patch_from)

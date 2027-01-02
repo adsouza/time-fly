@@ -222,6 +222,17 @@ BOXES = [
     # Two falls of listed.json 8 km apart in each: boxes that overlap would show a step where one ends.
     ("missouri-falls", "Great Falls of the Missouri and Rainbow Falls", 47.43, -111.35, 47.67, -110.97, None),
     ("dynkur", "Dynkur and Gljúfurleitarfoss", 64.22, -19.50, 64.44, -18.96, None),
+    # Major hilly cities whose hills and basins the 60-arcsec terrain smooths away.
+    ("rio-de-janeiro", "Rio de Janeiro", -23.06, -43.44, -22.84, -43.12, None),
+    ("istanbul", "Istanbul", 40.96, 28.86, 41.22, 29.18, None),
+    ("lisbon", "Lisbon", 38.64, -9.28, 38.80, -9.06, None),
+    ("rome", "Rome", 41.82, 12.38, 41.98, 12.58, None),
+    ("athens", "Athens", 37.90, 23.62, 38.06, 23.86, None),
+    ("seoul", "Seoul", 37.44, 126.82, 37.68, 127.16, None),
+    ("cape-town", "Cape Town", -34.08, 18.32, -33.86, 18.56, None),
+    ("bogota", "Bogotá", 4.52, -74.22, 4.78, -73.98, None),
+    # Lake Texcoco and central Mexico City, meeting Xochimilco's north edge at 19.36.
+    ("lake-texcoco", "Lake Texcoco", 19.36, -99.22, 19.64, -98.86, None),
 ]
 
 
@@ -352,6 +363,12 @@ def survey(glo: Glo, lat_as: np.ndarray, lon_as: np.ndarray) -> np.ndarray:
 @traced
 def etopo_cells(i0: int, i1: int, j0: int, j1: int, cache: str, nc: str | None) -> np.ndarray:
     """ETOPO 60″ cells [i0, i1) x [j0, j1) (cell i centred at -90 + (i + 0.5)/60)."""
+    if nc and nc.lower().endswith((".tif", ".tiff")):
+        with tifffile.TiffFile(nc) as tf:
+            arr = tf.pages[0].asarray()
+        # GeoTIFF row 0 is at +90° (north); flip to match NetCDF south-to-north indexing.
+        rows = arr.shape[0]
+        return np.asarray(arr[rows - i1 : rows - i0, j0:j1][::-1], dtype=np.float64)
     if nc:
         import netCDF4
 
@@ -483,15 +500,49 @@ def bake_box(box, glo, cache, nc):
 
 
 @traced
+def read_existing_boxes(path: str) -> dict[str, bytes]:
+    """Read raw TFRELIEF v1 box records from an existing fine_relief.bin by box id."""
+    data = Path(path).read_bytes()
+    if data[:8] != b"TFRELIEF":
+        raise SystemExit(f"{path}: bad magic {data[:8]!r}")
+    version, count = struct.unpack_from("<II", data, 8)
+    if version != 1:
+        raise SystemExit(f"{path}: unsupported version {version}")
+    pos = 16
+    out = {}
+    for _ in range(count):
+        start = pos
+        (id_len,) = struct.unpack_from("<B", data, pos)
+        pos += 1
+        ident = data[pos : pos + id_len].decode("utf-8")
+        pos += id_len
+        _, _, _, _, _, _, size = struct.unpack_from("<iiHHHfI", data, pos)
+        pos += 22 + size
+        out[ident] = data[start:pos]
+    if pos != len(data):
+        raise SystemExit(f"{path}: trailing bytes ({pos} != {len(data)})")
+    return out
+
+
+@traced
 def main():
-    if len(sys.argv) < 2:
-        raise SystemExit(__doc__)
-    out = sys.argv[1]
-    cache = sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp()
-    nc = sys.argv[3] if len(sys.argv) > 3 else None
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--patch-from", default=None, help="Copy unchanged boxes verbatim from this file")
+    ap.add_argument("out")
+    ap.add_argument("cache", nargs="?", default=None)
+    ap.add_argument("nc", nargs="?", default=None)
+    args = ap.parse_args()
+    out = args.out
+    cache = args.cache if args.cache is not None else tempfile.mkdtemp()
+    nc = args.nc
+    existing = read_existing_boxes(args.patch_from) if args.patch_from else {}
     configure(None)
     glo = Glo(cache)
-    body = b"".join(bake_box(b, glo, cache, nc) for b in BOXES)
+    body = b"".join(
+        existing[b[0]] if b[0] in existing else bake_box(b, glo, cache, nc) for b in BOXES
+    )
     with open(out, "wb") as f:
         f.write(b"TFRELIEF" + struct.pack("<II", 1, len(BOXES)) + body)
     print("GLO-30 tiles:", ", ".join(sorted(glo.used)))

@@ -54,6 +54,80 @@
       "bbox": [11.36, 53.57, 11.6, 53.82],
       "seeds": [[11.45, 53.62], [11.47, 53.72], [11.41337, 53.62303]],
       "kept_land": [[11.418658, 53.624506, 130]]
+    },
+    {
+      "id": "chicago",
+      "name": "Chicago's Lake Michigan waterfront, from South Shore past Burnham Park, Northerly Island, Grant Park, Navy Pier, Streeterville and Lincoln Park to Evanston",
+      "lake": "Lake Michigan",
+      "level_m": 176.0,
+      "lake_at": [41.90, -87.40],
+      "bbox": [-87.72, 41.70, -87.50, 42.06],
+      "seeds": [[-87.55, 41.88]],
+      "pieces": [
+        {
+          "id": "chicago-grant-park-west",
+          "name": "Inner Grant Park (Lake Park), filled east of Michigan Avenue to the Illinois Central corridor",
+          "made_ce": 1875,
+          "source": "Encyclopedia of Chicago, Grant Park and Lakefront Landfill: debris from the Great Chicago Fire of 1871 filled the shallow basin between Michigan Avenue and the Illinois Central trestle (now the Metra Electric tracks) in the early 1870s. West edge follows Michigan Avenue from OpenStreetMap via Overture Maps 2026-11-18.0.",
+          "ring": [[41.8676, -87.6241], [41.8878, -87.6244], [41.8878, -87.6194], [41.8676, -87.6192]]
+        },
+        {
+          "id": "chicago-lincoln-park-south",
+          "name": "Southern Lincoln Park, filled east of Stockton Drive from North Avenue to Diversey",
+          "made_ce": 1895,
+          "source": "Encyclopedia of Chicago, Lincoln Park: lakefront fill east of Clark Street and Stockton Drive between North Avenue (1600 N) and Diversey Parkway (2800 N) expanded Lincoln Park during the 1870s–1890s. West edge follows Stockton Drive / Clark Street from Overture Maps 2026-11-18.0.",
+          "ring": [[41.9110, -87.6318], [41.9150, -87.6326], [41.9200, -87.6353], [41.9250, -87.6362], [41.9300, -87.6389], [41.9328, -87.6393], [41.9328, -87.6250], [41.9110, -87.6200]]
+        },
+        {
+          "id": "chicago-streeterville",
+          "name": "Streeterville, sand accretion and landfill east of Pine Street (North Michigan Avenue)",
+          "made_ce": 1900,
+          "source": "Encyclopedia of Chicago, Streeterville: natural sand accretion behind the north pier and subsequent landfill in the 1880s–1900s extended the shore east from Pine Street (today's North Michigan Avenue) to Lake Shore Drive. West edge follows North Michigan Avenue from Overture Maps 2026-11-18.0.",
+          "ring": [[41.8898, -87.6241], [41.9005, -87.6241], [41.9005, -87.6115], [41.8898, -87.6115]]
+        },
+        {
+          "id": "chicago-navy-pier",
+          "name": "Navy Pier (originally Municipal Pier)",
+          "made_ce": 1916,
+          "source": "Encyclopedia of Chicago, Navy Pier: constructed 1914–1916 extending roughly 1 km into Lake Michigan east of Streeterville along Grand Avenue.",
+          "ring": [[41.8902, -87.6115], [41.8935, -87.6115], [41.8935, -87.5960], [41.8902, -87.5960]]
+        },
+        {
+          "id": "chicago-grant-park-east",
+          "name": "Outer Grant Park, filled east of the Illinois Central tracks to Monroe Harbor",
+          "made_ce": 1920,
+          "source": "Encyclopedia of Chicago, Grant Park: outer landfill east of the Illinois Central right-of-way (Columbus Drive / Lake Shore Drive to Monroe Harbor) built largely between 1900 and the early 1920s.",
+          "ring": [[41.8676, -87.6192], [41.8878, -87.6194], [41.8878, -87.6080], [41.8676, -87.6080]]
+        },
+        {
+          "id": "chicago-burnham-north",
+          "name": "Museum Campus and Soldier Field landfill",
+          "made_ce": 1924,
+          "source": "Encyclopedia of Chicago, Burnham Park and Field Museum: lakefill south of Grant Park (12th Street to 23rd Street) completed in the early 1920s for the Field Museum (opened 1921) and Soldier Field (opened 1924).",
+          "ring": [[41.8520, -87.6215], [41.8676, -87.6215], [41.8676, -87.6115], [41.8520, -87.6115]]
+        },
+        {
+          "id": "chicago-northerly-island",
+          "name": "Northerly Island peninsula (Adler Planetarium and Burnham Harbor)",
+          "made_ce": 1931,
+          "source": "Encyclopedia of Chicago, Northerly Island: man-made peninsula built 1925–1930 for the 1933–1934 Century of Progress Exposition, connected via Solidarity Drive; Adler Planetarium opened in 1930.",
+          "ring": [[41.8535, -87.6115], [41.8690, -87.6115], [41.8690, -87.6000], [41.8535, -87.6000]]
+        },
+        {
+          "id": "chicago-lincoln-park-north",
+          "name": "Northern Lincoln Park fill (Belmont, Montrose and Foster harbors)",
+          "made_ce": 1935,
+          "source": "Encyclopedia of Chicago, Lincoln Park: lakefront expansion east of Sheridan Road and Marine Drive from Diversey north to Foster/Hollywood (Montrose Harbor peninsula completed 1930s).",
+          "ring": [[41.9328, -87.6393], [41.9400, -87.6395], [41.9460, -87.6440], [41.9540, -87.6458], [41.9640, -87.6485], [41.9760, -87.6515], [41.9840, -87.6535], [41.9840, -87.6300], [41.9328, -87.6250]]
+        },
+        {
+          "id": "chicago-burnham-south",
+          "name": "Burnham Park and Promontory Point lakefront fill south of 23rd Street",
+          "made_ce": 1937,
+          "source": "Encyclopedia of Chicago, Burnham Park and Promontory Point: South Park Commission lakefront landfill south of 23rd Street through 57th Street (including Promontory Point, completed 1937) east of the Illinois Central line.",
+          "ring": [[41.7910, -87.5810], [41.8020, -87.5840], [41.8100, -87.5900], [41.8200, -87.5985], [41.8300, -87.6065], [41.8400, -87.6100], [41.8520, -87.6150], [41.8520, -87.6040], [41.8100, -87.5750], [41.7910, -87.5680]]
+        }
+      ]
     }
   ]
 }

@@ -44,7 +44,7 @@ const IN_CANYON_M: f64 = 60.0;
 
 /// The boxes over an old lake bed: level ground high in the mountains, where the detail noise that
 /// the region generator gives every mountain drew hills 20 m high.
-const LAKE_BEDS: [&str; 1] = ["xochimilco"];
+const LAKE_BEDS: [&str; 2] = ["xochimilco", "lake-texcoco"];
 
 const MAGIC: &[u8; 8] = b"TFRELIEF";
 const M_PER_DEG: f64 = 111_195.0;

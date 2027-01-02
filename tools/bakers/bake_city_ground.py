@@ -65,6 +65,9 @@ USGS = "U.S. Geological Survey, 3D Elevation Program, 1/3 arc-second DEM (public
 CITIES = [
     # The city to its county line, and Yerba Buena Island.
     ("san-francisco", "San Francisco", 37.7580, -122.4360, 7200.0, 6900.0, 500.0, "n38w123"),
+    # West Seattle and Beacon Hill through downtown, First Hill, Capitol Hill, Queen Anne,
+    # Magnolia, Ballard, Wallingford and the University District.
+    ("seattle", "Seattle", 47.6100, -122.3380, 7500.0, 9000.0, 500.0, "n48w123"),
 ]
 
 

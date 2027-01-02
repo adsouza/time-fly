@@ -45,6 +45,7 @@ zstd holding columns x rows i8, rows south to north, each west to east: the sign
 
 import json
 import math
+import os
 import struct
 import sys
 from pathlib import Path
@@ -319,14 +320,41 @@ def include_mapped_water(grid, west, south, cell, rings):
 
 
 @traced
-def main(config_path, out_path, cache=None):
+def read_existing_boxes(path):
+    """Read raw TFH1 box records from an existing harbours.bin by box id."""
+    data = Path(path).read_bytes()
+    if data[:4] != b"TFH1":
+        raise SystemExit(f"{path}: bad magic {data[:4]!r}")
+    (count,) = struct.unpack_from("<I", data, 4)
+    pos = 8
+    out = {}
+    for _ in range(count):
+        start = pos
+        (id_len,) = struct.unpack_from("<B", data, pos)
+        pos += 1
+        ident = data[pos : pos + id_len].decode("utf-8")
+        pos += id_len
+        _, _, _, _, _, size = struct.unpack_from("<dddIII", data, pos)
+        pos += 36 + size
+        out[ident] = data[start:pos]
+    if pos != len(data):
+        raise SystemExit(f"{path}: trailing bytes ({pos} != {len(data)})")
+    return out
+
+
+@traced
+def main(config_path, out_path, cache=None, patch_from=None):
     import zstandard
 
+    existing = read_existing_boxes(patch_from) if patch_from else {}
     config = json.load(open(config_path))
     cell = config["cell_arcsec"] / 3600.0
     blob = bytearray(b"TFH1")
     blob += struct.pack("<I", len(config["boxes"]))
     for box in config["boxes"]:
+        if box["id"] in existing:
+            blob += existing[box["id"]]
+            continue
         w, s, cols, rows, q = bake_box(box, config["release"], cell, cache)
         packed = zstandard.ZstdCompressor(level=19).compress(q.tobytes())
         ident = box["id"].encode()
@@ -339,7 +367,13 @@ def main(config_path, out_path, cache=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4):
-        sys.exit(__doc__)
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--patch-from", default=None, help="Copy unchanged boxes verbatim from this file")
+    ap.add_argument("config_path")
+    ap.add_argument("out_path")
+    ap.add_argument("cache", nargs="?", default=None)
+    args = ap.parse_args()
     configure(None)
-    main(*sys.argv[1:])
+    main(args.config_path, args.out_path, args.cache, args.patch_from)

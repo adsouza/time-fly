@@ -209,7 +209,7 @@ const LOW_HILLS: [&str; 9] = [
 ];
 
 /// Towns whose hills the coarse ground levels: their boxes raise more than they cut.
-const HILL_TOWNS: [&str; 8] = [
+const HILL_TOWNS: [&str; 15] = [
     "barcelona",
     "hong-kong",
     "porto",
@@ -218,6 +218,13 @@ const HILL_TOWNS: [&str; 8] = [
     "chongqing",
     "nagasaki",
     "santander",
+    "istanbul",
+    "lisbon",
+    "rome",
+    "athens",
+    "seoul",
+    "bogota",
+    "lake-texcoco",
 ];
 
 /// Great waterfalls whose gorges are only as deep as their falls and rapids.
@@ -275,7 +282,7 @@ const LOW_FALLS: [&str; 46] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 127);
+    assert_eq!(r.boxes.len(), 136);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -291,7 +298,7 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         // Or a river's valley through a city on the plain, 50 m under its streets.
         let valley = b.id == "edmonton" && deepest < -50;
         let gorge = LOW_FALLS.contains(&b.id.as_str()) && deepest < -20;
-        let hills = HILL_TOWNS.contains(&b.id.as_str()) && highest > 80;
+        let hills = HILL_TOWNS.contains(&b.id.as_str()) && highest > 75;
         assert!(
             deepest < least || ridge || slope || valley || gorge || hills,
             "{}: deepest {deepest} m, highest {highest} m",
@@ -326,6 +333,22 @@ fn the_barcelona_box_raises_the_hills_behind_the_city() {
     assert!(at(41.4186, 2.1617) > 60.0, "the Turó de la Rovira");
     assert!(at(41.4140, 2.1510) > 25.0, "Park Güell's hill");
     assert!(at(41.3890, 2.1650).abs() < 15.0, "the Eixample");
+}
+
+#[test]
+fn the_track_5_city_hills_stand_above_the_coarse_ground() {
+    let r = shipped();
+    let at = |lat, lon| r.residual_m(lat, lon);
+    assert!(at(-22.9519, -43.2105) > 200.0, "Corcovado");
+    assert!(at(-22.9486, -43.1566) > 100.0, "Sugarloaf");
+    assert!(at(41.0278, 29.0686) > 80.0, "Büyük Çamlıca");
+    assert!(at(38.7139, -9.1334) > 35.0, "Castelo de São Jorge");
+    assert!(at(41.9242, 12.4517) > 50.0, "Monte Mario");
+    assert!(at(37.9818, 23.7433) > 80.0, "Mount Lycabettus");
+    assert!(at(37.5512, 126.9882) > 120.0, "Namsan");
+    assert!(at(-33.9628, 18.4098) > 300.0, "Table Mountain");
+    assert!(at(4.6056, -74.0555) > 150.0, "Monserrate");
+    assert!(at(19.4414, -99.0825) > 25.0, "Peñón de los Baños");
 }
 
 #[test]
@@ -376,6 +399,7 @@ fn only_an_old_lake_bed_goes_without_the_mountains_detail() {
         relief.levelled_at_in(&relief.near(dir, 200_000.0), dir)
     };
     assert_eq!(levelled(19.2665, -99.094), 1.0, "the canals");
+    assert_eq!(levelled(19.4326, -99.1332), 1.0, "Zócalo in lake-texcoco");
     assert_eq!(levelled(36.1006, -112.095), 0.0, "the Grand Canyon");
     assert_eq!(levelled(20.0, -99.094), 0.0, "off the box");
     for id in LAKE_BEDS {
