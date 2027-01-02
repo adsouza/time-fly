@@ -221,6 +221,7 @@ use std::sync::LazyLock;
 /// A house that's mostly rock, a bridge between two mountains and the home of coffee: 2991–3002.
 /// A mountain cut into stairs, a cave with a lake in it and windmills lying on their side: 3003–3014.
 /// A gold dome, a blue mosque and a lake that went away: 3015–3026.
+/// Kings in a cliff, a house for Hercules and a mountain made of salt: 3027–3038.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

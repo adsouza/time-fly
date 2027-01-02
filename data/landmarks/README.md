@@ -2091,6 +2091,12 @@ Jiroft; The Top of Mount Damavand; Lake Hamoun; and The Harra Forest, Qeshm. All
 are in
 [`world/simurgh/`](../../crates/timefly_landmarks_west_asia/src/world/simurgh/mod.rs).
 
+**Kings in a cliff, a house for Hercules and a mountain made of salt (ranks 3027 to 3038)** is the one hundred and
+forty-second group: Ganjali Khan Square, Kerman; Agha Bozorg Mosque, Kashan; The Tomb of Omar Khayyam, Nishapur; Tepe
+Sialk, Kashan; Naqsh-e Rostam; The Karaftu Caves; Istakhr; Kuh-e Khwaja; The Mountains of Khabr; The Valley of Stars,
+Qeshm; The Lake on Top of Sabalan; and The Jashak Salt Dome. All twelve are in one module. The models are in
+[`world/zagros/`](../../crates/timefly_landmarks_west_asia/src/world/zagros/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

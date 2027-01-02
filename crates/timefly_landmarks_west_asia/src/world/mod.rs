@@ -42,6 +42,7 @@ mod simurgh;
 mod sycamore;
 mod wahidi;
 mod yazd;
+mod zagros;
 
 timefly_landmarks_kit::own_site!();
 
@@ -68,6 +69,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| arabia::build(s, id))
         .or_else(|| gulf::build(s, id))
         .or_else(|| caucasus::build(s, id))
+        .or_else(|| zagros::build(s, id))
         .or_else(|| simurgh::build(s, id))
         .or_else(|| magan::build(s, id))
         .or_else(|| arwa::build(s, id))

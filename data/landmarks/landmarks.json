@@ -281676,6 +281676,711 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ganjali-khan",
+      "outside_city": true,
+      "rank": 3027,
+      "group": "ganjali-khan",
+      "name": "Ganjali Khan Square, Kerman",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        30.29059,
+        57.07813
+      ],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [
+          346,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1631,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ganjali-khan",
+            "phase": "built"
+          },
+          "caption": "it took thirty-five years, and now there's a bath and a shop and an inn and a place that makes the money. You could go round and round and never need to leave",
+          "top_m": 22.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5271 (the bazaar and Ganjali Khan's buildings)",
+            "https://en.wikipedia.org/wiki/Ganjali_Khan_Complex (the years and how big it all is)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the pool, the trees, the wind tower, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ganjali-khan",
+            "phase": "now"
+          },
+          "caption": "the bath's a museum and everybody in it's made of wax. I said excuse me to eleven of them",
+          "top_m": 22.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5271 (the bazaar and Ganjali Khan's buildings)",
+            "https://en.wikipedia.org/wiki/Ganjali_Khan_Complex (the years and how big it all is)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the pool, the trees, the wind tower, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agha-bozorg",
+      "outside_city": true,
+      "rank": 3028,
+      "group": "agha-bozorg",
+      "name": "Agha Bozorg Mosque, Kashan",
+      "category": "Religious buildings",
+      "anchor": [
+        33.97844,
+        51.4452
+      ],
+      "yaw_deg": 247,
+      "footprint": {
+        "rect": [
+          302,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "agha-bozorg",
+            "phase": "built"
+          },
+          "caption": "the upstairs is for praying and the downstairs is for school. So if you drop your pencil it's a long way, but only in one direction",
+          "top_m": 37.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6877 (the mosques)",
+            "https://en.wikipedia.org/wiki/Agha_Bozorg_Mosque (the years, the low yard, the dome and the minarets)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how big and how high it all is, how deep the yard is, the wind towers, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "agha-bozorg",
+            "phase": "now"
+          },
+          "caption": "there's trees growing in the downstairs, and their tops come out at the upstairs. They're in both classes",
+          "top_m": 37.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6877 (the mosques)",
+            "https://en.wikipedia.org/wiki/Agha_Bozorg_Mosque (the years, the low yard, the dome and the minarets)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how big and how high it all is, how deep the yard is, the wind towers, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khayyam-tomb",
+      "outside_city": true,
+      "rank": 3029,
+      "group": "khayyam-tomb",
+      "name": "The Tomb of Omar Khayyam, Nishapur",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.16592,
+        58.82224
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khayyam-tomb",
+            "phase": "built"
+          },
+          "caption": "it's for a man who did sums and then wrote poems about wine. They've drawn him a tent in marble, and there isn't a straight bit anywhere, and it all adds up",
+          "top_m": 25.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5268 (the Silk Route through Khorasan)",
+            "https://en.wikipedia.org/wiki/Mausoleum_of_Omar_Khayy%C3%A1m (the years, how high and who drew it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the legs cross, the pools, the trees, and that this stands for the Silk Route, which has lots of places"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khayyam-tomb",
+            "phase": "now"
+          },
+          "caption": "if you lie down under it you can see the sky through the star. People read him his own poems. He's heard them",
+          "top_m": 25.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5268 (the Silk Route through Khorasan)",
+            "https://en.wikipedia.org/wiki/Mausoleum_of_Omar_Khayy%C3%A1m (the years, how high and who drew it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the legs cross, the pools, the trees, and that this stands for the Silk Route, which has lots of places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tepe-sialk",
+      "outside_city": true,
+      "rank": 3030,
+      "group": "tepe-sialk",
+      "name": "Tepe Sialk, Kashan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.9689,
+        51.4047
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tepe-sialk",
+            "phase": "built"
+          },
+          "caption": "it's a million and a quarter bricks, and somebody made every one, and somebody else said put it over there",
+          "top_m": 31.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/900 (the two hills and the people)",
+            "https://en.wikipedia.org/wiki/Tepe_Sialk (how old, and how many bricks)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how many steps, how high, what was on the top, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tepe-sialk",
+            "phase": "now"
+          },
+          "caption": "it's gone soft at the edges, like a cake in the rain. There's another hill down the road that's even older, but it doesn't like to say",
+          "top_m": 30.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/900 (the two hills and the people)",
+            "https://en.wikipedia.org/wiki/Tepe_Sialk (how old, and how many bricks)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the hill's shape, how high it is, and the dug-out rooms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naqsh-e-rostam",
+      "outside_city": true,
+      "rank": 3031,
+      "group": "naqsh-e-rostam",
+      "name": "Naqsh-e Rostam",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.98869,
+        52.8745
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -410,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naqsh-e-rostam",
+            "phase": "kings"
+          },
+          "caption": "there's four kings in there, and all the doors are halfway up a cliff. So nobody pops round",
+          "top_m": 60.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/898 (the graves and the pictures)",
+            "https://en.wikipedia.org/wiki/Naqsh-e_Rostam (the kings, the cube and the pictures)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the doors are, how high the cliff is, which tomb's where, how big the cube is, and the horses"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naqsh-e-rostam",
+            "phase": "carved"
+          },
+          "caption": "some new kings have come, and they've had themselves carved underneath on horses. One of them's caught a Roman emperor. He's kneeling down. It must be so embarrassing for ever",
+          "top_m": 60.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/898 (the graves and the pictures)",
+            "https://en.wikipedia.org/wiki/Naqsh-e_Rostam (the kings, the cube and the pictures)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, what's in each picture, how high it all is, and the horses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "naqsh-e-rostam",
+            "phase": "now"
+          },
+          "caption": "the cube's still there. It's got a door and no windows, except the windows are pretend. Everybody's got an idea what it's for. It lets them",
+          "top_m": 60.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/898 (the graves and the pictures)",
+            "https://en.wikipedia.org/wiki/Naqsh-e_Rostam (the kings, the cube and the pictures)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: what's in each picture, and how high it all is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karaftu-caves",
+      "outside_city": true,
+      "rank": 3032,
+      "group": "karaftu-caves",
+      "name": "The Karaftu Caves",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.333,
+        46.8775
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "karaftu-caves",
+            "phase": "old"
+          },
+          "caption": "it says Hercules lives here. He's not in, but he's left it ever so tidy, and there's a stairs",
+          "top_m": 64.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6193 (the four floors and the rooms)",
+            "https://en.wikipedia.org/wiki/Karaftu_Caves (the writing and the floors)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: exactly where it is, the year, the windows, the stairs, and the sheep"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "karaftu-caves",
+            "phase": "now"
+          },
+          "caption": "there's four floors and they all look out. I tried every window, and it was the same hill, but it was better from the top one",
+          "top_m": 64.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6193 (the four floors and the rooms)",
+            "https://en.wikipedia.org/wiki/Karaftu_Caves (the writing and the floors)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: exactly where it is, the windows, and the stairs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "istakhr",
+      "outside_city": true,
+      "rank": 3033,
+      "group": "istakhr",
+      "name": "Istakhr",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.9808,
+        52.9085
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          462,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "istakhr",
+            "phase": "built"
+          },
+          "caption": "it's got a mosque with bulls on the top of all the posts. They'd come from somewhere else. They look like they're still listening for it",
+          "top_m": 23.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5186 (the town near Persepolis)",
+            "https://en.wikipedia.org/wiki/Istakhr (the years, the bulls on the mosque and how it ended)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the walls and the gate, where the mosque is and how big, the roofs, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "istakhr",
+            "phase": "now"
+          },
+          "caption": "there's one post left standing up, and it's waited for a thousand years. I sat on it for a bit so it'd have somebody",
+          "top_m": 23.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5186 (the town near Persepolis)",
+            "https://en.wikipedia.org/wiki/Istakhr (the years, the bulls on the mosque and how it ended)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the post is, and the stones and the walls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuh-e-khwaja",
+      "outside_city": true,
+      "rank": 3034,
+      "group": "kuh-e-khwaja",
+      "name": "Kuh-e Khwaja",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        30.9378,
+        61.245
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          462,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kuh-e-khwaja",
+            "phase": "built"
+          },
+          "caption": "there's a palace on the side of it, and a fire at the top of the palace, and the lake goes all round. It's an island that didn't mean to be",
+          "top_m": 73.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5184 (how old it is)",
+            "https://en.wikipedia.org/wiki/Mount_Khajeh (the hill, the palace, the fire and the tomb)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the yard and the rooms, how high the cliff is, where the water came to, and the tombs, which might be younger"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kuh-e-khwaja",
+            "phase": "now"
+          },
+          "caption": "the lake's gone away, so now it's just a hill again. It's still the only one. People still walk up at New Year to say so",
+          "top_m": 73.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5184 (how old it is)",
+            "https://en.wikipedia.org/wiki/Mount_Khajeh (the hill, the palace, the fire and the tomb)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, how high the cliff is, the tombs, and when people come"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khabr",
+      "outside_city": true,
+      "rank": 3035,
+      "group": "khabr",
+      "name": "The Mountains of Khabr",
+      "category": "Natural landmarks",
+      "anchor": [
+        28.795,
+        56.4
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          482,
+          442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khabr",
+            "phase": "now"
+          },
+          "caption": "there's seven hundred and fifty kinds of plant, and the goats have tried them all, and they've got a favourite, and it's always the one on the ledge",
+          "top_m": 123.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5219 (how high it goes and the plants)",
+            "https://www.internationalparks.org/iran/Khabr (the goats, the leopards and the junipers)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which mountain it is, that the cliff's drawn lower than it is, where the leopard is, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stars-valley",
+      "outside_city": true,
+      "rank": 3036,
+      "group": "stars-valley",
+      "name": "The Valley of Stars, Qeshm",
+      "category": "Natural landmarks",
+      "anchor": [
+        26.8703,
+        56.1236
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          332
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stars-valley",
+            "phase": "now"
+          },
+          "caption": "it's only rain that did it. But it did it very carefully, and then it went away and didn't sign it",
+          "top_m": 26.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5215 (the island)",
+            "https://en.wikipedia.org/wiki/Valley_of_Stars (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the paths go, how high it all is, and the shapes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sabalan",
+      "outside_city": true,
+      "rank": 3037,
+      "group": "sabalan",
+      "name": "The Lake on Top of Sabalan",
+      "category": "Natural landmarks",
+      "anchor": [
+        38.2675,
+        47.8367
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          502,
+          472
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sabalan",
+            "phase": "now"
+          },
+          "caption": "it's got a lake where the fire used to come out. It's only water for about four weeks. The rest of the time it's a plate",
+          "top_m": 112.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5218 (the lake at the top)",
+            "https://en.wikipedia.org/wiki/Sabalan (how high, and the four weeks)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how big the lake is, the rocks, and where the snow stays"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jashak-salt-dome",
+      "outside_city": true,
+      "rank": 3038,
+      "group": "jashak-salt-dome",
+      "name": "The Jashak Salt Dome",
+      "category": "Natural landmarks",
+      "anchor": [
+        28.2646,
+        51.7
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          502,
+          462
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jashak-salt-dome",
+            "phase": "now"
+          },
+          "caption": "it's a mountain, and it's salt, and it's moving. It goes so slowly that only the mountain's noticed",
+          "top_m": 97.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6198 (the salt domes, the glaciers and the cauliflowers)",
+            "https://en.wikipedia.org/wiki/Jashak_salt_dome (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shape of the top, the stripes, and the frozen-looking waterfall, which is salt as well"
+          ]
+        }
+      ]
     }
   ]
 }

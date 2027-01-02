@@ -7461,6 +7461,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1900, where the creeks go, how many birds there are, and the boats.
 
+### Ganjali Khan Square, Kerman (rank 3027)
+
+* Guesses and notes: at 1631, how high it all is, the pool, the trees, the wind tower, and the houses; at 2018, how high it all is, the pool, the trees, the wind tower, and the houses.
+
+### Agha Bozorg Mosque, Kashan (rank 3028)
+
+* Guesses and notes: at 1850, how big and how high it all is, how deep the yard is, the wind towers, and the houses; at 2018, how big and how high it all is, how deep the yard is, the wind towers, and the houses.
+
+### The Tomb of Omar Khayyam, Nishapur (rank 3029)
+
+* Guesses and notes: at 1963, how the legs cross, the pools, the trees, and that this stands for the Silk Route, which has lots of places; at 2018, how the legs cross, the pools, the trees, and that this stands for the Silk Route, which has lots of places.
+
+### Tepe Sialk, Kashan (rank 3030)
+
+* Guesses and notes: at 2900 BCE, the year, how many steps, how high, what was on the top, and the houses; at 2018, the hill's shape, how high it is, and the dug-out rooms.
+
+### Naqsh-e Rostam (rank 3031)
+
+* Guesses and notes: at 410 BCE, how high the doors are, how high the cliff is, which tomb's where, how big the cube is, and the horses; at 300 CE, the year, what's in each picture, how high it all is, and the horses; at 2018, what's in each picture, and how high it all is.
+
+### The Karaftu Caves (rank 3032)
+
+* Guesses and notes: at 300 BCE, exactly where it is, the year, the windows, the stairs, and the sheep; at 2018, exactly where it is, the windows, and the stairs.
+
+### Istakhr (rank 3033)
+
+* Guesses and notes: at 985 CE, the walls and the gate, where the mosque is and how big, the roofs, and the houses; at 2018, where the post is, and the stones and the walls.
+
+### Kuh-e Khwaja (rank 3034)
+
+* Guesses and notes: at 300 CE, the year, the yard and the rooms, how high the cliff is, where the water came to, and the tombs, which might be younger; at 2018, how much of each wall is left, how high the cliff is, the tombs, and when people come.
+
+### The Mountains of Khabr (rank 3035)
+
+* Guesses and notes: at 1900, which mountain it is, that the cliff's drawn lower than it is, where the leopard is, and the trees.
+
+### The Valley of Stars, Qeshm (rank 3036)
+
+* Guesses and notes: at 1900, how the paths go, how high it all is, and the shapes.
+
+### The Lake on Top of Sabalan (rank 3037)
+
+* Guesses and notes: at 1900, how big the lake is, the rocks, and where the snow stays.
+
+### The Jashak Salt Dome (rank 3038)
+
+* Guesses and notes: at 1900, the shape of the top, the stripes, and the frozen-looking waterfall, which is salt as well.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
