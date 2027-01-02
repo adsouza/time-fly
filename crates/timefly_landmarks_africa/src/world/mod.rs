@@ -63,6 +63,7 @@ mod stopovers;
 mod tazunu;
 mod thebes;
 mod tides;
+mod ylang;
 mod zanj;
 
 timefly_landmarks_kit::own_site!();
@@ -108,6 +109,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| linyanti::build(s, id))
         .or_else(|| barotse::build(s, id))
         .or_else(|| lekhubu::build(s, id))
+        .or_else(|| ylang::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

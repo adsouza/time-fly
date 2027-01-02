@@ -1980,6 +1980,12 @@ Chinhamapere; The Nyika Plateau; The Fig Trees at Nkhotakota; The Malape Pillars
 one module. The models are in
 [`world/lekhubu/`](../../crates/timefly_landmarks_africa/src/world/lekhubu/mod.rs).
 
+**Craters, perfume and turtles in the Comoros (ranks 2806 to 2817)** is the one hundred and twenty-fourth group: Lac
+Salé; The Karthala Crater; Lake Dzialandzé; Lake Dziani Boundouni; The Livingstone's Bat Roost, Mohéli; The Ylang-
+Ylang Gardens, Anjouan; Nyumbadju; The Palace of Mbaé Trambwé; The Turtle Beach, Itsamia; The Islets of Mohéli; The
+Coelacanth Coast; and The Simamboini Mangrove. All twelve are in one module. The models are in
+[`world/ylang/`](../../crates/timefly_landmarks_africa/src/world/ylang/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

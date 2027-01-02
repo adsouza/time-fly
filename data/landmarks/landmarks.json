@@ -268349,6 +268349,696 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lac-sale",
+      "outside_city": true,
+      "rank": 2806,
+      "group": "lac-sale",
+      "name": "Lac Salé",
+      "category": "Natural landmarks",
+      "anchor": [
+        -11.3753,
+        43.373
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          662,
+          602
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lac-sale",
+            "phase": "old"
+          },
+          "caption": "the sea's right there, and this is salty too, and they've never met. People come here and ask it for rain. You'd think you'd ask the other sort of water",
+          "top_m": 33.9,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6981 (the crater, the cliffs, the stories and the rain prayers)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: the year, the huts, the colour, and how high the edge is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lac-sale",
+            "phase": "now"
+          },
+          "caption": "it goes green, and then it's blue when you look again. I flew across the middle and I didn't look down, and then I did look down, and there isn't a down",
+          "top_m": 33.9,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6981 (the crater, the cliffs, the stories and the rain prayers)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the colours, the place for looking from, and how high the edge is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karthala",
+      "outside_city": true,
+      "rank": 2807,
+      "group": "karthala",
+      "name": "The Karthala Crater",
+      "category": "Natural landmarks",
+      "anchor": [
+        -11.766,
+        43.3647
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          842,
+          802
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "karthala",
+            "phase": "lake"
+          },
+          "caption": "there was a lake in it, a lovely green one, right on top of the fire. It's like sitting on the cooker with your feet in a bowl",
+          "top_m": 63.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6979 (how high, how wide, and the flows)",
+            "https://en.wikipedia.org/wiki/Mount_Karthala (the lake after 1991, and everything after that)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: the colour, how deep the hole is, and the tents. The real hole's a lot bigger than this"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "karthala",
+            "phase": "lava"
+          },
+          "caption": "the lake's gone and that's what was under it. You could see it glowing from down in the town, and everybody went up on the roof to look. I can't feel my feet. They're hot, all six",
+          "top_m": 63.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6979 (how high, how wide, and the flows)",
+            "https://en.wikipedia.org/wiki/Mount_Karthala (the lake after 1991, and everything after that)",
+            "Builder's estimates: the pattern, how deep the hole is, and the roofs"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "karthala",
+            "phase": "now"
+          },
+          "caption": "it's gone grey and it's puffing. It says it's finished. It said that last time",
+          "top_m": 63.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6979 (how high, how wide, and the flows)",
+            "https://en.wikipedia.org/wiki/Mount_Karthala (the lake after 1991, and everything after that)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: where it puffs, and how deep the hole is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dzialandze",
+      "outside_city": true,
+      "rank": 2808,
+      "group": "dzialandze",
+      "name": "Lake Dzialandzé",
+      "category": "Natural landmarks",
+      "anchor": [
+        -12.2255,
+        44.4321
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          502,
+          522
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dzialandze",
+            "phase": "wild"
+          },
+          "caption": "it's a lake on a shelf halfway up. The trees all stand round and nobody says anything. I said hello and it was much too loud",
+          "top_m": 51.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5108 (the forests and the landscape people made)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, the ducks, and how high the edge is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dzialandze",
+            "phase": "now"
+          },
+          "caption": "somebody's planted cloves right up to the edge. So it's a lake and it smells like a ham at Christmas",
+          "top_m": 51.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5108 (the forests and the landscape people made)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the cloves, where the field stops, and the ham"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boundouni",
+      "outside_city": true,
+      "rank": 2809,
+      "group": "boundouni",
+      "name": "Lake Dziani Boundouni",
+      "category": "Natural landmarks",
+      "anchor": [
+        -12.3788,
+        43.8483
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1042,
+          722
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boundouni",
+            "phase": "wild"
+          },
+          "caption": "it's a volcano that's filled up, and it's filled up in a heart. It's the only big lake on all the islands that you could drink. I had some. I had about a dot",
+          "top_m": 45.2,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6977 (the lake, the grebes and the ridge forest)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: the year, and how high the edge is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "boundouni",
+            "phase": "now"
+          },
+          "caption": "they're called little grebes and there's hundreds. I counted twelve and then they all went under. So then it was none. And then it was nineteen",
+          "top_m": 45.2,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6977 (the lake, the grebes and the ridge forest)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: how many, the hut for hiding in, and the fields"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "livingstone-bats",
+      "outside_city": true,
+      "rank": 2810,
+      "group": "livingstone-bats",
+      "name": "The Livingstone's Bat Roost, Mohéli",
+      "category": "Natural landmarks",
+      "anchor": [
+        -12.30667,
+        43.69417
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "livingstone-bats",
+            "phase": "wild"
+          },
+          "caption": "they're as wide as a door! And they hang there folded up like umbrellas, all day, and if one of them yawns they all have to",
+          "top_m": 61.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6977 (the lake, the grebes and the ridge forest)",
+            "https://en.wikipedia.org/wiki/Livingstone%27s_fruit_bat (how wide, how many, and being up in the daytime)",
+            "Builder's estimates: the year, which tree, how many, and the yawning"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "livingstone-bats",
+            "phase": "now"
+          },
+          "caption": "there's about twelve hundred left in the whole world, and that's all of them, on two islands. They've got golden shoulders. Somebody's growing bananas quite near. I hope they've asked",
+          "top_m": 61.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6977 (the lake, the grebes and the ridge forest)",
+            "https://en.wikipedia.org/wiki/Livingstone%27s_fruit_bat (how wide, how many, and being up in the daytime)",
+            "Builder's estimates: which tree, how many are in it, and the bananas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ylang-still",
+      "outside_city": true,
+      "rank": 2811,
+      "group": "ylang-still",
+      "name": "The Ylang-Ylang Gardens, Anjouan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -12.2,
+        44.513
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1920,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ylang-still",
+            "phase": "old"
+          },
+          "caption": "they keep bending the trees down so they can reach the flowers. You put all of those in the pot and boil them all day, and you get a tiny bottle, and then a lady in Paris dabs it on her neck. I had a go. I smelled like a lady for a week",
+          "top_m": 17.0,
+          "sources": [
+            "https://sg.news.yahoo.com/production-secret-chanel-n-5-under-threat-comoros-055106671.html (the flowers, the stills and the wood)",
+            "Builder's estimates: the year, the shed, the pots, which field it was, and the week"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ylang-still",
+            "phase": "now"
+          },
+          "caption": "it takes a whole heap of wood to cook one heap of flowers. So now they're trying to do it with less wood. The flowers don't mind, they've already been cooked",
+          "top_m": 17.0,
+          "sources": [
+            "https://sg.news.yahoo.com/production-secret-chanel-n-5-under-threat-comoros-055106671.html (the flowers, the stills and the wood)",
+            "Builder's estimates: the shed, the pots, and which field it is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyumbadju",
+      "outside_city": true,
+      "rank": 2812,
+      "group": "nyumbadju",
+      "name": "Nyumbadju",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -11.8028,
+        43.3069
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1895,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nyumbadju",
+            "phase": "built"
+          },
+          "caption": "a man called Mr Humblot came to get orchids. And then he had a house, and then he had a factory, and then he was sort of in charge. It started with one flower. You've got to watch people who like flowers",
+          "top_m": 24.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6972 (the house, the factory and the older tombs)",
+            "https://en.wikipedia.org/wiki/L%C3%A9on_Humblot (when, the plants, the photographs and the birds)",
+            "Builder's estimates: what the house looked like, the factory, the pots, and the labels"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nyumbadju",
+            "phase": "now"
+          },
+          "caption": "there's three birds named after him, and there's trees in his sitting room. And those were here before he was, and people still know whose they are",
+          "top_m": 24.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6972 (the house, the factory and the older tombs)",
+            "https://en.wikipedia.org/wiki/L%C3%A9on_Humblot (when, the plants, the photographs and the birds)",
+            "Builder's estimates: which walls are left, where the tombs are, and what's growing where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mbae-trambwe",
+      "outside_city": true,
+      "rank": 2813,
+      "group": "mbae-trambwe",
+      "name": "The Palace of Mbaé Trambwé",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -11.62222,
+        43.36559
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mbae-trambwe",
+            "phase": "palace"
+          },
+          "caption": "everybody comes from all over the island to sit in this square and have an argument, and then it's settled. You've got to sit on the right step. I sat on all of them, so I won",
+          "top_m": 17.4,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6980 (the palace, the square, the meetings and the tombs)",
+            "Builder's estimates: the year, what the palace looked like, the gate, the tower, and the steps"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mbae-trambwe",
+            "phase": "now"
+          },
+          "caption": "the palace has come apart but the square hasn't. So they can still have the argument",
+          "top_m": 17.4,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6980 (the palace, the square, the meetings and the tombs)",
+            "Builder's estimates: how much is left, the gate, and where the tombs are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "itsamia-turtles",
+      "outside_city": true,
+      "rank": 2814,
+      "group": "itsamia-turtles",
+      "name": "The Turtle Beach, Itsamia",
+      "category": "Natural landmarks",
+      "anchor": [
+        -12.3707,
+        43.8693
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          302,
+          270
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "itsamia-turtles",
+            "phase": "now"
+          },
+          "caption": "she's come miles and miles, and she's dug a hole, and she's cried a bit, and she's gone home. And then weeks later all the sand starts going pop and it's hundreds of little ones, and nobody's told them which way. They just know. It's the shiny way",
+          "top_m": 20.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6974 (the turtles, the whales, and 2001)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: how many, them all being here at once, the big cement one, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moheli-islets",
+      "outside_city": true,
+      "rank": 2815,
+      "group": "moheli-islets",
+      "name": "The Islets of Mohéli",
+      "category": "Natural landmarks",
+      "anchor": [
+        -12.3854,
+        43.7383
+      ],
+      "yaw_deg": 145,
+      "footprint": {
+        "rect": [
+          1242,
+          922
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "moheli-islets",
+            "phase": "now"
+          },
+          "caption": "that's a whale, and that's her baby. They come up from the cold bit because you wouldn't want to be born somewhere cold. The baby goes puff and it's only a small puff",
+          "top_m": 62.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6974 (the turtles, the whales, and 2001)",
+            "Copernicus Sentinel-2 pictures (the shape)",
+            "Builder's estimates: where the whales are, and how high the island is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coelacanth-coast",
+      "outside_city": true,
+      "rank": 2816,
+      "group": "coelacanth-coast",
+      "name": "The Coelacanth Coast",
+      "category": "Natural landmarks",
+      "anchor": [
+        -11.844,
+        43.2868
+      ],
+      "yaw_deg": 145,
+      "footprint": {
+        "rect": [
+          282,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1960,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "coelacanth-coast",
+            "phase": "caught"
+          },
+          "caption": "he's called Gombessa. All the clever people said there weren't any, not since the dinosaurs. And everybody here said oh, him, yes, he tastes horrible. He's got legs, nearly",
+          "top_m": 20.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6975 (the caves, and how long it's been about)",
+            "https://en.wikipedia.org/wiki/West_Indian_Ocean_coelacanth (1938, 1952, gombessa, how big, and standing on its head)",
+            "Builder's estimates: the year, it being this beach, what anybody said, and how he tastes"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "coelacanth-coast",
+            "phase": "now"
+          },
+          "caption": "he's down there now, in a cave, in the dark, standing on his head. Nobody knows when they'll see him. If you catch him by accident you've got to say sorry and put him back",
+          "top_m": 20.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6975 (the caves, and how long it's been about)",
+            "https://en.wikipedia.org/wiki/West_Indian_Ocean_coelacanth (1938, 1952, gombessa, how big, and standing on its head)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the board, the boats, and saying sorry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simamboini-mangrove",
+      "outside_city": true,
+      "rank": 2817,
+      "group": "simamboini-mangrove",
+      "name": "The Simamboini Mangrove",
+      "category": "Natural landmarks",
+      "anchor": [
+        -11.927,
+        43.4428
+      ],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [
+          282,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "simamboini-mangrove",
+            "phase": "now"
+          },
+          "caption": "there's seven sorts, and they stand in order, and the ones at the front are the ones who don't mind getting wet. Everybody else says after you",
+          "top_m": 15.2,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6978 (who stands where, and seven sorts)",
+            "https://en.wikipedia.org/wiki/Simamboini (where the village is)",
+            "Builder's estimates: exactly where it is, the creek, the boats, and the birds"
+          ]
+        }
+      ]
     }
   ]
 }

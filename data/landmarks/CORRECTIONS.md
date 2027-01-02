@@ -6577,6 +6577,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 2000, how many houses there are just here, their shape, and where the reeds are; at 2018, this being how dry it got, the boats, and the cows; at 2024, the eight, the birds being that quick, and the same guesses as before.
 
+### Lac Salé (rank 2806)
+
+* Guesses and notes: at 1800, the year, the huts, the colour, and how high the edge is; at 2018, the colours, the place for looking from, and how high the edge is.
+
+### The Karthala Crater (rank 2807)
+
+* Guesses and notes: at 2000, the colour, how deep the hole is, and the tents. The real hole's a lot bigger than this; at 2006, the pattern, how deep the hole is, and the roofs; at 2018, where it puffs, and how deep the hole is.
+
+### Lake Dzialandzé (rank 2808)
+
+* Guesses and notes: at 1700, the year, the ducks, and how high the edge is; at 2018, the cloves, where the field stops, and the ham.
+
+### Lake Dziani Boundouni (rank 2809)
+
+* Guesses and notes: at 1700, the year, and how high the edge is; at 2018, how many, the hut for hiding in, and the fields.
+
+### The Livingstone's Bat Roost, Mohéli (rank 2810)
+
+* Guesses and notes: at 1700, the year, which tree, how many, and the yawning; at 2018, which tree, how many are in it, and the bananas.
+
+### The Ylang-Ylang Gardens, Anjouan (rank 2811)
+
+* Guesses and notes: at 1920, the year, the shed, the pots, which field it was, and the week; at 2018, the shed, the pots, and which field it is.
+
+### Nyumbadju (rank 2812)
+
+* Guesses and notes: at 1895, what the house looked like, the factory, the pots, and the labels; at 2018, which walls are left, where the tombs are, and what's growing where.
+
+### The Palace of Mbaé Trambwé (rank 2813)
+
+* Guesses and notes: at 1850, the year, what the palace looked like, the gate, the tower, and the steps; at 2018, how much is left, the gate, and where the tombs are.
+
+### The Turtle Beach, Itsamia (rank 2814)
+
+* Guesses and notes: at 2018, how many, them all being here at once, the big cement one, and the houses.
+
+### The Islets of Mohéli (rank 2815)
+
+* Guesses and notes: at 2018, where the whales are, and how high the island is.
+
+### The Coelacanth Coast (rank 2816)
+
+* Guesses and notes: at 1960, the year, it being this beach, what anybody said, and how he tastes; at 2018, the board, the boats, and saying sorry.
+
+### The Simamboini Mangrove (rank 2817)
+
+* Guesses and notes: at 2018, exactly where it is, the creek, the boats, and the birds.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

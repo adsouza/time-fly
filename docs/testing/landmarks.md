@@ -1704,6 +1704,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2803 | The Fig Trees at Nkhotakota, -12.93149, 34.29802 | From 2018: two great fig trees with rings of white stones, among houses. |
 | 2804 | The Malape Pillars, -15.09616, 35.36218 | From 1800: a crowd of striped sandstone pillars with caps. From 2018: visitors, a sign and houses. |
 | 2805 | Lake Chilwa, -15.33, 35.665 | From 2000: grass houses on rafts, canoes, reeds and birds on a grey-green lake. From 2018: the same stranded on cracked mud, with cattle. From 2024: the lake back again. |
+| 2806 | Lac Salé, -11.3753, 43.373 | From 1800: a round lake in a crater with a tan shore, palms and huts. From 2018: the lake greener, with a railed lookout. |
+| 2807 | The Karthala Crater, -11.766, 43.3647 | From 2000: a grey crater with stepped walls and a green lake, and tents on the rim. From 2006: the floor glowing orange. From 2018: the floor grey, with puffs of steam. |
+| 2808 | Lake Dzialandzé, -12.2255, 44.4321 | From 1700: a small dark lake in a wooded crater. From 2018: clove trees on one side. |
+| 2809 | Lake Dziani Boundouni, -12.3788, 43.8483 | From 1700: a heart-shaped green lake with grebes, in a wooded rim. From 2018: a hide and clearings. |
+| 2810 | The Livingstone's Bat Roost, Mohéli, -12.30667, 43.69417 | From 1700: a bare tree hung with large black bats in a wood on a slope, more overhead. From 2018: a banana patch below. |
+| 2811 | The Ylang-Ylang Gardens, Anjouan, -12.2, 44.513 | From 1920: rows of low bent trees with yellow flowers and a thatched shed with two copper stills. From 2018: a tin roof and steel stills. |
+| 2812 | Nyumbadju, -11.8028, 43.3069 | From 1895: a white house with a verandah and red roof, a factory with a chimney, orchids in pots and four old tombs. From 2018: broken walls in the wood, and the tombs. |
+| 2813 | The Palace of Mbaé Trambwé, -11.62222, 43.36559 | From 1850: a stone palace with a tower by a square with stone benches and a white gate, tombs and thatched houses. From 2018: the palace in ruins, tin-roofed houses. |
+| 2814 | The Turtle Beach, Itsamia, -12.3707, 43.8693 | From 2018: a pale beach with green turtles and their tracks, hatchlings, palms and a village. |
+| 2815 | The Islets of Mohéli, -12.3854, 43.7383 | From 2018: a wooded islet with a tongue of sand in blue sea, a whale and her calf, and boats. |
+| 2816 | The Coelacanth Coast, -11.844, 43.2868 | From 1960: a black beach with outrigger canoes and people round a big blue fish. From 2018: a board with the fish's picture, and stone houses. |
+| 2817 | The Simamboini Mangrove, -11.927, 43.4428 | From 2018: a creek through mangroves on stilts, with canoes and birds. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
