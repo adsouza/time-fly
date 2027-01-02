@@ -1,5 +1,6 @@
 //! Crash reports, redaction and the report-page URL.
 
+#[cfg(not(target_arch = "wasm32"))]
 use std::backtrace::Backtrace;
 use std::cell::Cell;
 use std::io::{self, Write};
@@ -246,6 +247,53 @@ pub(crate) fn install_panic_hook(shared: Arc<Shared>) {
     }));
 }
 
+/// Cleans a browser `Error.stack` string for `crash.txt`: drops a bare leading `Error` header
+/// line (V8) while keeping engine frame lines (Safari/Firefox/Chrome) intact, falling back to
+/// `"unavailable"` when empty.
+#[cfg(any(target_arch = "wasm32", test))]
+fn normalize_web_stack(raw: Option<&str>) -> String {
+    let Some(raw) = raw else {
+        return "unavailable".to_string();
+    };
+    let trimmed = raw.trim_end();
+    let body = match trimmed.split_once('\n') {
+        Some((first, rest)) if matches!(first.trim(), "Error" | "Error:") => rest,
+        None if matches!(trimmed.trim(), "" | "Error" | "Error:") => "",
+        _ => trimmed,
+    };
+    if body.trim().is_empty() {
+        "unavailable".to_string()
+    } else {
+        body.to_string()
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn capture_backtrace() -> String {
+    Backtrace::force_capture().to_string()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn capture_backtrace() -> String {
+    // V8 defaults `Error.stackTraceLimit` to 10, which the panic hook's own frames mostly
+    // consume; Safari defaults to 100 and Firefox leaves it undefined. Temporarily raise a
+    // lower numeric limit so the Wasm caller frames above `record_panic` are included.
+    const MIN_STACK_FRAMES: f64 = 64.0;
+    let previous = js_sys::Error::stack_trace_limit();
+    let bumped = previous.as_f64().is_some_and(|n| n < MIN_STACK_FRAMES);
+    if bumped {
+        js_sys::Error::set_stack_trace_limit(&wasm_bindgen::JsValue::from_f64(MIN_STACK_FRAMES));
+    }
+    let error = js_sys::Error::new("");
+    if bumped {
+        js_sys::Error::set_stack_trace_limit(&previous);
+    }
+    let raw = js_sys::Reflect::get(&error, &wasm_bindgen::JsValue::from_str("stack"))
+        .ok()
+        .and_then(|value| value.as_string());
+    normalize_web_stack(raw.as_deref())
+}
+
 fn record_panic(shared: &Arc<Shared>, info: &PanicHookInfo<'_>) {
     let panic = PanicSummary {
         message: info
@@ -254,7 +302,7 @@ fn record_panic(shared: &Arc<Shared>, info: &PanicHookInfo<'_>) {
             .to_string(),
         location: info.location().map(ToString::to_string),
         thread: std::thread::current().name().map(str::to_string),
-        backtrace: Backtrace::force_capture().to_string(),
+        backtrace: capture_backtrace(),
     };
     // Never block on a lock the panicking thread may hold: wait briefly for other threads,
     // then fall back to what is available.
@@ -509,5 +557,39 @@ mod tests {
             "{text}"
         );
         assert!(!text.contains("()"), "{text}");
+    }
+
+    #[test]
+    fn web_stack_keeps_safari_and_strips_v8_error_header() {
+        let v8 = "Error\n    at wasm://wasm/timefly.wasm:wasm-function[70881]:0x1234\n    at wasm://wasm/timefly.wasm:wasm-function[4247]:0x5678\n";
+        assert_eq!(
+            normalize_web_stack(Some(v8)),
+            "    at wasm://wasm/timefly.wasm:wasm-function[70881]:0x1234\n    at wasm://wasm/timefly.wasm:wasm-function[4247]:0x5678"
+        );
+
+        let v8_colon = "Error:\r\n    at foo (https://tf.adsouza.net/timefly.js:10:2)\r\n";
+        assert_eq!(
+            normalize_web_stack(Some(v8_colon)),
+            "    at foo (https://tf.adsouza.net/timefly.js:10:2)"
+        );
+
+        let safari = "<?>.wasm-function[70881]@[wasm code]\n<?>.wasm-function[4247]@[wasm code]\n";
+        assert_eq!(
+            normalize_web_stack(Some(safari)),
+            "<?>.wasm-function[70881]@[wasm code]\n<?>.wasm-function[4247]@[wasm code]"
+        );
+    }
+
+    #[test]
+    fn web_stack_falls_back_when_empty_or_missing() {
+        for raw in [
+            None,
+            Some(""),
+            Some("   \n"),
+            Some("Error"),
+            Some("Error:\n  "),
+        ] {
+            assert_eq!(normalize_web_stack(raw), "unavailable", "{raw:?}");
+        }
     }
 }
