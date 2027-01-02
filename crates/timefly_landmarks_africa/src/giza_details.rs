@@ -26,6 +26,7 @@ const LED_GLOW: [u8; 3] = [246, 236, 212];
 const CONDUIT: [u8; 3] = [62, 66, 72];
 const STEEL: [u8; 3] = [110, 118, 126];
 const CONCRETE: [u8; 3] = [188, 184, 174];
+const BREACH_EXT: [u8; 3] = [146, 128, 102];
 
 /// Draws a closed sloped box over `x ∈ [x0, x1]`, `z ∈ [z0, z1]`, between `fy(x) + up0` and
 /// `fy(x) + up1`, with all six faces oriented outward.
@@ -1159,13 +1160,13 @@ fn breached_mamun_frame(
 ) {
     let chunks = [
         (z0 - 0.85, z0 - 0.02, y0 - 0.4, y0 + 0.9, 0.38, CORE_STONE),
-        (z0 - 1.05, z0 - 0.02, y0 + 0.85, y1 + 0.1, 0.28, MAMUN_STONE),
+        (z0 - 1.05, z0 - 0.02, y0 + 0.85, y1 + 0.1, 0.28, BREACH_EXT),
         (z0 - 0.72, z0 + 0.15, y1 + 0.02, y1 + 0.85, 0.42, CORE_STONE),
-        (z1 + 0.02, z1 + 0.92, y0 - 0.3, y0 + 1.2, 0.34, MAMUN_STONE),
+        (z1 + 0.02, z1 + 0.92, y0 - 0.3, y0 + 1.2, 0.34, BREACH_EXT),
         (z1 + 0.02, z1 + 1.15, y0 + 1.1, y1 + 0.3, 0.44, CORE_STONE),
-        (z1 - 0.2, z1 + 0.78, y1 + 0.02, y1 + 0.95, 0.30, MAMUN_STONE),
+        (z1 - 0.2, z1 + 0.78, y1 + 0.02, y1 + 0.95, 0.30, BREACH_EXT),
         (z0 - 0.1, z1 + 0.1, y1 + 0.02, y1 + 0.58, 0.26, CORE_STONE),
-        (z0 - 0.3, z1 + 0.3, y1 + 0.52, y1 + 1.15, 0.18, MAMUN_STONE),
+        (z0 - 0.3, z1 + 0.3, y1 + 0.52, y1 + 1.15, 0.18, BREACH_EXT),
         (z0 - 0.6, z1 + 0.6, y0 - 0.52, y0 - 0.01, 0.24, CORE_STONE),
     ];
     for (za, zb, ya, yb, out, col) in chunks {

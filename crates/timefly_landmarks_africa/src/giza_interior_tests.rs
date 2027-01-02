@@ -293,12 +293,23 @@ fn exterior_keeps_sunlit_finish_and_interior_uses_matte() {
         (KhufuInterior::Forced, Finish::Plaster),
         (KhufuInterior::Modern, Finish::Stone),
     ] {
-        let m = build_era(era, Lod::Full);
-        let looks = m.looks();
-        assert!(looks.iter().any(|(l, _)| l.finish == ext), "{era:?}");
-        assert!(
-            looks.iter().any(|(l, _)| l.finish == Finish::Matte),
-            "{era:?}"
-        );
+        for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+            let m = build_era(era, lod);
+            if lod == Lod::Full {
+                let looks = m.looks();
+                assert!(looks.iter().any(|(l, _)| l.finish == ext), "{era:?}");
+                assert!(
+                    looks.iter().any(|(l, _)| l.finish == Finish::Matte),
+                    "{era:?}"
+                );
+            }
+            let meshes = m.meshes();
+            for (i, (c, _)) in meshes.iter().enumerate() {
+                assert!(
+                    meshes[..i].iter().all(|(d, _)| d != c),
+                    "{era:?} {lod:?} duplicate colour {c:?}"
+                );
+            }
+        }
     }
 }
