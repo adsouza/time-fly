@@ -191,8 +191,20 @@ fn elevated_platforms_have_benches_and_waiters_when_near() {
                 continue;
             };
             with_people += 1;
-            total_heads += people.heads.len();
-            assert!(people.bodies.count_vertices() > 0);
+            total_heads += people.heads.len() + people.movers.len();
+            if !people.heads.is_empty() {
+                assert!(people.bodies.count_vertices() > 0);
+            }
+            assert!(!people.slots.is_empty());
+            for slot in &people.slots {
+                let a = Vec2::new(slot.origin.x, slot.origin.z) + slot.face * 0.36;
+                let b = a + slot.face * 0.5;
+                assert!(
+                    raised.clear_walk(a, b, slot.origin.y),
+                    "{}: blocked in front of bench slot",
+                    station.name
+                );
+            }
         }
         assert!(
             with_people > 100 && total_heads > 200,

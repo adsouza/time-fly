@@ -224,7 +224,7 @@ pub(super) struct CarPlace {
 }
 
 impl CarPlace {
-    fn turn(&self) -> DQuat {
+    pub fn turn(&self) -> DQuat {
         let turn = Quat::from_rotation_y(self.yaw) * Quat::from_rotation_z(self.pitch);
         turn.as_dquat()
     }
@@ -249,6 +249,21 @@ struct CarDrawn {
     step: usize,
     /// Whether its people are drawn.
     peopled: bool,
+}
+
+/// One car of a stopped train whose doors are open and visible at a platform.
+pub(super) struct OpenCar {
+    pub riders_entity: Entity,
+    pub place: CarPlace,
+    pub own_side: f32,
+    pub cabin: Cabin,
+}
+
+/// A stopped train with open doors at a platform.
+pub(super) struct OpenTrain {
+    pub id: u64,
+    pub stood_s: f64,
+    pub cars: Vec<OpenCar>,
 }
 
 /// A train that is drawn.
@@ -391,6 +406,31 @@ impl Trains {
     pub fn trains(&self) -> impl Iterator<Item = (usize, &Running)> {
         let lines = self.lines.iter().enumerate();
         lines.filter_map(|(i, line)| Some((i, line.running.as_ref()?)))
+    }
+
+    /// Stopped trains whose doors are open wide enough for commuters to board or alight.
+    pub fn open_trains(&self, clock_s: f64) -> Vec<OpenTrain> {
+        let mut open = Vec::new();
+        for (line_idx, line) in self.lines.iter().enumerate() {
+            let Some(running) = &line.running else {
+                continue;
+            };
+            let Some(moment) = line.service.at(clock_s) else {
+                continue;
+            };
+            let Stage::Standing(stood_s) = moment.stage else {
+                continue;
+            };
+            let cars = running.open_cars();
+            if !cars.is_empty() {
+                open.push(OpenTrain {
+                    id: ((line_idx as u64) << 48) ^ running.number,
+                    stood_s,
+                    cars,
+                });
+            }
+        }
+        open
     }
 
     /// What a fly at `fly` meets of the doors along the platforms.
@@ -726,6 +766,37 @@ impl Running {
     /// Whether any of its doors are open wide enough to go through, and on which side of it.
     pub fn open_side(&self) -> Option<f32> {
         (self.open > OPEN_WIDE * slide_m(self.stock)).then_some(self.side)
+    }
+
+    /// The entity that owns a car's riders (`ChildOf(entity)`).
+    pub fn riders_entity(&self, car: usize) -> Option<Entity> {
+        self.cars.get(car).map(|c| c.riders)
+    }
+
+    /// Descriptors for each visible car when the train is stopped with open doors.
+    pub fn open_cars(&self) -> Vec<OpenCar> {
+        if !self.still {
+            return Vec::new();
+        }
+        let Some(side) = self.open_side() else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for (i, car) in self.cars.iter().enumerate() {
+            let Some(pose) = car.pose.filter(|p| p.shown) else {
+                continue;
+            };
+            let Some(place) = self.place_of(i) else {
+                continue;
+            };
+            out.push(OpenCar {
+                riders_entity: car.riders,
+                place,
+                own_side: own_side(side, pose.turned),
+                cabin: self.cabin(i),
+            });
+        }
+        out
     }
 
     /// Which car, as built, is the `place`th from its front, or the other way round.

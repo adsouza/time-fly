@@ -18,9 +18,11 @@ use timefly_wording::newspapers::{self, edition, opens_from_right};
 use timefly_wording::street_signs::StreetVoice;
 
 use super::Era;
+use super::boarding::{self, BenchSlot, CommuterRig, RiggedWaiter};
 use super::paint::{Paint, dim, rgb};
 use super::trains::riders::{Rider, SEAT_HIGH_M, hex, press};
 
+const MAX_MOVERS: usize = 10;
 const PHONES_FROM: CalendarYear = CalendarYear(2008);
 const LAP_M: f32 = 0.075;
 const ANKLE_M: f32 = 0.075;
@@ -61,6 +63,18 @@ pub struct PlatformPeople {
     pub news: Option<(Print, Mesh)>,
     /// Printed book front-cover mesh + print sheet key.
     pub covers: Option<(Print, Mesh)>,
+    /// Every clear bench seat on the station's platforms (in station-local space).
+    pub slots: Vec<BenchSlot>,
+    /// Indices into `slots` that begin empty so alighting commuters can refill them.
+    pub empty_slots: Vec<usize>,
+    /// Initial seated commuters emitted as articulated rigs that can stand and board trains.
+    pub movers: Vec<RiggedWaiter>,
+    /// Column and pier centres (in station-local XZ) to steer clear of when walking.
+    pub posts: Vec<Vec2>,
+    /// City demographics used when generating alighting commuters.
+    pub city: City,
+    /// Era used when generating alighting commuters.
+    pub era: Era,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -296,6 +310,9 @@ struct SeatWork<'a> {
     has_news: bool,
     cover_print: Option<Print>,
     heads: Vec<Head>,
+    slots: Vec<BenchSlot>,
+    empty_slots: Vec<usize>,
+    movers: Vec<RiggedWaiter>,
     rider_n: usize,
     voice: StreetVoice,
     city: City,
@@ -306,8 +323,10 @@ struct SeatWork<'a> {
 }
 
 impl SeatWork<'_> {
+    #[expect(clippy::too_many_arguments, reason = "local seat builder")]
     fn seat_commuter(
         &mut self,
+        slot_idx: usize,
         origin: Vec3,
         face: Vec2,
         s_off: f32,
@@ -325,6 +344,31 @@ impl SeatWork<'_> {
             baby,
         } = Rider::new(self.rider_n, self.era, self.city);
         self.rider_n += 1;
+
+        let act = activity(sseed, self.era.year);
+        if !dress.skirt
+            && baby.is_none()
+            && matches!(act, Activity::Watch | Activity::Phone)
+            && self.movers.len() < MAX_MOVERS
+        {
+            // `sit_stand_pose` already pitches the neck down while seated with a phone.
+            let rest = if act == Activity::Phone {
+                Gaze {
+                    right: 0.0,
+                    up: 0.0,
+                }
+            } else {
+                waiting_gaze(sseed)
+            };
+            let rig = boarding::build_rig(look, dress, sseed, rest, act == Activity::Phone);
+            self.movers.push(RiggedWaiter {
+                slot: slot_idx,
+                rig,
+                rest_gaze: rest,
+                seed: sseed,
+            });
+            return;
+        }
 
         let hips = Vec3::new(-0.02, SEAT_HIGH_M + LAP_M, 0.0);
         let lean = 0.04 * roll(sseed, 31);
@@ -483,6 +527,37 @@ impl SeatWork<'_> {
     }
 }
 
+/// Builds an articulated commuter rig for a passenger alighting from a train to refill a bench.
+pub fn alighting_rig(seed: u64, city: City, era: Era) -> CommuterRig {
+    let start = (seed % 10_000) as usize;
+    let rest = waiting_gaze(seed);
+    for step in 0..32 {
+        let Rider {
+            seed: rseed,
+            dress,
+            look,
+            baby,
+        } = Rider::new(start.wrapping_add(step), era, city);
+        if !dress.skirt && baby.is_none() {
+            return boarding::build_rig(look, dress, rseed, rest, false);
+        }
+    }
+    let Rider {
+        seed: rseed,
+        dress,
+        look,
+        ..
+    } = Rider::new(start, era, city);
+    let plain_dress = super::trains::riders::Dress {
+        coat: dress.coat,
+        legs: dress.legs,
+        skirt: false,
+        shoes: dress.shoes,
+        hat: dress.hat,
+    };
+    boarding::build_rig(look, &plain_dress, rseed, rest, false)
+}
+
 fn taken_slots(bseed: u64, half_len: f32) -> Vec<f32> {
     let r = roll(bseed, 1);
     let slots = slots_for(half_len);
@@ -518,6 +593,9 @@ pub(super) fn seat(
         has_news: false,
         cover_print: None,
         heads: Vec::new(),
+        slots: Vec::new(),
+        empty_slots: Vec::new(),
+        movers: Vec::new(),
         rider_n: stop
             .bytes()
             .fold(0usize, |a, b| a.wrapping_add(usize::from(b))),
@@ -532,13 +610,11 @@ pub(super) fn seat(
     for (bi, bench) in benches.iter().enumerate() {
         let bseed = bench_seed(stop, bi, era.year);
         let taken = taken_slots(bseed, bench.half_len);
-        if taken.is_empty() {
-            continue;
-        }
         let along = bench.along.normalize_or(Vec2::X);
         let perp = along.perp();
         let single = taken.len() == 1;
-        for (si, s_off) in taken.into_iter().enumerate() {
+        let island = bench.face.is_none();
+        for (si, &s_off) in slots_for(bench.half_len).iter().enumerate() {
             let sseed = bseed.wrapping_add((si as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15));
             let face = bench
                 .face
@@ -549,11 +625,21 @@ pub(super) fn seat(
             if !clear(origin, face) {
                 continue;
             }
-            work.seat_commuter(origin, face, s_off, along, single, sseed);
+            let slot_idx = work.slots.len();
+            work.slots.push(BenchSlot {
+                origin,
+                face,
+                island,
+            });
+            if !taken.contains(&s_off) {
+                work.empty_slots.push(slot_idx);
+                continue;
+            }
+            work.seat_commuter(slot_idx, origin, face, s_off, along, single, sseed);
         }
     }
 
-    if work.heads.is_empty() {
+    if work.slots.is_empty() {
         return None;
     }
     let news = work
@@ -569,5 +655,11 @@ pub(super) fn seat(
         heads: work.heads,
         news,
         covers,
+        slots: work.slots,
+        empty_slots: work.empty_slots,
+        movers: work.movers,
+        posts: Vec::new(),
+        city,
+        era,
     })
 }

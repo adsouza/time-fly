@@ -333,6 +333,16 @@ impl Ride {
         }
     }
 
+    /// The rider-parent entity of the car the fly is currently aboard, if any.
+    pub fn fly_car(&self, lines: &Lines) -> Option<Entity> {
+        let seat = self.seat.as_ref()?;
+        let running = match (seat.on, &self.journey) {
+            (On::Tunnel, Some(journey)) => &journey.running,
+            (on, _) => lines.running(on)?,
+        };
+        running.riders_entity(seat.car)
+    }
+
     /// Whether the train goes through the end of the tunnels of the station `stop` now.
     pub fn goes_through(&self, stop: &str) -> bool {
         self.journey.as_ref().is_some_and(|j| {

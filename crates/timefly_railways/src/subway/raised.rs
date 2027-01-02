@@ -114,6 +114,23 @@ impl Axis {
         }
         stops
     }
+
+    /// Maps a station-local XZ point onto `(s, t)` along the nearest leg of this axis.
+    fn place(&self, p: Vec2) -> (f32, f32) {
+        let legs = self.points.array_windows().enumerate();
+        let near = legs.filter_map(|(i, &[a, b])| {
+            let long = a.distance(b);
+            if long < 1e-4 {
+                return None;
+            }
+            let d = (b - a) / long;
+            let s = (p - a).dot(d);
+            let on = a + d * s.clamp(0.0, long);
+            Some((on.distance(p), self.along[i] + s, (p - a).dot(left(d))))
+        });
+        near.min_by(|a, b| a.0.total_cmp(&b.0))
+            .map_or((0.0, 0.0), |(_, s, t)| (s, t))
+    }
 }
 
 /// A platform: its two edges' places, and whether trains stop at each.
@@ -367,6 +384,36 @@ impl Raised {
             a.lerp(b, share.clamp(0.0, 1.0)).distance(p)
         });
         f64::from(nearest.fold(f32::INFINITY, f32::min))
+    }
+
+    /// Whether a straight walk from `a` to `b` on the platform level at `floor_y` stays on one
+    /// platform (allowing a step off its edge into a doorway) and clear of stair openings.
+    pub fn clear_walk(&self, a: Vec2, b: Vec2, floor_y: f32) -> bool {
+        const MARGIN_M: f32 = 0.45;
+        const EDGE_ALLOW_M: f32 = 0.55;
+        let Some(level) = self
+            .levels
+            .iter()
+            .find(|l| (l.rails + TOP_M - floor_y).abs() < 0.35)
+        else {
+            return false;
+        };
+        let samples: [(f32, f32); 5] =
+            std::array::from_fn(|i| level.axis.place(a.lerp(b, i as f32 / 4.0)));
+        let on_one = level.platforms.iter().any(|plat| {
+            samples
+                .iter()
+                .all(|&(_, t)| (plat.low - EDGE_ALLOW_M..=plat.high + EDGE_ALLOW_M).contains(&t))
+        });
+        on_one
+            && samples.iter().all(|&(s, t)| {
+                level.platforms.iter().all(|plat| {
+                    plat.wells.iter().all(|w| {
+                        !((w.from - MARGIN_M..=w.to + MARGIN_M).contains(&s)
+                            && (w.low - MARGIN_M..=w.high + MARGIN_M).contains(&t))
+                    })
+                })
+            })
     }
 }
 

@@ -249,7 +249,7 @@ fn seat_people(w: &Works<'_>) -> Option<PlatformPeople> {
         .flat_map(BuiltHall::columns)
         .chain(w.plan.piers.iter().map(|p| p.at))
         .collect();
-    waiters::seat(
+    let mut people = waiters::seat(
         &w.benches,
         &w.station.stop,
         w.plan.city,
@@ -263,7 +263,9 @@ fn seat_people(w: &Works<'_>) -> Option<PlatformPeople> {
             let clear_post = |p: Vec2| posts.iter().all(|c| c.distance(p) >= 0.80);
             clear_stair(seat) && clear_stair(front) && clear_post(seat) && clear_post(front)
         },
-    )
+    )?;
+    people.posts = posts;
+    Some(people)
 }
 
 pub(super) fn up(p: Vec2, y: f32) -> Vec3 {

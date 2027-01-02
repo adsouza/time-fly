@@ -578,8 +578,11 @@ fn platform_waiters_sit_on_benches_across_cities_and_eras() {
                     continue;
                 };
                 checked += 1;
-                city_people += people.heads.len();
-                assert!(people.bodies.count_vertices() > 0);
+                city_people += people.heads.len() + people.movers.len();
+                if !people.heads.is_empty() {
+                    assert!(people.bodies.count_vertices() > 0);
+                }
+                assert!(!people.slots.is_empty());
                 for head in &people.heads {
                     let at = Vec2::new(head.neck.x, head.neck.z);
                     let hall = plan
@@ -598,6 +601,20 @@ fn platform_waiters_sit_on_benches_across_cities_and_eras() {
                     assert!(
                         posts.iter().all(|c| c.distance(at) >= 0.78),
                         "{} {year}: head near post at {at}",
+                        station.name
+                    );
+                }
+                for mover in &people.movers {
+                    let slot = people.slots[mover.slot];
+                    let at = Vec2::new(slot.origin.x, slot.origin.z);
+                    assert!(
+                        !plan.in_a_stair(at, slot.origin.y, slot.origin.y + 2.0),
+                        "{} {year}: mover in stair at {at}",
+                        station.name
+                    );
+                    assert!(
+                        posts.iter().all(|c| c.distance(at) >= 0.78),
+                        "{} {year}: mover near post at {at}",
                         station.name
                     );
                 }
@@ -646,6 +663,23 @@ fn platform_waiters_sit_on_benches_across_cities_and_eras() {
                         let look = bevy_math::Quat::from_rotation_y(head.yaw) * Vec3::X;
                         let dot = Vec2::new(look.x, look.z).dot(out);
                         assert!(dot > 0.7, "{} facing dot {dot}", station.name);
+                        side_checked += 1;
+                    }
+                }
+                for mover in &people.movers {
+                    let slot = people.slots[mover.slot];
+                    let at = Vec2::new(slot.origin.x, slot.origin.z);
+                    let d = at - mid;
+                    if (slot.origin.y - hall.floor).abs() < 0.5
+                        && d.dot(along).abs() < half_len
+                        && d.dot(out).abs() < mid_w.distance(mid_t) * 0.5
+                    {
+                        assert!(
+                            slot.face.dot(out) > 0.7,
+                            "{} mover facing dot {}",
+                            station.name,
+                            slot.face.dot(out)
+                        );
                         side_checked += 1;
                     }
                 }

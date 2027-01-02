@@ -9,6 +9,7 @@
 //! A plan is built in metres from the station's anchor: `x` and `z` as the region's, and heights
 //! from its datum ([`Station::datum`]).
 
+mod boarding;
 mod city_hall;
 mod clocks;
 mod entrances;
@@ -36,13 +37,17 @@ use timefly_core::transport::subway::{
 };
 use timefly_geom::Hole;
 
+pub use boarding::{
+    BenchSlot, CommuterRig, RiggedWaiter, bench_front, pole_hold_pose, sit_stand_pose, turn_of,
+    walk_pose,
+};
 pub use clocks::{PlatformClocks, Row};
 pub use entrances::Entrance;
 pub use interior::{Interior, interior};
 pub use paint::{floor_texture, herringbone_texture, tile_texture};
 use street::SIDEWALK_M;
 pub use street::{Street, street};
-pub use waiters::PlatformPeople;
+pub use waiters::{PlatformPeople, alighting_rig};
 
 /// Half a stair's width with its walls (m).
 const BODY_HALF_M: f32 = (STAIR_HALF_M + STAIR_WALL_M) as f32;
@@ -673,6 +678,41 @@ impl Plan {
             let quad = r.plan(-0.8, r.length + 0.5, r.half + STAIR_WALL_M as f32 + 0.35);
             r.foot() < high && r.top.y > low && inside(p, p + Vec2::splat(1e-3), &quad).is_some()
         })
+    }
+
+    /// Whether a straight walk from `a` to `b` on the platform at `floor_y` stays on one platform
+    /// and clears stairs and `posts`.
+    pub fn clear_walk(&self, a: Vec2, b: Vec2, floor_y: f32, posts: &[Vec2]) -> bool {
+        let Some(hall) = self.halls.iter().find(|h| (h.floor - floor_y).abs() < 0.35) else {
+            return false;
+        };
+        let samples: [Vec2; 5] = std::array::from_fn(|i| a.lerp(b, i as f32 / 4.0));
+        let on_plat = |p: Vec2, [l, r]: &[Vec<Vec2>; 2]| {
+            (1..l.len()).any(|k| {
+                inside(p, p + Vec2::splat(1e-3), &[l[k - 1], l[k], r[k], r[k - 1]]).is_some()
+            })
+        };
+        let same_platform = hall
+            .platforms
+            .iter()
+            .any(|plat| samples.iter().all(|&p| on_plat(p, plat)));
+        if !same_platform {
+            return false;
+        }
+        let seg = b - a;
+        let len_sq = seg.length_squared();
+        let clear_posts = posts.iter().all(|&post| {
+            let t = if len_sq > 1e-6 {
+                ((post - a).dot(seg) / len_sq).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            (a + seg * t).distance(post) >= 0.42
+        });
+        clear_posts
+            && samples
+                .iter()
+                .all(|&p| !self.in_a_stair(p, floor_y, floor_y + 2.0))
     }
 
     /// The countdown clocks over its platforms, between the signs with its name.

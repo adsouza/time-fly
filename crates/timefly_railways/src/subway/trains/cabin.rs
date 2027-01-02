@@ -1,7 +1,7 @@
 //! What the fly meets of a car: a hollow box with a floor, a roof and ends, and sides that are open
 //! where the doors are. The people and the seats in it are no hindrance.
 
-use bevy_math::Vec3;
+use bevy_math::{Vec2, Vec3};
 use timefly_core::transport::subway::trains::Stock;
 
 use super::shape::{DOOR_M, SKIN_M, Shape};
@@ -12,6 +12,23 @@ const CAB_M: f32 = 1.45;
 const CEILING_M: f32 = 2.08;
 /// How thick (m) the floor, the roof and the ends are taken to be.
 const THICK_M: f32 = 0.25;
+
+/// A standing spot next to a vertical stanchion pole beside a car's doorway (in car-local metres).
+#[derive(Clone, Copy, Debug)]
+pub struct PoleSpot {
+    /// Which doorway in `Shape::doors` this spot belongs to.
+    pub door_index: usize,
+    /// Middle of the doorway threshold at floor height (`y = 0`).
+    pub door_at: Vec3,
+    /// Floor position where the commuter stands (`y = 0`).
+    pub stand: Vec3,
+    /// Horizontal unit direction the standing commuter faces (inward into aisle/doorway).
+    pub face: Vec2,
+    /// Floor foot of the vertical stanchion pole (`y = 0`).
+    pub pole: Vec3,
+    /// True when the spot is on the far side opposite the open doors (preferred so doorways clear).
+    pub far_side: bool,
+}
 
 /// A box in the car's own metres.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -36,6 +53,8 @@ pub struct Cabin {
     /// Its corners, inside the walls.
     pub low: Vec3,
     pub high: Vec3,
+    stock: Stock,
+    cab: bool,
     side_m: f32,
     /// Where the car ends in front.
     front_m: f32,
@@ -52,6 +71,8 @@ impl Cabin {
         Self {
             low: Vec3::new(SKIN_M - s.half_m, 0.0, -side),
             high: Vec3::new(s.half_m - front, CEILING_M, side),
+            stock,
+            cab,
             side_m: s.side_m,
             front_m: s.half_m,
             doors: s.doors,
@@ -76,6 +97,40 @@ impl Cabin {
         let z = side * (self.side_m + out);
         let doors = self.doors.iter();
         doors.map(move |&x| Vec3::new(x, DOOR_M / 2.0, z))
+    }
+
+    /// Standing spots next to vertical bench-end stanchion poles near each doorway on `open_side`.
+    /// Spots on the far side opposite the open doors are emitted first so doorways stay clear.
+    pub fn pole_spots(&self, open_side: f32) -> Vec<PoleSpot> {
+        let w = self.side_m - SKIN_M;
+        let benches = Shape::of(self.stock).benches(self.cab);
+        let mut spots = Vec::new();
+        for (door_index, &door_x) in self.doors.iter().enumerate() {
+            let door_at = Vec3::new(door_x, 0.0, open_side * self.side_m);
+            let near_poles: Vec<f32> = benches
+                .iter()
+                .flat_map(|&[a, b]| [a - 0.03, b + 0.03])
+                .filter(|&px| (px - door_x).abs() < self.door_half_m + 0.25)
+                .collect();
+            for side in [-open_side, open_side] {
+                let far_side = side == -open_side;
+                for &pole_x in &near_poles {
+                    let toward_door = (door_x - pole_x).signum();
+                    let pole = Vec3::new(pole_x, 0.0, side * (w - 0.45));
+                    let stand = Vec3::new(pole_x + toward_door * 0.28, 0.0, side * (w - 0.67));
+                    let face = Vec2::new(toward_door * 0.35, -side).normalize();
+                    spots.push(PoleSpot {
+                        door_index,
+                        door_at,
+                        stand,
+                        face,
+                        pole,
+                        far_side,
+                    });
+                }
+            }
+        }
+        spots
     }
 
     /// Its floor, roof, ends and sides, with the doors of the side `open` (1 its right, -1 its
@@ -118,6 +173,7 @@ impl Cabin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy_math::Vec3Swizzles;
 
     fn free(blocks: &[Block], p: Vec3) -> bool {
         const FLY_M: f32 = 0.1;
@@ -161,5 +217,43 @@ mod tests {
         assert!(cabin.holds(door) && !cabin.holds(door + Vec3::Z * 0.1));
         let kept = cabin.keep(door, 0.12);
         assert!(free(&cabin.blocks(None), kept) && kept.distance(door) < 0.25);
+    }
+
+    #[test]
+    fn every_car_has_clear_pole_spots_beside_its_doors() {
+        for stock in Stock::ALL {
+            for cab in [false, true] {
+                let cabin = Cabin::of(stock, cab);
+                for open_side in [-1.0, 1.0] {
+                    let spots = cabin.pole_spots(open_side);
+                    for door_index in 0..cabin.doors.len() {
+                        let own: Vec<_> = spots
+                            .iter()
+                            .filter(|s| s.door_index == door_index)
+                            .collect();
+                        assert!(
+                            own.len() >= 2,
+                            "{stock:?} cab={cab} open={open_side} door={door_index}: {}",
+                            own.len()
+                        );
+                        for s in own {
+                            assert!(
+                                s.stand.x >= cabin.low.x + 0.20
+                                    && s.stand.x <= cabin.high.x - 0.20
+                                    && s.stand.z >= cabin.low.z + 0.20
+                                    && s.stand.z <= cabin.high.z - 0.20,
+                                "{stock:?} cab={cab} stand out of bounds: {:?}",
+                                s.stand
+                            );
+                            let d = s.stand.xz().distance(s.pole.xz());
+                            assert!(
+                                (0.25..=0.48).contains(&d),
+                                "{stock:?} cab={cab} grip dist {d}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
     }
 }
