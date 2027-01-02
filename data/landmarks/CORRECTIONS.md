@@ -7173,6 +7173,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 480 CE, the church's shape and height, and the picture, which is really indoors and a lot smaller; at 2018, the church's height, and the picture, which is really indoors and a lot smaller.
 
+### Khirbat al-Minya (rank 2955)
+
+* Guesses and notes: at 715 CE, how high it was, the rooms, the dome over the gate, and if it was ever finished; at 2018, how much of each wall is left, and the palm trees.
+
+### The White Tower of Ramla (rank 2956)
+
+* Guesses and notes: at 1268, the roofs, the little domes, the windows on each floor, and the top of the tower; at 2018, how much of each wall is left, and the windows on each floor.
+
+### Mount Zion (rank 2957)
+
+* Guesses and notes: at 1850, the year, the houses, and what the old building looked like; at 2018, how high it all is, the windows, the bell tower's shape, and the trees.
+
+### Belvoir Castle (rank 2958)
+
+* Guesses and notes: at 1180, how high it was, how long the walls are, and what was inside the yard; at 2018, how much of each wall is left, the bridge, and the cow.
+
+### Caesarea (rank 2959)
+
+* Guesses and notes: at 10 BCE, the curve of the arms, the lighthouse, the temple's size, the store rooms, the racecourse and the houses; at 2018, how much of the old arms you can see from up here, and how much of each wall is left.
+
+### Bet She'an (rank 2960)
+
+* Guesses and notes: at 500 CE, the year, the theatre's seats, how long and wide the street was, and the buildings beside it; at 2018, which columns stand and which lie down, how much of each wall is left, and the tree on the hill.
+
+### Nahalal (rank 2961)
+
+* Guesses and notes: at 1926, how many houses there were by then, the houses and barns, what grew where, and the water tower; at 2018, the houses and barns, and what grows where.
+
+### The Hula (rank 2962)
+
+* Guesses and notes: at 1900, the houses' shape, the reed boats, and that this is a small piece of a much bigger lake; at 2018, the path, the tower, where the reeds grow, and how many cranes are here just now.
+
+### Mount Arbel (rank 2963)
+
+* Guesses and notes: at 1620, the year, how much wall there was, and where the caves are; at 2018, how much wall is left, where the caves are, and the bat.
+
+### The Carpentry, Makhtesh Ramon (rank 2964)
+
+* Guesses and notes: at 100 CE, the year, how close the camels came, how high the hill is, and how the stones lie; at 2018, where the path goes, how the stones lie, and the ibex.
+
+### Har Karkom (rank 2965)
+
+* Guesses and notes: at 2500 BCE, the year, where the rings and the standing stones are, and which rocks have which pictures; at 2018, which stones are still up, and which rocks have which pictures.
+
+### Timna (rank 2966)
+
+* Guesses and notes: at 1250 BCE, where the ovens and the holes are, the temple's shape and its cloth roof, and how high the columns are; at 2018, where the holes are, and how high the columns are.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

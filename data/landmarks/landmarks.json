@@ -277315,6 +277315,760 @@
           ]
         }
       ]
+    },
+    {
+      "id": "khirbat-al-minya",
+      "outside_city": true,
+      "rank": 2955,
+      "group": "khirbat-al-minya",
+      "name": "Khirbat al-Minya",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.8647,
+        35.5364
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          152,
+          152
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 715,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khirbat-al-minya",
+            "phase": "new"
+          },
+          "caption": "the prince wanted a house by the lake, so he could hear it. Then he had walls put all the way round, so he couldn't. There's a tower on every corner, in case somebody else wants to hear it",
+          "top_m": 20.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1474 (the palace, its towers and its rooms)",
+            "https://en.wikipedia.org/wiki/Khirbat_al-Minya (how big it is, the gate, the black bottom row and the crack)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it was, the rooms, the dome over the gate, and if it was ever finished"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khirbat-al-minya",
+            "phase": "now"
+          },
+          "caption": "the ground shook and a crack went right through the middle, and nobody mended it. It's all still there up to about your knees. I've been in every room. It took me a minute",
+          "top_m": 20.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1474 (the palace, its towers and its rooms)",
+            "https://en.wikipedia.org/wiki/Khirbat_al-Minya (how big it is, the gate, the black bottom row and the crack)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the palm trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ramla-white-tower",
+      "outside_city": true,
+      "rank": 2956,
+      "group": "ramla-white-tower",
+      "name": "The White Tower of Ramla",
+      "category": "Religious buildings",
+      "anchor": [
+        31.9276,
+        34.866
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          162,
+          152
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1268,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ramla-white-tower",
+            "phase": "new"
+          },
+          "caption": "there's a yard as big as a field, and there's water under it, in three big rooms, in the dark. And there's a tower, so you can find it again if you go out",
+          "top_m": 36.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1482 (the mosque's three goes, the yard and the cisterns)",
+            "https://en.wikipedia.org/wiki/White_Mosque,_Ramla (how big the yard is, how high the tower is, and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the roofs, the little domes, the windows on each floor, and the top of the tower"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ramla-white-tower",
+            "phase": "now"
+          },
+          "caption": "the mosque went away and the tower's still waiting for it. It's a hundred and twenty-five steps up. There's nothing at the top except everything",
+          "top_m": 31.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1482 (the mosque's three goes, the yard and the cisterns)",
+            "https://en.wikipedia.org/wiki/White_Mosque,_Ramla (how big the yard is, how high the tower is, and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the windows on each floor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mount-zion",
+      "outside_city": true,
+      "rank": 2957,
+      "group": "mount-zion",
+      "name": "Mount Zion",
+      "category": "Religious buildings",
+      "anchor": [
+        31.77172,
+        35.22895
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          132,
+          132
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mount-zion",
+            "phase": "old"
+          },
+          "caption": "everybody had supper upstairs here once, and they still talk about it. Downstairs is King David. I don't know if the noise wakes him up",
+          "top_m": 22.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1483 (the hill, and that it's put off till people agree)",
+            "https://en.wikipedia.org/wiki/Abbey_of_the_Dormition (the years, who drew it, and that it's round with four towers)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the houses, and what the old building looked like"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mount-zion",
+            "phase": "now"
+          },
+          "caption": "there's a round church with a pointy hat. Mary went to sleep here, so they built it ever so quietly. Then they put bells in",
+          "top_m": 47.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1483 (the hill, and that it's put off till people agree)",
+            "https://en.wikipedia.org/wiki/Abbey_of_the_Dormition (the years, who drew it, and that it's round with four towers)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the windows, the bell tower's shape, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "belvoir-castle",
+      "outside_city": true,
+      "rank": 2958,
+      "group": "belvoir-castle",
+      "name": "Belvoir Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.59556,
+        35.52146
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          232,
+          214
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "belvoir-castle",
+            "phase": "new"
+          },
+          "caption": "it's a castle, and in the castle there's a castle. So if you get in, you've only got as far as out. It means nice view. They didn't look at it much",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1491 (the castles)",
+            "https://en.wikipedia.org/wiki/Belvoir_Castle_(Israel) (the two squares, the towers, the ditch and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it was, how long the walls are, and what was inside the yard"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "belvoir-castle",
+            "phase": "now"
+          },
+          "caption": "the ditch is still there and it's still cross. I flew over it and nobody did anything. You can see three countries and a cow",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1491 (the castles)",
+            "https://en.wikipedia.org/wiki/Belvoir_Castle_(Israel) (the two squares, the towers, the ditch and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, the bridge, and the cow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caesarea",
+      "outside_city": true,
+      "rank": 2959,
+      "group": "caesarea",
+      "name": "Caesarea",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.5019,
+        34.8893
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          682,
+          722
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -10,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "caesarea",
+            "phase": "new"
+          },
+          "caption": "there wasn't a harbour, so the king made one. You mix up some wet stone and drop it in the sea, and it goes hard, because it's surprised. It took twelve years, and there's a temple so you can say thank you",
+          "top_m": 41.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1480 (the town and its twelve years)",
+            "https://en.wikipedia.org/wiki/Caesarea_Maritima (the harbour's two arms, the temple and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the curve of the arms, the lighthouse, the temple's size, the store rooms, the racecourse and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "caesarea",
+            "phase": "now"
+          },
+          "caption": "the harbour sat down. It's all still there, just lower. The fish have got the best harbour in the world and none of them have got a boat",
+          "top_m": 23.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1480 (the town and its twelve years)",
+            "https://en.wikipedia.org/wiki/Caesarea_Maritima (the harbour's two arms, the temple and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of the old arms you can see from up here, and how much of each wall is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bet-shean",
+      "outside_city": true,
+      "rank": 2960,
+      "group": "bet-shean",
+      "name": "Bet She'an",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.5028,
+        35.5023
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          262,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bet-shean",
+            "phase": "new"
+          },
+          "caption": "there's a theatre at one end and an old hill at the other, and a street with a roof down both sides so your hair doesn't get hot. The hill's made of twenty older towns. They just kept putting new ones on top",
+          "top_m": 59.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1479 (the streets, the theatre, the hill and the earthquake)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the theatre's seats, how long and wide the street was, and the buildings beside it"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bet-shean",
+            "phase": "now"
+          },
+          "caption": "the ground shook one morning in January and all the columns lay down together, like they'd been told. Nobody picked them up for twelve hundred years",
+          "top_m": 59.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1479 (the streets, the theatre, the hill and the earthquake)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which columns stand and which lie down, how much of each wall is left, and the tree on the hill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nahalal",
+      "outside_city": true,
+      "rank": 2961,
+      "group": "nahalal",
+      "name": "Nahalal",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.6902,
+        35.1967
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          802,
+          802
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1926,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "nahalal",
+            "phase": "new"
+          },
+          "caption": "somebody drew a circle and said everybody gets a slice. So nobody's got the end house. Some of them are still a tent, but it's a tent with an address",
+          "top_m": 22.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1478 (the wheel and who drew it)",
+            "https://en.wikipedia.org/wiki/Nahalal (the slices, the middle and the day they came)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many houses there were by then, the houses and barns, what grew where, and the water tower"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nahalal",
+            "phase": "now"
+          },
+          "caption": "the trees grew up and the sheds got long, and it's still round. If you live here and you go for a walk, you can't get lost, you just get home",
+          "top_m": 22.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1478 (the wheel and who drew it)",
+            "https://en.wikipedia.org/wiki/Nahalal (the slices, the middle and the day they came)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the houses and barns, and what grows where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hula-lake",
+      "outside_city": true,
+      "rank": 2962,
+      "group": "hula-lake",
+      "name": "The Hula",
+      "category": "Natural landmarks",
+      "anchor": [
+        33.0763,
+        35.6064
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          522,
+          442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hula-lake",
+            "phase": "old"
+          },
+          "caption": "the lake's only as deep as a grown-up. They make everything out of the reeds: the boats, and the floor, and the walls. If you don't like where your house is, you roll it up",
+          "top_m": 17.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1886 (the valley)",
+            "https://en.wikipedia.org/wiki/Hula_Valley (the lake, the mats, the buffalo, the draining and the cranes)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the houses' shape, the reed boats, and that this is a small piece of a much bigger lake"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hula-lake",
+            "phase": "now"
+          },
+          "caption": "somebody pulled the plug out, and then they were sorry, so they put a bit back. And the cranes had been coming every year to check. There's thousands. They all talk at once",
+          "top_m": 17.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1886 (the valley)",
+            "https://en.wikipedia.org/wiki/Hula_Valley (the lake, the mats, the buffalo, the draining and the cranes)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the path, the tower, where the reeds grow, and how many cranes are here just now"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mount-arbel",
+      "outside_city": true,
+      "rank": 2963,
+      "group": "mount-arbel",
+      "name": "Mount Arbel",
+      "category": "Natural landmarks",
+      "anchor": [
+        32.8243,
+        35.4984
+      ],
+      "yaw_deg": 242,
+      "footprint": {
+        "rect": [
+          442,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1620,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mount-arbel",
+            "phase": "old"
+          },
+          "caption": "there's a castle, and it's in the cliff. It isn't on it, it's in it. There's stairs inside the rock. If you forget something, you have to really want it",
+          "top_m": 146.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1475 (the cliff and its caves)",
+            "https://en.wikipedia.org/wiki/Mount_Arbel (how high the cliff is, and the castle in it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how much wall there was, and where the caves are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mount-arbel",
+            "phase": "now"
+          },
+          "caption": "you're walking along in a field and then there isn't any more field. The front doors are still there, halfway down. I knocked. It was a bat",
+          "top_m": 146.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1475 (the cliff and its caves)",
+            "https://en.wikipedia.org/wiki/Mount_Arbel (how high the cliff is, and the castle in it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much wall is left, where the caves are, and the bat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "makhtesh-ramon",
+      "outside_city": true,
+      "rank": 2964,
+      "group": "makhtesh-ramon",
+      "name": "The Carpentry, Makhtesh Ramon",
+      "category": "Natural landmarks",
+      "anchor": [
+        30.6157,
+        34.8393
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "makhtesh-ramon",
+            "phase": "old"
+          },
+          "caption": "there's a great big hole in the desert, and nobody dug it. And in the hole there's a hill made of little planks, and the planks are stone. The camels went round it. They thought somebody was still working",
+          "top_m": 31.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1486 (the crater and the Carpentry)",
+            "https://en.wikipedia.org/wiki/Makhtesh_Ramon (the six-sided stones and the ibex)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how close the camels came, how high the hill is, and how the stones lie"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "makhtesh-ramon",
+            "phase": "now"
+          },
+          "caption": "there's a path made of wooden planks so you can look at the stone planks. The ibex don't use it. They've got their own way, and it's straight up",
+          "top_m": 31.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1486 (the crater and the Carpentry)",
+            "https://en.wikipedia.org/wiki/Makhtesh_Ramon (the six-sided stones and the ibex)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the path goes, how the stones lie, and the ibex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "har-karkom",
+      "outside_city": true,
+      "rank": 2965,
+      "group": "har-karkom",
+      "name": "Har Karkom",
+      "category": "Natural landmarks",
+      "anchor": [
+        30.287,
+        34.7415
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "har-karkom",
+            "phase": "old"
+          },
+          "caption": "all the stones are black, and if you scratch one it's pale underneath. So somebody did a goat. Then somebody saw the goat, and did a goat. There's forty thousand",
+          "top_m": 12.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1488 (the pictures, the standing stones and the rings)",
+            "https://en.wikipedia.org/wiki/Har_Karkom (how high it is and how many pictures)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where the rings and the standing stones are, and which rocks have which pictures"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "har-karkom",
+            "phase": "now"
+          },
+          "caption": "the people went home a long time ago, and the goats on the rocks are still running. The real ones come and look. I think they think it's a menu",
+          "top_m": 12.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1488 (the pictures, the standing stones and the rings)",
+            "https://en.wikipedia.org/wiki/Har_Karkom (how high it is and how many pictures)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which stones are still up, and which rocks have which pictures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "timna",
+      "outside_city": true,
+      "rank": 2966,
+      "group": "timna",
+      "name": "Timna",
+      "category": "Natural landmarks",
+      "anchor": [
+        29.7683,
+        34.9567
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          382,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "timna",
+            "phase": "old"
+          },
+          "caption": "the rocks here are a bit green. If you cook them all day, they turn into a spoon. It's ever so hot, and they've got a little temple for a lady with cow's ears, and she's been very nice about it",
+          "top_m": 75.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1489 (the mines and the camps)",
+            "https://en.wikipedia.org/wiki/Timna_Valley (the columns, the little temple and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the ovens and the holes are, the temple's shape and its cloth roof, and how high the columns are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "timna",
+            "phase": "now"
+          },
+          "caption": "there's columns as high as a church, and nobody carved them. It was only the rain, and it wasn't even trying. There's ten thousand holes round here. Mind your feet, if you've got feet",
+          "top_m": 75.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1489 (the mines and the camps)",
+            "https://en.wikipedia.org/wiki/Timna_Valley (the columns, the little temple and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the holes are, and how high the columns are"
+          ]
+        }
+      ]
     }
   ]
 }

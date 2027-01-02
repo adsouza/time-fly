@@ -2055,6 +2055,12 @@ thirty-fifth group: Dura-Europos; Raqqa's Baghdad Gate; The Gate at Tel Dan; Qas
 Arwad; Tartus Cathedral; Bar'am Synagogue; Capernaum; and Tabgha. All eleven are in one module. The models are in
 [`world/outpost/`](../../crates/timefly_landmarks_west_asia/src/world/outpost/mod.rs).
 
+**A harbour that sank, a village like a wheel and a hill made of pencils (ranks 2955 to 2966)** is the one hundred and
+thirty-sixth group: Khirbat al-Minya; The White Tower of Ramla; Mount Zion; Belvoir Castle; Caesarea; Bet She'an;
+Nahalal; The Hula; Mount Arbel; The Carpentry, Makhtesh Ramon; Har Karkom; and Timna. All twelve are in one module.
+The models are in
+[`world/sycamore/`](../../crates/timefly_landmarks_west_asia/src/world/sycamore/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

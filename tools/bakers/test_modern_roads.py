@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 99_248
+    assert len(tiles) == len(pins) == 99_524
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -364,6 +364,9 @@ def test_model_streets_in_shipped_packs():
         "al-jumaymah-pool",
         # Only paths: Jerash's oval plaza, the Roman towns of Gadara, Pella and.
         "qasr-bshir",
+        # Only paths: a desert prince's palace by the Sea of Galilee, the White.
+        "hula-lake",
+        "har-karkom",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"
