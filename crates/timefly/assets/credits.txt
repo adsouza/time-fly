@@ -277,6 +277,27 @@ Forest clearance in Europe and its neighbours, 1000 BCE to 1850 CE
   Changes: land-use fraction averaged from 5 arc-minutes to 0.25 degrees and used as a
   floor under HYDE's cleared share (cropland, grazing and built-up) at HYDE's steps.
 
+Forager camp density and size (D-PLACE)
+  Kirby, K.R., Gray, R.D., Greenhill, S.J., Jordan, F.M., Gomes-Ng, S., Bibiko, H.-J.,
+  Blasi, D.E., Botero, C.A., Bowern, C., Ember, C.R., Leehr, D., Low, B.S., McCarter, J.,
+  Divale, W. & Gavin, M.C. (2016). D-PLACE: A global database of cultural, linguistic and
+  environmental diversity. PLOS ONE 11(7): e0158391.
+  https://doi.org/10.1371/journal.pone.0158391
+  Binford, L.R. (2001). Constructing Frames of Reference: An Analytical Method for
+  Archaeological Theory Building Using Hunter-Gatherer and Environmental Data Sets.
+  University of California Press. D-PLACE dplace-dataset-binford v3.3.
+  https://github.com/D-PLACE/dplace-dataset-binford
+  Murdock, G.P., Textor, R., Barry, H. III, White, D.R., Gray, J.P. & Divale, W.T. (1999).
+  Ethnographic Atlas. World Cultures 10:24-136. D-PLACE dplace-dataset-ea v3.3 (audit only).
+  https://github.com/D-PLACE/dplace-dataset-ea
+  Licence: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0),
+  https://creativecommons.org/licenses/by-nc/4.0/
+  Changes: mobile hunter-gatherer bands (B009 = Mobile) classified with Beck et al. (2023)
+  1901-1930 Koppen-Geiger 0.1-degree classes into biome medians for camp density, group
+  size and shelter count bounds in the separate non-commercial file
+  data/culture/forager_camps.json. House-shape audit notes live in
+  docs/testing/m5/dplace-house-audit.md.
+
 Present-day lakes for rivers
   Natural Earth, 1:10m physical vectors, lakes (version 5.0.0).
   Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.

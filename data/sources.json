@@ -1,5 +1,5 @@
 {
-  "comment": "Raw inputs of the globe and region-tile bakes, pinned by SHA-256 and size. Fetch with `cd tools/bake && uv run timefly-fetch --sources ../../data/sources.json --raw ../../data/raw`. Provenance, citations and terms: data/README.md. The PaleoDEM report PDF (data/raw/report/) is reference reading only and is not fetched. `range_read` lists a file that is never downloaded whole: `timefly-bake climate` reads only the chunks it needs by HTTP range requests (data/README.md, Past climate). `tile_snapshots` pins third-party vector-tile snapshots (e.g. Macrostrat) baked into committed tables without triggering `timefly-fetch`.",
+  "comment": "Raw inputs of the globe and region-tile bakes, pinned by SHA-256 and size. Fetch with `cd tools/bake && uv run timefly-fetch --sources ../../data/sources.json --raw ../../data/raw`. Provenance, citations and terms: data/README.md. The PaleoDEM report PDF (data/raw/report/) is reference reading only and is not fetched. `range_read` lists a file that is never downloaded whole: `timefly-bake climate` reads only the chunks it needs by HTTP range requests (data/README.md, Past climate). `tile_snapshots` pins third-party vector-tile snapshots (e.g. Macrostrat) and `dataset_snapshots` pins third-party tabular dataset snapshots (e.g. D-PLACE CLDF releases) baked into committed tables without triggering `timefly-fetch`.",
   "files": [
     {
       "path": "paleodem/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc.zip",
@@ -852,6 +852,78 @@
           "y": 7,
           "bytes": 2739,
           "sha256": "03edfd93a891665e84158c8f3875cd31e15b518babf1d1c2d6cff56ceff51a36"
+        }
+      ]
+    }
+  ],
+  "dataset_snapshots": [
+    {
+      "name": "dplace-dataset-binford",
+      "release": "v3.3",
+      "commit": "62827a777dd87af4ee13b67447384ccf3ae73eef",
+      "licence": "CC BY-NC 4.0 (Binford 2001; D-PLACE, Kirby et al. 2016, doi:10.1371/journal.pone.0158391)",
+      "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "repository": "https://github.com/D-PLACE/dplace-dataset-binford",
+      "output": "culture/forager_camps.json",
+      "files": [
+        {
+          "path": "dplace/binford/societies.csv",
+          "url": "https://raw.githubusercontent.com/D-PLACE/dplace-dataset-binford/v3.3/cldf/societies.csv",
+          "bytes": 55288,
+          "sha256": "60872533ec5fd3586bfc46c64033fe32faac1ff82b38aad4fee5cf764d62e35c"
+        },
+        {
+          "path": "dplace/binford/variables.csv",
+          "url": "https://raw.githubusercontent.com/D-PLACE/dplace-dataset-binford/v3.3/cldf/variables.csv",
+          "bytes": 15037,
+          "sha256": "fa57393f6c2bac5afb202a839275d0d6721463262f40ae6391da8d60e0e06460"
+        },
+        {
+          "path": "dplace/binford/codes.csv",
+          "url": "https://raw.githubusercontent.com/D-PLACE/dplace-dataset-binford/v3.3/cldf/codes.csv",
+          "bytes": 8283,
+          "sha256": "7d547a1de6577815668a30482c8fe6219aa85b9ca637c37b40235a14962f6f7d"
+        },
+        {
+          "path": "dplace/binford/data.csv",
+          "url": "https://raw.githubusercontent.com/D-PLACE/dplace-dataset-binford/v3.3/cldf/data.csv",
+          "bytes": 1224790,
+          "sha256": "856511f78c8cd9c968fac65a5046ec5c6acac4d77a00942277aa87a08b9f6c56"
+        }
+      ]
+    },
+    {
+      "name": "dplace-dataset-ea",
+      "release": "v3.3",
+      "commit": "ec0d0b8b40c6ef1e85e5f0d4de24a34cd2375599",
+      "licence": "CC BY-NC 4.0 (Murdock et al. 1999; Gray 1999; D-PLACE, Kirby et al. 2016, doi:10.1371/journal.pone.0158391)",
+      "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "repository": "https://github.com/D-PLACE/dplace-dataset-ea",
+      "output": "docs/testing/m5/dplace-house-audit.md",
+      "files": [
+        {
+          "path": "dplace/ea/societies.csv",
+          "url": "https://raw.githubusercontent.com/D-PLACE/dplace-dataset-ea/v3.3/cldf/societies.csv",
+          "bytes": 172083,
+          "sha256": "74912ee53ec45319534f04b9b61948d6ee31b3171c74fed9115464cf09c952af"
+        },
+        {
+          "path": "dplace/ea/variables.csv",
+          "url": "https://raw.githubusercontent.com/D-PLACE/dplace-dataset-ea/v3.3/cldf/variables.csv",
+          "bytes": 30030,
+          "sha256": "556fc8df96e4127d7608a02e18f19c641539b5e30fc91fa9c4ba9d824178c018"
+        },
+        {
+          "path": "dplace/ea/codes.csv",
+          "url": "https://raw.githubusercontent.com/D-PLACE/dplace-dataset-ea/v3.3/cldf/codes.csv",
+          "bytes": 82138,
+          "sha256": "48e26b99a563fd6086685805162f0c972b097ddb463ca6d2e5af564de74bee6f"
+        },
+        {
+          "path": "dplace/ea/data.csv",
+          "url": "https://raw.githubusercontent.com/D-PLACE/dplace-dataset-ea/v3.3/cldf/data.csv",
+          "bytes": 13889550,
+          "sha256": "13485652f24cb6a0e835feaeccad49f6272b3e353fb1d909810041b5404ccd44"
         }
       ]
     }

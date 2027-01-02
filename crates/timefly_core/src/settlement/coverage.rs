@@ -443,6 +443,7 @@ fn regional_family(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'sta
     let row = super::families::steppe::family_for(row, geo, age);
     let row = super::families::pacific::family_for(row, geo, age, style);
     let town = matches!(tier, Tier::MarketTown | Tier::Town);
+    let row = african_savanna_village(row, geo, town);
     let row = super::families::caribbean::family_for(row, geo, style, town);
     // Spanish colonial towns in Central Mexico, Mesoamerica and the Andes built whitewashed
     // masonry and tile roofs round the plaza, while pre-1521, Nahua plaza towns and rural
@@ -468,6 +469,26 @@ fn regional_family(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'sta
         };
     }
     row
+}
+
+/// Rural villages south of the Sahara's mud-brick town belt build round houses of mud or wattle
+/// and daub under conical thatch (Oliver 1997; Denyer 1978), while towns (Sennar, Timbuktu,
+/// Djenné, Gao, Kano, Bornu) and Mali's Niger-bend flat-roofed *banco* zone keep mud brick.
+fn african_savanna_village(row: &'static str, geo: GeoDir, town: bool) -> &'static str {
+    if town {
+        return row;
+    }
+    let (lat, lon) = geo_to_latlon(geo);
+    let south_sudan =
+        row == "egyptian-mud-brick" && (2.0..14.5).contains(&lat) && (22.0..=36.0).contains(&lon);
+    let savanna_sahel = row == "near-east-mud-brick"
+        && (10.0..14.5).contains(&lat)
+        && ((-17.5..-10.0).contains(&lon) || (-2.0..=22.0).contains(&lon));
+    if south_sudan || savanna_sahel {
+        "african-homestead"
+    } else {
+        row
+    }
 }
 
 /// Places whose houses differ from their region's row: name, the row replaced, latitude and
@@ -3000,5 +3021,26 @@ mod tests {
             doc.contains(&table),
             "docs/testing/m5/coverage.md is out of date; paste this in:\n{table}"
         );
+    }
+
+    #[test]
+    fn african_savanna_villages_use_round_houses_while_towns_keep_mud_brick() {
+        let at = |lat, lon, year, tier| {
+            family_at(
+                latlon_to_geo(lat, lon),
+                YearsBp::of_year(year),
+                tier,
+                Style::Tell,
+            )
+        };
+        // South Sudan / Nuba Mountains / Darfur rural villages -> round homesteads; towns keep mud brick.
+        assert_eq!(at(8.0, 29.0, 1526, Tier::Village), "african-homestead");
+        assert_eq!(at(12.0, 31.0, 1526, Tier::Hamlet), "african-homestead");
+        assert_eq!(at(13.57, 33.57, 1526, Tier::Town), "egyptian-mud-brick");
+        // Southern/central Sahel rural villages -> round homesteads; Mali's Niger-bend & towns keep mud brick.
+        assert_eq!(at(12.5, -1.5, 1526, Tier::Village), "african-homestead");
+        assert_eq!(at(11.0, 17.0, 1526, Tier::Village), "african-homestead");
+        assert_eq!(at(13.0, -4.0, 1526, Tier::Village), "near-east-mud-brick");
+        assert_eq!(at(12.0, 8.5, 1526, Tier::Town), "near-east-mud-brick");
     }
 }

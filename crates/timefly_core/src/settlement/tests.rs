@@ -2841,7 +2841,11 @@ fn farmers_density_is_floored_at_the_stand_in() {
 fn lattice_layouts_stay_within_the_max_radius() {
     let mut widest: f64 = 0.0;
     for tier in [Tier::Camp, Tier::Hamlet, Tier::Village, Tier::MarketTown] {
-        let (_, hi) = super::sites::building_range(tier);
+        let (_, mut hi) = super::sites::building_range(tier);
+        if tier == Tier::Camp {
+            // Biome-varying forager camp tables allow up to 12 shelters.
+            hi = hi.max(12);
+        }
         let most = Setting {
             axis_yaw: Some(0.3),
             stretch: MAX_STRETCH[tier as usize],

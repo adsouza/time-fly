@@ -460,6 +460,9 @@ mod tests {
             (6.69, -1.62, Zone::Forest),    // Kumasi
             (6.34, 5.63, Zone::Forest),     // Benin City
             (7.38, 3.94, Zone::Forest),     // Ibadan
+            (-1.95, 30.06, Zone::Round),    // Kigali (Rwanda)
+            (5.5, 10.4, Zone::Forest),      // Bamileke (Cameroon Grassfields)
+            (8.0, -11.0, Zone::Round),      // Mende (Sierra Leone savanna rim)
         ] {
             assert_eq!(Zone::at(lat, lon), zone, "{lat},{lon}");
         }

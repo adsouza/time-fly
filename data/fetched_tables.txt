@@ -47,6 +47,7 @@ culture/ferries.json
 culture/world_ferries.json
 culture/river_cruises.json
 culture/chronology.json
+culture/forager_camps.json
 culture/skylines.json
 culture/skylines/manhattan.json
 culture/skylines/manhattan-1900.json
