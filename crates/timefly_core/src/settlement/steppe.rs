@@ -169,6 +169,28 @@ mod tests {
             Style::Medieval
         );
         assert_eq!(style_for(Style::Ring, 47.9, 106.9, age(1929)), Style::Ring);
+        // Pre-1650 Siberia and Arctic tundra (> 64 N) stay northern-arctic instead of timber.
+        for (lat, lon, year) in [
+            (62.0, 74.0, 1526), // Khanty
+            (59.0, 90.0, 1526), // Selkup
+            (68.0, 75.0, 1776), // Nenets (Yamal)
+            (72.0, 90.0, 1929), // Nganasan (Taymyr)
+        ] {
+            assert_eq!(
+                family_for(TIMBER_FAMILY, latlon_to_geo(lat, lon), age(year)),
+                "northern-arctic",
+                "{lat},{lon} {year}"
+            );
+        }
+        assert_eq!(
+            family_for(TIMBER_FAMILY, latlon_to_geo(62.0, 129.7), age(1776)),
+            IZBA_FAMILY
+        );
+        // Southern Hemisphere timber fallback (Australia, New Zealand) never becomes northern-arctic.
+        assert_eq!(
+            family_for(TIMBER_FAMILY, latlon_to_geo(-33.87, 151.21), age(1857)),
+            TIMBER_FAMILY
+        );
     }
 
     #[test]

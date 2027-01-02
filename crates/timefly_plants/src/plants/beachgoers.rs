@@ -1,6 +1,7 @@
 //! People on the beaches of towns on a warm day: on towels and under umbrellas on the sand, and in
 //! the sea as deep as each likes.
 mod shore;
+mod volleyball;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Weak};
@@ -40,6 +41,7 @@ pub(super) fn install(app: &mut App) {
             .after(RenderOriginSystems)
             .before(TransformSystems::Propagate),
     );
+    volleyball::install(app);
 }
 
 #[derive(Resource)]
@@ -99,10 +101,11 @@ fn spawn_party(
     grid: &RegionGrid,
     origin: &RenderOrigin,
     cloth: &Cloth,
+    look: &volleyball::VolleyballLook,
     meshes: &mut Assets<Mesh>,
     party: &shore::Party,
 ) -> Option<Entity> {
-    if party.bathers.is_empty() {
+    if party.bathers.is_empty() && party.volleyball.is_none() {
         return None;
     }
     let mut beach = commands.spawn((
@@ -110,8 +113,10 @@ fn spawn_party(
         OnOpenWater(party.at),
         Transform::from_translation(origin.to_render(party.at)),
         Visibility::Inherited,
-        Bathers::at(grid, party.at.xz(), &party.bathers),
     ));
+    if !party.bathers.is_empty() {
+        beach.insert(Bathers::at(grid, party.at.xz(), &party.bathers));
+    }
     if let Some(mesh) = things::mesh(&party.props) {
         beach.insert((
             Mesh3d(meshes.add(mesh)),
@@ -124,15 +129,21 @@ fn spawn_party(
             },
         ));
     }
-    Some(beach.id())
+    let id = beach.id();
+    if let Some(court) = &party.volleyball {
+        volleyball::spawn_court(commands, id, grid, cloth, look, meshes, court);
+    }
+    Some(id)
 }
 
+#[expect(clippy::too_many_arguments, reason = "a helper for people")]
 fn populate_shore(
     commands: &mut Commands,
     squares: &mut Squares,
     shore: &Shore<'_>,
     origin: &RenderOrigin,
     cloth: &Cloth,
+    look: &volleyball::VolleyballLook,
     meshes: &mut Assets<Mesh>,
     at: IVec2,
 ) {
@@ -146,7 +157,7 @@ fn populate_shore(
         let Some(party) = shore.people(cell) else {
             continue;
         };
-        let entity = spawn_party(commands, shore.grid, origin, cloth, meshes, &party);
+        let entity = spawn_party(commands, shore.grid, origin, cloth, look, meshes, &party);
         peopled += usize::from(entity.is_some());
         squares.seen.insert(cell, entity);
     }
@@ -160,6 +171,7 @@ fn people(
     plants: Option<Res<PlantTiles>>,
     origin: Res<RenderOrigin>,
     cloth: Res<Cloth>,
+    look: Res<volleyball::VolleyballLook>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut squares: Local<Squares>,
     mut beaches: Query<(&Beach, &mut Transform)>,
@@ -186,6 +198,7 @@ fn people(
         &shore,
         &origin,
         &cloth,
+        &look,
         &mut meshes,
         at,
     );

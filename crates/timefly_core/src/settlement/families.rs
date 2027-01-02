@@ -40,7 +40,12 @@ pub mod africa {
             };
             if patch(6.0, 16.0, 36.0, 40.8) || patch(7.0, 10.0, 40.8, 43.0) {
                 Zone::Ethiopia
-            } else if patch(-10.0, 4.5, 9.0, 30.0) || patch(4.0, 8.6, -13.0, 9.0) {
+            } else if patch(-8.0, 4.5, 9.0, 27.5)
+                || patch(3.2, 7.2, 8.4, 12.0)
+                || patch(4.0, 6.5, -11.5, -6.5)
+                || patch(4.0, 7.6, -6.5, 6.5)
+                || patch(4.0, 6.8, 6.5, 9.0)
+            {
                 Zone::Forest
             } else {
                 Zone::Round
@@ -866,7 +871,7 @@ pub mod steppe {
         if !(44.0..=72.0).contains(&lat) || lon < 26.0 {
             return None;
         }
-        let siberia = lon >= 60.0 && (lat >= 53.0 || (lon >= 88.0 && lat >= 51.5));
+        let siberia = lon >= 60.0 && lat < 64.0 && (lat >= 53.0 || (lon >= 88.0 && lat >= 51.5));
         let year = |y: f64| YearsBp::of_year(y as i32).0;
         if lon < 60.0 {
             if lat >= 52.0 {
@@ -935,7 +940,9 @@ pub mod steppe {
     }
 
     /// The family the coverage row `row` gives a site at `geo` and `age`: for the yurt or the
-    /// timber family where houses were built by `age`, the zone's; else the row's.
+    /// timber family where houses were built by `age`, the zone's; for unsettled Siberia and
+    /// Arctic tundra east of 48° E under the northern-eurasia timber fallback, `northern-arctic`;
+    /// else the row's.
     pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str {
         let (lat, lon) = geo_to_latlon(geo);
         // The Volga and Oka's Rus towns stand in the taiga's own row before 1500 (Vladimir, Nizhny
@@ -947,6 +954,12 @@ pub mod steppe {
         match settled(lat, lon, age) {
             Some(Zone::Izba) => IZBA_FAMILY,
             Some(Zone::Khata) => KHATA_FAMILY,
+            None if row == TIMBER_FAMILY
+                && lat >= 44.0
+                && (lon >= 60.0 || (lat >= 65.0 && lon >= 48.0)) =>
+            {
+                "northern-arctic"
+            }
             None => row,
         }
     }
