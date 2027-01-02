@@ -5,6 +5,7 @@ use bevy::{
     math::{DVec2, DVec3},
     prelude::*,
 };
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::hydrology::params::RIBBON_NONE_M;
 use timefly_core::region::{biome::BiomeClass, grid::RegionGrid};
@@ -24,8 +25,18 @@ use crate::scene::PlantView;
 use crate::settlement::SettlementTiles;
 use timefly_plant_models::beach::things::{Prop, What};
 
+/// When beach volleyball began appearing on warm town beaches.
+pub(super) const VOLLEYBALL_SINCE: CalendarYear = CalendarYear(1930);
 /// Beaches are peopled in squares this large (m).
 pub(super) const CELL_M: f64 = 48.0;
+/// Clear half-footprint kept around a volleyball court (m) so bathers stay off the court.
+const COURT_CLEAR_HALF_X_M: f64 = 10.5;
+const COURT_CLEAR_HALF_Z_M: f64 = 6.5;
+/// How steep the sand may be under a volleyball court (m/m), and how far any sample may deviate
+/// from the fitted plane (m).
+const COURT_STEEP: f32 = 0.085;
+const COURT_FLAT_M: f32 = 0.15;
+const COURT_TRIES: u64 = 12;
 /// How far from its square's edge a party keeps, and from the next one (m).
 const EDGE_M: f64 = 2.3;
 const APART_M: f64 = 4.8;
@@ -44,12 +55,35 @@ const STEP_M: f64 = 5.0;
 const STEEP: f32 = 0.2;
 const TILTED: f32 = 0.05;
 
+/// A volleyball court placed in a beach square, relative to the square's middle.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct PlacedCourt {
+    pub at: Vec3,
+    pub yaw: f32,
+    pub slope: Vec2,
+    pub seed: u64,
+    pub world_xz: DVec2,
+}
+
+impl PlacedCourt {
+    /// Whether world point `p` falls inside the padded court rectangle.
+    pub(super) fn covers(&self, p: DVec2, pad_x: f64, pad_z: f64) -> bool {
+        let d = p - self.world_xz;
+        let (s, c) = self.yaw.sin_cos();
+        // Inverse of yaw rotation: axis = (cos yaw, -sin yaw), perp = (sin yaw, cos yaw).
+        let lx = d.x * f64::from(c) - d.y * f64::from(s);
+        let lz = d.x * f64::from(s) + d.y * f64::from(c);
+        lx.abs() < pad_x && lz.abs() < pad_z
+    }
+}
+
 /// The people of a square and what they brought, about `at`.
 #[derive(Debug, Default)]
 pub(super) struct Party {
     pub at: DVec3,
     pub bathers: Vec<Bather>,
     pub props: Vec<Prop>,
+    pub volleyball: Option<PlacedCourt>,
 }
 
 /// Whether something else stands at a place; `None` while that isn't known.
@@ -63,6 +97,7 @@ pub(super) struct Shore<'a> {
     pub settings: &'a LodSettings,
     pub near_town: NearTown<'a>,
     pub taken: Taken<'a>,
+    pub allow_volleyball: bool,
 }
 
 /// What a spot is good for.
@@ -100,6 +135,7 @@ impl<'a> Shore<'a> {
                         || (stones.iter()).any(|(at, r)| at.distance(p) < r + 1.6),
                 )
             }),
+            allow_volleyball: v.grid.spec.snapshot.year() >= VOLLEYBALL_SINCE,
         })
     }
 
@@ -172,6 +208,106 @@ impl<'a> Shore<'a> {
         (good && self.off_sand(p)).then_some(Spot::Sea(deep))
     }
 
+    /// Tries to place a single beach volleyball court inside square `cell`. Outer `Option` is
+    /// `None` when occupancy isn't loaded yet.
+    fn place_court(
+        &self,
+        low: DVec2,
+        middle: DVec2,
+        busy_sand: usize,
+        seed: u64,
+    ) -> Option<Option<PlacedCourt>> {
+        if !self.allow_volleyball {
+            return Some(None);
+        }
+        let chance = if busy_sand >= BUSY[0].1[0] {
+            0.45
+        } else {
+            0.20
+        };
+        if roll(seed, 901) >= chance {
+            return Some(None);
+        }
+        for k in 0..COURT_TRIES {
+            let own = seed.wrapping_add(0x9b11 + (k << 16));
+            let u = f64::from(roll(own, 1));
+            let v = f64::from(roll(own, 2));
+            let margin = COURT_CLEAR_HALF_X_M;
+            let span = (CELL_M - 2.0 * margin).max(0.0);
+            let p = low + margin + span * DVec2::new(u, v);
+            let rise = self.rise(p);
+            if rise.length() >= COURT_STEEP {
+                continue;
+            }
+            let base_axis = if rise.length() < 0.015 {
+                Vec2::from_angle(TAU * roll(own, 3))
+            } else {
+                rise.perp().normalize()
+            };
+            let jitter = 0.28 * (roll(own, 4) - 0.5);
+            let axis = base_axis.rotate(Vec2::from_angle(jitter));
+            let perp = axis.perp();
+            let axis_d = axis.as_dvec2();
+            let perp_d = perp.as_dvec2();
+
+            let mut clear = true;
+            for lx in [-9.0_f64, 0.0, 9.0] {
+                for lz in [-5.0_f64, 0.0, 5.0] {
+                    let q = p + axis_d * lx + perp_d * lz;
+                    if !sandy_waterfront(self.grid, q.x, q.y)
+                        || blended_height_m(self.grid, q.x, q.y) <= 0.25
+                    {
+                        clear = false;
+                        break;
+                    }
+                    if (self.taken)(q)? {
+                        clear = false;
+                        break;
+                    }
+                }
+                if !clear {
+                    break;
+                }
+            }
+            if !clear {
+                continue;
+            }
+
+            let center_y = self.ground(p);
+            let sx = (self.ground(p + axis_d * 8.0) - self.ground(p - axis_d * 8.0)) / 16.0;
+            let sz = (self.ground(p + perp_d * 4.0) - self.ground(p - perp_d * 4.0)) / 8.0;
+            let slope = Vec2::new(sx, sz);
+            if slope.length() >= COURT_STEEP {
+                continue;
+            }
+            let mut flat = true;
+            for lx in [-9.0_f64, 0.0, 9.0] {
+                for lz in [-5.0_f64, 0.0, 5.0] {
+                    let q = p + axis_d * lx + perp_d * lz;
+                    let expected = center_y + sx * lx as f32 + sz * lz as f32;
+                    if (self.ground(q) - expected).abs() > COURT_FLAT_M {
+                        flat = false;
+                        break;
+                    }
+                }
+                if !flat {
+                    break;
+                }
+            }
+            if !flat {
+                continue;
+            }
+            return Some(Some(PlacedCourt {
+                at: Vec3::new((p.x - middle.x) as f32, center_y, (p.y - middle.y) as f32),
+                yaw: yaw(axis),
+                slope,
+                seed: own,
+                world_xz: p,
+            }));
+        }
+        Some(None)
+    }
+
     /// The people of square `cell`, or `None` while what else is there isn't known.
     pub fn people(&self, cell: IVec2) -> Option<Party> {
         let low = cell.as_dvec2() * CELL_M;
@@ -181,8 +317,10 @@ impl<'a> Shore<'a> {
             return Some(Party::default());
         }
         let seed = (u64::from(cell.x as u32) << 32 | u64::from(cell.y as u32)) ^ 0xbeac4;
+        let volleyball = self.place_court(low, middle, left[0], seed)?;
         let mut party = Party {
             at: middle.extend(0.0).xzy(),
+            volleyball,
             ..default()
         };
         let mut had: Vec<DVec2> = Vec::new();
@@ -191,6 +329,9 @@ impl<'a> Shore<'a> {
             let share = |salt| f64::from(roll(own, salt));
             let p = low + EDGE_M + (CELL_M - 2.0 * EDGE_M) * DVec2::new(share(1), share(2));
             if left == [0; 2] || had.iter().any(|q| q.distance(p) < APART_M) {
+                continue;
+            }
+            if volleyball.is_some_and(|c| c.covers(p, COURT_CLEAR_HALF_X_M, COURT_CLEAR_HALF_Z_M)) {
                 continue;
             }
             let Some(spot) = self.spot(p) else {

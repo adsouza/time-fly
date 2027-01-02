@@ -139,13 +139,51 @@ def dive_splash(heavy, seed):
     return out * smooth_env(n, 0.002, 0.25)
 
 
+def volleyball_hit(pitch_scale, seed):
+    """A hollow inflated leather ball struck by a hand or forearm: a brief slap and a warm thump."""
+    own = np.random.default_rng(seed)
+    n = int(0.24 * SR)
+    t = np.arange(n) / SR
+    noise = own.standard_normal(n)
+    slap = (lowpass(noise, 2800.0) - lowpass(noise, 500.0)) * np.exp(-t / 0.012)
+    f0 = 148.0 * pitch_scale * (0.82 + 0.18 * np.exp(-t / 0.025))
+    phase = 2 * np.pi * np.cumsum(f0) / SR
+    body = (
+        np.sin(phase) * np.exp(-t / 0.055)
+        + 0.45 * np.sin(1.92 * phase) * np.exp(-t / 0.032)
+        + 0.2 * np.sin(2.85 * phase) * np.exp(-t / 0.02)
+    ) * (1 - np.exp(-t / 0.0015))
+    out = 0.45 * slap + 0.9 * body
+    return out * smooth_env(n, 0.0015, 0.04)
+
+
+_HAS_LIBVORBIS = None
+
+
+def has_libvorbis():
+    global _HAS_LIBVORBIS
+    if _HAS_LIBVORBIS is None:
+        out = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-encoders"],
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout
+        _HAS_LIBVORBIS = "libvorbis" in out
+    return _HAS_LIBVORBIS
+
+
 def write(x, path):
     x = x / np.abs(x).max() * 10 ** (-1 / 20)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    subprocess.run(
-        ["ffmpeg", "-v", "quiet", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
-         "-c:a", "libvorbis", "-q:a", "2", path],
-        input=x.astype(np.float32).tobytes(), check=True)
+    cmd = [
+        "ffmpeg", "-v", "quiet", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+    ]
+    if has_libvorbis():
+        cmd += ["-c:a", "libvorbis", "-q:a", "2", path]
+    else:
+        cmd += ["-ac", "2", "-c:a", "vorbis", "-strict", "-2", "-q:a", "2", path]
+    subprocess.run(cmd, input=x.astype(np.float32).tobytes(), check=True)
     print(path, os.path.getsize(path))
 
 
@@ -157,6 +195,9 @@ def main():
     write(wind(), os.path.join(root, "ambient/wind.ogg"))
     write(dive_splash(1.0, 21), os.path.join(root, "people/dive_splash_1.ogg"))
     write(dive_splash(1.35, 22), os.path.join(root, "people/dive_splash_2.ogg"))
+    write(volleyball_hit(1.0, 31), os.path.join(root, "people/volleyball_hit_1.ogg"))
+    write(volleyball_hit(0.94, 32), os.path.join(root, "people/volleyball_hit_2.ogg"))
+    write(volleyball_hit(1.07, 33), os.path.join(root, "people/volleyball_hit_3.ogg"))
 
 
 main()

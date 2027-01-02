@@ -88,6 +88,8 @@ pub enum Cue {
     TennisHit,
     /// A tennis ball on the court.
     TennisBounce,
+    /// A volleyball struck by a hand or forearm (synthesised: `tools/sounds/synth_cues.py`).
+    VolleyballHit,
     /// A pitch in a catcher's glove.
     GlovePop,
     /// A ball thrown softly into a glove.
@@ -151,7 +153,7 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 73] = [
+    pub const ALL: [Cue; 74] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -193,6 +195,7 @@ impl Cue {
         Cue::Scissors,
         Cue::TennisHit,
         Cue::TennisBounce,
+        Cue::VolleyballHit,
         Cue::GlovePop,
         Cue::GloveCatch,
         Cue::BatSwish,
@@ -380,6 +383,11 @@ impl Cue {
                 "people/tennis_hit_3.ogg",
             ],
             Cue::TennisBounce => &["people/tennis_bounce_1.ogg", "people/tennis_bounce_2.ogg"],
+            Cue::VolleyballHit => &[
+                "people/volleyball_hit_1.ogg",
+                "people/volleyball_hit_2.ogg",
+                "people/volleyball_hit_3.ogg",
+            ],
             Cue::GlovePop => &[
                 "people/glove_pop_1.ogg",
                 "people/glove_pop_2.ogg",
@@ -405,7 +413,7 @@ impl Cue {
             Trumpet | Bellow => 300.0,
             PenguinColony | Whale => 400.0,
             SailCreak | Oars | HotSpring => 60.0,
-            Windmill | WindPump | Anvil | TennisHit | GlovePop | DiveSplash => 90.0,
+            Windmill | WindPump | Anvil | TennisHit | VolleyballHit | GlovePop | DiveSplash => 90.0,
             WindTurbine => 350.0,
             Fumarole => 250.0,
             LavaLake => 500.0,
@@ -435,7 +443,7 @@ impl Cue {
     /// all are heard.
     pub fn gap_s(self) -> f64 {
         match self {
-            Cue::TennisHit | Cue::TennisBounce => 0.03,
+            Cue::TennisHit | Cue::TennisBounce | Cue::VolleyballHit => 0.03,
             Cue::GlovePop | Cue::GloveCatch | Cue::BatSwish | Cue::DiveSplash => 0.03,
             _ => 0.6,
         }

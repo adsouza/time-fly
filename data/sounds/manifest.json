@@ -921,6 +921,30 @@
       "edits": "cut 7.67-8.01 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
+      "file": "people/volleyball_hit_1.ogg",
+      "title": "Volleyball hit thump (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_cues.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_cues.py: a brief slap and hollow resonant thump."
+    },
+    {
+      "file": "people/volleyball_hit_2.ogg",
+      "title": "Volleyball hit thump (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_cues.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_cues.py: a brief slap and hollow resonant thump, pitched down."
+    },
+    {
+      "file": "people/volleyball_hit_3.ogg",
+      "title": "Volleyball hit thump (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_cues.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_cues.py: a brief slap and hollow resonant thump, pitched up."
+    },
+    {
       "file": "score/balafon_61.ogg",
       "title": "EthnicXylo_tradM_C#3_vl3_rr1_Mid.wav",
       "author": "Versilian Studios",

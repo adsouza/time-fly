@@ -34,15 +34,20 @@ fn beach(lat: f64, lon: f64, biome: BiomeClass) -> RegionGrid {
 }
 
 /// Everyone on 300 m of `grid`'s shore, with a town this far (m) away.
-fn crowd(grid: &RegionGrid, town_m: f64) -> Vec<Party> {
+fn crowd_with(grid: &RegionGrid, town_m: f64, allow_volleyball: bool) -> Vec<Party> {
     let shore = Shore {
         grid,
         settings: &LodSettings::region(),
         near_town: Box::new(|_, far| far >= town_m),
         taken: Box::new(|_| Some(false)),
+        allow_volleyball,
     };
     let cells = (-3..3).flat_map(|z| (-3..3).map(move |x| IVec2::new(x, z)));
     cells.map(|cell| shore.people(cell).unwrap()).collect()
+}
+
+fn crowd(grid: &RegionGrid, town_m: f64) -> Vec<Party> {
+    crowd_with(grid, town_m, true)
 }
 
 fn count(parties: &[Party]) -> usize {
@@ -134,7 +139,10 @@ fn squares_prune_spawn_party_and_populate_shore_manage_entities() {
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Mesh>()
         .init_asset::<StandardMaterial>()
-        .insert_resource(RenderOrigin::default());
+        .init_asset::<Image>()
+        .insert_resource(RenderOrigin::default())
+        .add_systems(Startup, volleyball::setup);
+    app.update();
     let cloth = Cloth(Handle::default());
     let grid = Arc::new(beach(RIO.0, RIO.1, RIO.2));
     let other_grid = Arc::new(beach(RIO.0, RIO.1, RIO.2));
@@ -144,6 +152,7 @@ fn squares_prune_spawn_party_and_populate_shore_manage_entities() {
         at: DVec3::ZERO,
         bathers: Vec::new(),
         props: Vec::new(),
+        volleyball: None,
     };
 
     // spawn_party: empty -> None, non-empty -> Some(entity) with Beach & Bathers.
@@ -152,9 +161,26 @@ fn squares_prune_spawn_party_and_populate_shore_manage_entities() {
     let origin = *app.world().resource::<RenderOrigin>();
     app.world_mut()
         .resource_scope(|world, mut meshes: Mut<Assets<Mesh>>| {
+            let look = world.resource::<volleyball::VolleyballLook>().clone();
             let mut commands = world.commands();
-            empty_out = spawn_party(&mut commands, &grid, &origin, &cloth, &mut meshes, &empty);
-            spawned = spawn_party(&mut commands, &grid, &origin, &cloth, &mut meshes, nonempty);
+            empty_out = spawn_party(
+                &mut commands,
+                &grid,
+                &origin,
+                &cloth,
+                &look,
+                &mut meshes,
+                &empty,
+            );
+            spawned = spawn_party(
+                &mut commands,
+                &grid,
+                &origin,
+                &cloth,
+                &look,
+                &mut meshes,
+                nonempty,
+            );
         });
     app.world_mut().flush();
     assert!(empty_out.is_none());
@@ -209,9 +235,11 @@ fn squares_prune_spawn_party_and_populate_shore_manage_entities() {
         settings: &LodSettings::region(),
         near_town: Box::new(|_, far| far >= 100.0),
         taken: Box::new(|_| Some(false)),
+        allow_volleyball: true,
     };
     app.world_mut()
         .resource_scope(|world, mut meshes: Mut<Assets<Mesh>>| {
+            let look = world.resource::<volleyball::VolleyballLook>().clone();
             let mut commands = world.commands();
             populate_shore(
                 &mut commands,
@@ -219,6 +247,7 @@ fn squares_prune_spawn_party_and_populate_shore_manage_entities() {
                 &shore,
                 &origin,
                 &cloth,
+                &look,
                 &mut meshes,
                 IVec2::ZERO,
             );
@@ -254,4 +283,157 @@ fn the_nearest_squares_come_first() {
     let all = round(at);
     assert_eq!(all[0], at);
     assert_eq!(all.len(), (2 * REACH_CELLS as usize + 1).pow(2));
+}
+
+#[test]
+fn volleyball_courts_sit_clear_on_warm_modern_beaches() {
+    let grid = beach(RIO.0, RIO.1, RIO.2);
+    let parties = crowd_with(&grid, 100.0, true);
+    let courts: Vec<_> = parties.iter().filter_map(|p| p.volleyball).collect();
+    assert!(
+        !courts.is_empty(),
+        "expected at least one court on Rio sand"
+    );
+    for party in &parties {
+        let Some(court) = party.volleyball else {
+            continue;
+        };
+        for b in &party.bathers {
+            let world_xz = party.at.xz() + b.at.as_dvec3().xz();
+            assert!(
+                !court.covers(world_xz, 10.0, 6.0),
+                "bather at {world_xz} overlaps court at {}",
+                court.world_xz
+            );
+        }
+        for prop in &party.props {
+            let world_xz = party.at.xz() + prop.at.as_dvec3().xz();
+            assert!(
+                !court.covers(world_xz, 10.0, 6.0),
+                "prop {:?} at {world_xz} overlaps court at {}",
+                prop.what,
+                court.world_xz
+            );
+        }
+    }
+    let pre_1930 = crowd_with(&grid, 100.0, false);
+    assert!(pre_1930.iter().all(|p| p.volleyball.is_none()));
+}
+
+#[test]
+fn volleyball_players_spawn_move_sound_and_despawn() {
+    use bevy::MinimalPlugins;
+    use bevy::app::{App, Update};
+    use bevy::asset::AssetPlugin;
+    use bevy::camera::visibility::VisibilityPlugin;
+    use bevy::time::TimeUpdateStrategy;
+    use std::time::Duration;
+    use timefly_shell::audio::{Cue, SoundAt};
+
+    let grid = Arc::new(beach(RIO.0, RIO.1, RIO.2));
+    let parties = crowd_with(&grid, 100.0, true);
+    let party = parties
+        .iter()
+        .find(|p| p.volleyball.is_some())
+        .expect("a party with a volleyball court");
+    let court = party.volleyball.unwrap();
+
+    let mut app = App::new();
+    app.add_plugins((
+        MinimalPlugins,
+        AssetPlugin::default(),
+        TransformPlugin,
+        VisibilityPlugin,
+    ))
+    .init_asset::<Mesh>()
+    .init_asset::<StandardMaterial>()
+    .init_asset::<Image>()
+    .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
+    .add_message::<SoundAt>()
+    .insert_resource(RenderOrigin::default())
+    .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        20,
+    )))
+    .add_systems(Startup, (setup, volleyball::setup))
+    .add_systems(
+        Update,
+        (volleyball::come_and_go, volleyball::play, volleyball::sound).chain(),
+    );
+
+    let look_from = |app: &mut App, dist: f64| {
+        app.insert_resource(PlantView {
+            grid: grid.clone(),
+            settings: LodSettings::region(),
+            camera_local_m: DVec3::new(court.world_xz.x + dist, 8.0, court.world_xz.y),
+            heading: DVec2::X,
+        });
+    };
+    look_from(&mut app, 400.0);
+    app.update();
+
+    let origin = *app.world().resource::<RenderOrigin>();
+    app.world_mut()
+        .resource_scope(|world, mut meshes: Mut<Assets<Mesh>>| {
+            let cloth = Cloth(world.resource::<Cloth>().0.clone());
+            let look = world.resource::<volleyball::VolleyballLook>().clone();
+            let mut commands = world.commands();
+            spawn_party(
+                &mut commands,
+                &grid,
+                &origin,
+                &cloth,
+                &look,
+                &mut meshes,
+                party,
+            );
+        });
+    app.world_mut().flush();
+    app.update();
+
+    let active = |app: &mut App| {
+        let world = app.world_mut();
+        let mut q = world.query::<&volleyball::VolleyballCourt>();
+        volleyball::active_count(&q.query(world))
+    };
+    assert_eq!(active(&mut app), 0);
+
+    look_from(&mut app, 40.0);
+    app.update();
+    assert_eq!(active(&mut app), 1);
+
+    let mut heard = 0usize;
+    let mut ball_positions = Vec::new();
+    for _ in 0..100 {
+        app.update();
+        let world = app.world_mut();
+        let mut sounds = world.resource_mut::<Messages<SoundAt>>();
+        for s in sounds.drain() {
+            assert_eq!(s.voice.cue, Cue::VolleyballHit);
+            let off = s.at_m.xz() - court.world_xz;
+            assert!(off.length() < 12.0, "sound too far from court: {off}");
+            heard += 1;
+        }
+        let mut q = world.query::<&volleyball::VolleyballCourt>();
+        for c in q.iter(world) {
+            if let Some(d) = &c.drawn
+                && let Some(t) = world.get::<Transform>(d.ball)
+            {
+                ball_positions.push(t.translation);
+            }
+        }
+    }
+    assert!(heard >= 1, "expected at least one volleyball hit sound");
+    let min_x = ball_positions
+        .iter()
+        .map(|p| p.x)
+        .fold(f32::INFINITY, f32::min);
+    let max_x = ball_positions
+        .iter()
+        .map(|p| p.x)
+        .fold(f32::NEG_INFINITY, f32::max);
+    assert!(max_x - min_x > 2.0, "ball barely moved: {min_x}..{max_x}");
+
+    look_from(&mut app, 400.0);
+    app.update();
+    assert_eq!(active(&mut app), 0);
 }
