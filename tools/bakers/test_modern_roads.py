@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 101_087
+    assert len(tiles) == len(pins) == 105_107
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -376,6 +376,14 @@ def test_model_streets_in_shipped_packs():
         "babak-fort",
         # Only paths: the shrines of Bayazid in Bastam and Imam Reza in Mashhad.
         "damavand",
+        # Only paths: Ganjali Khan's square in Kerman, the Agha Bozorg Mosque in.
+        "sabalan",
+        # Only paths: Korykos Sea Castle, Akdamar Church, the Canakkale Martyrs'.
+        "akdamar-church",
+        # Only paths: the Tombs of Umm an-Nar and Shimal, the Sun Temple of.
+        "sir-bu-nair",
+        # Only paths: the Khatm al-Melaha Rock Carvings, Mleiha, the Tombs of.
+        "hawar-islands",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"
@@ -390,6 +398,15 @@ def test_model_streets_in_shipped_packs():
                 assert _nearby_street(index, lon, lat, path=True), site["id"]
     # These have no mapped way to them: by river, by sea, through the jungle, and over rock.
     assert missing == paths | {
+        # No mapped way: the Khatm al-Melaha Rock Carvings, Mleiha, the Tombs of.
+        "hatta-tombs",
+        # No mapped way: the Arg of Karim Khan in Shiraz, Ferdowsi's tomb in Tous.
+        "touran",
+        # No mapped way: the Great Wall of Gorgan, Izadkhast, Narin Castle in.
+        "gorgan-wall",
+        # No mapped way: Ganjali Khan's square in Kerman, the Agha Bozorg Mosque in.
+        "khabr",
+        "jashak-salt-dome",
         # No mapped way: the shrines of Bayazid in Bastam and Imam Reza in Mashhad.
         "lake-hamoun",
         "harra-forest",

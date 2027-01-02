@@ -1,0 +1,9 @@
+[{"id": "koramaz-columbarium", "center": [38.8027, 35.684], "half_width_m": 5000, "sheds": true, "models": ["koramaz-columbarium"]},
+ {"id": "zerzevan-castle", "center": [37.6086, 40.4991], "half_width_m": 5000, "sheds": true, "models": ["zerzevan-castle"]},
+ {"id": "karatepe-aslantas", "center": [37.2945, 36.2531], "half_width_m": 5000, "sheds": true, "models": ["karatepe-aslantas"]},
+ {"id": "beypazari", "center": [40.171, 31.9178], "half_width_m": 5000, "sheds": true, "models": ["beypazari"]},
+ {"id": "izmir-clock-tower", "center": [38.4189, 27.1287], "half_width_m": 5000, "sheds": true, "models": ["izmir-clock-tower"]},
+ {"id": "mor-gabriel", "center": [37.3218, 41.5385], "half_width_m": 5000, "sheds": true, "models": ["mor-gabriel"]},
+ {"id": "kemaliye", "center": [39.2636, 38.4967], "half_width_m": 5000, "sheds": true, "models": ["kemaliye"]},
+ {"id": "metu-campus", "center": [39.8973, 32.7816], "half_width_m": 5000, "sheds": true, "models": ["metu-campus"]},
+ {"id": "guvercinada-castle", "center": [37.8634, 27.2477], "half_width_m": 5000, "sheds": true, "models": ["guvercinada-castle"]}]

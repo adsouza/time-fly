@@ -1,0 +1,11 @@
+[{"id": "ganjali-khan", "center": [30.2906, 57.0781], "half_width_m": 5000, "sheds": true, "models": ["ganjali-khan"]},
+ {"id": "agha-bozorg", "center": [33.9784, 51.4452], "half_width_m": 5000, "sheds": true, "models": ["agha-bozorg"]},
+ {"id": "khayyam-tomb", "center": [36.1659, 58.8222], "half_width_m": 5000, "sheds": true, "models": ["khayyam-tomb"]},
+ {"id": "tepe-sialk", "center": [33.9689, 51.4047], "half_width_m": 5000, "sheds": true, "models": ["tepe-sialk"]},
+ {"id": "karaftu-caves", "center": [36.333, 46.8775], "half_width_m": 5000, "sheds": true, "models": ["karaftu-caves"]},
+ {"id": "istakhr", "center": [29.9848, 52.8915], "half_width_m": 5000, "sheds": true, "models": ["istakhr", "naqsh-e-rostam"]},
+ {"id": "kuh-e-khwaja", "center": [30.9378, 61.245], "half_width_m": 5000, "sheds": true, "models": ["kuh-e-khwaja"]},
+ {"id": "khabr", "center": [28.795, 56.4], "half_width_m": 5000, "sheds": true, "models": ["khabr"], "bare": true},
+ {"id": "stars-valley", "center": [26.8703, 56.1236], "half_width_m": 5000, "sheds": true, "models": ["stars-valley"]},
+ {"id": "sabalan", "center": [38.2675, 47.8367], "half_width_m": 5000, "sheds": true, "models": ["sabalan"]},
+ {"id": "jashak-salt-dome", "center": [28.2646, 51.7], "half_width_m": 5000, "sheds": true, "models": ["jashak-salt-dome"], "bare": true}]

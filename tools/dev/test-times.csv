@@ -39,7 +39,7 @@ timefly_landmarks,fit::tests::no_landmark_stops_the_fly_with_nothing_there,154
 timefly_landmarks,models::tests::every_fixed_stage_builds_with_its_street_ends,6
 timefly_landmarks,models::tests::every_shipped_stage_builds_at_every_lod,119
 timefly_landmarks,models::tests::surfaces_over_a_pad_clear_the_seat,21
-timefly_landmarks,world::tests::architecture_stages_fit_their_sites,85
+timefly_landmarks,world::tests::architecture_stages_fit_their_sites,48
 timefly_landmarks_art,world::rock_art::tests::nothing_solid_sticks_out_of_the_caves_hills,13
 timefly_landmarks_mines,world::hallstatt::tests::the_rock_closes_round_every_hall,14
 timefly_landmarks_mines,world::khewra::tests::at_every_date_the_rock_closes_round_the_halls_dug_by_then,68

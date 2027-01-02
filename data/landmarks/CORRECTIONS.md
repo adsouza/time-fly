@@ -7461,6 +7461,574 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1900, where the creeks go, how many birds there are, and the boats.
 
+### Ganjali Khan Square, Kerman (rank 3027)
+
+* Guesses and notes: at 1631, how high it all is, the pool, the trees, the wind tower, and the houses; at 2018, how high it all is, the pool, the trees, the wind tower, and the houses.
+
+### Agha Bozorg Mosque, Kashan (rank 3028)
+
+* Guesses and notes: at 1850, how big and how high it all is, how deep the yard is, the wind towers, and the houses; at 2018, how big and how high it all is, how deep the yard is, the wind towers, and the houses.
+
+### The Tomb of Omar Khayyam, Nishapur (rank 3029)
+
+* Guesses and notes: at 1963, how the legs cross, the pools, the trees, and that this stands for the Silk Route, which has lots of places; at 2018, how the legs cross, the pools, the trees, and that this stands for the Silk Route, which has lots of places.
+
+### Tepe Sialk, Kashan (rank 3030)
+
+* Guesses and notes: at 2900 BCE, the year, how many steps, how high, what was on the top, and the houses; at 2018, the hill's shape, how high it is, and the dug-out rooms.
+
+### Naqsh-e Rostam (rank 3031)
+
+* Guesses and notes: at 410 BCE, how high the doors are, how high the cliff is, which tomb's where, how big the cube is, and the horses; at 300 CE, the year, what's in each picture, how high it all is, and the horses; at 2018, what's in each picture, and how high it all is.
+
+### The Karaftu Caves (rank 3032)
+
+* Guesses and notes: at 300 BCE, exactly where it is, the year, the windows, the stairs, and the sheep; at 2018, exactly where it is, the windows, and the stairs.
+
+### Istakhr (rank 3033)
+
+* Guesses and notes: at 985 CE, the walls and the gate, where the mosque is and how big, the roofs, and the houses; at 2018, where the post is, and the stones and the walls.
+
+### Kuh-e Khwaja (rank 3034)
+
+* Guesses and notes: at 300 CE, the year, the yard and the rooms, how high the cliff is, where the water came to, and the tombs, which might be younger; at 2018, how much of each wall is left, how high the cliff is, the tombs, and when people come.
+
+### The Mountains of Khabr (rank 3035)
+
+* Guesses and notes: at 1900, which mountain it is, that the cliff's drawn lower than it is, where the leopard is, and the trees.
+
+### The Valley of Stars, Qeshm (rank 3036)
+
+* Guesses and notes: at 1900, how the paths go, how high it all is, and the shapes.
+
+### The Lake on Top of Sabalan (rank 3037)
+
+* Guesses and notes: at 1900, how big the lake is, the rocks, and where the snow stays.
+
+### The Jashak Salt Dome (rank 3038)
+
+* Guesses and notes: at 1900, the shape of the top, the stripes, and the frozen-looking waterfall, which is salt as well.
+
+### The Great Wall of Gorgan (rank 3039)
+
+* Guesses and notes: at 500 CE, the year, how high the wall and the fort are, the long houses, the kilns, and the horses; at 2018, which bits are dug out, how high they are, and the fields and the sheep.
+
+### Izadkhast Castle (rank 3040)
+
+* Guesses and notes: at 1650, the year, the shape of the rock, where each house is, the balconies, and how big the inn is; at 2018, how much of each house is left, the shape of the rock, and the trees.
+
+### Narin Castle, Meybod (rank 3041)
+
+* Guesses and notes: at 500 CE, the year, because nobody agrees about it, the rings and the towers, the patterns, and the houses; at 2018, how much of each wall is left, and the houses.
+
+### The Tarikhaneh Mosque, Damghan (rank 3042)
+
+* Guesses and notes: at 1028, how high the roof is, which patterns, the top of the tower, and the houses; at 2018, how high the tower is now, the roof, and the houses.
+
+### Masuleh (rank 3043)
+
+* Guesses and notes: at 1850, the year, where each house is, how many rows, the stairs, and the mosque's hat; at 2018, where each house is, how many rows, the stairs, and the mosque's hat.
+
+### Abyaneh (rank 3044)
+
+* Guesses and notes: at 1350, the year, where each house is, the blue roof, the fort, which is probably younger, and the trees; at 2018, where each house is, the blue roof, the fort, and the trees.
+
+### The Borujerdi House, Kashan (rank 3045)
+
+* Guesses and notes: at 1857, how high the wind towers are, how big the rooms are, and the houses; at 2018, how high the wind towers are, how big the rooms are, and the houses.
+
+### The Marble Palace, Ramsar (rank 3046)
+
+* Guesses and notes: at 1937, the paths, the pond, the trees, the lions, and which way it faces; at 2018, the paths, the pond, the trees, the lions, and which way it faces.
+
+### Taq-e Bostan (rank 3047)
+
+* Guesses and notes: at 620 CE, the year, how high the cliff is, the figures, which are simpler than the real ones, the deer, and the horses; at 2018, how high the cliff is, the figures, the boats, and the trees.
+
+### The Girl's Bridge, Pol-e Dokhtar (rank 3048)
+
+* Guesses and notes: at 270 CE, the year, how wide each arch is, how high the legs are, and the camels; at 2018, which arch it is, how high the stumps are, and the stones.
+
+### Kul-e Farah (rank 3049)
+
+* Guesses and notes: at 800 BCE, the year, where the stones are, how many people are on each one, the shape of the valley, and the fire; at 2018, where the stones are, how many people are on each one, and the shape of the valley.
+
+### Siraf (rank 3050)
+
+* Guesses and notes: at 900 CE, where each house is, how high they are, the mosque's tower, where the sea came to, and the boats; at 1100, the year, which walls are left, and where the sea came to; at 2018, which walls are left, the castle's towers, the new houses, and how many graves.
+
+### The Arg of Karim Khan, Shiraz (rank 3051)
+
+* Guesses and notes: at 1767, the rooms, the trees, the picture over the door, and the houses; at 2018, the rooms, the trees, and the picture over the door.
+
+### The Tomb of Ferdowsi, Tous (rank 3052)
+
+* Guesses and notes: at 1934, how high it all is, because people don't agree, the pond, and the trees; at 2018, how high it all is, the pond, and the trees.
+
+### The Mosque of Zuzan (rank 3053)
+
+* Guesses and notes: at 1219, exactly where it is, which way it faces, how high and wide the arches are, the sides, and the houses; at 2018, exactly where it is, how much is left and how high, and the sheep.
+
+### Vank Cathedral, Isfahan (rank 3054)
+
+* Guesses and notes: at 1664, how high it all is, the shape of the bell tower, which is probably younger, the graves, and the houses; at 2018, how high it all is, the shape of the bell tower, the graves, and the museum.
+
+### The Azadi Tower, Tehran (rank 3055)
+
+* Guesses and notes: at 1971, how wide and deep it is at each height, the ribs, the garden's pattern, and the ponds; at 2018, how wide and deep it is at each height, the ribs, the garden's pattern, and the ponds.
+
+### The University of Tehran (rank 3056)
+
+* Guesses and notes: at 1942, which building's where, how high they are, the trees, and the first gate; at 1966, how high the gate is and how it bends, which building's where, and the trees; at 2018, how high the gate is and how it bends, which building's where, and the trees.
+
+### Vali-e Asr Street, Tehran (rank 3057)
+
+* Guesses and notes: at 1930, how far apart the trees are, how high, how wide the road is, and the houses; at 2018, how far apart the trees are, how high, how wide the road is, the buses, and the buildings.
+
+### Laft, Qeshm (rank 3058)
+
+* Guesses and notes: at 1750, the year, where each well and each house is, how high the castle is, and the boats; at 2018, where each well and each house is, how much castle is left, and the boats.
+
+### The Port of Kong (rank 3059)
+
+* Guesses and notes: at 1700, the year, where each house is, the mosque, and how the ships are made; at 2018, where each house is, the mosque, and how the ships are made.
+
+### The Touran Desert (rank 3060)
+
+* Guesses and notes: at 1900, how many animals there are, which is far too many for one place, the shape of the sand, and the hills.
+
+### Chega Sofla (rank 3061)
+
+* Guesses and notes: at 4000 BCE, where each stone stood, the walls, the houses, where the tombs are, and the goats; at 2018, the roof, how many stones you can see, what's been dug, and the fields.
+
+### The Cypress of Abarkuh (rank 3062)
+
+* Guesses and notes: at 1300, the year, how big it was then, the camels, and the houses; at 2018, the shape of it, the fence, the garden, and the houses.
+
+### The Shrine of Sheikh Ahmad-e Jam (rank 3063)
+
+* Guesses and notes: at 1236, how high the room is, the tree, the rocks on the grave, and the houses; at 1443, exactly where each part stands, how high all but the arch are, the wall, and the gate; at 2018, exactly where each part stands, how high all but the arch are, which bits have fallen down, and the trees.
+
+### Fin Garden, Kashan (rank 3064)
+
+* Guesses and notes: at 1590, where each ditch goes, the fountains, how high it all is, the trees, and the houses; at 2018, where each ditch goes, the fountains, how high it all is, the trees, and the houses.
+
+### Karain Cave (rank 3065)
+
+* Guesses and notes: at 20000 BCE, the shape of the front, which way it looks, the fire, the people, and the deer; at 2018, the shape of the front, which way it looks, the path, the gate, and the little house.
+
+### Alahan Monastery (rank 3066)
+
+* Guesses and notes: at 490 CE, how high it all is, the roofs, how many posts the porch had, and where each cave is; at 2018, how high the walls are, how much is left of the porch, where each cave is, and the goats.
+
+### The Red Tower, Alanya (rank 3067)
+
+* Guesses and notes: at 1228, the year, the shape of the top, where the walls and the houses are, the shipyard's size, and the boats; at 2018, the shape of the top, where the walls and the houses are, the shipyard's size, and the boats.
+
+### Termessos (rank 3068)
+
+* Guesses and notes: at 150 CE, the year, which way it faces, how many rows, the stage, and where the other buildings are; at 2018, which way it faces, how many rows, what's left of the stage, where the other buildings and the stone boxes are, and the trees.
+
+### Harran (rank 3069)
+
+* Guesses and notes: at 850 CE, the roof, the arches, the pool, the top of the tower, and the houses; at 2018, where the beehive houses and the castle are, which is really further south, how many, how much is left of the mosque, and the animals.
+
+### Ishak Pasha Palace (rank 3070)
+
+* Guesses and notes: at 1784, how high it all is, where each room is, the roofs, the minaret, and the horses; at 2018, how high it all is, where each room is, how big the glass roof is, the minaret, and the sheep.
+
+### Simena, Kekova (rank 3071)
+
+* Guesses and notes: at 100 CE, the year, where each house and tomb is, the temple, the walls, and the boats; at 2018, where each house and tomb is, how deep the sunken walls are, the flag, and the boats.
+
+### Mevlana's Tomb, Konya (rank 3072)
+
+* Guesses and notes: at 1600, the year, where each part stands, how high all but the green dome are, the minaret, and the houses; at 2018, where each part stands, how high all but the green dome are, the minaret, the roses, and who's spinning in the yard.
+
+### Mardin (rank 3073)
+
+* Guesses and notes: at 1176, exactly where the mosque is, its size, how high the towers are, the castle, and every house; at 2018, exactly where the mosque is, its size, how high the tower is, the school's place, the castle, and every house.
+
+### Sultan Han, Aksaray (rank 3074)
+
+* Guesses and notes: at 1229, how high it all is but the gate, the lumps on the walls, the hall's roof, the houses, and how many camels; at 2018, how high it all is but the gate, the lumps on the walls, the hall's roof, the carpets, and the houses.
+
+### Sumela Monastery (rank 3075)
+
+* Guesses and notes: at 1860, the year, how high each building is, how high the cliff is, the paintings' colours, and the trees; at 2019, how high each building is, how high the cliff is, the paintings' colours, and the trees.
+
+### The Church of St Nicholas, Myra (rank 3076)
+
+* Guesses and notes: at 1050, how high it is, the domes, the stripes, the orange trees, and the houses; at 2018, how high it is, the new roof, the statue, the orange trees, and the houses.
+
+### St Paul's Church, Tarsus (rank 3077)
+
+* Guesses and notes: at 1862, how high it is, the porch, the wall, the trees, and the houses; at 2018, how high it is, the porch, the wall, the trees, and the houses.
+
+### The Cave Church of St Peter, Antioch (rank 3078)
+
+* Guesses and notes: at 1100, the shape of the front, the terrace, the big stone head, and the other caves; at 2018, the star windows, the terrace, the big stone head, the steps, and the other caves.
+
+### The Rock Tombs of Myra (rank 3079)
+
+* Guesses and notes: at 150 CE, how high it all is, the stage, where each tomb is, which colour's which, and the houses; at 2018, how high it all is, what's left of the stage, where each tomb is, and the greenhouses.
+
+### Sagalassos (rank 3080)
+
+* Guesses and notes: at 180 CE, how many posts and statues it has and what colour, the square, the hero's tower, and the houses; at 2018, how many posts and statues it has and what colour, the square, the hero's tower, and how much is left of the rest.
+
+### Perge (rank 3081)
+
+* Guesses and notes: at 200 CE, how high it all is, how long the street is, which is really longer, how near the running place is, how many posts, the walls, and the houses; at 2018, how high it all is, how long the street is, which is really longer, how near the running place is, which posts are standing, and what's left of the walls.
+
+### The Temple of Zeus, Aizanoi (rank 3082)
+
+* Guesses and notes: at 95 CE, which way it faces, how high it is, the roof, the yard round it, and the houses; at 2018, which way it faces, how high it is, which posts are standing, the stone face, and the sheep.
+
+### Zeugma (rank 3083)
+
+* Guesses and notes: at 200 CE, where each house is, how wide the river was, the temple on the hill, the bridge's planks, and what's in the pictures; at 2018, how wide the lake is, how big the roof is, what's in the pictures, and where each wall is.
+
+### The Tombstones of Ahlat (rank 3084)
+
+* Guesses and notes: at 1481, where each stone is, how high each one is, how high the tombs are and where they stand, and the sheep; at 2018, where each stone is, how high each one is, which have fallen, and how high the tombs are and where they stand.
+
+### The Haji Bektash Complex (rank 3085)
+
+* Guesses and notes: at 1550, how high it all is, how big each yard is, the gates, the cooking rooms, and the houses; at 2018, how high it all is, how big each yard is, the gates, the mosque's place, and who's dancing.
+
+### The Cakiraga Mansion, Birgi (rank 3086)
+
+* Guesses and notes: at 1761, how high it is, the shape of it, the outside paintings, the garden, and the houses; at 2018, how high it is, the shape of it, the outside paintings, the garden, and the houses.
+
+### The Alaeddin Mosque, Nigde (rank 3087)
+
+* Guesses and notes: at 1223, how high it is, the castle's shape, its walls, and the houses; at 2018, how high it is, the clock tower's shape, what's left of the walls, and the houses.
+
+### Mamure Castle (rank 3088)
+
+* Guesses and notes: at 1310, how high the walls are, which towers are which, the buildings in the yards, and the turtles; at 2018, how high the walls are, which towers are which, what's left in the yards, and the turtles.
+
+### Becin Castle (rank 3089)
+
+* Guesses and notes: at 1375, how high the rock is, the walls, the flag, the shape of the school, and where everything else stood; at 2018, how high the rock is, the walls, the flag, the shape of the school, and what's left of the rest.
+
+### Odunpazari (rank 3090)
+
+* Guesses and notes: at 1525, how high it all is, where each row of rooms is, the trees, and the houses; at 2018, how high it all is, where each row of rooms is, the trees, and which house is which colour.
+
+### The Twin Minaret Madrasa, Erzurum (rank 3091)
+
+* Guesses and notes: at 1271, how high it all is, the minarets' tops, which may never have been done, the eagle's tree, and the houses; at 2018, how high it all is, the eagle's tree, the trees, and the houses.
+
+### Hecatomnus's Tomb, Milas (rank 3092)
+
+* Guesses and notes: at 377 BCE, the year, how far they'd got, the sticks for lifting, and the houses; at 2018, how high the pillar is, the stork, the white roof, and the houses.
+
+### Laodicea (rank 3093)
+
+* Guesses and notes: at 330 CE, how high it all is, how near each thing is to the next, which is really further, how many posts, and the houses; at 2018, how high it all is, how near each thing is to the next, which is really further, which posts are standing, and the church's roof.
+
+### Anazarbus (rank 3094)
+
+* Guesses and notes: at 230 CE, how near the rock is, how much of the road there is, which is really far longer, how many posts, and the houses; at 2018, how near the rock is, how much of the road there is, which is really far longer, which posts are standing, and the castle's shape.
+
+### Kultepe (rank 3095)
+
+* Guesses and notes: at 1850 BCE, the palace's rooms, how high the houses are, where each one is, and the donkeys; at 2018, what's left of the palace, which houses are dug, and the roof.
+
+### Yesemek (rank 3096)
+
+* Guesses and notes: at 850 BCE, where each lion is, how big each one is, the tents, and the logs; at 2018, where each lion is, how big each one is, and the trees.
+
+### The Rock Tombs of Kaunos (rank 3097)
+
+* Guesses and notes: at 340 BCE, how high the cliff is, how big each tomb is, where the small ones are, and the river's shape; at 2018, how high the cliff is, how big each tomb is, where the small ones are, and the boats.
+
+### Lake Tuz (rank 3098)
+
+* Guesses and notes: at 1800, the year, the camels, the tents, the heaps, the cracks, and where it's pink, which changes; at 2018, how many flamingos there are and how near, the heaps, the works, the cracks, and where it's pink, which changes.
+
+### Korykos Sea Castle (rank 3099)
+
+* Guesses and notes: at 1251, how high it all is, which tower's which shape, the rooms in the yard, and the flag; at 2018, how high it all is, which tower's which shape, what's left of the walls, and the flag.
+
+### Akdamar Church (rank 3100)
+
+* Guesses and notes: at 921 CE, what the palace was like, the island's shape and how high it is, the other buildings, and the almond trees; at 2018, how high the bell tower is, the island's shape and how high it is, what's left round the church, and the almond trees.
+
+### Canakkale Martyrs' Memorial (rank 3101)
+
+* Guesses and notes: at 1960, the shape of the shore, the steps, the flags, how many stones there are, and the trees.
+
+### Eflatun Pinar (rank 3102)
+
+* Guesses and notes: at 1230 BCE, the year, which stone's where, the suns with wings, the presents, and the trees; at 2018, which stone's where, the suns with wings, the lilies, and the trees.
+
+### The Titus Tunnel (rank 3103)
+
+* Guesses and notes: at 79 CE, how far they'd got, how steep the hill is, the bends, where the dam and the bridge are, and the carts; at 2018, how steep the hill is, the bends, where the dam and the bridge are, and how near the tombs are, which is really further.
+
+### The Green Mosque, Iznik (rank 3104)
+
+* Guesses and notes: at 1391, how high it all is, the pattern on the minaret, the gates, and the houses; at 2018, how high it all is, the pattern on the minaret, what's left of the walls, the tortoise, and the houses.
+
+### Mor Yakup Church, Nusaybin (rank 3105)
+
+* Guesses and notes: at 360 CE, how high it was, its roof, the row of posts, and the houses; at 2018, how high it all is, how deep the digging is, the ladder, and the houses.
+
+### Ahi Evran's Lodge, Kirsehir (rank 3106)
+
+* Guesses and notes: at 1482, how high it all is, which room's under which roof, the shops, and the apron; at 2018, how high it all is, which room's under which roof, the trees, and the houses.
+
+### Eshab-i Kehf (rank 3107)
+
+* Guesses and notes: at 1500, how steep the hill is, how high it all is, which way each thing faces, and the steps; at 2018, how steep the hill is, how high it all is, which way each thing faces, and the steps.
+
+### Fakirullah's Tomb, Tillo (rank 3108)
+
+* Guesses and notes: at 1742, how high the tomb is, the roofs, the graves, the beam, which you wouldn't really see, and the houses; at 2018, how high the tomb is, the roofs, the graves, the beam, which you wouldn't really see, and the houses.
+
+### Mudurnu (rank 3109)
+
+* Guesses and notes: at 1382, how high the hills are, where the river bends, the shops, which are drawn very tidy, and the houses; at 2018, how high the hills are, where the river bends, the clock's shape, the shops, which are drawn very tidy, and the houses.
+
+### Stratonikeia (rank 3110)
+
+* Guesses and notes: at 200 CE, how near everything is to the gate, which side of the road the gym's on, how many posts, and the houses; at 2018, how near everything is to the gate, which side of the road the gym's on, which posts are standing, the houses, and the chicken.
+
+### The Royal Tombs of Amasya (rank 3111)
+
+* Guesses and notes: at 185 BCE, the year, how steep the hill is, the posts, the houses, and which tomb's which; at 2018, how steep the hill is, how high the castle is, the houses, and the boats.
+
+### The Midas Monument (rank 3112)
+
+* Guesses and notes: at 650 BCE, the year, how wide it is, how the pattern goes, the fires, and the houses; at 2018, how wide it is, how the pattern goes, the rocks, and the houses.
+
+### Van Fortress (rank 3113)
+
+* Guesses and notes: at 750 BCE, the year, how high the walls are, the king's house, which tomb's where, and the houses; at 2018, how much of each wall is left, which tomb's where, and where the low walls in the grass are.
+
+### Bodrum Castle (rank 3114)
+
+* Guesses and notes: at 1513, how high it all is, which tower's which shape, the rooms in the yard, and the boats; at 2018, how high it all is, which tower's which shape, how many jars, the flag, and the boats.
+
+### Uzunkopru (rank 3115)
+
+* Guesses and notes: at 1443, how high it is, which bit's drawn, because it's really more than twice this long, and which arch is which size; at 2018, how high it is, which bit's drawn, because it's really more than twice this long, which arch is which size, and the houses.
+
+### Malabadi Bridge (rank 3116)
+
+* Guesses and notes: at 1147, where the bends are, the rooms, how the small arches go, and the tents; at 2018, where the bends are, the carvings, how the small arches go, and the trees.
+
+### Aspendos (rank 3117)
+
+* Guesses and notes: at 170 CE, the story, which everybody tells, the front of the stage, how near the aqueduct is, which is really further, and the tree; at 2018, the front of the stage, how near the aqueduct is, which is really further, and the tree.
+
+### Kibyra (rank 3118)
+
+* Guesses and notes: at 200 CE, the year, how near the little theatre is, which is really further, its roof, and the trees; at 2018, how near the little theatre is, which is really further, which seats are left, if there's a crack, and the trees.
+
+### Yildiz Palace (rank 3119)
+
+* Guesses and notes: at 1898, how high it all is, the pond's shape, the island, the guards, and which tree's where; at 2018, how high it all is, the pond's shape, the island, the ducks, and if the fly's in any.
+
+### Bayezid's Hospital, Edirne (rank 3120)
+
+* Guesses and notes: at 1488, how high it all is, where the small domes are, the band, the trees, and the legs; at 2018, how high it all is, where the small domes are, the trees, and the pigeon.
+
+### Nuruosmaniye Mosque (rank 3121)
+
+* Guesses and notes: at 1755, how high the minarets are, the steps, the library's shape, and the houses; at 2018, how high the minarets are, the steps, how many shops, and the houses.
+
+### The Kizilirmak Delta (rank 3122)
+
+* Guesses and notes: at 1500, the year, the lake's shape, the dunes, the huts, and how many of everything; at 2018, the lake's shape, the dunes, the tower, and how many of everything.
+
+### The Yivli Minaret, Antalya (rank 3123)
+
+* Guesses and notes: at 1373, how the tiles went, the doors, the orange trees, and the houses; at 2018, which tiles are left, whose water it is, where the window is, the orange trees, and the houses.
+
+### Haci Bayram and the Temple of Augustus (rank 3124)
+
+* Guesses and notes: at 14 CE, how high it is, the roof, the altar, the houses, and if there's another list; at 2018, how high it all is, how much of the walls is left, the tomb's shape, and the trees.
+
+### The Ivriz Relief (rank 3125)
+
+* Guesses and notes: at 730 BCE, the year, which way it faces, how high the rock is, the colours, and the jars; at 2018, which way it faces, how high the rock is, the channel, the bridge, and the picnic tables.
+
+### Assos (rank 3126)
+
+* Guesses and notes: at 340 BCE, the year, how near the harbour is, which is really further, which way the wall goes, the houses, and if he looked at a fly; at 2018, how many columns are up, how near the harbour is, which is really further, which bits of wall are left, and the houses.
+
+### Ayvalik (rank 3127)
+
+* Guesses and notes: at 1890, which works is where, how high the chimneys are, the barrels, and the houses; at 2018, which works is where, which chimneys lost their tops, the minaret, and the houses.
+
+### Harput (rank 3128)
+
+* Guesses and notes: at 1157, how high it all is, which tower's where, how near the mosque is, which is really further, and the houses; at 2018, how high it all is, which bits of wall are left, which way it leans, how near the mosque is, which is really further, and the houses.
+
+### Niksar Castle (rank 3129)
+
+* Guesses and notes: at 1158, where on the hill it is, how big the hole was, the walls, the towers, and the trees; at 2018, where on the hill the school is, where the coins were, which bits of wall are left, and the houses.
+
+### Pisirici Kastel, Gaziantep (rank 3130)
+
+* Guesses and notes: at 1283, the steps, which pool's where, the roof, which I've taken off, and the houses; at 2018, the steps, which pool's where, the roof, which I've taken off, the railings, and the houses.
+
+### Basilica Therma (rank 3131)
+
+* Guesses and notes: at 180 CE, how high it is, which way it faces, the roof, and the houses; at 2018, how high it is, which way it faces, which arches are whole, and the houses.
+
+### Justinian's Bridge (rank 3132)
+
+* Guesses and notes: at 562 CE, the gate, what the round room's for, how wide the river was, and the boats; at 2018, where the stream bends, what's left of the sides, the sheep, and the trees.
+
+### Priene (rank 3133)
+
+* Guesses and notes: at 323 BCE, how high the temple is, how many houses, the stairs, which I haven't drawn, and how steep it is; at 2018, which columns are up, which walls are left, how steep it is, and the pine trees.
+
+### Ballica Cave (rank 3134)
+
+* Guesses and notes: at 1500, the year, the shape of the cave, how the front comes off, and which drip's where; at 2018, the shape of the cave, how the front comes off, the path, the lights, and which drip's where.
+
+### The Columbaria of Koramaz (rank 3135)
+
+* Guesses and notes: at 100 CE, the year, where in the valley it is, how big the room is, how the front comes off, and the trees; at 2018, where in the valley it is, how big the room is, how the front comes off, the chimney, and which pigeon's which.
+
+### Zerzevan Castle (rank 3136)
+
+* Guesses and notes: at 530 CE, the houses, which tower's where, the steps down, the lid, which I've taken off, and how steep it is; at 2018, which bits of wall are left, where the club is, the lid, which I've taken off, and how steep it is.
+
+### Karatepe-Aslantas (rank 3137)
+
+* Guesses and notes: at 700 BCE, the year, which way it faces, which picture's where, how high the walls are, and the trees; at 2018, which way it faces, which picture's where, how big the roof is, and the trees.
+
+### Beypazari (rank 3138)
+
+* Guesses and notes: at 1890, the year, which house is which, the street, the carrots, and how steep it is; at 2018, which house is which, the street, the carrots, how steep it is, and what it tastes of.
+
+### The Izmir Clock Tower (rank 3139)
+
+* Guesses and notes: at 1901, the paving, the trees, the pigeons, and what time it is; at 2018, the paving, the palm trees, the pigeons, and what time it is.
+
+### Mor Gabriel Monastery (rank 3140)
+
+* Guesses and notes: at 512 CE, how high it is, where the walls go, the other rooms, the bell board, and how many bits; at 2018, how high it is, where the walls go, the other rooms, the bell tower, and the olive trees.
+
+### Kemaliye (rank 3141)
+
+* Guesses and notes: at 1890, the year, which house is which, how steep it is, the logs, and where the water goes; at 2018, which house is which, how steep it is, which ones have tin on, and where the water goes.
+
+### The Second Parliament, Ankara (rank 3142)
+
+* Guesses and notes: at 1924, which way it faces, how high it is, the flags, and the gardens; at 2018, which way it faces, how high it is, the flags, the gardens, and if you're allowed to sit.
+
+### The METU Campus, Ankara (rank 3143)
+
+* Guesses and notes: at 1963, which bit's which, how high it is, the pool, where the trees are, and what I said; at 2018, which bit's which, how high it is, the pool, and where the trees are.
+
+### Guvercinada Castle (rank 3144)
+
+* Guesses and notes: at 1826, the island's shape, which tower's where, how high the middle one is, the trees, and the boats; at 2018, the island's shape, which tower's where, how high the middle one is, the palm trees, and the boats.
+
+### The Tombs of Umm an-Nar (rank 3145)
+
+* Guesses and notes: at 2400 BCE, the year, which tomb's where, how many I've put, which animal's on which, the boats, and whose gran it is; at 2018, which tomb's where, how much of each is left, and the fence.
+
+### The Tombs of Shimal (rank 3146)
+
+* Guesses and notes: at 1900 BCE, the year, which tomb's where, which way they point, how steep the mountain is, the goats, and about the spot; at 2018, which tomb's where, which way they point, how much is left, and how steep the mountain is.
+
+### The Sun Temple of Ed-Dur (rank 3147)
+
+* Guesses and notes: at 50 CE, how high it was, which pattern's where, the porch, the altars, where the fort is, and the tree; at 2018, which pattern's where, the altars, where the fort is, how high the dunes are, and the tree.
+
+### Wadi Al Helo (rank 3148)
+
+* Guesses and notes: at 2500 BCE, the year, what the ovens looked like, how many there were, where the pit is, the pictures, and the trees; at 2018, what's left of the ovens, where the tower and the pit are, the pictures, and the trees.
+
+### Sir Bu Nair Island (rank 3149)
+
+* Guesses and notes: at 1900, which bit of beach it is, how many turtles and birds there are, that they're here in the daytime so you can see them, and which colour's where.
+
+### The Abu Dhabi Sabkha (rank 3150)
+
+* Guesses and notes: at 1970, how big the slabs are, how thick each layer is, the hole, the tent, and the pink birds.
+
+### Al Fahidi, Khor Dubai (rank 3151)
+
+* Guesses and notes: at 1905, the year, which house is which, how high the towers are, the sacks, and the donkeys; at 2018, which house is which, how high the towers are, the tables, and the trees.
+
+### Jazirat al-Hamra (rank 3152)
+
+* Guesses and notes: at 1930, the year, which house is where, how big the fort and the mosque are, the boats, and the palm trees; at 2018, which house is where, how much of each is left, how big the fort and the mosque are, and the goats.
+
+### Sharjah Fort (rank 3153)
+
+* Guesses and notes: at 1823, which tower's where, how high it all is, which way the door faces, and the huts; at 1970, how much was left lying about, how high the tower is, and where he put the doors; at 2018, which tower's where, how high it all is, and which way the door faces.
+
+### Dibba Al-Hisn Fort (rank 3154)
+
+* Guesses and notes: at 1630, the year, how high it all is, where the walls go, where the glass and the dates were done, and the huts, and nobody's quite sure the Portuguese built it; at 2018, how high the tower is, how much is left, and where the glass and the dates were done.
+
+### Al Bidya Mosque (rank 3155)
+
+* Guesses and notes: at 1500, the year, which hat's the biggest, the door, where the towers are, and the huts; at 2018, which hat's the biggest, the door, and where the towers are.
+
+### The Friday Mosque of Julfar (rank 3156)
+
+* Guesses and notes: at 1780, the year, just where in the old town it is, how high it is, the front wall, the huts, the boats, and the camels; at 2018, just where in the old town it is, how high it is, the front wall, and the palm trees.
+
+### The Khatm al-Melaha Rock Carvings (rank 3157)
+
+* Guesses and notes: at 2500 BCE, the year, which rock's where, how big they are, which picture's on which, the wild donkeys, and the trees; at 2018, which rock's where, how big they are, which picture's on which, and where the fence goes.
+
+### Mleiha (rank 3158)
+
+* Guesses and notes: at 100 BCE, the year, which tower's where, how many there are, what the rooms are for, the horses and the camels, and the tree; at 2018, how much of each bit is left, which towers are up, and the tree.
+
+### The Tombs of Jabal Al Yamh (rank 3159)
+
+* Guesses and notes: at 2700 BCE, the year, which tomb's where, how many I've put, how steep it is, where the houses are, and the goats; at 2018, which tomb's where, which ones were put back, and how steep it is.
+
+### The Hamad Town Burial Mounds (rank 3160)
+
+* Guesses and notes: at 1800 BCE, the year, which mound's where, how many I've put, which one's open, the donkeys, and the palm trees; at 2018, which mound's where, how many I've put, and which one's open.
+
+### The Barbar Temple (rank 3161)
+
+* Guesses and notes: at 2000 BCE, how high it was, the roof, the poles, which hole's in which stone, the cows, and the palm trees; at 2018, how much of each bit is left, how high it is, whether there's water in it today, and the palm trees.
+
+### Saar (rank 3162)
+
+* Guesses and notes: at 1900 BCE, which house is where, how many I've put, the roofs, how high it all is, how many graves there are, and the palm trees; at 2018, which house is where, how much of each is left, and how many graves there are.
+
+### The Hawar Islands (rank 3163)
+
+* Guesses and notes: at 1900, how many birds I've put, which bit of the island it is, how high the cliff is, and where the dugongs are.
+
+### Bab Al Bahrain (rank 3164)
+
+* Guesses and notes: at 1949, how high it is, which window's where, the shops, the donkeys, and the boats; at 1991, how high it is, which window's where, the blue bits, the fountain, and the palm trees.
+
+### Awali (rank 3165)
+
+* Guesses and notes: at 1937, which house is where, which one's the club and which one's the church, the roofs, the tennis, the water tower, and who's in the pool; at 2018, which house is where, which one's the club and which one's the church, the roofs, the tennis, the water tower, and who's in the pool.
+
+### Anthedon (rank 3166)
+
+* Guesses and notes: at 150 CE, how high it all was, which house is where, how long the harbour wall is, the ships, and exactly where it is, because there's a town on top; at 2018, how much of each bit is left, and exactly where it is, and nobody's been able to go and check properly for a while.
+
+### Herod's Winter Palace at Jericho (rank 3167)
+
+* Guesses and notes: at 10 BCE, how high it all was, the roofs, which plant's where, where the bath and the big pool are, and the palm trees; at 2018, how much of each bit is left, and how much water there is in the river.
+
+### Saint John the Baptist's Monastery (rank 3168)
+
+* Guesses and notes: at 1900, how high it all is, which window's where, the towers, and the donkeys; at 2018, how high it all is, which window's where, and the towers.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

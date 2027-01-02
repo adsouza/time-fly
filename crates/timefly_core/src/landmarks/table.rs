@@ -221,6 +221,18 @@ use std::sync::LazyLock;
 /// A house that's mostly rock, a bridge between two mountains and the home of coffee: 2991–3002.
 /// A mountain cut into stairs, a cave with a lake in it and windmills lying on their side: 3003–3014.
 /// A gold dome, a blue mosque and a lake that went away: 3015–3026.
+/// Kings in a cliff, a house for Hercules and a mountain made of salt: 3027–3038.
+/// A red snake, a village with streets on its roofs and half a bridge: 3039–3050.
+/// A tree that's four thousand, a tower in slices and three hundred and sixty-six wells: 3051–3062.
+/// A hotel for camels, a town that went for a swim and houses like beehives: 3063–3074.
+/// A monastery on a cliff, Father Christmas's house and a fountain up a mountain: 3075–3086.
+/// Three hundred lions who aren't finished, a pink lake and a stork on a pillar: 3087–3098.
+/// A princess with a snake, a tomb with its own sunbeam and seven men having a nap: 3099–3110.
+/// Kings in holes, a very long bridge and a hospital with a band: 3111–3122.
+/// A castle made with milk, a leaning minaret and a ceiling full of onions: 3123–3134.
+/// A castle with a club downstairs, a house with a hat on and a forest made of sticks: 3135–3144.
+/// Towers that catch the wind, and a lot of old stones in the sand: 3145–3156.
+/// A door without a wall, a well with a god in, and a lot of people under lumps: 3157–3168.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

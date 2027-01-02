@@ -1,0 +1,9 @@
+[{"id": "karim-khan-arg", "center": [29.6177, 52.5447], "half_width_m": 5000, "sheds": true, "models": ["karim-khan-arg"]},
+ {"id": "ferdowsi-tomb", "center": [36.4862, 59.5176], "half_width_m": 5000, "sheds": true, "models": ["ferdowsi-tomb"]},
+ {"id": "zuzan-mosque", "center": [34.3554, 59.8769], "half_width_m": 5000, "sheds": true, "models": ["zuzan-mosque"]},
+ {"id": "azadi-tower", "center": [35.7006, 51.3665], "half_width_m": 5000, "sheds": true, "models": ["azadi-tower", "tehran-university"]},
+ {"id": "laft", "center": [26.8938, 55.7619], "half_width_m": 5000, "sheds": true, "models": ["laft"]},
+ {"id": "kong-port", "center": [26.5919, 54.941], "half_width_m": 5000, "sheds": true, "models": ["kong-port"]},
+ {"id": "touran", "center": [35.523, 56.729], "half_width_m": 5000, "sheds": true, "models": ["touran"]},
+ {"id": "chega-sofla", "center": [30.324, 50.143], "half_width_m": 5000, "sheds": true, "models": ["chega-sofla"]},
+ {"id": "abarkuh-cypress", "center": [31.1222, 53.2796], "half_width_m": 5000, "sheds": true, "models": ["abarkuh-cypress"]}]

@@ -1,0 +1,10 @@
+[{"id": "nigde-alaeddin-mosque", "center": [37.9666, 34.6788], "half_width_m": 5000, "sheds": true, "models": ["nigde-alaeddin-mosque"]},
+ {"id": "mamure-castle", "center": [36.0809, 32.8948], "half_width_m": 5000, "sheds": true, "models": ["mamure-castle"]},
+ {"id": "becin-castle", "center": [37.2946, 27.786], "half_width_m": 5000, "sheds": true, "models": ["becin-castle", "hecatomnus-tomb"]},
+ {"id": "odunpazari", "center": [39.763, 30.5258], "half_width_m": 5000, "sheds": true, "models": ["odunpazari"]},
+ {"id": "erzurum-twin-minaret-madrasa", "center": [39.9056, 41.2784], "half_width_m": 5000, "sheds": true, "models": ["erzurum-twin-minaret-madrasa"]},
+ {"id": "laodicea", "center": [37.8355, 29.1085], "half_width_m": 5000, "sheds": true, "models": ["laodicea"]},
+ {"id": "kultepe", "center": [38.8512, 35.6361], "half_width_m": 5000, "sheds": true, "models": ["kultepe"]},
+ {"id": "yesemek", "center": [36.9039, 36.7473], "half_width_m": 5000, "sheds": true, "models": ["yesemek"]},
+ {"id": "kaunos-tombs", "center": [36.8331, 28.6332], "half_width_m": 5000, "sheds": true, "models": ["kaunos-tombs"]},
+ {"id": "lake-tuz", "center": [38.94, 33.42], "half_width_m": 5000, "sheds": true, "models": ["lake-tuz"]}]

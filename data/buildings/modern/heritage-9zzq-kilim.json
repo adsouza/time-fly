@@ -1,0 +1,9 @@
+[{"id": "amasya-royal-tombs", "center": [40.6531, 35.8295], "half_width_m": 5000, "sheds": true, "models": ["amasya-royal-tombs"]},
+ {"id": "midas-monument", "center": [39.2001, 30.7135], "half_width_m": 5000, "sheds": true, "models": ["midas-monument"]},
+ {"id": "van-fortress", "center": [38.5023, 43.3391], "half_width_m": 5000, "sheds": true, "models": ["van-fortress"]},
+ {"id": "uzunkopru-bridge", "center": [41.2753, 26.6769], "half_width_m": 5000, "sheds": true, "models": ["uzunkopru-bridge"]},
+ {"id": "malabadi-bridge", "center": [38.1535, 41.2038], "half_width_m": 5000, "sheds": true, "models": ["malabadi-bridge"]},
+ {"id": "aspendos", "center": [36.9389, 31.1722], "half_width_m": 5000, "sheds": true, "models": ["aspendos"]},
+ {"id": "kibyra", "center": [37.1582, 29.4961], "half_width_m": 5000, "sheds": true, "models": ["kibyra"]},
+ {"id": "yildiz-palace", "center": [41.0521, 29.013], "half_width_m": 5000, "sheds": true, "models": ["yildiz-palace"], "bare": true},
+ {"id": "kizilirmak-delta", "center": [41.6767, 36.0645], "half_width_m": 5000, "sheds": true, "models": ["kizilirmak-delta"]}]

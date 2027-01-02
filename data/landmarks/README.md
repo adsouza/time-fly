@@ -2091,6 +2091,80 @@ Jiroft; The Top of Mount Damavand; Lake Hamoun; and The Harra Forest, Qeshm. All
 are in
 [`world/simurgh/`](../../crates/timefly_landmarks_west_asia/src/world/simurgh/mod.rs).
 
+**Kings in a cliff, a house for Hercules and a mountain made of salt (ranks 3027 to 3038)** is the one hundred and
+forty-second group: Ganjali Khan Square, Kerman; Agha Bozorg Mosque, Kashan; The Tomb of Omar Khayyam, Nishapur; Tepe
+Sialk, Kashan; Naqsh-e Rostam; The Karaftu Caves; Istakhr; Kuh-e Khwaja; The Mountains of Khabr; The Valley of Stars,
+Qeshm; The Lake on Top of Sabalan; and The Jashak Salt Dome. All twelve are in one module. The models are in
+[`world/zagros/`](../../crates/timefly_landmarks_west_asia/src/world/zagros/mod.rs).
+
+**A red snake, a village with streets on its roofs and half a bridge (ranks 3039 to 3050)** is the one hundred and
+forty-third group: The Great Wall of Gorgan; Izadkhast Castle; Narin Castle, Meybod; The Tarikhaneh Mosque, Damghan;
+Masuleh; Abyaneh; The Borujerdi House, Kashan; The Marble Palace, Ramsar; Taq-e Bostan; The Girl's Bridge, Pol-e
+Dokhtar; Kul-e Farah; and Siraf. All twelve are in one module. The models are in
+[`world/alborz/`](../../crates/timefly_landmarks_west_asia/src/world/alborz/mod.rs).
+
+**A tree that's four thousand, a tower in slices and three hundred and sixty-six wells (ranks 3051 to 3062)** is the
+one hundred and forty-fourth group: The Arg of Karim Khan, Shiraz; The Tomb of Ferdowsi, Tous; The Mosque of Zuzan;
+Vank Cathedral, Isfahan; The Azadi Tower, Tehran; The University of Tehran; Vali-e Asr Street, Tehran; Laft, Qeshm;
+The Port of Kong; The Touran Desert; Chega Sofla; and The Cypress of Abarkuh. All twelve are in one module. The models
+are in
+[`world/kavir/`](../../crates/timefly_landmarks_west_asia/src/world/kavir/mod.rs).
+
+**A hotel for camels, a town that went for a swim and houses like beehives (ranks 3063 to 3074)** is the one hundred
+and forty-fifth group: The Shrine of Sheikh Ahmad-e Jam; Fin Garden, Kashan; Karain Cave; Alahan Monastery; The Red
+Tower, Alanya; Termessos; Harran; Ishak Pasha Palace; Simena, Kekova; Mevlana's Tomb, Konya; Mardin; and Sultan Han,
+Aksaray. All twelve are in one module. The models are in
+[`world/taurus/`](../../crates/timefly_landmarks_west_asia/src/world/taurus/mod.rs).
+
+**A monastery on a cliff, Father Christmas's house and a fountain up a mountain (ranks 3075 to 3086)** is the one
+hundred and forty-sixth group: Sumela Monastery; The Church of St Nicholas, Myra; St Paul's Church, Tarsus; The Cave
+Church of St Peter, Antioch; The Rock Tombs of Myra; Sagalassos; Perge; The Temple of Zeus, Aizanoi; Zeugma; The
+Tombstones of Ahlat; The Haji Bektash Complex; and The Cakiraga Mansion, Birgi. All twelve are in one module. The
+models are in
+[`world/anadolu/`](../../crates/timefly_landmarks_west_asia/src/world/anadolu/mod.rs).
+
+**Three hundred lions who aren't finished, a pink lake and a stork on a pillar (ranks 3087 to 3098)** is the one
+hundred and forty-seventh group: The Alaeddin Mosque, Nigde; Mamure Castle; Becin Castle; Odunpazari; The Twin Minaret
+Madrasa, Erzurum; Hecatomnus's Tomb, Milas; Laodicea; Anazarbus; Kultepe; Yesemek; The Rock Tombs of Kaunos; and Lake
+Tuz. All twelve are in one module. The models are in
+[`world/beylik/`](../../crates/timefly_landmarks_west_asia/src/world/beylik/mod.rs).
+
+**A princess with a snake, a tomb with its own sunbeam and seven men having a nap (ranks 3099 to 3110)** is the one
+hundred and forty-eighth group: Korykos Sea Castle; Akdamar Church; Canakkale Martyrs' Memorial; Eflatun Pinar; The
+Titus Tunnel; The Green Mosque, Iznik; Mor Yakup Church, Nusaybin; Ahi Evran's Lodge, Kirsehir; Eshab-i Kehf;
+Fakirullah's Tomb, Tillo; Mudurnu; and Stratonikeia. All twelve are in one module. The models are in
+[`world/esnaf/`](../../crates/timefly_landmarks_west_asia/src/world/esnaf/mod.rs).
+
+**Kings in holes, a very long bridge and a hospital with a band (ranks 3111 to 3122)** is the one hundred and forty-
+ninth group: The Royal Tombs of Amasya; The Midas Monument; Van Fortress; Bodrum Castle; Uzunkopru; Malabadi Bridge;
+Aspendos; Kibyra; Yildiz Palace; Bayezid's Hospital, Edirne; Nuruosmaniye Mosque; and The Kizilirmak Delta. All twelve
+are in one module. The models are in
+[`world/kilim/`](../../crates/timefly_landmarks_west_asia/src/world/kilim/mod.rs).
+
+**A castle made with milk, a leaning minaret and a ceiling full of onions (ranks 3123 to 3134)** is the one hundred
+and fiftieth group: The Yivli Minaret, Antalya; Haci Bayram and the Temple of Augustus; The Ivriz Relief; Assos;
+Ayvalik; Harput; Niksar Castle; Pisirici Kastel, Gaziantep; Basilica Therma; Justinian's Bridge; Priene; and Ballica
+Cave. All twelve are in one module. The models are in
+[`world/zeytin/`](../../crates/timefly_landmarks_west_asia/src/world/zeytin/mod.rs).
+
+**A castle with a club downstairs, a house with a hat on and a forest made of sticks (ranks 3135 to 3144)** is the one
+hundred and fifty-first group: The Columbaria of Koramaz; Zerzevan Castle; Karatepe-Aslantas; Beypazari; The Izmir
+Clock Tower; Mor Gabriel Monastery; Kemaliye; The Second Parliament, Ankara; The METU Campus, Ankara; and Guvercinada
+Castle. All ten are in one module. The models are in
+[`world/tandir/`](../../crates/timefly_landmarks_west_asia/src/world/tandir/mod.rs).
+
+**Towers that catch the wind, and a lot of old stones in the sand (ranks 3145 to 3156)** is the one hundred and fifty-
+second group: The Tombs of Umm an-Nar; The Tombs of Shimal; The Sun Temple of Ed-Dur; Wadi Al Helo; Sir Bu Nair
+Island; The Abu Dhabi Sabkha; Al Fahidi, Khor Dubai; Jazirat al-Hamra; Sharjah Fort; Dibba Al-Hisn Fort; Al Bidya
+Mosque; and The Friday Mosque of Julfar. All twelve are in one module. The models are in
+[`world/barjeel/`](../../crates/timefly_landmarks_west_asia/src/world/barjeel/mod.rs).
+
+**A door without a wall, a well with a god in, and a lot of people under lumps (ranks 3157 to 3168)** is the one
+hundred and fifty-third group: The Khatm al-Melaha Rock Carvings; Mleiha; The Tombs of Jabal Al Yamh; The Hamad Town
+Burial Mounds; The Barbar Temple; Saar; The Hawar Islands; Bab Al Bahrain; Awali; Anthedon; Herod's Winter Palace at
+Jericho; and Saint John the Baptist's Monastery. All twelve are in one module. The models are in
+[`world/dilmun/`](../../crates/timefly_landmarks_west_asia/src/world/dilmun/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

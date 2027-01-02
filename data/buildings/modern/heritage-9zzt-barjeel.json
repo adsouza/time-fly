@@ -1,0 +1,10 @@
+[{"id": "umm-an-nar-tombs", "center": [24.4397, 54.5142], "half_width_m": 5000, "sheds": true, "models": ["umm-an-nar-tombs"]},
+ {"id": "shimal-tombs", "center": [25.8276, 56.031], "half_width_m": 5000, "sheds": true, "models": ["shimal-tombs"]},
+ {"id": "ed-dur", "center": [25.5222, 55.6261], "half_width_m": 5000, "sheds": true, "models": ["ed-dur"]},
+ {"id": "wadi-al-helo", "center": [24.9915, 56.2186], "half_width_m": 5000, "sheds": true, "models": ["wadi-al-helo"]},
+ {"id": "sir-bu-nair", "center": [25.2279, 54.2379], "half_width_m": 5000, "sheds": true, "models": ["sir-bu-nair"]},
+ {"id": "abu-dhabi-sabkha", "center": [24.1625, 54.3012], "half_width_m": 5000, "sheds": true, "models": ["abu-dhabi-sabkha"]},
+ {"id": "jazirat-al-hamra", "center": [25.7088, 55.7925], "half_width_m": 5000, "sheds": true, "models": ["jazirat-al-hamra"]},
+ {"id": "dibba-al-hisn", "center": [25.619, 56.2734], "half_width_m": 5000, "sheds": true, "models": ["dibba-al-hisn"]},
+ {"id": "al-bidya-mosque", "center": [25.4391, 56.3538], "half_width_m": 5000, "sheds": true, "models": ["al-bidya-mosque"]},
+ {"id": "julfar", "center": [25.795, 55.943], "half_width_m": 5000, "sheds": true, "models": ["julfar"]}]

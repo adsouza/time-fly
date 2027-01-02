@@ -1,0 +1,12 @@
+[{"id": "korykos-sea-castle", "center": [36.4568, 34.1484], "half_width_m": 5000, "sheds": true, "models": ["korykos-sea-castle"]},
+ {"id": "akdamar-church", "center": [38.3417, 43.0358], "half_width_m": 5000, "sheds": true, "models": ["akdamar-church"]},
+ {"id": "canakkale-martyrs-memorial", "center": [40.0497, 26.2183], "half_width_m": 5000, "sheds": true, "models": ["canakkale-martyrs-memorial"]},
+ {"id": "eflatun-pinar", "center": [37.8255, 31.6746], "half_width_m": 5000, "sheds": true, "models": ["eflatun-pinar"]},
+ {"id": "titus-tunnel", "center": [36.124, 35.9225], "half_width_m": 5000, "sheds": true, "models": ["titus-tunnel"]},
+ {"id": "iznik-green-mosque", "center": [40.4293, 29.728], "half_width_m": 5000, "sheds": true, "models": ["iznik-green-mosque"]},
+ {"id": "nusaybin-mor-yakup", "center": [37.0667, 41.2148], "half_width_m": 5000, "sheds": true, "models": ["nusaybin-mor-yakup"]},
+ {"id": "ahi-evran-lodge", "center": [39.1481, 34.1595], "half_width_m": 5000, "sheds": true, "models": ["ahi-evran-lodge"]},
+ {"id": "eshab-i-kehf", "center": [38.249, 36.8548], "half_width_m": 5000, "sheds": true, "models": ["eshab-i-kehf"]},
+ {"id": "tillo-fakirullah-tomb", "center": [37.9491, 42.0098], "half_width_m": 5000, "sheds": true, "models": ["tillo-fakirullah-tomb"]},
+ {"id": "mudurnu", "center": [40.464, 31.2113], "half_width_m": 5000, "sheds": true, "models": ["mudurnu"]},
+ {"id": "stratonikeia", "center": [37.315, 28.065], "half_width_m": 5000, "sheds": true, "models": ["stratonikeia"]}]
