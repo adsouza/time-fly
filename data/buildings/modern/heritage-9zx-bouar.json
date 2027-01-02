@@ -1,0 +1,13 @@
+[{"id": "bouar-megaliths", "center": [5.9676, 15.6115], "half_width_m": 5000, "sheds": true, "models": ["bouar-megaliths"]},
+ {"id": "lengo-engravings", "center": [5.6945, 22.8195], "half_width_m": 5000, "sheds": true, "models": ["lengo-engravings"]},
+ {"id": "bangui-iron", "center": [4.4331, 18.5548], "half_width_m": 5000, "sheds": true, "models": ["bangui-iron"]},
+ {"id": "ndele-tata", "center": [8.4041, 20.6513], "half_width_m": 5000, "sheds": true, "models": ["ndele-tata"]},
+ {"id": "zinga-railway", "center": [3.7146, 18.5865], "half_width_m": 5000, "sheds": true, "models": ["zinga-railway"]},
+ {"id": "bangui-cathedral", "center": [4.37, 18.578], "half_width_m": 5000, "sheds": true, "models": ["bangui-cathedral"]},
+ {"id": "providence-island", "center": [6.3196, -10.8008], "half_width_m": 5000, "sheds": true, "models": ["providence-island"]},
+ {"id": "mbaere-bodingue", "center": [3.762, 17.385], "half_width_m": 5000, "sheds": true, "models": ["mbaere-bodingue"]},
+ {"id": "aka-camp", "center": [3.75, 18.4], "half_width_m": 5000, "sheds": true, "models": ["aka-camp"]},
+ {"id": "gola-forest", "center": [7.35, -10.65], "half_width_m": 5000, "sheds": true, "models": ["gola-forest"]},
+ {"id": "sudd", "center": [7.905, 30.915], "half_width_m": 5000, "sheds": true, "models": ["sudd"]},
+ {"id": "mbi-falls", "center": [4.922, 17.6315], "half_width_m": 5000, "sheds": true, "models": ["mbi-falls"]},
+ {"id": "blue-lake-nimba", "center": [7.5403, -8.498], "half_width_m": 5000, "sheds": true, "models": ["blue-lake-nimba"]}]

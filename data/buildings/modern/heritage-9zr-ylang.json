@@ -1,0 +1,7 @@
+[{"id": "lac-sale", "center": [-11.3753, 43.373], "half_width_m": 5000, "sheds": true, "models": ["lac-sale"]},
+ {"id": "karthala", "center": [-11.805, 43.3257], "half_width_m": 5600, "sheds": true, "models": ["karthala", "nyumbadju", "coelacanth-coast"]},
+ {"id": "dzialandze", "center": [-12.2127, 44.4725], "half_width_m": 5600, "sheds": true, "models": ["dzialandze", "ylang-still"]},
+ {"id": "boundouni", "center": [-12.3747, 43.8588], "half_width_m": 5000, "sheds": true, "models": ["boundouni", "itsamia-turtles"]},
+ {"id": "livingstone-bats", "center": [-12.346, 43.7162], "half_width_m": 5600, "sheds": true, "models": ["livingstone-bats", "moheli-islets"]},
+ {"id": "mbae-trambwe", "center": [-11.6222, 43.3656], "half_width_m": 5000, "sheds": true, "models": ["mbae-trambwe"]},
+ {"id": "simamboini-mangrove", "center": [-11.927, 43.4428], "half_width_m": 5000, "sheds": true, "models": ["simamboini-mangrove"]}]

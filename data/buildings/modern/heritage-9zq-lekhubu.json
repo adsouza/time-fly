@@ -1,0 +1,12 @@
+[{"id": "luangwa-fossil-beds", "center": [-12.4542, 32.0466], "half_width_m": 5000, "sheds": true, "models": ["luangwa-fossil-beds"]},
+ {"id": "sitwe-fossil-beds", "center": [-10.8277, 33.1876], "half_width_m": 5000, "sheds": true, "models": ["sitwe-fossil-beds"]},
+ {"id": "kubu-island", "center": [-20.8945, 25.824], "half_width_m": 5000, "sheds": true, "models": ["kubu-island"]},
+ {"id": "moremi-gorge", "center": [-22.6075, 27.4395], "half_width_m": 5000, "sheds": true, "models": ["moremi-gorge"]},
+ {"id": "manyikeni", "center": [-22.2333, 34.8083], "half_width_m": 5000, "sheds": true, "models": ["manyikeni"]},
+ {"id": "chibuene", "center": [-22.0345, 35.3265], "half_width_m": 5000, "sheds": true, "models": ["chibuene"]},
+ {"id": "ibo-fort", "center": [-12.3386, 40.5819], "half_width_m": 5000, "sheds": true, "models": ["ibo-fort"]},
+ {"id": "chinhamapere", "center": [-18.9659, 32.8475], "half_width_m": 5000, "sheds": true, "models": ["chinhamapere"]},
+ {"id": "nyika-plateau", "center": [-10.59, 33.795], "half_width_m": 5000, "sheds": true, "models": ["nyika-plateau"]},
+ {"id": "nkhotakota-fig-trees", "center": [-12.9315, 34.298], "half_width_m": 5000, "sheds": true, "models": ["nkhotakota-fig-trees"]},
+ {"id": "malape-pillars", "center": [-15.0962, 35.3622], "half_width_m": 5000, "sheds": true, "models": ["malape-pillars"]},
+ {"id": "lake-chilwa", "center": [-15.33, 35.665], "half_width_m": 5000, "sheds": true, "models": ["lake-chilwa"]}]

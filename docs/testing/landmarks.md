@@ -1632,6 +1632,153 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2731 | The Lobé Falls, 2.88285, 9.8973 | From 1900: a river falling into the sea in four streams, with canoes. From 2018: straw shelters on the beach. |
 | 2732 | Shum Laka, 5.8586, 10.0778 | From 20000 BCE: a wide rock shelter with a fire in it, in a forest. From 5500 BCE: graves at the back. From 2018: string squares, grass and cows. |
 | 2733 | Darak, Lake Chad, 12.87768, 14.29698 | From 1985: a few huts on a low island, with canoes. From 2018: a crowded village with smoking ovens and more canoes. |
+| 2734 | Suakin, 19.111, 37.3372 | From 1750: an island full of white coral houses, with ships and camels. From 1922: most of the houses in heaps. From 2018: two mended mosques and a few houses among the heaps. |
+| 2735 | The Deffufa of Kerma, 19.6007, 30.4097 | From 1700 BCE: a huge mud-brick block with steps, in a walled town of huts. From 2018: the worn block with the lines of walls round it. |
+| 2736 | Old Dongola, 18.2231, 30.7439 | From 850 CE: a two-storey hall on a hill and a white church. From 1317: the hall as a mosque, and granite columns. From 1969: the hall broken at the top, domed tombs and the columns. |
+| 2737 | The Ruins of Ouara, 14.1833, 20.7 | From 1640: a round brick wall with a palace, a tower and huts inside, and a mosque outside. From 1850: the same walls broken. |
+| 2738 | The Iron Ovens of Begon, 8.083, 16.262 | From 950 CE: fifty-three clay furnaces along a stream, some alight. From 2003: rings of clay and heaps of slag. |
+| 2739 | The Iron Mines of Télé-Nugar, 10.0, 18.5833 | From 1500: a wide mine opening held up by rock pillars, with people digging. From 1911: the same opening, with bats. |
+| 2740 | Toumaï's Desert, 16.2417, 17.4833 | From 2001: a dark skull and bones on sand, with four people and camels. From 2018: tents and more people. |
+| 2741 | Korup, 4.974, 8.869 | From 1950: a rainforest river with monkeys and elephants. From 1989: a hanging footbridge over it. |
+| 2742 | Bimbia, 3.9638, 9.2575 | From 2018: broken brick walls in a wood by the sea, steps, a small jetty and an island. |
+| 2743 | Zakouma, 10.9, 19.8 | From 1963: a great herd of elephants by a pond. From 2010: a small herd with no calves. From 2018: a bigger herd with many calves. |
+| 2744 | The Islands of Lake Chad, 13.47, 14.745 | From 1900: sandy islands with huts, papyrus, and big-horned cattle swimming. From 2018: green fields between two islands. |
+| 2745 | Wadi Howar, 17.33, 27.3 | From 4000 BCE: a river with hippos, cattle and huts. From 2001: a dry sandy bed with gazelles and camels. |
+| 2746 | The Temple of Soleb, 20.43636, 30.33404 | From 1350 BCE: a long sandstone temple with two gateways, courts of pillars and an avenue of stone rams. From 2018: some standing pillars and a broken gateway. |
+| 2747 | Dokki Gel, 19.60738, 30.42413 | From 1550 BCE: a palace of hundreds of posts, half roofed, among round huts. From 1490 BCE: a square fort with temples. From 2018: low wall lines, a round floor with post holes and seven dark statues. |
+| 2748 | Sai, 20.73657, 30.33195 | From 1400 BCE: a walled town on a grid by the river with a stone temple. From 1590: a small fort with round towers over its corner. From 2018: one fat tower among low walls. |
+| 2749 | Banganarti, 18.16669, 30.78491 | From 1150: a red-brick church inside a wall with huts. From 2018: a modern roof over the church's remains. |
+| 2750 | Al Khandaq, 18.60668, 30.56585 | From 1850: rows of two-storey mud houses, a red fort, boats and camels. From 2018: mostly broken houses and an empty river. |
+| 2751 | Gala Abou Ahmed, 17.72, 29.75 | From 700 BCE: a great stone-walled rectangle in the desert with cattle coming in. From 1984: the walls broken, with camels. |
+| 2752 | The Lake in Jebel Marra, 12.948, 24.259 | From 1000 BCE: a green crater lake with a white shore. From 2018: people and animals by the shore. |
+| 2753 | Jebel al-Dair, 12.47, 30.68 | From 1900: two granite hills with a dry stream, kudu and baboons. From 2018: the same with people. |
+| 2754 | Jakdul Wells, 17.64827, 32.86362 | From 1800: black hills, a dark pool, a pale dry stream and gazelles. From 2018: camels and two people. |
+| 2755 | Dinder, 12.5213, 35.035 | From 1935: a bent pond full of birds with elephants and giraffes. From 2018: the pond without them. |
+| 2756 | Al Radom, 9.8298, 24.8705 | From 1950: a river with hippos, buffalo, elephants and termite hills. From 2018: huts and cattle, and fewer animals. |
+| 2757 | Muxima, -9.52066, 13.95961 | From 1650: a white church by a wide river with a fort on the hill and huts. From 2018: a great crowd and houses. |
+| 2758 | Tchitundu-Hulu, -15.94064, 12.87931 | From 600 BCE: a great bald granite hill with engraved circles at its foot and a painted hollow near the top. From 2018: the same with cattle and visitors. |
+| 2759 | Cuito Cuanavale Memorial, -15.15955, 19.1628 | From 2017: a round paved court with a flame, curved buildings, a tall double pillar, a wall of names and three old fighter planes. |
+| 2760 | The First Big Fossils, Moulendé, -1.62806, 13.46472 | From 2008: a dug hillside of black slabs with golden fossils, people and crates. From 2018: the same with a sign and visitors. |
+| 2761 | Dimba Cave, -5.29039, 14.87052 | From 100 BCE: a wide cave mouth with a fire and pots. From 1973: square pits in the cave floor, huts outside. |
+| 2762 | Matupi Cave, 1.19333, 30.00846 | From 20000 BCE: a narrow cave in a cliff with grassland and antelopes outside. From 1974: a dig with tents, forest outside. From 2018: the cave in the forest. |
+| 2763 | The Bat Cave at Lastoursville, -0.81399, 12.75194 | From 1929: a wide cave with people hiding round a fire and a stream of bats. From 2018: the bats and a few visitors. |
+| 2764 | The Bangombé Reactor, -1.55278, 13.28472 | From 1972: a pit with a black lens of rock, two drills and trays of cores. From 2018: the pit with a fence round it. |
+| 2765 | The Batéké Sand Cliffs, -2.11995, 14.033 | From 1900: pale and red sand cliffs round a wooded hollow in grassland, with duikers. From 2018: the same with visitors. |
+| 2766 | The Upemba Lakes, -8.2425, 26.58 | From 1000: huts by a lake with floating papyrus, canoes and hippos. From 2018: brick houses among the huts. |
+| 2767 | Lomami, -1.545, 25.1595 | From 1950: a brown river in forest with bonobos, lesulas and elephants. From 2018: tents and canoes. |
+| 2768 | Moukalaba-Doudou, -2.592, 10.604 | From 1950: a river full of hippos, elephants and gorillas on grass below a wooded hill. From 2018: fewer hippos and elephants, and visitors. |
+| 2769 | The Birougou Hills, -1.95, 12.3 | From 1950: a waterfall between wooded hills with monkeys and apes. From 2018: the same with visitors. |
+| 2770 | Loango Beach, -2.25, 9.575 | From 1950: a beach with hippos in the surf, elephants, red buffalo, turtles and a whale. From 2018: the same with visitors. |
+| 2771 | Mercury Island, -25.7195, 14.8328 | From 1830: a humped white island full of penguins and gannets. From 1905: people digging, heaps and three sailing ships. From 2018: huts and a wooden landing stage. |
+| 2772 | The White Lady of the Brandberg, -21.11063, 14.66266 | From 100 BCE: a painted rock shelter among boulders, with people round a fire. From 2018: a railing and visitors. |
+| 2773 | The Fish River Canyon Lookout, -27.58914, 17.61442 | From 2018: a low stone shelter with a wall and benches, and quiver trees. |
+| 2774 | The Welwitschia Plains, -22.66935, 15.02814 | From 1000: small welwitschias on gravel with springbok and oryx. From 2018: big ones, and a ring of stones round the biggest. |
+| 2775 | The Succulent Karoo, -27.28592, 15.75373 | From 1700: stony hills with small round plants, quiver trees and oryx. From 2018: the same covered in flowers. |
+| 2776 | The Okaukuejo Waterhole, Etosha, -19.181, 15.91567 | From 1850: a pool with elephants, zebras, giraffes and antelopes. From 2018: a wall with benches, thatched huts and a round tower. |
+| 2777 | Deception Valley, -21.428, 23.798 | From 1900: a pale dry pan with oryx, springbok and lions, and grass houses. From 2018: tents instead. |
+| 2778 | The Linyanti Swamp, -18.29548, 23.90867 | From 1900: a swamp with islands and papyrus, elephants, hippos and zebras. From 2018: more elephants. |
+| 2779 | Nyae Nyae, -19.66, 20.52 | From 1950: a ring of grass houses round fires, a baobab and giraffes. From 2018: some square houses, and cattle. |
+| 2780 | Toutswemogala Hill, -22.2324, 27.199 | From 1000: a flat-topped hill with a round cattle yard, huts and a wall. From 2018: a pale disc, round floors and a broken wall. |
+| 2781 | The Gcwihaba Caves, -20.02427, 21.3543 | From 1932: a cave full of dripstone with roots from the roof and people. From 2018: a sign and visitors. |
+| 2782 | The Old Camp at Kalambo Falls, -8.6005, 31.2365 | From 8000 BCE: grass shelters and a fire by a bend of a river in a wood. From 2019: a square dig with two old logs, one notched on the other, and tents. From 2024: a sign and cattle. |
+| 2783 | Lealui, the King's Mound, -15.2233, 23.019 | From 1890: a big thatched palace inside a reed fence with points, on a mound in a grass plain with a canal. From 2018: the same mound in a lake, with a black and white striped royal barge and canoes. |
+| 2784 | The Chirundu Fossil Forest, -16.04, 28.67 | From 2018: stone tree trunks broken into rounds on red gravel. |
+| 2785 | Ing'ombe Ilede, the Sleeping Cow, -16.1603, 28.8028 | From 1450: a baobab lying on its side, with huts, cattle and mats of copper, beads and gold. From 2018: the same tree with a sign, visitors and huts further off. |
+| 2786 | The Mwela Rock Paintings, -10.1905, 31.2165 | From 1 CE: a leaning rock wall with red paintings in a wood, and people round a fire. From 2018: a sign and visitors. |
+| 2787 | The Source of the Zambezi, -11.36958, 24.30932 | From 1850: a small pool with a stream running off through tall forest, and monkeys. From 2018: a path and a stone with a plaque. |
+| 2788 | The Bangweulu Swamp, -11.9546, 30.2354 | From 1900: reed islands in a swamp with shoebills, black lechwe, huts and canoes. From 2018: a few tents. |
+| 2789 | The Kafue Flats, -15.83, 27.243 | From 1900: hundreds of lechwe by a wide lake with flamingos, cranes and hippos. From 2018: fewer lechwe, and cattle. |
+| 2790 | The Bat Forest, Kasanka, -12.588, 30.242 | From 1950: a small dark wood with a long ribbon of bats over it. From 2018: a wooden platform on posts. |
+| 2791 | The Lower Zambezi, -15.677, 29.47 | From 1900: a river with sand islands, crocodiles, hippos and elephants under tall trees. From 2018: a canoe and tents on decks. |
+| 2792 | The Mutinondo Rocks, -12.465, 31.292 | From 1900: three great bare granite domes in woodland with antelopes. From 2018: huts and walkers. |
+| 2793 | The Dag Hammarskjöld Memorial, -12.9746, 28.52233 | From 2018: a stone cairn in a ring of shrubs, a small museum, three flags and a belt of pines. |
+| 2794 | The Luangwa Fossil Beds, -12.4542, 32.0466 | From 2009: grey gullies with three two-tusked skeletons, diggers and tents. From 2018: a sign and visitors. |
+| 2795 | The Sitwe Fossil Beds, -10.8277, 33.1876 | From 2009: red gullies with a long thin skeleton and a stout one, diggers and tents. From 2018: a sign and visitors. |
+| 2796 | Kubu Island, -20.8945, 25.824 | From 1600: a rocky island with bare baobabs on a white pan, a curved stone wall and small cairns. From 2018: the wall lower, and tents. |
+| 2797 | Moremi Gorge, -22.6075, 27.4395 | From 1800: a red gorge with a thin waterfall, a green pool and vultures on the rim. From 2018: a path of slabs and visitors. |
+| 2798 | Manyikeni, -22.2333, 34.8083 | From 1300: a low stone ring with huts in it and many huts round it, a gong and cattle. From 2018: the ring alone in a clearing. |
+| 2799 | Chibuene, -22.0345, 35.3265 | From 800 CE: a palm beach with three dhows, huts, mats of bowls and a small furnace. From 2018: canoes, one dhow and houses. |
+| 2800 | The Star Fort, Ibo, -12.33861, 40.58194 | From 1795: a white five-pointed fort with guns, a chapel and low houses, by a beach. From 2019: the same, greyer, with Mozambique's green. |
+| 2801 | Chinhamapere, -18.96593, 32.84752 | From 200 CE: a rock wall under two boulders, painted with archers, in a hillside wood. From 2018: visitors. |
+| 2802 | The Nyika Plateau, -10.59, 33.795 | From 1900: rolling grass with zebra, roan, flowers, a stream and a small wood. From 2018: four wooden cabins. |
+| 2803 | The Fig Trees at Nkhotakota, -12.93149, 34.29802 | From 2018: two great fig trees with rings of white stones, among houses. |
+| 2804 | The Malape Pillars, -15.09616, 35.36218 | From 1800: a crowd of striped sandstone pillars with caps. From 2018: visitors, a sign and houses. |
+| 2805 | Lake Chilwa, -15.33, 35.665 | From 2000: grass houses on rafts, canoes, reeds and birds on a grey-green lake. From 2018: the same stranded on cracked mud, with cattle. From 2024: the lake back again. |
+| 2806 | Lac Salé, -11.3753, 43.373 | From 1800: a round lake in a crater with a tan shore, palms and huts. From 2018: the lake greener, with a railed lookout. |
+| 2807 | The Karthala Crater, -11.766, 43.3647 | From 2000: a grey crater with stepped walls and a green lake, and tents on the rim. From 2006: the floor glowing orange. From 2018: the floor grey, with puffs of steam. |
+| 2808 | Lake Dzialandzé, -12.2255, 44.4321 | From 1700: a small dark lake in a wooded crater. From 2018: clove trees on one side. |
+| 2809 | Lake Dziani Boundouni, -12.3788, 43.8483 | From 1700: a heart-shaped green lake with grebes, in a wooded rim. From 2018: a hide and clearings. |
+| 2810 | The Livingstone's Bat Roost, Mohéli, -12.30667, 43.69417 | From 1700: a bare tree hung with large black bats in a wood on a slope, more overhead. From 2018: a banana patch below. |
+| 2811 | The Ylang-Ylang Gardens, Anjouan, -12.2, 44.513 | From 1920: rows of low bent trees with yellow flowers and a thatched shed with two copper stills. From 2018: a tin roof and steel stills. |
+| 2812 | Nyumbadju, -11.8028, 43.3069 | From 1895: a white house with a verandah and red roof, a factory with a chimney, orchids in pots and four old tombs. From 2018: broken walls in the wood, and the tombs. |
+| 2813 | The Palace of Mbaé Trambwé, -11.62222, 43.36559 | From 1850: a stone palace with a tower by a square with stone benches and a white gate, tombs and thatched houses. From 2018: the palace in ruins, tin-roofed houses. |
+| 2814 | The Turtle Beach, Itsamia, -12.3707, 43.8693 | From 2018: a pale beach with green turtles and their tracks, hatchlings, palms and a village. |
+| 2815 | The Islets of Mohéli, -12.3854, 43.7383 | From 2018: a wooded islet with a tongue of sand in blue sea, a whale and her calf, and boats. |
+| 2816 | The Coelacanth Coast, -11.844, 43.2868 | From 1960: a black beach with outrigger canoes and people round a big blue fish. From 2018: a board with the fish's picture, and stone houses. |
+| 2817 | The Simamboini Mangrove, -11.927, 43.4428 | From 2018: a creek through mangroves on stilts, with canoes and birds. |
+| 2818 | The Salt Crater, Pedra de Lume, 16.7732, -22.9014 | From 1830: a wide tan crater with a few pink, white and blue pans. From 1925: a ropeway with buckets over the edge and more pans. From 2018: posts without wire, and thatched sheds. |
+| 2819 | Ngwenya, -26.2023, 31.0337 | From 23000 BCE: a red cliff with a low cave in a green hill, people with lumps of red. From 1970: a stepped red pit with yellow diggers, a shed and trucks. From 2018: the pit holding a green lake. |
+| 2820 | The Cova Crater, 17.10776, -25.06271 | From 1850: a round crater with a patchwork floor, stone houses and cattle. From 2018: many more trees round the rim. |
+| 2821 | Chã das Caldeiras, 14.96719, -24.36687 | From 2010: houses and round huts among vines on black ash. From 2015: a black lava tongue over half the village. From 2018: people and barrels back beside it. |
+| 2822 | The Square, Nova Sintra, 14.87, -24.696 | From 1900: a square with a red-roofed bandstand, flower hedges, low painted houses and a church. From 2018: lamps. |
+| 2823 | The Plató, Praia, 14.91769, -23.50914 | From 1900: a square with palms, a cream church with two towers and a yellow town hall with a clock. From 2018: the bandstand replaced by a statue. |
+| 2824 | The Square, São Filipe, 14.8951, -24.5002 | From 1900: painted houses with balconies and a pale blue church above a brown cliff and black beach. From 2018: a bandstand in the square, people on the beach. |
+| 2825 | The Museum of Resistance, Tarrafal, 15.26414, -23.74387 | From 2018: a walled rectangle with an arched gate, six long low buildings and trees. |
+| 2826 | The Loango Memorial, -4.65305, 11.84527 | From 2018: a pale stone on steps between two rows of mango trees. |
+| 2827 | Conkouati Beach, -4.0069, 11.2245 | From 2018: a pale beach with elephants and turtles, and tall forest behind. |
+| 2828 | Raso, 16.6092, -24.5961 | From 2018: a bare brown island above black cliffs, small brown larks and seabirds. |
+| 2829 | The Court of the Makoko, Mbé, -3.306, 15.895 | From 1880: a fenced yard with a thatched hall, a red canopy, drums and a French flag. From 2018: a tin-roofed hall. |
+| 2830 | Qohaito, 14.86647, 39.42995 | From 500 CE: a stone building with twelve pillars on a stepped platform, houses and camels. From 2018: four pillars standing among blocks. |
+| 2844 | The Lady of Mali, Mount Loura, 12.113, -12.2597 | From 1937: a tall rock like a woman standing in front of a long cliff, with trees below. From 2018: the same, with two visitors. |
+| 2845 | The Vine Bridge, Bossou, 7.637, -8.5085 | From 1900: a bridge of woven vines between tall trees over a brown river, and chimpanzees. From 2018: the same with more people. |
+| 2846 | A Pool at Badiar, 12.6, -13.3 | From 1800: a round pool in dry grassland with hippos, elephants, antelopes and birds. From 2018: the same with fewer animals. |
+| 2847 | The Taking of the Stone, Glidji, 6.2551, 1.5993 | From 1750: a half ring of people in white before a fenced wood with a gate. From 2018: the same. |
+| 2848 | The Granaries in the Cliff, Nok, 10.6815, 0.1199 | From 1800: a dark cave high in a red cliff with a row of round clay granaries and people. From 2018: the same with a ladder and no people on the ledge. |
+| 2849 | The Iron Furnaces of Bassar, 9.2833, 0.8 | From 1700: a ring of tall clay furnaces with fire at the top, huts and a dark heap. From 2018: furnaces without fire, some broken, among grass and trees. |
+| 2850 | The Sharpening Stone, Fazao, 8.75, 0.85 | From 1800: a bare grey rock among trees on a hillside, and elephants. From 2018: fewer elephants. |
+| 2851 | The Burial Mounds of Randa, 11.842, 42.668 | From 3000 BCE: round black stone mounds with standing stones, and people round one. From 2018: a hole in the middle of one mound. |
+| 2852 | The Abourma Rock Drawings, 11.90505, 42.48165 | From 4000 BCE: black rocks with pale drawings of elephants, a giraffe and cows. From 2018: the same, with visitors. |
+| 2853 | Djibouti Station, 11.6045, 43.15205 | From 1917: a cream station with red roofs, and a steam train behind it. From 2018: the same without the train. |
+| 2854 | Lake Assal, 11.6297, 42.3932 | From 1880: white salt beside a pale green lake, with a line of camels and heaps of salt. From 2018: the same with visitors. |
+| 2855 | The Mangroves of Moucha Island, 11.7255, 43.2083 | From 1850: a creek lined with mangroves on a sandy island. From 2018: small cabins and white boats. |
+| 2856 | Ras Siyyan, 12.4764, 43.3201 | From 1850: a red cone of a hill on a sandy spit with sea on both sides. From 2018: the same with some mangroves. |
+| 2857 | The Day Forest, 11.7722, 42.6535 | From 1750: dark pointed juniper trees all over a green hillside, and cows. From 2018: fewer trees, many of them bare grey trunks, and the low walls of a house. |
+| 2858 | Assamo, 11.03, 42.866 | From 1900: small antelopes with large ears on a brown stony hill. From 2018: the same with fewer antelopes. |
+| 2859 | Djalelo, 11.387, 42.7814 | From 1900: long-necked antelopes standing on their back legs at thorn trees in a dry valley. From 2018: the same with goats. |
+| 2860 | The Chimneys of Lake Abbe, 11.1446, 41.8842 | From 6500 BCE: the tips of stone towers sticking out of a lake, with canoes. From 2018: a row of tall stone towers on white ground, with cows and a small pool. |
+| 2861 | River Number Two, 8.3317, -13.2023 | From 1780: a white beach and a winding river mouth under two wooded hills. From 2018: the same with cabins and people on the sand. |
+| 2862 | Old Fourah Bay College, 8.49242, -13.20952 | From 1848: a red stone building of four floors with a grey roof. From 2018: the same building with no roof and empty windows, behind a fence. |
+| 2863 | Bunce Island, 8.5699, -13.04035 | From 2018: low broken walls with two round towers and a row of guns on a wooded island. |
+| 2864 | The Gateway to the Old King's Yard, 8.48867, -13.23806 | From 1819: a stone archway with writing over it in a red wall, and people in front. From 2018: the same archway painted white. |
+| 2865 | Thaba Bosiu, -29.3515, 27.669 | From 1840: a flat-topped mountain with many round huts on it and a cliff all round. From 2018: the same with no huts and some low stone walls. |
+| 2866 | The Black River Gorges, -20.423, 57.4306 | From 1600: a deep green valley with four waterfalls, and dodos on the edge. From 2018: the same with a viewing place and people. |
+| 2867 | The Rusizi Delta, -3.3655, 29.2675 | From 1850: a brown river splitting in two before a blue lake, with forked palms and elephants. From 2018: the same without elephants, with canoes. |
+| 2868 | The Southernmost Spring of the Nile, Gasumo, -3.91404, 29.83882 | From 1937: a small stream starting on a grassy hill, with huts and cows. From 2018: a stone wall at the spring and a small stepped pyramid on the hill. |
+| 2869 | The Drums of Gishora, -3.36288, 29.92197 | From 1850: round fenced yards with dome-shaped grass houses, and a half ring of drums in front. From 2018: the same with two tin-roofed houses. |
+| 2870 | The Queen Mothers' Wood, Mpotsa, -3.5827, 29.6168 | From 1850: a dark wood on a round hill, with grass huts below. From 2018: the same wood with small fields right up to it. |
+| 2871 | The Livingstone and Stanley Rock, Lake Tanganyika, -3.4819, 29.35245 | From 1871: a grey rock with writing on it, two tents and many people. From 2018: the rock with a ring of white stones. |
+| 2872 | Deim Zubeir, 7.7155, 26.1921 | From 2018: a long overgrown trench with a big tree beside it. |
+| 2873 | The Nyakazu Fault, -3.8972, 30.1268 | From 1915: a deep cleft with tall pale cliffs and a thin waterfall, and tents on top. From 2018: the same with cows on top. |
+| 2874 | The Karera Falls, -3.8302, 30.0784 | From 1900: two waterfalls side by side over a cliff, and a third one below them. From 2018: the same with visitors. |
+| 2875 | The Kibira Forest, -2.92, 29.5 | From 1850: a steep hill covered in tall trees, with elephants at the bottom. From 2018: the same hill with rows of tea at the bottom. |
+| 2876 | The Ruvubu, -3.13, 30.35 | From 1900: a brown river with hippos, and buffalo and elephants on the grass. From 2018: the same without the elephants. |
+| 2877 | The Lake of Birds, Rwihinda, -2.5456, 30.0621 | From 1900: small grassy islands in a dark lake, with many birds. From 2018: the same with two canoes. |
+| 2878 | Bushbushle, -1.263, 41.4337 | From 1900: a red dry plain with baobabs, many antelopes and a muddy pool. From 2018: the same with few antelopes. |
+| 2879 | The Hobyo Dunes, 4.43537, 47.49358 | From 1900: a great white and orange dune over grassland, with ostriches. From 2018: the same with camels. |
+| 2880 | The Old Lighthouse, Mogadishu, 2.0323, 45.3453 | From 1905: a tall white lighthouse in four steps on a rocky shore. From 2023: a broken tower with its stairs showing and rubble below. |
+| 2881 | The Standing Stones of Bouar, 5.9676, 15.6115 | From 3000 BCE: grey standing stones on a low red mound, and people pulling another on a rope. From 2018: the same stones with some fallen, and cows. |
+| 2882 | The Lengo Engravings, 5.6945, 22.8195 | From 2018: a long flat red-brown rock with pale antelopes, knives and circles cut in it. |
+| 2883 | The Iron Makers of Pendere-Sengue, Bangui, 4.43306, 18.55481 | From 200 CE: three small clay furnaces by a stream, with dark heaps and round huts. From 2006: low heaps with three neat square holes and tin-roofed houses behind. |
+| 2884 | The Tata of Ndele, 8.4041, 20.65126 | From 2018: broken brown walls of a big walled house, with trees growing inside. |
+| 2885 | The Zinga Railway, 3.71464, 18.58655 | From 1930: a little train beside sheds on a river bank, and a white steamer. From 2018: rusty engines under a rusty shed, and a rusty wreck in the river. |
+| 2886 | Notre-Dame Cathedral, Bangui, 4.36995, 18.578 | From 1937: a red brick church with two square towers and a round window. From 2015: the same with a bigger crowd. |
+| 2887 | Providence Island, Monrovia, 6.3196, -10.80075 | From 1822: a huge tree on a small island, with white tents and boxes. From 2018: the same tree with round brick huts and curved stone steps. |
+| 2888 | The Mbaere and the Bodingue, 3.762, 17.385 | From 1900: two brown rivers joining in tall forest, with gorillas and antelopes in a clearing. From 2018: the same with fewer elephants. |
+| 2889 | An Aka Camp, Lobaye, 3.75, 18.4 | From 1900: a ring of small leaf houses round a clearing in tall trees. From 2003: the same with two square houses. |
+| 2890 | The Gola Forest, 7.35, -10.65 | From 1900: a brown stream in tall forest, with small hippos on the bank. From 2016: the same with two visitors. |
+| 2891 | The Sudd, 7.905, 30.915 | From 1900: wide blue channels between reeds, a camp full of cows, and elephants. From 2018: the same without the elephants. |
+| 2892 | The Mbi Falls, 4.922, 17.6315 | From 1900: a wide waterfall in four parts, and a smaller one below. From 2018: the same with visitors. |
+| 2893 | The Blue Lake, Nimba, 7.5403, -8.498 | From 1975: a huge stepped red hole with yellow machines at the bottom. From 2018: the same hole with a blue lake in it and trees on the steps. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

@@ -1945,6 +1945,80 @@ Bidzar; The Standing Stones of Djohong; The Stone Circles of Saa; The Njock Tunn
 Falls; Shum Laka; and Darak, Lake Chad. All twelve are in one module. The models are in
 [`world/tazunu/`](../../crates/timefly_landmarks_africa/src/world/tazunu/mod.rs).
 
+**Ruins, mines and wild places of Cameroon, Chad and Sudan (ranks 2734 to 2745)** is the one hundred and eighteenth
+group: Suakin; The Deffufa of Kerma; Old Dongola; The Ruins of Ouara; The Iron Ovens of Begon; The Iron Mines of Télé-
+Nugar; Toumaï's Desert; Korup; Bimbia; Zakouma; The Islands of Lake Chad; and Wadi Howar. All twelve are in one
+module. The models are in
+[`world/deffufa/`](../../crates/timefly_landmarks_africa/src/world/deffufa/mod.rs).
+
+**Temples, forts and wild places of Sudan, and Muxima (ranks 2746 to 2757)** is the one hundred and nineteenth group:
+The Temple of Soleb; Dokki Gel; Sai; Banganarti; Al Khandaq; Gala Abou Ahmed; The Lake in Jebel Marra; Jebel al-Dair;
+Jakdul Wells; Dinder; Al Radom; and Muxima. All twelve are in one module. The models are in
+[`world/deriba/`](../../crates/timefly_landmarks_africa/src/world/deriba/mod.rs).
+
+**Caves, old rocks and forests of Angola, DR Congo and Gabon (ranks 2758 to 2769)** is the one hundred and twentieth
+group: Tchitundu-Hulu; Cuito Cuanavale Memorial; The First Big Fossils, Moulendé; Dimba Cave; Matupi Cave; The Bat
+Cave at Lastoursville; The Bangombé Reactor; The Batéké Sand Cliffs; The Upemba Lakes; Lomami; Moukalaba-Doudou; and
+The Birougou Hills. All twelve are in one module. The models are in
+[`world/bangombe/`](../../crates/timefly_landmarks_africa/src/world/bangombe/mod.rs).
+
+**Beaches, deserts and waterholes of Gabon, Namibia and Botswana (ranks 2770 to 2781)** is the one hundred and twenty-
+first group: Loango Beach; Mercury Island; The White Lady of the Brandberg; The Fish River Canyon Lookout; The
+Welwitschia Plains; The Succulent Karoo; The Okaukuejo Waterhole, Etosha; Deception Valley; The Linyanti Swamp; Nyae
+Nyae; Toutswemogala Hill; and The Gcwihaba Caves. All twelve are in one module. The models are in
+[`world/linyanti/`](../../crates/timefly_landmarks_africa/src/world/linyanti/mod.rs).
+
+**Rivers, swamps and old places of Zambia (ranks 2782 to 2793)** is the one hundred and twenty-second group: The Old
+Camp at Kalambo Falls; Lealui, the King's Mound; The Chirundu Fossil Forest; Ing'ombe Ilede, the Sleeping Cow; The
+Mwela Rock Paintings; The Source of the Zambezi; The Bangweulu Swamp; The Kafue Flats; The Bat Forest, Kasanka; The
+Lower Zambezi; The Mutinondo Rocks; and The Dag Hammarskjöld Memorial. All twelve are in one module. The models are in
+[`world/barotse/`](../../crates/timefly_landmarks_africa/src/world/barotse/mod.rs).
+
+**Bones, forts and hills from Zambia to the sea (ranks 2794 to 2805)** is the one hundred and twenty-third group: The
+Luangwa Fossil Beds; The Sitwe Fossil Beds; Kubu Island; Moremi Gorge; Manyikeni; Chibuene; The Star Fort, Ibo;
+Chinhamapere; The Nyika Plateau; The Fig Trees at Nkhotakota; The Malape Pillars; and Lake Chilwa. All twelve are in
+one module. The models are in
+[`world/lekhubu/`](../../crates/timefly_landmarks_africa/src/world/lekhubu/mod.rs).
+
+**Craters, perfume and turtles in the Comoros (ranks 2806 to 2817)** is the one hundred and twenty-fourth group: Lac
+Salé; The Karthala Crater; Lake Dzialandzé; Lake Dziani Boundouni; The Livingstone's Bat Roost, Mohéli; The Ylang-
+Ylang Gardens, Anjouan; Nyumbadju; The Palace of Mbaé Trambwé; The Turtle Beach, Itsamia; The Islets of Mohéli; The
+Coelacanth Coast; and The Simamboini Mangrove. All twelve are in one module. The models are in
+[`world/ylang/`](../../crates/timefly_landmarks_africa/src/world/ylang/mod.rs).
+
+**Salt, red earth and squares from Cabo Verde to Eritrea (ranks 2818 to 2830)** is the one hundred and twenty-fifth
+group: The Salt Crater, Pedra de Lume; Ngwenya; The Cova Crater; Chã das Caldeiras; The Square, Nova Sintra; The
+Plató, Praia; The Square, São Filipe; The Museum of Resistance, Tarrafal; The Loango Memorial; Conkouati Beach; Raso;
+The Court of the Makoko, Mbé; and Qohaito. All thirteen are in one module. The models are in
+[`world/lume/`](../../crates/timefly_landmarks_africa/src/world/lume/mod.rs).
+
+**A salt lake, a stone lady and a vine bridge from Guinea to Djibouti (ranks 2844 to 2856)** is the one hundred and
+twenty-seventh group: The Lady of Mali, Mount Loura; The Vine Bridge, Bossou; A Pool at Badiar; The Taking of the
+Stone, Glidji; The Granaries in the Cliff, Nok; The Iron Furnaces of Bassar; The Sharpening Stone, Fazao; The Burial
+Mounds of Randa; The Abourma Rock Drawings; Djibouti Station; Lake Assal; The Mangroves of Moucha Island; and Ras
+Siyyan. All thirteen are in one module. The models are in
+[`world/assal/`](../../crates/timefly_landmarks_africa/src/world/assal/mod.rs).
+
+**Stone chimneys, a night mountain and the first of the Nile (ranks 2857 to 2868)** is the one hundred and twenty-
+eighth group: The Day Forest; Assamo; Djalelo; The Chimneys of Lake Abbe; River Number Two; Old Fourah Bay College;
+Bunce Island; The Gateway to the Old King's Yard; Thaba Bosiu; The Black River Gorges; The Rusizi Delta; and The
+Southernmost Spring of the Nile, Gasumo. All twelve are in one module. The models are in
+[`world/abbe/`](../../crates/timefly_landmarks_africa/src/world/abbe/mod.rs).
+
+**The royal drums, a lake of floating islands and an old lighthouse (ranks 2869 to 2880)** is the one hundred and
+twenty-ninth group: The Drums of Gishora; The Queen Mothers' Wood, Mpotsa; The Livingstone and Stanley Rock, Lake
+Tanganyika; Deim Zubeir; The Nyakazu Fault; The Karera Falls; The Kibira Forest; The Ruvubu; The Lake of Birds,
+Rwihinda; Bushbushle; The Hobyo Dunes; and The Old Lighthouse, Mogadishu. All twelve are in one module. The models are
+in
+[`world/gishora/`](../../crates/timefly_landmarks_africa/src/world/gishora/mod.rs).
+
+**A train that stopped, a shoebill swamp and a tree made of guns (ranks 2881 to 2893)** is the one hundred and
+thirtieth group: The Standing Stones of Bouar; The Lengo Engravings; The Iron Makers of Pendere-Sengue, Bangui; The
+Tata of Ndele; The Zinga Railway; Notre-Dame Cathedral, Bangui; Providence Island, Monrovia; The Mbaere and the
+Bodingue; An Aka Camp, Lobaye; The Gola Forest; The Sudd; The Mbi Falls; and The Blue Lake, Nimba. All thirteen are in
+one module. The models are in
+[`world/bouar/`](../../crates/timefly_landmarks_africa/src/world/bouar/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

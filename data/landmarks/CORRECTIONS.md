@@ -6289,6 +6289,594 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1985, the year, how many houses, and that it was under water before; at 2018, the houses, the smoking ovens, and how many boats.
 
+### Suakin (rank 2734)
+
+* Guesses and notes: at 1750, the year, which house is where, how high each one is, and the gate; at 1922, which houses were still up; at 2018, which ones are mended, and the cats.
+
+### The Deffufa of Kerma (rank 2735)
+
+* Guesses and notes: at 1700 BCE, the year, the round hall, and where the houses and the wall are; at 2018, its shape now, and where the walls are.
+
+### Old Dongola (rank 2736)
+
+* Guesses and notes: at 850 CE, the year, the church's outside, the houses, and that they're this close together, because really it's a walk; at 1317, the little tower, and that the church had gone by then. The round tombs came later, really; at 1969, which bits of wall have gone.
+
+### The Ruins of Ouara (rank 2737)
+
+* Guesses and notes: at 1640, the year, where things are inside, and how high the tower is; at 1850, the year, which is some time in the eighteen hundreds, and which bits have fallen.
+
+### The Iron Ovens of Begon (rank 2738)
+
+* Guesses and notes: at 950 CE, the year, which could be any time in two hundred years, the ovens' shape, and which were lit at once; at 2003, where each one is, and how much is left.
+
+### The Iron Mines of Télé-Nugar (rank 2739)
+
+* Guesses and notes: at 1500, the year, how big it is, and how many pillars and holes; at 1911, the bats, and the same guesses as before.
+
+### Toumaï's Desert (rank 2740)
+
+* Guesses and notes: at 2001, which bone's where, and the camels; at 2018, the tents, and how many people.
+
+### Korup (rank 2741)
+
+* Guesses and notes: at 1950, the year, and who'd be by the river at once; at 1989, the year, and the bridge's shape and place, because I've only heard about it.
+
+### Bimbia (rank 2742)
+
+* Guesses and notes: at 2018, the walls and the posts, where the steps are, and the gun.
+
+### Zakouma (rank 2743)
+
+* Guesses and notes: at 1963, how many, and just which pond it is; at 2010, how many are by the pond; at 2018, how many, and the huts.
+
+### The Islands of Lake Chad (rank 2744)
+
+* Guesses and notes: at 1900, the year, the boats made of reeds, how many cows, and that it's the horns that do it; at 2018, the fields' shape, and what's in them.
+
+### Wadi Howar (rank 2745)
+
+* Guesses and notes: at 4000 BCE, the year, and the hippos, the cows and the huts; at 2001, the tree, and just where along it we are.
+
+### The Temple of Soleb (rank 2746)
+
+* Guesses and notes: at 1350 BCE, the year, how big each bit is, and how high; at 2018, which pillars are up, and how high.
+
+### Dokki Gel (rank 2747)
+
+* Guesses and notes: at 1550 BCE, the year, the roof, how high it is, and the round houses; at 1490 BCE, the year, the wall, and which temple's where; at 2018, where the lines are, and putting the kings outside.
+
+### Sai (rank 2748)
+
+* Guesses and notes: at 1400 BCE, the year, where the houses are, and the boats; at 1590, the year, the fort's shape, and how much of the town was left; at 2018, which walls are up.
+
+### Banganarti (rank 2749)
+
+* Guesses and notes: at 1150, the year, how high it is, and the roof's shape; at 2018, the shed, and how high the walls are.
+
+### Al Khandaq (rank 2750)
+
+* Guesses and notes: at 1850, the year, where each house is, and the boats; at 2018, why they stopped, and which houses are still up.
+
+### Gala Abou Ahmed (rank 2751)
+
+* Guesses and notes: at 700 BCE, the year, where the houses are, the corners, the cows, which way round it is, and just where it is along the valley; at 1984, how much is standing where, and the camels.
+
+### The Lake in Jebel Marra (rank 2752)
+
+* Guesses and notes: at 1000 BCE, the year, how high the sides are, and the bushes; at 2018, the people, and the animals.
+
+### Jebel al-Dair (rank 2753)
+
+* Guesses and notes: at 1900, the year, this bit of valley, and how many of everybody; at 2018, the people, and where the path goes.
+
+### Jakdul Wells (rank 2754)
+
+* Guesses and notes: at 1800, the year, the pool's size, the hills' shapes, and how many gazelles; at 2018, the camels, and what they're up to.
+
+### Dinder (rank 2755)
+
+* Guesses and notes: at 1935, the giraffes, the pond's shape, and how many of everybody; at 2018, who's here at once. And there wasn't a crab.
+
+### Al Radom (rank 2756)
+
+* Guesses and notes: at 1950, the year, the hippos, and how many of everybody; at 2018, how many huts, and how many of everybody.
+
+### Muxima (rank 2757)
+
+* Guesses and notes: at 1650, the year, and that it's been mended after the fire; at 2018, how many people, the letters, the fort's shape, and the houses.
+
+### Tchitundu-Hulu (rank 2758)
+
+* Guesses and notes: at 600 BCE, the year, how big the circles are and which one's where; at 2018, the cows, and what the people said.
+
+### Cuito Cuanavale Memorial (rank 2759)
+
+* Guesses and notes: at 2017, what the tall one looks like, how high it is, and which aeroplane's where.
+
+### The First Big Fossils, Moulendé (rank 2760)
+
+* Guesses and notes: at 2008, how the digging looks, and the fossils are smaller than that, really, and harder to see; at 2018, the sign, and the same guesses as before.
+
+### Dimba Cave (rank 2761)
+
+* Guesses and notes: at 100 BCE, the year, the door's shape, the trees, and how many pots; at 1973, the year, the holes' shape, and the huts.
+
+### Matupi Cave (rank 2762)
+
+* Guesses and notes: at 20000 BCE, the year, the cliff, the trees, and who's outside; at 1974, the tents, and the cliff; at 2018, the people, and the cliff.
+
+### The Bat Cave at Lastoursville (rank 2763)
+
+* Guesses and notes: at 1929, the year, this being the cave, the door's shape, and how many people; at 2018, the door's shape, and there's more bats than that, really, I ran out.
+
+### The Bangombé Reactor (rank 2764)
+
+* Guesses and notes: at 1972, the hole, how big the black bit is, and the drills; at 2018, the fence, and the hole.
+
+### The Batéké Sand Cliffs (rank 2765)
+
+* Guesses and notes: at 1900, the year, how deep it is, the pointy ones, and the little antelopes; at 2018, the people, and how deep it is.
+
+### The Upemba Lakes (rank 2766)
+
+* Guesses and notes: at 1000, the year, the copper and the ivory, how many huts, and the racks; at 2018, the houses, the boats, and how the papyrus gets about.
+
+### Lomami (rank 2767)
+
+* Guesses and notes: at 1950, the year, and how many of everybody; at 2018, the girl, the tents, and how many of everybody.
+
+### Moukalaba-Doudou (rank 2768)
+
+* Guesses and notes: at 1950, the year, this bit of river, and how many of everybody; at 2018, the people, and how many of everybody.
+
+### The Birougou Hills (rank 2769)
+
+* Guesses and notes: at 1950, the year, this waterfall, and how many of everybody; at 2018, the people, and the same guesses as before. I did mean it about the bumps.
+
+### Loango Beach (rank 2770)
+
+* Guesses and notes: at 1950, the year, and how many of everybody; at 2018, the people, how many eggs, and how many of everybody.
+
+### Mercury Island (rank 2771)
+
+* Guesses and notes: at 1830, the year, and how white it was; at 1905, the year, the ships, and how many people; at 2018, the huts, the landing stage, and I haven't done all the penguins.
+
+### The White Lady of the Brandberg (rank 2772)
+
+* Guesses and notes: at 100 BCE, the year, the stone's shape, who's who, and there's more of them than that; at 2018, the railing, and the same guesses as before.
+
+### The Fish River Canyon Lookout (rank 2773)
+
+* Guesses and notes: at 2018, the shelter's shape, the wall, the benches, and the trees.
+
+### The Welwitschia Plains (rank 2774)
+
+* Guesses and notes: at 1000, the year, how big they were, how it drinks, and which one's where; at 2018, the stones round it, how old this one is, and the little hill.
+
+### The Succulent Karoo (rank 2775)
+
+* Guesses and notes: at 1700, the year, the hills' shape, and who's grazing; at 2018, which colour's where, and the same guesses as before.
+
+### The Okaukuejo Waterhole, Etosha (rank 2776)
+
+* Guesses and notes: at 1850, the year, the pond's shape, and how many of everybody; at 2018, the tower's shape, the huts, the benches, and how many of everybody.
+
+### Deception Valley (rank 2777)
+
+* Guesses and notes: at 1900, the year, the melon, the huts, and how many of everybody; at 2018, the tents, where the lions are, and how many of everybody.
+
+### The Linyanti Swamp (rank 2778)
+
+* Guesses and notes: at 1900, the year, and how many of everybody; at 2018, how many of everybody, and who did that tree.
+
+### Nyae Nyae (rank 2779)
+
+* Guesses and notes: at 1950, the year, this being the place, the nuts, how many houses, and the big tree; at 2018, the cows, the headache, how many houses, and the same guesses as before.
+
+### Toutswemogala Hill (rank 2780)
+
+* Guesses and notes: at 1000, the year, the yard being in the middle, how many cows, and which house is where; at 2018, how the wall looks now, and the floors being so round.
+
+### The Gcwihaba Caves (rank 2781)
+
+* Guesses and notes: at 1932, the year, and I've taken the front off so you can see in; at 2018, the sign, the people, which cave the roots are in, and the front's still off.
+
+### The Old Camp at Kalambo Falls (rank 2782)
+
+* Guesses and notes: at 8000 BCE, the year, this being the bend, the grass houses, and how many people; at 2019, it being a shelf, the hole's shape, and the tents; at 2024, the covering up, the sign, and the cows.
+
+### Lealui, the King's Mound (rank 2783)
+
+* Guesses and notes: at 1890, the baskets, the rule, the fence's shape, and which house is where; at 2018, the year, and which house is where, and I only did some of the paddlers.
+
+### The Chirundu Fossil Forest (rank 2784)
+
+* Guesses and notes: at 2018, exactly where, how many, how long they are, and the sign.
+
+### Ing'ombe Ilede, the Sleeping Cow (rank 2785)
+
+* Guesses and notes: at 1450, the year, the tree being there yet, how many houses, and the mats; at 2018, how big the tree is, the sign, and the houses round it.
+
+### The Mwela Rock Paintings (rank 2786)
+
+* Guesses and notes: at 1 CE, the year, the rocks' shape, what's in the pictures, and what they said; at 2018, the rocks' shape, what's in the pictures, the painting over, and the sign.
+
+### The Source of the Zambezi (rank 2787)
+
+* Guesses and notes: at 1850, the year, the puddle's shape, and the monkeys; at 2018, the path, the stone's shape, and the puddle's shape.
+
+### The Bangweulu Swamp (rank 2788)
+
+* Guesses and notes: at 1900, the year, which island's where, and how many of everybody; at 2018, the tents, which island's where, and how many of everybody.
+
+### The Kafue Flats (rank 2789)
+
+* Guesses and notes: at 1900, the year, and how many of everybody; at 2018, how many of everybody, and who's standing where.
+
+### The Bat Forest, Kasanka (rank 2790)
+
+* Guesses and notes: at 1950, the year, and there's a lot more bats than that, really; at 2018, the ladder place's shape, the half an hour, and the bats, I've run out of bats.
+
+### The Lower Zambezi (rank 2791)
+
+* Guesses and notes: at 1900, the year, the islands' shapes, and how many of everybody; at 2018, the swimming, the tents, the islands' shapes, and how many of everybody.
+
+### The Mutinondo Rocks (rank 2792)
+
+* Guesses and notes: at 1900, the year, how high they are, and who's grazing; at 2018, how high they are, the huts, and where they are.
+
+### The Dag Hammarskjöld Memorial (rank 2793)
+
+* Guesses and notes: at 2018, the museum's shape, the flags, how high the stones are, and there's more trees than that.
+
+### The Luangwa Fossil Beds (rank 2794)
+
+* Guesses and notes: at 2009, the year, which one it is, how he's lying, and the tents; at 2018, the bones still being there, the sign, and the bit about flies.
+
+### The Sitwe Fossil Beds (rank 2795)
+
+* Guesses and notes: at 2009, the year, how big he was, how he's lying, and there wasn't this much of him; at 2018, the bones still being there, and the sign.
+
+### Kubu Island (rank 2796)
+
+* Guesses and notes: at 1600, the year, which way the wall goes, the heaps being one each, and which tree's where; at 2018, the tents, and which tree's where.
+
+### Moremi Gorge (rank 2797)
+
+* Guesses and notes: at 1800, the year, how high the falls are, and the gorge's shape; at 2018, the path, how high the falls are, and the gorge's shape.
+
+### Manyikeni (rank 2798)
+
+* Guesses and notes: at 1300, how high it was when it was new, who lived inside, the gong's stand, and how many houses; at 2018, the sign, and the wood round it.
+
+### Chibuene (rank 2799)
+
+* Guesses and notes: at 800 CE, the year, the boats' shape, how many houses, how big the pot is, and the tongue; at 2018, the boats, the houses, and finding it just like that.
+
+### The Star Fort, Ibo (rank 2800)
+
+* Guesses and notes: at 1795, how big it is, how many points, the houses inside, and where the guns are; at 2019, the colours, and the same guesses as before.
+
+### Chinhamapere (rank 2801)
+
+* Guesses and notes: at 200 CE, the year, the dancing, the rock's shape, and who's where; at 2018, the rock's shape, and who's where.
+
+### The Nyika Plateau (rank 2802)
+
+* Guesses and notes: at 1900, the year, and how many of everybody; at 2018, the cabins, which flower's where, and how many of everybody.
+
+### The Fig Trees at Nkhotakota (rank 2803)
+
+* Guesses and notes: at 2018, how big the trees are, the stones round them, the houses, and sitting down.
+
+### The Malape Pillars (rank 2804)
+
+* Guesses and notes: at 1800, the year, how many, the hats, and which one's the biggest; at 2018, how many, the hats, the houses, and the sign.
+
+### Lake Chilwa (rank 2805)
+
+* Guesses and notes: at 2000, how many houses there are just here, their shape, and where the reeds are; at 2018, this being how dry it got, the boats, and the cows; at 2024, the eight, the birds being that quick, and the same guesses as before.
+
+### Lac Salé (rank 2806)
+
+* Guesses and notes: at 1800, the year, the huts, the colour, and how high the edge is; at 2018, the colours, the place for looking from, and how high the edge is.
+
+### The Karthala Crater (rank 2807)
+
+* Guesses and notes: at 2000, the colour, how deep the hole is, and the tents. The real hole's a lot bigger than this; at 2006, the pattern, how deep the hole is, and the roofs; at 2018, where it puffs, and how deep the hole is.
+
+### Lake Dzialandzé (rank 2808)
+
+* Guesses and notes: at 1700, the year, the ducks, and how high the edge is; at 2018, the cloves, where the field stops, and the ham.
+
+### Lake Dziani Boundouni (rank 2809)
+
+* Guesses and notes: at 1700, the year, and how high the edge is; at 2018, how many, the hut for hiding in, and the fields.
+
+### The Livingstone's Bat Roost, Mohéli (rank 2810)
+
+* Guesses and notes: at 1700, the year, which tree, how many, and the yawning; at 2018, which tree, how many are in it, and the bananas.
+
+### The Ylang-Ylang Gardens, Anjouan (rank 2811)
+
+* Guesses and notes: at 1920, the year, the shed, the pots, which field it was, and the week; at 2018, the shed, the pots, and which field it is.
+
+### Nyumbadju (rank 2812)
+
+* Guesses and notes: at 1895, what the house looked like, the factory, the pots, and the labels; at 2018, which walls are left, where the tombs are, and what's growing where.
+
+### The Palace of Mbaé Trambwé (rank 2813)
+
+* Guesses and notes: at 1850, the year, what the palace looked like, the gate, the tower, and the steps; at 2018, how much is left, the gate, and where the tombs are.
+
+### The Turtle Beach, Itsamia (rank 2814)
+
+* Guesses and notes: at 2018, how many, them all being here at once, the big cement one, and the houses.
+
+### The Islets of Mohéli (rank 2815)
+
+* Guesses and notes: at 2018, where the whales are, and how high the island is.
+
+### The Coelacanth Coast (rank 2816)
+
+* Guesses and notes: at 1960, the year, it being this beach, what anybody said, and how he tastes; at 2018, the board, the boats, and saying sorry.
+
+### The Simamboini Mangrove (rank 2817)
+
+* Guesses and notes: at 2018, exactly where it is, the creek, the boats, and the birds.
+
+### The Salt Crater, Pedra de Lume (rank 2818)
+
+* Guesses and notes: at 1830, the year, how many squares there were, and where the hole comes out; at 1925, how many posts, how many buckets, and where the squares stop; at 2018, how many posts are left, the sheds, and the colours.
+
+### Ngwenya (rank 2819)
+
+* Guesses and notes: at 23000 BCE, the cave's shape, who's digging, and why they want it; at 1970, the diggers, how many steps, the train, and it being Japan; at 2018, the cave's shape, how far apart they are, and how deep the lake is.
+
+### The Cova Crater (rank 2820)
+
+* Guesses and notes: at 1850, the year, whose bit's whose, how high the edge is, and the warm; at 2018, whose bit's whose, how high the edge is, and the trees being for that.
+
+### Chã das Caldeiras (rank 2821)
+
+* Guesses and notes: at 2010, how many houses, which are the round ones, and what they say; at 2015, which houses, the shape of it, the night, the cow, and the doors; at 2018, which houses, the shape of it, and what they said.
+
+### The Square, Nova Sintra (rank 2822)
+
+* Guesses and notes: at 1900, the year, the bandstand, the church, the hedge, and the whaling; at 2018, the bandstand, the church, and what sort of flowers.
+
+### The Plató, Praia (rank 2823)
+
+* Guesses and notes: at 1900, the year, what the church and the town hall look like, and the bandstand; at 2018, what the church and the town hall look like, and the bench.
+
+### The Square, São Filipe (rank 2824)
+
+* Guesses and notes: at 1900, the year, the houses, the church, the guns, and how high the cliff is; at 2018, the houses, the church, the guns, and how high the cliff is.
+
+### The Museum of Resistance, Tarrafal (rank 2825)
+
+* Guesses and notes: at 2018, the gate's shape, which building's where, and the trees.
+
+### The Loango Memorial (rank 2826)
+
+* Guesses and notes: at 2018, the stone's shape, and where the trees are.
+
+### Conkouati Beach (rank 2827)
+
+* Guesses and notes: at 2018, how many of everybody, them all being here at once, and why they've come.
+
+### Raso (rank 2828)
+
+* Guesses and notes: at 2018, how many, the holes, how high the cliff is, and the sneezing.
+
+### The Court of the Makoko, Mbé (rank 2829)
+
+* Guesses and notes: at 1880, the house, the fence, the seat, who's sitting where, it being here and not in the wood, and what he thinks; at 2018, the house, the fence, the seat, and which house is his.
+
+### Qohaito (rank 2830)
+
+* Guesses and notes: at 500 CE, the year, the roof, the corners, the houses, and what the camels look at; at 2018, which four, and where the bits fell.
+
+### The Lady of Mali, Mount Loura (rank 2844)
+
+* Guesses and notes: at 1937, how high she is, her shape, where on the cliff she stands, and the counting; at 2018, how high she is, her shape and where on the cliff she stands.
+
+### The Vine Bridge, Bossou (rank 2845)
+
+* Guesses and notes: at 1900, which river, how long the bridge is, how high, and the year; at 2018, which river, how long the bridge is, how high, and the names.
+
+### A Pool at Badiar (rank 2846)
+
+* Guesses and notes: at 1800, which pool, how big, how many of each, and breakfast; at 2018, which pool, how big, how many of each, and lunch.
+
+### The Taking of the Stone, Glidji (rank 2847)
+
+* Guesses and notes: at 1750, the year, where the wood is, its fence and gate, and how many people came; at 2018, where the wood is, its fence and gate, how many people came, and it being white.
+
+### The Granaries in the Cliff, Nok (rank 2848)
+
+* Guesses and notes: at 1800, how high the cliff is, how many granaries, the ledge, and the chickens; at 2018, how high the cliff is, how many granaries, the ledge and where the ladder goes.
+
+### The Iron Furnaces of Bassar (rank 2849)
+
+* Guesses and notes: at 1700, where these ones are, how many together, how high, the huts and the heap's shape; at 2018, where these ones are, which have lost their tops, how high, and the heap's shape.
+
+### The Sharpening Stone, Fazao (rank 2850)
+
+* Guesses and notes: at 1800, where the stone is, its size, the scratches, how many elephants, and why they came; at 2018, where the stone is, its size, the scratches, and how many elephants.
+
+### The Burial Mounds of Randa (rank 2851)
+
+* Guesses and notes: at 3000 BCE, where these ones are, how many, and how many people came; at 2018, where these ones are, how many, the hole, and there being no treasure.
+
+### The Abourma Rock Drawings (rank 2852)
+
+* Guesses and notes: at 4000 BCE, the year, which animals are where, how big they are, and the short legs; at 2018, which animals are where, and how big they are.
+
+### Djibouti Station (rank 2853)
+
+* Guesses and notes: at 1917, the building's height, its roofs and clock, the engine and how many carriages; at 2018, the building's height, its roofs and clock, and how much rail is left.
+
+### Lake Assal (rank 2854)
+
+* Guesses and notes: at 1880, how many camels, the heaps of salt, and the egg; at 2018, how many people, the lumps of salt and the hill's shape.
+
+### The Mangroves of Moucha Island (rank 2855)
+
+* Guesses and notes: at 1850, the creek's shape, how many trees, the birds and the turtles; at 2018, the creek's shape, how many trees, the cabins and the boats.
+
+### Ras Siyyan (rank 2856)
+
+* Guesses and notes: at 1850, the hill's shape, the boats, and him being finished; at 2018, the hill's shape and how many trees.
+
+### The Day Forest (rank 2857)
+
+* Guesses and notes: at 1750, how many trees, the gully, the cows and the birds; at 2018, how many trees, which are dead, and the shape of the Governor's old house.
+
+### Assamo (rank 2858)
+
+* Guesses and notes: at 1900, which hill, its shape, and how many beiras; at 2018, which hill, its shape, how many beiras, and the list.
+
+### Djalelo (rank 2859)
+
+* Guesses and notes: at 1900, the valley's shape, how many gerenuks, and the drink; at 2018, the valley's shape, how many gerenuks, and the goats.
+
+### The Chimneys of Lake Abbe (rank 2860)
+
+* Guesses and notes: at 6500 BCE, how deep it was here, how many stuck out, the boats and the hippos; at 2018, where each one stands, which is the tallest, the cows, and the smell.
+
+### River Number Two (rank 2861)
+
+* Guesses and notes: at 1780, the hill's shape, the sandbanks, the huts, and how many trees and turtles; at 2018, the hill's shape, the sandbanks, the cabins, and the squeak.
+
+### Old Fourah Bay College (rank 2862)
+
+* Guesses and notes: at 1848, how many windows, the roof, the porch, and the stairs; at 2018, how many windows, which bits inside are left, the tree and the fence.
+
+### Bunce Island (rank 2863)
+
+* Guesses and notes: at 2018, where each wall is, which way the front looks, and how high they stand.
+
+### The Gateway to the Old King's Yard (rank 2864)
+
+* Guesses and notes: at 1819, how high it is, its shape, the colour, which way it looks, and the soup; at 2018, how high it is, its shape, and which way it looks.
+
+### Thaba Bosiu (rank 2865)
+
+* Guesses and notes: at 1840, how many huts, where the house and the walls are, and the cows; at 2018, where the graves and the house are, and how high the walls stand.
+
+### The Black River Gorges (rank 2866)
+
+* Guesses and notes: at 1600, the falls' height and shape, the trees, and there being dodos up here; at 2018, the falls' height and shape, and the railings.
+
+### The Rusizi Delta (rank 2867)
+
+* Guesses and notes: at 1850, the river's shape, how many palms and hippos, and the elephants; at 2018, the river's shape, how many palms and hippos, and the gardens.
+
+### The Southernmost Spring of the Nile, Gasumo (rank 2868)
+
+* Guesses and notes: at 1937, the hill's shape, the huts and cows, the going left and the sock; at 2018, the hill's shape, and the pyramid's size.
+
+### The Drums of Gishora (rank 2869)
+
+* Guesses and notes: at 1850, how big the yards are, how many drums, the cows and who came; at 2018, how big the yards are, how many drums, and the tin houses.
+
+### The Queen Mothers' Wood, Mpotsa (rank 2870)
+
+* Guesses and notes: at 1850, which hill, the wood's shape, and how many huts; at 2018, which hill, the wood's shape, the fields and the houses.
+
+### The Livingstone and Stanley Rock, Lake Tanganyika (rank 2871)
+
+* Guesses and notes: at 1871, the rock's size and shape, the tents, how many people came, and the tea; at 2018, the rock's size and shape, and the white stones.
+
+### Deim Zubeir (rank 2872)
+
+* Guesses and notes: at 2018, where the ditch runs, how wide it is, and the tree's shape.
+
+### The Nyakazu Fault (rank 2873)
+
+* Guesses and notes: at 1915, the cliffs' height here, the waterfall's shape, and the tents; at 2018, the cliffs' height here, the waterfall's shape, and the cows.
+
+### The Karera Falls (rank 2874)
+
+* Guesses and notes: at 1900, how each fall's height is shared out, the cliff's shape and the antelopes; at 2018, how each fall's height is shared out, and the cliff's shape.
+
+### The Kibira Forest (rank 2875)
+
+* Guesses and notes: at 1850, which hill, how many trees, the apes and the elephants; at 2018, which hill, where the tea is, how many trees and apes.
+
+### The Ruvubu (rank 2876)
+
+* Guesses and notes: at 1900, the river's shape and how many of each animal; at 2018, the river's shape and how many of each animal.
+
+### The Lake of Birds, Rwihinda (rank 2877)
+
+* Guesses and notes: at 1900, how many islands, their shape, and how many of each bird; at 2018, how many islands, their shape, how many of each bird, and the boats.
+
+### Bushbushle (rank 2878)
+
+* Guesses and notes: at 1900, the pool, how many of each animal, where the baobabs are, and the glasses; at 2018, the pool, how many of each animal, and where the baobabs are.
+
+### The Hobyo Dunes (rank 2879)
+
+* Guesses and notes: at 1900, the dune's shape, how high it is here, and how many of each animal; at 2018, the dune's shape, how high it is here, and how many camels.
+
+### The Old Lighthouse, Mogadishu (rank 2880)
+
+* Guesses and notes: at 1905, its four floors, the lamp, the houses, and the light going round; at 2023, which bits fell, the stairs, the heap and the houses.
+
+### The Standing Stones of Bouar (rank 2881)
+
+* Guesses and notes: at 3000 BCE, which stream, how many stones, the rope and the houses; at 2018, which stream, how many stones and which ones fell.
+
+### The Lengo Engravings (rank 2882)
+
+* Guesses and notes: at 2018, exactly where the rock is, and where each thing is on it.
+
+### The Iron Makers of Pendere-Sengue, Bangui (rank 2883)
+
+* Guesses and notes: at 200 CE, the year, the furnaces' shape, the heaps and the huts; at 2006, the squares, the heaps and the houses.
+
+### The Tata of Ndele (rank 2884)
+
+* Guesses and notes: at 2018, the walls' plan, how much is left of each, and the trees.
+
+### The Zinga Railway (rank 2885)
+
+* Guesses and notes: at 1930, the engine, the trucks, the steamer's shape and where the sheds are; at 2018, the engines' shape, the wreck's shape and where the sheds are.
+
+### Notre-Dame Cathedral, Bangui (rank 2886)
+
+* Guesses and notes: at 1937, how tall everything is, the round window, and how long it is; at 2015, how tall everything is, the round window, how long it is, and the door being stiff.
+
+### Providence Island, Monrovia (rank 2887)
+
+* Guesses and notes: at 1822, the tents, the huts, the boxes, and how big the tree was then; at 2018, how tall the tree is, how many huts, and the steps.
+
+### The Mbaere and the Bodingue (rank 2888)
+
+* Guesses and notes: at 1900, the rivers' shape and how many of each animal; at 2018, the rivers' shape and how many of each animal.
+
+### An Aka Camp, Lobaye (rank 2889)
+
+* Guesses and notes: at 1900, which bit of forest, the net, and how many people are at home; at 2003, which bit of forest, the net, and the two houses with corners.
+
+### The Gola Forest (rank 2890)
+
+* Guesses and notes: at 1900, which bit of forest, the rock, and how many of each animal; at 2016, which bit of forest, the rock, and how many of each animal.
+
+### The Sudd (rank 2891)
+
+* Guesses and notes: at 1900, the channels' shape, how many of each animal, and the cow camp; at 2018, the channels' shape, how many of each animal, the cow camp, and how big the digging machine was.
+
+### The Mbi Falls (rank 2892)
+
+* Guesses and notes: at 1900, the cliff's shape, how the water splits and how high each bit is; at 2018, the cliff's shape, how the water splits and how high each bit is.
+
+### The Blue Lake, Nimba (rank 2893)
+
+* Guesses and notes: at 1975, how deep it was, the steps, and the machines; at 2018, how big it's drawn, the steps, and the trees.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

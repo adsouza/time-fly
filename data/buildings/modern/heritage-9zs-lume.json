@@ -1,0 +1,13 @@
+[{"id": "pedra-de-lume", "center": [16.7732, -22.9014], "half_width_m": 5000, "sheds": true, "models": ["pedra-de-lume"]},
+ {"id": "ngwenya-mines", "center": [-26.2023, 31.0337], "half_width_m": 5000, "sheds": true, "models": ["ngwenya-mines"]},
+ {"id": "cova-do-paul", "center": [17.1078, -25.0627], "half_width_m": 5000, "sheds": true, "models": ["cova-do-paul"]},
+ {"id": "cha-das-caldeiras", "center": [14.9672, -24.3669], "half_width_m": 5000, "sheds": true, "models": ["cha-das-caldeiras"]},
+ {"id": "nova-sintra", "center": [14.87, -24.696], "half_width_m": 5000, "sheds": true, "models": ["nova-sintra"]},
+ {"id": "praia-plato", "center": [14.9177, -23.5082], "half_width_m": 5000, "sheds": true, "models": ["praia-plato"]},
+ {"id": "sao-filipe", "center": [14.8951, -24.5002], "half_width_m": 5000, "sheds": true, "models": ["sao-filipe"]},
+ {"id": "tarrafal-camp", "center": [15.2641, -23.7439], "half_width_m": 5000, "sheds": true, "models": ["tarrafal-camp"]},
+ {"id": "loango-memorial", "center": [-4.6531, 11.8453], "half_width_m": 5000, "sheds": true, "models": ["loango-memorial"]},
+ {"id": "conkouati", "center": [-4.0069, 11.2245], "half_width_m": 5000, "sheds": true, "models": ["conkouati"]},
+ {"id": "raso-islet", "center": [16.6092, -24.5961], "half_width_m": 5000, "sheds": true, "models": ["raso-islet"], "bare": true},
+ {"id": "mbe-makoko", "center": [-3.306, 15.895], "half_width_m": 5000, "sheds": true, "models": ["mbe-makoko"]},
+ {"id": "qohaito", "center": [14.8665, 39.4299], "half_width_m": 5000, "sheds": true, "models": ["qohaito"]}]

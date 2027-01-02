@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 93_359
+    assert len(tiles) == len(pins) == 97_093
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -324,6 +324,42 @@ def test_model_streets_in_shipped_packs():
         "kumbi-saleh",
         # Only paths: a palm grove, two lakes and a pond, river islands, a stone.
         "mekrou",
+        # Only paths: a rainforest and a memorial of Cameroon, iron ovens, an.
+        "tele-nugar",
+        "korup",
+        # Only paths: a rock with engraved circles and a memorial of Angola, two.
+        "bangombe-reactor",
+        "bateke-plateau",
+        # Only paths: a beach of Gabon, a penguin island, a painted shelter, a.
+        "brandberg-white-lady",
+        "deception-valley",
+        "nyae-nyae",
+        "gcwihaba-caves",
+        # Only paths: the camp at Kalambo Falls, the king's mound at Lealui, a.
+        "bangweulu",
+        "kasanka-bat-forest",
+        "lower-zambezi",
+        "mutinondo",
+        # Only paths: two fossil beds of Zambia, Kubu Island and Moremi Gorge in.
+        "kubu-island",
+        "moremi-gorge",
+        # Only paths: all twelve places of the Comoros on the Tentative List: a.
+        "karthala",
+        "dzialandze",
+        # Only paths: a ruined temple on a plateau.
+        "qohaito",
+        # Only paths: a mangrove island.
+        "moucha-mangrove",
+        # Only paths: a juniper forest, two antelopes' hills and a lake's stone.
+        "day-forest",
+        "assamo-beira",
+        "lake-abbe",
+        # Only paths: the royal drums, a sacred wood, the rock where Livingstone.
+        "bushbushle",
+        "hobyo-dunes",
+        # Only paths: standing stones, a rock covered in antelopes, an iron.
+        "bouar-megaliths",
+        "aka-camp",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"
@@ -338,6 +374,50 @@ def test_model_streets_in_shipped_packs():
                 assert _nearby_street(index, lon, lat, path=True), site["id"]
     # These have no mapped way to them: by river, by sea, through the jungle, and over rock.
     assert missing == paths | {
+        # No mapped way: standing stones, a rock covered in antelopes, an iron.
+        "mbaere-bodingue",
+        "gola-forest",
+        "sudd",
+        # No mapped way: a juniper forest, two antelopes' hills and a lake's stone.
+        "djalelo-gerenuk",
+        "bunce-island",
+        "rusizi-delta",
+        # No mapped way: a hippos' pool, an elephants' forest, a cliff of engravings.
+        "badiar-pool",
+        "fazao-elephants",
+        "abourma-engravings",
+        # No mapped way: all twelve places of the Comoros on the Tentative List: a.
+        "livingstone-bats",
+        "moheli-islets",
+        "simamboini-mangrove",
+        # No mapped way: two fossil beds of Zambia, Kubu Island and Moremi Gorge in.
+        "luangwa-fossil-beds",
+        "manyikeni",
+        "lake-chilwa",
+        # No mapped way: the camp at Kalambo Falls, the king's mound at Lealui, a.
+        "chirundu-fossil-forest",
+        "kafue-flats",
+        # No mapped way: a beach of Gabon, a penguin island, a painted shelter, a.
+        "loango-beach",
+        "mercury-island",
+        "succulent-karoo",
+        "toutswemogala",
+        # No mapped way: a rock with engraved circles and a memorial of Angola, two.
+        "matupi-cave",
+        "upemba",
+        "lomami",
+        "birougou",
+        # No mapped way: temples, a palace, an island town, a church of pilgrims, a.
+        "gala-abou-ahmed",
+        "deriba",
+        "jebel-al-dair",
+        "al-hassania",
+        "dinder",
+        # No mapped way: a rainforest and a memorial of Cameroon, iron ovens, an.
+        "ouara",
+        "begon",
+        "djourab",
+        "zakouma",
         # No mapped way: a round hall, two mud mosques and a village of Burkina.
         "nki-bai",
         # No mapped way: a palm grove, two lakes and a pond, river islands, a stone.
@@ -506,6 +586,9 @@ def test_model_streets_in_shipped_packs():
         "denisova-cave",
         "liang-bua",
         "shanidar-cave",
+        # No mapped way: a beach in a park, an island with its own lark.
+        "conkouati",
+        "raso-islet",
     }
 
 

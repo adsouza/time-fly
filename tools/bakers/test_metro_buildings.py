@@ -506,7 +506,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 2341
+    assert len(assigned) == 2487
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -899,6 +899,68 @@ def test_mapped_buildings_around_models():
         "nki-bai",
         # No house for a kilometre: three palaces, a lizard tower, carved marble, two groups of.
         "waza",
+        # No house for a kilometre: a rainforest and a memorial of Cameroon, iron ovens, an.
+        "tele-nugar",
+        "lake-chad-bol",
+        "begon",
+        "djourab",
+        "zakouma",
+        # No house for a kilometre: temples, a palace, an island town, a church of pilgrims, a.
+        "deriba",
+        "al-radom",
+        "gala-abou-ahmed",
+        "dinder",
+        # No house for a kilometre: a rock with engraved circles and a memorial of Angola, two.
+        "lomami",
+        "birougou",
+        "upemba",
+        "moukalaba-doudou",
+        "bangombe-reactor",
+        "bateke-plateau",
+        "matupi-cave",
+        "moulende",
+        # No house for a kilometre: a beach of Gabon, a penguin island, a painted shelter, a.
+        "deception-valley",
+        "welwitschia-plains",
+        "succulent-karoo",
+        "nyae-nyae",
+        "toutswemogala",
+        "gcwihaba-caves",
+        "loango-beach",
+        # No house for a kilometre: the camp at Kalambo Falls, the king's mound at Lealui, a.
+        "kafue-flats",
+        "kasanka-bat-forest",
+        "chirundu-fossil-forest",
+        "mutinondo",
+        # No house for a kilometre: two fossil beds of Zambia, Kubu Island and Moremi Gorge in.
+        "manyikeni",
+        "lake-chilwa",
+        # No house for a kilometre: all twelve places of the Comoros on the Tentative List: a.
+        "livingstone-bats",
+        "moheli-islets",
+        "karthala",
+        "simamboini-mangrove",
+        # No house for a kilometre: a beach in a park, an island with its own lark.
+        "conkouati",
+        "raso-islet",
+        # No house for a kilometre: a hippos' pool, an elephants' forest, a cliff of engravings, a salt lake.
+        "badiar-pool",
+        "fazao-elephants",
+        "abourma-engravings",
+        "lake-assal",
+        # No house for a kilometre: a juniper forest, two antelopes' hills and a lake's stone.
+        "djalelo-gerenuk",
+        "lake-abbe",
+        "rusizi-delta",
+        # No house for a kilometre: the royal drums, a sacred wood, the rock where Livingstone.
+        "kibira-forest",
+        "bushbushle",
+        # No house for a kilometre: standing stones, a rock covered in antelopes, an iron.
+        "sudd",
+        "bouar-megaliths",
+        "aka-camp",
+        "gola-forest",
+        "mbaere-bodingue",
     }
 
 
@@ -917,7 +979,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 2451
+    assert len(routes) == len(audit["approaches"]) == 2591
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0
@@ -974,9 +1036,10 @@ def test_shipped_approaches():
                 & (np.abs(data["lon"] + 793790000) < 50000)
             )
         if key.startswith(("model-", "travel-", "natural-", "neighbourhood-", "gap-", "historic-", "downtown-")):
-            assert centre["half_width_m"] == (
-                7000 if key in ("travel-t118", "gap-jersey-city-bayonne") else 5000
-            )
+            wide = {"travel-t118": 7000, "gap-jersey-city-bayonne": 7000}
+            # These three each reach several places of a Comoros island.
+            wide |= dict.fromkeys(("model-karthala", "model-dzialandze", "model-livingstone-bats"), 5600)
+            assert centre["half_width_m"] == wide.get(key, 5000)
         elif key.startswith("arctic-"):
             assert 3000 <= centre["half_width_m"] <= 7500
         elif key.startswith("district-"):

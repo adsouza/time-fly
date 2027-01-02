@@ -18,9 +18,14 @@ pub use timefly_landmarks_kit::world::{
     rain_forest as rain_forest_kit, stations,
 };
 
+mod abbe;
 mod abu_qir;
 mod alexandria;
 mod amarna;
+mod assal;
+mod bangombe;
+mod barotse;
+mod bouar;
 mod bushveld;
 mod cairo;
 mod callers;
@@ -28,14 +33,20 @@ mod catherine;
 mod classical_africa;
 mod coast;
 mod congo;
+mod deffufa;
+mod deriba;
 mod echoes;
+mod gishora;
 mod grassland;
 mod griots;
 mod gulfs;
 mod historic;
 mod horn;
+mod lekhubu;
 mod limpopo;
+mod linyanti;
 mod lofty;
+mod lume;
 mod maghreb;
 mod mares;
 mod medieval;
@@ -57,6 +68,7 @@ mod stopovers;
 mod tazunu;
 mod thebes;
 mod tides;
+mod ylang;
 mod zanj;
 
 timefly_landmarks_kit::own_site!();
@@ -96,6 +108,18 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| mares::build(s, id))
         .or_else(|| parley::build(s, id))
         .or_else(|| tazunu::build(s, id))
+        .or_else(|| deffufa::build(s, id))
+        .or_else(|| deriba::build(s, id))
+        .or_else(|| bangombe::build(s, id))
+        .or_else(|| linyanti::build(s, id))
+        .or_else(|| barotse::build(s, id))
+        .or_else(|| lekhubu::build(s, id))
+        .or_else(|| ylang::build(s, id))
+        .or_else(|| lume::build(s, id))
+        .or_else(|| assal::build(s, id))
+        .or_else(|| abbe::build(s, id))
+        .or_else(|| gishora::build(s, id))
+        .or_else(|| bouar::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

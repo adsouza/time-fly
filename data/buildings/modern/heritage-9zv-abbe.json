@@ -1,0 +1,11 @@
+[{"id": "day-forest", "center": [11.7722, 42.6535], "half_width_m": 5000, "sheds": true, "models": ["day-forest"]},
+ {"id": "assamo-beira", "center": [11.03, 42.866], "half_width_m": 5000, "sheds": true, "models": ["assamo-beira"]},
+ {"id": "djalelo-gerenuk", "center": [11.387, 42.7814], "half_width_m": 5000, "sheds": true, "models": ["djalelo-gerenuk"]},
+ {"id": "lake-abbe", "center": [11.1446, 41.8842], "half_width_m": 5000, "sheds": true, "models": ["lake-abbe"]},
+ {"id": "river-number-two", "center": [8.3317, -13.2023], "half_width_m": 5000, "sheds": true, "models": ["river-number-two"]},
+ {"id": "old-fourah-bay-college", "center": [8.4924, -13.2095], "half_width_m": 5000, "sheds": true, "models": ["old-fourah-bay-college", "old-kings-yard"]},
+ {"id": "bunce-island", "center": [8.5699, -13.0404], "half_width_m": 5000, "sheds": true, "models": ["bunce-island"]},
+ {"id": "thaba-bosiu", "center": [-29.3515, 27.669], "half_width_m": 5000, "sheds": true, "models": ["thaba-bosiu"]},
+ {"id": "black-river-gorges", "center": [-20.423, 57.4306], "half_width_m": 5000, "sheds": true, "models": ["black-river-gorges"]},
+ {"id": "rusizi-delta", "center": [-3.3655, 29.2675], "half_width_m": 5000, "sheds": true, "models": ["rusizi-delta"]},
+ {"id": "nile-spring-gasumo", "center": [-3.914, 29.8388], "half_width_m": 5000, "sheds": true, "models": ["nile-spring-gasumo"]}]

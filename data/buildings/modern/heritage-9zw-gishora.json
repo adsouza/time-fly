@@ -1,0 +1,12 @@
+[{"id": "gishora-drums", "center": [-3.3629, 29.922], "half_width_m": 5000, "sheds": true, "models": ["gishora-drums"]},
+ {"id": "mpotsa-grove", "center": [-3.5827, 29.6168], "half_width_m": 5000, "sheds": true, "models": ["mpotsa-grove"]},
+ {"id": "livingstone-stanley-rock", "center": [-3.4819, 29.3525], "half_width_m": 5000, "sheds": true, "models": ["livingstone-stanley-rock"]},
+ {"id": "deim-zubeir", "center": [7.7155, 26.1921], "half_width_m": 5000, "sheds": true, "models": ["deim-zubeir"]},
+ {"id": "nyakazu-fault", "center": [-3.8972, 30.1268], "half_width_m": 5000, "sheds": true, "models": ["nyakazu-fault"]},
+ {"id": "karera-falls", "center": [-3.8302, 30.0784], "half_width_m": 5000, "sheds": true, "models": ["karera-falls"]},
+ {"id": "kibira-forest", "center": [-2.92, 29.5], "half_width_m": 5000, "sheds": true, "models": ["kibira-forest"]},
+ {"id": "ruvubu-river", "center": [-3.13, 30.35], "half_width_m": 5000, "sheds": true, "models": ["ruvubu-river"]},
+ {"id": "lake-rwihinda", "center": [-2.5456, 30.0621], "half_width_m": 5000, "sheds": true, "models": ["lake-rwihinda"]},
+ {"id": "bushbushle", "center": [-1.263, 41.4337], "half_width_m": 5000, "sheds": true, "models": ["bushbushle"]},
+ {"id": "hobyo-dunes", "center": [4.4354, 47.4936], "half_width_m": 5000, "sheds": true, "models": ["hobyo-dunes"]},
+ {"id": "mogadishu-lighthouse", "center": [2.0323, 45.3453], "half_width_m": 5000, "sheds": true, "models": ["mogadishu-lighthouse"]}]
