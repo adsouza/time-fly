@@ -49884,18 +49884,211 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-batroun-wall": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5981,
+      "packs": 1,
+      "buildings": 6413,
+      "heights": {
+        "reported": 2,
+        "floors": 40,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6325,
+        "default": 50
+      },
+      "street_fits": {
+        "large": 26,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 6
+      }
+    },
+    "model-sidon-sea-castle": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5982,
+      "packs": 1,
+      "buildings": 12838,
+      "heights": {
+        "reported": 35,
+        "floors": 210,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12600,
+        "default": 41
+      },
+      "street_fits": {
+        "large": 66,
+        "conflicts": 19,
+        "fitted": 14,
+        "wings": 62
+      }
+    },
+    "model-anfeh": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5983,
+      "packs": 1,
+      "buildings": 3596,
+      "heights": {
+        "reported": 1,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3572,
+        "default": 35
+      },
+      "street_fits": {
+        "large": 27,
+        "conflicts": 7,
+        "fitted": 3,
+        "wings": 16
+      }
+    },
+    "model-nahr-el-kalb": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5984,
+      "packs": 2,
+      "buildings": 18103,
+      "heights": {
+        "reported": 13,
+        "floors": 326,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17758,
+        "default": 47,
+        "podium": 1,
+        "part_floors": 1,
+        "part_height": 20
+      },
+      "street_fits": {
+        "large": 84,
+        "conflicts": 22,
+        "fitted": 14,
+        "wings": 57
+      }
+    },
+    "model-hama-norias": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5986,
+      "packs": 2,
+      "buildings": 28341,
+      "heights": {
+        "reported": 0,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 28315,
+        "default": 149
+      },
+      "street_fits": {
+        "large": 166,
+        "conflicts": 55,
+        "fitted": 40,
+        "wings": 170
+      }
+    },
+    "model-eshmun-temple": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5988,
+      "packs": 1,
+      "buildings": 6012,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5933,
+        "default": 76
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 1
+      }
+    },
+    "model-menjez-temple": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5989,
+      "packs": 1,
+      "buildings": 9174,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9022,
+        "default": 152
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-mount-hermon-temple": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5990,
+      "packs": 1,
+      "buildings": 386,
+      "heights": {
+        "reported": 0,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 313,
+        "default": 69
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ugarit": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5991,
+      "packs": 1,
+      "buildings": 15416,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13968,
+        "default": 1464
+      },
+      "street_fits": {
+        "large": 14,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 21
+      }
+    },
+    "model-ebla": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5992,
+      "packs": 1,
+      "buildings": 8201,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7507,
+        "default": 693
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 69692085,
-  "records": 70831938,
-  "bytes": 614932676,
+  "buildings": 69800565,
+  "records": 70940697,
+  "bytes": 615892761,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 393279,
-    "conflicts": 137148,
-    "fitted": 104291,
-    "wings": 486085
+    "large": 393677,
+    "conflicts": 137260,
+    "fitted": 104369,
+    "wings": 486422
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

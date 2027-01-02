@@ -1831,6 +1831,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2930 | Mujib, 31.4663, 35.573 | From 1900: a narrow red gorge with a river running out into the sea, palms and wild goats. From 2018: the same with people wading up it. |
 | 2931 | Azraq, 31.83377, 36.82129 | From 1960: a wide blue pool full of birds, with reeds, palms and buffaloes. From 1991: bare brown mud with three boats on it. From 2018: a smaller pool with reeds, a path on posts and a hut. |
 | 2932 | The Black Desert, 32.42439, 37.32981 | From 100 CE: a black stony plain with written stones, a round grave, black tents, camels and goats. From 2018: the same with three visitors and a white tent. |
+| 2933 | The Sea Wall of Batroun, 34.25507, 35.65551 | From 600 BCE: a long stone wall along the edge of the sea, with rock pools and low houses behind it, and two ships. From 2018: the same wall with gaps, a small church and houses with red roofs. |
+| 2934 | Sidon Sea Castle, 33.56718, 35.37097 | From 1228: a castle with two square towers on a rock in the sea, and a narrow way out to it. From 2018: one tower with a tiny domed mosque on top, broken walls, and people on the way out. |
+| 2935 | Anfeh, 34.361, 35.7268 | From 1283: a castle with twelve towers on a long cape cut off by two moats. From 2018: salt pans and tin windmills on the cape, with a few old walls. |
+| 2936 | The Dog River Stones, 33.9555, 35.5975 | From 670 BCE: a pale cliff by a river with a few carved stones, and an army marching past. From 2018: more carved stones, and a humped stone bridge. |
+| 2937 | The Norias of Hama, 35.13804, 36.74703 | From 1361: a huge wooden water wheel by a river with a line of arches behind it, and a smaller wheel opposite. From 2018: the same with more people. |
+| 2938 | The Temple of Eshmun, 33.58567, 35.3979 | From 350 BCE: a high block of big stones with a columned temple on top, pools and an empty throne below. From 2018: the block without its temple, some pools dry, and orange trees. |
+| 2939 | The Black Temple of Menjez, 34.6027, 36.25162 | From 262 CE: a black temple with a red roof in a walled yard. From 2018: the same in ruins among oak trees. |
+| 2940 | The Temple on Mount Hermon, 33.4164, 35.8573 | From 300 CE: a small roofless building in an oval wall on a snowy mountain top. From 2018: low broken walls and a heap of stones. |
+| 2941 | Tripoli Citadel, 34.4338, 35.8445 | From 1308: a long castle with towers on a hill, with low houses round it. From 2018: the same with more buildings inside and taller houses round it. |
+| 2942 | The Palace of Ugarit, 35.6016, 35.7822 | From 1250 BCE: a palace of flat-roofed buildings round a court with a pool. From 2018: the same rooms as low walls in the grass. |
+| 2943 | Ebla, 35.798, 36.797 | From 2350 BCE: a big court with two porches, a tower with stairs and a small room full of shelves. From 2018: low mud walls, the stairs and sheep. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

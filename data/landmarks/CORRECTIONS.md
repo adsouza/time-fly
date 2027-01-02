@@ -7085,6 +7085,50 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 100 CE, the stones' shapes, what's drawn on them, the grave and the tents; at 2018, the stones' shapes, and what these ones say.
 
+### The Sea Wall of Batroun (rank 2933)
+
+* Guesses and notes: at 600 BCE, the year, which nobody knows, that it was cut and not only built, the houses and the ships; at 2018, where the gaps are, the houses, the boats, and how warm the pools are.
+
+### Sidon Sea Castle (rank 2934)
+
+* Guesses and notes: at 1228, how high it was, how many columns show, the wooden piece of the way across, and the flag; at 2018, how much of each wall is left, and the boats.
+
+### Anfeh (rank 2935)
+
+* Guesses and notes: at 1283, where the towers stood, the castle's shape, and where the grapes were pressed; at 2018, the trays here and not only on the next cape, the windmills' shape, the walls that are left, and the houses.
+
+### The Dog River Stones (rank 2936)
+
+* Guesses and notes: at 670 BCE, the year, how many carvings there were by then, what they look like, and the army; at 2018, which stones show, where they stand, how high the cliff is, and the restaurant's shape.
+
+### The Norias of Hama (rank 2937)
+
+* Guesses and notes: at 1361, how the arches look, the small wheel across the river, the dam, and the seven people, who'd be a bit short; at 2018, how many arches are left, the small wheel, the houses, and the person on top.
+
+### The Temple of Eshmun (rank 2938)
+
+* Guesses and notes: at 350 BCE, the temple on top, the baths' places, and which of the pools, pavements and columns were here so early; at 2018, how much of the podium is left, the baths' places, and the patterns on the floor.
+
+### The Black Temple of Menjez (rank 2939)
+
+* Guesses and notes: at 262 CE, how big it is, the roof, the wall, and whether it was hers; at 2018, how big it is, which columns stand, and the sheep.
+
+### The Temple on Mount Hermon (rank 2940)
+
+* Guesses and notes: at 300 CE, the year, how big the oval and the building are, how high the walls were, the snow and the fire; at 2018, how much of the walls is left, the heap of stones, and the snow.
+
+### Tripoli Citadel (rank 2941)
+
+* Guesses and notes: at 1308, how it looked then, where the towers are, the hall with eight sides, and the houses; at 2018, where the towers are, how high they are, the buildings inside, the doors, and the houses.
+
+### The Palace of Ugarit (rank 2942)
+
+* Guesses and notes: at 1250 BCE, just where the rooms are, how high they were, the pool, and everybody going home; at 2018, just where the rooms are, how high the walls are now, and how many rooms; the page says about a hundred.
+
+### Ebla (rank 2943)
+
+* Guesses and notes: at 2350 BCE, the porch, the stairs in the tower, how high the walls are, the library's shape, and what's in it; at 2018, how much of the walls is left, and that the fire baked the tablets.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

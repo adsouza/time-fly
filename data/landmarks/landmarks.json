@@ -275937,6 +275937,696 @@
           ]
         }
       ]
+    },
+    {
+      "id": "batroun-wall",
+      "outside_city": true,
+      "rank": 2933,
+      "group": "batroun-wall",
+      "name": "The Sea Wall of Batroun",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.25507,
+        35.65551
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          282
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "batroun-wall",
+            "phase": "old"
+          },
+          "caption": "they wanted a wall, so they took away all the rock that wasn't one. The sea comes up and looks at it and goes away again",
+          "top_m": 20.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6428 (how long, wide and high the wall is, and the churches)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which nobody knows, that it was cut and not only built, the houses and the ships"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "batroun-wall",
+            "phase": "now"
+          },
+          "caption": "it's got holes in now, so the sea's been let in a bit, and it's made baths. It's ever so pleased. It keeps coming back to check they're still warm",
+          "top_m": 20.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6428 (how long, wide and high the wall is, and the churches)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the gaps are, the houses, the boats, and how warm the pools are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidon-sea-castle",
+      "outside_city": true,
+      "rank": 2934,
+      "group": "sidon-sea-castle",
+      "name": "Sidon Sea Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.56718,
+        35.37097
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          202,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1228,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sidon-sea-castle",
+            "phase": "old"
+          },
+          "caption": "they built it in the sea because nobody can sneak up on you in the sea. I did, but I'm very small. They ran out of sticks, so they put some old Roman columns through the walls sideways",
+          "top_m": 25.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6434 (the sea castle and the town)",
+            "https://www.ancient-history-sites.com/sites/sidon-sea-castle/ (1228, the two towers, the causeway, the columns in the walls and the mosque on the roof)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it was, how many columns show, the wooden piece of the way across, and the flag"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sidon-sea-castle",
+            "phase": "now"
+          },
+          "caption": "one tower's still up and the other one's sitting down. There's a tiny mosque on the roof, and it's got the best view of anybody",
+          "top_m": 25.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6434 (the sea castle and the town)",
+            "https://www.ancient-history-sites.com/sites/sidon-sea-castle/ (1228, the two towers, the causeway, the columns in the walls and the mosque on the roof)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anfeh",
+      "outside_city": true,
+      "rank": 2935,
+      "group": "anfeh",
+      "name": "Anfeh",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.361,
+        35.7268
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          502,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1283,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "anfeh",
+            "phase": "old"
+          },
+          "caption": "it's a castle on a nose. They cut the nose off twice, so you have to be let in. There's twelve towers, and somebody came all the way from Germany to count them",
+          "top_m": 27.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6438 (the promontory, the moats, the twelve towers of 1283, the presses, the salt and its windmills)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the towers stood, the castle's shape, and where the grapes were pressed"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "anfeh",
+            "phase": "now"
+          },
+          "caption": "you put the sea in a tray and go and have your lunch. When you get back, the wet's gone and it's left you the salt. The windmills help. They're made out of tins",
+          "top_m": 27.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6438 (the promontory, the moats, the twelve towers of 1283, the presses, the salt and its windmills)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the trays here and not only on the next cape, the windmills' shape, the walls that are left, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nahr-el-kalb",
+      "outside_city": true,
+      "rank": 2936,
+      "group": "nahr-el-kalb",
+      "name": "The Dog River Stones",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.9555,
+        35.5975
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -670,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nahr-el-kalb",
+            "phase": "old"
+          },
+          "caption": "Ramses wrote his name on the rock. Then a man with a big beard came by with an army, and he put his right next to it, and a bit bigger. He's done a picture of himself pointing",
+          "top_m": 70.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6433 (the twenty-two inscriptions, who wrote them, and the bridge)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how many carvings there were by then, what they look like, and the army"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nahr-el-kalb",
+            "phase": "now"
+          },
+          "caption": "there's twenty-two now. Every time somebody won, they came here and wrote it down. Then somebody else won. The river's been past all of it and it hasn't signed anything",
+          "top_m": 70.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6433 (the twenty-two inscriptions, who wrote them, and the bridge)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which stones show, where they stand, how high the cliff is, and the restaurant's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hama-norias",
+      "outside_city": true,
+      "rank": 2937,
+      "group": "hama-norias",
+      "name": "The Norias of Hama",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.13804,
+        36.74703
+      ],
+      "yaw_deg": 250,
+      "footprint": {
+        "rect": [
+          222,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1361,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hama-norias",
+            "phase": "old"
+          },
+          "caption": "it's a wheel as high as seven people standing on each other. The river pushes it, and it picks some of the river up and posts it to the mosque. The river's doing all the work and it hasn't noticed",
+          "top_m": 23.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1291 (the seventeen wheels and how big they are)",
+            "https://archnet.org/sites/21020 (the biggest wheel: 1361, 21 m, and its arches)",
+            "https://en.wikipedia.org/wiki/Norias_of_Hama (the boxes, the turn and the groaning)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the arches look, the small wheel across the river, the dam, and the seven people, who'd be a bit short"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hama-norias",
+            "phase": "now"
+          },
+          "caption": "it goes round and it groans. You can hear it all over town. It isn't taking the water anywhere any more, so it just lifts it up and drops it. Some of us are like that",
+          "top_m": 23.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1291 (the seventeen wheels and how big they are)",
+            "https://archnet.org/sites/21020 (the biggest wheel: 1361, 21 m, and its arches)",
+            "https://en.wikipedia.org/wiki/Norias_of_Hama (the boxes, the turn and the groaning)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many arches are left, the small wheel, the houses, and the person on top"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eshmun-temple",
+      "outside_city": true,
+      "rank": 2938,
+      "group": "eshmun-temple",
+      "name": "The Temple of Eshmun",
+      "category": "Religious buildings",
+      "anchor": [
+        33.58567,
+        35.3979
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          202,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "eshmun-temple",
+            "phase": "old"
+          },
+          "caption": "if you've got a bad knee, you come here and sit in the water, and there's a god for it. There's a chair with two lions with faces. Nobody's in it. She's just popped out",
+          "top_m": 42.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6429 (the podium, the pools and the throne)",
+            "https://en.wikipedia.org/wiki/Temple_of_Eshmun (how big the podium is, the throne, the basins and the mosaics)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the temple on top, the baths' places, and which of the pools, pavements and columns were here so early"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "eshmun-temple",
+            "phase": "now"
+          },
+          "caption": "everybody came and took a stone, for bridges and things. They left the big ones. There's orange trees right up to the step, and the chair's still empty, so I had a go",
+          "top_m": 42.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6429 (the podium, the pools and the throne)",
+            "https://en.wikipedia.org/wiki/Temple_of_Eshmun (how big the podium is, the throne, the basins and the mosaics)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of the podium is left, the baths' places, and the patterns on the floor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menjez-temple",
+      "outside_city": true,
+      "rank": 2939,
+      "group": "menjez-temple",
+      "name": "The Black Temple of Menjez",
+      "category": "Religious buildings",
+      "anchor": [
+        34.6027,
+        36.25162
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          142,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 262,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "menjez-temple",
+            "phase": "old"
+          },
+          "caption": "it's the only black one. All the other temples wear yellow. It's for Nemesis, I think. She's got a wheel, and it means you'd better be good, because it goes round",
+          "top_m": 20.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6430 (the black temple)",
+            "https://lebanonuntravelled.com/maqam-el-rab-temple-beit-jaalouk/ (the columns, the towers, the wall and the years)",
+            "https://vici.org/vici/27649 (where it is, which way it looks, and the altar with a wheel)",
+            "Builder's estimates: how big it is, the roof, the wall, and whether it was hers"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "menjez-temple",
+            "phase": "now"
+          },
+          "caption": "the trees have come up close to have a look. They're waiting for it to do something. It did it already",
+          "top_m": 20.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6430 (the black temple)",
+            "https://lebanonuntravelled.com/maqam-el-rab-temple-beit-jaalouk/ (the columns, the towers, the wall and the years)",
+            "https://vici.org/vici/27649 (where it is, which way it looks, and the altar with a wheel)",
+            "Builder's estimates: how big it is, which columns stand, and the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mount-hermon-temple",
+      "outside_city": true,
+      "rank": 2940,
+      "group": "mount-hermon-temple",
+      "name": "The Temple on Mount Hermon",
+      "category": "Religious buildings",
+      "anchor": [
+        33.4164,
+        35.8573
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mount-hermon-temple",
+            "phase": "old"
+          },
+          "caption": "it's the highest temple in the whole world. They didn't put a roof on. I think they didn't want it in the way",
+          "top_m": 29.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6432 (the mountain and its temples)",
+            "https://en.wikipedia.org/wiki/Temples_of_Mount_Hermon (the oval, the building and the stone with the writing)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how big the oval and the building are, how high the walls were, the snow and the fire"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mount-hermon-temple",
+            "phase": "now"
+          },
+          "caption": "there was a stone here that said if you're going to promise something, start from here. It's in London now. I don't know where you're meant to start from in London",
+          "top_m": 29.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6432 (the mountain and its temples)",
+            "https://en.wikipedia.org/wiki/Temples_of_Mount_Hermon (the oval, the building and the stone with the writing)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of the walls is left, the heap of stones, and the snow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tripoli-citadel",
+      "outside_city": true,
+      "rank": 2941,
+      "group": "tripoli-citadel",
+      "name": "Tripoli Citadel",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.4338,
+        35.8445
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1308,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tripoli-citadel",
+            "phase": "old"
+          },
+          "caption": "a man called Raymond built it, and then he died, and then somebody knocked it over, and now somebody else has built it again. It's still called Raymond's. He did do the first go",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6436 (the castle and the town)",
+            "https://www.ancient-history-sites.com/sites/citadel-of-tripoli/ (how big it is, the towers, and who built it when)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how it looked then, where the towers are, the hall with eight sides, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tripoli-citadel",
+            "phase": "now"
+          },
+          "caption": "it's got a door in a door in a door. Everybody who ever had it put on another one. I came in over the top and said sorry to all of them",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6436 (the castle and the town)",
+            "https://www.ancient-history-sites.com/sites/citadel-of-tripoli/ (how big it is, the towers, and who built it when)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the towers are, how high they are, the buildings inside, the doors, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ugarit",
+      "outside_city": true,
+      "rank": 2942,
+      "group": "ugarit",
+      "name": "The Palace of Ugarit",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.6016,
+        35.7822
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ugarit",
+            "phase": "old"
+          },
+          "caption": "everybody else has got hundreds of letters, and it takes years. Somebody here said, what if there's just thirty? And everybody went quiet. Then they all went home early",
+          "top_m": 18.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1292 (the palace, its rooms, the street and the thirty letters)",
+            "https://en.wikipedia.org/wiki/Ugarit (the palace, the letters and the end)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: just where the rooms are, how high they were, the pool, and everybody going home"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ugarit",
+            "phase": "now"
+          },
+          "caption": "the walls are only up to your knees, so you can go through all ninety rooms without using a door. I used the doors. It's somebody's house",
+          "top_m": 18.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1292 (the palace, its rooms, the street and the thirty letters)",
+            "https://en.wikipedia.org/wiki/Ugarit (the palace, the letters and the end)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: just where the rooms are, how high the walls are now, and how many rooms; the page says about a hundred"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ebla",
+      "outside_city": true,
+      "rank": 2943,
+      "group": "ebla",
+      "name": "Ebla",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.798,
+        36.797
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ebla",
+            "phase": "old"
+          },
+          "caption": "they write everything on mud. How many sheep. Whose sheep. What's the word for sheep in the other language. There's a little room with shelves, and it's got all the sheep in it",
+          "top_m": 31.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1293 (the palace, the court and the tablets)",
+            "https://www.metmuseum.org/essays/ebla-in-the-third-millennium-b-c (the tablets, their shelves, and how they fell)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the porch, the stairs in the tower, how high the walls are, the library's shape, and what's in it"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ebla",
+            "phase": "now"
+          },
+          "caption": "the palace burnt down, and the library was made of mud, so it didn't burn, it cooked. All the books are still good. It's the only library where the fire helped",
+          "top_m": 31.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1293 (the palace, the court and the tablets)",
+            "https://www.metmuseum.org/essays/ebla-in-the-third-millennium-b-c (the tablets, their shelves, and how they fell)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of the walls is left, and that the fire baked the tablets"
+          ]
+        }
+      ]
     }
   ]
 }

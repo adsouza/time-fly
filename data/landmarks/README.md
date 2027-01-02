@@ -2044,6 +2044,12 @@ Castle; The Monastery at Lot's Cave; Dana; Mujib; Azraq; and The Black Desert. A
 models are in
 [`world/decapolis/`](../../crates/timefly_landmarks_west_asia/src/world/decapolis/mod.rs).
 
+**A wheel that groans, a library made of mud and a castle in the sea (ranks 2933 to 2943)** is the one hundred and
+thirty-fourth group: The Sea Wall of Batroun; Sidon Sea Castle; Anfeh; The Dog River Stones; The Norias of Hama; The
+Temple of Eshmun; The Black Temple of Menjez; The Temple on Mount Hermon; Tripoli Citadel; The Palace of Ugarit; and
+Ebla. All eleven are in one module. The models are in
+[`world/phoenicia/`](../../crates/timefly_landmarks_west_asia/src/world/phoenicia/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
