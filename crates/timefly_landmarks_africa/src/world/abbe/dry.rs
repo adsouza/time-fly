@@ -57,6 +57,7 @@ pub(super) fn day(s: &mut Site) {
         };
         mix(a, b, 0.5 + 0.8 * slow(p, 0.04))
     });
+    let top = 48.4;
     for i in 0..s.steps(260, 170, 60) {
         let p = Vec2::new(-150. + 300. * odd(i), -136. + 272. * odd(i + 400));
         if p.distance(Vec2::new(-46., 30.)) < 24. {
@@ -66,10 +67,14 @@ pub(super) fn day(s: &mut Site) {
         if now && odd(i + 51) < 0.35 {
             continue;
         }
-        juniper(s, p, high(p), 8. + 5. * odd(i + 9), i, dead);
+        // Nobody's allowed to be taller than the tall one.
+        let room = top - 0.4 - high(p);
+        if room > 4. {
+            juniper(s, p, high(p), (8. + 5. * odd(i + 9)).min(room), i, dead);
+        }
     }
     let p = Vec2::new(-90., -40.);
-    juniper(s, p, high(p), 24., 2, false);
+    juniper(s, p, high(p), top - high(p), 2, false);
     // Francolins. They're a sort of brown chicken, and they're very busy.
     for i in 0..if now { 3 } else { 8 } {
         let p = Vec2::new(-58. + 5. * i as f32, 24. + 12. * odd(i));
