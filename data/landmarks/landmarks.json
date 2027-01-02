@@ -265043,6 +265043,7 @@
     },
     {
       "id": "gala-abou-ahmed",
+      "castle": true,
       "outside_city": true,
       "rank": 2751,
       "group": "gala-abou-ahmed",
@@ -265473,7 +265474,7 @@
       "rank": 2758,
       "group": "tchitundu-hulu",
       "name": "Tchitundu-Hulu",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         -15.94064,
         12.87931
@@ -266332,7 +266333,7 @@
       "rank": 2772,
       "group": "brandberg-white-lady",
       "name": "The White Lady of the Brandberg",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         -21.11063,
         14.66266
@@ -267159,7 +267160,7 @@
       "rank": 2786,
       "group": "mwela-rocks",
       "name": "The Mwela Rock Paintings",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         -10.1905,
         31.2165
@@ -267986,6 +267987,7 @@
     },
     {
       "id": "ibo-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 2800,
       "group": "ibo-fort",
@@ -268052,7 +268054,7 @@
       "rank": 2801,
       "group": "chinhamapere",
       "name": "Chinhamapere",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         -18.96593,
         32.84752
@@ -270282,7 +270284,7 @@
       "rank": 2852,
       "group": "abourma-engravings",
       "name": "The Abourma Rock Drawings",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         11.90505,
         42.48165
@@ -270936,6 +270938,7 @@
     },
     {
       "id": "bunce-island",
+      "castle": true,
       "outside_city": true,
       "rank": 2863,
       "group": "bunce-island",
@@ -272054,7 +272057,7 @@
       "rank": 2882,
       "group": "lengo-engravings",
       "name": "The Lengo Engravings",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         5.6945,
         22.8195

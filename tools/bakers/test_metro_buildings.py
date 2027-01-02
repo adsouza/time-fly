@@ -1036,9 +1036,10 @@ def test_shipped_approaches():
                 & (np.abs(data["lon"] + 793790000) < 50000)
             )
         if key.startswith(("model-", "travel-", "natural-", "neighbourhood-", "gap-", "historic-", "downtown-")):
-            assert centre["half_width_m"] == (
-                7000 if key in ("travel-t118", "gap-jersey-city-bayonne") else 5000
-            )
+            wide = {"travel-t118": 7000, "gap-jersey-city-bayonne": 7000}
+            # These three each reach several places of a Comoros island.
+            wide |= dict.fromkeys(("model-karthala", "model-dzialandze", "model-livingstone-bats"), 5600)
+            assert centre["half_width_m"] == wide.get(key, 5000)
         elif key.startswith("arctic-"):
             assert 3000 <= centre["half_width_m"] <= 7500
         elif key.startswith("district-"):

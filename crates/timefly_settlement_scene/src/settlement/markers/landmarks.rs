@@ -351,8 +351,8 @@ mod tests {
                 "shulgan-tash-cave"
             ]
         );
-        // The pictures of Pobé-Mengao, cut from about 1100 CE, are the last to come.
-        for (age, count) in [(8_745., 13), (3_645., 34), (0., 46)] {
+        // The rocks of Lengo, which have been known since 2018, are the last to come.
+        for (age, count) in [(8_745., 13), (3_645., 35), (0., 52)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }
