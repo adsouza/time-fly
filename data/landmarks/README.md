@@ -2153,6 +2153,12 @@ Clock Tower; Mor Gabriel Monastery; Kemaliye; The Second Parliament, Ankara; The
 Castle. All ten are in one module. The models are in
 [`world/tandir/`](../../crates/timefly_landmarks_west_asia/src/world/tandir/mod.rs).
 
+**Towers that catch the wind, and a lot of old stones in the sand (ranks 3145 to 3156)** is the one hundred and fifty-
+second group: The Tombs of Umm an-Nar; The Tombs of Shimal; The Sun Temple of Ed-Dur; Wadi Al Helo; Sir Bu Nair
+Island; The Abu Dhabi Sabkha; Al Fahidi, Khor Dubai; Jazirat al-Hamra; Sharjah Fort; Dibba Al-Hisn Fort; Al Bidya
+Mosque; and The Friday Mosque of Julfar. All twelve are in one module. The models are in
+[`world/barjeel/`](../../crates/timefly_landmarks_west_asia/src/world/barjeel/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

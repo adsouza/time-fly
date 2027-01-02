@@ -289101,6 +289101,733 @@
           ]
         }
       ]
+    },
+    {
+      "id": "umm-an-nar-tombs",
+      "outside_city": true,
+      "rank": 3145,
+      "group": "umm-an-nar-tombs",
+      "name": "The Tombs of Umm an-Nar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        24.43969,
+        54.51425
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          150,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "umm-an-nar-tombs",
+            "phase": "built"
+          },
+          "caption": "they've drawn an oryx on the outside, so you know which one's your gran's. It's the one with the oryx",
+          "top_m": 9.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5660 (the tombs, how big they are, the animals and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which tomb's where, how many I've put, which animal's on which, the boats, and whose gran it is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "umm-an-nar-tombs",
+            "phase": "now"
+          },
+          "caption": "it was an island on its own, and then they kept adding bits to the sea until it wasn't. There's an oil place next door. It's very quiet, for a neighbour",
+          "top_m": 9.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5660 (the tombs, how big they are, the animals and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which tomb's where, how much of each is left, and the fence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shimal-tombs",
+      "outside_city": true,
+      "rank": 3146,
+      "group": "shimal-tombs",
+      "name": "The Tombs of Shimal",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        25.8276,
+        56.031
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          210,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shimal-tombs",
+            "phase": "built"
+          },
+          "caption": "the round one's got four hundred and thirty people in, and somebody's dog. The dog's got the best spot",
+          "top_m": 32.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7041 (the tombs, how long they are and the years)",
+            "https://rakheritage.rak.ae/Documents/InfoCenter/en/Unar.pdf (how wide and how high the round one is, the white stone and the 430 people)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which tomb's where, which way they point, how steep the mountain is, the goats, and about the spot"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "shimal-tombs",
+            "phase": "now"
+          },
+          "caption": "everybody wanted a nice white stone for their own house, so there's a bit of this tomb all over town. I think that's nice. You'd never be lonely",
+          "top_m": 32.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7041 (the tombs, how long they are and the years)",
+            "https://rakheritage.rak.ae/Documents/InfoCenter/en/Unar.pdf (how wide and how high the round one is, the white stone and the 430 people)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which tomb's where, which way they point, how much is left, and how steep the mountain is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ed-dur",
+      "outside_city": true,
+      "rank": 3147,
+      "group": "ed-dur",
+      "name": "The Sun Temple of Ed-Dur",
+      "category": "Religious buildings",
+      "anchor": [
+        25.52222,
+        55.62611
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          194,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 50,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ed-dur",
+            "phase": "built"
+          },
+          "caption": "it's for the sun, and there's a bath by the door with nine lines of writing on. The only word anybody can read is sun. I'd have guessed that",
+          "top_m": 12.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5663 (the temple, the altars, the basin, the pit, the fort and the years)",
+            "https://en.wikipedia.org/wiki/Ed-Dur (the eagles, the columns, the fort and the camels)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it was, which pattern's where, the porch, the altars, where the fort is, and the tree"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ed-dur",
+            "phase": "now"
+          },
+          "caption": "it was all under the sand, which is why it's still here. So if you like something, sit on it",
+          "top_m": 12.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5663 (the temple, the altars, the basin, the pit, the fort and the years)",
+            "https://en.wikipedia.org/wiki/Ed-Dur (the eagles, the columns, the fort and the camels)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which pattern's where, the altars, where the fort is, how high the dunes are, and the tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadi-al-helo",
+      "outside_city": true,
+      "rank": 3148,
+      "group": "wadi-al-helo",
+      "name": "Wadi Al Helo",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        24.99147,
+        56.21865
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          226,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-al-helo",
+            "phase": "built"
+          },
+          "caption": "they've put the ovens up here so the wind does the blowing. I helped. I flapped. They said the wind had got it, thanks",
+          "top_m": 32.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6641 (the copper, the furnaces, the pits, the tower, the pictures and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, what the ovens looked like, how many there were, where the pit is, the pictures, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-al-helo",
+            "phase": "now"
+          },
+          "caption": "the black lumps are what was left over, from four and a half thousand years ago. Nobody's ever put them in the bin",
+          "top_m": 32.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6641 (the copper, the furnaces, the pits, the tower, the pictures and the years)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: what's left of the ovens, where the tower and the pit are, the pictures, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sir-bu-nair",
+      "outside_city": true,
+      "rank": 3149,
+      "group": "sir-bu-nair",
+      "name": "Sir Bu Nair Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        25.2279,
+        54.2379
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sir-bu-nair",
+            "phase": "now"
+          },
+          "caption": "it's a great big lump of salt that came up to see what was going on. It's the shape of a drip. The turtles have got the beach and everybody else has got told",
+          "top_m": 28.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5661 (the turtles and the birds)",
+            "https://rsis.ramsar.org/ris/2191 (the salt dome and the birds)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which bit of beach it is, how many turtles and birds there are, that they're here in the daytime so you can see them, and which colour's where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abu-dhabi-sabkha",
+      "outside_city": true,
+      "rank": 3150,
+      "group": "abu-dhabi-sabkha",
+      "name": "The Abu Dhabi Sabkha",
+      "category": "Natural landmarks",
+      "anchor": [
+        24.1625,
+        54.3012
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          242,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1970,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abu-dhabi-sabkha",
+            "phase": "now"
+          },
+          "caption": "the sea comes in under the ground and the sun drinks the top off, and it leaves the salt. Somebody's dug a hole to look. I looked. It was salt",
+          "top_m": 10.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6352 (the four layers, the salt and the water)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how big the slabs are, how thick each layer is, the hole, the tent, and the pink birds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khor-dubai",
+      "outside_city": true,
+      "rank": 3151,
+      "group": "khor-dubai",
+      "name": "Al Fahidi, Khor Dubai",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        25.2641,
+        55.3
+      ],
+      "yaw_deg": 262,
+      "footprint": {
+        "rect": [
+          178,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khor-dubai",
+            "phase": "built"
+          },
+          "caption": "you can tell who sells the most pearls, because he's got the tallest tower. I sat in it. It was like being sneezed on by a fridge",
+          "top_m": 18.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5662 (the wind towers, the creek and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which house is which, how high the towers are, the sacks, and the donkeys"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "khor-dubai",
+            "phase": "now"
+          },
+          "caption": "the houses are for pictures and coffee now. The wind still comes down the towers every day to see if anybody's hot",
+          "top_m": 18.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5662 (the wind towers, the creek and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which house is which, how high the towers are, the tables, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jazirat-al-hamra",
+      "outside_city": true,
+      "rank": 3152,
+      "group": "jazirat-al-hamra",
+      "name": "Jazirat al-Hamra",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        25.7088,
+        55.7925
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jazirat-al-hamra",
+            "phase": "built"
+          },
+          "caption": "the walls are made of coral, so if you put your ear on them you can hear the sea. You can hear it anyway. It's just there",
+          "top_m": 17.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6464 (the fort, the houses, the coral, the three towers and the years)",
+            "https://castles.nl/jazirah-hamra-fort (the two towers)",
+            "https://rakheritage.rak.ae/Documents/InfoCenter/en/Jazirat.pdf (the pointed minaret and the houses)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which house is where, how big the fort and the mosque are, the boats, and the palm trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "jazirat-al-hamra",
+            "phase": "now"
+          },
+          "caption": "everybody moved out round about 1968 and nobody knocked it down. I know it looks sad, but the goats have never had so many rooms",
+          "top_m": 17.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6464 (the fort, the houses, the coral, the three towers and the years)",
+            "https://castles.nl/jazirah-hamra-fort (the two towers)",
+            "https://rakheritage.rak.ae/Documents/InfoCenter/en/Jazirat.pdf (the pointed minaret and the houses)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which house is where, how much of each is left, how big the fort and the mosque are, and the goats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sharjah-fort",
+      "outside_city": true,
+      "rank": 3153,
+      "group": "sharjah-fort",
+      "name": "Sharjah Fort",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        25.35862,
+        55.38659
+      ],
+      "yaw_deg": 123,
+      "footprint": {
+        "rect": [
+          130,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1823,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sharjah-fort",
+            "phase": "built"
+          },
+          "caption": "there's six cannons out the front, and the sheikh lives round the back, in case the cannons are noisy",
+          "top_m": 15.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5941 (the fortress and the old town)",
+            "https://en.wikipedia.org/wiki/Sharjah_Fort (the years and the tower)",
+            "https://castles.nl/hisn2-fort (the four towers, the cannons, the doors and the brother)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which tower's where, how high it all is, which way the door faces, and the huts"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "sharjah-fort",
+            "phase": "destroyed"
+          },
+          "caption": "they were knocking it down, and his brother came all the way back from his school to say stop. He was just in time for one tower. He's keeping all the doors",
+          "top_m": 15.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sharjah_Fort (the years and the tower)",
+            "https://castles.nl/hisn2-fort (the four towers, the cannons, the doors and the brother)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how much was left lying about, how high the tower is, and where he put the doors"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sharjah-fort",
+            "phase": "now"
+          },
+          "caption": "he put it all back, and every door went in the same hole it came out of. I couldn't do that with a jigsaw",
+          "top_m": 15.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sharjah_Fort (the years and the tower)",
+            "https://castles.nl/hisn2-fort (the four towers, the cannons, the doors and the brother)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which tower's where, how high it all is, and which way the door faces"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dibba-al-hisn",
+      "outside_city": true,
+      "rank": 3154,
+      "group": "dibba-al-hisn",
+      "name": "Dibba Al-Hisn Fort",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        25.61898,
+        56.27337
+      ],
+      "yaw_deg": 330,
+      "footprint": {
+        "rect": [
+          158,
+          146
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1630,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dibba-al-hisn",
+            "phase": "built"
+          },
+          "caption": "the Portuguese say it's theirs, and they've got three round corners to say it with. Everybody else is busy with the dates",
+          "top_m": 17.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7039 (the fort, the bastions, the glass, the dates and the years)",
+            "https://castles.nl/hisn-fort (the platform and the square tower)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how high it all is, where the walls go, where the glass and the dates were done, and the huts, and nobody's quite sure the Portuguese built it"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dibba-al-hisn",
+            "phase": "now"
+          },
+          "caption": "there was a round tower in the middle, and then a square one. They've dug up the place where the glass was done, and there were still bits. I got a blue bit. I put it back",
+          "top_m": 17.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7039 (the fort, the bastions, the glass, the dates and the years)",
+            "https://castles.nl/hisn-fort (the platform and the square tower)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the tower is, how much is left, and where the glass and the dates were done"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-bidya-mosque",
+      "outside_city": true,
+      "rank": 3155,
+      "group": "al-bidya-mosque",
+      "name": "Al Bidya Mosque",
+      "category": "Religious buildings",
+      "anchor": [
+        25.43911,
+        56.35379
+      ],
+      "yaw_deg": 3,
+      "footprint": {
+        "rect": [
+          170,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-bidya-mosque",
+            "phase": "built"
+          },
+          "caption": "they built it out of stones and mud and no wood at all, so it all has to lean on one big leg in the middle. I know how the leg feels",
+          "top_m": 21.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5665 (the mosque, how big it is, the four domes, the pillar, the yard and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which hat's the biggest, the door, where the towers are, and the huts"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "al-bidya-mosque",
+            "phase": "now"
+          },
+          "caption": "people still come five times a day, and they've been coming for about five hundred years. Nobody's ever asked them to mind the ceiling",
+          "top_m": 21.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5665 (the mosque, how big it is, the four domes, the pillar, the yard and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which hat's the biggest, the door, and where the towers are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "julfar",
+      "outside_city": true,
+      "rank": 3156,
+      "group": "julfar",
+      "name": "The Friday Mosque of Julfar",
+      "category": "Religious buildings",
+      "anchor": [
+        25.795,
+        55.943
+      ],
+      "yaw_deg": 345,
+      "footprint": {
+        "rect": [
+          170,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1780,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "julfar",
+            "phase": "built"
+          },
+          "caption": "everybody's coming and going with pots from China. There's a kind of pearl named after this town. I'd like a pearl named after me, but it'd be a small one",
+          "top_m": 14.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6465 (the town, the mosque, the pots, the coffee bean and the years)",
+            "https://rakheritage.rak.ae/en/Pages/Mohammad-Bin-Salem-Mosque.aspx (how big it is, the sixty columns, the place for calling and the coral)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, just where in the old town it is, how high it is, the front wall, the huts, the boats, and the camels"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "julfar",
+            "phase": "now"
+          },
+          "caption": "they took all the new bits off to find the old one, and it was under there the whole time, with coral in the walls and sixty legs",
+          "top_m": 14.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6465 (the town, the mosque, the pots, the coffee bean and the years)",
+            "https://rakheritage.rak.ae/en/Pages/Mohammad-Bin-Salem-Mosque.aspx (how big it is, the sixty columns, the place for calling and the coral)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: just where in the old town it is, how high it is, the front wall, and the palm trees"
+          ]
+        }
+      ]
     }
   ]
 }

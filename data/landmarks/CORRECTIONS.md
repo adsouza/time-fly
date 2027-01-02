@@ -7933,6 +7933,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1826, the island's shape, which tower's where, how high the middle one is, the trees, and the boats; at 2018, the island's shape, which tower's where, how high the middle one is, the palm trees, and the boats.
 
+### The Tombs of Umm an-Nar (rank 3145)
+
+* Guesses and notes: at 2400 BCE, the year, which tomb's where, how many I've put, which animal's on which, the boats, and whose gran it is; at 2018, which tomb's where, how much of each is left, and the fence.
+
+### The Tombs of Shimal (rank 3146)
+
+* Guesses and notes: at 1900 BCE, the year, which tomb's where, which way they point, how steep the mountain is, the goats, and about the spot; at 2018, which tomb's where, which way they point, how much is left, and how steep the mountain is.
+
+### The Sun Temple of Ed-Dur (rank 3147)
+
+* Guesses and notes: at 50 CE, how high it was, which pattern's where, the porch, the altars, where the fort is, and the tree; at 2018, which pattern's where, the altars, where the fort is, how high the dunes are, and the tree.
+
+### Wadi Al Helo (rank 3148)
+
+* Guesses and notes: at 2500 BCE, the year, what the ovens looked like, how many there were, where the pit is, the pictures, and the trees; at 2018, what's left of the ovens, where the tower and the pit are, the pictures, and the trees.
+
+### Sir Bu Nair Island (rank 3149)
+
+* Guesses and notes: at 1900, which bit of beach it is, how many turtles and birds there are, that they're here in the daytime so you can see them, and which colour's where.
+
+### The Abu Dhabi Sabkha (rank 3150)
+
+* Guesses and notes: at 1970, how big the slabs are, how thick each layer is, the hole, the tent, and the pink birds.
+
+### Al Fahidi, Khor Dubai (rank 3151)
+
+* Guesses and notes: at 1905, the year, which house is which, how high the towers are, the sacks, and the donkeys; at 2018, which house is which, how high the towers are, the tables, and the trees.
+
+### Jazirat al-Hamra (rank 3152)
+
+* Guesses and notes: at 1930, the year, which house is where, how big the fort and the mosque are, the boats, and the palm trees; at 2018, which house is where, how much of each is left, how big the fort and the mosque are, and the goats.
+
+### Sharjah Fort (rank 3153)
+
+* Guesses and notes: at 1823, which tower's where, how high it all is, which way the door faces, and the huts; at 1970, how much was left lying about, how high the tower is, and where he put the doors; at 2018, which tower's where, how high it all is, and which way the door faces.
+
+### Dibba Al-Hisn Fort (rank 3154)
+
+* Guesses and notes: at 1630, the year, how high it all is, where the walls go, where the glass and the dates were done, and the huts, and nobody's quite sure the Portuguese built it; at 2018, how high the tower is, how much is left, and where the glass and the dates were done.
+
+### Al Bidya Mosque (rank 3155)
+
+* Guesses and notes: at 1500, the year, which hat's the biggest, the door, where the towers are, and the huts; at 2018, which hat's the biggest, the door, and where the towers are.
+
+### The Friday Mosque of Julfar (rank 3156)
+
+* Guesses and notes: at 1780, the year, just where in the old town it is, how high it is, the front wall, the huts, the boats, and the camels; at 2018, just where in the old town it is, how high it is, the front wall, and the palm trees.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

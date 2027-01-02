@@ -231,6 +231,7 @@ use std::sync::LazyLock;
 /// Kings in holes, a very long bridge and a hospital with a band: 3111–3122.
 /// A castle made with milk, a leaning minaret and a ceiling full of onions: 3123–3134.
 /// A castle with a club downstairs, a house with a hat on and a forest made of sticks: 3135–3144.
+/// Towers that catch the wind, and a lot of old stones in the sand: 3145–3156.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
