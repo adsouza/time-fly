@@ -7749,6 +7749,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1800, the year, the camels, the tents, the heaps, the cracks, and where it's pink, which changes; at 2018, how many flamingos there are and how near, the heaps, the works, the cracks, and where it's pink, which changes.
 
+### Korykos Sea Castle (rank 3099)
+
+* Guesses and notes: at 1251, how high it all is, which tower's which shape, the rooms in the yard, and the flag; at 2018, how high it all is, which tower's which shape, what's left of the walls, and the flag.
+
+### Akdamar Church (rank 3100)
+
+* Guesses and notes: at 921 CE, what the palace was like, the island's shape and how high it is, the other buildings, and the almond trees; at 2018, how high the bell tower is, the island's shape and how high it is, what's left round the church, and the almond trees.
+
+### Canakkale Martyrs' Memorial (rank 3101)
+
+* Guesses and notes: at 1960, the shape of the shore, the steps, the flags, how many stones there are, and the trees.
+
+### Eflatun Pinar (rank 3102)
+
+* Guesses and notes: at 1230 BCE, the year, which stone's where, the suns with wings, the presents, and the trees; at 2018, which stone's where, the suns with wings, the lilies, and the trees.
+
+### The Titus Tunnel (rank 3103)
+
+* Guesses and notes: at 79 CE, how far they'd got, how steep the hill is, the bends, where the dam and the bridge are, and the carts; at 2018, how steep the hill is, the bends, where the dam and the bridge are, and how near the tombs are, which is really further.
+
+### The Green Mosque, Iznik (rank 3104)
+
+* Guesses and notes: at 1391, how high it all is, the pattern on the minaret, the gates, and the houses; at 2018, how high it all is, the pattern on the minaret, what's left of the walls, the tortoise, and the houses.
+
+### Mor Yakup Church, Nusaybin (rank 3105)
+
+* Guesses and notes: at 360 CE, how high it was, its roof, the row of posts, and the houses; at 2018, how high it all is, how deep the digging is, the ladder, and the houses.
+
+### Ahi Evran's Lodge, Kirsehir (rank 3106)
+
+* Guesses and notes: at 1482, how high it all is, which room's under which roof, the shops, and the apron; at 2018, how high it all is, which room's under which roof, the trees, and the houses.
+
+### Eshab-i Kehf (rank 3107)
+
+* Guesses and notes: at 1500, how steep the hill is, how high it all is, which way each thing faces, and the steps; at 2018, how steep the hill is, how high it all is, which way each thing faces, and the steps.
+
+### Fakirullah's Tomb, Tillo (rank 3108)
+
+* Guesses and notes: at 1742, how high the tomb is, the roofs, the graves, the beam, which you wouldn't really see, and the houses; at 2018, how high the tomb is, the roofs, the graves, the beam, which you wouldn't really see, and the houses.
+
+### Mudurnu (rank 3109)
+
+* Guesses and notes: at 1382, how high the hills are, where the river bends, the shops, which are drawn very tidy, and the houses; at 2018, how high the hills are, where the river bends, the clock's shape, the shops, which are drawn very tidy, and the houses.
+
+### Stratonikeia (rank 3110)
+
+* Guesses and notes: at 200 CE, how near everything is to the gate, which side of the road the gym's on, how many posts, and the houses; at 2018, how near everything is to the gate, which side of the road the gym's on, which posts are standing, the houses, and the chicken.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

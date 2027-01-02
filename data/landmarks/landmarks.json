@@ -286237,6 +286237,744 @@
           ]
         }
       ]
+    },
+    {
+      "id": "korykos-sea-castle",
+      "outside_city": true,
+      "rank": 3099,
+      "group": "korykos-sea-castle",
+      "name": "Korykos Sea Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.45678,
+        34.14845
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          232
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1251,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "korykos-sea-castle",
+            "phase": "built"
+          },
+          "caption": "a king was told that a snake would bite his daughter, so he put her on an island with no snakes. Then somebody sent her some grapes. You've got to look under the grapes",
+          "top_m": 30.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5909 (the island, the walls, the towers and who had it)",
+            "https://en.wikipedia.org/wiki/K%C4%B1zkalesi_(castle) (the years, the towers, the walls and the grapes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which tower's which shape, the rooms in the yard, and the flag"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "korykos-sea-castle",
+            "phase": "now"
+          },
+          "caption": "the snake came in the basket, so it wasn't even the castle's fault. You can swim out here now. People do it with a picnic, and nobody checks it",
+          "top_m": 30.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5909 (the island, the walls, the towers and who had it)",
+            "https://en.wikipedia.org/wiki/K%C4%B1zkalesi_(castle) (the years, the towers, the walls and the grapes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which tower's which shape, what's left of the walls, and the flag"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "akdamar-church",
+      "outside_city": true,
+      "rank": 3100,
+      "group": "akdamar-church",
+      "name": "Akdamar Church",
+      "category": "Religious buildings",
+      "anchor": [
+        38.34166,
+        43.03583
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          882,
+          802
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 921,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "akdamar-church",
+            "phase": "built"
+          },
+          "caption": "the outside's covered in pictures. There's Adam and Eve, and Jonah, and a whale with ears. I don't think the man who did it had been to the sea",
+          "top_m": 83.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6035 (the island, the king and the years)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_the_Holy_Cross,_Aghtamar (how big it is, the carvings and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: what the palace was like, the island's shape and how high it is, the other buildings, and the almond trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "akdamar-church",
+            "phase": "now"
+          },
+          "caption": "somebody stuck a bell tower on the side. They only have church here one day a year, so I expect everybody saves up",
+          "top_m": 83.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6035 (the island, the king and the years)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_the_Holy_Cross,_Aghtamar (how big it is, the carvings and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the bell tower is, the island's shape and how high it is, what's left round the church, and the almond trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canakkale-martyrs-memorial",
+      "outside_city": true,
+      "rank": 3101,
+      "group": "canakkale-martyrs-memorial",
+      "name": "Canakkale Martyrs' Memorial",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.04966,
+        26.21828
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1960,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "canakkale-martyrs-memorial",
+            "phase": "built"
+          },
+          "caption": "it's for about two hundred and fifty-three thousand soldiers. It's so tall that the ships can see it. I go round it very quietly",
+          "top_m": 62.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5911 (the battle and its years)",
+            "https://en.wikipedia.org/wiki/%C3%87anakkale_Martyrs%27_Memorial (how high it is, the posts, the years and how many soldiers)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shape of the shore, the steps, the flags, how many stones there are, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eflatun-pinar",
+      "outside_city": true,
+      "rank": 3102,
+      "group": "eflatun-pinar",
+      "name": "Eflatun Pinar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.8255,
+        31.6746
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          192,
+          172
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1230,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "eflatun-pinar",
+            "phase": "built"
+          },
+          "caption": "the five at the bottom are mountains. They've got skirts on with holes in, and the water comes out of the holes. Everybody's being very grown-up about it",
+          "top_m": 22.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5912 (the pool, the big stones, the digging and the years)",
+            "https://en.wikipedia.org/wiki/Eflatun_P%C4%B1nar (who's on it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which stone's where, the suns with wings, the presents, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "eflatun-pinar",
+            "phase": "now"
+          },
+          "caption": "they've been holding that roof up for over three thousand years, and there isn't a roof. I haven't told them. The frogs haven't either",
+          "top_m": 22.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5912 (the pool, the big stones, the digging and the years)",
+            "https://en.wikipedia.org/wiki/Eflatun_P%C4%B1nar (who's on it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which stone's where, the suns with wings, the lilies, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "titus-tunnel",
+      "outside_city": true,
+      "rank": 3103,
+      "group": "titus-tunnel",
+      "name": "The Titus Tunnel",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.124,
+        35.9225
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          312
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 79,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "titus-tunnel",
+            "phase": "begun"
+          },
+          "caption": "the river keeps filling the harbour up with mud, so they're sending it through a mountain. It's all being done with hammers. I said have you tried asking it",
+          "top_m": 78.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5903 (how long each bit is, the dam, the bridge and who built it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how far they'd got, how steep the hill is, the bends, where the dam and the bridge are, and the carts"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "titus-tunnel",
+            "phase": "now"
+          },
+          "caption": "it took so long that there were three more emperors. It's nearly nine hundred metres, and the middle's pitch black. I know, because I was in it, and I'd like to not talk about that",
+          "top_m": 78.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5903 (how long each bit is, the dam, the bridge and who built it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how steep the hill is, the bends, where the dam and the bridge are, and how near the tombs are, which is really further"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iznik-green-mosque",
+      "outside_city": true,
+      "rank": 3104,
+      "group": "iznik-green-mosque",
+      "name": "The Green Mosque, Iznik",
+      "category": "Religious buildings",
+      "anchor": [
+        40.42932,
+        29.728
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          332,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1391,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "iznik-green-mosque",
+            "phase": "built"
+          },
+          "caption": "the minaret's made of plates. They're green and blue and yellow and purple, and nobody's allowed to have dinner off it",
+          "top_m": 33.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5900 (the walls, the gates and the tiles)",
+            "https://en.wikipedia.org/wiki/Green_Mosque,_%C4%B0znik (the years, the dome and the minaret)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the pattern on the minaret, the gates, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "iznik-green-mosque",
+            "phase": "now"
+          },
+          "caption": "the walls go all the way round the town for nearly five kilometres, and they've got over a hundred towers. I raced a tortoise. I had to keep stopping for it",
+          "top_m": 33.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5900 (the walls, the gates and the tiles)",
+            "https://en.wikipedia.org/wiki/Green_Mosque,_%C4%B0znik (the years, the dome and the minaret)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the pattern on the minaret, what's left of the walls, the tortoise, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nusaybin-mor-yakup",
+      "outside_city": true,
+      "rank": 3105,
+      "group": "nusaybin-mor-yakup",
+      "name": "Mor Yakup Church, Nusaybin",
+      "category": "Religious buildings",
+      "anchor": [
+        37.0667,
+        41.21485
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          252,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 360,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nusaybin-mor-yakup",
+            "phase": "built"
+          },
+          "caption": "they've just done the bath for the babies. It's got writing on to say who paid. There's always somebody",
+          "top_m": 34.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5901 (the church, the mosque and the years)",
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Jacob_of_Nisibis (the years, the dome, the digging and the crypt)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it was, its roof, the row of posts, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nusaybin-mor-yakup",
+            "phase": "now"
+          },
+          "caption": "there's a church and a mosque with about a hundred steps in between, and they've been neighbours for over eight hundred years. Neither of them's ever asked for the ladder back",
+          "top_m": 34.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5901 (the church, the mosque and the years)",
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Jacob_of_Nisibis (the years, the dome, the digging and the crypt)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, how deep the digging is, the ladder, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ahi-evran-lodge",
+      "outside_city": true,
+      "rank": 3106,
+      "group": "ahi-evran-lodge",
+      "name": "Ahi Evran's Lodge, Kirsehir",
+      "category": "Religious buildings",
+      "anchor": [
+        39.14807,
+        34.15949
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1482,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ahi-evran-lodge",
+            "phase": "built"
+          },
+          "caption": "if you want to be a shoemaker it's four steps, and each one takes a thousand days. So that's eleven years. Then you get an apron",
+          "top_m": 32.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5902 (the lodge, its year and the craftsmen)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which room's under which roof, the shops, and the apron"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ahi-evran-lodge",
+            "phase": "now"
+          },
+          "caption": "he's in charge of everybody who makes things. I make a noise. I've asked if that counts, and they're looking into it",
+          "top_m": 32.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5902 (the lodge, its year and the craftsmen)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, which room's under which roof, the trees, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eshab-i-kehf",
+      "outside_city": true,
+      "rank": 3107,
+      "group": "eshab-i-kehf",
+      "name": "Eshab-i Kehf",
+      "category": "Religious buildings",
+      "anchor": [
+        38.24896,
+        36.85482
+      ],
+      "yaw_deg": 352,
+      "footprint": {
+        "rect": [
+          302,
+          272
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "eshab-i-kehf",
+            "phase": "built"
+          },
+          "caption": "seven people and a dog went in a cave for a nap, and it took them about three hundred years. When they woke up they went to buy bread, and the money was too old",
+          "top_m": 68.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6037 (the cave, the inn, the mosques and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how steep the hill is, how high it all is, which way each thing faces, and the steps"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "eshab-i-kehf",
+            "phase": "now"
+          },
+          "caption": "there's an inn and a fort and two mosques, and it's all because of a nap. Nobody's ever built me anything, and I've had loads",
+          "top_m": 68.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6037 (the cave, the inn, the mosques and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how steep the hill is, how high it all is, which way each thing faces, and the steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tillo-fakirullah-tomb",
+      "outside_city": true,
+      "rank": 3108,
+      "group": "tillo-fakirullah-tomb",
+      "name": "Fakirullah's Tomb, Tillo",
+      "category": "Religious buildings",
+      "anchor": [
+        37.94913,
+        42.00979
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1742,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tillo-fakirullah-tomb",
+            "phase": "built"
+          },
+          "caption": "Ibrahim Hakki said what's the use of the sun if it doesn't shine on my teacher first. So he built a wall on a hill, with a hole in, and now it does. It's two mornings a year",
+          "top_m": 31.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6043 (the tomb, the tower, the wall on the hill and the light)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the tomb is, the roofs, the graves, the beam, which you wouldn't really see, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tillo-fakirullah-tomb",
+            "phase": "now"
+          },
+          "caption": "somebody mended it in 1963, and then the light didn't work. It took till 2011 to fix. It was out by a tiny bit, and the sun wouldn't budge",
+          "top_m": 31.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6043 (the tomb, the tower, the wall on the hill and the light)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the tomb is, the roofs, the graves, the beam, which you wouldn't really see, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mudurnu",
+      "outside_city": true,
+      "rank": 3109,
+      "group": "mudurnu",
+      "name": "Mudurnu",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.464,
+        31.21134
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          352
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1382,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mudurnu",
+            "phase": "built"
+          },
+          "caption": "the mosque's one big dome and nothing holding it up in the middle. The builder's prince was called Thunderbolt. I'd have put a post in",
+          "top_m": 66.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6038 (the mosque, the shops, the prayer and the clock)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the hills are, where the river bends, the shops, which are drawn very tidy, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mudurnu",
+            "phase": "now"
+          },
+          "caption": "once a week all the shopkeepers stop and say a prayer in the street together. They've done it for about seven hundred years. Then somebody sells somebody a saucepan",
+          "top_m": 66.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6038 (the mosque, the shops, the prayer and the clock)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the hills are, where the river bends, the clock's shape, the shops, which are drawn very tidy, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stratonikeia",
+      "outside_city": true,
+      "rank": 3110,
+      "group": "stratonikeia",
+      "name": "Stratonikeia",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.315,
+        28.065
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          332,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stratonikeia",
+            "phase": "built"
+          },
+          "caption": "the gym's two hundred and sixty-seven metres long. It's the biggest one anybody's found. I did one lap and then I was the one being looked at",
+          "top_m": 29.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6041 (the town, the theatre and the mosque)",
+            "https://en.wikipedia.org/wiki/Stratonicea_(Caria) (the gate, the gymnasium and who it's named after)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how near everything is to the gate, which side of the road the gym's on, how many posts, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "stratonikeia",
+            "phase": "now"
+          },
+          "caption": "there's a village in it. So there's a street with Roman posts all down it, and then there's somebody's gate, and then there's a chicken",
+          "top_m": 29.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6041 (the town, the theatre and the mosque)",
+            "https://en.wikipedia.org/wiki/Stratonicea_(Caria) (the gate, the gymnasium and who it's named after)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how near everything is to the gate, which side of the road the gym's on, which posts are standing, the houses, and the chicken"
+          ]
+        }
+      ]
     }
   ]
 }

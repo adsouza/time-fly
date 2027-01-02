@@ -2129,6 +2129,12 @@ Madrasa, Erzurum; Hecatomnus's Tomb, Milas; Laodicea; Anazarbus; Kultepe; Yeseme
 Tuz. All twelve are in one module. The models are in
 [`world/beylik/`](../../crates/timefly_landmarks_west_asia/src/world/beylik/mod.rs).
 
+**A princess with a snake, a tomb with its own sunbeam and seven men having a nap (ranks 3099 to 3110)** is the one
+hundred and forty-eighth group: Korykos Sea Castle; Akdamar Church; Canakkale Martyrs' Memorial; Eflatun Pinar; The
+Titus Tunnel; The Green Mosque, Iznik; Mor Yakup Church, Nusaybin; Ahi Evran's Lodge, Kirsehir; Eshab-i Kehf;
+Fakirullah's Tomb, Tillo; Mudurnu; and Stratonikeia. All twelve are in one module. The models are in
+[`world/esnaf/`](../../crates/timefly_landmarks_west_asia/src/world/esnaf/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

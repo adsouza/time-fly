@@ -52729,18 +52729,250 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-korykos-sea-castle": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6168,
+      "packs": 1,
+      "buildings": 1496,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1395,
+        "default": 98
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-akdamar-church": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6169,
+      "packs": 1,
+      "buildings": 309,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 128,
+        "default": 180
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-canakkale-martyrs-memorial": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6170,
+      "packs": 1,
+      "buildings": 717,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 614,
+        "default": 102,
+        "podium": 1,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-eflatun-pinar": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6171,
+      "packs": 1,
+      "buildings": 1104,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 993,
+        "default": 111
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-titus-tunnel": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6172,
+      "packs": 1,
+      "buildings": 7494,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6889,
+        "default": 609
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 6
+      }
+    },
+    "model-iznik-green-mosque": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6173,
+      "packs": 1,
+      "buildings": 6955,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6592,
+        "default": 377
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 18
+      }
+    },
+    "model-nusaybin-mor-yakup": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6174,
+      "packs": 3,
+      "buildings": 37243,
+      "heights": {
+        "reported": 0,
+        "floors": 69,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 36858,
+        "default": 332
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 19
+      }
+    },
+    "model-ahi-evran-lodge": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6177,
+      "packs": 1,
+      "buildings": 15879,
+      "heights": {
+        "reported": 3,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14764,
+        "default": 1133
+      },
+      "street_fits": {
+        "large": 94,
+        "conflicts": 7,
+        "fitted": 4,
+        "wings": 26
+      }
+    },
+    "model-eshab-i-kehf": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6178,
+      "packs": 1,
+      "buildings": 3914,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3571,
+        "default": 343
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tillo-fakirullah-tomb": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6179,
+      "packs": 1,
+      "buildings": 2100,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1796,
+        "default": 305,
+        "podium": 3,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 5
+      }
+    },
+    "model-mudurnu": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6180,
+      "packs": 1,
+      "buildings": 3445,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2610,
+        "default": 860
+      },
+      "street_fits": {
+        "large": 15,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 28
+      }
+    },
+    "model-stratonikeia": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6181,
+      "packs": 1,
+      "buildings": 3150,
+      "heights": {
+        "reported": 3,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2079,
+        "default": 1066
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 70983863,
-  "records": 72129011,
-  "bytes": 626073900,
+  "buildings": 71067669,
+  "records": 72212911,
+  "bytes": 626795979,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 401768,
-    "conflicts": 139078,
-    "fitted": 105859,
-    "wings": 492217
+    "large": 401957,
+    "conflicts": 139098,
+    "fitted": 105875,
+    "wings": 492319
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

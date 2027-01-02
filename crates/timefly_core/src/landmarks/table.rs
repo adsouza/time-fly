@@ -227,6 +227,7 @@ use std::sync::LazyLock;
 /// A hotel for camels, a town that went for a swim and houses like beehives: 3063–3074.
 /// A monastery on a cliff, Father Christmas's house and a fountain up a mountain: 3075–3086.
 /// Three hundred lions who aren't finished, a pink lake and a stork on a pillar: 3087–3098.
+/// A princess with a snake, a tomb with its own sunbeam and seven men having a nap: 3099–3110.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
