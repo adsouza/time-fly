@@ -2534,6 +2534,21 @@ fn a_districts_paving_runs_on_through_its_mapped_cells() {
     );
 }
 
+/// Dense urban built shares inside garden-suburb regions taper their far-altitude lawn share
+/// so unsurveyed urban gaps read as roofscape rather than blank green lawn from high up.
+#[test]
+fn dense_suburb_regions_taper_far_lawn_share() {
+    let src = include_str!("../../../timefly/assets/shaders/terrain.wesl");
+    for line in [
+        "const SUBURB_DENSE_LAWN_SHARE: f32 = 0.25;",
+        "const SUBURB_DENSE_BUILT: vec2<f32> = vec2<f32>(0.55, 0.95);",
+        "smoothstep(SUBURB_DENSE_BUILT.x, SUBURB_DENSE_BUILT.y, lu.z)",
+        "far_colour = mix(town.rgb, garden_ground, mix(far_lawn, 1.0, band) * garden);",
+    ] {
+        assert!(src.contains(line), "terrain.wesl lacks {line:?}");
+    }
+}
+
 /// The terrain closes its mangrove paint by the same curve the plants stand by
 /// (`timefly_core::vegetation::mangroves::stand`), so the painted forest and its trees agree.
 #[test]

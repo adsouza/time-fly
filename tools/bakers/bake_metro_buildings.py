@@ -111,6 +111,7 @@ def windows(*, include_models=True):
                 ),
                 ("metro-downtowns-2.json", "downtown-"),
                 *((name, "model-") for name in heritage if name > SECOND_DOWNTOWNS_AFTER),
+                ("jersey-city.json", "gap-"),
             ]
         )
     for filename, prefix in files:

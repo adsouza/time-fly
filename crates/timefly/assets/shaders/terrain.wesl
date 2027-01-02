@@ -554,7 +554,11 @@ const HARD_SHARE: f32 = 0.12;
 // A garden suburb's far paint: this share lawn (`garden_lots`), the rest the roofscape; all lawn
 // in the near band, where its houses stand themselves (a laid district's lawn ended at its
 // square's ruled edge against the roof-flecked paint round it, Katy 1991 renders, 2026-12-17).
+// Dense urban cores and unsurveyed urban gaps inside garden-suburb regions taper the far lawn
+// share so they read as roofscape instead of flat green lawn at high altitude.
 const SUBURB_LAWN_SHARE: f32 = 0.7;
+const SUBURB_DENSE_LAWN_SHARE: f32 = 0.25;
+const SUBURB_DENSE_BUILT: vec2<f32> = vec2<f32>(0.55, 0.95);
 // A garden suburb's paint yields to farmland where the land's cropland and pasture outweigh its
 // built share by this much (from none to all): HYDE's built share is a metro-wide mean, and the
 // far lawn covered Katy's rice fields in 1991 (farmed 0.55, built 0.34), one village's
@@ -3991,7 +3995,12 @@ fn paint(
             // thinly built edges (GHSL built share under TOWN_BUILT) are suburb, not wild land.
             // Near, where its houses stand themselves, all lawn, as its laid districts are.
             let band = 1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance);
-            far_colour = mix(town.rgb, garden_ground, mix(SUBURB_LAWN_SHARE, 1.0, band) * garden);
+            let far_lawn = mix(
+                SUBURB_LAWN_SHARE,
+                SUBURB_DENSE_LAWN_SHARE,
+                smoothstep(SUBURB_DENSE_BUILT.x, SUBURB_DENSE_BUILT.y, lu.z),
+            );
+            far_colour = mix(town.rgb, garden_ground, mix(far_lawn, 1.0, band) * garden);
             weight = max(weight, garden * smoothstep(TOWN_BUILT.x - 0.12, TOWN_BUILT.x, lu.z));
         }
         // In a garden-suburb region, its farmland stays farmland ([`SUBURB_FARMS_YIELD`]):

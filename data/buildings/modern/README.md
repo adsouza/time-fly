@@ -370,6 +370,10 @@ Earlier windows reached only 58%, 64% and 66% of the 6 km square round these thr
 
 [Twelve squares](heritage-9zk-tazunu.json) cover the ground round Bafut, Bandjoun, Goulfey, Rey Bouba, Bidzar, Djohong, Saa, Njock, Waza, the Lobé, Shum Laka and Darak. They hold 83,873 buildings in packs 5759–5773 (0.7 MB). Their playgrounds, parking lots, pitches, schoolyards, cemeteries and building uses were added to the tables in the same way as Belgium's.
 
+## Jersey City and Bayonne
+
+[One 14 km × 14 km square](jersey-city.json) fills the gap over West Jersey City (Journal Square, West Side and Greenville) and Bayonne, between the existing Newark and Manhattan/Brooklyn windows. It holds 26,115 buildings in packs 5774–5775 (0.2 MB), fitted against street packs 10799–10800.
+
 ## Geometry and heights
 
 The bake selects the largest polygon of each parent footprint with an area of at least 36 m². It joins [building parts](https://docs.overturemaps.org/schema/reference/buildings/building_part/) to that parent by Overture ID. Parts must intersect the parent and have a plausible top above their base. Each polygon down to 0.1 m² can supply a separate volume, including a narrow mast. A reported parent height takes precedence if the parts provide only floor counts or describe a lower annex.
