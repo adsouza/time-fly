@@ -1742,6 +1742,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2854 | Lake Assal, 11.6297, 42.3932 | From 1880: white salt beside a pale green lake, with a line of camels and heaps of salt. From 2018: the same with visitors. |
 | 2855 | The Mangroves of Moucha Island, 11.7255, 43.2083 | From 1850: a creek lined with mangroves on a sandy island. From 2018: small cabins and white boats. |
 | 2856 | Ras Siyyan, 12.4764, 43.3201 | From 1850: a red cone of a hill on a sandy spit with sea on both sides. From 2018: the same with some mangroves. |
+| 2857 | The Day Forest, 11.7722, 42.6535 | From 1750: dark pointed juniper trees all over a green hillside, and cows. From 2018: fewer trees, many of them bare grey trunks, and the low walls of a house. |
+| 2858 | Assamo, 11.03, 42.866 | From 1900: small antelopes with large ears on a brown stony hill. From 2018: the same with fewer antelopes. |
+| 2859 | Djalelo, 11.387, 42.7814 | From 1900: long-necked antelopes standing on their back legs at thorn trees in a dry valley. From 2018: the same with goats. |
+| 2860 | The Chimneys of Lake Abbe, 11.1446, 41.8842 | From 6500 BCE: the tips of stone towers sticking out of a lake, with canoes. From 2018: a row of tall stone towers on white ground, with cows and a small pool. |
+| 2861 | River Number Two, 8.3317, -13.2023 | From 1780: a white beach and a winding river mouth under two wooded hills. From 2018: the same with cabins and people on the sand. |
+| 2862 | Old Fourah Bay College, 8.49242, -13.20952 | From 1848: a red stone building of four floors with a grey roof. From 2018: the same building with no roof and empty windows, behind a fence. |
+| 2863 | Bunce Island, 8.5699, -13.04035 | From 2018: low broken walls with two round towers and a row of guns on a wooded island. |
+| 2864 | The Gateway to the Old King's Yard, 8.48867, -13.23806 | From 1819: a stone archway with writing over it in a red wall, and people in front. From 2018: the same archway painted white. |
+| 2865 | Thaba Bosiu, -29.3515, 27.669 | From 1840: a flat-topped mountain with many round huts on it and a cliff all round. From 2018: the same with no huts and some low stone walls. |
+| 2866 | The Black River Gorges, -20.423, 57.4306 | From 1600: a deep green valley with four waterfalls, and dodos on the edge. From 2018: the same with a viewing place and people. |
+| 2867 | The Rusizi Delta, -3.3655, 29.2675 | From 1850: a brown river splitting in two before a blue lake, with forked palms and elephants. From 2018: the same without elephants, with canoes. |
+| 2868 | The Southernmost Spring of the Nile, Gasumo, -3.91404, 29.83882 | From 1937: a small stream starting on a grassy hill, with huts and cows. From 2018: a stone wall at the spring and a small stepped pyramid on the hill. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

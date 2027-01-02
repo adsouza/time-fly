@@ -1999,6 +1999,12 @@ Mounds of Randa; The Abourma Rock Drawings; Djibouti Station; Lake Assal; The Ma
 Siyyan. All thirteen are in one module. The models are in
 [`world/assal/`](../../crates/timefly_landmarks_africa/src/world/assal/mod.rs).
 
+**Stone chimneys, a night mountain and the first of the Nile (ranks 2857 to 2868)** is the one hundred and twenty-
+eighth group: The Day Forest; Assamo; Djalelo; The Chimneys of Lake Abbe; River Number Two; Old Fourah Bay College;
+Bunce Island; The Gateway to the Old King's Yard; Thaba Bosiu; The Black River Gorges; The Rusizi Delta; and The
+Southernmost Spring of the Nile, Gasumo. All twelve are in one module. The models are in
+[`world/abbe/`](../../crates/timefly_landmarks_africa/src/world/abbe/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

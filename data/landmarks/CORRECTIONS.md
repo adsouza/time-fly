@@ -6729,6 +6729,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1850, the hill's shape, the boats, and him being finished; at 2018, the hill's shape and how many trees.
 
+### The Day Forest (rank 2857)
+
+* Guesses and notes: at 1750, how many trees, the gully, the cows and the birds; at 2018, how many trees, which are dead, and the shape of the Governor's old house.
+
+### Assamo (rank 2858)
+
+* Guesses and notes: at 1900, which hill, its shape, and how many beiras; at 2018, which hill, its shape, how many beiras, and the list.
+
+### Djalelo (rank 2859)
+
+* Guesses and notes: at 1900, the valley's shape, how many gerenuks, and the drink; at 2018, the valley's shape, how many gerenuks, and the goats.
+
+### The Chimneys of Lake Abbe (rank 2860)
+
+* Guesses and notes: at 6500 BCE, how deep it was here, how many stuck out, the boats and the hippos; at 2018, where each one stands, which is the tallest, the cows, and the smell.
+
+### River Number Two (rank 2861)
+
+* Guesses and notes: at 1780, the hill's shape, the sandbanks, the huts, and how many trees and turtles; at 2018, the hill's shape, the sandbanks, the cabins, and the squeak.
+
+### Old Fourah Bay College (rank 2862)
+
+* Guesses and notes: at 1848, how many windows, the roof, the porch, and the stairs; at 2018, how many windows, which bits inside are left, the tree and the fence.
+
+### Bunce Island (rank 2863)
+
+* Guesses and notes: at 2018, where each wall is, which way the front looks, and how high they stand.
+
+### The Gateway to the Old King's Yard (rank 2864)
+
+* Guesses and notes: at 1819, how high it is, its shape, the colour, which way it looks, and the soup; at 2018, how high it is, its shape, and which way it looks.
+
+### Thaba Bosiu (rank 2865)
+
+* Guesses and notes: at 1840, how many huts, where the house and the walls are, and the cows; at 2018, where the graves and the house are, and how high the walls stand.
+
+### The Black River Gorges (rank 2866)
+
+* Guesses and notes: at 1600, the falls' height and shape, the trees, and there being dodos up here; at 2018, the falls' height and shape, and the railings.
+
+### The Rusizi Delta (rank 2867)
+
+* Guesses and notes: at 1850, the river's shape, how many palms and hippos, and the elephants; at 2018, the river's shape, how many palms and hippos, and the gardens.
+
+### The Southernmost Spring of the Nile, Gasumo (rank 2868)
+
+* Guesses and notes: at 1937, the hill's shape, the huts and cows, the going left and the sock; at 2018, the hill's shape, and the pyramid's size.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

@@ -270577,6 +270577,712 @@
           ]
         }
       ]
+    },
+    {
+      "id": "day-forest",
+      "outside_city": true,
+      "rank": 2857,
+      "group": "day-forest",
+      "name": "The Day Forest",
+      "category": "Natural landmarks",
+      "anchor": [
+        11.7722,
+        42.6535
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "day-forest",
+            "phase": "old"
+          },
+          "caption": "it's the only forest in the whole country, and it's all pointy. There's a brown bird that runs about under it, and it's never been anywhere else, and it doesn't want to",
+          "top_m": 48.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5962 (the junipers, how much is left, and the francolin)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many trees, the gully, the cows and the birds"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "day-forest",
+            "phase": "now"
+          },
+          "caption": "most of the trees have stopped. They're still stood up, they've just stopped. People are planting little ones, and the brown bird's watching, and it's not saying anything, but you can tell",
+          "top_m": 46.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5962 (the junipers, how much is left, and the francolin)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many trees, which are dead, and the shape of the Governor's old house"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assamo-beira",
+      "outside_city": true,
+      "rank": 2858,
+      "group": "assamo-beira",
+      "name": "Assamo",
+      "category": "Natural landmarks",
+      "anchor": [
+        11.03,
+        42.866
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "assamo-beira",
+            "phase": "old"
+          },
+          "caption": "it's a hill with nothing on it. And then one of the stones has got ears. And then they've all got ears",
+          "top_m": 57.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5963 (the beira, its ears and its hill)",
+            "Builder's estimates: which hill, its shape, and how many beiras"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "assamo-beira",
+            "phase": "now"
+          },
+          "caption": "nobody's allowed to chase them any more. There's a man with a list, and he's been here all day, and he's written down one ear",
+          "top_m": 57.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5963 (the beira, its ears and its hill)",
+            "Builder's estimates: which hill, its shape, how many beiras, and the list"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "djalelo-gerenuk",
+      "outside_city": true,
+      "rank": 2859,
+      "group": "djalelo-gerenuk",
+      "name": "Djalelo",
+      "category": "Natural landmarks",
+      "anchor": [
+        11.387,
+        42.7814
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "djalelo-gerenuk",
+            "phase": "old"
+          },
+          "caption": "it's half a giraffe and half a deer, and it has its tea standing up. It can reach the leaves nobody else can. It never has a drink, either. It gets it out of the leaves",
+          "top_m": 46.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5964 (the gerenuk and how it eats)",
+            "Builder's estimates: the valley's shape, how many gerenuks, and the drink"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "djalelo-gerenuk",
+            "phase": "now"
+          },
+          "caption": "the goats have eaten all the bottom leaves, and the gerenuks have eaten all the top ones, and nobody's had an argument",
+          "top_m": 46.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5964 (the gerenuk and how it eats)",
+            "Builder's estimates: the valley's shape, how many gerenuks, and the goats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-abbe",
+      "outside_city": true,
+      "rank": 2860,
+      "group": "lake-abbe",
+      "name": "The Chimneys of Lake Abbe",
+      "category": "Natural landmarks",
+      "anchor": [
+        11.1446,
+        41.8842
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          602,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -6500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lake-abbe",
+            "phase": "lake"
+          },
+          "caption": "this was all lake. The chimneys are growing at the bottom of it, a bit every year, and you can only see the ends. The people in the boats think they're rocks",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5965/ (the chimneys' height, how they grew, the old lake and the flamingos)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how deep it was here, how many stuck out, the boats and the hippos"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-abbe",
+            "phase": "now"
+          },
+          "caption": "somebody's let the lake out. So now you can see all of them, and the big ones are as high as a church, and some of them are still puffing. It smells of eggs",
+          "top_m": 53.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5965/ (the chimneys' height, how they grew, the old lake and the flamingos)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: where each one stands, which is the tallest, the cows, and the smell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "river-number-two",
+      "outside_city": true,
+      "rank": 2861,
+      "group": "river-number-two",
+      "name": "River Number Two",
+      "category": "Natural landmarks",
+      "anchor": [
+        8.3317,
+        -13.2023
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          522,
+          442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1780,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "river-number-two",
+            "phase": "old"
+          },
+          "caption": "there's monkeys in the hill, and turtles on the beach, and the river's gone round the back of the sand to see what's there. I've looked for River Number One and I can't find it",
+          "top_m": 91.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5741 (the hills, the forest, the beaches and the turtles)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the hill's shape, the sandbanks, the huts, and how many trees and turtles"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "river-number-two",
+            "phase": "now"
+          },
+          "caption": "everybody's lying down. The sand squeaks. The turtles come out at night when they've all gone home, and have it back",
+          "top_m": 91.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5741 (the hills, the forest, the beaches and the turtles)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the hill's shape, the sandbanks, the cabins, and the squeak"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-fourah-bay-college",
+      "outside_city": true,
+      "rank": 2862,
+      "group": "old-fourah-bay-college",
+      "name": "Old Fourah Bay College",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        8.49242,
+        -13.20952
+      ],
+      "yaw_deg": 17,
+      "footprint": {
+        "rect": [
+          50,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1848,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "old-fourah-bay-college",
+            "phase": "new"
+          },
+          "caption": "they came from all down the coast to go here, on ships. There's four floors of it, and it's all made of red stone, and the stairs are very full at five to nine",
+          "top_m": 20.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5744 (the four floors, the stone, the years and the fire)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many windows, the roof, the porch, and the stairs"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "old-fourah-bay-college",
+            "phase": "now"
+          },
+          "caption": "there was a fire, and the roof went, and the floors went, and the walls didn't. There's weather on all four floors. They want to mend it",
+          "top_m": 20.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5744 (the four floors, the stone, the years and the fire)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many windows, which bits inside are left, the tree and the fence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunce-island",
+      "outside_city": true,
+      "rank": 2863,
+      "group": "bunce-island",
+      "name": "Bunce Island",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        8.5699,
+        -13.04035
+      ],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [
+          602,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bunce-island",
+            "phase": "now"
+          },
+          "caption": "people were kept here, and then they were sold, and put on ships. Thousands and thousands of them. It's just walls and trees now. People come from America to find it, because it's where their family started from. I didn't touch anything",
+          "top_m": 37.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5745 (what's left and when)",
+            "https://sierraleoneheritage.org/sites/monuments/bunce (the house, the yards, the towers and the eight guns)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each wall is, which way the front looks, and how high they stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-kings-yard",
+      "outside_city": true,
+      "rank": 2864,
+      "group": "old-kings-yard",
+      "name": "The Gateway to the Old King's Yard",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        8.48867,
+        -13.23806
+      ],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [
+          32,
+          26
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1819,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "old-kings-yard",
+            "phase": "new"
+          },
+          "caption": "they've been let off the slave ships, and this is the first door they go in, and there's soup, and a doctor. It says so on the top. Nobody's locking it",
+          "top_m": 9.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5746 (the words on the slab and when)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how high it is, its shape, the colour, which way it looks, and the soup"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "old-kings-yard",
+            "phase": "now"
+          },
+          "caption": "it's the way in to the hospital now. People still go in feeling bad and come out feeling better, so it's sort of doing the same job. They've painted it white",
+          "top_m": 9.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5746 (the words on the slab and when)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how high it is, its shape, and which way it looks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thaba-bosiu",
+      "outside_city": true,
+      "rank": 2865,
+      "group": "thaba-bosiu",
+      "name": "Thaba Bosiu",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -29.3515,
+        27.669
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          502,
+          522
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1840,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thaba-bosiu",
+            "phase": "old"
+          },
+          "caption": "the King lives on the top, and there's only six ways up, and he's got a pile of stones at the top of every one. And he told everybody it gets bigger at night. So they came at night, and it was dark, and it did look bigger",
+          "top_m": 114.4,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6920/ (the years and the mountain)",
+            "https://en.wikipedia.org/wiki/Thaba_Bosiu (how high, the cliffs, the passes, the house and the graves)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many huts, where the house and the walls are, and the cows"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "thaba-bosiu",
+            "phase": "now"
+          },
+          "caption": "nobody ever got up who wasn't asked. The King's still here, under some stones, with all his family. They say if you take a bit of the mountain home it's gone back by the morning",
+          "top_m": 114.4,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6920/ (the years and the mountain)",
+            "https://en.wikipedia.org/wiki/Thaba_Bosiu (how high, the cliffs, the passes, the house and the graves)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: where the graves and the house are, and how high the walls stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "black-river-gorges",
+      "outside_city": true,
+      "rank": 2866,
+      "group": "black-river-gorges",
+      "name": "The Black River Gorges",
+      "category": "Natural landmarks",
+      "anchor": [
+        -20.423,
+        57.4306
+      ],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [
+          502,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "black-river-gorges",
+            "phase": "dodo"
+          },
+          "caption": "there's a dodo. There's seven of them. They've come over to see what I am. They're ever so friendly, and I don't think that's going to help",
+          "top_m": 112.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5038 (the park and the pink pigeon)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the falls' height and shape, the trees, and there being dodos up here"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "black-river-gorges",
+            "phase": "now"
+          },
+          "caption": "there were only ten pink pigeons left once, and now there's hundreds, because somebody sat up with them. Nobody sat up with the dodo",
+          "top_m": 112.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5038 (the park and the pink pigeon)",
+            "OpenStreetMap (where it is)",
+            "https://en.wikipedia.org/wiki/Pink_pigeon (how few there were and how many now)",
+            "Builder's estimates: the falls' height and shape, and the railings"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rusizi-delta",
+      "outside_city": true,
+      "rank": 2867,
+      "group": "rusizi-delta",
+      "name": "The Rusizi Delta",
+      "category": "Natural landmarks",
+      "anchor": [
+        -3.3655,
+        29.2675
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          562,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rusizi-delta",
+            "phase": "old"
+          },
+          "caption": "the river's brown and the lake's blue, and they don't mix for ages. And all the palm trees have got two heads. I think they couldn't decide",
+          "top_m": 16.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5147/ (the palms, the ducks and the delta)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the river's shape, how many palms and hippos, and the elephants"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rusizi-delta",
+            "phase": "now"
+          },
+          "caption": "the elephants have gone but the hippos haven't. At night they come out and eat people's gardens, and nobody tells them not to, because have you seen one",
+          "top_m": 16.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5147/ (the palms, the ducks and the delta)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the river's shape, how many palms and hippos, and the gardens"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nile-spring-gasumo",
+      "outside_city": true,
+      "rank": 2868,
+      "group": "nile-spring-gasumo",
+      "name": "The Southernmost Spring of the Nile, Gasumo",
+      "category": "Natural landmarks",
+      "anchor": [
+        -3.91404,
+        29.83882
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nile-spring-gasumo",
+            "phase": "old"
+          },
+          "caption": "there's a man called Waldecker, and he's walked up every river there is, always going left, and now he's run out of river. He's stood in it. It comes up to his sock",
+          "top_m": 39.8,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5144/ (where the spring is and where the water goes)",
+            "https://www.atlasobscura.com/places/source-du-nil (the year, the pipe and the stone pyramid)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the hill's shape, the huts and cows, the going left and the sock"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nile-spring-gasumo",
+            "phase": "now"
+          },
+          "caption": "it comes out of a pipe, and it's about as much as when you don't turn the tap off properly. It's going to Egypt. They've put a pyramid up here so it knows what to look for",
+          "top_m": 44.0,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5144/ (where the spring is and where the water goes)",
+            "https://www.atlasobscura.com/places/source-du-nil (the year, the pipe and the stone pyramid)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the hill's shape, and the pyramid's size"
+          ]
+        }
+      ]
     }
   ]
 }

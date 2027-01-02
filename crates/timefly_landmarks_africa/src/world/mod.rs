@@ -18,6 +18,7 @@ pub use timefly_landmarks_kit::world::{
     rain_forest as rain_forest_kit, stations,
 };
 
+mod abbe;
 mod abu_qir;
 mod alexandria;
 mod amarna;
@@ -114,6 +115,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| ylang::build(s, id))
         .or_else(|| lume::build(s, id))
         .or_else(|| assal::build(s, id))
+        .or_else(|| abbe::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

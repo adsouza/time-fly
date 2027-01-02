@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 96_225
+    assert len(tiles) == len(pins) == 96_490
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -350,6 +350,10 @@ def test_model_streets_in_shipped_packs():
         "qohaito",
         # Only paths: a mangrove island.
         "moucha-mangrove",
+        # Only paths: a juniper forest, two antelopes' hills and a lake's stone.
+        "day-forest",
+        "assamo-beira",
+        "lake-abbe",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"
@@ -364,6 +368,10 @@ def test_model_streets_in_shipped_packs():
                 assert _nearby_street(index, lon, lat, path=True), site["id"]
     # These have no mapped way to them: by river, by sea, through the jungle, and over rock.
     assert missing == paths | {
+        # No mapped way: a juniper forest, two antelopes' hills and a lake's stone.
+        "djalelo-gerenuk",
+        "bunce-island",
+        "rusizi-delta",
         # No mapped way: a hippos' pool, an elephants' forest, a cliff of engravings.
         "badiar-pool",
         "fazao-elephants",
