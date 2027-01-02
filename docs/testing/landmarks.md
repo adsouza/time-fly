@@ -1806,6 +1806,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2905 | The Farasan Islands, 16.791, 41.9387 | From 1900: a pale shore with mangroves, flamingos, gazelles and a sailing boat. From 2018: the same with fewer gazelles. |
 | 2906 | Wadi al-Disah, 27.6605, 36.49 | From 1900: a green valley with a stream and palms between tall red cliffs, and black tents. From 2018: the same without the tents. |
 | 2907 | The Coral Coast of Haql, 29.1968, 34.9065 | From 1900: a bare shore beside bright shallow water full of coral, and a sailing boat. From 2018: the same with a white boat and visitors. |
+| 2908 | Al-Ukhaidir Fortress, 32.44052, 43.60237 | From 775 CE: a huge square wall with round towers, and a palace against the front wall. From 2018: the same wall, crumbled along the top. |
+| 2909 | The Gate of Wasit, 32.1905, 46.30829 | From 1234: a tall brick gate with two round towers, and a low school behind it. From 2018: the gate by itself. |
+| 2910 | The Qishla, Baghdad, 33.34046, 44.38684 | From 1868: long two-storey barracks round a yard with a clock tower, and rows of soldiers. From 2018: the same with lawns, readers and book stalls. |
+| 2911 | The Ziggurat of Nippur, 32.12696, 45.229 | From 2100 BCE: a three-storey stepped tower with stairs, inside a big walled yard. From 2018: a round hill with a little brick house on top. |
+| 2912 | The Ziggurat of Aqar Quf, 33.35376, 44.20225 | From 1380 BCE: a five-storey stepped tower with stairs and a blue house on top. From 2018: a tall worn lump of brick on a neat square base. |
+| 2913 | Bestansur, 35.3769, 45.6463 | From 7500 BCE: small flat-roofed mud houses close together, with ladders through the roofs. From 2017: a low mound with two dug holes and a white roof. |
+| 2914 | The Shrine of Al-Kifl, 32.22696, 44.36732 | From 1330: a shrine with a cone in rings, a brick minaret and two roofed market streets. From 2018: the same with two blue minarets and a new mosque. |
+| 2915 | The Hunchback of Mosul, 36.34297, 43.12682 | From 1900: a tall striped brick minaret that leans, and a mosque with a pointed roof. From 2025: the same minaret, and a mosque with a green dome and palms. |
+| 2916 | Lalish, 36.77161, 43.30436 | From 1199: pale ribbed cones over a long temple in a green valley. From 2018: the same with more cones and more people. |
+| 2917 | Wadi al-Salam, 32.008, 44.3145 | From 1900: a plain full of small graves and little domed rooms. From 2018: the same with blue and green domes and white headstones. |
+| 2918 | The Mosul Gate, Amedi, 37.0913, 43.4845 | From 1200: a big stone gate in a cliff, with carved people by it and steps and mules going up. From 2018: the same gate with painted houses above. |
+| 2919 | Kirkuk Citadel, 35.4702, 44.396 | From 1900: a round hill covered in flat-roofed houses. From 2018: the same hill nearly bare, with an eight-sided tomb and a mosque. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

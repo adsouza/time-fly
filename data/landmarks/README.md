@@ -2032,6 +2032,12 @@ The Khaybar Kites; The Farasan Islands; Wadi al-Disah; and The Coral Coast of Ha
 The models are in
 [`world/hejaz/`](../../crates/timefly_landmarks_west_asia/src/world/hejaz/mod.rs).
 
+**A minaret that leans, a mountain made of mats and a hill made of towns (ranks 2908 to 2919)** is the one hundred and
+thirty-second group: Al-Ukhaidir Fortress; The Gate of Wasit; The Qishla, Baghdad; The Ziggurat of Nippur; The
+Ziggurat of Aqar Quf; Bestansur; The Shrine of Al-Kifl; The Hunchback of Mosul; Lalish; Wadi al-Salam; The Mosul Gate,
+Amedi; and Kirkuk Citadel. All twelve are in one module. The models are in
+[`world/rafidain/`](../../crates/timefly_landmarks_west_asia/src/world/rafidain/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

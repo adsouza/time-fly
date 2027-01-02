@@ -6985,6 +6985,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1900, the shore's shape, the corals, and how many of each animal; at 2018, the shore's shape, the corals, the boat, and how many of each animal.
 
+### Al-Ukhaidir Fortress (rank 2908)
+
+* Guesses and notes: at 775 CE, how high the walls are, how many towers, and the rooms; at 2018, how high the walls are, how many towers, and what's left of the rooms.
+
+### The Gate of Wasit (rank 2909)
+
+* Guesses and notes: at 1234, the school's plan, the arches, and which way it looks; at 2018, the arches, and which way it looks.
+
+### The Qishla, Baghdad (rank 2910)
+
+* Guesses and notes: at 1868, how high the clock is, how long the barracks are, the arches, and the soldiers being late; at 2018, how high the clock is, how long the barracks are, the arches, and the book stalls.
+
+### The Ziggurat of Nippur (rank 2911)
+
+* Guesses and notes: at 2100 BCE, the stairs, how high each storey is, the blue house, the yard and the kitchens; at 2018, the house's shape, and the walls that show.
+
+### The Ziggurat of Aqar Quf (rank 2912)
+
+* Guesses and notes: at 1380 BCE, the year, how many storeys, how high it was, the stairs and the blue house; at 2018, the middle's shape, and which side the stairs are on.
+
+### Bestansur (rank 2913)
+
+* Guesses and notes: at 7500 BCE, how many houses, how they stand, the doors in the roof, and the goats; at 2017, where the holes are, and the roof over one of them.
+
+### The Shrine of Al-Kifl (rank 2914)
+
+* Guesses and notes: at 1330, where each thing stands, the yard, and whether the market had a roof yet; at 2018, where each thing stands, and the new mosque's shape.
+
+### The Hunchback of Mosul (rank 2915)
+
+* Guesses and notes: at 1900, the mosque's shape then, and the patterns; and it's on one bank note, not all of them; at 2025, the mosque's shape, the garden, and how the lean's drawn.
+
+### Lalish (rank 2916)
+
+* Guesses and notes: at 1199, which cones were there so early, how high they are, and the hills' shape; at 2018, how high the cones are, where the small shrines stand, and the hills' shape.
+
+### Wadi al-Salam (rank 2917)
+
+* Guesses and notes: at 1900, where each grave is, the domes, and the paths; at 2018, where each grave is, the domes, the paths, and the football.
+
+### The Mosul Gate, Amedi (rank 2918)
+
+* Guesses and notes: at 1200, the year, just where the gate is, how high it is, and the steps; at 2018, just where the gate is, how high it is, the steps and the houses.
+
+### Kirkuk Citadel (rank 2919)
+
+* Guesses and notes: at 1900, where each house stands, how high the hill is drawn, and the lanes; at 2018, how high the hill is drawn, the lanes, and which walls are left.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

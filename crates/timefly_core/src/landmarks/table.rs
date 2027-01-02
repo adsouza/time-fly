@@ -211,6 +211,7 @@ use std::sync::LazyLock;
 /// A train that stopped, a shoebill swamp and a tree made of guns: 2881–2893.
 /// Tombs, a round granary and a king's hut from Libya to Guinea: 2831–2843.
 /// A white hill, a well full of camels and a star made of walls: 2894–2907.
+/// A minaret that leans, a mountain made of mats and a hill made of towns: 2908–2919.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

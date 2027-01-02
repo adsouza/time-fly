@@ -31,6 +31,7 @@ mod jordan;
 mod levant;
 mod mesopotamia;
 mod persia;
+mod rafidain;
 mod yazd;
 
 timefly_landmarks_kit::own_site!();
@@ -58,6 +59,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| arabia::build(s, id))
         .or_else(|| gulf::build(s, id))
         .or_else(|| caucasus::build(s, id))
+        .or_else(|| rafidain::build(s, id))
         .or_else(|| hejaz::build(s, id))
 }
 

@@ -49453,18 +49453,214 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-ukhaidir": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5950,
+      "packs": 1,
+      "buildings": 62,
+      "heights": {
+        "reported": 5,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 49,
+        "default": 7,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-wasit-gate": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5951,
+      "packs": 1,
+      "buildings": 22,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11,
+        "default": 11
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-nippur-ziggurat": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5952,
+      "packs": 1,
+      "buildings": 299,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 284,
+        "default": 15
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-aqar-quf": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5953,
+      "packs": 2,
+      "buildings": 20589,
+      "heights": {
+        "reported": 23,
+        "floors": 19,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 20191,
+        "default": 355,
+        "podium": 1,
+        "part_height": 13
+      },
+      "street_fits": {
+        "large": 34,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bestansur": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5955,
+      "packs": 1,
+      "buildings": 35,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 35,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-al-kifl": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5956,
+      "packs": 1,
+      "buildings": 8065,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7987,
+        "default": 78
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lalish": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5957,
+      "packs": 1,
+      "buildings": 1022,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 969,
+        "default": 59
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 7
+      }
+    },
+    "model-wadi-al-salam": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5958,
+      "packs": 4,
+      "buildings": 62678,
+      "heights": {
+        "reported": 46,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 62610,
+        "default": 77,
+        "podium": 1,
+        "part_height": 19
+      },
+      "street_fits": {
+        "large": 186,
+        "conflicts": 63,
+        "fitted": 47,
+        "wings": 109
+      }
+    },
+    "model-amedi-gate": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5962,
+      "packs": 1,
+      "buildings": 2532,
+      "heights": {
+        "reported": 4,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2436,
+        "default": 92
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kirkuk-citadel": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5963,
+      "packs": 6,
+      "buildings": 97748,
+      "heights": {
+        "reported": 3,
+        "floors": 18,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 97699,
+        "default": 86
+      },
+      "street_fits": {
+        "large": 86,
+        "conflicts": 22,
+        "fitted": 19,
+        "wings": 77
+      }
     }
   },
-  "buildings": 69440318,
-  "records": 70579925,
-  "bytes": 612816000,
+  "buildings": 69633370,
+  "records": 70773136,
+  "bytes": 614428999,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 392584,
-    "conflicts": 137030,
-    "fitted": 104198,
-    "wings": 485779
+    "large": 392898,
+    "conflicts": 137116,
+    "fitted": 104265,
+    "wings": 485972
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

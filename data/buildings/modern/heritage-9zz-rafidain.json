@@ -1,0 +1,10 @@
+[{"id": "ukhaidir", "center": [32.4405, 43.6024], "half_width_m": 5000, "sheds": true, "models": ["ukhaidir"]},
+ {"id": "wasit-gate", "center": [32.1905, 46.3083], "half_width_m": 5000, "sheds": true, "models": ["wasit-gate"]},
+ {"id": "nippur-ziggurat", "center": [32.127, 45.229], "half_width_m": 5000, "sheds": true, "models": ["nippur-ziggurat"]},
+ {"id": "aqar-quf", "center": [33.3538, 44.2022], "half_width_m": 5000, "sheds": true, "models": ["aqar-quf"]},
+ {"id": "bestansur", "center": [35.3769, 45.6463], "half_width_m": 5000, "sheds": true, "models": ["bestansur"]},
+ {"id": "al-kifl", "center": [32.227, 44.3673], "half_width_m": 5000, "sheds": true, "models": ["al-kifl"]},
+ {"id": "lalish", "center": [36.7716, 43.3044], "half_width_m": 5000, "sheds": true, "models": ["lalish"]},
+ {"id": "wadi-al-salam", "center": [32.008, 44.3145], "half_width_m": 5000, "sheds": true, "models": ["wadi-al-salam"]},
+ {"id": "amedi-gate", "center": [37.0913, 43.4845], "half_width_m": 5000, "sheds": true, "models": ["amedi-gate"]},
+ {"id": "kirkuk-citadel", "center": [35.4702, 44.396], "half_width_m": 5000, "sheds": true, "models": ["kirkuk-citadel"]}]

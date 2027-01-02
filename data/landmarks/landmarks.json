@@ -274370,6 +274370,754 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ukhaidir",
+      "outside_city": true,
+      "rank": 2908,
+      "group": "ukhaidir",
+      "name": "Al-Ukhaidir Fortress",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.44052,
+        43.60237
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          322,
+          314
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 775,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ukhaidir",
+            "phase": "old"
+          },
+          "caption": "it's a very big wall, with a very big house in it, and there's nothing outside for miles. I don't know who they were expecting. I think it was me",
+          "top_m": 24.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1467 (how big it is and the halls)",
+            "https://en.wikipedia.org/wiki/Al-Ukhaidir_Fortress (who built it and when)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the walls are, how many towers, and the rooms"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ukhaidir",
+            "phase": "now"
+          },
+          "caption": "nobody lives here now, and the wall's still keeping a lookout. It's very loyal, for a wall",
+          "top_m": 24.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1467 (how big it is and the halls)",
+            "https://en.wikipedia.org/wiki/Al-Ukhaidir_Fortress (who built it and when)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the walls are, how many towers, and what's left of the rooms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wasit-gate",
+      "outside_city": true,
+      "rank": 2909,
+      "group": "wasit-gate",
+      "name": "The Gate of Wasit",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.1905,
+        46.30829
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          170,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1234,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wasit-gate",
+            "phase": "old"
+          },
+          "caption": "it's a school, and it's got a door for giants. I think it's so everybody feels they're late for something important",
+          "top_m": 17.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1468 (the town, who started it and why they left)",
+            "https://iraqguide.iq/en/?p=3424 (how high the gate is, the school and its year)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the school's plan, the arches, and which way it looks"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "wasit-gate",
+            "phase": "now"
+          },
+          "caption": "the river moved, so the town moved. The door didn't hear. There's no school behind it now, so you can go through and you've finished",
+          "top_m": 17.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1468 (the town, who started it and why they left)",
+            "https://iraqguide.iq/en/?p=3424 (how high the gate is, the school and its year)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the arches, and which way it looks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baghdad-qishla",
+      "outside_city": true,
+      "rank": 2910,
+      "group": "baghdad-qishla",
+      "name": "The Qishla, Baghdad",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.34046,
+        44.38684
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          242,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1868,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baghdad-qishla",
+            "phase": "old"
+          },
+          "caption": "the soldiers kept getting up late. So somebody built a clock as high as five houses. Now they know exactly how late",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5880 (the barracks, the clock and the year)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the clock is, how long the barracks are, the arches, and the soldiers being late"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "baghdad-qishla",
+            "phase": "now"
+          },
+          "caption": "it isn't for soldiers any more. People come on Fridays and read each other poems. The clock's still going, and nobody minds what it says",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5880 (the barracks, the clock and the year)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the clock is, how long the barracks are, the arches, and the book stalls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nippur-ziggurat",
+      "outside_city": true,
+      "rank": 2911,
+      "group": "nippur-ziggurat",
+      "name": "The Ziggurat of Nippur",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.12696,
+        45.229
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nippur-ziggurat",
+            "phase": "old"
+          },
+          "caption": "Enlil lives on the top. He's the boss of all the other gods, so he gets the most stairs. They take him his dinner up. He never finishes it",
+          "top_m": 34.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6173 (who built it, how big, how many storeys and how high it is now)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the stairs, how high each storey is, the blue house, the yard and the kitchens"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nippur-ziggurat",
+            "phase": "now"
+          },
+          "caption": "some people came to dig it up, and there wasn't anywhere to stay, so they built a house on top. Out of it. They found thirty thousand letters and not one of them was for them",
+          "top_m": 31.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6173 (who built it, how big, how many storeys and how high it is now)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the house's shape, and the walls that show"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aqar-quf",
+      "outside_city": true,
+      "rank": 2912,
+      "group": "aqar-quf",
+      "name": "The Ziggurat of Aqar Quf",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.35376,
+        44.20225
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          262,
+          250
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1380,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aqar-quf",
+            "phase": "old"
+          },
+          "caption": "it's mud bricks, and then a mat made of reeds, and then mud bricks, and then a mat. It's the biggest sandwich I've ever seen",
+          "top_m": 59.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6797 (who built it, how high it is, and the reeds)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how many storeys, how high it was, the stairs and the blue house"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aqar-quf",
+            "phase": "now"
+          },
+          "caption": "all the outside's come off and the middle's still here. It was the mats. You can see them sticking out. They put a new bottom on it so it's got somewhere to stand",
+          "top_m": 55.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6797 (who built it, how high it is, and the reeds)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the middle's shape, and which side the stairs are on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bestansur",
+      "outside_city": true,
+      "rank": 2913,
+      "group": "bestansur",
+      "name": "Bestansur",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.3769,
+        45.6463
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -7500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bestansur",
+            "phase": "old"
+          },
+          "caption": "they've only just invented houses. And when grandma dies they put her under the floor, so she's still in the kitchen. I thought that was sad, and then I didn't",
+          "top_m": 18.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172 (the houses, the years and who's under the floor)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many houses, how they stand, the doors in the roof, and the goats"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bestansur",
+            "phase": "now"
+          },
+          "caption": "it's a lump in a field. Somebody's brushing it with a little brush. They've found the red paint on the wall. Nine thousand years, and you can tell they liked red",
+          "top_m": 18.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172 (the houses, the years and who's under the floor)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the holes are, and the roof over one of them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-kifl",
+      "outside_city": true,
+      "rank": 2914,
+      "group": "al-kifl",
+      "name": "The Shrine of Al-Kifl",
+      "category": "Religious buildings",
+      "anchor": [
+        32.22696,
+        44.36732
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1330,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-kifl",
+            "phase": "old"
+          },
+          "caption": "there's a prophet in here. He's in everybody's book. So everybody comes, and they all think he's theirs, and he is",
+          "top_m": 27.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5497 (the cone, the minaret, the market and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each thing stands, the yard, and whether the market had a roof yet"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-kifl",
+            "phase": "now"
+          },
+          "caption": "there's a street with a roof, so it's always teatime in it. There's a new mosque with two more minarets. The old one doesn't say anything. It just stands there being old",
+          "top_m": 27.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5497 (the cone, the minaret, the market and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each thing stands, and the new mosque's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-hadba-minaret",
+      "outside_city": true,
+      "rank": 2915,
+      "group": "al-hadba-minaret",
+      "name": "The Hunchback of Mosul",
+      "category": "Religious buildings",
+      "anchor": [
+        36.34297,
+        43.12682
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-hadba-minaret",
+            "phase": "old"
+          },
+          "caption": "it's a minaret and it's leaning over. Nobody knows what it saw. They call it the Hunchback, and they mean it nicely, and it's on all the money",
+          "top_m": 48.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6355 (how high it was, that it leaned, and what happened)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the mosque's shape then, and the patterns; and it's on one bank note, not all of them"
+          ]
+        },
+        {
+          "from": 2025,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "al-hadba-minaret",
+            "phase": "now"
+          },
+          "caption": "somebody horrible blew it up. So everybody went and found all the old bricks, twenty-six thousand of them, and put it back. They put the lean back too. It wouldn't be it, otherwise",
+          "top_m": 48.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6355 (how high it was, that it leaned, and what happened)",
+            "https://www.arabnews.com/node/2589184/amp (how many bricks, and how far it leans now)",
+            "https://www.thestar.com.my/news/world/2025/09/02/iraq-reopens-historic-al-nuri-mosque-after-is-destruction (when it opened again)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the mosque's shape, the garden, and how the lean's drawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lalish",
+      "outside_city": true,
+      "rank": 2916,
+      "group": "lalish",
+      "name": "Lalish",
+      "category": "Religious buildings",
+      "anchor": [
+        36.77161,
+        43.30436
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1199,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lalish",
+            "phase": "old"
+          },
+          "caption": "you take your shoes off right down at the bottom, even if it's raining. I've got six feet. I was the last one in",
+          "top_m": 43.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6467 (the yard, the lamps and how often to go)",
+            "https://mcid.mcah.columbia.edu/node/87346 (the cones, the yard, the trees and the year on the door)",
+            "https://en.wikipedia.org/wiki/Lalish (what people do there)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which cones were there so early, how high they are, and the hills' shape"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lalish",
+            "phase": "now"
+          },
+          "caption": "you can tie a knot for a wish. But you've got to undo somebody else's first, and then theirs comes true. So you need somebody to come after you, and somebody always does",
+          "top_m": 43.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6467 (the yard, the lamps and how often to go)",
+            "https://mcid.mcah.columbia.edu/node/87346 (the cones, the yard, the trees and the year on the door)",
+            "https://en.wikipedia.org/wiki/Lalish (what people do there)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the cones are, where the small shrines stand, and the hills' shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadi-al-salam",
+      "outside_city": true,
+      "rank": 2917,
+      "group": "wadi-al-salam",
+      "name": "Wadi al-Salam",
+      "category": "Religious buildings",
+      "anchor": [
+        32.008,
+        44.3145
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-al-salam",
+            "phase": "old"
+          },
+          "caption": "it means the Valley of Peace. It's where people go when they've died, and there's millions of them, and they've all got somebody next door",
+          "top_m": 17.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5578 (how big it is and what the graves are like)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each grave is, the domes, and the paths"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-al-salam",
+            "phase": "now"
+          },
+          "caption": "somebody was talking to a stone. They told it about the football. I went round the other way, so as not to interrupt",
+          "top_m": 17.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5578 (how big it is and what the graves are like)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each grave is, the domes, the paths, and the football"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amedi-gate",
+      "outside_city": true,
+      "rank": 2918,
+      "group": "amedi-gate",
+      "name": "The Mosul Gate, Amedi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.0913,
+        43.4845
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          222,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amedi-gate",
+            "phase": "old"
+          },
+          "caption": "the whole town's on a table made of rock, and there's one door, and the door's got two people carved on it with snakes. They don't ask who you are. They just look",
+          "top_m": 57.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5601 (the hill, the gates and how old)",
+            "https://mcid.mcah.columbia.edu/node/87281 (the gate)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, just where the gate is, how high it is, and the steps"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amedi-gate",
+            "phase": "now"
+          },
+          "caption": "there's a road round the other side now. I went up the old way. Well, I went up next to it",
+          "top_m": 57.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5601 (the hill, the gates and how old)",
+            "https://mcid.mcah.columbia.edu/node/87281 (the gate)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: just where the gate is, how high it is, the steps and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kirkuk-citadel",
+      "outside_city": true,
+      "rank": 2919,
+      "group": "kirkuk-citadel",
+      "name": "Kirkuk Citadel",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.4702,
+        44.396
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          602,
+          642
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kirkuk-citadel",
+            "phase": "old"
+          },
+          "caption": "it isn't a hill. It's all the towns there've ever been here, one on top of the other. They never tidied up, they just went up a floor",
+          "top_m": 44.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6522 (the hill, the gates, the domes and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house stands, how high the hill is drawn, and the lanes"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kirkuk-citadel",
+            "phase": "now"
+          },
+          "caption": "they took nearly all the houses off. There's a tomb with eight sides and there's Daniel's, who was in with the lions. So there's a lot of room up here, and not many people to be in it",
+          "top_m": 44.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6522 (the hill, the gates, the domes and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the hill is drawn, the lanes, and which walls are left"
+          ]
+        }
+      ]
     }
   ]
 }
