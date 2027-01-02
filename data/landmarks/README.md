@@ -2110,6 +2110,12 @@ The Port of Kong; The Touran Desert; Chega Sofla; and The Cypress of Abarkuh. Al
 are in
 [`world/kavir/`](../../crates/timefly_landmarks_west_asia/src/world/kavir/mod.rs).
 
+**A hotel for camels, a town that went for a swim and houses like beehives (ranks 3063 to 3074)** is the one hundred
+and forty-fifth group: The Shrine of Sheikh Ahmad-e Jam; Fin Garden, Kashan; Karain Cave; Alahan Monastery; The Red
+Tower, Alanya; Termessos; Harran; Ishak Pasha Palace; Simena, Kekova; Mevlana's Tomb, Konya; Mardin; and Sultan Han,
+Aksaray. All twelve are in one module. The models are in
+[`world/taurus/`](../../crates/timefly_landmarks_west_asia/src/world/taurus/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

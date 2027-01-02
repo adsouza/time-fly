@@ -52102,18 +52102,244 @@
         "fitted": 2,
         "wings": 5
       }
+    },
+    "model-sheikh-jam-shrine": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6125,
+      "packs": 1,
+      "buildings": 16102,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 15866,
+        "default": 269
+      },
+      "street_fits": {
+        "large": 30,
+        "conflicts": 12,
+        "fitted": 9,
+        "wings": 42
+      }
+    },
+    "model-fin-garden": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6126,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-karain-cave": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6126,
+      "packs": 1,
+      "buildings": 8093,
+      "heights": {
+        "reported": 1,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7601,
+        "default": 573
+      },
+      "street_fits": {
+        "large": 244,
+        "conflicts": 29,
+        "fitted": 24,
+        "wings": 111
+      }
+    },
+    "model-alahan-monastery": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6127,
+      "packs": 1,
+      "buildings": 614,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 351,
+        "default": 263
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-red-tower-alanya": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6128,
+      "packs": 1,
+      "buildings": 12631,
+      "heights": {
+        "reported": 7,
+        "floors": 529,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11512,
+        "default": 603
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 10,
+        "fitted": 5,
+        "wings": 25
+      }
+    },
+    "model-termessos": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6129,
+      "packs": 1,
+      "buildings": 113,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 72,
+        "default": 41
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-harran": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6130,
+      "packs": 1,
+      "buildings": 4470,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4413,
+        "default": 57
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ishak-pasha-palace": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6131,
+      "packs": 1,
+      "buildings": 6543,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5479,
+        "default": 1077
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 16
+      }
+    },
+    "model-simena-kekova": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6132,
+      "packs": 1,
+      "buildings": 1413,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1510,
+        "default": 27
+      },
+      "street_fits": {
+        "large": 197,
+        "conflicts": 51,
+        "fitted": 48,
+        "wings": 172
+      }
+    },
+    "model-mevlana-museum": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6133,
+      "packs": 4,
+      "buildings": 51809,
+      "heights": {
+        "reported": 27,
+        "floors": 444,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 51402,
+        "default": 67,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 287,
+        "conflicts": 95,
+        "fitted": 63,
+        "wings": 195
+      }
+    },
+    "model-mardin": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6137,
+      "packs": 1,
+      "buildings": 10576,
+      "heights": {
+        "reported": 1,
+        "floors": 144,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10207,
+        "default": 269,
+        "podium": 1,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 11,
+        "fitted": 8,
+        "wings": 54
+      }
+    },
+    "model-sultan-han": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6138,
+      "packs": 1,
+      "buildings": 6121,
+      "heights": {
+        "reported": 0,
+        "floors": 27,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5749,
+        "default": 345
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 70610977,
-  "records": 71753481,
-  "bytes": 622804952,
+  "buildings": 70729462,
+  "records": 71872425,
+  "bytes": 623842297,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 396181,
-    "conflicts": 137928,
-    "fitted": 104888,
-    "wings": 488608
+    "large": 397030,
+    "conflicts": 138141,
+    "fitted": 105048,
+    "wings": 489223
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

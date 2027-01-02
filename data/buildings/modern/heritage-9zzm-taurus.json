@@ -1,0 +1,12 @@
+[{"id": "sheikh-jam-shrine", "center": [35.2473, 60.6295], "half_width_m": 5000, "sheds": true, "models": ["sheikh-jam-shrine"]},
+ {"id": "fin-garden", "center": [33.9461, 51.3723], "half_width_m": 5000, "sheds": true, "models": ["fin-garden"], "bare": true},
+ {"id": "karain-cave", "center": [37.0778, 30.5708], "half_width_m": 5000, "sheds": true, "models": ["karain-cave"]},
+ {"id": "alahan-monastery", "center": [36.7914, 33.3531], "half_width_m": 5000, "sheds": true, "models": ["alahan-monastery"]},
+ {"id": "red-tower-alanya", "center": [36.5364, 31.9982], "half_width_m": 5000, "sheds": true, "models": ["red-tower-alanya"]},
+ {"id": "termessos", "center": [36.9825, 30.4649], "half_width_m": 5000, "sheds": true, "models": ["termessos"]},
+ {"id": "harran", "center": [36.8646, 39.0322], "half_width_m": 5000, "sheds": true, "models": ["harran"]},
+ {"id": "ishak-pasha-palace", "center": [39.5204, 44.1291], "half_width_m": 5000, "sheds": true, "models": ["ishak-pasha-palace"]},
+ {"id": "simena-kekova", "center": [36.1911, 29.862], "half_width_m": 5000, "sheds": true, "models": ["simena-kekova"]},
+ {"id": "mevlana-museum", "center": [37.8708, 32.5046], "half_width_m": 5000, "sheds": true, "models": ["mevlana-museum"]},
+ {"id": "mardin", "center": [37.3122, 40.7353], "half_width_m": 5000, "sheds": true, "models": ["mardin"]},
+ {"id": "sultan-han", "center": [38.2479, 33.5466], "half_width_m": 5000, "sheds": true, "models": ["sultan-han"]}]

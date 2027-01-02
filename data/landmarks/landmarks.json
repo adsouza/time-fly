@@ -283927,6 +283927,785 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sheikh-jam-shrine",
+      "outside_city": true,
+      "rank": 3063,
+      "group": "sheikh-jam-shrine",
+      "name": "The Shrine of Sheikh Ahmad-e Jam",
+      "category": "Religious buildings",
+      "anchor": [
+        35.247315,
+        60.62947
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          272,
+          292
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1236,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-jam-shrine",
+            "phase": "tomb"
+          },
+          "caption": "he's outside, under a tree. The room's for people who've come to see him and it's started raining",
+          "top_m": 23.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6553 (the shrine and its years)",
+            "https://archnet.org/sites/3887 (each part, its year and its size)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the room is, the tree, the rocks on the grave, and the houses"
+          ]
+        },
+        {
+          "from": 1443,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-jam-shrine",
+            "phase": "built"
+          },
+          "caption": "they've put up an arch that's thirty-three metres, and mosques on all the sides. He's still outside",
+          "top_m": 38.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6553 (the shrine and its years)",
+            "https://archnet.org/sites/3887 (each part, its year and its size)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: exactly where each part stands, how high all but the arch are, the wall, and the gate"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-jam-shrine",
+            "phase": "now"
+          },
+          "caption": "everybody's still very quiet here. Even I flew on tiptoe",
+          "top_m": 38.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6553 (the shrine and its years)",
+            "https://archnet.org/sites/3887 (each part, its year and its size)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: exactly where each part stands, how high all but the arch are, which bits have fallen down, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fin-garden",
+      "outside_city": true,
+      "rank": 3064,
+      "group": "fin-garden",
+      "name": "Fin Garden, Kashan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.94612,
+        51.37233
+      ],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [
+          292,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1590,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fin-garden",
+            "phase": "built"
+          },
+          "caption": "outside the wall it's desert and inside it's squirting. The trees are only little. They don't know they're going to be famous",
+          "top_m": 23.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5187 (the garden)",
+            "https://en.wikipedia.org/wiki/Fin_Garden (the years, how big, the towers and the water)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each ditch goes, the fountains, how high it all is, the trees, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fin-garden",
+            "phase": "now"
+          },
+          "caption": "the water still comes by itself. Nobody's ever had to turn it on, so nobody's allowed to turn it off",
+          "top_m": 23.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5187 (the garden)",
+            "https://en.wikipedia.org/wiki/Fin_Garden (the years, how big, the towers and the water)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each ditch goes, the fountains, how high it all is, the trees, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karain-cave",
+      "outside_city": true,
+      "rank": 3065,
+      "group": "karain-cave",
+      "name": "Karain Cave",
+      "category": "Natural landmarks",
+      "anchor": [
+        37.07778,
+        30.57083
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          302,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -20000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "karain-cave",
+            "phase": "old"
+          },
+          "caption": "somebody's in. Somebody's been in for more than a hundred thousand years, but not the same somebody",
+          "top_m": 103.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/666 (the cave, how old and how high up)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shape of the front, which way it looks, the fire, the people, and the deer"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "karain-cave",
+            "phase": "now"
+          },
+          "caption": "there's stairs now, and a gate. You can see where everybody's dinner was, all in layers, like a cake made of dinners",
+          "top_m": 103.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/666 (the cave, how old and how high up)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shape of the front, which way it looks, the path, the gate, and the little house"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alahan-monastery",
+      "outside_city": true,
+      "rank": 3066,
+      "group": "alahan-monastery",
+      "name": "Alahan Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        36.79139,
+        33.35307
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          402,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 490,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "alahan-monastery",
+            "phase": "built"
+          },
+          "caption": "there's a church at each end and a long porch in the middle. If you're late for one you can run to the other",
+          "top_m": 60.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1398 (the churches, how big, the walk and the caves)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the roofs, how many posts the porch had, and where each cave is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "alahan-monastery",
+            "phase": "now"
+          },
+          "caption": "one church has nearly all stayed up and the other's nearly all lain down. I don't think they talk about it",
+          "top_m": 60.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1398 (the churches, how big, the walk and the caves)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the walls are, how much is left of the porch, where each cave is, and the goats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "red-tower-alanya",
+      "outside_city": true,
+      "rank": 3067,
+      "group": "red-tower-alanya",
+      "name": "The Red Tower, Alanya",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.53639,
+        31.99825
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          452
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1228,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "red-tower-alanya",
+            "phase": "built"
+          },
+          "caption": "it's looking after the ships. They've got their own garage by the water, with five doors",
+          "top_m": 68.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1405 (the walls and the shipyard)",
+            "https://en.wikipedia.org/wiki/Red_Tower_(Alanya) (how high, how wide, the year and the bricks)",
+            "https://en.wikipedia.org/wiki/Alanya_Castle (how long the wall is and how many towers)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the shape of the top, where the walls and the houses are, the shipyard's size, and the boats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "red-tower-alanya",
+            "phase": "now"
+          },
+          "caption": "it's nearly eight hundred and it's still standing there with its arms folded. There's no pirates. I think it knows why",
+          "top_m": 68.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1405 (the walls and the shipyard)",
+            "https://en.wikipedia.org/wiki/Red_Tower_(Alanya) (how high, how wide, the year and the bricks)",
+            "https://en.wikipedia.org/wiki/Alanya_Castle (how long the wall is and how many towers)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shape of the top, where the walls and the houses are, the shipyard's size, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "termessos",
+      "outside_city": true,
+      "rank": 3068,
+      "group": "termessos",
+      "name": "Termessos",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.98246,
+        30.46489
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          342,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "termessos",
+            "phase": "built"
+          },
+          "caption": "it's a theatre on the top of a mountain. By the time you've got up there you don't mind what's on",
+          "top_m": 96.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1412 (the town, the theatre and Alexander)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which way it faces, how many rows, the stage, and where the other buildings are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "termessos",
+            "phase": "now"
+          },
+          "caption": "everybody left, and nobody came to take it to bits, because of the stairs. So it's nearly all still here, just not in order",
+          "top_m": 96.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1412 (the town, the theatre and Alexander)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which way it faces, how many rows, what's left of the stage, where the other buildings and the stone boxes are, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harran",
+      "outside_city": true,
+      "rank": 3069,
+      "group": "harran",
+      "name": "Harran",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.86462,
+        39.03217
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "harran",
+            "phase": "mosque"
+          },
+          "caption": "it's got a school where they look at the sky and do sums about it. I asked if flies were in the sums. They said no",
+          "top_m": 40.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1400 (the mosque, the tower, the houses and the castle)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the roof, the arches, the pool, the top of the tower, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "harran",
+            "phase": "now"
+          },
+          "caption": "the mosque's gone, but the tower's stayed, and there's houses like upside-down eggcups. They're cool in summer and warm in winter and funny all year",
+          "top_m": 37.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1400 (the mosque, the tower, the houses and the castle)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the beehive houses and the castle are, which is really further south, how many, how much is left of the mosque, and the animals"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ishak-pasha-palace",
+      "outside_city": true,
+      "rank": 3070,
+      "group": "ishak-pasha-palace",
+      "name": "Ishak Pasha Palace",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.5204,
+        44.1291
+      ],
+      "yaw_deg": 111,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1784,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ishak-pasha-palace",
+            "phase": "built"
+          },
+          "caption": "it's taken ninety-nine years. I bet when they finished, somebody said the kitchen was too small",
+          "top_m": 74.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1410 (the years and the two yards)",
+            "https://en.wikipedia.org/wiki/Ishak_Pasha_Palace (the years, the parts, the heating and the glass roof)",
+            "https://ktb.gov.tr/EN-113765/ishak-pasha-palace.html (how long and wide, and the gate)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, where each room is, the roofs, the minaret, and the horses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ishak-pasha-palace",
+            "phase": "now"
+          },
+          "caption": "there was an earthquake, and a war, and some soldiers. Now it's got a glass roof on part of it, so the rooms can look at the weather",
+          "top_m": 74.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1410 (the years and the two yards)",
+            "https://en.wikipedia.org/wiki/Ishak_Pasha_Palace (the years, the parts, the heating and the glass roof)",
+            "https://ktb.gov.tr/EN-113765/ishak-pasha-palace.html (how long and wide, and the gate)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, where each room is, how big the glass roof is, the minaret, and the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simena-kekova",
+      "outside_city": true,
+      "rank": 3071,
+      "group": "simena-kekova",
+      "name": "Simena, Kekova",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.19114,
+        29.86201
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "simena-kekova",
+            "phase": "built"
+          },
+          "caption": "it's a town with its feet nearly in the sea. That's going to matter in a minute",
+          "top_m": 55.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1411 (the sunken town)",
+            "https://www.lycianmonuments.com/simena/ (the castle, the seven rows and the tombs)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where each house and tomb is, the temple, the walls, and the boats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "simena-kekova",
+            "phase": "now"
+          },
+          "caption": "there's been an earthquake, and the bottom of the town's gone for a swim. There's a castle on the top with a theatre for about three hundred very small people, or ordinary ones squashed",
+          "top_m": 59.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1411 (the sunken town)",
+            "https://www.lycianmonuments.com/simena/ (the castle, the seven rows and the tombs)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house and tomb is, how deep the sunken walls are, the flag, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mevlana-museum",
+      "outside_city": true,
+      "rank": 3072,
+      "group": "mevlana-museum",
+      "name": "Mevlana's Tomb, Konya",
+      "category": "Religious buildings",
+      "anchor": [
+        37.87078,
+        32.50456
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          252,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mevlana-museum",
+            "phase": "built"
+          },
+          "caption": "they spin round and round with their eyes shut, and nobody's sick. It's so they can hear better, I think",
+          "top_m": 35.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1404 (Konya)",
+            "https://en.wikipedia.org/wiki/Mevl%C3%A2na_Museum (the years, the seventeen cells, the fountain and the hall)",
+            "https://ktb.gov.tr/EN-113820/mevlana-mausoleum.html (how high the green dome is, and its sixteen folds)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where each part stands, how high all but the green dome are, the minaret, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mevlana-museum",
+            "phase": "now"
+          },
+          "caption": "it's a museum now, and there's roses. They had to stop the spinning for a while, and then they were allowed it back",
+          "top_m": 35.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1404 (Konya)",
+            "https://en.wikipedia.org/wiki/Mevl%C3%A2na_Museum (the years, the seventeen cells, the fountain and the hall)",
+            "https://ktb.gov.tr/EN-113820/mevlana-mausoleum.html (how high the green dome is, and its sixteen folds)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each part stands, how high all but the green dome are, the minaret, the roses, and who's spinning in the yard"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mardin",
+      "outside_city": true,
+      "rank": 3073,
+      "group": "mardin",
+      "name": "Mardin",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.3122,
+        40.7353
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          422,
+          462
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1176,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mardin",
+            "phase": "old"
+          },
+          "caption": "the mosque's got two towers today. They look very pleased. I'm not going to say anything",
+          "top_m": 124.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1406 (the town on its steps, and the school)",
+            "https://kureansiklopedi.com/en/detay/mardin-ulu-camii-1c5f2.md (the mosque's years, the ribbed dome and the lightning)",
+            "https://mardin.ktb.gov.tr/TR-311735/ulu-cami.html (the two minarets there were at first, and the one of 1889)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: exactly where the mosque is, its size, how high the towers are, the castle, and every house"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mardin",
+            "phase": "now"
+          },
+          "caption": "there's one tower now, and lightning's been at it, so it's a new one. It's only a hundred and thirty, so don't tell it",
+          "top_m": 124.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1406 (the town on its steps, and the school)",
+            "https://kureansiklopedi.com/en/detay/mardin-ulu-camii-1c5f2.md (the mosque's years, the ribbed dome and the lightning)",
+            "https://mardin.ktb.gov.tr/TR-311735/ulu-cami.html (the two minarets there were at first, and the one of 1889)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: exactly where the mosque is, its size, how high the tower is, the school's place, the castle, and every house"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sultan-han",
+      "outside_city": true,
+      "rank": 3074,
+      "group": "sultan-han",
+      "name": "Sultan Han, Aksaray",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.2479,
+        33.5466
+      ],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [
+          292,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1229,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sultan-han",
+            "phase": "built"
+          },
+          "caption": "you can stay three days and it doesn't cost anything, and your camel can stay as well. He gets the nice room",
+          "top_m": 25.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1403 (the camel hotels)",
+            "https://en.wikipedia.org/wiki/Sultan_Han (the year, the yard, the gate and the little mosque)",
+            "https://turkeytravelplanner.com/architecture/SeljukCaravanserais.html (three days for nothing)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is but the gate, the lumps on the walls, the hall's roof, the houses, and how many camels"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sultan-han",
+            "phase": "now"
+          },
+          "caption": "there's no camels. There's people selling carpets, and the carpets have got camels on",
+          "top_m": 25.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1403 (the camel hotels)",
+            "https://en.wikipedia.org/wiki/Sultan_Han (the year, the yard, the gate and the little mosque)",
+            "https://turkeytravelplanner.com/architecture/SeljukCaravanserais.html (three days for nothing)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is but the gate, the lumps on the walls, the hall's roof, the carpets, and the houses"
+          ]
+        }
+      ]
     }
   ]
 }

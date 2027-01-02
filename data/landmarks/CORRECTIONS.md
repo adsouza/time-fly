@@ -7605,6 +7605,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1300, the year, how big it was then, the camels, and the houses; at 2018, the shape of it, the fence, the garden, and the houses.
 
+### The Shrine of Sheikh Ahmad-e Jam (rank 3063)
+
+* Guesses and notes: at 1236, how high the room is, the tree, the rocks on the grave, and the houses; at 1443, exactly where each part stands, how high all but the arch are, the wall, and the gate; at 2018, exactly where each part stands, how high all but the arch are, which bits have fallen down, and the trees.
+
+### Fin Garden, Kashan (rank 3064)
+
+* Guesses and notes: at 1590, where each ditch goes, the fountains, how high it all is, the trees, and the houses; at 2018, where each ditch goes, the fountains, how high it all is, the trees, and the houses.
+
+### Karain Cave (rank 3065)
+
+* Guesses and notes: at 20000 BCE, the shape of the front, which way it looks, the fire, the people, and the deer; at 2018, the shape of the front, which way it looks, the path, the gate, and the little house.
+
+### Alahan Monastery (rank 3066)
+
+* Guesses and notes: at 490 CE, how high it all is, the roofs, how many posts the porch had, and where each cave is; at 2018, how high the walls are, how much is left of the porch, where each cave is, and the goats.
+
+### The Red Tower, Alanya (rank 3067)
+
+* Guesses and notes: at 1228, the year, the shape of the top, where the walls and the houses are, the shipyard's size, and the boats; at 2018, the shape of the top, where the walls and the houses are, the shipyard's size, and the boats.
+
+### Termessos (rank 3068)
+
+* Guesses and notes: at 150 CE, the year, which way it faces, how many rows, the stage, and where the other buildings are; at 2018, which way it faces, how many rows, what's left of the stage, where the other buildings and the stone boxes are, and the trees.
+
+### Harran (rank 3069)
+
+* Guesses and notes: at 850 CE, the roof, the arches, the pool, the top of the tower, and the houses; at 2018, where the beehive houses and the castle are, which is really further south, how many, how much is left of the mosque, and the animals.
+
+### Ishak Pasha Palace (rank 3070)
+
+* Guesses and notes: at 1784, how high it all is, where each room is, the roofs, the minaret, and the horses; at 2018, how high it all is, where each room is, how big the glass roof is, the minaret, and the sheep.
+
+### Simena, Kekova (rank 3071)
+
+* Guesses and notes: at 100 CE, the year, where each house and tomb is, the temple, the walls, and the boats; at 2018, where each house and tomb is, how deep the sunken walls are, the flag, and the boats.
+
+### Mevlana's Tomb, Konya (rank 3072)
+
+* Guesses and notes: at 1600, the year, where each part stands, how high all but the green dome are, the minaret, and the houses; at 2018, where each part stands, how high all but the green dome are, the minaret, the roses, and who's spinning in the yard.
+
+### Mardin (rank 3073)
+
+* Guesses and notes: at 1176, exactly where the mosque is, its size, how high the towers are, the castle, and every house; at 2018, exactly where the mosque is, its size, how high the tower is, the school's place, the castle, and every house.
+
+### Sultan Han, Aksaray (rank 3074)
+
+* Guesses and notes: at 1229, how high it all is but the gate, the lumps on the walls, the hall's roof, the houses, and how many camels; at 2018, how high it all is but the gate, the lumps on the walls, the hall's roof, the carpets, and the houses.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.
