@@ -20,7 +20,7 @@ use bevy_mesh::Mesh;
 use timefly_core::transport::subway::trains::{FLOOR_M, Moment, Service, Stock};
 use timefly_people::Head;
 
-pub use cabin::{Block, Cabin};
+pub use cabin::{Block, Cabin, PoleSpot};
 pub use cars::{covers, fleet, press, signs};
 pub use gates::{Pane, Row, Screens, beside};
 pub use open::{Joined, OpenWay, TrackEnd};

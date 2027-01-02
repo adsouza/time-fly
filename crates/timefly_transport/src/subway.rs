@@ -15,6 +15,7 @@
 //! [`ride`]'s.
 
 mod beckons;
+mod boarding;
 mod clocks;
 mod gates;
 mod raised;
@@ -43,6 +44,7 @@ use timefly_railways::subway::{
 };
 use timefly_wording::ads::City;
 
+use self::boarding::{BoardedRider, CommuterPart, StationCommuters};
 use self::raised::Elevated;
 use self::ride::{Lines, Ride};
 use self::trains::{CarPaints, Frame, Trains, Yard};
@@ -105,6 +107,8 @@ struct Near {
     ends: Option<(Entity, bool)>,
     /// Its trains, which run while its inside is drawn.
     trains: Option<Trains>,
+    /// Articulated commuters waiting on benches and boarding/alighting open trains.
+    commuters: Option<StationCommuters>,
 }
 
 /// What the stations are drawn in.
@@ -173,6 +177,14 @@ struct Drawing<'w> {
     ads: ResMut<'w, AdSheet>,
 }
 
+/// Articulated commuter entities updated each frame alongside the stations.
+#[derive(SystemParam)]
+struct CommuterQueries<'w, 's> {
+    boarded: Query<'w, 's, (Entity, &'static mut BoardedRider)>,
+    places: Query<'w, 's, &'static mut Transform, With<CommuterPart>>,
+}
+
+#[expect(clippy::too_many_arguments, reason = "Bevy system parameters")]
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
@@ -185,6 +197,7 @@ fn sync(
         ResMut<FlyCarry>,
         Option<ResMut<SubwayBeckons>>,
     ),
+    mut commuters: CommuterQueries,
     mut network: Local<Network>,
 ) {
     let net = &mut *network;
@@ -230,18 +243,13 @@ fn sync(
             .elevated
             .build(&mut commands, meshes, paints, scene, eye);
         if let Some(time) = time {
-            carry.0 = run_trains(
-                net,
-                &mut commands,
-                &mut assets,
-                era,
-                time.elapsed_secs_f64(),
-                fly.pos_m,
-            );
+            let clock_s = time.elapsed_secs_f64();
+            carry.0 = run_trains(net, &mut commands, &mut assets, era, clock_s, fly.pos_m);
             let lines = Lines {
                 near: &mut net.near,
                 elevated: &mut net.elevated,
             };
+            let fly_car = net.ride.fly_car(&lines);
             let at = carry.0.map_or(fly.pos_m, |c| c.pos_m);
             cars = (
                 net.ride.room(&lines).into_iter().collect(),
@@ -250,9 +258,18 @@ fn sync(
             );
             // Aboard a train on its way there is only the train.
             if !cars.2 {
-                let trains = net.near.values().filter_map(|n| n.trains.as_ref());
+                let trains = lines.near.values().filter_map(|n| n.trains.as_ref());
                 cars.1.extend(trains.flat_map(|t| t.platform_doors(at)));
             }
+            step_commuters(
+                net,
+                &mut commands,
+                &mut assets.meshes,
+                &mut commuters,
+                clock_s,
+                fly_car,
+                passed_s,
+            );
         }
     }
     if changed {
@@ -273,6 +290,40 @@ fn sync(
     if let Some(mut signs) = signs {
         signs.0 = beckons::around(net, &underground, at, passed_s);
     }
+}
+
+fn step_commuters(
+    net: &mut Network,
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    queries: &mut CommuterQueries,
+    clock_s: f64,
+    fly_car: Option<Entity>,
+    passed_s: f32,
+) {
+    let boarded = &mut queries.boarded;
+    let places = &mut queries.places;
+    boarding::step_boarded(commands, passed_s, boarded, places);
+    for near in net.near.values_mut() {
+        if let (Some(commuters), Some(trains), Some(laid), Some(inside)) =
+            (&mut near.commuters, &near.trains, &near.laid, near.inside)
+        {
+            let open = trains.open_trains(clock_s);
+            commuters.step(
+                commands,
+                meshes,
+                places,
+                inside,
+                laid.plan.origin,
+                &open,
+                fly_car,
+                passed_s,
+                |a, b, y, posts| laid.plan.clear_walk(a, b, y, posts),
+            );
+        }
+    }
+    net.elevated
+        .step_commuters(commands, meshes, places, clock_s, fly_car, passed_s);
 }
 
 /// Starts laying out the stations the fly has come near and takes down those it has left. Whether
@@ -334,6 +385,7 @@ fn look_round(
                     passed: false,
                     ends: None,
                     trains: None,
+                    commuters: None,
                 },
             );
         }
@@ -380,6 +432,7 @@ fn build(
                 near.ends = None;
                 near.passed = false;
                 near.trains = None;
+                near.commuters = None;
             }
         } else if away < INSIDE_M && near.inside.is_none() && near.building.is_none() {
             let (laid, station) = (Arc::clone(laid), near.station);
@@ -387,10 +440,11 @@ fn build(
             near.building = Some(AsyncComputeTaskPool::get().spawn(task));
         }
         if let Some(built) = finished(&mut near.building) {
-            let (inside, ends) = spawn_inside(commands, meshes, paints, root, built);
+            let (inside, ends, commuters) = spawn_inside(commands, meshes, paints, root, built);
             near.inside = Some(inside);
             near.ends = Some((ends, false));
             near.trains = Some(Trains::new(near.station, &laid.plan, era));
+            near.commuters = commuters;
         }
     }
     more
@@ -513,7 +567,7 @@ fn spawn_inside(
     paints: &Paints,
     root: Entity,
     built: Interior,
-) -> (Entity, Entity) {
+) -> (Entity, Entity, Option<StationCommuters>) {
     let inside = commands
         .spawn((
             part(meshes.add(built.tiled), &paints.tiled),
@@ -545,23 +599,26 @@ fn spawn_inside(
             ChildOf(inside),
         ));
     }
-    if let Some(people) = built.people {
+    let commuters = built.people.map(|mut people| {
+        let commuters = StationCommuters::spawn(commands, meshes, inside, &mut people, false, 0.0);
         let look = (
             lamplit(),
             RenderLayers::layer(TERRAIN_LAYER),
             NotShadowCaster,
         );
-        let bodies = commands
-            .spawn((
-                Mesh3d(meshes.add(people.bodies)),
-                look.clone(),
-                Transform::default(),
-                Visibility::Inherited,
-                ChildOf(inside),
-            ))
-            .id();
-        for head in people.heads {
-            commands.spawn((head_on(bodies, head), look.clone()));
+        if people.bodies.count_vertices() > 0 || !people.heads.is_empty() {
+            let bodies = commands
+                .spawn((
+                    Mesh3d(meshes.add(people.bodies)),
+                    look.clone(),
+                    Transform::default(),
+                    Visibility::Inherited,
+                    ChildOf(inside),
+                ))
+                .id();
+            for head in people.heads {
+                commands.spawn((head_on(bodies, head), look.clone()));
+            }
         }
         if let Some((print, mesh)) = people.news {
             commands.spawn((
@@ -579,8 +636,9 @@ fn spawn_inside(
                 ChildOf(inside),
             ));
         }
-    }
-    (inside, ends)
+        commuters
+    });
+    (inside, ends, commuters)
 }
 
 /// Puts the laid stations' rooms and obstacles where the flight reads them.

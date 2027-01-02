@@ -24,8 +24,9 @@ use timefly_railways::subway::raised::{Raised, RaisedModel};
 use timefly_railways::subway::trains::{OpenWay, Pose, TrackEnd, slide_m};
 use timefly_railways::subway::{Era, PlatformPeople};
 
+use super::boarding::{CommuterPart, StationCommuters};
 use super::clocks::Clocks;
-use super::trains::{Consist, Frame, Heard, Running, nearest};
+use super::trains::{Consist, Frame, Heard, OpenTrain, Running, nearest};
 use super::{Paints, finished, part};
 use crate::people::{daylit, head_on};
 use crate::railways::ElevatedLines;
@@ -53,7 +54,9 @@ struct Drawn {
     near: bool,
     solid: Vec<Obstacle>,
     root: Entity,
+    anchor_m: DVec3,
     clocks: Clocks,
+    commuters: Option<StationCommuters>,
 }
 
 struct Built {
@@ -386,8 +389,9 @@ impl Elevated {
             return;
         }
         let (decks, rails) = (Arc::clone(&lines.decks), Arc::clone(&lines.rails));
-        for drawn in self.stations.values().filter_map(|s| s.drawn.as_ref()) {
+        for drawn in self.stations.values_mut().filter_map(|s| s.drawn.as_mut()) {
             let anchor = anchor(&drawn.raised, &rails);
+            drawn.anchor_m = anchor.local_m;
             commands.entity(drawn.root).insert(anchor);
         }
         let runs = self.timetable.as_ref().map(|t| Arc::clone(&t.runs));
@@ -461,11 +465,10 @@ impl Elevated {
             let Some(built) = finished(&mut station.building) else {
                 continue;
             };
+            let anchor = anchor(&built.raised, rails);
+            let anchor_m = anchor.local_m;
             let root = commands
-                .spawn((
-                    anchor(&built.raised, rails),
-                    part(meshes.add(built.model.body), &paints.iron),
-                ))
+                .spawn((anchor, part(meshes.add(built.model.body), &paints.iron)))
                 .id();
             if let Some(glow) = built.model.glow {
                 commands.spawn((
@@ -481,9 +484,10 @@ impl Elevated {
                     ChildOf(root),
                 ));
             }
-            if let Some(people) = built.model.people {
-                Self::spawn_waiters(commands, meshes, paints, root, people);
-            }
+            let commuters = built
+                .model
+                .people
+                .map(|people| Self::spawn_waiters(commands, meshes, paints, root, people));
             let clocks = if built.near {
                 let year = decks.year;
                 built.raised.clocks(Era { year })
@@ -497,6 +501,8 @@ impl Elevated {
                 // From farther off nothing of it can be met.
                 solid: if built.near { built.solid } else { Vec::new() },
                 root,
+                anchor_m,
+                commuters,
             };
             if let Some(old) = station.drawn.replace(drawn) {
                 commands.entity(old.root).despawn();
@@ -513,25 +519,29 @@ impl Elevated {
         meshes: &mut Assets<Mesh>,
         paints: &Paints,
         root: Entity,
-        people: PlatformPeople,
-    ) {
+        mut people: PlatformPeople,
+    ) -> StationCommuters {
         let shared = (
             RenderLayers::layer(TERRAIN_LAYER),
             NotShadowCaster,
             VisibilityRange::abrupt(0.0, WAITERS_M),
         );
-        let bodies = commands
-            .spawn((
-                Mesh3d(meshes.add(people.bodies)),
-                daylit(),
-                Transform::default(),
-                Visibility::Inherited,
-                shared.clone(),
-                ChildOf(root),
-            ))
-            .id();
-        for head in people.heads {
-            commands.spawn((head_on(bodies, head), daylit(), shared.clone()));
+        let commuters =
+            StationCommuters::spawn(commands, meshes, root, &mut people, true, WAITERS_M);
+        if people.bodies.count_vertices() > 0 || !people.heads.is_empty() {
+            let bodies = commands
+                .spawn((
+                    Mesh3d(meshes.add(people.bodies)),
+                    daylit(),
+                    Transform::default(),
+                    Visibility::Inherited,
+                    shared.clone(),
+                    ChildOf(root),
+                ))
+                .id();
+            for head in people.heads {
+                commands.spawn((head_on(bodies, head), daylit(), shared.clone()));
+            }
         }
         if let Some((print, mesh)) = people.news {
             commands.spawn((
@@ -550,6 +560,69 @@ impl Elevated {
                 VisibilityRange::abrupt(0.0, WAITERS_M),
                 ChildOf(root),
             ));
+        }
+        commuters
+    }
+
+    /// Steps articulated commuters on all drawn elevated stations against currently open trains.
+    pub fn step_commuters(
+        &mut self,
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        places: &mut Query<&mut Transform, With<CommuterPart>>,
+        clock_s: f64,
+        fly_car: Option<Entity>,
+        dt: f32,
+    ) {
+        if self.timetable.is_none() {
+            return;
+        }
+        let mut by_station: BTreeMap<usize, Vec<OpenTrain>> = BTreeMap::new();
+        for (&key, train) in &self.trains {
+            let Some((_, _, moment)) = self.moment(key, clock_s) else {
+                continue;
+            };
+            let Stage::Standing(stood_s) = moment.stage else {
+                continue;
+            };
+            let Some(station_idx) = moment.call.and_then(|c| c.station) else {
+                continue;
+            };
+            let cars = train.running.open_cars();
+            if cars.is_empty() {
+                continue;
+            }
+            let id = ((key.run as u64) << 48)
+                ^ ((moment.leg as u64) << 40)
+                ^ ((station_idx as u64) << 24)
+                ^ key.number;
+            by_station
+                .entry(station_idx)
+                .or_default()
+                .push(OpenTrain { id, stood_s, cars });
+        }
+        for (&station_idx, station) in &mut self.stations {
+            let Some(drawn) = &mut station.drawn else {
+                continue;
+            };
+            let Some(commuters) = &mut drawn.commuters else {
+                continue;
+            };
+            let open = by_station
+                .get(&station_idx)
+                .map(Vec::as_slice)
+                .unwrap_or(&[]);
+            commuters.step(
+                commands,
+                meshes,
+                places,
+                drawn.root,
+                drawn.anchor_m,
+                open,
+                fly_car,
+                dt,
+                |a, b, y, _| drawn.raised.clear_walk(a, b, y),
+            );
         }
     }
 
