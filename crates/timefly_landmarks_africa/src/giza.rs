@@ -378,8 +378,8 @@ fn cell_in_opening(ym: f32, zm: f32, flat: bool, active: &[Opening]) -> bool {
     })
 }
 
-/// Hollow perimeter shell colliders below `y = 50 m` (split around north-face openings) and
-/// solid horizontal slabs from `y = 50 m` to the top.
+/// Hollow perimeter shell colliders below `y = 74 m` (split around north-face openings) and
+/// solid horizontal slabs from `y = 74 m` to the top.
 fn khufu_shell_colliders(
     m: &mut Model,
     face_at: &impl Fn(f32) -> f32,
@@ -387,8 +387,8 @@ fn khufu_shell_colliders(
     openings: &[Opening],
 ) {
     let mut bands = vec![
-        0.0, 7.25, 9.65, 17.0, 19.4, 28.0, 38.0, 50.0, 62.0, 74.0, 86.0, 98.0, 110.0, 122.0, 132.0,
-        height,
+        0.0, 7.25, 9.65, 17.0, 19.4, 23.6, 30.0, 38.0, 50.0, 62.0, 74.0, 86.0, 98.0, 110.0, 122.0,
+        132.0, height,
     ];
     bands.retain(|&y| y <= height + 1e-3);
     if bands
@@ -397,7 +397,6 @@ fn khufu_shell_colliders(
     {
         bands.push(height);
     }
-    const WALL_T: f32 = 4.0;
     for w in bands.windows(2) {
         let (y0, y1) = (w[0], w[1]);
         let (ym, h) = (0.5 * (y0 + y1), y1 - y0);
@@ -405,14 +404,19 @@ fn khufu_shell_colliders(
             continue;
         }
         let outer = face_at(ym);
-        if y0 >= 50.0 - 1e-3 {
+        if y0 >= 74.0 - 1e-3 {
             m.collide(
                 Vec3::new(0.0, ym, 0.0),
                 Vec3::new(2.0 * outer, h, 2.0 * outer),
             );
             continue;
         }
-        let inner = (outer - WALL_T).max(0.0);
+        let wall_t = if y0 >= 19.4 - 1e-3 && y1 <= 23.6 + 1e-3 {
+            1.5
+        } else {
+            4.0
+        };
+        let inner = (outer - wall_t).max(0.0);
         let thick = outer - inner;
         let x_mid = 0.5 * (inner + outer);
         // South (-x), west (-z), east (+z) full walls.

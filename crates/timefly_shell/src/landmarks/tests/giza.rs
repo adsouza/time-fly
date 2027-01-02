@@ -321,3 +321,60 @@ fn giza_terrain_look_cuts_both_subterranean_mouths() {
         }
     }
 }
+
+#[test]
+fn fly_explores_modern_bonus_chambers_and_queen_breach() {
+    let mut visit = Visit::new(2026, Vec3::new(116.0, 18.2, Z_MAIN));
+    let nfc = [
+        Vec3::new(93.0, 18.2, Z_MAIN),
+        Vec3::new(93.0, 21.5, Z_MAIN),
+        Vec3::new(87.0, 21.5, Z_MAIN),
+        Vec3::new(93.0, 21.5, Z_MAIN),
+        Vec3::new(93.0, 18.2, Z_MAIN),
+    ];
+    for &to in &nfc {
+        visit.fly(to);
+    }
+    assert!(visit.underground(), "North Face Corridor");
+    let to_queen = [
+        Vec3::new(92.0, 18.2, Z_MAIN),
+        Vec3::new(72.5, 8.45, Z_MAIN),
+        Vec3::new(68.0, 8.45, Z_MAIN),
+        Vec3::new(40.0, 22.45, Z_MAIN),
+        Vec3::new(38.0, 22.45, Z_MAIN),
+        Vec3::new(5.5, 22.45, Z_MAIN),
+        Vec3::new(3.5, 22.2, Z_MAIN),
+        Vec3::new(0.0, 22.0, 6.0),
+        Vec3::new(0.0, 21.8, 13.5),
+        Vec3::new(0.0, 22.0, 6.0),
+        Vec3::new(3.5, 22.2, Z_MAIN),
+        Vec3::new(5.5, 22.45, Z_MAIN),
+        Vec3::new(38.0, 22.45, Z_MAIN),
+    ];
+    for &to in &to_queen {
+        visit.fly(to);
+    }
+    assert!(visit.underground(), "Queen's breach");
+    let to_campbell = [
+        Vec3::new(38.0, 25.4, Z_MAIN),
+        Vec3::new(36.0, 25.4, Z_MAIN),
+        Vec3::new(-2.0, 44.4, Z_MAIN),
+        Vec3::new(-3.2, 44.4, Z_MAIN),
+        Vec3::new(-3.2, 50.8, Z_MAIN),
+        Vec3::new(-13.4, 50.8, Z_MAIN),
+        Vec3::new(-15.1, 50.8, 3.0),
+        Vec3::new(-13.4, 50.8, Z_MAIN),
+        Vec3::new(-13.4, 64.5, Z_MAIN),
+        Vec3::new(-15.1, 64.5, 3.0),
+    ];
+    for &to in &to_campbell {
+        visit.fly(to);
+    }
+    assert!(visit.underground(), "Campbell's Chamber");
+    assert!(
+        visit.at().y > visit.base_m + 64.0,
+        "y={} base={}",
+        visit.at().y,
+        visit.base_m
+    );
+}
