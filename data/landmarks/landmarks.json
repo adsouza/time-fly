@@ -272741,6 +272741,780 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ghirza-tombs",
+      "outside_city": true,
+      "rank": 2831,
+      "group": "ghirza-tombs",
+      "name": "The Tombs of Ghirza",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        30.94776,
+        14.55497
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 330,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ghirza-tombs",
+            "phase": "new"
+          },
+          "caption": "they were farmers, and when they died they had a temple each, with the farm on it. There's a man ploughing, and he's got a camel. I'd have put a fly",
+          "top_m": 9.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6486 (the tombs, the arches, the carvings and when)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many posts each has got, the order they're in, and who's visiting"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ghirza-tombs",
+            "phase": "now"
+          },
+          "caption": "the wind's been at them. But you can still see the ostrich. It's been running away for seventeen hundred years and nobody's caught it",
+          "top_m": 8.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6486 (the tombs, the arches, the carvings and when)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which posts are left, and where the stones fell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ptolemais-cisterns",
+      "outside_city": true,
+      "rank": 2832,
+      "group": "ptolemais-cisterns",
+      "name": "The Square of the Cisterns, Ptolemais",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.7069,
+        20.9518
+      ],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [
+          186,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ptolemais-cisterns",
+            "phase": "city"
+          },
+          "caption": "it's a square, and under the square it's all water. Seventeen rooms of it. They walk about on top with their shopping and they've got a lake in their shoes, nearly",
+          "top_m": 11.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6487 (the seventeen rooms, how much water, the street and the arch)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many posts, how high, where the holes are, and how near the arch is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ptolemais-cisterns",
+            "phase": "now"
+          },
+          "caption": "you can go down and it's ever so cool, and there's no water, only an echo. I said hello. It said hello seventeen times",
+          "top_m": 10.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6487 (the seventeen rooms, how much water, the street and the arch)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many posts are up, the humps, and the echo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haua-fteah",
+      "outside_city": true,
+      "rank": 2833,
+      "group": "haua-fteah",
+      "name": "The Haua Fteah",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.9001,
+        22.0514
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          252,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -20000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haua-fteah",
+            "phase": "ice"
+          },
+          "caption": "it's freezing everywhere else, so they've come in here. They've got a fire, and somebody's making a knife, and somebody's telling them it isn't sharp",
+          "top_m": 45.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6488 (how wide, how deep, and how old)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the cave's height, how many people, the fire and what they said"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "haua-fteah",
+            "phase": "goats"
+          },
+          "caption": "it's for goats now. It's the best goat house in the world and they don't even know. There's a hundred thousand years of dinners under that goat",
+          "top_m": 45.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6488 (how wide, how deep, and how old)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the goats, the little wall, and the cave's height"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "haua-fteah",
+            "phase": "now"
+          },
+          "caption": "they've dug a hole fourteen metres deep, and every bit they go down is somebody else's tea. They've got as far as a hundred and fifty thousand years and they're still not at the bottom",
+          "top_m": 45.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6488 (how wide, how deep, and how old)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the hole's shape, the rails and the boxes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qasr-al-haj",
+      "outside_city": true,
+      "rank": 2834,
+      "group": "qasr-al-haj",
+      "name": "Qasr al-Haj",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.04466,
+        12.16482
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          130,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-al-haj",
+            "phase": "new"
+          },
+          "caption": "it's a hundred and fourteen cupboards in a ring. You put your barley in and you shut the door. The man who built it got cupboard number one, and two lambs every time it was a holiday",
+          "top_m": 9.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7013 (the rooms, how high, who built it and the two lambs)",
+            "https://en.wikipedia.org/wiki/Gasr_Al-Hajj (the rooms and who built it)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which way the gate looks, how the cupboards are shared out, the sticks and the jars"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-al-haj",
+            "phase": "now"
+          },
+          "caption": "most of them are empty. But somebody's still got the key to theirs, and they showed me, and it had a jar in, and the jar had some oil in, and it was their grandad's",
+          "top_m": 9.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7013 (the rooms, how high, who built it and the two lambs)",
+            "https://en.wikipedia.org/wiki/Gasr_Al-Hajj (the rooms and who built it)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: which doors are left, the worn top, the jar and the grandad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "awjila-mosque",
+      "outside_city": true,
+      "rank": 2835,
+      "group": "awjila-mosque",
+      "name": "The Old Mosque, Awjila",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.12764,
+        21.29089
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          126,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "awjila-mosque",
+            "phase": "old"
+          },
+          "caption": "there isn't any wood, because it's a desert, so they made the roof out of mud, and mud only stays up if you make it pointy. So it's got twenty-one points",
+          "top_m": 10.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7014 (the size, the twenty-one domes, the doors and the wall)",
+            "Builder's estimates: how high each one is, the tower's shape, the palms, and it being the wood"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "awjila-mosque",
+            "phase": "now"
+          },
+          "caption": "they've mended it twice. You've got to put more mud on when it rains. It rained once",
+          "top_m": 10.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7014 (the size, the twenty-one domes, the doors and the wall)",
+            "Builder's estimates: how high each one is, the tower's shape, the palms and the rain"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mariam-square",
+      "outside_city": true,
+      "rank": 2836,
+      "group": "mariam-square",
+      "name": "Lady Mary's Square, Tripoli",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.8984,
+        13.1759
+      ],
+      "yaw_deg": 287,
+      "footprint": {
+        "rect": [
+          32,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mariam-square",
+            "phase": "old"
+          },
+          "caption": "there's a church in the corner, and a mosque round the back, and a prison, and they all get on with it. And every street corner's got a Roman post holding it up",
+          "top_m": 27.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7020 (the square, the church, the bank and the Roman columns)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the church's shape and height, the bell, the steps, and where the posts are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mariam-square",
+            "phase": "now"
+          },
+          "caption": "they've put tables out. Everybody's having coffee. The bell hasn't gone for ages but it's still up there, in case",
+          "top_m": 27.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7020 (the square, the church, the bank and the Roman columns)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the church's shape and height, the tables and the bell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venns-town",
+      "outside_city": true,
+      "rank": 2837,
+      "group": "venns-town",
+      "name": "Venn's Town",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -4.65488,
+        55.44438
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          302,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1880,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "venns-town",
+            "phase": "school"
+          },
+          "caption": "the children here had been taken away on ships, and then somebody stopped the ships. So now they've got a school, in a cloud, and it smells of vanilla. They didn't ask for the sums",
+          "top_m": 34.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5796 (the years, the dormitories' size, the vanilla and what's left)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the roofs, where each house is, and the number of children"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "venns-town",
+            "phase": "now"
+          },
+          "caption": "it's just the bottoms of the walls, and the forest's come to have a look. And there's a place to stand, and you can see all the way down. I didn't go over the edge. I can fly and I still didn't",
+          "top_m": 34.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5796 (the years, the dormitories' size, the vanilla and what's left)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how high the walls are, and the lodge's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "silhouette-island",
+      "outside_city": true,
+      "rank": 2838,
+      "group": "silhouette-island",
+      "name": "The Dauban Mausoleum, Silhouette",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -4.49306,
+        55.25137
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "silhouette-island",
+            "phase": "old"
+          },
+          "caption": "it looks like a Greek temple and it's made of iron. You could ring it like a bell. I don't think you're supposed to",
+          "top_m": 39.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5799 (the mausoleum, Mr Dauban and the animals)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, how many posts, its size, the coconuts, and the tortoises"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "silhouette-island",
+            "phase": "now"
+          },
+          "caption": "the people have mostly gone and the tortoises have mostly stayed. That one was here when they built it. He thought it was a bit much",
+          "top_m": 39.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5799 (the mausoleum, Mr Dauban and the animals)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how many posts, its size, the tortoises, and what he thought"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "farenya-house",
+      "outside_city": true,
+      "rank": 2839,
+      "group": "farenya-house",
+      "name": "The Ruins at Farenya",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        10.2878,
+        -13.9816
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "farenya-house",
+            "phase": "now"
+          },
+          "caption": "people were walked here, all the way from the mountains, and sold. It was against the law by then, so it was done up here where nobody'd see. There's only a bit of wall left. It's enough",
+          "top_m": 26.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1523 (the walls, the cannons, the houses and the route)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the walls' plan and height, the cannon, and where the houses are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baro-pond",
+      "outside_city": true,
+      "rank": 2840,
+      "group": "baro-pond",
+      "name": "The Pond at Baro",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        10.613,
+        -9.7025
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baro-pond",
+            "phase": "old"
+          },
+          "caption": "nobody's allowed to fish all year. Not one. And then the drums go, and everybody runs in at once, and it's the best day there is, unless you're a fish",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1521 (the pond, the festival, the trees and the huts)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the pond's size, how many people, the nets and the drums"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baro-pond",
+            "phase": "now"
+          },
+          "caption": "there's people come from America for it now. They've got the wrong shoes on. They went in anyway",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1521 (the pond, the festival, the trees and the huts)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the pond's size, how many people, the nets, the drums and the shoes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "niani",
+      "outside_city": true,
+      "rank": 2841,
+      "group": "niani",
+      "name": "Niani",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        11.37651,
+        -8.38721
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          462,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1340,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "niani",
+            "phase": "empire"
+          },
+          "caption": "this is the middle of all of Mali, and Mali's the biggest thing there is. The King sits on three steps with a silk umbrella. And he's got more gold than anybody's ever had, and he still has to wait for his dinner",
+          "top_m": 48.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6818 (the hill, the ramparts, the well and the little tree)",
+            "Builder's estimates: the palace, the houses, the umbrella, how high the hill is, and his dinner"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "niani",
+            "phase": "now"
+          },
+          "caption": "it's a field. There's a well, and a little tree that's never grown up. The King told it to stop, and it's been seven hundred years, and nobody's told it that it can start again",
+          "top_m": 48.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6818 (the hill, the ramparts, the well and the little tree)",
+            "Builder's estimates: the walls, the ring of stones, how high the hill is, and why it's little"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fougoumba-hut",
+      "outside_city": true,
+      "rank": 2842,
+      "group": "fougoumba-hut",
+      "name": "The Crowning Hut, Fougoumba",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        10.86831,
+        -12.11345
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          142,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fougoumba-hut",
+            "phase": "king"
+          },
+          "caption": "he's going to be the King, but first he's got to sit in there for a week with a lot of turbans on. Every morning they take one off. When he's only got one left he can come out and be in charge",
+          "top_m": 14.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6820 (the three doors, the roof, the drum and the turbans)",
+            "Builder's estimates: the hut's size, the pebbles, the other huts, and how many people came"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "fougoumba-hut",
+            "phase": "now"
+          },
+          "caption": "it gets a new roof every seven years, and it's always the same roof. So is it old, or is it new? I asked a man and he said yes",
+          "top_m": 14.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6820 (the three doors, the roof, the drum and the turbans)",
+            "Builder's estimates: the hut's size, the pebbles, the mosque's shape, and what he said"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bassari-village",
+      "outside_city": true,
+      "rank": 2843,
+      "group": "bassari-village",
+      "name": "A Bassari Village",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        12.37611,
+        -12.92167
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bassari-village",
+            "phase": "old"
+          },
+          "caption": "they live up here so they can see who's coming. And when you're big enough, the masks come, and you have to fight one. You don't have to win. You just have to turn up",
+          "top_m": 30.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6814 (the stone houses, the rows and the masks)",
+            "Builder's estimates: the year, how many houses, the hill, the masks' shape, and the fight"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bassari-village",
+            "phase": "now"
+          },
+          "caption": "every six years everybody moves up one, like at school. The top ones don't have to do anything. I'm going to ask if I can start at the top",
+          "top_m": 30.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6814 (the stone houses, the rows and the masks)",
+            "Builder's estimates: how many houses, the hill, the masks' shape, and the top ones"
+          ]
+        }
+      ]
     }
   ]
 }

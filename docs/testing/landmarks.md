@@ -1729,6 +1729,19 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2828 | Raso, 16.6092, -24.5961 | From 2018: a bare brown island above black cliffs, small brown larks and seabirds. |
 | 2829 | The Court of the Makoko, Mbé, -3.306, 15.895 | From 1880: a fenced yard with a thatched hall, a red canopy, drums and a French flag. From 2018: a tin-roofed hall. |
 | 2830 | Qohaito, 14.86647, 39.42995 | From 500 CE: a stone building with twelve pillars on a stepped platform, houses and camels. From 2018: four pillars standing among blocks. |
+| 2831 | The Tombs of Ghirza, 30.94776, 14.55497 | From 330 CE: six small stone tombs with columns round them on a sandy slope, and camels. From 2018: one tomb standing, the rest broken, with stones lying about. |
+| 2832 | The Square of the Cisterns, Ptolemais, 32.7069, 20.9518 | From 350 CE: a raised square with columns all round, small well heads and an arch beside it. From 2018: rows of humps with holes in them, and three columns. |
+| 2833 | The Haua Fteah, 32.9001, 22.0514 | From 20000 BCE: a very wide cave under a cliff, with people round a fire. From 1900: goats in the cave and a low ring of stones. From 2010: a square trench with rails and people beside it. |
+| 2834 | Qasr al-Haj, 32.04466, 12.16482 | From 1250: a round mud building with four rows of small doors round a yard, and camels outside. From 2018: the same with a worn top. |
+| 2835 | The Old Mosque, Awjila, 29.12764, 21.29089 | From 1180: a low mud mosque with twenty-one pointed domes among palms, and camels. From 2018: the same, paler. |
+| 2836 | Lady Mary's Square, Tripoli, 32.8984, 13.1759 | From 1900: a small square with a cream church and a bell tower. From 2018: tables in the square. |
+| 2837 | Venn's Town, -4.65488, 55.44438 | From 1880: long low thatched houses either side of a path on a wooded ridge, and children. From 2018: low broken walls, and a thatched viewing place at the end. |
+| 2838 | The Dauban Mausoleum, Silhouette, -4.49306, 55.25137 | From 1930: a small white temple among palms by a beach, with people and tortoises. From 2018: more tortoises. |
+| 2839 | The Ruins at Farenya, 10.2878, -13.9816 | From 2018: broken stone walls and a cannon above a river, with thatched houses beyond. |
+| 2840 | The Pond at Baro, 10.613, -9.7025 | From 1930: a pond full of people with nets, big trees and round huts behind. From 2018: the same with some tin roofs. |
+| 2841 | Niani, 11.37651, -8.38721 | From 1340: a walled palace with a gold umbrella among round huts, under a hill with a wall on it. From 2018: a hill, a well, a small tree in a ring of stones and low walls. |
+| 2842 | The Crowning Hut, Fougoumba, 10.86831, -12.11345 | From 1800: a big thatched hut with people in a ring and a man in white. From 2018: the same hut, with a white mosque beside it. |
+| 2843 | A Bassari Village, 12.37611, -12.92167 | From 1930: two rows of round stone huts on a hilltop, with masked dancers and a fire. From 2018: the same without the fire. |
 | 2844 | The Lady of Mali, Mount Loura, 12.113, -12.2597 | From 1937: a tall rock like a woman standing in front of a long cliff, with trees below. From 2018: the same, with two visitors. |
 | 2845 | The Vine Bridge, Bossou, 7.637, -8.5085 | From 1900: a bridge of woven vines between tall trees over a brown river, and chimpanzees. From 2018: the same with more people. |
 | 2846 | A Pool at Badiar, 12.6, -13.3 | From 1800: a round pool in dry grassland with hippos, elephants, antelopes and birds. From 2018: the same with fewer animals. |

@@ -37,6 +37,7 @@ mod deffufa;
 mod deriba;
 mod echoes;
 mod gishora;
+mod granary;
 mod grassland;
 mod griots;
 mod gulfs;
@@ -116,6 +117,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| lekhubu::build(s, id))
         .or_else(|| ylang::build(s, id))
         .or_else(|| lume::build(s, id))
+        .or_else(|| granary::build(s, id))
         .or_else(|| assal::build(s, id))
         .or_else(|| abbe::build(s, id))
         .or_else(|| gishora::build(s, id))

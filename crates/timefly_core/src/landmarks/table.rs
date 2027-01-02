@@ -209,6 +209,7 @@ use std::sync::LazyLock;
 /// Stone chimneys, a night mountain and the first of the Nile: 2857–2868.
 /// The royal drums, a lake of floating islands and an old lighthouse: 2869–2880.
 /// A train that stopped, a shoebill swamp and a tree made of guns: 2881–2893.
+/// Tombs, a round granary and a king's hut from Libya to Guinea: 2831–2843.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

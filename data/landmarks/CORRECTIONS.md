@@ -6677,6 +6677,58 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 500 CE, the year, the roof, the corners, the houses, and what the camels look at; at 2018, which four, and where the bits fell.
 
+### The Tombs of Ghirza (rank 2831)
+
+* Guesses and notes: at 330 CE, how many posts each has got, the order they're in, and who's visiting; at 2018, which posts are left, and where the stones fell.
+
+### The Square of the Cisterns, Ptolemais (rank 2832)
+
+* Guesses and notes: at 350 CE, how many posts, how high, where the holes are, and how near the arch is; at 2018, how many posts are up, the humps, and the echo.
+
+### The Haua Fteah (rank 2833)
+
+* Guesses and notes: at 20000 BCE, the cave's height, how many people, the fire and what they said; at 1900, the goats, the little wall, and the cave's height; at 2010, the hole's shape, the rails and the boxes.
+
+### Qasr al-Haj (rank 2834)
+
+* Guesses and notes: at 1250, which way the gate looks, how the cupboards are shared out, the sticks and the jars; at 2018, which doors are left, the worn top, the jar and the grandad.
+
+### The Old Mosque, Awjila (rank 2835)
+
+* Guesses and notes: at 1180, how high each one is, the tower's shape, the palms, and it being the wood; at 2018, how high each one is, the tower's shape, the palms and the rain.
+
+### Lady Mary's Square, Tripoli (rank 2836)
+
+* Guesses and notes: at 1900, the church's shape and height, the bell, the steps, and where the posts are; at 2018, the church's shape and height, the tables and the bell.
+
+### Venn's Town (rank 2837)
+
+* Guesses and notes: at 1880, the roofs, where each house is, and the number of children; at 2018, how high the walls are, and the lodge's shape.
+
+### The Dauban Mausoleum, Silhouette (rank 2838)
+
+* Guesses and notes: at 1930, the year, how many posts, its size, the coconuts, and the tortoises; at 2018, how many posts, its size, the tortoises, and what he thought.
+
+### The Ruins at Farenya (rank 2839)
+
+* Guesses and notes: at 2018, the walls' plan and height, the cannon, and where the houses are.
+
+### The Pond at Baro (rank 2840)
+
+* Guesses and notes: at 1930, the year, the pond's size, how many people, the nets and the drums; at 2018, the pond's size, how many people, the nets, the drums and the shoes.
+
+### Niani (rank 2841)
+
+* Guesses and notes: at 1340, the palace, the houses, the umbrella, how high the hill is, and his dinner; at 2018, the walls, the ring of stones, how high the hill is, and why it's little.
+
+### The Crowning Hut, Fougoumba (rank 2842)
+
+* Guesses and notes: at 1800, the hut's size, the pebbles, the other huts, and how many people came; at 2018, the hut's size, the pebbles, the mosque's shape, and what he said.
+
+### A Bassari Village (rank 2843)
+
+* Guesses and notes: at 1930, the year, how many houses, the hill, the masks' shape, and the fight; at 2018, how many houses, the hill, the masks' shape, and the top ones.
+
 ### The Lady of Mali, Mount Loura (rank 2844)
 
 * Guesses and notes: at 1937, how high she is, her shape, where on the cliff she stands, and the counting; at 2018, how high she is, her shape and where on the cliff she stands.
