@@ -52539,18 +52539,208 @@
         "fitted": 1,
         "wings": 5
       }
+    },
+    "model-nigde-alaeddin-mosque": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6154,
+      "packs": 1,
+      "buildings": 11075,
+      "heights": {
+        "reported": 21,
+        "floors": 38,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9069,
+        "default": 1992
+      },
+      "street_fits": {
+        "large": 103,
+        "conflicts": 19,
+        "fitted": 15,
+        "wings": 60
+      }
+    },
+    "model-mamure-castle": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6155,
+      "packs": 1,
+      "buildings": 8396,
+      "heights": {
+        "reported": 16,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8602,
+        "default": 115
+      },
+      "street_fits": {
+        "large": 814,
+        "conflicts": 135,
+        "fitted": 123,
+        "wings": 464
+      }
+    },
+    "model-becin-castle": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6156,
+      "packs": 1,
+      "buildings": 10975,
+      "heights": {
+        "reported": 5,
+        "floors": 10,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9997,
+        "default": 976
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 16
+      }
+    },
+    "model-odunpazari": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6157,
+      "packs": 5,
+      "buildings": 68826,
+      "heights": {
+        "reported": 240,
+        "floors": 194,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 67989,
+        "default": 562
+      },
+      "street_fits": {
+        "large": 209,
+        "conflicts": 61,
+        "fitted": 42,
+        "wings": 201
+      }
+    },
+    "model-erzurum-twin-minaret-madrasa": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6162,
+      "packs": 1,
+      "buildings": 14414,
+      "heights": {
+        "reported": 3244,
+        "floors": 36,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11000,
+        "default": 244
+      },
+      "street_fits": {
+        "large": 195,
+        "conflicts": 38,
+        "fitted": 28,
+        "wings": 138
+      }
+    },
+    "model-laodicea": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6163,
+      "packs": 1,
+      "buildings": 15463,
+      "heights": {
+        "reported": 2,
+        "floors": 19,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14807,
+        "default": 676
+      },
+      "street_fits": {
+        "large": 261,
+        "conflicts": 25,
+        "fitted": 19,
+        "wings": 60
+      }
+    },
+    "model-kultepe": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6164,
+      "packs": 1,
+      "buildings": 3383,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2788,
+        "default": 603
+      },
+      "street_fits": {
+        "large": 13,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 10
+      }
+    },
+    "model-yesemek": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6165,
+      "packs": 1,
+      "buildings": 838,
+      "heights": {
+        "reported": 3,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 715,
+        "default": 120
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kaunos-tombs": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6166,
+      "packs": 1,
+      "buildings": 6023,
+      "heights": {
+        "reported": 1,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4970,
+        "default": 1049
+      },
+      "street_fits": {
+        "large": 48,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-lake-tuz": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6167,
+      "packs": 1,
+      "buildings": 303,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 254,
+        "default": 49
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 70844167,
-  "records": 71988596,
-  "bytes": 624863815,
+  "buildings": 70983863,
+  "records": 72129011,
+  "bytes": 626073900,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 400107,
-    "conflicts": 138793,
-    "fitted": 105626,
-    "wings": 491265
+    "large": 401768,
+    "conflicts": 139078,
+    "fitted": 105859,
+    "wings": 492217
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

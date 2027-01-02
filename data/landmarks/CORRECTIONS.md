@@ -7701,6 +7701,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1761, how high it is, the shape of it, the outside paintings, the garden, and the houses; at 2018, how high it is, the shape of it, the outside paintings, the garden, and the houses.
 
+### The Alaeddin Mosque, Nigde (rank 3087)
+
+* Guesses and notes: at 1223, how high it is, the castle's shape, its walls, and the houses; at 2018, how high it is, the clock tower's shape, what's left of the walls, and the houses.
+
+### Mamure Castle (rank 3088)
+
+* Guesses and notes: at 1310, how high the walls are, which towers are which, the buildings in the yards, and the turtles; at 2018, how high the walls are, which towers are which, what's left in the yards, and the turtles.
+
+### Becin Castle (rank 3089)
+
+* Guesses and notes: at 1375, how high the rock is, the walls, the flag, the shape of the school, and where everything else stood; at 2018, how high the rock is, the walls, the flag, the shape of the school, and what's left of the rest.
+
+### Odunpazari (rank 3090)
+
+* Guesses and notes: at 1525, how high it all is, where each row of rooms is, the trees, and the houses; at 2018, how high it all is, where each row of rooms is, the trees, and which house is which colour.
+
+### The Twin Minaret Madrasa, Erzurum (rank 3091)
+
+* Guesses and notes: at 1271, how high it all is, the minarets' tops, which may never have been done, the eagle's tree, and the houses; at 2018, how high it all is, the eagle's tree, the trees, and the houses.
+
+### Hecatomnus's Tomb, Milas (rank 3092)
+
+* Guesses and notes: at 377 BCE, the year, how far they'd got, the sticks for lifting, and the houses; at 2018, how high the pillar is, the stork, the white roof, and the houses.
+
+### Laodicea (rank 3093)
+
+* Guesses and notes: at 330 CE, how high it all is, how near each thing is to the next, which is really further, how many posts, and the houses; at 2018, how high it all is, how near each thing is to the next, which is really further, which posts are standing, and the church's roof.
+
+### Anazarbus (rank 3094)
+
+* Guesses and notes: at 230 CE, how near the rock is, how much of the road there is, which is really far longer, how many posts, and the houses; at 2018, how near the rock is, how much of the road there is, which is really far longer, which posts are standing, and the castle's shape.
+
+### Kultepe (rank 3095)
+
+* Guesses and notes: at 1850 BCE, the palace's rooms, how high the houses are, where each one is, and the donkeys; at 2018, what's left of the palace, which houses are dug, and the roof.
+
+### Yesemek (rank 3096)
+
+* Guesses and notes: at 850 BCE, where each lion is, how big each one is, the tents, and the logs; at 2018, where each lion is, how big each one is, and the trees.
+
+### The Rock Tombs of Kaunos (rank 3097)
+
+* Guesses and notes: at 340 BCE, how high the cliff is, how big each tomb is, where the small ones are, and the river's shape; at 2018, how high the cliff is, how big each tomb is, where the small ones are, and the boats.
+
+### Lake Tuz (rank 3098)
+
+* Guesses and notes: at 1800, the year, the camels, the tents, the heaps, the cracks, and where it's pink, which changes; at 2018, how many flamingos there are and how near, the heaps, the works, the cracks, and where it's pink, which changes.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

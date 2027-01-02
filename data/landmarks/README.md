@@ -2123,6 +2123,12 @@ Tombstones of Ahlat; The Haji Bektash Complex; and The Cakiraga Mansion, Birgi. 
 models are in
 [`world/anadolu/`](../../crates/timefly_landmarks_west_asia/src/world/anadolu/mod.rs).
 
+**Three hundred lions who aren't finished, a pink lake and a stork on a pillar (ranks 3087 to 3098)** is the one
+hundred and forty-seventh group: The Alaeddin Mosque, Nigde; Mamure Castle; Becin Castle; Odunpazari; The Twin Minaret
+Madrasa, Erzurum; Hecatomnus's Tomb, Milas; Laodicea; Anazarbus; Kultepe; Yesemek; The Rock Tombs of Kaunos; and Lake
+Tuz. All twelve are in one module. The models are in
+[`world/beylik/`](../../crates/timefly_landmarks_west_asia/src/world/beylik/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

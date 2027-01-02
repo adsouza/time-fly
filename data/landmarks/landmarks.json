@@ -285475,6 +285475,768 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nigde-alaeddin-mosque",
+      "outside_city": true,
+      "rank": 3087,
+      "group": "nigde-alaeddin-mosque",
+      "name": "The Alaeddin Mosque, Nigde",
+      "category": "Religious buildings",
+      "anchor": [
+        37.9666,
+        34.6788
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          242,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1223,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nigde-alaeddin-mosque",
+            "phase": "built"
+          },
+          "caption": "the man who carved the door was in love with a princess, so he carved it until her shadow came out. He could've just asked, but he was good at doors",
+          "top_m": 45.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5731 (the two mosques and the years)",
+            "https://en.wikipedia.org/wiki/Ni%C4%9Fde_Alaaddin_Mosque (the year, the domes, the minaret's corner and the lady)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the castle's shape, its walls, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nigde-alaeddin-mosque",
+            "phase": "now"
+          },
+          "caption": "there's a clock on a tower up here now. The lady in the door only comes in the mornings, and the clock's never said a word about it",
+          "top_m": 45.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5731 (the two mosques and the years)",
+            "https://en.wikipedia.org/wiki/Ni%C4%9Fde_Alaaddin_Mosque (the year, the domes, the minaret's corner and the lady)",
+            "https://en.wikipedia.org/wiki/Ni%C4%9Fde (the castle and the clock tower's year)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it is, the clock tower's shape, what's left of the walls, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mamure-castle",
+      "outside_city": true,
+      "rank": 3088,
+      "group": "mamure-castle",
+      "name": "Mamure Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.0809,
+        32.8948
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          372,
+          332
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1310,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mamure-castle",
+            "phase": "built"
+          },
+          "caption": "it's called Mamure, and that means it's been mended. So if it falls down again they'll need a new name",
+          "top_m": 30.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5734 (how big it is, the towers, the yards and the years)",
+            "https://en.wikipedia.org/wiki/Mamure_Castle (the towers and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the walls are, which towers are which, the buildings in the yards, and the turtles"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mamure-castle",
+            "phase": "now"
+          },
+          "caption": "there's turtles living in the moat. It was meant to keep everybody out, but they're very slow, so nobody noticed them coming",
+          "top_m": 30.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5734 (how big it is, the towers, the yards and the years)",
+            "https://en.wikipedia.org/wiki/Mamure_Castle (the towers and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the walls are, which towers are which, what's left in the yards, and the turtles"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "becin-castle",
+      "outside_city": true,
+      "rank": 3089,
+      "group": "becin-castle",
+      "name": "Becin Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.2743,
+        27.7892
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1375,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "becin-castle",
+            "phase": "built"
+          },
+          "caption": "it's the capital of a whole country, and the country's called Menteshe. I think that's also the word for a hinge, so it must've been good at doors",
+          "top_m": 61.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5730 (the town and its years)",
+            "https://archaeology.org/issues/march-april-2024/off-the-grid/becin-turkey/ (the school, the baths, the inn and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the rock is, the walls, the flag, the shape of the school, and where everything else stood"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "becin-castle",
+            "phase": "now"
+          },
+          "caption": "they're mending it a bit at a time. The school's had its turn. The rest's waiting very nicely",
+          "top_m": 61.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5730 (the town and its years)",
+            "https://archaeology.org/issues/march-april-2024/off-the-grid/becin-turkey/ (the school, the baths, the inn and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the rock is, the walls, the flag, the shape of the school, and what's left of the rest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odunpazari",
+      "outside_city": true,
+      "rank": 3090,
+      "group": "odunpazari",
+      "name": "Odunpazari",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        39.76303,
+        30.52581
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          252,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1525,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "odunpazari",
+            "phase": "built"
+          },
+          "caption": "it took eight years, and it's got somewhere to pray and somewhere to sleep and somewhere for soup. So you needn't ever go home",
+          "top_m": 40.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5733 (the market, the mosque and the rooms round it)",
+            "https://en.wikipedia.org/wiki/Kur%C5%9Funlu_Mosque_and_Complex (the years, the domes, the fountain and the pipe museum)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, where each row of rooms is, the trees, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "odunpazari",
+            "phase": "now"
+          },
+          "caption": "there's a museum of pipes made out of white stone. They've painted the houses like sweets. I've licked one. It's a house",
+          "top_m": 40.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5733 (the market, the mosque and the rooms round it)",
+            "https://en.wikipedia.org/wiki/Kur%C5%9Funlu_Mosque_and_Complex (the years, the domes, the fountain and the pipe museum)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, where each row of rooms is, the trees, and which house is which colour"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "erzurum-twin-minaret-madrasa",
+      "outside_city": true,
+      "rank": 3091,
+      "group": "erzurum-twin-minaret-madrasa",
+      "name": "The Twin Minaret Madrasa, Erzurum",
+      "category": "Religious buildings",
+      "anchor": [
+        39.90563,
+        41.27836
+      ],
+      "yaw_deg": 258,
+      "footprint": {
+        "rect": [
+          222,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1271,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "erzurum-twin-minaret-madrasa",
+            "phase": "built"
+          },
+          "caption": "it's a school for about a hundred big boys. It's got an eagle with two heads by the door. So one can look at you and the other one can tell",
+          "top_m": 43.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5907 (the two floors, the four big arches and the gate)",
+            "https://en.wikipedia.org/wiki/%C3%87ifte_Minareli_Medrese,_Erzurum (the year, the lady who built it, the minarets and the eagle)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the minarets' tops, which may never have been done, the eagle's tree, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "erzurum-twin-minaret-madrasa",
+            "phase": "now"
+          },
+          "caption": "the minarets haven't got tops. Nobody's sure if they fell off or if somebody said that'll do",
+          "top_m": 43.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5907 (the two floors, the four big arches and the gate)",
+            "https://en.wikipedia.org/wiki/%C3%87ifte_Minareli_Medrese,_Erzurum (the year, the lady who built it, the minarets and the eagle)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the eagle's tree, the trees, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hecatomnus-tomb",
+      "outside_city": true,
+      "rank": 3092,
+      "group": "hecatomnus-tomb",
+      "name": "Hecatomnus's Tomb, Milas",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.31497,
+        27.78277
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          232
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -377,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "hecatomnus-tomb",
+            "phase": "begun"
+          },
+          "caption": "it's going to be huge. They've done the bottom. They've said they'll be back on Monday",
+          "top_m": 34.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5729 (the terrace, the podium, the door and the pillar)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how far they'd got, the sticks for lifting, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hecatomnus-tomb",
+            "phase": "now"
+          },
+          "caption": "a stork's built on the only pillar. So it's the biggest bird table in the world. Robbers dug in underneath for the gold, and she never heard a thing",
+          "top_m": 34.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5729 (the terrace, the podium, the door and the pillar)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the pillar is, the stork, the white roof, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laodicea",
+      "outside_city": true,
+      "rank": 3093,
+      "group": "laodicea",
+      "name": "Laodicea",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.8355,
+        29.1085
+      ],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [
+          402,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 330,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "laodicea",
+            "phase": "built"
+          },
+          "caption": "they've got two theatres and a brand new church with eleven corners that aren't corners. In the Bible somebody tells them off for being lukewarm. It's hard to fix that, with a letter",
+          "top_m": 34.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5823 (the city and its years)",
+            "https://nomadicniko.com/turkey/laodicea (the church, the temple, the street and the theatres)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, how near each thing is to the next, which is really further, how many posts, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "laodicea",
+            "phase": "now"
+          },
+          "caption": "they found the church in 2010. It'd been under a field the whole time, and nobody in the field had said",
+          "top_m": 34.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5823 (the city and its years)",
+            "https://nomadicniko.com/turkey/laodicea (the church, the temple, the street and the theatres)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, how near each thing is to the next, which is really further, which posts are standing, and the church's roof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anazarbus",
+      "outside_city": true,
+      "rank": 3094,
+      "group": "anazarbus",
+      "name": "Anazarbus",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.2505,
+        35.8979
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          382,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 230,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "anazarbus",
+            "phase": "built"
+          },
+          "caption": "it's two and a half kilometres of pillars. I did them as a slalom. I'd do about nine and then I'd have a little sit down",
+          "top_m": 115.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5910 (the road, the rock and the years)",
+            "https://www.hurriyetdailynews.com/triumphal-arch-in-anavarza-restored-151699 (how big the arch is, and when they mended it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how near the rock is, how much of the road there is, which is really far longer, how many posts, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "anazarbus",
+            "phase": "now"
+          },
+          "caption": "there's a castle on top that's been Greek and Arab and Armenian and everybody's. They all went up, and they all came down again",
+          "top_m": 115.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5910 (the road, the rock and the years)",
+            "https://en.wikipedia.org/wiki/Anazarbus (the castle)",
+            "https://www.hurriyetdailynews.com/triumphal-arch-in-anavarza-restored-151699 (how big the arch is, and when they mended it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how near the rock is, how much of the road there is, which is really far longer, which posts are standing, and the castle's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kultepe",
+      "outside_city": true,
+      "rank": 3095,
+      "group": "kultepe",
+      "name": "Kultepe",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        38.8512,
+        35.6361
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          842,
+          762
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kultepe",
+            "phase": "built"
+          },
+          "caption": "the men from Ashur sell tin here and then write home about it. Their wives write back to say the cloth's nice and where's the money",
+          "top_m": 44.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5905 (the hill, the palaces, the traders and the fire)",
+            "https://en.wikipedia.org/wiki/K%C3%BCltepe (how high the hill is and how many tablets)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the palace's rooms, how high the houses are, where each one is, and the donkeys"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kultepe",
+            "phase": "now"
+          },
+          "caption": "there was a fire, and all the letters got cooked, so they lasted. There's over twenty thousand. It's mostly people being cross about parcels",
+          "top_m": 44.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5905 (the hill, the palaces, the traders and the fire)",
+            "https://en.wikipedia.org/wiki/K%C3%BCltepe (how high the hill is and how many tablets)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: what's left of the palace, which houses are dug, and the roof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yesemek",
+      "outside_city": true,
+      "rank": 3096,
+      "group": "yesemek",
+      "name": "Yesemek",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.90394,
+        36.74735
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          302,
+          332
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yesemek",
+            "phase": "built"
+          },
+          "caption": "you get a rock, and you put wood in the cracks, and you wet it. Then you go and have lunch, and when you're back it's two rocks",
+          "top_m": 74.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5732 (the slope, how many there are, how heavy, and the wooden wedges)",
+            "https://en.wikipedia.org/wiki/Yesemek_Quarry_and_Sculpture_Workshop (what they're of, and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each lion is, how big each one is, the tents, and the logs"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "yesemek",
+            "phase": "now"
+          },
+          "caption": "there's over three hundred of them up here, all half done. They've been nearly lions for two thousand eight hundred years",
+          "top_m": 74.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5732 (the slope, how many there are, how heavy, and the wooden wedges)",
+            "https://en.wikipedia.org/wiki/Yesemek_Quarry_and_Sculpture_Workshop (what they're of, and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each lion is, how big each one is, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaunos-tombs",
+      "outside_city": true,
+      "rank": 3097,
+      "group": "kaunos-tombs",
+      "name": "The Rock Tombs of Kaunos",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.8331,
+        28.6332
+      ],
+      "yaw_deg": 50,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -340,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaunos-tombs",
+            "phase": "built"
+          },
+          "caption": "they cut them from the top down, so the roof's always done first. It's the only sort of house where you'd want that",
+          "top_m": 120.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5906 (the tombs and the years)",
+            "https://en.wikipedia.org/wiki/Kaunos (the big tombs, the silt and the malaria)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the cliff is, how big each tomb is, where the small ones are, and the river's shape"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaunos-tombs",
+            "phase": "now"
+          },
+          "caption": "Kaunos was by the sea, and then the sea went off and it's eight kilometres away. So now it's the river's. The boats go past with people pointing up",
+          "top_m": 120.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5906 (the tombs and the years)",
+            "https://en.wikipedia.org/wiki/Kaunos (the big tombs, the silt and the malaria)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the cliff is, how big each tomb is, where the small ones are, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-tuz",
+      "outside_city": true,
+      "rank": 3098,
+      "group": "lake-tuz",
+      "name": "Lake Tuz",
+      "category": "Natural landmarks",
+      "anchor": [
+        38.94,
+        33.42
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          522,
+          462
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lake-tuz",
+            "phase": "old"
+          },
+          "caption": "people come with camels and take a bit of the lake home. It grows back. I wish more things did that",
+          "top_m": 19.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5824 (how deep it is, the salt and the flamingos)",
+            "https://en.wikipedia.org/wiki/Lake_Tuz (how big it is, the salt works and when it dried up)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the camels, the tents, the heaps, the cracks, and where it's pink, which changes"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-tuz",
+            "phase": "now"
+          },
+          "caption": "it was all dry in October 2021, every drop, and the flamingos had to stand about in the white with nothing to paddle in. It's come back since, and so have they",
+          "top_m": 19.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5824 (how deep it is, the salt and the flamingos)",
+            "https://en.wikipedia.org/wiki/Lake_Tuz (how big it is, the salt works and when it dried up)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many flamingos there are and how near, the heaps, the works, the cracks, and where it's pink, which changes"
+          ]
+        }
+      ]
     }
   ]
 }

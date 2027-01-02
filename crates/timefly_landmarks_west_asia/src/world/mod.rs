@@ -23,6 +23,7 @@ mod anadolu;
 mod anatolia;
 mod arabia;
 mod arwa;
+mod beylik;
 mod catalhoyuk;
 mod caucasus;
 mod damascus;
@@ -73,6 +74,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| arabia::build(s, id))
         .or_else(|| gulf::build(s, id))
         .or_else(|| caucasus::build(s, id))
+        .or_else(|| beylik::build(s, id))
         .or_else(|| anadolu::build(s, id))
         .or_else(|| taurus::build(s, id))
         .or_else(|| kavir::build(s, id))
