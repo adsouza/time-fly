@@ -6777,6 +6777,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1937, the hill's shape, the huts and cows, the going left and the sock; at 2018, the hill's shape, and the pyramid's size.
 
+### The Drums of Gishora (rank 2869)
+
+* Guesses and notes: at 1850, how big the yards are, how many drums, the cows and who came; at 2018, how big the yards are, how many drums, and the tin houses.
+
+### The Queen Mothers' Wood, Mpotsa (rank 2870)
+
+* Guesses and notes: at 1850, which hill, the wood's shape, and how many huts; at 2018, which hill, the wood's shape, the fields and the houses.
+
+### The Livingstone and Stanley Rock, Lake Tanganyika (rank 2871)
+
+* Guesses and notes: at 1871, the rock's size and shape, the tents, how many people came, and the tea; at 2018, the rock's size and shape, and the white stones.
+
+### Deim Zubeir (rank 2872)
+
+* Guesses and notes: at 2018, where the ditch runs, how wide it is, and the tree's shape.
+
+### The Nyakazu Fault (rank 2873)
+
+* Guesses and notes: at 1915, the cliffs' height here, the waterfall's shape, and the tents; at 2018, the cliffs' height here, the waterfall's shape, and the cows.
+
+### The Karera Falls (rank 2874)
+
+* Guesses and notes: at 1900, how each fall's height is shared out, the cliff's shape and the antelopes; at 2018, how each fall's height is shared out, and the cliff's shape.
+
+### The Kibira Forest (rank 2875)
+
+* Guesses and notes: at 1850, which hill, how many trees, the apes and the elephants; at 2018, which hill, where the tea is, how many trees and apes.
+
+### The Ruvubu (rank 2876)
+
+* Guesses and notes: at 1900, the river's shape and how many of each animal; at 2018, the river's shape and how many of each animal.
+
+### The Lake of Birds, Rwihinda (rank 2877)
+
+* Guesses and notes: at 1900, how many islands, their shape, and how many of each bird; at 2018, how many islands, their shape, how many of each bird, and the boats.
+
+### Bushbushle (rank 2878)
+
+* Guesses and notes: at 1900, the pool, how many of each animal, where the baobabs are, and the glasses; at 2018, the pool, how many of each animal, and where the baobabs are.
+
+### The Hobyo Dunes (rank 2879)
+
+* Guesses and notes: at 1900, the dune's shape, how high it is here, and how many of each animal; at 2018, the dune's shape, how high it is here, and how many camels.
+
+### The Old Lighthouse, Mogadishu (rank 2880)
+
+* Guesses and notes: at 1905, its four floors, the lamp, the houses, and the light going round; at 2023, which bits fell, the stairs, the heap and the houses.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

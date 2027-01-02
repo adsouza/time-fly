@@ -2005,6 +2005,13 @@ Bunce Island; The Gateway to the Old King's Yard; Thaba Bosiu; The Black River G
 Southernmost Spring of the Nile, Gasumo. All twelve are in one module. The models are in
 [`world/abbe/`](../../crates/timefly_landmarks_africa/src/world/abbe/mod.rs).
 
+**The royal drums, a lake of floating islands and an old lighthouse (ranks 2869 to 2880)** is the one hundred and
+twenty-ninth group: The Drums of Gishora; The Queen Mothers' Wood, Mpotsa; The Livingstone and Stanley Rock, Lake
+Tanganyika; Deim Zubeir; The Nyakazu Fault; The Karera Falls; The Kibira Forest; The Ruvubu; The Lake of Birds,
+Rwihinda; Bushbushle; The Hobyo Dunes; and The Old Lighthouse, Mogadishu. All twelve are in one module. The models are
+in
+[`world/gishora/`](../../crates/timefly_landmarks_africa/src/world/gishora/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

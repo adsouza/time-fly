@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 96_490
+    assert len(tiles) == len(pins) == 96_776
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -354,6 +354,9 @@ def test_model_streets_in_shipped_packs():
         "day-forest",
         "assamo-beira",
         "lake-abbe",
+        # Only paths: the royal drums, a sacred wood, the rock where Livingstone.
+        "bushbushle",
+        "hobyo-dunes",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"

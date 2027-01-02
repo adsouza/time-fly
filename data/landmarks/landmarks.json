@@ -271283,6 +271283,706 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gishora-drums",
+      "outside_city": true,
+      "rank": 2869,
+      "group": "gishora-drums",
+      "name": "The Drums of Gishora",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -3.36288,
+        29.92197
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gishora-drums",
+            "phase": "old"
+          },
+          "caption": "the King's got a house, and the drums have got a house, and the drums' house has got somebody to look after it day and night. When they all go at once you can feel it in your wings",
+          "top_m": 15.1,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6927 (the three yards, the house, the drums' house and who made it)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how big the yards are, how many drums, the cows and who came"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "gishora-drums",
+            "phase": "now"
+          },
+          "caption": "the King's gone, but nobody told the drums. They carry them on their heads and play them at the same time. I can't even do one of those",
+          "top_m": 15.1,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6927 (the three yards, the house, the drums' house and who made it)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: how big the yards are, how many drums, and the tin houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mpotsa-grove",
+      "outside_city": true,
+      "rank": 2870,
+      "group": "mpotsa-grove",
+      "name": "The Queen Mothers' Wood, Mpotsa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -3.5827,
+        29.6168
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mpotsa-grove",
+            "phase": "old"
+          },
+          "caption": "the King's mum's in there, and his gran, and his gran's gran. You're not allowed in and you're not allowed to take a stick",
+          "top_m": 43.7,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5143 (the four queen mothers, who guards them and the trees)",
+            "Builder's estimates: which hill, the wood's shape, and how many huts"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mpotsa-grove",
+            "phase": "now"
+          },
+          "caption": "it's all beans round here now, right up to the edge, and then it stops, and there's trees. Nobody's put a fence up. It's just manners",
+          "top_m": 43.7,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/5143 (the four queen mothers, who guards them and the trees)",
+            "Builder's estimates: which hill, the wood's shape, the fields and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "livingstone-stanley-rock",
+      "outside_city": true,
+      "rank": 2871,
+      "group": "livingstone-stanley-rock",
+      "name": "The Livingstone and Stanley Rock, Lake Tanganyika",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -3.4819,
+        29.35245
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          142,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1871,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "livingstone-stanley-rock",
+            "phase": "camp"
+          },
+          "caption": "there's two of them, and they've been looking for where the lake comes out, and it doesn't, it goes in. So they've had their tea, and now one of them's writing on a rock",
+          "top_m": 14.5,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6929 (the lake)",
+            "https://en.wikipedia.org/wiki/Livingstone%E2%80%93Stanley_Monument (the two nights and the date on the rock)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the rock's size and shape, the tents, how many people came, and the tea"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "livingstone-stanley-rock",
+            "phase": "now"
+          },
+          "caption": "you can still read it. It says what day it was. It doesn't say where they'd been, and everybody asks",
+          "top_m": 14.5,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6929 (the lake)",
+            "https://en.wikipedia.org/wiki/Livingstone%E2%80%93Stanley_Monument (the two nights and the date on the rock)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the rock's size and shape, and the white stones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deim-zubeir",
+      "outside_city": true,
+      "rank": 2872,
+      "group": "deim-zubeir",
+      "name": "Deim Zubeir",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        7.7155,
+        26.1921
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "deim-zubeir",
+            "phase": "now"
+          },
+          "caption": "there's a long ditch, and a big tree next to it. People were kept down there before they were sold. Nobody's put a sign up. The people who live here know which tree it is, and they told me",
+          "top_m": 19.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6275 (the trench, the tree and what it's like now)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: where the ditch runs, how wide it is, and the tree's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyakazu-fault",
+      "outside_city": true,
+      "rank": 2873,
+      "group": "nyakazu-fault",
+      "name": "The Nyakazu Fault",
+      "category": "Natural landmarks",
+      "anchor": [
+        -3.8972,
+        30.1268
+      ],
+      "yaw_deg": 65,
+      "footprint": {
+        "rect": [
+          642,
+          642
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nyakazu-fault",
+            "phase": "camp"
+          },
+          "caption": "some soldiers from Germany have put their tents at the top. It's ever such a good place for seeing who's coming. Nobody's coming",
+          "top_m": 160.7,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6930 (the cliffs, the waterfall and the camp)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the cliffs' height here, the waterfall's shape, and the tents"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nyakazu-fault",
+            "phase": "now"
+          },
+          "caption": "the hill's come undone. You go along on the flat, and there's cows, and then there isn't any hill, and it's trees, a long way down. The cows know where it stops",
+          "top_m": 160.7,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6930 (the cliffs, the waterfall and the camp)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the cliffs' height here, the waterfall's shape, and the cows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karera-falls",
+      "outside_city": true,
+      "rank": 2874,
+      "group": "karera-falls",
+      "name": "The Karera Falls",
+      "category": "Natural landmarks",
+      "anchor": [
+        -3.8302,
+        30.0784
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "karera-falls",
+            "phase": "old"
+          },
+          "caption": "there's two rivers, and they both jump off the same cliff, next to each other. Then they join up, and then they do it again together",
+          "top_m": 96.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6932 (how high and how many)",
+            "https://www.wondermondo.com/karera-falls/ (which river goes over where)",
+            "Builder's estimates: how each fall's height is shared out, the cliff's shape and the antelopes"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "karera-falls",
+            "phase": "now"
+          },
+          "caption": "people come and stand in the spray on purpose. I've been in it. It's like being told off by a cloud",
+          "top_m": 96.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6932 (how high and how many)",
+            "https://www.wondermondo.com/karera-falls/ (which river goes over where)",
+            "Builder's estimates: how each fall's height is shared out, and the cliff's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kibira-forest",
+      "outside_city": true,
+      "rank": 2875,
+      "group": "kibira-forest",
+      "name": "The Kibira Forest",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.92,
+        29.5
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          422,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kibira-forest",
+            "phase": "old"
+          },
+          "caption": "it's so high that it's raining sideways. There's elephants in with the trees, and you can't see them, you can just see the trees moving over",
+          "top_m": 86.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6933 (the apes, the bamboo and the elephants)",
+            "Builder's estimates: which hill, how many trees, the apes and the elephants"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kibira-forest",
+            "phase": "now"
+          },
+          "caption": "there's a line, and on that side it's tea, and on this side it's chimpanzees. They come and look at the tea. They've never once asked for a cup",
+          "top_m": 86.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6933 (the apes, the bamboo and the elephants)",
+            "Builder's estimates: which hill, where the tea is, how many trees and apes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ruvubu-river",
+      "outside_city": true,
+      "rank": 2876,
+      "group": "ruvubu-river",
+      "name": "The Ruvubu",
+      "category": "Natural landmarks",
+      "anchor": [
+        -3.13,
+        30.35
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          462,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ruvubu-river",
+            "phase": "old"
+          },
+          "caption": "Ruvubu means it's got hippos in. It has got hippos in. I wish everything was like that",
+          "top_m": 31.7,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6931 (the name, the animals and the last elephant)",
+            "Builder's estimates: the river's shape and how many of each animal"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ruvubu-river",
+            "phase": "now"
+          },
+          "caption": "there aren't any elephants now, the last one was in 1971. But the hippos are still here, so they didn't have to change the name",
+          "top_m": 31.7,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6931 (the name, the animals and the last elephant)",
+            "Builder's estimates: the river's shape and how many of each animal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-rwihinda",
+      "outside_city": true,
+      "rank": 2877,
+      "group": "lake-rwihinda",
+      "name": "The Lake of Birds, Rwihinda",
+      "category": "Natural landmarks",
+      "anchor": [
+        -2.5456,
+        30.0621
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lake-rwihinda",
+            "phase": "old"
+          },
+          "caption": "the islands aren't stuck to anything. They're made of grass and they go about. The birds have got nests on them, so they go to bed in one place and get up in another",
+          "top_m": 6.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6934 (the floating islands and the birds)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many islands, their shape, and how many of each bird"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-rwihinda",
+            "phase": "now"
+          },
+          "caption": "there's a man with a boat who'll take you round. He has to go and find the islands first",
+          "top_m": 6.3,
+          "sources": [
+            "https://whc.unesco.org/fr/listesindicatives/6934 (the floating islands and the birds)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many islands, their shape, how many of each bird, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bushbushle",
+      "outside_city": true,
+      "rank": 2878,
+      "group": "bushbushle",
+      "name": "Bushbushle",
+      "category": "Natural landmarks",
+      "anchor": [
+        -1.263,
+        41.4337
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bushbushle",
+            "phase": "old"
+          },
+          "caption": "that's a hirola. It's got glasses on. It hasn't really, it's just its face. There's a whole field of them and they're all looking over the top",
+          "top_m": 21.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6752 (the animals and the trees)",
+            "Builder's estimates: the pool, how many of each animal, where the baobabs are, and the glasses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bushbushle",
+            "phase": "now"
+          },
+          "caption": "I counted seven hirola. Then I counted again, in case. There's people who want to look after this place, and they're drawing the lines on the map again",
+          "top_m": 21.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6752 (the animals and the trees)",
+            "Builder's estimates: the pool, how many of each animal, and where the baobabs are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hobyo-dunes",
+      "outside_city": true,
+      "rank": 2879,
+      "group": "hobyo-dunes",
+      "name": "The Hobyo Dunes",
+      "category": "Natural landmarks",
+      "anchor": [
+        4.43537,
+        47.49358
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          602,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hobyo-dunes",
+            "phase": "old"
+          },
+          "caption": "it's a beach that's gone for a walk. There's ostriches, and there's an antelope that puts its tail straight up when it runs, like it knows the answer",
+          "top_m": 45.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6753 (the dunes, the yeheb, the dibatag and the ostrich)",
+            "Builder's estimates: the dune's shape, how high it is here, and how many of each animal"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hobyo-dunes",
+            "phase": "now"
+          },
+          "caption": "it's mostly camels now. There's a bush here that isn't anywhere else, and it's got nuts on, and the camels found out",
+          "top_m": 45.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6753 (the dunes, the yeheb, the dibatag and the ostrich)",
+            "Builder's estimates: the dune's shape, how high it is here, and how many camels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mogadishu-lighthouse",
+      "outside_city": true,
+      "rank": 2880,
+      "group": "mogadishu-lighthouse",
+      "name": "The Old Lighthouse, Mogadishu",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        2.0323,
+        45.3453
+      ],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [
+          142,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mogadishu-lighthouse",
+            "phase": "new"
+          },
+          "caption": "it goes round and round all night so the ships know where the edge is. I went up to have a look at the light. That's a very silly thing for a fly to do",
+          "top_m": 34.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6754 (the tower and its state)",
+            "https://en.wikipedia.org/wiki/Mogadishu_Lighthouse (its shape, its base, where it is and the year it fell)",
+            "https://www.aliph-foundation.org/en/projects/emergency-consolidation-of-the-lido-secondo-lighthouse-in-mogadishu (how high)",
+            "Builder's estimates: its four floors, the lamp, the houses, and the light going round"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mogadishu-lighthouse",
+            "phase": "now"
+          },
+          "caption": "the sea's taken the front off. You can see all the stairs. People lived in there when they hadn't got anywhere else, and some of them were in it. They're putting props under what's left",
+          "top_m": 34.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6754 (the tower and its state)",
+            "https://en.wikipedia.org/wiki/Mogadishu_Lighthouse (its shape, its base, where it is and the year it fell)",
+            "https://www.aliph-foundation.org/en/projects/emergency-consolidation-of-the-lido-secondo-lighthouse-in-mogadishu (how high)",
+            "Builder's estimates: which bits fell, the stairs, the heap and the houses"
+          ]
+        }
+      ]
     }
   ]
 }

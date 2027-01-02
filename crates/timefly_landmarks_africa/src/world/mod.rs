@@ -35,6 +35,7 @@ mod congo;
 mod deffufa;
 mod deriba;
 mod echoes;
+mod gishora;
 mod grassland;
 mod griots;
 mod gulfs;
@@ -116,6 +117,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| lume::build(s, id))
         .or_else(|| assal::build(s, id))
         .or_else(|| abbe::build(s, id))
+        .or_else(|| gishora::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

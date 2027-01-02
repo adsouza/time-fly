@@ -1754,6 +1754,18 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2866 | The Black River Gorges, -20.423, 57.4306 | From 1600: a deep green valley with four waterfalls, and dodos on the edge. From 2018: the same with a viewing place and people. |
 | 2867 | The Rusizi Delta, -3.3655, 29.2675 | From 1850: a brown river splitting in two before a blue lake, with forked palms and elephants. From 2018: the same without elephants, with canoes. |
 | 2868 | The Southernmost Spring of the Nile, Gasumo, -3.91404, 29.83882 | From 1937: a small stream starting on a grassy hill, with huts and cows. From 2018: a stone wall at the spring and a small stepped pyramid on the hill. |
+| 2869 | The Drums of Gishora, -3.36288, 29.92197 | From 1850: round fenced yards with dome-shaped grass houses, and a half ring of drums in front. From 2018: the same with two tin-roofed houses. |
+| 2870 | The Queen Mothers' Wood, Mpotsa, -3.5827, 29.6168 | From 1850: a dark wood on a round hill, with grass huts below. From 2018: the same wood with small fields right up to it. |
+| 2871 | The Livingstone and Stanley Rock, Lake Tanganyika, -3.4819, 29.35245 | From 1871: a grey rock with writing on it, two tents and many people. From 2018: the rock with a ring of white stones. |
+| 2872 | Deim Zubeir, 7.7155, 26.1921 | From 2018: a long overgrown trench with a big tree beside it. |
+| 2873 | The Nyakazu Fault, -3.8972, 30.1268 | From 1915: a deep cleft with tall pale cliffs and a thin waterfall, and tents on top. From 2018: the same with cows on top. |
+| 2874 | The Karera Falls, -3.8302, 30.0784 | From 1900: two waterfalls side by side over a cliff, and a third one below them. From 2018: the same with visitors. |
+| 2875 | The Kibira Forest, -2.92, 29.5 | From 1850: a steep hill covered in tall trees, with elephants at the bottom. From 2018: the same hill with rows of tea at the bottom. |
+| 2876 | The Ruvubu, -3.13, 30.35 | From 1900: a brown river with hippos, and buffalo and elephants on the grass. From 2018: the same without the elephants. |
+| 2877 | The Lake of Birds, Rwihinda, -2.5456, 30.0621 | From 1900: small grassy islands in a dark lake, with many birds. From 2018: the same with two canoes. |
+| 2878 | Bushbushle, -1.263, 41.4337 | From 1900: a red dry plain with baobabs, many antelopes and a muddy pool. From 2018: the same with few antelopes. |
+| 2879 | The Hobyo Dunes, 4.43537, 47.49358 | From 1900: a great white and orange dune over grassland, with ostriches. From 2018: the same with camels. |
+| 2880 | The Old Lighthouse, Mogadishu, 2.0323, 45.3453 | From 1905: a tall white lighthouse in four steps on a rocky shore. From 2023: a broken tower with its stairs showing and rubble below. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |
