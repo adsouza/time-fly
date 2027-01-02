@@ -376,6 +376,20 @@ fn write_opt_str(w: &mut Writer, s: Option<&str>) {
     }
 }
 
+fn write_done_tail(w: &mut Writer, run: &RegionRun, ms: f64) {
+    run.times.write(w);
+    write_opt_str(w, run.boulder_warning.as_deref());
+    match run.city_footprints_year {
+        Some(y) => {
+            w.u8(1);
+            w.u32(u32::from(y));
+        }
+        None => w.u8(0),
+    }
+    w.f64(run.prep_ms);
+    w.f64(ms);
+}
+
 fn read_opt_str(r: &mut Reader) -> Result<Option<String>, GridDecodeError> {
     match r.u8()? {
         0 => Ok(None),
@@ -770,6 +784,9 @@ impl FromWorker {
                 ms,
                 era,
             } => {
+                if let Some(era) = era {
+                    w.0.reserve(era.bytes() + 4096);
+                }
                 header(&mut w, PASS_DONE);
                 w.u32(*id);
                 w.f64(age.0);
@@ -787,20 +804,11 @@ impl FromWorker {
             FromWorker::Done { id, run, ms } => {
                 // Written in place: a region is tens of MB, and a copy of it would raise the
                 // worker's memory, which never shrinks.
+                w.0.reserve(run.grid.bytes() + 8192);
                 header(&mut w, DONE);
                 w.u32(*id);
                 run.grid.write_sized(&mut w);
-                run.times.write(&mut w);
-                write_opt_str(&mut w, run.boulder_warning.as_deref());
-                match run.city_footprints_year {
-                    Some(y) => {
-                        w.u8(1);
-                        w.u32(u32::from(y));
-                    }
-                    None => w.u8(0),
-                }
-                w.f64(run.prep_ms);
-                w.f64(*ms);
+                write_done_tail(&mut w, run, *ms);
             }
             FromWorker::Failed { id, error } => {
                 header(&mut w, FAILED);
@@ -843,6 +851,30 @@ impl FromWorker {
             }
         }
         w.0
+    }
+
+    /// Writes [`FromWorker::Done`] through a bounded-memory chunked writer, patching the 4-byte
+    /// grid length prefix after flushing. Returns the total message byte length.
+    pub fn write_done_stream(
+        id: u32,
+        run: &RegionRun,
+        ms: f64,
+        write_at: &mut dyn FnMut(usize, &[u8]) -> bool,
+    ) -> Option<usize> {
+        use timefly_core::region::grid_codec::ChunkedWriter;
+        let mut out = ChunkedWriter::new(write_at);
+        out.write_with(|w| {
+            header(w, DONE);
+            w.u32(id);
+            w.u32(0);
+        });
+        let grid_start = out.pos();
+        let grid_len_at = grid_start - 4;
+        run.grid.write_stream(&mut out);
+        let grid_len = u32::try_from(out.pos() - grid_start).expect("a region fits in u32");
+        out.write_with(|w| write_done_tail(w, run, ms));
+        let total = out.finish()?;
+        write_at(grid_len_at, &grid_len.to_le_bytes()).then_some(total)
     }
 
     pub fn from_bytes(bytes: &[u8]) -> Result<FromWorker, GridDecodeError> {
@@ -1367,5 +1399,43 @@ mod tests {
             let back = FromWorker::from_bytes(&m.to_bytes()).unwrap();
             assert_eq!(format!("{back:?}"), format!("{m:?}"));
         }
+    }
+
+    #[test]
+    fn write_done_stream_matches_to_bytes_and_bounds_chunks() {
+        let mut times = PrepTimes::default();
+        times.ecology_ms = 3.5;
+        times.grid_bytes = 1234;
+        let run = RegionRun {
+            grid: timefly_core::region::grid_codec::fixtures::grid(),
+            times,
+            boulder_warning: Some("cap".into()),
+            city_footprints_year: Some(1991),
+            prep_ms: 40.0,
+        };
+        let done = FromWorker::Done {
+            id: 4,
+            run: Box::new(run),
+            ms: 51.0,
+        };
+        let expected = done.to_bytes();
+        let FromWorker::Done { run, .. } = &done else {
+            unreachable!()
+        };
+        let mut got = Vec::new();
+        let mut max_chunk = 0usize;
+        let written = FromWorker::write_done_stream(4, run, 51.0, &mut |offset, bytes| {
+            max_chunk = max_chunk.max(bytes.len());
+            let end = offset + bytes.len();
+            if end > got.len() {
+                got.resize(end, 0);
+            }
+            got[offset..end].copy_from_slice(bytes);
+            true
+        })
+        .unwrap();
+        assert_eq!(written, expected.len());
+        assert_eq!(got, expected);
+        assert!(max_chunk <= 1024 * 1024, "max_chunk={max_chunk}");
     }
 }

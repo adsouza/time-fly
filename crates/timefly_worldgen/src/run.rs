@@ -16,7 +16,7 @@ use std::sync::Arc;
 use crate::generate::ecology::EcologyPass;
 use crate::generate::landuse::LandUsePass;
 use crate::generate::{
-    Field, FieldKind, FieldRows, PrepStage, RegionGenerator, RegionGrid, RegionPrep, RegionSpec,
+    Field, FieldKind, PrepStage, RegionGenerator, RegionGrid, RegionPrep, RegionSpec,
     river_tile_margin_m,
 };
 use timefly_core::formats::Grid;
@@ -400,37 +400,48 @@ pub async fn run_region(
 ) -> Result<RegionRun, GenError> {
     let started = clock();
     checkpoint.doing(Step::Hills.into());
-    let field = inputs.field()?;
-    checkpoint.checkpoint().await;
-    let mut prep = RegionPrep::new(
-        inputs.spec,
-        &field,
-        inputs.hydro.as_deref(),
-        inputs.climate.as_ref(),
-    );
-    let mut times = PrepTimes::default();
-    while !times.step(&mut prep, prep_step, &clock) {
-        checkpoint.doing(prep.doing());
+    let (mut grid, mut times, boulder_warning, prep_ms) = {
+        let field = inputs.field()?;
         checkpoint.checkpoint().await;
-    }
-    let prep_ms = clock() - started;
-    checkpoint.checkpoint().await;
-    // Done stepping, so this does no lattice work.
-    let generator = prep.finish();
-    let boulder_warning = dropped_boulders_warning(&generator);
-    checkpoint.checkpoint().await;
-    let rows = [FieldKind::Inner, FieldKind::Apron].map(|kind| u64::from(generator.rows_in(kind)));
-    let mut done: [Vec<FieldRows>; 2] = [Vec::new(), Vec::new()];
-    for (k, kind) in [FieldKind::Inner, FieldKind::Apron].into_iter().enumerate() {
-        for range in row_blocks(generator.rows_in(kind), 1) {
-            let made = done.iter().map(|rows| rows.len() as u64).sum();
-            checkpoint.doing(Doing::counted(Step::Ground, made, rows.iter().sum()));
-            done[k].push(generator.rows(kind, range));
+        let mut prep = RegionPrep::new(
+            inputs.spec,
+            &field,
+            inputs.hydro.as_deref(),
+            inputs.climate.as_ref(),
+        );
+        let mut times = PrepTimes::default();
+        while !times.step(&mut prep, prep_step, &clock) {
+            checkpoint.doing(prep.doing());
             checkpoint.checkpoint().await;
         }
-    }
-    let [inner, apron] = done;
-    let mut grid = generator.join_rows(inner, apron);
+        let prep_ms = clock() - started;
+        checkpoint.checkpoint().await;
+        // Done stepping, so this does no lattice work.
+        let generator = prep.finish();
+        let boulder_warning = dropped_boulders_warning(&generator);
+        checkpoint.checkpoint().await;
+        let total_rows: u64 = [FieldKind::Inner, FieldKind::Apron]
+            .into_iter()
+            .map(|kind| u64::from(generator.rows_in(kind)))
+            .sum();
+        let mut inner = generator.begin_field(FieldKind::Inner);
+        let mut apron = generator.begin_field(FieldKind::Apron);
+        let mut made = 0u64;
+        for (kind, out) in [
+            (FieldKind::Inner, &mut inner),
+            (FieldKind::Apron, &mut apron),
+        ] {
+            for range in row_blocks(generator.rows_in(kind), 1) {
+                let count = u64::from(range.end - range.start);
+                checkpoint.doing(Doing::counted(Step::Ground, made, total_rows));
+                generator.write_rows_into(kind, range, out);
+                made += count;
+                checkpoint.checkpoint().await;
+            }
+        }
+        let grid = generator.finish_fields(inner, apron);
+        (grid, times, boulder_warning, prep_ms)
+    };
     checkpoint.checkpoint().await;
     let pieces = canals::for_region(canals::shipped_courses(), &grid.spec);
     for field in [&mut grid.inner, &mut grid.apron] {
@@ -511,6 +522,38 @@ mod tests {
         let bytes = first.grid.to_bytes();
         assert_eq!(RegionGrid::from_bytes(&bytes).as_ref(), Ok(&first.grid));
         assert_eq!(run(inputs()).grid.to_bytes(), bytes);
+    }
+
+    #[test]
+    fn direct_rows_match_rows_and_join_rows() {
+        let i = inputs();
+        let field = i.field().unwrap();
+        let mut prep = RegionPrep::new(i.spec, &field, i.hydro.as_deref(), i.climate.as_ref());
+        let mut times = PrepTimes::default();
+        while !times.step(&mut prep, WEB_PREP_STEP, &|| 0.0) {}
+        let generator = prep.finish();
+        let inner_rows = row_blocks(generator.rows_in(FieldKind::Inner), 3)
+            .into_iter()
+            .map(|r| generator.rows(FieldKind::Inner, r))
+            .collect();
+        let apron_rows = row_blocks(generator.rows_in(FieldKind::Apron), 3)
+            .into_iter()
+            .map(|r| generator.rows(FieldKind::Apron, r))
+            .collect();
+        let joined = generator.join_rows(inner_rows, apron_rows);
+
+        let mut inner = generator.begin_field(FieldKind::Inner);
+        let mut apron = generator.begin_field(FieldKind::Apron);
+        for (kind, out) in [
+            (FieldKind::Inner, &mut inner),
+            (FieldKind::Apron, &mut apron),
+        ] {
+            for r in row_blocks(generator.rows_in(kind), 3) {
+                generator.write_rows_into(kind, r, out);
+            }
+        }
+        let direct = generator.finish_fields(inner, apron);
+        assert_eq!(direct.to_bytes(), joined.to_bytes());
     }
 
     #[test]

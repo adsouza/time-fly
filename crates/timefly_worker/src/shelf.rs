@@ -7,6 +7,8 @@ pub trait Disk {
     fn slots(&self) -> usize;
     /// Replaces what `slot` holds; whether all of it was written.
     fn write(&mut self, slot: usize, bytes: &[u8]) -> bool;
+    /// Writes `bytes` into `slot` starting at byte `offset`; whether all of it was written.
+    fn write_at(&mut self, slot: usize, offset: usize, bytes: &[u8]) -> bool;
     /// What `slot` holds, `len` bytes of it.
     fn read(&mut self, slot: usize, len: usize) -> Option<Vec<u8>>;
     /// Gives `slot`'s space back.
@@ -55,6 +57,30 @@ impl Shelf {
             id,
             len: bytes.len(),
         });
+        true
+    }
+
+    /// Streams region `id` into a free slot via `write`, clearing any previous bytes first so
+    /// a smaller replacement never leaves a stale tail on disk.
+    pub fn put_stream(
+        &mut self,
+        id: u32,
+        write: impl FnOnce(&mut dyn FnMut(usize, &[u8]) -> bool) -> Option<usize>,
+    ) -> bool {
+        self.forget(id);
+        let (Some(disk), Some(slot)) = (
+            self.disk.as_mut(),
+            self.kept.iter().position(Option::is_none),
+        ) else {
+            return false;
+        };
+        disk.clear(slot);
+        let mut sink = |offset: usize, bytes: &[u8]| disk.write_at(slot, offset, bytes);
+        let Some(len) = write(&mut sink) else {
+            disk.clear(slot);
+            return false;
+        };
+        self.kept[slot] = Some(Kept { id, len });
         true
     }
 
@@ -112,6 +138,28 @@ impl Disk for MemoryDisk {
         true
     }
 
+    fn write_at(&mut self, slot: usize, offset: usize, bytes: &[u8]) -> bool {
+        let Some(end) = offset.checked_add(bytes.len()) else {
+            return false;
+        };
+        let new_len = self.slots[slot].len().max(end);
+        let others: usize = self
+            .slots
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| *i != slot)
+            .map(|(_, b)| b.len())
+            .sum();
+        if others.saturating_add(new_len) > self.room {
+            return false;
+        }
+        if new_len > self.slots[slot].len() {
+            self.slots[slot].resize(new_len, 0);
+        }
+        self.slots[slot][offset..end].copy_from_slice(bytes);
+        true
+    }
+
     fn read(&mut self, slot: usize, len: usize) -> Option<Vec<u8>> {
         (self.slots[slot].len() == len).then(|| self.slots[slot].clone())
     }
@@ -151,10 +199,38 @@ mod tests {
     }
 
     #[test]
+    fn streams_chunks_patches_and_clears_on_failure_or_overwrite() {
+        let mut shelf = Shelf::new(Box::new(MemoryDisk {
+            slots: vec![Vec::new(); 1],
+            room: 6,
+        }));
+        assert!(shelf.put_stream(1, |write_at| {
+            assert!(write_at(0, &[0, 0, 10, 20]));
+            assert!(write_at(4, &[30, 40]));
+            assert!(write_at(0, &[99, 98]));
+            Some(6)
+        }));
+        assert_eq!(shelf.get(1), Some(vec![99, 98, 10, 20, 30, 40]));
+        // Overwriting with a shorter stream leaves no tail.
+        assert!(shelf.put_stream(1, |write_at| {
+            assert!(write_at(0, &[7, 8]));
+            Some(2)
+        }));
+        assert_eq!(shelf.get(1), Some(vec![7, 8]));
+        // Over the room limit clears the slot and returns false.
+        assert!(!shelf.put_stream(1, |write_at| {
+            assert!(write_at(0, &[1, 2, 3, 4]));
+            write_at(4, &[5, 6, 7]).then_some(7)
+        }));
+        assert_eq!(shelf.get(1), None);
+    }
+
+    #[test]
     fn without_a_disk_it_keeps_none() {
         let mut shelf = Shelf::default();
         assert_eq!(shelf.slots(), 0);
         assert!(!shelf.put(1, &[1]));
+        assert!(!shelf.put_stream(1, |_| Some(1)));
         assert_eq!(shelf.get(1), None);
     }
 }

@@ -486,6 +486,32 @@ impl Field {
         self.river.extend(rows.river);
         self.forest.extend(rows.forest);
     }
+    /// Appends a single texel directly into the field's backing arrays without an intermediate
+    /// [`FieldRows`] buffer. Call [`Field::mark_rows_written`] once per batch and validate shape
+    /// after all rows are in.
+    #[allow(clippy::too_many_arguments)]
+    pub fn push_texel(
+        &mut self,
+        elevation_m: f32,
+        surface: [u8; 4],
+        volcanic: super::volcano::VolcanicSurface,
+        ecology: [u8; 4],
+        water_level_m: f32,
+        river: [u16; 4],
+        forest: [u8; 4],
+    ) {
+        self.elevation_m.push(elevation_m);
+        self.surface.push(surface);
+        self.volcanic.push(volcanic);
+        self.ecology.push(ecology);
+        self.water_level_m.push(water_level_m);
+        self.river.push(river);
+        self.forest.push(forest);
+    }
+    /// Records that direct texel writes modified the ground.
+    pub fn mark_rows_written(&mut self) {
+        self.changing_ground();
+    }
     /// The region's ground features, for the generator's passes that record them.
     pub fn ground_features_mut(&mut self) -> &mut Vec<super::ground_feature::GroundFeature> {
         self.changing_ground();

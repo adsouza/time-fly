@@ -1268,6 +1268,64 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         self.point(kind, era_dir)
     }
 
+    fn ecology_byte(t: &Texel) -> [u8; 4] {
+        [
+            0,
+            match t.shore {
+                Some(levels) => encode_continent_shore(t.continent as u8, levels),
+                None => encode_continent_mangrove(t.continent as u8, t.mangrove),
+            },
+            0,
+            0,
+        ]
+    }
+
+    fn field_ground_features(
+        &self,
+        kind: FieldKind,
+    ) -> Vec<timefly_core::region::ground_feature::GroundFeature> {
+        if kind == FieldKind::Inner {
+            timefly_core::region::volcano::ground_features(self.spec, |dir| {
+                self.sampler().terrain(kind, dir).stamp.map(|s| s.height)
+            })
+        } else {
+            Default::default()
+        }
+    }
+
+    /// Allocates an empty [`Field`] for `kind` ready to be filled directly via
+    /// [`Self::write_rows_into`] and finalized with [`Self::finish_fields`].
+    pub fn begin_field(&self, kind: FieldKind) -> Field {
+        let layer = self.layers[kind.index()];
+        Field::for_rows(layer.res, layer.size_m, self.field_ground_features(kind))
+    }
+
+    /// Samples rows `range` of `kind` directly into `out`, avoiding intermediate [`FieldRows`]
+    /// allocations.
+    pub fn write_rows_into(&self, kind: FieldKind, range: Range<u32>, out: &mut Field) {
+        let layer = self.layers[kind.index()];
+        let range = range.start.min(layer.res)..range.end.min(layer.res);
+        if range.is_empty() {
+            return;
+        }
+        out.mark_rows_written();
+        for row in range {
+            for col in 0..layer.res {
+                let (x, z) = local_of(layer.res, layer.size_m, row, col);
+                let t = self.point(kind, self.basis.local_to_dir(x, z));
+                out.push_texel(
+                    t.h,
+                    t.surface,
+                    t.volcanic,
+                    Self::ecology_byte(&t),
+                    t.water_level_m,
+                    t.river,
+                    t.forest,
+                );
+            }
+        }
+    }
+
     /// Rows `range` of a field (clamped to the field). Pure: any block, any order, any thread.
     pub fn rows(&self, kind: FieldKind, range: Range<u32>) -> FieldRows {
         let layer = self.layers[kind.index()];
@@ -1289,21 +1347,38 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 out.elevation_m.push(t.h);
                 out.surface.push(t.surface);
                 out.volcanic.push(t.volcanic);
-                out.ecology.push([
-                    0,
-                    match t.shore {
-                        Some(levels) => encode_continent_shore(t.continent as u8, levels),
-                        None => encode_continent_mangrove(t.continent as u8, t.mangrove),
-                    },
-                    0,
-                    0,
-                ]);
+                out.ecology.push(Self::ecology_byte(&t));
                 out.water_level_m.push(t.water_level_m);
                 out.river.push(t.river);
                 out.forest.push(t.forest);
             }
         }
         out
+    }
+
+    fn finalize_joined(&self, inner: Field, apron: Field) -> RegionGrid {
+        inner.validate_shape().expect("invalid assembled field");
+        apron.validate_shape().expect("invalid assembled field");
+        let mut grid = RegionGrid {
+            spec: self.spec,
+            inner,
+            apron,
+            boulders: Vec::new(),
+        };
+        timefly_core::region::volcano::mark_landscapes(&mut grid);
+        if let Some(rivers) = &self.rivers[FieldKind::Inner.index()] {
+            let joins = rivers.joins(&grid.inner, grid.apron.spacing_m());
+            grid.inner.set_river_joins(joins);
+        }
+        // Not where the river fades into the apron's (Task 11c fix round 2).
+        grid.boulders = timefly_core::terrain::drawn::region_boulders(&grid, &self.boulders);
+        grid
+    }
+
+    /// Consumes the generator once both fields have been filled with [`Self::write_rows_into`],
+    /// releasing lattice/river/boulder scratch allocations before post-passes run.
+    pub fn finish_fields(self, inner: Field, apron: Field) -> RegionGrid {
+        self.finalize_joined(inner, apron)
     }
 
     /// Joins row blocks, each field's in order, into the region grid, and runs the ecology
@@ -1325,14 +1400,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
     pub fn join_rows(&self, inner: Vec<FieldRows>, apron: Vec<FieldRows>) -> RegionGrid {
         let join = |kind: FieldKind, blocks: Vec<FieldRows>| {
             let layer = self.layers[kind.index()];
-            let ground_features = if kind == FieldKind::Inner {
-                timefly_core::region::volcano::ground_features(self.spec, |dir| {
-                    self.sampler().terrain(kind, dir).stamp.map(|s| s.height)
-                })
-            } else {
-                Default::default()
-            };
-            let mut field = Field::for_rows(layer.res, layer.size_m, ground_features);
+            let mut field = self.begin_field(kind);
             for b in blocks {
                 let n = b.elevation_m.len();
                 assert!(
@@ -1350,23 +1418,9 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 );
                 field.append_rows(b);
             }
-            field.validate_shape().expect("invalid assembled field");
             field
         };
-        let mut grid = RegionGrid {
-            spec: self.spec,
-            inner: join(FieldKind::Inner, inner),
-            apron: join(FieldKind::Apron, apron),
-            boulders: Vec::new(),
-        };
-        timefly_core::region::volcano::mark_landscapes(&mut grid);
-        if let Some(rivers) = &self.rivers[FieldKind::Inner.index()] {
-            let joins = rivers.joins(&grid.inner, grid.apron.spacing_m());
-            grid.inner.set_river_joins(joins);
-        }
-        // Not where the river fades into the apron's (Task 11c fix round 2).
-        grid.boulders = timefly_core::terrain::drawn::region_boulders(&grid, &self.boulders);
-        grid
+        self.finalize_joined(join(FieldKind::Inner, inner), join(FieldKind::Apron, apron))
     }
 
     /// Rows not yet produced by [`generate_rows`](Self::generate_rows), over both fields.

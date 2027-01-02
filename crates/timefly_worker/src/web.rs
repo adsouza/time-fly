@@ -34,6 +34,8 @@ struct Files {
     slots: Vec<File>,
     /// `{ at: 0 }`
     from_the_start: JsValue,
+    /// Reusable `{ at: offset }` options object for streaming writes.
+    at_options: JsValue,
 }
 
 impl Disk for Files {
@@ -45,6 +47,13 @@ impl Disk for Files {
         // It throws when the browser's allowance is used up.
         self.slots[slot]
             .write(bytes, &self.from_the_start)
+            .is_ok_and(|n| n == bytes.len() as f64)
+    }
+
+    fn write_at(&mut self, slot: usize, offset: usize, bytes: &[u8]) -> bool {
+        let _ = js_sys::Reflect::set(&self.at_options, &"at".into(), &(offset as f64).into());
+        self.slots[slot]
+            .write(bytes, &self.at_options)
             .is_ok_and(|n| n == bytes.len() as f64)
     }
 
@@ -172,6 +181,7 @@ pub fn open_shelf(files: Vec<File>) -> js_sys::Array {
         let reply = e.open_shelf(Box::new(Files {
             slots: files,
             from_the_start: start.into(),
+            at_options: js_sys::Object::new().into(),
         }));
         array(e, vec![reply])
     })
