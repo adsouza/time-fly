@@ -18,7 +18,7 @@ use crate::application::flight::FlightAxes;
 use crate::application::navigation::Navigation;
 use crate::application::schedule::FlySystems;
 use crate::flight_input::{FlightInputSystems, FlightIntent, Throttles};
-use crate::fly_camera::{FlyCameraPlugin, FlyState, LandingSpot, flight_surface_m};
+use crate::fly_camera::{FlyCameraPlugin, FlyState, flight_surface_m};
 use crate::navigation::NavPhase;
 use crate::region::ActiveRegion;
 use crate::terrain::add_terrain_systems;
@@ -106,14 +106,6 @@ fn hud_app(grid: &Arc<RegionGrid>, fly: FlyState) -> App {
             },
         })
         .insert_resource(fly);
-    app.add_systems(
-        Update,
-        (|mut landing: ResMut<LandingSpot>| {
-            landing.set_if_neq(LandingSpot::default());
-        })
-        .after(FlySystems::Step)
-        .before(FlySystems::Apply),
-    );
     test_hud::add_hud(&mut app);
     app.init_resource::<Navigation>();
     app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Flying;

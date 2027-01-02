@@ -15,11 +15,8 @@
 //!   [`MARK_ANGULAR_RADIUS_DEG`] ring seen from the eye), faint ([`MARK_MAX_ALPHA`]) at every
 //!   height above the treetops, fading out below them (gone at [`MARK_GONE_AGL_M`]), where the
 //!   ground is close enough to judge by eye (owner's ruling, 2026-12-08).
-//! - **Room for the ring** ([`landing_rig`]; owner, 2026-12-31): the chase camera's angle goes
-//!   with the height alone, so the ring can lie off the screen: under a view looking ahead, or up
-//!   the path past the top of one looking straight down. Then the fly moves up or down the screen,
-//!   away from the ring; if that is not enough, the eye pulls back; and if the ring lies too far
-//!   ahead for that, the view tilts forward. Each only as far as the ring still needs.
+//! - **The chase camera is untouched.** The camera's position and angle are determined by height
+//!   above ground (AGL) alone, regardless of motion, and never adjust for the landing ring.
 
 use bevy_math::{DVec2, DVec3};
 
@@ -34,27 +31,6 @@ pub const MARK_FULL_AGL_M: f64 = 30.0;
 /// ...and at and below this height it is gone, smooth between: below the treetops it fades
 /// (owner's ruling, 2026-12-08).
 pub const MARK_GONE_AGL_M: f64 = 5.0;
-/// The lowest the ring may sit in the view (degrees below its centre) before the camera makes room
-/// for it *(call)*: with the region's 60° view, just above the place names over the controls.
-pub const RING_LOWEST_DEG: f64 = 13.5;
-/// The highest the ring may sit in the view (degrees above its centre) *(call)*: about a seventh
-/// of the way down from the top edge.
-pub const RING_HIGHEST_DEG: f64 = 22.0;
-/// The farthest up or down the screen the fly moves to make room for the ring (degrees off the
-/// view's centre) *(call)*.
-pub const RING_FLY_OFF_DEG: f64 = 12.0;
-/// The farthest the eye pulls back for the ring, in chase distances *(call)*: enough to look
-/// ahead at the ground straight under the fly.
-pub const RING_MAX_PULL: f64 = 6.0;
-/// The farthest it pulls back for a ring ahead before the view tilts forward instead *(call)*.
-pub const RING_PULL_BEFORE_TILT: f64 = 3.0;
-/// The view tilts forward for the ring no further than this (degrees below the horizontal)
-/// *(call)*.
-pub const RING_LEAST_LOOK_DEG: f64 = 20.0;
-/// The steps (degrees) in which [`landing_rig`] looks for the fly's place and the tilt.
-const RIG_STEP_DEG: f64 = 0.25;
-/// Halvings of [`landing_rig`]'s search for the pull.
-const RIG_PULL_HALVINGS: usize = 24;
 /// The march along the ray steps this share of the height still to drop under the ray
 /// ([`landing_spot`]), so it slows as it nears the ground. Ground rising more steeply than
 /// about `1 / MARCH_SHARE` (2.5 in 1, 68°) across a step could slip between two samples.
@@ -145,149 +121,6 @@ pub fn landing_spot(
     None
 }
 
-/// Where the chase eye sits and looks.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct LandingRig {
-    /// The eye's elevation above the fly's horizon (degrees).
-    pub elevation_deg: f64,
-    /// How far below the horizontal the view looks (degrees).
-    pub look_deg: f64,
-    /// The eye's distance from the fly, in chase distances.
-    pub pull: f64,
-}
-
-/// The fly and its landing spot, as the chase camera frames them.
-#[derive(Clone, Copy, Debug)]
-pub struct LandingView {
-    pub fly: DVec3,
-    pub spot: DVec3,
-    /// The fly's heading (`+y` up; its level part counts).
-    pub forward: DVec3,
-    /// The chase distance (m).
-    pub chase_m: f64,
-    /// The farthest to the side the ring may sit, as the tangent of its angle off the view's
-    /// middle.
-    pub side_tan: f64,
-    /// Whether the view may tilt forward (not while the player holds a tilt of their own).
-    pub may_tilt: bool,
-}
-
-impl LandingView {
-    /// How far below the view's centre (degrees) `rig` shows the spot, and how far to the side (a
-    /// tangent, infinite behind the eye). `None` without a heading or with anything not finite.
-    fn seen(&self, rig: LandingRig) -> Option<(f64, f64)> {
-        let fwd = self.forward.with_y(0.0).try_normalize()?;
-        let (up, over) = rig.elevation_deg.to_radians().sin_cos();
-        let to = self.spot - self.fly + (fwd * over - DVec3::Y * up) * (self.chase_m * rig.pull);
-        let level = to.dot(fwd);
-        let below = (-to.y).atan2(level).to_degrees() - rig.look_deg;
-        let depth = level.hypot(to.y) * below.to_radians().cos();
-        let side = if depth > 0.0 {
-            to.dot(fwd.cross(DVec3::Y)).abs() / depth
-        } else {
-            f64::INFINITY
-        };
-        (below.is_finite() && !side.is_nan()).then_some((below, side))
-    }
-}
-
-/// `own`, the chase's own rig, changed as little as keeps `view`'s landing spot on the screen,
-/// between [`RING_HIGHEST_DEG`] above the view's centre and [`RING_LOWEST_DEG`] below it:
-///
-/// 1. the fly moves away from the ring, up or down the screen by up to [`RING_FLY_OFF_DEG`] (the
-///    eye goes round it, looking the same way);
-/// 2. the eye pulls back, up to [`RING_MAX_PULL`], or to [`RING_PULL_BEFORE_TILT`] for a ring too
-///    high in a view that may tilt;
-/// 3. that view then tilts forward, down to [`RING_LEAST_LOOK_DEG`], the fly keeping its place.
-///
-/// A ring too far to the side is only pulled back from. What still does not fit after all of it is
-/// left off the screen.
-pub fn landing_rig(view: &LandingView, own: LandingRig) -> LandingRig {
-    let Some((below, _)) = view.seen(own) else {
-        return own;
-    };
-    let high = below < -RING_HIGHEST_DEG;
-    let fits = |rig: LandingRig| {
-        view.seen(rig).is_some_and(|(below, _)| {
-            if high {
-                below >= -RING_HIGHEST_DEG
-            } else {
-                below <= RING_LOWEST_DEG
-            }
-        })
-    };
-    let steps = |to_deg: f64| {
-        (0..=(to_deg / RIG_STEP_DEG).ceil().max(0.0) as usize)
-            .map(move |i| (i as f64 * RIG_STEP_DEG).min(to_deg))
-    };
-    // The first of `rigs` that fits, or the last.
-    let first = |rigs: &mut dyn Iterator<Item = LandingRig>| {
-        let mut last = own;
-        for rig in rigs {
-            last = rig;
-            if fits(rig) {
-                break;
-            }
-        }
-        last
-    };
-    let off = own.elevation_deg - own.look_deg;
-    let rig = if high {
-        first(&mut steps(RING_FLY_OFF_DEG - off).map(|by| LandingRig {
-            elevation_deg: own.elevation_deg + by,
-            ..own
-        }))
-    } else {
-        // Never further under the fly than for a level view.
-        let most = RING_FLY_OFF_DEG + off.min(own.elevation_deg);
-        first(&mut steps(most).map(|by| LandingRig {
-            elevation_deg: own.elevation_deg - by,
-            ..own
-        }))
-    };
-    let tilts = high && view.may_tilt;
-    let most = if tilts {
-        RING_PULL_BEFORE_TILT
-    } else {
-        RING_MAX_PULL
-    };
-    let mut rig = pulled_until(rig, most, fits);
-    if tilts {
-        rig = first(
-            &mut steps(rig.look_deg - RING_LEAST_LOOK_DEG).map(|by| LandingRig {
-                elevation_deg: rig.elevation_deg - by,
-                look_deg: rig.look_deg - by,
-                ..rig
-            }),
-        );
-    }
-    pulled_until(rig, RING_MAX_PULL, |rig| {
-        view.seen(rig)
-            .is_some_and(|(_, side)| side <= view.side_tan)
-    })
-}
-
-/// `rig` pulled back until it `fits`, or by `most` if it does not by then.
-fn pulled_until(rig: LandingRig, most: f64, fits: impl Fn(LandingRig) -> bool) -> LandingRig {
-    let at = |pull: f64| LandingRig { pull, ..rig };
-    if fits(rig) {
-        return rig;
-    }
-    if !fits(at(most)) {
-        return at(most);
-    }
-    let (mut near, mut far) = (rig.pull, most);
-    for _ in 0..RIG_PULL_HALVINGS {
-        let mid = 0.5 * (near + far);
-        if fits(at(mid)) {
-            far = mid;
-        } else {
-            near = mid;
-        }
-    }
-    at(far)
-}
-
 /// The ring's opacity with the fly `agl_m` above the surface: [`MARK_MAX_ALPHA`] at and above
 /// [`MARK_FULL_AGL_M`], nothing at and below [`MARK_GONE_AGL_M`], a smoothstep between.
 pub fn mark_alpha(agl_m: f64) -> f32 {
@@ -325,133 +158,9 @@ pub fn draped_ring(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::flight::chase::{chase_distance_m, height_look_pitch_deg};
-    use crate::flight::speed::{fly_speed, vertical_speed_multiple};
+    use crate::flight::speed::fly_speed;
 
     const REACH: f64 = 150_000.0;
-    const WIDE: f64 = 0.8;
-
-    /// The chase's own rig at `agl_m`, and the view of a fly there coming down as fast as the
-    /// controls take it while it flies `cruise` times its speed ahead and `aside` to the right.
-    fn coming_down(agl_m: f64, cruise: f64, aside: f64) -> (LandingRig, LandingView) {
-        let look_deg = height_look_pitch_deg(agl_m);
-        let own = LandingRig {
-            elevation_deg: look_deg,
-            look_deg,
-            pull: 1.0,
-        };
-        let reach = agl_m / vertical_speed_multiple(agl_m);
-        let view = LandingView {
-            fly: DVec3::Y * agl_m,
-            spot: DVec3::new(aside, 0.0, -cruise) * reach,
-            forward: DVec3::NEG_Z,
-            chase_m: chase_distance_m(agl_m),
-            side_tan: WIDE,
-            may_tilt: true,
-        };
-        (own, view)
-    }
-
-    /// Heights from 15 m to 20 km, 0.05% apart.
-    fn heights() -> impl Iterator<Item = f64> {
-        (0..)
-            .map(|i| 15.0 * 1.000_5_f64.powi(i))
-            .take_while(|h| *h < 20_000.0)
-    }
-
-    #[test]
-    fn the_camera_keeps_the_ring_on_the_screen_at_every_height_and_speed() {
-        for cruise in [0.0, 1.0, 2.0, 4.0] {
-            let mut last: Option<LandingRig> = None;
-            for agl in heights() {
-                let (own, view) = coming_down(agl, cruise, 0.0);
-                let rig = landing_rig(&view, own);
-                let what = format!("{agl:.0} m, cruise {cruise}: {rig:?}");
-                let (below, side) = view.seen(rig).unwrap();
-                assert!(
-                    (-RING_HIGHEST_DEG - 1e-6..=RING_LOWEST_DEG + 1e-6).contains(&below),
-                    "{what}: ring {below}° below the centre"
-                );
-                assert!(side < 1e-9, "{what}");
-                let off = (rig.elevation_deg - rig.look_deg).abs();
-                assert!(off <= RING_FLY_OFF_DEG + 1e-9, "{what}: fly {off}° off");
-                assert!((1.0..=RING_MAX_PULL).contains(&rig.pull), "{what}");
-                assert!(rig.look_deg <= own.look_deg, "{what}");
-                // Coming down, nothing jumps (over 5 cm in 100 m).
-                if let Some(last) = last {
-                    assert!(
-                        (rig.elevation_deg - last.elevation_deg).abs() < 1.5,
-                        "{what}"
-                    );
-                    assert!((rig.look_deg - last.look_deg).abs() < 1.0, "{what}");
-                    assert!((rig.pull - last.pull).abs() < 0.05, "{what} from {last:?}");
-                }
-                last = Some(rig);
-            }
-        }
-    }
-
-    #[test]
-    fn a_ring_on_the_screen_moves_nothing_and_one_off_it_no_more_than_needed() {
-        // Straight down from overhead, and nearly so: the ring is on the screen as it is.
-        for cruise in [0.0, 0.1] {
-            let (own, view) = coming_down(1_000.0, cruise, 0.0);
-            assert_eq!(landing_rig(&view, own), own, "{cruise}");
-        }
-        // Looking ahead, straight down: the fly goes up the screen, then the eye pulls back.
-        let (own, view) = coming_down(60.0, 0.0, 0.0);
-        let rig = landing_rig(&view, own);
-        assert_eq!((rig.look_deg, rig.elevation_deg), (0.0, -RING_FLY_OFF_DEG));
-        assert!(rig.pull > 4.0 && rig.pull < 5.0, "{rig:?}");
-        assert!((view.seen(rig).unwrap().0 - RING_LOWEST_DEG).abs() < 1e-3);
-        // From overhead a ring a little up the path: the fly goes down the screen, and that will do.
-        let (own, view) = coming_down(1_000.0, 0.25, 0.0);
-        let rig = landing_rig(&view, own);
-        assert_eq!((rig.look_deg, rig.pull), (90.0, 1.0));
-        assert!(rig.elevation_deg > 90.0, "{rig:?}");
-        // Further up the path the eye pulls back too, and then the view tilts.
-        let (own, view) = coming_down(6_000.0, 1.0, 0.0);
-        let rig = landing_rig(&view, own);
-        assert_eq!((rig.look_deg, rig.elevation_deg), (90.0, 102.0));
-        assert!(rig.pull > 2.0 && rig.pull < 3.0, "{rig:?}");
-        let (own, view) = coming_down(800.0, 1.0, 0.0);
-        let rig = landing_rig(&view, own);
-        assert_eq!(rig.pull, RING_PULL_BEFORE_TILT);
-        assert!((50.0..70.0).contains(&rig.look_deg), "{rig:?}");
-        // A tilt of the player's own is kept: the eye only pulls back.
-        let held = LandingView {
-            may_tilt: false,
-            ..view
-        };
-        let rig = landing_rig(&held, own);
-        assert_eq!((rig.look_deg, rig.pull), (90.0, RING_MAX_PULL));
-    }
-
-    #[test]
-    fn a_ring_far_to_the_side_pulls_the_eye_back() {
-        let (own, view) = coming_down(1_000.0, 0.0, 0.5);
-        let rig = landing_rig(&view, own);
-        assert!(rig.pull > 1.0 && rig.pull < RING_MAX_PULL, "{rig:?}");
-        assert!(view.seen(rig).unwrap().1 <= WIDE);
-        assert_eq!((rig.look_deg, rig.elevation_deg), (90.0, 90.0));
-    }
-
-    #[test]
-    fn a_view_that_cannot_be_reckoned_keeps_its_rig() {
-        let (own, view) = coming_down(500.0, 1.0, 0.0);
-        for bad in [
-            LandingView {
-                forward: DVec3::Y,
-                ..view
-            },
-            LandingView {
-                spot: DVec3::NAN,
-                ..view
-            },
-        ] {
-            assert_eq!(landing_rig(&bad, own), own);
-        }
-    }
 
     fn flat(h: f64) -> impl Fn(f64, f64) -> f64 {
         move |_, _| h

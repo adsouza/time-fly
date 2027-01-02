@@ -19,6 +19,11 @@ pub const CHASE_LOWEST_ELEVATION_DEG: f64 = 0.0;
 pub const CHASE_SINK_FROM_DEG: f64 = 5.0;
 /// ...and this many degrees of tilt later it is back on the tilt's own circle round the fly.
 pub const CHASE_SINK_OVER_DEG: f64 = 20.0;
+/// How far above the screen centre the fly sits (degrees) at the midpoint of the AGL pitch
+/// transition band ([`CHASE_BEHIND_MAX_AGL_M`]..=[`CHASE_OVERHEAD_MIN_AGL_M`]), tilting the view
+/// down slightly to bring the ground and landing ring into frame earlier.
+pub const CHASE_TRANSITION_FLY_UP_DEG: f64 = 12.0;
+
 /// The chase camera looking directly behind the fly along the horizon (0°).
 pub const CHASE_BEHIND_DEG: f64 = 0.0;
 /// The chase camera looking directly overhead (90° down through the fly toward Earth's centre).
@@ -137,15 +142,49 @@ pub fn region_chase_elevation_deg(look_deg: f64) -> f64 {
     look_deg + kept_up * (1.0 - sunk)
 }
 
-/// The look-down pitch (degrees in `[0°, 90°]`) of a moving fly's camera at `agl_m`: `0°` directly
-/// behind at and below [`CHASE_BEHIND_MAX_AGL_M`] (100 m), `90°` directly overhead at and above
-/// [`CHASE_OVERHEAD_MIN_AGL_M`] (800 m), and smoothly blended with `smoothstep` between them.
-pub fn height_look_pitch_deg(agl_m: f64) -> f64 {
-    if !agl_m.is_finite() {
-        return CHASE_BEHIND_DEG;
+/// Smooth log-spaced blend in `[0, 1]` across [`CHASE_BEHIND_MAX_AGL_M`]..=[`CHASE_OVERHEAD_MIN_AGL_M`].
+fn height_pitch_blend(agl_m: f64) -> f64 {
+    if !agl_m.is_finite() || agl_m <= CHASE_BEHIND_MAX_AGL_M {
+        return 0.0;
     }
-    let t = smoothstep(CHASE_BEHIND_MAX_AGL_M, CHASE_OVERHEAD_MIN_AGL_M, agl_m);
-    CHASE_BEHIND_DEG + (CHASE_OVERHEAD_DEG - CHASE_BEHIND_DEG) * t
+    if agl_m >= CHASE_OVERHEAD_MIN_AGL_M {
+        return 1.0;
+    }
+    smoothstep(
+        CHASE_BEHIND_MAX_AGL_M.ln(),
+        CHASE_OVERHEAD_MIN_AGL_M.ln(),
+        agl_m.ln(),
+    )
+}
+
+/// How far above the view's centre (degrees) the fly sits at `agl_m`, purely as a function of
+/// height: `0°` at and below [`CHASE_BEHIND_MAX_AGL_M`] and at and above
+/// [`CHASE_OVERHEAD_MIN_AGL_M`], peaking smoothly at [`CHASE_TRANSITION_FLY_UP_DEG`] at the
+/// geometric midpoint of the transition band.
+pub fn height_fly_above_centre_deg(agl_m: f64) -> f64 {
+    let t = height_pitch_blend(agl_m);
+    if t <= 0.0 || t >= 1.0 {
+        return 0.0;
+    }
+    CHASE_TRANSITION_FLY_UP_DEG * (std::f64::consts::PI * t).sin()
+}
+
+/// [`region_chase_elevation_deg`] shifted so the fly sits [`height_fly_above_centre_deg`] above
+/// screen centre during the AGL transition band when looking downward (`look_deg > 0°`). Looking
+/// level or up (`look_deg <= 0°`) matches [`region_chase_elevation_deg`] exactly.
+pub fn region_chase_elevation_deg_at(look_deg: f64, agl_m: f64) -> f64 {
+    let base = region_chase_elevation_deg(look_deg);
+    if look_deg <= 0.0 {
+        return base;
+    }
+    (base - height_fly_above_centre_deg(agl_m)).max(CHASE_LOWEST_ELEVATION_DEG)
+}
+
+/// The look-down pitch (degrees in `[0°, 90°]`) of a moving fly's camera at `agl_m`: `0°` directly
+/// behind at and below [`CHASE_BEHIND_MAX_AGL_M`] (10 m), `90°` directly overhead at and above
+/// [`CHASE_OVERHEAD_MIN_AGL_M`] (100 m), and smoothly blended on a log scale between them.
+pub fn height_look_pitch_deg(agl_m: f64) -> f64 {
+    CHASE_BEHIND_DEG + (CHASE_OVERHEAD_DEG - CHASE_BEHIND_DEG) * height_pitch_blend(agl_m)
 }
 
 /// The desired look-down pitch (degrees in `[0°, 90°]`) for a fly `agl_m` above the surface moving
@@ -318,9 +357,9 @@ mod tests {
 
     #[test]
     fn motion_look_pitch_follows_the_height_in_every_flight_direction() {
-        let mid = 0.5 * (CHASE_BEHIND_MAX_AGL_M + CHASE_OVERHEAD_MIN_AGL_M);
+        let mid = (CHASE_BEHIND_MAX_AGL_M * CHASE_OVERHEAD_MIN_AGL_M).sqrt();
         // Hovering and near-zero motion hold the last angle at any altitude.
-        for agl in [5.0, 50.0, mid, 30_000.0] {
+        for agl in [5.0, mid, 50.0, 30_000.0] {
             assert_eq!(motion_look_pitch_deg(agl, 0.0, 0.0), None);
             assert_eq!(motion_look_pitch_deg(agl, 1e-5, -1e-5), None);
             assert_eq!(motion_look_pitch_deg(agl, f64::NAN, 1.0), None);
@@ -342,22 +381,73 @@ mod tests {
         ];
         for (forward, up) in ways {
             let look = |agl| motion_look_pitch_deg(agl, forward, up).unwrap();
-            for agl in [0.0, 0.5, 10.0, 25.0, 50.0, CHASE_BEHIND_MAX_AGL_M] {
+            for agl in [0.0, 0.5, 5.0, CHASE_BEHIND_MAX_AGL_M] {
                 assert_eq!(look(agl), 0.0, "{agl} m, {forward}, {up}");
             }
             assert!((look(mid) - 45.0).abs() < 1e-9, "{forward}, {up}");
-            for agl in [CHASE_OVERHEAD_MIN_AGL_M, 2_000.0, 17_500.0, 300_000.0] {
+            for agl in [
+                CHASE_OVERHEAD_MIN_AGL_M,
+                200.0,
+                2_000.0,
+                17_500.0,
+                300_000.0,
+            ] {
                 assert_eq!(look(agl), 90.0, "{agl} m, {forward}, {up}");
             }
             let mut last = 0.0;
-            for agl in (100..=800).step_by(5) {
+            for agl in 10..=100 {
                 let pitch = look(f64::from(agl));
                 assert!(
-                    (last..last + 2.0).contains(&pitch),
+                    (last..last + 2.5).contains(&pitch),
                     "{agl}: {last} -> {pitch}"
                 );
                 last = pitch;
             }
+        }
+    }
+
+    #[test]
+    fn height_fly_offset_lifts_the_fly_smoothly_in_the_transition_band() {
+        for agl in [
+            -1.0,
+            0.0,
+            5.0,
+            10.0,
+            100.0,
+            800.0,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+        ] {
+            assert_eq!(height_fly_above_centre_deg(agl), 0.0, "{agl}");
+        }
+        let mid = (CHASE_BEHIND_MAX_AGL_M * CHASE_OVERHEAD_MIN_AGL_M).sqrt();
+        assert!(
+            (height_fly_above_centre_deg(mid) - CHASE_TRANSITION_FLY_UP_DEG).abs() < 1e-9,
+            "at {mid} m: {}",
+            height_fly_above_centre_deg(mid)
+        );
+        let mut last = 0.0;
+        for step in 0..=400 {
+            let agl = f64::from(step) * 0.5;
+            let look = height_look_pitch_deg(agl);
+            let elev = region_chase_elevation_deg_at(look, agl);
+            assert!(
+                (0.0..=90.0).contains(&elev),
+                "{agl} m: elev {elev} out of range"
+            );
+            assert!(
+                elev >= last - 1e-12 && elev - last < 2.0,
+                "{agl} m: elev {last} -> {elev}"
+            );
+            last = elev;
+        }
+        for look in [-75.0, -5.0, 0.0] {
+            assert_eq!(
+                region_chase_elevation_deg_at(look, 31.6),
+                region_chase_elevation_deg(look),
+                "{look}"
+            );
         }
     }
 
