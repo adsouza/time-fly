@@ -7557,6 +7557,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 900 CE, where each house is, how high they are, the mosque's tower, where the sea came to, and the boats; at 1100, the year, which walls are left, and where the sea came to; at 2018, which walls are left, the castle's towers, the new houses, and how many graves.
 
+### The Arg of Karim Khan, Shiraz (rank 3051)
+
+* Guesses and notes: at 1767, the rooms, the trees, the picture over the door, and the houses; at 2018, the rooms, the trees, and the picture over the door.
+
+### The Tomb of Ferdowsi, Tous (rank 3052)
+
+* Guesses and notes: at 1934, how high it all is, because people don't agree, the pond, and the trees; at 2018, how high it all is, the pond, and the trees.
+
+### The Mosque of Zuzan (rank 3053)
+
+* Guesses and notes: at 1219, exactly where it is, which way it faces, how high and wide the arches are, the sides, and the houses; at 2018, exactly where it is, how much is left and how high, and the sheep.
+
+### Vank Cathedral, Isfahan (rank 3054)
+
+* Guesses and notes: at 1664, how high it all is, the shape of the bell tower, which is probably younger, the graves, and the houses; at 2018, how high it all is, the shape of the bell tower, the graves, and the museum.
+
+### The Azadi Tower, Tehran (rank 3055)
+
+* Guesses and notes: at 1971, how wide and deep it is at each height, the ribs, the garden's pattern, and the ponds; at 2018, how wide and deep it is at each height, the ribs, the garden's pattern, and the ponds.
+
+### The University of Tehran (rank 3056)
+
+* Guesses and notes: at 1942, which building's where, how high they are, the trees, and the first gate; at 1966, how high the gate is and how it bends, which building's where, and the trees; at 2018, how high the gate is and how it bends, which building's where, and the trees.
+
+### Vali-e Asr Street, Tehran (rank 3057)
+
+* Guesses and notes: at 1930, how far apart the trees are, how high, how wide the road is, and the houses; at 2018, how far apart the trees are, how high, how wide the road is, the buses, and the buildings.
+
+### Laft, Qeshm (rank 3058)
+
+* Guesses and notes: at 1750, the year, where each well and each house is, how high the castle is, and the boats; at 2018, where each well and each house is, how much castle is left, and the boats.
+
+### The Port of Kong (rank 3059)
+
+* Guesses and notes: at 1700, the year, where each house is, the mosque, and how the ships are made; at 2018, where each house is, the mosque, and how the ships are made.
+
+### The Touran Desert (rank 3060)
+
+* Guesses and notes: at 1900, how many animals there are, which is far too many for one place, the shape of the sand, and the hills.
+
+### Chega Sofla (rank 3061)
+
+* Guesses and notes: at 4000 BCE, where each stone stood, the walls, the houses, where the tombs are, and the goats; at 2018, the roof, how many stones you can see, what's been dug, and the fields.
+
+### The Cypress of Abarkuh (rank 3062)
+
+* Guesses and notes: at 1300, the year, how big it was then, the camels, and the houses; at 2018, the shape of it, the fence, the garden, and the houses.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

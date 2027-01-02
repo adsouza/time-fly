@@ -223,6 +223,7 @@ use std::sync::LazyLock;
 /// A gold dome, a blue mosque and a lake that went away: 3015–3026.
 /// Kings in a cliff, a house for Hercules and a mountain made of salt: 3027–3038.
 /// A red snake, a village with streets on its roofs and half a bridge: 3039–3050.
+/// A tree that's four thousand, a tower in slices and three hundred and sixty-six wells: 3051–3062.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

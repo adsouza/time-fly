@@ -31,6 +31,7 @@ mod hattusa;
 mod hejaz;
 mod isfahan;
 mod jordan;
+mod kavir;
 mod levant;
 mod magan;
 mod mesopotamia;
@@ -70,6 +71,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| arabia::build(s, id))
         .or_else(|| gulf::build(s, id))
         .or_else(|| caucasus::build(s, id))
+        .or_else(|| kavir::build(s, id))
         .or_else(|| alborz::build(s, id))
         .or_else(|| zagros::build(s, id))
         .or_else(|| simurgh::build(s, id))

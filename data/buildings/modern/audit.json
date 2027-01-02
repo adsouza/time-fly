@@ -51926,18 +51926,194 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-karim-khan-arg": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6111,
+      "packs": 6,
+      "buildings": 82917,
+      "heights": {
+        "reported": 202,
+        "floors": 823,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 82049,
+        "default": 71,
+        "part_floors": 8,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 238,
+        "conflicts": 90,
+        "fitted": 55,
+        "wings": 286
+      }
+    },
+    "model-ferdowsi-tomb": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6117,
+      "packs": 1,
+      "buildings": 15236,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13405,
+        "default": 1832,
+        "part_height": 50
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-zuzan-mosque": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6118,
+      "packs": 1,
+      "buildings": 3118,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2963,
+        "default": 161
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 8
+      }
+    },
+    "model-azadi-tower": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6119,
+      "packs": 1,
+      "buildings": 6672,
+      "heights": {
+        "reported": 120,
+        "floors": 149,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6477,
+        "default": 0,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 93,
+        "conflicts": 30,
+        "fitted": 23,
+        "wings": 98
+      }
+    },
+    "model-laft": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6120,
+      "packs": 1,
+      "buildings": 2,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kong-port": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6121,
+      "packs": 1,
+      "buildings": 18,
+      "heights": {
+        "reported": 0,
+        "floors": 13,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 28,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 4,
+        "fitted": 4,
+        "wings": 28
+      }
+    },
+    "model-touran": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6122,
+      "packs": 1,
+      "buildings": 384,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 329,
+        "default": 55
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-chega-sofla": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6123,
+      "packs": 1,
+      "buildings": 4,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-abarkuh-cypress": {
+      "overture": "2026-12-16.0",
+      "first_pack": 6124,
+      "packs": 1,
+      "buildings": 63,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 65,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 5
+      }
     }
   },
-  "buildings": 70502563,
-  "records": 71644670,
-  "bytes": 621870426,
+  "buildings": 70610977,
+  "records": 71753481,
+  "bytes": 622804952,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 395828,
-    "conflicts": 137799,
-    "fitted": 104801,
-    "wings": 488180
+    "large": 396181,
+    "conflicts": 137928,
+    "fitted": 104888,
+    "wings": 488608
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",

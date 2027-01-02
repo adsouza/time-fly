@@ -2103,6 +2103,13 @@ Masuleh; Abyaneh; The Borujerdi House, Kashan; The Marble Palace, Ramsar; Taq-e 
 Dokhtar; Kul-e Farah; and Siraf. All twelve are in one module. The models are in
 [`world/alborz/`](../../crates/timefly_landmarks_west_asia/src/world/alborz/mod.rs).
 
+**A tree that's four thousand, a tower in slices and three hundred and sixty-six wells (ranks 3051 to 3062)** is the
+one hundred and forty-fourth group: The Arg of Karim Khan, Shiraz; The Tomb of Ferdowsi, Tous; The Mosque of Zuzan;
+Vank Cathedral, Isfahan; The Azadi Tower, Tehran; The University of Tehran; Vali-e Asr Street, Tehran; Laft, Qeshm;
+The Port of Kong; The Touran Desert; Chega Sofla; and The Cypress of Abarkuh. All twelve are in one module. The models
+are in
+[`world/kavir/`](../../crates/timefly_landmarks_west_asia/src/world/kavir/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

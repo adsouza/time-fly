@@ -283162,6 +283162,771 @@
           ]
         }
       ]
+    },
+    {
+      "id": "karim-khan-arg",
+      "outside_city": true,
+      "rank": 3051,
+      "group": "karim-khan-arg",
+      "name": "The Arg of Karim Khan, Shiraz",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        29.6177,
+        52.5447
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          312,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1767,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "karim-khan-arg",
+            "phase": "built"
+          },
+          "caption": "it's a house on the inside and a castle on the outside. So he could have his slippers on and still be frightening",
+          "top_m": 19.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5270 (Shiraz in Karim Khan's time)",
+            "https://en.wikipedia.org/wiki/Arg_of_Karim_Khan (the years and the towers)",
+            "https://iranicaonline.org/articles/arg-e-karim-khan (how long and wide, the gate on the east, the towers and the prison)",
+            "https://www.lonelyplanet.com/iran/central-iran/shiraz/attractions/arg-e-karim-khan/a/poi-sig/1123901/361016 (the leaning tower)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the rooms, the trees, the picture over the door, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "karim-khan-arg",
+            "phase": "now"
+          },
+          "caption": "it was a prison for a while, and now it's a museum. One of the towers leans a bit. They haven't said anything to it. I left that out as well, to be polite",
+          "top_m": 19.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5270 (Shiraz in Karim Khan's time)",
+            "https://en.wikipedia.org/wiki/Arg_of_Karim_Khan (the years and the towers)",
+            "https://iranicaonline.org/articles/arg-e-karim-khan (how long and wide, the gate on the east, the towers and the prison)",
+            "https://www.lonelyplanet.com/iran/central-iran/shiraz/attractions/arg-e-karim-khan/a/poi-sig/1123901/361016 (the leaning tower)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the rooms, the trees, and the picture over the door"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ferdowsi-tomb",
+      "outside_city": true,
+      "rank": 3052,
+      "group": "ferdowsi-tomb",
+      "name": "The Tomb of Ferdowsi, Tous",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.4862,
+        59.5176
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          262,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ferdowsi-tomb",
+            "phase": "built"
+          },
+          "caption": "he's been dead for nine hundred years and they've just thought of giving him a house. It's very big, so I think they were sorry",
+          "top_m": 26.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5203 (Tous)",
+            "https://en.wikipedia.org/wiki/Tomb_of_Ferdowsi (the year and the posts)",
+            "https://iranicaonline.org/articles/ferdowsi-iii (how wide the room is, and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, because people don't agree, the pond, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ferdowsi-tomb",
+            "phase": "now"
+          },
+          "caption": "everybody in the country knows a bit of his poem. I've heard about a third of it, from school trips",
+          "top_m": 26.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5203 (Tous)",
+            "https://en.wikipedia.org/wiki/Tomb_of_Ferdowsi (the year and the posts)",
+            "https://iranicaonline.org/articles/ferdowsi-iii (how wide the room is, and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the pond, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zuzan-mosque",
+      "outside_city": true,
+      "rank": 3053,
+      "group": "zuzan-mosque",
+      "name": "The Mosque of Zuzan",
+      "category": "Religious buildings",
+      "anchor": [
+        34.35544,
+        59.8769
+      ],
+      "yaw_deg": 330,
+      "footprint": {
+        "rect": [
+          262,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1219,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zuzan-mosque",
+            "phase": "built"
+          },
+          "caption": "it's got an arch at each end, as big as a cliff. If you stand in one and whisper, the other one's too far away. I tried",
+          "top_m": 25.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5208 (the town and the two balconies)",
+            "https://itto.org/iran/attraction/1391-Malek-Zozan-Mosque (the years and what's left)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: exactly where it is, which way it faces, how high and wide the arches are, the sides, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "zuzan-mosque",
+            "phase": "now"
+          },
+          "caption": "there's the two big ends and no middle. They've still got a bit of blue on. Sheep go in, but not to pray, as far as I know",
+          "top_m": 26.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5208 (the town and the two balconies)",
+            "https://itto.org/iran/attraction/1391-Malek-Zozan-Mosque (the years and what's left)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: exactly where it is, how much is left and how high, and the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vank-cathedral",
+      "outside_city": true,
+      "rank": 3054,
+      "group": "vank-cathedral",
+      "name": "Vank Cathedral, Isfahan",
+      "category": "Religious buildings",
+      "anchor": [
+        32.63508,
+        51.65579
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          212,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1664,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vank-cathedral",
+            "phase": "built"
+          },
+          "caption": "it's plain bricks outside and gold inside, like a toffee with the wrapper on backwards",
+          "top_m": 30.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6385 (how big, and the clock tower)",
+            "https://en.wikipedia.org/wiki/Vank_Cathedral (the years, the bell tower and the dome)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the shape of the bell tower, which is probably younger, the graves, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vank-cathedral",
+            "phase": "now"
+          },
+          "caption": "there's a museum in the yard with a hair in, and somebody's written on it. You need a microscope. Or to be a fly",
+          "top_m": 30.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6385 (how big, and the clock tower)",
+            "https://en.wikipedia.org/wiki/Vank_Cathedral (the years, the bell tower and the dome)",
+            "https://isfahaninfo.com/?p=3392 (the hair)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high it all is, the shape of the bell tower, the graves, and the museum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "azadi-tower",
+      "outside_city": true,
+      "rank": 3055,
+      "group": "azadi-tower",
+      "name": "The Azadi Tower, Tehran",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.69944,
+        51.33778
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          402,
+          332
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "azadi-tower",
+            "phase": "built"
+          },
+          "caption": "it's got a different name today, because it's for the king's party. Nobody from the party looked up. It's forty-five metres of up",
+          "top_m": 49.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6548 (the modern buildings)",
+            "https://en.wikipedia.org/wiki/Azadi_Tower (how high, the year, the stone and who drew it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how wide and deep it is at each height, the ribs, the garden's pattern, and the ponds"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "azadi-tower",
+            "phase": "now"
+          },
+          "caption": "they've had a new government and it's got a new name. It's called Freedom. It didn't have to move or anything",
+          "top_m": 49.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6548 (the modern buildings)",
+            "https://en.wikipedia.org/wiki/Azadi_Tower (how high, the year, the stone and who drew it)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how wide and deep it is at each height, the ribs, the garden's pattern, and the ponds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tehran-university",
+      "outside_city": true,
+      "rank": 3056,
+      "group": "tehran-university",
+      "name": "The University of Tehran",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.7017,
+        51.3953
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1942,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tehran-university",
+            "phase": "built"
+          },
+          "caption": "all the buildings are brand new and the trees are only sticks. So nobody knows anything yet, and there's no shade",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6201 (the university)",
+            "https://en.wikipedia.org/wiki/University_of_Tehran (the years and the gate)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which building's where, how high they are, the trees, and the first gate"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tehran-university",
+            "phase": "gate"
+          },
+          "caption": "one of the students has designed a gate. It's so good they've kept it. I hope he passed",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6201 (the university)",
+            "https://en.wikipedia.org/wiki/University_of_Tehran (the years and the gate)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the gate is and how it bends, which building's where, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tehran-university",
+            "phase": "now"
+          },
+          "caption": "the gate's the badge now. So everybody who goes here has got a tiny one",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6201 (the university)",
+            "https://en.wikipedia.org/wiki/University_of_Tehran (the years and the gate)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the gate is and how it bends, which building's where, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "valiasr-street",
+      "outside_city": true,
+      "rank": 3057,
+      "group": "valiasr-street",
+      "name": "Vali-e Asr Street, Tehran",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        35.78,
+        51.4135
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          222,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "valiasr-street",
+            "phase": "built"
+          },
+          "caption": "they've planted a tree every few steps, all the way up, for eleven miles. Somebody had to carry the bucket",
+          "top_m": 35.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6387 (the street)",
+            "https://en.wikipedia.org/wiki/Valiasr_Street (how long, the years, how many trees and the water)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how far apart the trees are, how high, how wide the road is, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "valiasr-street",
+            "phase": "now"
+          },
+          "caption": "the trees meet in the middle, so it's like being in a very long green sock. The water still comes down both sides from the mountain",
+          "top_m": 35.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6387 (the street)",
+            "https://en.wikipedia.org/wiki/Valiasr_Street (how long, the years, how many trees and the water)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how far apart the trees are, how high, how wide the road is, the buses, and the buildings"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laft",
+      "outside_city": true,
+      "rank": 3058,
+      "group": "laft",
+      "name": "Laft, Qeshm",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        26.89378,
+        55.76195
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          382,
+          362
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "laft",
+            "phase": "built"
+          },
+          "caption": "it's got a well for every day of the year. I don't know what happens if somebody has Wednesday's on a Tuesday",
+          "top_m": 22.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6550 (the harbours)",
+            "https://en.wikipedia.org/wiki/Laft (the wells, the castle, the wind towers and the round tanks)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where each well and each house is, how high the castle is, and the boats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "laft",
+            "phase": "now"
+          },
+          "caption": "the castle's fallen down a bit, but the chimneys are all still looking for wind. They've never caught it. They only borrow it",
+          "top_m": 22.5,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6550 (the harbours)",
+            "https://en.wikipedia.org/wiki/Laft (the wells, the castle, the wind towers and the round tanks)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each well and each house is, how much castle is left, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kong-port",
+      "outside_city": true,
+      "rank": 3059,
+      "group": "kong-port",
+      "name": "The Port of Kong",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        26.5919,
+        54.941
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kong-port",
+            "phase": "built"
+          },
+          "caption": "everybody builds ships or sails ships or is waiting for one. And there's nine kinds of chimney for the wind, in case it's fussy",
+          "top_m": 24.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6551 (the wind towers, the houses and the ships)",
+            "https://whc.unesco.org/en/tentativelists/6550 (the harbours)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where each house is, the mosque, and how the ships are made"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kong-port",
+            "phase": "now"
+          },
+          "caption": "there's still somebody making a ship on the beach. It's got an engine in now. It looks a bit embarrassed about it",
+          "top_m": 24.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6551 (the wind towers, the houses and the ships)",
+            "https://whc.unesco.org/en/tentativelists/6550 (the harbours)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house is, the mosque, and how the ships are made"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touran",
+      "outside_city": true,
+      "rank": 3060,
+      "group": "touran",
+      "name": "The Touran Desert",
+      "category": "Natural landmarks",
+      "anchor": [
+        35.523,
+        56.729
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          482,
+          442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "touran",
+            "phase": "now"
+          },
+          "caption": "there's a white bit, and it isn't snow and it isn't a lake. It's what's left when a lake's had enough",
+          "top_m": 43.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5275 (the animals, the sand and the salt)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many animals there are, which is far too many for one place, the shape of the sand, and the hills"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chega-sofla",
+      "outside_city": true,
+      "rank": 3061,
+      "group": "chega-sofla",
+      "name": "Chega Sofla",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        30.324,
+        50.143
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          322,
+          292
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chega-sofla",
+            "phase": "built"
+          },
+          "caption": "they've got a temple, and they stand stones up in it, one for each something. Nobody wrote down what. Nobody could write",
+          "top_m": 17.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6549 (the years, the platform, the tombs and the goats)",
+            "https://archaeology.org/issues/march-april-2025/features/ahead-of-their-time/ (the seventy-three stones)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each stone stood, the walls, the houses, where the tombs are, and the goats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chega-sofla",
+            "phase": "now"
+          },
+          "caption": "it's under a roof now, in the middle of a field. They found seventy-three stones all under the floor. It's like when you lift up the sofa",
+          "top_m": 17.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6549 (the years, the platform, the tombs and the goats)",
+            "https://archaeology.org/issues/march-april-2025/features/ahead-of-their-time/ (the seventy-three stones)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the roof, how many stones you can see, what's been dug, and the fields"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abarkuh-cypress",
+      "outside_city": true,
+      "rank": 3062,
+      "group": "abarkuh-cypress",
+      "name": "The Cypress of Abarkuh",
+      "category": "Natural landmarks",
+      "anchor": [
+        31.12215,
+        53.2796
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abarkuh-cypress",
+            "phase": "old"
+          },
+          "caption": "it's already three thousand years old, and it still looks like it's got somewhere to be",
+          "top_m": 28.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6552 (the trees)",
+            "https://en.wikipedia.org/wiki/Sarv-e_Abarkuh (how high, how fat and how old)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how big it was then, the camels, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "abarkuh-cypress",
+            "phase": "now"
+          },
+          "caption": "it's got a little fence round it, so it can't get out",
+          "top_m": 28.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6552 (the trees)",
+            "https://en.wikipedia.org/wiki/Sarv-e_Abarkuh (how high, how fat and how old)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shape of it, the fence, the garden, and the houses"
+          ]
+        }
+      ]
     }
   ]
 }
