@@ -357,6 +357,16 @@ impl Design {
         self.torso().neck
     }
 
+    /// Its measures for [`crate::motion`].
+    pub fn build(self) -> crate::motion::Build {
+        let torso = self.torso();
+        crate::motion::Build {
+            size: self.size(),
+            shoulders: [-1.0, 1.0].map(|side| torso.shoulder(side)),
+            neck: torso.neck,
+        }
+    }
+
     pub fn shape(self) -> Shape {
         let (size, suit, look) = (self.size(), self.suit(), self.look());
         let skin = look.skin();
