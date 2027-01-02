@@ -30,6 +30,18 @@ pub(super) const BIAS: f64 = -0.5;
 /// reads along it, so the ground stays sharp across it. Less where that takes too many tiles.
 pub(super) const MOST_STRETCH: f64 = 4.0;
 
+/// Base `(bias, stretch)` for ground-tile selection.
+///
+/// WebGL2 trades sharpness for fewer tile bakes and lower VRAM, matching the lowered
+/// `anisotropy_clamp` in `ground_tiles::page_anisotropy` (`2` on mobile, `4` on desktop).
+pub(super) fn base_detail(webgl: bool, mobile: bool) -> (f64, f64) {
+    match (webgl, mobile) {
+        (true, true) => (0.5, 1.0),
+        (true, false) => (0.0, 2.0),
+        (false, _) => (BIAS, MOST_STRETCH),
+    }
+}
+
 /// A square of ground: `OWN` texels a side at `level`, `at` tiles from the root's corner.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 pub(super) struct Tile {
@@ -120,10 +132,16 @@ pub(super) fn sample(tile: Tile, height: &impl Fn(f64, f64) -> f64) -> Vec<Sampl
 /// The first [`Detail::step`] for a camera over whose view the ground passes at `turn` radians a
 /// second (its speed over its height): the eye can't follow what the fast ground gives up, and new
 /// tiles are drawn in time.
-pub(super) fn first_step(turn: f64) -> i32 {
-    let stretch = f64::from(Detail::UNSTRETCHED) * (turn / 0.5).min(1.0);
+pub(super) fn first_step_for(turn: f64, webgl: bool, mobile: bool) -> i32 {
+    let (_, base_stretch) = base_detail(webgl, mobile);
+    let stretch = f64::from(Detail::unstretched(base_stretch)) * (turn / 0.5).min(1.0);
     let bias = 2.0 * turn.max(1.0).log2();
     ((stretch + bias).round() as i32).min(Detail::LAST)
+}
+
+#[cfg(test)]
+pub(super) fn first_step(turn: f64) -> i32 {
+    first_step_for(turn, false, false)
 }
 
 /// How a camera sees a tile.
@@ -218,6 +236,7 @@ pub(super) struct Wanted {
 }
 
 impl Wanted {
+    #[cfg(test)]
     pub fn detail(&self) -> Detail {
         Detail::step(self.step)
     }
@@ -233,34 +252,46 @@ pub(super) struct Detail {
 }
 
 impl Detail {
-    /// The first [`Detail::step`] without a stretch.
-    const UNSTRETCHED: i32 = 8;
-    /// The last: a bias of 6.
+    /// The last: a bias of 6 or higher.
     const LAST: i32 = 34;
 
-    /// Each takes fewer tiles than the one before: first the stretch gives way, from
-    /// [`MOST_STRETCH`] to 1, and then the texels' size, from [`BIAS`].
-    fn step(i: i32) -> Detail {
+    /// Quarter-steps required to relax `base_stretch` down to `1.0`.
+    fn unstretched(base_stretch: f64) -> i32 {
+        (base_stretch.max(1.0).log2() * 4.0).round() as i32
+    }
+
+    /// Each takes fewer tiles than the one before: first the stretch gives way, from the
+    /// platform's base stretch to 1, and then the texels' size, from its base bias.
+    pub(super) fn step_for(i: i32, webgl: bool, mobile: bool) -> Detail {
+        let (base_bias, base_stretch) = base_detail(webgl, mobile);
+        let unstretched = Self::unstretched(base_stretch);
         let quarter = |i: i32| f64::from(i) / 4.0;
         Detail {
-            bias: BIAS + quarter((i - Detail::UNSTRETCHED).max(0)),
-            stretch: MOST_STRETCH * (-quarter(i.min(Detail::UNSTRETCHED))).exp2(),
+            bias: base_bias + quarter((i - unstretched).max(0)),
+            stretch: (base_stretch * (-quarter(i.min(unstretched))).exp2()).max(1.0),
         }
+    }
+
+    #[cfg(test)]
+    fn step(i: i32) -> Detail {
+        Detail::step_for(i, false, false)
     }
 }
 
 /// The tiles wanted for `eye` at the finest [`Detail`] that takes no more than `most`. `last` is the
 /// step of the frame before, which is seldom far off; `samples` gives a tile's places ([`sample`]).
-pub(super) fn select(
+pub(super) fn select_for(
     eye: &Eye,
     most: usize,
     last: i32,
+    webgl: bool,
+    mobile: bool,
     samples: &mut impl FnMut(Tile) -> Arc<Vec<Sample>>,
 ) -> Wanted {
     // The steps look at the same tiles.
     let mut looks = HashMap::new();
     let mut at = |step| {
-        select_at(step, most, eye.finest, &mut |tile| {
+        select_at(step, most, eye.finest, webgl, mobile, &mut |tile| {
             *looks
                 .entry(tile)
                 .or_insert_with(|| look(eye, tile, &samples(tile)))
@@ -283,14 +314,26 @@ pub(super) fn select(
     wanted
 }
 
-/// [`select`] at one step; `None` where that takes over `most` tiles and there is a next one.
+#[cfg(test)]
+pub(super) fn select(
+    eye: &Eye,
+    most: usize,
+    last: i32,
+    samples: &mut impl FnMut(Tile) -> Arc<Vec<Sample>>,
+) -> Wanted {
+    select_for(eye, most, last, false, false, samples)
+}
+
+/// [`select_for`] at one step; `None` where that takes over `most` tiles and there is a next one.
 fn select_at(
     step: i32,
     most: usize,
     finest: i32,
+    webgl: bool,
+    mobile: bool,
     look: &mut impl FnMut(Tile) -> Option<Look>,
 ) -> Option<Wanted> {
-    let detail = Detail::step(step);
+    let detail = Detail::step_for(step, webgl, mobile);
     let (mut tiles, mut unseen) = (Vec::new(), Vec::new());
     let mut level = roots();
     while !level.is_empty() && tiles.len() + unseen.len() <= most {
@@ -455,9 +498,35 @@ pub(super) mod tests {
         let detail = wanted.detail();
         assert!(detail.bias > BIAS && detail.stretch == 1.0, "{detail:?}");
         // The finest that fits: the step before takes too many.
-        let finer = select_at(wanted.step - 1, 64, FINEST, &mut |t| {
+        let finer = select_at(wanted.step - 1, 64, FINEST, false, false, &mut |t| {
             look(&eye, t, &sample(t, &|_, _| 0.0))
         });
         assert_eq!(finer, None);
+    }
+
+    #[test]
+    fn webgl_uses_looser_bias_and_stretch() {
+        assert_eq!(base_detail(false, false), (BIAS, MOST_STRETCH));
+        assert_eq!(base_detail(false, true), (BIAS, MOST_STRETCH));
+        assert_eq!(base_detail(true, false), (0.0, 2.0));
+        assert_eq!(base_detail(true, true), (0.5, 1.0));
+
+        let mobile_0 = Detail::step_for(0, true, true);
+        let mobile_1 = Detail::step_for(1, true, true);
+        assert_eq!((mobile_0.bias, mobile_0.stretch), (0.5, 1.0));
+        assert_eq!((mobile_1.bias, mobile_1.stretch), (0.75, 1.0));
+
+        let desktop_4 = Detail::step_for(4, true, false);
+        assert_eq!((desktop_4.bias, desktop_4.stretch), (0.0, 1.0));
+        assert_eq!(first_step_for(0.5, true, true), 0);
+        assert_eq!(first_step_for(0.5, true, false), 4);
+
+        let eye = eye(400.0, 20.0);
+        let mut flat = |t| Arc::new(sample(t, &|_, _| 0.0));
+        let native = select_for(&eye, 512, 0, false, false, &mut flat);
+        let webgl_desktop = select_for(&eye, 512, 0, true, false, &mut flat);
+        let webgl_mobile = select_for(&eye, 512, 0, true, true, &mut flat);
+        assert!(webgl_desktop.tiles.len() < native.tiles.len());
+        assert!(webgl_mobile.tiles.len() < webgl_desktop.tiles.len());
     }
 }

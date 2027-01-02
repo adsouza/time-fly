@@ -499,19 +499,13 @@ fn plan_tile_jobs(
     let heights = tiles.paint.inner_height.id();
     let shown = painted.is(heights);
     let [pixel, height] = tiles.lens;
-    let Detail { bias, stretch } = tiles.wanted.detail();
+    let webgl = cfg!(all(feature = "webgl", target_arch = "wasm32"));
+    let Detail { bias, stretch } = Detail::step_for(tiles.wanted.step, webgl, tiles.mobile);
     let reach = height * stretch;
     let mut jobs = tiles.pages.plan(
         &tiles.wanted,
         &tiles.creeping,
-        tile_pace(
-            height,
-            reach,
-            tiles.flies,
-            shown,
-            cfg!(all(feature = "webgl", target_arch = "wasm32")),
-            tiles.mobile,
-        ),
+        tile_pace(height, reach, tiles.flies, shown, webgl, tiles.mobile),
     );
     // Group jobs by array layer so `draw` issues one 3-MRT render pass per layer.
     let per_layer = PAGES_A_SIDE.pow(2);
@@ -538,12 +532,8 @@ fn plan_tile_jobs(
         frame_word,
         0,
     ];
-    let lens = [
-        super::select::BIAS as f32,
-        pixel as f32,
-        height as f32,
-        reach as f32,
-    ];
+    let (base_bias, _) = super::select::base_detail(webgl, tiles.mobile);
+    let lens = [base_bias as f32, pixel as f32, height as f32, reach as f32];
     (jobs, header, lens)
 }
 

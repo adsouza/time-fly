@@ -10,8 +10,10 @@ use timefly_core::deep_time::{StopCatalog, YearsBp};
 use timefly_flow::navigate::NavPhase;
 
 use super::{Effects, synth, synth::Gesture};
+use crate::application::view::GlobeRenderStatus;
 use crate::navigation::NavPhaseChanged;
 use crate::session::snapshot::LastShot;
+use crate::terrain::ground_tiles::GroundWarmUp;
 use crate::time::{TimeChangeCause, TimeChanged};
 
 /// The gestures' sounds, made once at startup.
@@ -51,14 +53,36 @@ pub(super) fn play<C: Resource>(channel: &AudioChannel<C>, bank: &GestureBank, g
     }
 }
 
-/// The launch's gust and dragonfly, once. On the web the browser holds the audio until the
-/// first click or key press, so that is when it is heard.
+/// Consecutive frames the globe must stay interactive without [`GroundWarmUp`] before playing the
+/// opening sound, covering the frame where `Interactive` flips on before `GroundWarmUp` is flushed.
+const LAUNCH_SETTLE_FRAMES: u32 = 2;
+
+/// Whether the globe is ready for [`Gesture::Launch`]: interactive and not held by
+/// [`GroundWarmUp`].
+pub fn launch_ready(globe: Option<&GlobeRenderStatus>, ground: Option<&GroundWarmUp>) -> bool {
+    globe.is_some_and(|status| matches!(*status, GlobeRenderStatus::Interactive { .. }))
+        && ground.is_none()
+}
+
+/// The launch's gust and dragonfly, once the globe is ready to use. On the web the browser holds
+/// the audio until the first click or key press, so that is when it is heard.
 pub(super) fn launch(
     bank: Option<Res<GestureBank>>,
+    globe: Option<Res<GlobeRenderStatus>>,
+    ground: Option<Res<GroundWarmUp>>,
     effects: Res<AudioChannel<Effects>>,
+    mut settle: Local<u32>,
     mut done: Local<bool>,
 ) {
     if *done {
+        return;
+    }
+    if !launch_ready(globe.as_deref(), ground.as_deref()) {
+        *settle = 0;
+        return;
+    }
+    *settle += 1;
+    if *settle < LAUNCH_SETTLE_FRAMES {
         return;
     }
     if let Some(bank) = bank {
@@ -222,5 +246,16 @@ mod tests {
             .min_by(|a, b| level_db(*a).total_cmp(&level_db(*b)));
         assert_eq!(loudest, Some(Gesture::Launch));
         assert_eq!(quietest, Some(Gesture::Stroke));
+    }
+
+    #[test]
+    fn the_launch_sound_waits_for_an_interactive_globe_without_ground_warmup() {
+        let ready = GlobeRenderStatus::Interactive { first_frame: 1 };
+        let ground = GroundWarmUp::new(crate::terrain::material::default_ground_paint());
+        assert!(!launch_ready(None, None));
+        assert!(!launch_ready(Some(&GlobeRenderStatus::LoadingData), None));
+        assert!(!launch_ready(Some(&GlobeRenderStatus::PreparingGpu), None));
+        assert!(!launch_ready(Some(&ready), Some(&ground)));
+        assert!(launch_ready(Some(&ready), None));
     }
 }

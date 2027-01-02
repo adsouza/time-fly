@@ -49,9 +49,16 @@ const ORIG_OPEN: Opening = [Z_MAIN - HALF_W, Z_MAIN + HALF_W, Y_ORIG, Y_ORIG + P
 /// Al-Ma'mun's forced tunnel north-face opening (`[z0, z1, y0, y1]`).
 const MAMUN_OPEN: Opening = [-HALF_W, HALF_W, Y_JUNC, Y_JUNC + PASS_H];
 
+#[path = "giza_bonus.rs"]
+mod bonus;
+#[path = "giza_details.rs"]
+mod details;
+
 // Interior palette (`Finish::Matte`).
 const LIMESTONE: [u8; 3] = [196, 178, 144];
+const LIMESTONE_ALT: [u8; 3] = [188, 170, 136];
 const LIMESTONE_WALL: [u8; 3] = [184, 165, 132];
+const LIMESTONE_WALL_ALT: [u8; 3] = [174, 155, 122];
 const LIMESTONE_FLOOR: [u8; 3] = [156, 138, 108];
 const LIMESTONE_ROOF: [u8; 3] = [168, 150, 118];
 const MAMUN_STONE: [u8; 3] = [142, 126, 100];
@@ -61,10 +68,13 @@ const BEDROCK_ROOF: [u8; 3] = [104, 96, 82];
 const BEDROCK_FLOOR: [u8; 3] = [96, 88, 76];
 const PIT_DARK: [u8; 3] = [58, 52, 46];
 const GRANITE: [u8; 3] = [138, 86, 74];
+const GRANITE_ALT: [u8; 3] = [126, 77, 66];
+const GRANITE_LIGHT: [u8; 3] = [150, 96, 82];
 const GRANITE_DARK: [u8; 3] = [108, 66, 58];
 const GRANITE_FLOOR: [u8; 3] = [118, 74, 64];
 const SHAFT_DARK: [u8; 3] = [28, 22, 18];
 const WOOD: [u8; 3] = [128, 88, 52];
+const BRONZE: [u8; 3] = [132, 98, 56];
 const GOLD: [u8; 3] = [212, 172, 72];
 const ALABASTER: [u8; 3] = [228, 218, 194];
 const CASING_DOOR: [u8; 3] = [208, 194, 164];
@@ -114,6 +124,8 @@ fn has_mamun(interior: KhufuInterior) -> bool {
 struct KhufuHalls {
     orig_vestibule: Hall,
     orig_porch: Hall,
+    nfc_hatch: Hall,
+    nfc_chamber: Hall,
     desc_upper: Hall,
     junction: Hall,
     mamun_ns: Hall,
@@ -136,12 +148,20 @@ struct KhufuHalls {
     queen_passage: Hall,
     queen_step: Hall,
     queen_chamber: Hall,
+    queen_breach: Hall,
     grand_gallery: Hall,
     gg_top: Hall,
     ante_entry: Hall,
     antechamber: Hall,
     king_entry: Hall,
     kings_chamber: Hall,
+    davison_tunnel: Hall,
+    davison_chamber: Hall,
+    wellington_chamber: Hall,
+    nelson_chamber: Hall,
+    arbuthnot_chamber: Hall,
+    campbell_chamber: Hall,
+    vyse_shaft: Hall,
 }
 
 fn paint_tri(wall: [u8; 3], roof: [u8; 3], floor: [u8; 3], out: Vec3) -> [u8; 3] {
@@ -152,6 +172,23 @@ fn paint_tri(wall: [u8; 3], roof: [u8; 3], floor: [u8; 3], out: Vec3) -> [u8; 3]
     } else {
         wall
     }
+}
+
+fn paint_coursed(
+    at: Vec3,
+    out: Vec3,
+    courses: &[f32],
+    wall_a: [u8; 3],
+    wall_b: [u8; 3],
+    roof: [u8; 3],
+    floor: [u8; 3],
+) -> [u8; 3] {
+    let wall = if out.y.abs() < 0.5 && courses.iter().filter(|&&c| at.y > c).count() % 2 == 1 {
+        wall_b
+    } else {
+        wall_a
+    };
+    paint_tri(wall, roof, floor, out)
 }
 
 fn paint_well(at: Vec3, out: Vec3) -> [u8; 3] {
@@ -170,11 +207,70 @@ fn paint_sub(at: Vec3, out: Vec3) -> [u8; 3] {
     }
 }
 
-fn paint_royal(at: Vec3, out: Vec3) -> [u8; 3] {
-    if at.x < -6.55 {
-        paint_tri(GRANITE, GRANITE_DARK, GRANITE_FLOOR, out)
+const QUEEN_COURSES: &[f32] = &[21.6, 22.5, 23.4, 24.3, 25.2];
+const TOP_COURSES: &[f32] = &[44.17, 45.34, 46.50, 47.67];
+const LANDING_COURSES: &[f32] = &[22.4, 23.6, 25.2, 26.8, 28.4, 30.0, 31.4];
+const JUNCTION_COURSES: &[f32] = &[4.8, 6.0, 7.25, 8.5];
+
+fn paint_queen(at: Vec3, out: Vec3) -> [u8; 3] {
+    if at.z > 9.25 {
+        paint_tri(MAMUN_STONE, MAMUN_STONE, MAMUN_FLOOR, out)
     } else {
-        paint_tri(LIMESTONE_WALL, LIMESTONE_ROOF, LIMESTONE_FLOOR, out)
+        paint_coursed(
+            at,
+            out,
+            QUEEN_COURSES,
+            LIMESTONE,
+            LIMESTONE_ALT,
+            LIMESTONE_ROOF,
+            LIMESTONE_FLOOR,
+        )
+    }
+}
+
+fn paint_royal(at: Vec3, out: Vec3) -> [u8; 3] {
+    if at.y > 63.3 {
+        return paint_coursed(
+            at,
+            out,
+            &[64.4, 65.2],
+            LIMESTONE,
+            LIMESTONE_ALT,
+            LIMESTONE_ROOF,
+            GRANITE_FLOOR,
+        );
+    }
+    if at.y > 49.5 {
+        return paint_coursed(
+            at,
+            out,
+            &[51.0, 54.4, 57.8, 61.2],
+            LIMESTONE_WALL,
+            MAMUN_STONE,
+            GRANITE_DARK,
+            GRANITE_FLOOR,
+        );
+    }
+    if at.x < -6.55 {
+        paint_coursed(
+            at,
+            out,
+            TOP_COURSES,
+            GRANITE,
+            GRANITE_ALT,
+            GRANITE_DARK,
+            GRANITE_FLOOR,
+        )
+    } else {
+        paint_coursed(
+            at,
+            out,
+            TOP_COURSES,
+            LIMESTONE_WALL,
+            LIMESTONE_WALL_ALT,
+            LIMESTONE_ROOF,
+            LIMESTONE_FLOOR,
+        )
     }
 }
 
@@ -192,6 +288,8 @@ fn build_halls(x_orig_door: f32, x_mamun_door: f32) -> KhufuHalls {
             Y_ORIG,
             PASS_H,
         ),
+        nfc_hatch: Hall::level([92.1, 93.9], [6.4, 8.2], 19.2, 1.8),
+        nfc_chamber: Hall::level([85.5, 94.0], [6.2, 8.4], 20.6, 1.8),
         // Descending going south (-x): higher at north (hi.x), lower at south (lo.x) -> negative fall.
         desc_upper: Hall {
             fall: -SLOPE,
@@ -290,6 +388,7 @@ fn build_halls(x_orig_door: f32, x_mamun_door: f32) -> KhufuHalls {
             2.8,
         ),
         queen_chamber: Hall::level([-2.6, 2.6], [2.5, 8.3], Y_QUEEN_FLOOR, 6.05),
+        queen_breach: Hall::level([-0.75, 0.75], [8.0, 14.5], Y_QUEEN_FLOOR, 2.0),
         grand_gallery: Hall {
             fall: SLOPE,
             ..Hall::level([-2.2, 36.4], [6.1, 8.5], Y_KING + 0.1, 8.25)
@@ -309,10 +408,18 @@ fn build_halls(x_orig_door: f32, x_mamun_door: f32) -> KhufuHalls {
             PASS_H,
         ),
         kings_chamber: Hall::level([-17.73, -12.5], [-2.17, 8.3], Y_KING, 5.84),
+        davison_tunnel: Hall::level([-12.6, -4.2], [6.3, 8.3], 49.9, 1.7),
+        davison_chamber: Hall::level([-17.73, -12.5], [-2.17, 8.3], 49.9, 2.2),
+        wellington_chamber: Hall::level([-17.73, -12.5], [-2.17, 8.3], 53.3, 2.2),
+        nelson_chamber: Hall::level([-17.73, -12.5], [-2.17, 8.3], 56.7, 2.2),
+        arbuthnot_chamber: Hall::level([-17.73, -12.5], [-2.17, 8.3], 60.1, 2.2),
+        campbell_chamber: Hall::level([-17.73, -12.5], [-2.17, 8.3], 63.5, 2.0),
+        vyse_shaft: Hall::level([-14.3, -12.5], [6.3, 8.3], 49.9, 15.4),
     }
 }
 
-fn build_colliders(m: &mut Model, h: &KhufuHalls, mamun: bool) {
+fn build_colliders(m: &mut Model, h: &KhufuHalls, interior: KhufuInterior) {
+    let mamun = has_mamun(interior);
     let mut halls = vec![
         h.orig_vestibule,
         h.desc_upper,
@@ -344,6 +451,20 @@ fn build_colliders(m: &mut Model, h: &KhufuHalls, mamun: bool) {
     if mamun {
         halls.push(h.mamun_ns);
         halls.push(h.mamun_ew);
+        halls.push(h.queen_breach);
+    }
+    if interior == KhufuInterior::Modern {
+        halls.extend([
+            h.nfc_hatch,
+            h.nfc_chamber,
+            h.davison_tunnel,
+            h.davison_chamber,
+            h.wellington_chamber,
+            h.nelson_chamber,
+            h.arbuthnot_chamber,
+            h.campbell_chamber,
+            h.vyse_shaft,
+        ]);
     }
     let mine = Mine {
         halls,
@@ -378,7 +499,7 @@ fn build_colliders(m: &mut Model, h: &KhufuHalls, mamun: bool) {
     m.rooms.extend(col_model.rooms);
 }
 
-fn build_lower_visuals(m: &mut Model) {
+fn build_lower_visuals(m: &mut Model, interior: KhufuInterior) {
     // Lower descending passage, upper leg (x: 39.5..68.0, floor: -10.65..3.60, crosses y = 0.3).
     sloped_passage(
         m,
@@ -406,6 +527,7 @@ fn build_lower_visuals(m: &mut Model) {
                 Vec3::new(39.0, Y_WELL_BOT + PASS_H, 6.4),
             ],
         ],
+        &[],
         &|_, out| paint_tri(BEDROCK_WALL, BEDROCK_ROOF, BEDROCK_FLOOR, out),
     );
 
@@ -432,8 +554,10 @@ fn build_lower_visuals(m: &mut Model) {
                 Vec3::new(39.0, Y_QUEEN + PASS_H, 5.2),
             ],
         ],
+        &[],
         &paint_well,
     );
+    details::grotto_and_well_details(m, interior);
 
     // Lower descending passage, bedrock leg (x: 7.0..36.5, floor: -25.4..-10.65).
     sloped_passage(
@@ -474,9 +598,10 @@ fn build_lower_visuals(m: &mut Model) {
                 Vec3::new(-4.0, Y_SUB_FLOOR + 2.2, 5.0),
             ],
         ],
+        &[],
         &paint_sub,
     );
-    subterranean_details(m);
+    details::subterranean_details(m);
 }
 
 fn build_upper_visuals(
@@ -486,21 +611,31 @@ fn build_upper_visuals(
     x_mamun_door: f32,
 ) {
     let mamun = has_mamun(interior);
-    // Original vestibule (exact boundaries at x = 92.0 and x = x_orig_door + 0.2).
+    // Original vestibule (exact boundaries at x = 92.0, x = x_orig_door + 0.2, and y = 20.0 in Modern).
+    let mut orig_rooms = vec![[
+        Vec3::new(92.0, Y_ORIG, Z_MAIN - HALF_W),
+        Vec3::new(x_orig_door + 0.2, Y_ORIG + PASS_H, Z_MAIN + HALF_W),
+    ]];
+    let orig_hi_y = if interior == KhufuInterior::Modern {
+        orig_rooms.push([
+            Vec3::new(92.1, Y_ORIG + PASS_H - 0.1, 6.4),
+            Vec3::new(93.9, 20.0, 8.2),
+        ]);
+        20.0
+    } else {
+        Y_ORIG + PASS_H + 0.5
+    };
     carve_visual(
         m,
         Vec3::new(92.0, Y_ORIG - 0.5, Z_MAIN - HALF_W - 0.5),
-        Vec3::new(
-            x_orig_door + 0.2,
-            Y_ORIG + PASS_H + 0.5,
-            Z_MAIN + HALF_W + 0.5,
-        ),
-        &[[
-            Vec3::new(92.0, Y_ORIG, Z_MAIN - HALF_W),
-            Vec3::new(x_orig_door + 0.2, Y_ORIG + PASS_H, Z_MAIN + HALF_W),
-        ]],
+        Vec3::new(x_orig_door + 0.2, orig_hi_y, Z_MAIN + HALF_W + 0.5),
+        &orig_rooms,
+        &[],
         &|_, out| paint_tri(LIMESTONE_WALL, LIMESTONE_ROOF, LIMESTONE_FLOOR, out),
     );
+    if interior == KhufuInterior::Modern {
+        bonus::north_face_corridor_visual(m);
+    }
 
     // Junction room (exact boundaries at x = 68.0 and x = 72.5; optional south-west stub to z = 5.5).
     let mut junc_rooms = vec![[
@@ -518,7 +653,18 @@ fn build_upper_visuals(
         Vec3::new(68.0, Y_JUNC_LOW - 0.5, 5.5),
         Vec3::new(72.5, Y_JUNC + 2.6 + 0.5, 9.1),
         &junc_rooms,
-        &|_, out| paint_tri(LIMESTONE_WALL, LIMESTONE_ROOF, LIMESTONE_FLOOR, out),
+        JUNCTION_COURSES,
+        &|at, out| {
+            paint_coursed(
+                at,
+                out,
+                JUNCTION_COURSES,
+                LIMESTONE_WALL,
+                LIMESTONE_WALL_ALT,
+                LIMESTONE_ROOF,
+                LIMESTONE_FLOOR,
+            )
+        },
     );
     // Frame the passage openings on junction's +x (desc_upper) and -x (desc_mid + ascending) walls.
     wall_with_hole(
@@ -561,6 +707,7 @@ fn build_upper_visuals(
                     Vec3::new(71.2, Y_JUNC + PASS_H, 5.5),
                 ],
             ],
+            &[],
             &|_, out| {
                 if out.y > 0.5 {
                     MAMUN_FLOOR
@@ -607,7 +754,18 @@ fn build_upper_visuals(
                 Vec3::new(39.0, Y_QUEEN + PASS_H, 6.0),
             ],
         ],
-        &|_, out| paint_tri(LIMESTONE, LIMESTONE_ROOF, LIMESTONE_FLOOR, out),
+        LANDING_COURSES,
+        &|at, out| {
+            paint_coursed(
+                at,
+                out,
+                LANDING_COURSES,
+                LIMESTONE,
+                LIMESTONE_ALT,
+                LIMESTONE_ROOF,
+                LIMESTONE_FLOOR,
+            )
+        },
     );
     // Landing +x wall framing ascending passage (z: 6.3..8.3, y: 21.25..24.15).
     wall_with_hole(
@@ -637,7 +795,7 @@ fn build_upper_visuals(
     );
 
     // Horizontal Passage + step down + Queen's Chamber (exact boundary at x = 36.0).
-    let queen_rooms = [
+    let mut queen_rooms = vec![
         [
             Vec3::new(5.0, Y_QUEEN, Z_MAIN - HALF_W),
             Vec3::new(36.0, Y_QUEEN + 2.3, Z_MAIN + HALF_W),
@@ -655,21 +813,35 @@ fn build_upper_visuals(
             Vec3::new(0.8, 25.4, 9.2),
         ],
     ];
+    let queen_hi_z = if mamun {
+        queen_rooms.push([
+            Vec3::new(-0.75, Y_QUEEN_FLOOR, 9.1),
+            Vec3::new(0.75, Y_QUEEN_FLOOR + 2.0, 14.5),
+        ]);
+        15.1
+    } else {
+        9.7
+    };
     carve_visual(
         m,
         Vec3::new(-3.2, Y_QUEEN_FLOOR - 0.5, 1.9),
-        Vec3::new(36.0, 27.5, 9.7),
+        Vec3::new(36.0, 27.5, queen_hi_z),
         &queen_rooms,
-        &|_, out| paint_tri(LIMESTONE, LIMESTONE_ROOF, LIMESTONE_FLOOR, out),
+        QUEEN_COURSES,
+        &paint_queen,
     );
     // Queen's Chamber gabled ceiling above y = 25.4 (ridge at x = 0, y = 26.95).
     queen_gable_and_niche(m, interior);
+    if mamun {
+        details::queen_breach_details(m);
+    }
 
     // Grand Gallery (x: -2.0..36.0, floor: 43.0..24.0, drawn height 8.6 m).
     grand_gallery_visual(m, interior);
 
-    // Upper royal suite: Great Step landing (exact boundary at x = -2.0), Antechamber, King's Chamber.
-    let top_rooms = [
+    // Upper royal suite: Great Step landing (exact boundary at x = -2.0), Antechamber, King's
+    // Chamber, plus the five Relieving Chambers above it in Modern.
+    let mut top_rooms = vec![
         [Vec3::new(-4.4, Y_KING, 6.1), Vec3::new(-2.0, 51.6, 8.5)],
         [
             Vec3::new(-6.6, Y_KING, Z_MAIN - HALF_W),
@@ -688,17 +860,45 @@ fn build_upper_visuals(
             Vec3::new(-12.5, 48.84, 8.3),
         ],
     ];
+    let (top_hi_y, top_courses): (f32, &[f32]) = if interior == KhufuInterior::Modern {
+        top_rooms.extend([
+            [Vec3::new(-12.6, 49.9, 6.3), Vec3::new(-4.3, 51.6, 8.3)],
+            [Vec3::new(-17.73, 49.9, -2.17), Vec3::new(-12.5, 52.1, 8.3)],
+            [Vec3::new(-17.73, 53.3, -2.17), Vec3::new(-12.5, 55.5, 8.3)],
+            [Vec3::new(-17.73, 56.7, -2.17), Vec3::new(-12.5, 58.9, 8.3)],
+            [Vec3::new(-17.73, 60.1, -2.17), Vec3::new(-12.5, 62.3, 8.3)],
+            [Vec3::new(-17.73, 63.5, -2.17), Vec3::new(-12.5, 67.6, 8.3)],
+            [Vec3::new(-14.3, 49.9, 6.3), Vec3::new(-12.5, 65.2, 8.3)],
+        ]);
+        (
+            68.2,
+            &[
+                44.17, 45.34, 46.50, 47.67, 51.0, 54.4, 57.8, 61.2, 64.4, 65.2,
+            ],
+        )
+    } else {
+        (52.1, TOP_COURSES)
+    };
     carve_visual(
         m,
         Vec3::new(-18.3, Y_KING - 0.5, -2.8),
-        Vec3::new(-2.0, 52.1, 9.1),
+        Vec3::new(-2.0, top_hi_y, 9.1),
         &top_rooms,
+        top_courses,
         &paint_royal,
     );
-    antechamber_details(m);
-    kings_chamber_details(m, interior);
+    details::antechamber_details(m, interior);
+    details::kings_chamber_details(m, interior);
+    if interior == KhufuInterior::Modern {
+        bonus::relieving_details(m);
+    }
     if mamun {
         plugging_blocks(m);
+    }
+    if interior == KhufuInterior::Forced {
+        details::mamun_rubble(m);
+    } else if interior == KhufuInterior::Modern {
+        details::modern_walkways(m, x_mamun_door);
     }
 }
 
@@ -719,7 +919,7 @@ pub(crate) fn build(
     let mamun = has_mamun(interior);
     let halls = build_halls(x_orig_door, x_mamun_door);
 
-    // 1. Exterior sunlit portal surrounds, gable chevrons, collar colliders, and doors.
+    // 1. Exterior sunlit portal surrounds, era framing, collar colliders, and doors.
     let orig_door = Door {
         at: Vec2::new(x_orig_door, Z_MAIN),
         inward: Vec2::NEG_X,
@@ -733,6 +933,7 @@ pub(crate) fn build(
     };
     portal_surround(
         m,
+        interior,
         ext_finish,
         ext_colour,
         ORIG_OPEN,
@@ -753,6 +954,7 @@ pub(crate) fn build(
         };
         portal_surround(
             m,
+            interior,
             ext_finish,
             ext_colour,
             MAMUN_OPEN,
@@ -765,12 +967,12 @@ pub(crate) fn build(
     }
 
     // 2. Collision hulls & rooms via `Mine::collide`.
-    build_colliders(m, &halls, mamun);
+    build_colliders(m, &halls, interior);
 
     // 3. Watertight interior visual geometry (`Finish::Matte`).
     m.set_finish(Finish::Matte);
     build_upper_visuals(m, interior, x_orig_door, x_mamun_door);
-    build_lower_visuals(m);
+    build_lower_visuals(m, interior);
 
     // 4. Dusk, tomb flag, and room-scoped lamps.
     let (mouth_x, mouth_y, mouth_z, fade_m) = if mamun {
@@ -831,16 +1033,18 @@ impl ToRoom for Hall {
     }
 }
 
-/// Draws a sunlit exterior portal surround, jamb/lintel/sill collar colliders, and optionally the
-/// double chevron limestone gable of the Original Entrance.
+/// Draws a sunlit exterior portal surround, era-specific framing, and jamb/lintel/sill collar
+/// colliders.
+#[allow(clippy::too_many_arguments)]
 fn portal_surround(
     m: &mut Model,
+    interior: KhufuInterior,
     ext_finish: Finish,
     colour: [u8; 3],
     open: Opening,
     x_door: f32,
     face_at: &impl Fn(f32) -> f32,
-    chevron: bool,
+    orig: bool,
 ) {
     let [z0, z1, y0, y1] = open;
     let x_out_lo = face_at(y0) + 0.15;
@@ -881,71 +1085,8 @@ fn portal_surround(
             out,
         );
     }
-    // Outer stone framing cheeks.
-    for z_range in [[z0 - 0.7, z0], [z1, z1 + 0.7]] {
-        block(
-            b,
-            Vec3::new(x_door - 0.3, y0 - 0.5, z_range[0]),
-            Vec3::new(x_out_hi, y1 + 0.9, z_range[1]),
-        );
-    }
-    block(
-        b,
-        Vec3::new(x_door - 0.3, y1, z0 - 0.7),
-        Vec3::new(x_out_hi, y1 + 0.9, z1 + 0.7),
-    );
-    block(
-        b,
-        Vec3::new(x_door - 0.3, y0 - 0.5, z0 - 0.7),
-        Vec3::new(x_out_lo, y0, z1 + 0.7),
-    );
 
-    if chevron {
-        // Double chevron gable slabs leaning over the Original Entrance.
-        let z_mid = 0.5 * (z0 + z1);
-        for side in [-1.0_f32, 1.0] {
-            for layer in [0.0_f32, 1.1] {
-                let y_eave = y1 + 0.7 + layer;
-                let y_peak = y1 + 3.4 + layer;
-                let z_out = z_mid + side * 2.8;
-                let x_in = x_door - 0.4;
-                let x_front_eave = face_at(y_eave) + 0.35;
-                let x_front_peak = face_at(y_peak) + 0.35;
-                let b = m.part(if layer == 0.0 {
-                    colour
-                } else {
-                    [204, 186, 152]
-                });
-                let q = [
-                    Vec3::new(x_in, y_eave, z_out),
-                    Vec3::new(x_front_eave, y_eave, z_out),
-                    Vec3::new(x_front_peak, y_peak, z_mid),
-                    Vec3::new(x_in, y_peak, z_mid),
-                ];
-                face(b, &q, Vec3::new(0.0, 1.0, side));
-                face(
-                    b,
-                    &[
-                        Vec3::new(x_front_eave, y_eave, z_out),
-                        Vec3::new(x_front_peak, y_peak, z_mid),
-                        Vec3::new(x_front_peak, y_peak + 0.95, z_mid),
-                        Vec3::new(x_front_eave, y_eave + 0.95, z_out),
-                    ],
-                    Vec3::X,
-                );
-                face(
-                    b,
-                    &[
-                        Vec3::new(x_in, y_eave + 0.95, z_out),
-                        Vec3::new(x_front_eave, y_eave + 0.95, z_out),
-                        Vec3::new(x_front_peak, y_peak + 0.95, z_mid),
-                        Vec3::new(x_in, y_peak + 0.95, z_mid),
-                    ],
-                    Vec3::new(0.0, 1.0, side),
-                );
-            }
-        }
-    }
+    details::portal_era_framing(m, interior, orig, colour, open, x_door, face_at);
 
     // Explicit solid doorway collar colliders (jambs, lintel, sill) strictly around the clear gap.
     m.collide(
@@ -973,6 +1114,7 @@ fn carve_visual(
     lo: Vec3,
     hi: Vec3,
     rooms: &[[Vec3; 2]],
+    courses: &[f32],
     paint: &dyn Fn(Vec3, Vec3) -> [u8; 3],
 ) {
     let mut temp = Model::default();
@@ -980,7 +1122,7 @@ fn carve_visual(
         lo,
         hi,
         rooms,
-        courses: &[],
+        courses,
         skin: None,
     }
     .carve(&mut temp, paint);
@@ -1167,14 +1309,16 @@ fn queen_gable_and_niche(m: &mut Model, interior: KhufuInterior) {
         );
     }
 
-    // Air-shaft slots on north (+x) and south (-x) walls.
-    let s = m.part(SHAFT_DARK);
-    block(s, Vec3::new(2.54, 22.1, 5.2), Vec3::new(2.61, 22.35, 5.45));
-    block(
-        s,
-        Vec3::new(-2.61, 22.1, 5.2),
-        Vec3::new(-2.54, 22.35, 5.45),
-    );
+    // Air-shaft slots on north (+x) and south (-x) walls (Waynman Dixon broke them open in 1872).
+    if interior == KhufuInterior::Modern {
+        let s = m.part(SHAFT_DARK);
+        block(s, Vec3::new(2.54, 22.1, 5.2), Vec3::new(2.61, 22.35, 5.45));
+        block(
+            s,
+            Vec3::new(-2.61, 22.1, 5.2),
+            Vec3::new(-2.54, 22.35, 5.45),
+        );
+    }
 
     if interior == KhufuInterior::Ancient {
         let p = m.part(WOOD);
@@ -1191,9 +1335,11 @@ fn queen_gable_and_niche(m: &mut Model, interior: KhufuInterior) {
     }
 }
 
-/// Grand Gallery: 7-step corbelled vault, side ramps, threshold lip, and modern walkway.
+/// Grand Gallery: 7-step corbelled vault, side ramps, Great Step, sockets, threshold lip, and
+/// modern walkway.
 fn grand_gallery_visual(m: &mut Model, interior: KhufuInterior) {
     let (x0, x1) = (-2.0_f32, 36.0);
+    let x_ramp_lo = -0.4_f32;
     let (z0, z1) = (6.1_f32, 8.5);
     let y0 = Y_KING; // at x0 = -2.0; floor(36.0) = 24.0
     let fy = |x: f32| y0 - SLOPE * (x - x0);
@@ -1222,7 +1368,7 @@ fn grand_gallery_visual(m: &mut Model, interior: KhufuInterior) {
         Vec3::X,
     );
 
-    // Raised stone side benches / ramps along both walls (decorative, no extra colliders).
+    // Raised stone side benches / ramps along both walls stopping at the Great Step (`x = -0.4`).
     let rb = m.part(LIMESTONE);
     for (za, zb, inner_z, out_z) in [
         (z0, z0 + 0.35, z0 + 0.35, Vec3::Z),
@@ -1231,20 +1377,20 @@ fn grand_gallery_visual(m: &mut Model, interior: KhufuInterior) {
         face(
             rb,
             &[
-                at(x0, 0.55, za),
+                at(x_ramp_lo, 0.55, za),
                 at(x1, 0.55, za),
                 at(x1, 0.55, zb),
-                at(x0, 0.55, zb),
+                at(x_ramp_lo, 0.55, zb),
             ],
             Vec3::Y,
         );
         face(
             rb,
             &[
-                at(x0, 0.0, inner_z),
+                at(x_ramp_lo, 0.0, inner_z),
                 at(x1, 0.0, inner_z),
                 at(x1, 0.55, inner_z),
-                at(x0, 0.55, inner_z),
+                at(x_ramp_lo, 0.55, inner_z),
             ],
             out_z,
         );
@@ -1300,54 +1446,20 @@ fn grand_gallery_visual(m: &mut Model, interior: KhufuInterior) {
         }
     }
 
+    details::grand_gallery_details(m);
+
     if interior == KhufuInterior::Modern {
-        // Modern timber visitor walkway with cleats and handrails along the slope.
+        // Modern timber visitor walkway with cleats and handrails along the slope and Great Step.
         let wb = m.part(WOOD);
         let (wz0, wz1) = (Z_MAIN - 0.55, Z_MAIN + 0.55);
-        face(
+        details::sloped_box(wb, [x_ramp_lo, x1], [wz0, wz1], fy, [0.0, 0.08]);
+        block(
             wb,
-            &[
-                at(x0, 0.08, wz0),
-                at(x1, 0.08, wz0),
-                at(x1, 0.08, wz1),
-                at(x0, 0.08, wz1),
-            ],
-            Vec3::Y,
+            Vec3::new(x0, Y_KING, wz0),
+            Vec3::new(x_ramp_lo, Y_KING + 0.06, wz1),
         );
-        face(
-            wb,
-            &[
-                at(x0, 0.0, wz0),
-                at(x1, 0.0, wz0),
-                at(x1, 0.0, wz1),
-                at(x0, 0.0, wz1),
-            ],
-            Vec3::NEG_Y,
-        );
-        face(
-            wb,
-            &[
-                at(x1, 0.0, wz0),
-                at(x1, 0.0, wz1),
-                at(x1, 0.08, wz1),
-                at(x1, 0.08, wz0),
-            ],
-            Vec3::X,
-        );
-        for (wz, out_z) in [(wz0, Vec3::NEG_Z), (wz1, Vec3::Z)] {
-            face(
-                wb,
-                &[
-                    at(x0, 0.0, wz),
-                    at(x1, 0.0, wz),
-                    at(x1, 0.08, wz),
-                    at(x0, 0.08, wz),
-                ],
-                out_z,
-            );
-        }
-        for i in 0..38 {
-            let x = x0 + 0.5 + i as f32;
+        for i in 0..36 {
+            let x = x_ramp_lo + 0.5 + i as f32;
             let y = fy(x) + 0.09;
             block(
                 wb,
@@ -1356,151 +1468,26 @@ fn grand_gallery_visual(m: &mut Model, interior: KhufuInterior) {
             );
         }
         for rz in [Z_MAIN - 0.65, Z_MAIN + 0.65] {
-            wb.prism(at(x0, 0.95, rz), at(x1, 0.95, rz), 0.035);
+            wb.prism(at(x_ramp_lo, 0.95, rz), at(x1, 0.95, rz), 0.035);
+            wb.prism(
+                Vec3::new(x0, Y_KING + 0.95, rz),
+                Vec3::new(x_ramp_lo, Y_KING + 0.95, rz),
+                0.035,
+            );
+            wb.prism(at(x_ramp_lo, 0.0, rz), at(x_ramp_lo, 0.95, rz), 0.03);
+            wb.prism(
+                at(x_ramp_lo, 0.95, rz),
+                Vec3::new(x_ramp_lo, Y_KING + 0.95, rz),
+                0.03,
+            );
             for i in 0..10 {
-                let x = x0 + 1.5 + i as f32 * 3.8;
-                wb.prism(at(x, 0.0, rz), at(x, 0.95, rz), 0.03);
+                let x = x_ramp_lo + 1.5 + i as f32 * 3.6;
+                if x < x1 - 0.5 {
+                    wb.prism(at(x, 0.0, rz), at(x, 0.95, rz), 0.03);
+                }
             }
         }
     }
-}
-
-/// Antechamber granite wainscots, portcullis grooves, and suspended Granite Leaf.
-fn antechamber_details(m: &mut Model) {
-    let g = m.part(GRANITE);
-    for (za, zb) in [(6.1, 6.26), (8.34, 8.5)] {
-        for x in [-9.4_f32, -8.35, -7.3] {
-            block(
-                g,
-                Vec3::new(x - 0.16, Y_KING, za),
-                Vec3::new(x + 0.16, Y_KING + 3.8, zb),
-            );
-        }
-    }
-    // Granite Leaf hanging above passage clearance (`y = 45.5..46.8`).
-    block(
-        m.part(GRANITE_DARK),
-        Vec3::new(-7.45, Y_KING + 2.5, 6.1),
-        Vec3::new(-7.15, Y_KING + 3.8, 8.5),
-    );
-}
-
-/// King's Chamber granite ceiling beams, air shafts, and sarcophagus (with ancient grave goods).
-fn kings_chamber_details(m: &mut Model, interior: KhufuInterior) {
-    // 9 granite ceiling beam seams along the E–W ceiling.
-    let beam = m.part(GRANITE_DARK);
-    for i in 0..9 {
-        let x = -17.73 + (i as f32 + 0.5) * (5.23 / 9.0);
-        block(
-            beam,
-            Vec3::new(x - 0.04, 48.78, -2.17),
-            Vec3::new(x + 0.04, 48.85, 8.3),
-        );
-    }
-    // Air-shaft openings on north (+x) and south (-x) walls.
-    let s = m.part(SHAFT_DARK);
-    block(
-        s,
-        Vec3::new(-12.56, Y_KING + 0.9, 2.2),
-        Vec3::new(-12.49, Y_KING + 1.15, 2.45),
-    );
-    block(
-        s,
-        Vec3::new(-17.74, Y_KING + 0.9, 2.2),
-        Vec3::new(-17.67, Y_KING + 1.15, 2.45),
-    );
-
-    // Dark Aswan granite coffer near the west wall.
-    let (cx0, cx1, cz0, cz1) = (-16.25_f32, -13.97, -0.95, 0.03);
-    let y0 = Y_KING;
-    let h = 1.05;
-    let c = m.part(GRANITE_DARK);
-    block(c, Vec3::new(cx0, y0, cz0), Vec3::new(cx1, y0 + 0.16, cz1));
-    block(
-        c,
-        Vec3::new(cx0, y0 + 0.16, cz0),
-        Vec3::new(cx0 + 0.16, y0 + h, cz1),
-    );
-    block(
-        c,
-        Vec3::new(cx1 - 0.16, y0 + 0.16, cz0),
-        Vec3::new(cx1, y0 + h, cz1),
-    );
-    block(
-        c,
-        Vec3::new(cx0 + 0.16, y0 + 0.16, cz0),
-        Vec3::new(cx1 - 0.16, y0 + h, cz0 + 0.16),
-    );
-    block(
-        c,
-        Vec3::new(cx0 + 0.16, y0 + 0.16, cz1 - 0.16),
-        Vec3::new(cx1 - 0.16, y0 + h, cz1),
-    );
-    m.collide(
-        Vec3::new(0.5 * (cx0 + cx1), y0 + 0.5 * h, 0.5 * (cz0 + cz1)),
-        Vec3::new(cx1 - cx0, h, cz1 - cz0),
-    );
-
-    if interior == KhufuInterior::Ancient {
-        // Intact granite lid plus modest royal burial fittings.
-        block(
-            m.part(GRANITE),
-            Vec3::new(cx0 - 0.02, y0 + h, cz0 - 0.02),
-            Vec3::new(cx1 + 0.02, y0 + h + 0.2, cz1 + 0.02),
-        );
-        block(
-            m.part(ALABASTER),
-            Vec3::new(-15.5, y0, 1.3),
-            Vec3::new(-14.7, y0 + 0.75, 2.1),
-        );
-        block(
-            m.part(GOLD),
-            Vec3::new(-15.42, y0 + 0.75, 1.38),
-            Vec3::new(-14.78, y0 + 0.85, 2.02),
-        );
-        block(
-            m.part(WOOD),
-            Vec3::new(-17.1, y0, 4.2),
-            Vec3::new(-16.1, y0 + 0.65, 5.4),
-        );
-    }
-}
-
-/// Unfinished rock-cut benches, ceiling ribs, and low pit curb in the Subterranean Chamber.
-fn subterranean_details(m: &mut Model) {
-    let wall = m.part(BEDROCK_WALL);
-    // Stepped unfinished rock benches on the west half (z <= -2.0; flight aisle z > -1.5 clear).
-    block(
-        wall,
-        Vec3::new(-4.08, Y_SUB_FLOOR, -5.68),
-        Vec3::new(4.18, Y_SUB_FLOOR + 0.85, -3.5),
-    );
-    block(
-        wall,
-        Vec3::new(-2.4, Y_SUB_FLOOR, -3.5),
-        Vec3::new(2.8, Y_SUB_FLOOR + 0.45, -2.0),
-    );
-    // Rough bedrock ceiling ribs near the top of the chamber (y = -21.7..-21.4).
-    let roof = m.part(BEDROCK_ROOF);
-    for x in [-3.1_f32, -0.8, 1.6, 3.3] {
-        block(
-            roof,
-            Vec3::new(x - 0.35, Y_SUB_FLOOR + 3.72, -5.68),
-            Vec3::new(x + 0.35, Y_SUB_FLOOR + 3.98, 2.2),
-        );
-    }
-    // Low bedrock curb rim along the north (+x) and west (-z) edges of the pit.
-    let curb = m.part(BEDROCK_FLOOR);
-    block(
-        curb,
-        Vec3::new(0.8, Y_SUB_FLOOR, 0.8),
-        Vec3::new(1.05, Y_SUB_FLOOR + 0.18, 3.3),
-    );
-    block(
-        curb,
-        Vec3::new(-1.7, Y_SUB_FLOOR, 0.55),
-        Vec3::new(1.05, Y_SUB_FLOOR + 0.18, 0.8),
-    );
 }
 
 /// Visible granite plugging blocks beside Al-Ma'mun's turn into the Junction.
@@ -1536,6 +1523,7 @@ fn add_lamps(m: &mut Model, interior: KhufuInterior, h: &KhufuHalls, mamun: bool
                 Vec3::new(hall.hi.x + 0.3, high + 0.3, hall.hi.z + 0.3),
             ],
         );
+        details::lamp_fixture(m, interior, hall, at);
     };
 
     // Original vestibule & upper descending passage.
@@ -1662,6 +1650,14 @@ fn add_lamps(m: &mut Model, interior: KhufuInterior, h: &KhufuHalls, mamun: bool
         Vec3::new(0.8, Y_QUEEN_FLOOR + 3.2, 6.8),
         10.0,
     );
+    if mamun {
+        light_hall(
+            m,
+            &h.queen_breach,
+            Vec3::new(0.0, Y_QUEEN_FLOOR + 1.5, 11.8),
+            7.0,
+        );
+    }
 
     // Grand Gallery (5 lamps rising up the slope) & top landing.
     for x in [32.0_f32, 24.0, 16.0, 8.0, 1.0] {
@@ -1693,6 +1689,30 @@ fn add_lamps(m: &mut Model, interior: KhufuInterior, h: &KhufuHalls, mamun: bool
         Vec3::new(-15.1, Y_KING + 3.8, 5.5),
         11.0,
     );
+
+    if interior == KhufuInterior::Modern {
+        let davison_at = Vec3::new(-14.0, 51.4, 5.5);
+        m.light_in(
+            tint,
+            davison_at,
+            12.0,
+            [Vec3::new(-18.0, 49.6, -2.5), Vec3::new(-4.0, 52.5, 8.6)],
+        );
+        details::lamp_fixture(m, interior, &h.davison_chamber, davison_at);
+        light_hall(m, &h.wellington_chamber, Vec3::new(-15.1, 54.8, 3.0), 10.0);
+        light_hall(m, &h.nelson_chamber, Vec3::new(-15.1, 58.2, 3.0), 10.0);
+        light_hall(m, &h.arbuthnot_chamber, Vec3::new(-15.1, 61.6, 3.0), 10.0);
+        light_hall(m, &h.campbell_chamber, Vec3::new(-15.1, 64.9, 3.0), 11.0);
+        light_hall(m, &h.vyse_shaft, Vec3::new(-14.0, 57.5, Z_MAIN), 10.0);
+        let nfc_at = Vec3::new(90.0, 21.8, Z_MAIN);
+        m.light_in(
+            tint,
+            nfc_at,
+            9.0,
+            [Vec3::new(85.2, 19.0, 5.9), Vec3::new(94.3, 23.6, 8.7)],
+        );
+        details::lamp_fixture(m, interior, &h.nfc_chamber, nfc_at);
+    }
 }
 
 #[cfg(test)]

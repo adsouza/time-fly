@@ -40,7 +40,7 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{blended_height_m, taps};
 
 pub use changes::{GroundChanges, GroundChangesWriter};
-use select::{Eye, Sample, Tile, Wanted, finest_at, first_step, sample, select};
+use select::{Eye, Sample, Tile, Wanted, finest_at, first_step_for, sample, select_for};
 
 use super::material::GroundPaint;
 use super::noise_quality::NoiseQuality;
@@ -247,7 +247,11 @@ impl GroundTiles {
     /// Current ground-tile lens `(bias, stretch)` when tiles are selected.
     pub(super) fn detail(&self) -> Option<(f32, f32)> {
         (!self.wanted.tiles.is_empty()).then(|| {
-            let d = self.wanted.detail();
+            let d = select::Detail::step_for(
+                self.wanted.step,
+                cfg!(all(feature = "webgl", target_arch = "wasm32")),
+                self.mobile,
+            );
             (d.bias as f32, d.stretch as f32)
         })
     }
@@ -261,6 +265,33 @@ impl GroundTiles {
 /// Marker resource inserted in the main world when the render app's `first_draw` system is active.
 pub use first_draw::GroundFirstDrawInstalled;
 
+/// Sub-phase of [`GroundWarmUp`], shown on a second line below the caption on WebGL.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+#[repr(u8)]
+pub enum GroundWarmUpStage {
+    /// Waiting a few frames so the caption paints before GPU work begins.
+    #[default]
+    Starting = 0,
+    /// Waiting for the ground tile render pipeline to finish building.
+    BuildingPipeline = 1,
+    /// Waiting for the stand-in ground textures and buffers to upload.
+    UploadingTextures = 2,
+    /// Waiting a couple frames to present the label, then issuing the blocking first draw.
+    CompilingShader = 3,
+}
+
+impl GroundWarmUpStage {
+    /// Converts a stored `u8` back to a stage, defaulting unknown values to [`Self::Starting`].
+    pub const fn from_u8(value: u8) -> Self {
+        match value {
+            1 => Self::BuildingPipeline,
+            2 => Self::UploadingTextures,
+            3 => Self::CompilingShader,
+            _ => Self::Starting,
+        }
+    }
+}
+
 /// The warm-up's first draw of the ground's shader (`crate::warmup`), while it is under way.
 #[derive(Resource, Debug)]
 pub struct GroundWarmUp {
@@ -271,6 +302,8 @@ pub struct GroundWarmUp {
     pub due: bool,
     /// Set by the render world (`first_draw::draw`) once the warm-up texel has been submitted.
     pub drawn: Arc<std::sync::atomic::AtomicBool>,
+    /// Current [`GroundWarmUpStage`] as a `u8`, updated by the render world (`first_draw::draw`).
+    pub stage: Arc<std::sync::atomic::AtomicU8>,
 }
 
 impl GroundWarmUp {
@@ -279,11 +312,18 @@ impl GroundWarmUp {
             paint,
             due: false,
             drawn: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            stage: Arc::new(std::sync::atomic::AtomicU8::new(
+                GroundWarmUpStage::Starting as u8,
+            )),
         }
     }
 
     pub fn is_drawn(&self) -> bool {
         self.drawn.load(std::sync::atomic::Ordering::Acquire)
+    }
+
+    pub fn stage(&self) -> GroundWarmUpStage {
+        GroundWarmUpStage::from_u8(self.stage.load(std::sync::atomic::Ordering::Acquire))
     }
 }
 
@@ -445,6 +485,7 @@ fn choose(
     let above = (at.y - height(at.x, at.z)).max(1.0);
     let turn = known.speed / above;
     ground.flies = turn > FAST_TURN;
+    let webgl = cfg!(all(feature = "webgl", target_arch = "wasm32"));
     let eye = Eye {
         at,
         right: transform.right().as_dvec3(),
@@ -453,22 +494,29 @@ fn choose(
         tan: DVec2::new(tan * size.x / size.y, tan),
         pixel: 2.0 * tan / size.y,
         finest: finest_at(known.speed),
-        first: first_step(turn),
+        first: first_step_for(turn, webgl, ground.mobile),
     };
     let known = &mut *known;
     let tick = known.tick;
-    ground.wanted = select(&eye, pages as usize, known.step, &mut |tile| {
-        let places = known.samples.entry(tile).or_insert_with(|| {
-            let samples = sample(tile, &height);
-            Places {
-                dunes: samples.iter().any(|(p, _)| is_sand_sea(grid, p.x, p.z)),
-                samples: Arc::new(samples),
-                last_used: tick,
-            }
-        });
-        places.last_used = tick;
-        places.samples.clone()
-    });
+    ground.wanted = select_for(
+        &eye,
+        pages as usize,
+        known.step,
+        webgl,
+        ground.mobile,
+        &mut |tile| {
+            let places = known.samples.entry(tile).or_insert_with(|| {
+                let samples = sample(tile, &height);
+                Places {
+                    dunes: samples.iter().any(|(p, _)| is_sand_sea(grid, p.x, p.z)),
+                    samples: Arc::new(samples),
+                    last_used: tick,
+                }
+            });
+            places.last_used = tick;
+            places.samples.clone()
+        },
+    );
     known.step = ground.wanted.step;
     let in_view = ground.wanted.tiles[..ground.wanted.seen].iter();
     ground.creeping.clear();

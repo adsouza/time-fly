@@ -3,6 +3,7 @@
 
 pub mod castles;
 pub mod things;
+pub mod volleyball;
 
 use crate::prelude::*;
 use timefly_geom::{Builder, oval, taper};

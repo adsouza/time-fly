@@ -98,6 +98,39 @@ fn well_tour() -> Vec<Vec3> {
     ]
 }
 
+fn queen_breach_tour() -> Vec<Vec3> {
+    vec![Vec3::new(0.0, 22.0, 6.0), Vec3::new(0.0, 21.8, 13.5)]
+}
+
+fn relieving_tour() -> Vec<Vec3> {
+    vec![
+        Vec3::new(-3.2, 44.4, Z_MAIN),
+        Vec3::new(-3.2, 50.8, Z_MAIN),
+        Vec3::new(-13.4, 50.8, Z_MAIN),
+        Vec3::new(-15.1, 50.8, 3.0),
+        Vec3::new(-13.4, 50.8, Z_MAIN),
+        Vec3::new(-13.4, 54.4, Z_MAIN),
+        Vec3::new(-15.1, 54.4, 3.0),
+        Vec3::new(-13.4, 54.4, Z_MAIN),
+        Vec3::new(-13.4, 57.8, Z_MAIN),
+        Vec3::new(-15.1, 57.8, 3.0),
+        Vec3::new(-13.4, 57.8, Z_MAIN),
+        Vec3::new(-13.4, 61.2, Z_MAIN),
+        Vec3::new(-15.1, 61.2, 3.0),
+        Vec3::new(-13.4, 61.2, Z_MAIN),
+        Vec3::new(-13.4, 64.5, Z_MAIN),
+        Vec3::new(-15.1, 64.5, 3.0),
+    ]
+}
+
+fn nfc_tour() -> Vec<Vec3> {
+    vec![
+        Vec3::new(93.0, 18.2, Z_MAIN),
+        Vec3::new(93.0, 21.5, Z_MAIN),
+        Vec3::new(87.0, 21.5, Z_MAIN),
+    ]
+}
+
 #[test]
 fn all_three_eras_fly_through_chambers_without_obstruction() {
     for era in [
@@ -145,8 +178,27 @@ fn all_three_eras_fly_through_chambers_without_obstruction() {
                     assert!(rooms.contains(p.as_dvec3()), "{era:?}: {p} outside rooms");
                 }
             }
+            for leg in queen_breach_tour().windows(2) {
+                assert_eq!(
+                    blocked(&m, leg[0], leg[1]),
+                    None,
+                    "{era:?} queen_breach leg {leg:?}"
+                );
+                for i in 0..=100 {
+                    let p = leg[0].lerp(leg[1], i as f32 / 100.0);
+                    assert!(
+                        rooms.contains(p.as_dvec3()),
+                        "{era:?} queen_breach: {p} outside rooms"
+                    );
+                }
+            }
         }
-        for (name, route) in [("sub", sub_tour()), ("well", well_tour())] {
+        let mut extra_routes = vec![("sub", sub_tour()), ("well", well_tour())];
+        if era == KhufuInterior::Modern {
+            extra_routes.push(("relieving", relieving_tour()));
+            extra_routes.push(("nfc", nfc_tour()));
+        }
+        for (name, route) in extra_routes {
             for leg in route.windows(2) {
                 assert_eq!(
                     blocked(&m, leg[0], leg[1]),
@@ -209,7 +261,26 @@ fn interior_surfaces_are_closed_and_front_facing() {
         if has_mamun(era) {
             whole(
                 &m,
-                &[Vec3::new(70.2, 8.45, 3.0), Vec3::new(70.2, 8.45, Z_MAIN)],
+                &[
+                    Vec3::new(70.2, 8.45, 3.0),
+                    Vec3::new(70.2, 8.45, Z_MAIN),
+                    Vec3::new(0.0, 21.8, 12.0),
+                ],
+            );
+        }
+        if era == KhufuInterior::Modern {
+            whole(
+                &m,
+                &[
+                    Vec3::new(-8.0, 50.8, Z_MAIN),
+                    Vec3::new(-15.1, 50.8, 3.0),
+                    Vec3::new(-15.1, 54.4, 3.0),
+                    Vec3::new(-15.1, 57.8, 3.0),
+                    Vec3::new(-15.1, 61.2, 3.0),
+                    Vec3::new(-15.1, 64.5, 3.0),
+                    Vec3::new(-13.4, 57.8, Z_MAIN),
+                    Vec3::new(90.0, 21.5, Z_MAIN),
+                ],
             );
         }
     }
@@ -222,12 +293,23 @@ fn exterior_keeps_sunlit_finish_and_interior_uses_matte() {
         (KhufuInterior::Forced, Finish::Plaster),
         (KhufuInterior::Modern, Finish::Stone),
     ] {
-        let m = build_era(era, Lod::Full);
-        let looks = m.looks();
-        assert!(looks.iter().any(|(l, _)| l.finish == ext), "{era:?}");
-        assert!(
-            looks.iter().any(|(l, _)| l.finish == Finish::Matte),
-            "{era:?}"
-        );
+        for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+            let m = build_era(era, lod);
+            if lod == Lod::Full {
+                let looks = m.looks();
+                assert!(looks.iter().any(|(l, _)| l.finish == ext), "{era:?}");
+                assert!(
+                    looks.iter().any(|(l, _)| l.finish == Finish::Matte),
+                    "{era:?}"
+                );
+            }
+            let meshes = m.meshes();
+            for (i, (c, _)) in meshes.iter().enumerate() {
+                assert!(
+                    meshes[..i].iter().all(|(d, _)| d != c),
+                    "{era:?} {lod:?} duplicate colour {c:?}"
+                );
+            }
+        }
     }
 }
