@@ -191,6 +191,12 @@ use std::sync::LazyLock;
 /// Temples, walls and hills of Tunisia, and two in Madagascar: 2628–2639.
 /// Islands, caves, ditches and salt of Madagascar and Uganda: 2640–2650.
 /// Walls, cliffs and roofs of Uganda, Zimbabwe and Senegal: 2651–2662.
+/// Mud mosques and a pink lake of Senegal, Ghana and Mali: 2663–2674.
+/// Mosques, churches, forts and lakes of Mali and Mauritania: 2675–2685.
+/// Gold towns, palaces and salt pans of Mauritania and Niger: 2686–2697.
+/// Ponds, tombs and a dinosaur of Niger and Burkina Faso: 2698–2709.
+/// Mosques and villages of Burkina Faso, Benin and Cameroon: 2710–2721.
+/// Palaces, stones and wild places of Cameroon: 2722–2733.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

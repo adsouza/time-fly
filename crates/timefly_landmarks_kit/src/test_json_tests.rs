@@ -2,7 +2,10 @@
 //! params, or change a shipped stage's JSON and build the result.
 
 use crate::Seat;
+use std::collections::HashMap;
+use std::sync::LazyLock;
 use timefly_core::landmarks::params::Params;
+use timefly_core::landmarks::table;
 
 /// A stage's params for `model` from JSON, for tests: panics, naming the model, where they
 /// don't parse.
@@ -41,24 +44,31 @@ pub trait ShippedJson {
     fn json(&self) -> serde_json::Map<String, serde_json::Value>;
 }
 
+/// Each shipped stage's `params`, by the stage's own address: the table never moves.
+static PARAMS: LazyLock<HashMap<usize, serde_json::Map<String, serde_json::Value>>> =
+    LazyLock::new(|| {
+        let raw: serde_json::Value =
+            serde_json::from_str(table::shipped_text()).expect("the shipped table is JSON");
+        let all = raw["entries"].as_array().expect("the shipped entries");
+        let by_id: HashMap<_, _> = all.iter().map(|r| (r["id"].as_str(), r)).collect();
+        let entries = table::shipped().entries.iter();
+        let stages = entries.flat_map(|e| {
+            let raw = by_id.get(&Some(e.id.as_str()));
+            let raw = raw.expect("the entry in the shipped JSON");
+            e.stages.iter().enumerate().map(move |(i, stage)| {
+                let params = raw["stages"][i]["params"].as_object();
+                let params = params.expect("a stage's params are an object");
+                (std::ptr::from_ref(stage).addr(), params.clone())
+            })
+        });
+        stages.collect()
+    });
+
 impl ShippedJson for timefly_core::landmarks::Stage {
     fn json(&self) -> serde_json::Map<String, serde_json::Value> {
-        use timefly_core::landmarks::table;
-        static RAW: std::sync::LazyLock<serde_json::Value> = std::sync::LazyLock::new(|| {
-            serde_json::from_str(table::shipped_text()).expect("the shipped table is JSON")
-        });
-        for e in &table::shipped().entries {
-            if let Some(i) = e.stages.iter().position(|s| std::ptr::eq(s, self)) {
-                let raw = RAW["entries"]
-                    .as_array()
-                    .and_then(|all| all.iter().find(|r| r["id"] == e.id.as_str()))
-                    .expect("the entry in the shipped JSON");
-                return raw["stages"][i]["params"]
-                    .as_object()
-                    .expect("a stage's params are an object")
-                    .clone();
-            }
-        }
-        panic!("not a stage of the shipped table")
+        PARAMS
+            .get(&std::ptr::from_ref(self).addr())
+            .expect("a stage of the shipped table")
+            .clone()
     }
 }

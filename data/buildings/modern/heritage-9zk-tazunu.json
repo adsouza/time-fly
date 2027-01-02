@@ -1,0 +1,12 @@
+[{"id": "bafut", "center": [6.0887, 10.1137], "half_width_m": 5000, "sheds": true, "models": ["bafut-palace"]},
+ {"id": "bandjoun", "center": [5.3497, 10.4096], "half_width_m": 5000, "sheds": true, "models": ["bandjoun-case"]},
+ {"id": "goulfey", "center": [12.3858, 14.9036], "half_width_m": 5000, "sheds": true, "models": ["goulfey-tower"]},
+ {"id": "rey-bouba", "center": [8.6712, 14.1768], "half_width_m": 5000, "sheds": true, "models": ["rey-bouba"]},
+ {"id": "bidzar", "center": [9.8522, 14.1136], "half_width_m": 5000, "sheds": true, "models": ["bidzar"]},
+ {"id": "djohong", "center": [6.836, 14.692], "half_width_m": 5000, "sheds": true, "models": ["djohong-stones"]},
+ {"id": "saa", "center": [6.5117, 10.6783], "half_width_m": 5000, "sheds": true, "models": ["saa-stones"]},
+ {"id": "njock", "center": [3.5734, 10.9145], "half_width_m": 5000, "sheds": true, "models": ["njock-tunnels"]},
+ {"id": "waza", "center": [11.35, 14.62], "half_width_m": 5000, "sheds": true, "models": ["waza"]},
+ {"id": "lobe", "center": [2.8828, 9.8973], "half_width_m": 5000, "sheds": true, "models": ["lobe-falls"]},
+ {"id": "shum-laka", "center": [5.8586, 10.0778], "half_width_m": 5000, "sheds": true, "models": ["shum-laka"]},
+ {"id": "darak", "center": [12.8777, 14.297], "half_width_m": 5000, "sheds": true, "models": ["darak"]}]

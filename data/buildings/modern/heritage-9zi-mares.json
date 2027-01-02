@@ -1,0 +1,12 @@
+[{"id": "tamazalak", "center": [17.7428, 8.0408], "half_width_m": 5000, "sheds": true, "models": ["tamazalak"]},
+ {"id": "ounsolo", "center": [14.0585, 0.5723], "half_width_m": 5000, "sheds": true, "models": ["mare-ounsolo"]},
+ {"id": "nguigmi", "center": [14.245, 13.1156], "half_width_m": 5000, "sheds": true, "models": ["nguigmi-shore"]},
+ {"id": "ayorou", "center": [14.7315, 0.911], "half_width_m": 5000, "sheds": true, "models": ["ayorou-islands"]},
+ {"id": "mekrou", "center": [12.3964, 2.8089], "half_width_m": 5000, "sheds": true, "models": ["mekrou"]},
+ {"id": "tagalagal", "center": [17.84, 8.77], "half_width_m": 5000, "sheds": true, "models": ["tagalagal"]},
+ {"id": "tiguidi", "center": [16.3901, 7.5007], "half_width_m": 5000, "sheds": true, "models": ["jobaria-dig"], "bare": true},
+ {"id": "madarounfa", "center": [13.3042, 7.1512], "half_width_m": 5000, "sheds": true, "models": ["madarounfa-tombs"]},
+ {"id": "bourzanga", "center": [13.668, -1.5421], "half_width_m": 5000, "sheds": true, "models": ["bourzanga"]},
+ {"id": "pobe-mengao", "center": [13.887, -1.745], "half_width_m": 5000, "sheds": true, "models": ["pobe-mengao"]},
+ {"id": "dramandougou", "center": [10.8469, -4.5593], "half_width_m": 5000, "sheds": true, "models": ["dramandougou"]},
+ {"id": "mare-aux-hippopotames", "center": [11.568, -4.1641], "half_width_m": 5000, "sheds": true, "models": ["mare-aux-hippopotames"]}]

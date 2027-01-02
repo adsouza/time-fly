@@ -30,25 +30,31 @@ mod coast;
 mod congo;
 mod echoes;
 mod grassland;
+mod griots;
 mod gulfs;
 mod historic;
 mod horn;
 mod limpopo;
 mod lofty;
 mod maghreb;
+mod mares;
 mod medieval;
 mod mesas;
 mod mirages;
 mod moons;
+mod mudworks;
 mod oases;
+mod parley;
 mod pylons;
 mod ramparts;
 mod rift;
 mod royal_tombs;
+mod saltroad;
 mod sands;
 mod savanna;
 mod stelae;
 mod stopovers;
+mod tazunu;
 mod thebes;
 mod tides;
 mod zanj;
@@ -84,6 +90,12 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| mesas::build(s, id))
         .or_else(|| echoes::build(s, id))
         .or_else(|| ramparts::build(s, id))
+        .or_else(|| mudworks::build(s, id))
+        .or_else(|| griots::build(s, id))
+        .or_else(|| saltroad::build(s, id))
+        .or_else(|| mares::build(s, id))
+        .or_else(|| parley::build(s, id))
+        .or_else(|| tazunu::build(s, id))
         .or_else(|| pylons::build(s, id))
         .or_else(|| gulfs::build(s, id))
         .or_else(|| stelae::build(s, id))

@@ -6005,6 +6005,290 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1000, the year, which might be a good deal out, and which mound; how many people, and the baskets; at 1050, the year, and which mound; the stick on top; at 2005, just where the biggest one is, and the trees and the goats.
 
+### Lake Retba, the Pink Lake (rank 2663)
+
+* Guesses and notes: at 1975, the year; how many boats and heaps, and the huts; at 2022, where the pump stood and how high the water came; at 2026, how many boats and heaps.
+
+### Old Rufisque (rank 2664)
+
+* Guesses and notes: at 1900, the pier's size and year, and which house was where; the heaps and the colours; at 2005, which houses have lost their roofs, the pier, and the goats; the year.
+
+### Mole National Park (rank 2665)
+
+* Guesses and notes: at 1800, that the road ran just here, and the donkeys' loads; the animals; the year; at 1971, how the lodge looks, and how many elephants.
+
+### The Tenzug Hills, Tongo (rank 2666)
+
+* Guesses and notes: at 1700, the number of houses, the hill's shape and where the cave is; the year; at 1911, how much was knocked down, and the soldiers' places; going up in the dark; at 1925, the number of houses and people; the year is about right.
+
+### Navrongo Cathedral (rank 2667)
+
+* Guesses and notes: at 1907, its size and what it was roofed with, and where it stood; how many came, and Tuesday; at 1920, the buttresses and the windows; the smaller towers' height; at 1973, the patterns on the outside, which are here to show what's indoors; how many painters.
+
+### Larabanga Mosque (rank 2668)
+
+* Guesses and notes: at 1421, the year, which is the old story's; the houses, and how big the tree was, because he wasn't under it yet; at 2002, which parts fell and how far; at 2003, the houses; the mending's year is about right.
+
+### The Kakum Walkway (rank 2669)
+
+* Guesses and notes: at 8000 BCE, where these seven trees stood, and that they stood here then; the monkeys; the year; at 1997, the way it turns from tree to tree, which is drawn smaller round; how many people; the nails.
+
+### The Bend of the Baoulé (rank 2670)
+
+* Guesses and notes: at 2000 BCE, the rock, which is put here to show what there is in three hundred places; the pictures on it; the animals; the year, which could be a long way out; at 1999, the rock and its pictures, the graves' places, the huts and the cows.
+
+### Es-Souk, the town of Tadmekka (rank 2671)
+
+* Guesses and notes: at 1050, how the streets ran, and the size of the town, which is much smaller here; the mosque; the camels' loads; at 2005, which walls are left and where they dug; the tents.
+
+### Hamdullahi (rank 2672)
+
+* Guesses and notes: at 1821, the mosque's look, and the houses, which are only some of them; at 1864, how much was still standing; at 2004, the mosque's towers, and the tombs' look.
+
+### Médine Fort (rank 2673)
+
+* Guesses and notes: at 1857, the buildings in the yard, the ladders' places, and how many people you can see, which is hardly any of them; at 1881, the station's look, how near it is, and the train, which might have come a bit later; at 1992, what's been mended, and the flag.
+
+### The Great Mosque of Niono (rank 2674)
+
+* Guesses and notes: at 1948, the first mosque's size and towers, and the walking about; at 1973, just where in the town, the houses round it, and the ruler; the prize came in 1983.
+
+### The Komoguel Mosque, Mopti (rank 2675)
+
+* Guesses and notes: at 1935, the houses round it, and which way the streets go; at 1980, how far down the cement came; the people; at 2006, the ladders and where they stood.
+
+### The Tata of Sikasso (rank 2676)
+
+* Guesses and notes: at 1888, the ring, which is drawn very much smaller than nine kilometres; the towers, the houses and the king's house on the hill; at 1898, where the holes were, and how the king's house looked afterwards; at 2010, which bits of wall you can see from here; the year, which is about right.
+
+### Bafing Makana (rank 2677)
+
+* Guesses and notes: at 1960, just where on the river, and who was there together; the year; at 1990, just where on the river, the huts and the field.
+
+### Lac Magui (rank 2678)
+
+* Guesses and notes: at 1950, the huts, the boats, and the year, because it does this every year; at 2003, how far the water had gone, and what's planted.
+
+### The Elephants of Gourma, Lake Banzena (rank 2679)
+
+* Guesses and notes: at 1990, how many were here at once, and the lake's shape; the year; at 2009, the holes, and who went first; at 2010, how many came back, and the birds.
+
+### Lake Débo (rank 2680)
+
+* Guesses and notes: at 1500, the boats and what's in them, the houses, and the animals' places; the year; at 2004, that they cross just here, the boat and the houses; the tails.
+
+### Bamako Cathedral (rank 2681)
+
+* Guesses and notes: at 1927, how high the walls were by then, and the scaffolding; at 1936, the tower's shape and height and which side it's on, the windows, and the roofs.
+
+### Mandiakuy Church (rank 2682)
+
+* Guesses and notes: at 1936, its size, what was left standing, and the chairs; at 1958, the windows and the roof's pitch, and which side the cave's on.
+
+### The Kamablon, Kangaba (rank 2683)
+
+* Guesses and notes: at 1235, that it's drawn here, which is a mile or so from the field; the tree, and who sat where; at 1653, the patterns on the wall, and the huts; just where it stands in the town; at 2012, how they carried it, which is a guess from a description; the patterns.
+
+### Kankou Moussa's Mosque, Gao (rank 2684)
+
+* Guesses and notes: at 1000, what it looked like above the ground, and whose it was; the year, which is somewhere in three hundred; at 1325, what it looked like, because nobody drew it; the tower, and how big it was; at 2005, how many pillars show, where the trenches were, and the tents.
+
+### Azougui (rank 2685)
+
+* Guesses and notes: at 1050, that it's true, because it's an old story; the huts, and how many dogs; at 1068, the fort's plan and height, and how near the cliff is; at 2000, which walls are left, and where the tomb is from here; the huts; the year.
+
+### Kumbi Saleh (rank 2686)
+
+* Guesses and notes: at 1068, the tower, how high the houses are, and that it's only the middle of the town that's drawn; at 1980, which walls are dug out, and the tents; the year.
+
+### Tegdaoust (rank 2687)
+
+* Guesses and notes: at 990 CE, the houses' plan, the gardens' place, and the market; at 1055, which houses were burnt, and how many camels; at 1970, which rooms are dug out; the year.
+
+### The Birni of Zinder (rank 2688)
+
+* Guesses and notes: at 1856, where the gate is from the palace, which is drawn nearer than it was, and the palace's front; at 2006, the patterns and their paint, and which bits of wall are left here.
+
+### The Zarmakoye's Palace, Dosso (rank 2689)
+
+* Guesses and notes: at 1904, the front, the upstairs and the patterns, because I haven't found a picture from then; at 2006, the colours and patterns, and where the graves are.
+
+### Yaama Mosque (rank 2690)
+
+* Guesses and notes: at 1962, the doors, the corners, the yard wall and the houses; at 1982, the towers' and the dome's heights, and the stripes.
+
+### The Salt Pans of Kalala, Bilma (rank 2691)
+
+* Guesses and notes: at 1906, how many camels are drawn, which isn't twenty thousand, and where they waited; the year; at 2023, which pits are which colour, and how big they are.
+
+### Djado (rank 2692)
+
+* Guesses and notes: at 1500, the year, because nobody knows it, the houses, and the towers' places; at 2000, which walls still stand and how high, and the huts; the dates are true of the palms round here; the year.
+
+### Bura (rank 2693)
+
+* Guesses and notes: at 900 CE, the year, which is somewhere in a thousand, how many jars showed, and just where by the village it is; at 1983, the roof's height, the tents, and the holes, which mostly came ten years after.
+
+### Lougou, the Sarraounia's Village (rank 2694)
+
+* Guesses and notes: at 1899, who stood where, the huts and her house, the letter's rudeness, and the gun; at 2006, where the stone is in the village, and the houses.
+
+### The Giraffes of Kouré (rank 2695)
+
+* Guesses and notes: at 1996, which giraffes were here, the wood and the field; at 2016, how many you'd see at once, and the beans.
+
+### Termit (rank 2696)
+
+* Guesses and notes: at 1960, who was here together, and how many; the year; that they never drink, which is nearly true; at 2012, the camp and the camels, and who's in sight.
+
+### Gadabedji (rank 2697)
+
+* Guesses and notes: at 1955, how many there were, the pond's shape, and the unicorns; at 1990, the cows, the stumps and the year; at 2018, the pen, and how far they'd got.
+
+### The Doum Palms of Tamazalak (rank 2698)
+
+* Guesses and notes: at 1900, the year, the river bed's shape and who's about; at 2006, the gardens, and the little walls.
+
+### Ounsolo Pond (rank 2699)
+
+* Guesses and notes: at 1950, the year, and who'd be there at once; at 2006, where the huts and the smoke are.
+
+### Lake Chad at N'Guigmi (rank 2700)
+
+* Guesses and notes: at 1960, the houses, the boats, and just where the edge was; at 1984, the boats left behind, and the camels; the year; at 2006, how many bushes, and how big.
+
+### The Islands of Ayorou (rank 2701)
+
+* Guesses and notes: at 1950, the year, the cows' swim, the houses and the patterns; at 2006, the patterns and their colours, and that they're there so you don't get lost.
+
+### The Banks of the Mékrou (rank 2702)
+
+* Guesses and notes: at 23974 BCE, the year, which is as far back as I can go and not when it started, and the bank's stripes; at 1600, the year, the pits, and the huts; the real ones are somewhere else in the park; at 2006, the straight bank and its stripes, because I haven't found a picture, and the ladders.
+
+### Tagalagal (rank 2703)
+
+* Guesses and notes: at 7300 BCE, the big stone, the shelter and the grinding stones, and that nobody had told them; at 1980, the camp, the strings and the camels; the year.
+
+### The Dinosaur of Tiguidi (rank 2704)
+
+* Guesses and notes: at 1950, the year, which bones showed, and just where along the cliff; at 1997, how it was lying, the hole, the white lumps and the tents, and just where along the cliff.
+
+### The Tombs of Madarounfa (rank 2705)
+
+* Guesses and notes: at 1890, the year, who came to look, and what the light's like; at 2006, which tomb's where, and the walls.
+
+### The Burial Grounds of Bourzanga (rank 2706)
+
+* Guesses and notes: at 1300, the year, the huts, and how near the jars are to the hill; at 1700, the year, who came, and the shaft, which is under a stone really; at 1996, which stone's which, and the houses.
+
+### The Pictures of Pobé-Mengao (rank 2707)
+
+* Guesses and notes: at 1100, the year, which is before the twelfth century, the ladders, the huts, and which picture's where; at 2012, which stones have got the holes, and the goats.
+
+### The Marked Cliffs of Dramandougou (rank 2708)
+
+* Guesses and notes: at 1000, the year, because nobody knows it, the lines, and the huts; at 2026, the cliffs' shape, the lines, and the field.
+
+### Hippopotamus Pond (rank 2709)
+
+* Guesses and notes: at 1900, the year, how many hippos show, and the elephants; at 1987, the boats, the huts and the lilies, and the stick.
+
+### The House of the People, Ouagadougou (rank 2710)
+
+* Guesses and notes: at 1965, the fins, the porch, and where the chimneys and the elephants are; at 2023, how worn it looks.
+
+### Ouahabou Old Mosque (rank 2711)
+
+* Guesses and notes: at 1900, the year, the shape, the towers and how big it is, because I've only found where it is; at 2026, the same, and the ladders.
+
+### Barani Mosque (rank 2712)
+
+* Guesses and notes: at 1900, the year, the queue, and the shape of it, because I've only found where it is; at 2026, that there are three, and the shape of it.
+
+### Porto-Novo Great Mosque (rank 2713)
+
+* Guesses and notes: at 1925, the colours, how big it is, and which bit's which; at 2009, the new one's shape and colours, and how worn the old one was.
+
+### The Door of No Return, Ouidah (rank 2714)
+
+* Guesses and notes: at 1995, its height and its size, the shape of the statues, and the palm trees.
+
+### Koumi (rank 2715)
+
+* Guesses and notes: at 1900, the year, which house is where, and what the masks are wearing; at 2026, the ditches' depth, and which roofs are tin.
+
+### Taneka-Beri (rank 2716)
+
+* Guesses and notes: at 1900, the year, what the pots are for, and how the houses are set out; at 2022, the tin roofs, and where he's sitting.
+
+### The Underground Village of Agongointo (rank 2717)
+
+* Guesses and notes: at 1650, the year, which could be any time from the fifteen hundreds on, the rooms' shape and how many; and the side's not really cut off; at 1998, the digger, the big hole and the ladders, and just where by the village it is.
+
+### The Aguégués (rank 2718)
+
+* Guesses and notes: at 1800, the year, the houses, and how many boats; at 2020, the gardens, the fish holes' size, and the blue houses.
+
+### The Nki Clearing (rank 2719)
+
+* Guesses and notes: at 1950, the year, who'd be there at once, and the stream; at 2018, the tree house and the notebook.
+
+### Bouba Njida (rank 2720)
+
+* Guesses and notes: at 1932, that these ones are elands, how many, and the lions; the year's when it was first looked after; at 2013, how many guards, and that it's their camp.
+
+### The Turtle Beach at Ebodjé (rank 2721)
+
+* Guesses and notes: at 1900, the year, what sort of turtle, how many, and that it's daytime; at 2012, the fence, the eggs, and that everybody used to eat them.
+
+### The Palace of Bafut (rank 2722)
+
+* Guesses and notes: at 1910, where the houses are, and the bamboo ones; at 1950, the year, and which house is where.
+
+### The Great House of Bandjoun (rank 2723)
+
+* Guesses and notes: at 1600, the year, which could be any time in that king's reign, the yard, and how wide it is; at 2005, which posts were left; at 2008, the museum's shape, and the yard.
+
+### The Lizard Tower of Goulfey (rank 2724)
+
+* Guesses and notes: at 1300, the year, the houses, and how many steps; at 1500, the year, and the mosque's shape; at 2018, the ladders, the houses, and what the men do.
+
+### The Palace of Rey Bouba (rank 2725)
+
+* Guesses and notes: at 1808, where things are inside, the horses, and that the wall's a square; at 2018, which roofs are tin, and the town outside.
+
+### The Circles of Bidzar (rank 2726)
+
+* Guesses and notes: at 500 BCE, the year, which could be anywhere from three thousand years ago to three hundred, and which circle's where; at 1971, the year, and the quarry's place and shape.
+
+### The Standing Stones of Djohong (rank 2727)
+
+* Guesses and notes: at 500 CE, the year, the people, the little stones, and just where it is; at 2018, that it ever stood, and the village.
+
+### The Stone Circles of Saa (rank 2728)
+
+* Guesses and notes: at 500 BCE, the year, the logs and the rope, and how many people; at 2018, how the stones are set out, and which have fallen.
+
+### The Njock Tunnels (rank 2729)
+
+* Guesses and notes: at 1924, the year, the people's places, and the rock's shape; at 1927, the train, and how big the hole is.
+
+### Waza National Park (rank 2730)
+
+* Guesses and notes: at 1968, how many of each, and just which pond it is; at 2018, how many there are now, and the pond's shape.
+
+### The Lobé Falls (rank 2731)
+
+* Guesses and notes: at 1900, the year, how many streams, and the people on the beach; at 2018, the huts, and how many boats.
+
+### Shum Laka (rank 2732)
+
+* Guesses and notes: at 20000 BCE, the year, which is any time from thirty thousand years ago, the water coming over the front, and which way it looks; at 5500 BCE, where the graves are, and the stones on them; at 2018, the string, the cows, and the water.
+
+### Darak, Lake Chad (rank 2733)
+
+* Guesses and notes: at 1985, the year, how many houses, and that it was under water before; at 2018, the houses, the smoking ovens, and how many boats.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

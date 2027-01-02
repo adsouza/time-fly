@@ -1,0 +1,12 @@
+[{"id": "lake-retba", "center": [14.8331, -17.2387], "half_width_m": 5000, "sheds": true, "models": ["lake-retba"]},
+ {"id": "rufisque", "center": [14.7135, -17.2735], "half_width_m": 5000, "sheds": true, "models": ["rufisque"]},
+ {"id": "mole", "center": [9.2597, -1.856], "half_width_m": 5000, "sheds": true, "models": ["mole-park"]},
+ {"id": "tenzug", "center": [10.6695, -0.8155], "half_width_m": 5000, "sheds": true, "models": ["tenzug"]},
+ {"id": "navrongo", "center": [10.8842, -1.0779], "half_width_m": 5000, "sheds": true, "models": ["navrongo-cathedral"]},
+ {"id": "larabanga", "center": [9.2203, -1.8599], "half_width_m": 5000, "sheds": true, "models": ["larabanga-mosque"]},
+ {"id": "kakum", "center": [5.3536, -1.3834], "half_width_m": 5000, "sheds": true, "models": ["kakum-walkway"]},
+ {"id": "boucle-du-baoule", "center": [14.0484, -9.0763], "half_width_m": 5000, "sheds": true, "models": ["boucle-du-baoule"], "bare": true},
+ {"id": "es-souk", "center": [18.7685, 1.1855], "half_width_m": 5000, "sheds": true, "models": ["es-souk"]},
+ {"id": "hamdullahi", "center": [14.3309, -4.0956], "half_width_m": 5000, "sheds": true, "models": ["hamdullahi"]},
+ {"id": "medine", "center": [14.3769, -11.3683], "half_width_m": 5000, "sheds": true, "models": ["medine-fort"]},
+ {"id": "niono", "center": [14.2519, -5.9815], "half_width_m": 5000, "sheds": true, "models": ["niono-mosque"]}]

@@ -1561,6 +1561,77 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2660 | Podor Fort, 16.65677, -14.9566 | From 1854: a square yellow fort with round corner towers, and huts. From 1890: a steamer, painted boats and trading houses. From 2006: the fort repainted, with the flag of Senegal. |
 | 2661 | The Rain House, Enampore, 12.5159, -16.44735 | From 1775: a round thatched house with a hole in the middle and water in it. From 1972: people on the roof with straw. From 2022: a grey roof with holes, and two tin roofs near by. |
 | 2662 | The Mounds of Cekeen, 14.69833, -15.95622 | From 1000: a hut with people bringing sand. From 1050: a tall sand mound with people round it. From 2005: a grassy mound with goats. |
+| 2663 | Lake Retba, the Pink Lake, 14.8331, -17.2387 | From 1975: a pink lake with canoes, people digging salt, and white heaps. From 2022: a green lake, canoes pulled up, a yellow pump and a pipe. From 2026: pink again. |
+| 2664 | Old Rufisque, 14.7135, -17.2735 | From 1900: merchants' houses with balconies, heaps of peanuts, and trucks pushed along a pier. From 2005: three houses without roofs, goats, and canoes on the beach. |
+| 2665 | Mole National Park, 9.2597, -1.856 | From 1800: elephants in a pool under a red slope, and donkeys along the top. From 1971: a lodge with a deck on the top. |
+| 2666 | The Tenzug Hills, Tongo, 10.6695, -0.8155 | From 1700: a hill of boulders with a cave, and ring-shaped mud houses. From 1911: broken rings and a line of soldiers. From 1925: the houses whole again. |
+| 2667 | Navrongo Cathedral, 10.88425, -1.07788 | From 1907: a small thatched chapel. From 1920: a long mud church with a bell tower and a tin roof. From 1973: women painting patterns on its walls. |
+| 2668 | Larabanga Mosque, 9.22032, -1.85995 | From 1421: a small white mosque with cones and sticks, by a baobab. From 2002: a tower fallen in a heap. From 2003: the towers standing again. |
+| 2669 | The Kakum Walkway, 5.35362, -1.38344 | From 8000 BCE: seven very tall trees over a forest, with monkeys. From 1997: rope bridges from tree to tree. |
+| 2670 | The Bend of the Baoulé, 14.0484, -9.0763 | From 2000 BCE: a river bend round a rock shelter with people painting, elephants and antelope. From 1999: cattle, huts and small mounds of stones. |
+| 2671 | Es-Souk, the town of Tadmekka, 18.7685, 1.1855 | From 1050: stone houses round yards by a dry river, a market and camels. From 2005: low walls, tents and people digging. |
+| 2672 | Hamdullahi, 14.33095, -4.09558 | From 1821: a mud mosque beside a walled palace, among houses. From 1864: only the palace wall. From 2004: a mosque with towers, and two white tombs. |
+| 2673 | Médine Fort, 14.37687, -11.36826 | From 1857: a small fort full of people, ladders on its walls, and a gunboat. From 1881: a station with a train. From 1992: the flag of Mali. |
+| 2674 | The Great Mosque of Niono, 14.2519, -5.9815 | From 1948: a small mud mosque. From 1973: a large one with three towers in front and a taller one behind. |
+| 2675 | The Komoguel Mosque, Mopti, 14.49389, -4.19667 | From 1935: a mud mosque with three towers in front. From 1980: grey cement on the top of its walls. From 2006: the cement gone, with ladders and heaps of mud. |
+| 2676 | The Tata of Sikasso, 11.315, -5.6664 | From 1888: a thick red ring wall round a hill with a king's house, and people on the wall. From 1898: two gaps in the wall and a flag on the hill. From 2010: bits of wall, tin roofs, and the house on the hill again. |
+| 2677 | Bafing Makana, 12.8333, -10.4167 | From 1960: a river with chimpanzees, hippos, big antelope and painted dogs. From 1990: huts and a field instead of the dogs. |
+| 2678 | Lac Magui, 14.6468, -11.025 | From 1950: a brown lake up to the trees, with canoes. From 2003: the lake drawn back, with green gardens and cattle. |
+| 2679 | The Elephants of Gourma, Lake Banzena, 15.6642, -2.586 | From 1990: elephants and cattle round a green lake. From 2009: elephants on cracked mud with dug holes. From 2010: the water again, with egrets and no cattle. |
+| 2680 | Lake Débo, 15.3086, -4.0325 | From 1500: long boats with mat roofs on a wide lake. From 2004: cattle swimming across. |
+| 2681 | Bamako Cathedral, 12.64368, -7.99935 | From 1927: half-high stone walls inside scaffolding. From 1936: a stone church with a dome, a red roof and a tower. |
+| 2682 | Mandiakuy Church, 13.0167, -4.46309 | From 1936: a fallen mud church with chairs beside it. From 1958: a white stone church with two tall towers and a cross. |
+| 2683 | The Kamablon, Kangaba, 11.9386, -8.4062 | From 1235: people sitting in rings round a king by a tree. From 1653: a small round painted hut with a thick straw hat. From 2012: its bare rafters, and people carrying a new roof. |
+| 2684 | Kankou Moussa's Mosque, Gao, 16.2889, -0.0345 | From 1000: a long house with a row of pillars, and camels. From 1325: a mud mosque with a square tower. From 2005: rows of stumps, tents and people digging. |
+| 2685 | Azougui, 20.5683, -13.1059 | From 1050: huts and a great many dogs by a cliff. From 1068: a square stone fort among palms. From 2000: low walls, a small stone tomb and palms. |
+| 2686 | Kumbi Saleh, 15.76556, -7.96861 | From 1068: a crowded stone town round a mosque with a square tower. From 1980: low dug-out walls on a stony mound. |
+| 2687 | Tegdaoust, 17.42447, -10.40993 | From 990 CE: a mud town with palm gardens under a bare brown mountain. From 1055: burnt houses, and many camels in the street. From 1970: low walls in the sand. |
+| 2688 | The Birni of Zinder, 13.7934, 9.0004 | From 1856: a very thick town wall with a gate, and a palace among round boulders. From 2006: the palace with white patterns, and bits of the wall. |
+| 2689 | The Zarmakoye's Palace, Dosso, 13.04761, 3.19668 | From 1904: a brown palace with a gate, a well and huts round it. From 2006: the palace in yellow with red patterns, and seven white graves. |
+| 2690 | Yaama Mosque, 14.35958, 5.49922 | From 1962: a plain square mud mosque in a yard. From 1982: the same mosque with a dome and four striped corner towers. |
+| 2691 | The Salt Pans of Kalala, Bilma, 18.69345, 12.8925 | From 1906: coloured salt pits, rows of salt loaves and a great many camels. From 2023: the same pits with fewer loaves and camels. |
+| 2692 | Djado, 21.01592, 12.30841 | From 1500: a mud town going up a rock, with palms and a pool. From 2000: the town in ruins, with huts among the palms. |
+| 2693 | Bura, 13.9005, 1.0408 | From 900 CE: rows of clay jars with little figures on top. From 1983: a tin roof over a pit of jars, and holes round it. |
+| 2694 | Lougou, the Sarraounia's Village, 13.85741, 4.24265 | From 1899: a queen with spearmen in a village, and soldiers in lines. From 2006: a seated queen and people round a stone. |
+| 2695 | The Giraffes of Kouré, 13.318, 2.585 | From 1996: a few giraffes, and cut wood. From 2016: many giraffes near green bean rows. |
+| 2696 | Termit, 16.056, 11.257 | From 1960: white antelope in front of a black cliff. From 2012: a few antelope, tents and camels. |
+| 2697 | Gadabedji, 15.05, 7.3 | From 1955: giraffes, oryx and ostriches by a pond. From 1990: cattle and tree stumps. From 2018: giraffes walking out of a wooden pen. |
+| 2698 | The Doum Palms of Tamazalak, 17.7428, 8.0408 | From 1900: branching palms along a dry sandy river bed, and camels. From 2006: fewer palms, stumps, green gardens, and little ring walls round young trees. |
+| 2699 | Ounsolo Pond, 14.0585, 0.5723 | From 1950: lions and antelope at a green pond with flat trees round it. From 2006: a smaller pond with canoes, huts and smoking racks. |
+| 2700 | Lake Chad at N'Guigmi, 14.245, 13.1156 | From 1960: a mud town by a wide lake with reed boats. From 1984: dry pale ground with boats lying on it and camels. From 2006: green bushes all over the dry lake. |
+| 2701 | The Islands of Ayorou, 14.7315, 0.911 | From 1950: canoes and swimming cattle by an island of painted mud houses. From 2006: the painted houses, with hippos and egrets. |
+| 2702 | The Banks of the Mékrou, 12.3964, 2.8089 | From 23974 BCE: people chipping stones below a striped river bank, and elephants. From 1600: dye pits, blue cloth on poles and huts. From 2006: ladders against the striped bank, and tents. |
+| 2703 | Tagalagal, 17.84, 8.77 | From 7300 BCE: round pots, a fire and people grinding under a huge boulder. From 1980: a dig with strings under the boulder, tents and camels. |
+| 2704 | The Dinosaur of Tiguidi, 16.3901, 7.5007 | From 1950: a few big bones in the sand under a red cliff, with people looking. From 1997: a whole long skeleton in a pit, with tents and white lumps. |
+| 2705 | The Tombs of Madarounfa, 13.3042, 7.1512 | From 1890: a light over a low stone tomb, and people round it at a lake. From 2006: nine low stone tombs, some in the water. |
+| 2706 | The Burial Grounds of Bourzanga, 13.668, -1.5421 | From 1300: clay jars in the ground by a village. From 1700: people round a shaft among standing stones on a hill. From 1996: the hill covered with standing stones. |
+| 2707 | The Pictures of Pobé-Mengao, 13.887, -1.745 | From 1100: dark rocks with pale animals and figures, and people on ladders. From 2012: the same rocks, goats, and people at the ringing stones. |
+| 2708 | The Marked Cliffs of Dramandougou, 10.84689, -4.55931 | From 1000: layered cliffs with zigzags and ladders, and people carving. From 2026: people looking at the cliffs across a field. |
+| 2709 | Hippopotamus Pond, 11.568, -4.1641 | From 1900: a lake full of hippos and lilies, with elephants. From 1987: huts on the shore, and boats among the hippos. |
+| 2710 | The House of the People, Ouagadougou, 12.37219, -1.52361 | From 1965: a round grey hall with forty pyramid vents on its roof, and two concrete elephants. From 2023: the same hall, darker, without the flags. |
+| 2711 | Ouahabou Old Mosque, 11.68628, -3.09928 | From 1900: a mud mosque with a tall tower and a yard, and many people. From 2026: the mosque with ladders against it, and tin roofs round it. |
+| 2712 | Barani Mosque, 13.16814, -3.89178 | From 1900: a mud mosque with three towers, and a line of people bringing mud. From 2026: the mosque finished, with people outside. |
+| 2713 | Porto-Novo Great Mosque, 6.47174, 2.62811 | From 1925: a yellow and blue mosque like a church, with two towers. From 2009: the same mosque faded, and a white one with a green dome beside it. |
+| 2714 | The Door of No Return, Ouidah, 6.32425, 2.08958 | From 1995: a tall red-brown arch on a beach, with lines of figures along its top. |
+| 2715 | Koumi, 11.1324, -4.4296 | From 1900: mud houses with upper rooms, and leaf masks in the middle. From 2026: a few tin roofs among them. |
+| 2716 | Taneka-Beri, 9.8529, 1.5073 | From 1900: round thatched houses with a pot on every roof, round a baobab. From 2022: a few tin roofs among them. |
+| 2717 | The Underground Village of Agongointo, 7.1896, 2.0833 | From 1650: rooms cut in red earth under a row of huts. From 1998: a yellow digger, tents and ladders at the same rooms. |
+| 2718 | The Aguégués, 6.4849, 2.5481 | From 1800: houses on stilts in brown water, and canoes. From 2020: the houses over green ground, with garden beds and round fish ponds. |
+| 2719 | The Nki Clearing, 2.1942, 14.6042 | From 1950: elephants, gorillas and parrots in a forest clearing. From 2018: a wooden watching tower at its edge. |
+| 2720 | Bouba Njida, 8.6203, 14.6155 | From 1932: striped elands, elephants and lions by a sandy river. From 2013: fewer elands, no elephants, and a few huts. |
+| 2721 | The Turtle Beach at Ebodjé, 2.5665, 9.8236 | From 1900: big dark turtles crawling up a beach below the forest. From 2012: a fenced patch of eggs, huts and canoes. |
+| 2722 | The Palace of Bafut, 6.08874, 10.11366 | From 1910: a tall straw-roofed shrine between bamboo houses, with a wood behind. From 1950: long red brick houses with tile roofs round the same shrine. |
+| 2723 | The Great House of Bandjoun, 5.34972, 10.4096 | From 1600: a huge pointed straw roof on carved posts, between smaller houses. From 2005: black posts on a burnt floor. From 2008: the house again, with a museum outside the fence. |
+| 2724 | The Lizard Tower of Goulfey, 12.3858, 14.9036 | From 1300: a square grey tower with a long stair, in a mud town. From 1500: a mosque beside it. From 2018: ladders and people with clay at the tower. |
+| 2725 | The Palace of Rey Bouba, 8.6712, 14.1768 | From 1808: a high earth wall round huts and gardens, with one gatehouse and horsemen. From 2018: a few tin roofs inside. |
+| 2726 | The Circles of Bidzar, 9.8522, 14.1136 | From 500 BCE: flat coloured marble with rings cut in it, and people carving. From 1971: a white quarry beside it. |
+| 2727 | The Standing Stones of Djohong, 6.836, 14.692 | From 500 CE: two standing stones in a ring of people. From 2018: one of them lying down. |
+| 2728 | The Stone Circles of Saa, 6.5117, 10.6783 | From 500 BCE: stones in rings, a square and a line, and people hauling one. From 2018: the same stones with cows round them. |
+| 2729 | The Njock Tunnels, 3.5734, 10.9145 | From 1924: people digging a tunnel into a rock along a railway line. From 1927: a train at the tunnel. |
+| 2730 | Waza National Park, 11.35, 14.62 | From 1968: giraffes, elephants, antelopes and lions round a small pond. From 2018: a bigger pond in green grass. |
+| 2731 | The Lobé Falls, 2.88285, 9.8973 | From 1900: a river falling into the sea in four streams, with canoes. From 2018: straw shelters on the beach. |
+| 2732 | Shum Laka, 5.8586, 10.0778 | From 20000 BCE: a wide rock shelter with a fire in it, in a forest. From 5500 BCE: graves at the back. From 2018: string squares, grass and cows. |
+| 2733 | Darak, Lake Chad, 12.87768, 14.29698 | From 1985: a few huts on a low island, with canoes. From 2018: a crowded village with smoking ovens and more canoes. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

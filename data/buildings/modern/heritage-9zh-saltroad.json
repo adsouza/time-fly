@@ -1,0 +1,12 @@
+[{"id": "kumbi-saleh", "center": [15.7656, -7.9686], "half_width_m": 5000, "sheds": true, "models": ["kumbi-saleh"]},
+ {"id": "tegdaoust", "center": [17.4245, -10.4099], "half_width_m": 5000, "sheds": true, "models": ["tegdaoust"]},
+ {"id": "zinder", "center": [13.7934, 9.0004], "half_width_m": 5000, "sheds": true, "models": ["zinder-birni"]},
+ {"id": "dosso", "center": [13.0476, 3.1967], "half_width_m": 5000, "sheds": true, "models": ["dosso-palace"]},
+ {"id": "yaama", "center": [14.3596, 5.4992], "half_width_m": 5000, "sheds": true, "models": ["yaama-mosque"]},
+ {"id": "bilma-kalala", "center": [18.6934, 12.8925], "half_width_m": 5000, "sheds": true, "models": ["kalala-salt"]},
+ {"id": "djado", "center": [21.0159, 12.3084], "half_width_m": 5000, "sheds": true, "models": ["djado"]},
+ {"id": "bura-niger", "center": [13.9005, 1.0408], "half_width_m": 5000, "sheds": true, "models": ["bura"]},
+ {"id": "lougou", "center": [13.8574, 4.2427], "half_width_m": 5000, "sheds": true, "models": ["lougou"]},
+ {"id": "koure", "center": [13.318, 2.585], "half_width_m": 5000, "sheds": true, "models": ["koure-giraffes"]},
+ {"id": "termit", "center": [16.056, 11.257], "half_width_m": 5000, "sheds": true, "models": ["termit"]},
+ {"id": "gadabedji", "center": [15.05, 7.3], "half_width_m": 5000, "sheds": true, "models": ["gadabedji"]}]
