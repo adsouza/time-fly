@@ -91112,6 +91112,7 @@
     },
     {
       "id": "babylon-fortress-old-cairo",
+      "castle": true,
       "rank": 955,
       "group": "babylon-fortress-old-cairo",
       "name": "Babylon Fortress and Hanging Church",
@@ -185092,6 +185093,7 @@
     },
     {
       "id": "kunta-kinteh-island",
+      "castle": true,
       "outside_city": true,
       "rank": 1618,
       "group": "kunta-kinteh-island",
@@ -203692,6 +203694,7 @@
     },
     {
       "id": "fort-pampus",
+      "castle": true,
       "outside_city": true,
       "rank": 1712,
       "group": "fort-pampus",
@@ -203826,6 +203829,7 @@
     },
     {
       "id": "luxembourg-bock",
+      "castle": true,
       "rank": 1714,
       "group": "luxembourg-bock",
       "name": "The Bock, Luxembourg",
@@ -204267,6 +204271,7 @@
     },
     {
       "id": "marksburg",
+      "castle": true,
       "outside_city": true,
       "rank": 1719,
       "group": "marksburg",
@@ -205220,6 +205225,7 @@
     },
     {
       "id": "schwerin-castle",
+      "castle": true,
       "rank": 1732,
       "group": "schwerin-castle",
       "name": "Schwerin Castle",
@@ -206012,6 +206018,7 @@
     },
     {
       "id": "wartburg",
+      "castle": true,
       "outside_city": true,
       "rank": 1743,
       "group": "wartburg",
@@ -206395,6 +206402,7 @@
     },
     {
       "id": "muskau-new-castle",
+      "castle": true,
       "rank": 1747,
       "group": "muskau-new-castle",
       "name": "New Castle, Bad Muskau",
@@ -207555,6 +207563,7 @@
     },
     {
       "id": "san-pedro-de-la-roca",
+      "castle": true,
       "outside_city": true,
       "rank": 1903,
       "group": "san-pedro-de-la-roca",
@@ -208003,6 +208012,7 @@
     },
     {
       "id": "san-felipe-del-morro",
+      "castle": true,
       "outside_city": true,
       "rank": 1909,
       "group": "san-felipe-del-morro",
@@ -208180,6 +208190,7 @@
     },
     {
       "id": "san-lorenzo-chagres",
+      "castle": true,
       "outside_city": true,
       "rank": 1911,
       "group": "san-lorenzo-chagres",
@@ -208414,6 +208425,7 @@
     },
     {
       "id": "brimstone-hill",
+      "castle": true,
       "outside_city": true,
       "rank": 1914,
       "group": "brimstone-hill",
@@ -212090,7 +212102,7 @@
       "rank": 1960,
       "group": "writing-on-stone",
       "name": "Áísínai'pi, Writing-on-Stone",
-      "category": "Natural landmarks",
+      "category": "rock art",
       "anchor": [
         49.085709,
         -111.616726
@@ -213022,7 +213034,7 @@
       "rank": 1971,
       "group": "murujuga",
       "name": "Murujuga",
-      "category": "Natural landmarks",
+      "category": "rock art",
       "anchor": [
         -20.586,
         116.8
@@ -226228,7 +226240,7 @@
       "rank": 2372,
       "group": "ubirr",
       "name": "Ubirr, Kakadu",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         -12.4083,
         132.9549
@@ -229062,6 +229074,7 @@
     },
     {
       "id": "hohensalzburg",
+      "castle": true,
       "rank": 1758,
       "group": "hohensalzburg",
       "name": "Hohensalzburg Fortress",
@@ -230537,6 +230550,7 @@
     },
     {
       "id": "bellinzona-castelgrande",
+      "castle": true,
       "rank": 1765,
       "group": "bellinzona-castelgrande",
       "name": "Castelgrande, Bellinzona",
@@ -231344,6 +231358,7 @@
     },
     {
       "id": "krumlov-castle-tower",
+      "castle": true,
       "rank": 1770,
       "group": "krumlov-castle-tower",
       "name": "Castle Tower, Český Krumlov",
@@ -231901,6 +231916,7 @@
     },
     {
       "id": "litomysl-castle",
+      "castle": true,
       "rank": 1777,
       "group": "litomysl-castle",
       "name": "Litomyšl Castle",
@@ -232248,6 +232264,7 @@
     },
     {
       "id": "warsaw-royal-castle",
+      "castle": true,
       "rank": 1783,
       "group": "warsaw-royal-castle",
       "name": "Royal Castle, Warsaw",
@@ -233412,6 +233429,7 @@
     },
     {
       "id": "spis-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 1798,
       "group": "spis-castle",
@@ -233786,6 +233804,7 @@
     },
     {
       "id": "banska-stiavnica-new-castle",
+      "castle": true,
       "rank": 1799,
       "group": "banska-stiavnica-new-castle",
       "name": "New Castle, Banská Štiavnica",
@@ -235879,6 +235898,7 @@
     },
     {
       "id": "rhodes-grand-master",
+      "castle": true,
       "rank": 1831,
       "group": "rhodes-grand-master",
       "name": "Palace of the Grand Master, Rhodes",
@@ -235955,6 +235975,7 @@
     },
     {
       "id": "corfu-old-fortress",
+      "castle": true,
       "outside_city": true,
       "rank": 1832,
       "group": "corfu-old-fortress",
@@ -236223,6 +236244,7 @@
     },
     {
       "id": "san-marino-guaita",
+      "castle": true,
       "outside_city": true,
       "rank": 1836,
       "group": "san-marino-guaita",
@@ -237413,6 +237435,7 @@
     },
     {
       "id": "mir-castle",
+      "castle": true,
       "rank": 1854,
       "group": "mir-castle",
       "name": "Mir Castle",
@@ -237504,6 +237527,7 @@
     },
     {
       "id": "nesvizh-castle",
+      "castle": true,
       "rank": 1855,
       "group": "nesvizh-castle",
       "name": "Nesvizh Castle",
@@ -238110,6 +238134,7 @@
     },
     {
       "id": "kronborg",
+      "castle": true,
       "rank": 1864,
       "group": "kronborg",
       "name": "Kronborg",
@@ -238280,6 +238305,7 @@
     },
     {
       "id": "trelleborg-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 1866,
       "group": "trelleborg-fort",
@@ -239135,6 +239161,7 @@
     },
     {
       "id": "eketorp-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 1879,
       "group": "eketorp-fort",
@@ -240869,6 +240896,7 @@
     },
     {
       "id": "edinburgh-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 2400,
       "group": "edinburgh-castle",
@@ -241325,6 +241353,7 @@
     },
     {
       "id": "conwy-castle",
+      "castle": true,
       "rank": 2405,
       "group": "conwy-castle",
       "name": "Conwy Castle",
@@ -242229,6 +242258,7 @@
     },
     {
       "id": "castello-estense",
+      "castle": true,
       "rank": 2417,
       "group": "castello-estense",
       "name": "The Este Castle, Ferrara",
@@ -242303,6 +242333,7 @@
     },
     {
       "id": "mantua-san-giorgio",
+      "castle": true,
       "rank": 2418,
       "group": "mantua-san-giorgio",
       "name": "The Castle of St George, Mantua",
@@ -243442,6 +243473,7 @@
     },
     {
       "id": "grinzane-cavour",
+      "castle": true,
       "rank": 2434,
       "group": "grinzane-cavour",
       "name": "Grinzane Cavour",
@@ -244226,6 +244258,7 @@
     },
     {
       "id": "castel-del-monte",
+      "castle": true,
       "rank": 2444,
       "group": "castel-del-monte",
       "name": "Castel del Monte",
@@ -246154,7 +246187,7 @@
       "rank": 2470,
       "group": "altamira-cave",
       "name": "The Cave of Altamira",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         43.37684,
         -4.11975
@@ -246286,7 +246319,7 @@
       "rank": 2472,
       "group": "cogul-dancers",
       "name": "The Dancers of El Cogul",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         41.46683,
         0.69764
@@ -247118,6 +247151,7 @@
     },
     {
       "id": "guimaraes-castle",
+      "castle": true,
       "rank": 2484,
       "group": "guimaraes-castle",
       "name": "Guimarães Castle",
@@ -250340,7 +250374,7 @@
       "rank": 2531,
       "group": "mfangano-mawanga",
       "name": "Mawanga, Mfangano Island",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         -0.4597,
         34.0079
@@ -250775,7 +250809,7 @@
       "rank": 2537,
       "group": "kakapel",
       "name": "Kakapel",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         0.66956,
         34.35837
@@ -251382,6 +251416,7 @@
     },
     {
       "id": "el-gindi",
+      "castle": true,
       "outside_city": true,
       "rank": 2545,
       "group": "el-gindi",
@@ -251443,6 +251478,7 @@
     },
     {
       "id": "pharaohs-island",
+      "castle": true,
       "outside_city": true,
       "rank": 2546,
       "group": "pharaohs-island",
@@ -251538,6 +251574,7 @@
     },
     {
       "id": "nuweiba-castle",
+      "castle": true,
       "outside_city": true,
       "rank": 2547,
       "group": "nuweiba-castle",
@@ -252192,7 +252229,7 @@
       "rank": 2557,
       "group": "cave-of-swimmers",
       "name": "Cave of Swimmers",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         23.5947,
         25.2335
@@ -252335,6 +252372,7 @@
     },
     {
       "id": "nakhl-fortress",
+      "castle": true,
       "outside_city": true,
       "rank": 2559,
       "group": "nakhl-fortress",
@@ -257016,6 +257054,7 @@
     },
     {
       "id": "tisavar-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 2630,
       "group": "tisavar-fort",
@@ -258283,7 +258322,7 @@
       "rank": 2648,
       "group": "nyero-rocks",
       "name": "The Nyero Rocks",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         1.471528,
         33.846222
@@ -258511,6 +258550,7 @@
     },
     {
       "id": "palabek-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 2651,
       "group": "palabek-fort",
@@ -259106,6 +259146,7 @@
     },
     {
       "id": "podor-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 2660,
       "group": "podor-fort",
@@ -260026,6 +260067,7 @@
     },
     {
       "id": "medine-fort",
+      "castle": true,
       "outside_city": true,
       "rank": 2673,
       "group": "medine-fort",
@@ -260853,6 +260895,7 @@
     },
     {
       "id": "azougui",
+      "castle": true,
       "outside_city": true,
       "rank": 2685,
       "group": "azougui",
@@ -262280,7 +262323,7 @@
       "rank": 2707,
       "group": "pobe-mengao",
       "name": "The Pictures of Pobé-Mengao",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         13.887,
         -1.745
@@ -262340,7 +262383,7 @@
       "rank": 2708,
       "group": "dramandougou",
       "name": "The Marked Cliffs of Dramandougou",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         10.84689,
         -4.55931
@@ -263434,7 +263477,7 @@
       "rank": 2726,
       "group": "bidzar",
       "name": "The Circles of Bidzar",
-      "category": "Architecture and archaeological sites",
+      "category": "rock art",
       "anchor": [
         9.8522,
         14.1136
