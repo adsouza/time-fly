@@ -170,12 +170,13 @@ fn grid(s: &mut Site, at: Vec2, height: impl Fn(Vec2) -> f32) {
         let p = at + Vec2::new(9. * (spread(k * 3) - 0.5), 9. * (spread(k * 5) - 0.5));
         let lo = height(p);
         s.rod(GREY, point(p, lo), point(p, lo + 0.7), 0.025);
-        s.block(
-            [214, 62, 48],
-            [p.x + 0.16, p.y, 0.3, 0.03],
-            lo + 0.5,
-            lo + 0.7,
-        );
+        s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+            point(p, lo + 0.7),
+            0.3,
+            0.2,
+            0.03,
+            timefly_landmarks_kit::flags::Pattern::Solid([214, 62, 48]),
+        ));
     }
 }
 

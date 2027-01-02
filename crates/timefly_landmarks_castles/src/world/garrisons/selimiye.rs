@@ -195,17 +195,15 @@ fn yard(s: &mut Site, phase: &str) {
         Vec3::new(0., FLOOR + 17., 8.),
         0.14,
     );
-    let at = [2.6, 8., 5., 0.06];
-    s.block(FEZ, at, FLOOR + 13.4, FLOOR + 16.8);
-    if s.near() {
-        let disc = |r: f32| -> Vec<Vec2> { (0..12).map(|i| r * radial(i, 12)).collect() };
-        for out in [Vec2::Y, Vec2::NEG_Y] {
-            let across = point(out.perp(), 0.);
-            let mid = Vec3::new(2.4, FLOOR + 15.1, 8.) + point(out * 0.03, 0.);
-            s.relief(TRIM, mid, out, &disc(0.95), 0.03);
-            // The crescent's bite is toward the fly whichever side of the flag this is.
-            let bite = mid + across * 0.28 * across.x.signum();
-            s.relief(FEZ, bite, out, &disc(0.76), 0.05);
-        }
-    }
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        Vec3::new(0., FLOOR + 16.8, 8.),
+        5.0,
+        3.4,
+        0.15,
+        timefly_landmarks_kit::flags::Pattern::Emblem {
+            field: FEZ,
+            emblem: TRIM,
+            kind: timefly_landmarks_kit::flags::EmblemKind::Crescent { aspect_centi: 147 },
+        },
+    ));
 }

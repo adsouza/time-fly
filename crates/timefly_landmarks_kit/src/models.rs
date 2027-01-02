@@ -17,6 +17,7 @@ use crate::geometry::Builder;
 
 use crate::difference_engine::Engine;
 use crate::doors::{Door, Lamp};
+use crate::flags::Flag;
 use crate::fountains::Jet;
 use crate::power::Plume;
 use crate::whirls::Whirl;
@@ -275,6 +276,8 @@ pub struct Model {
     pub plumes: Vec<Plume>,
     /// Its dancing jets of water ([`crate::fountains`]), drawn apart from the parts.
     pub jets: Vec<Jet>,
+    /// Its wind-waving flags ([`crate::flags`]), drawn apart from the parts.
+    pub flags: Vec<Flag>,
     /// The seats of its swings, which move ([`timefly_people::swings`]), drawn apart from the parts.
     pub swings: Vec<Swing>,
     /// The people at work on a ship in it ([`timefly_people::caulkers`]), drawn apart from the parts.
@@ -395,6 +398,7 @@ impl Model {
         self.logos.extend(other.logos);
         self.plumes.extend(other.plumes);
         self.jets.extend(other.jets);
+        self.flags.extend(other.flags);
         self.swings.extend(other.swings);
         self.crew.extend(other.crew);
         self.bathers.extend(other.bathers);
@@ -458,6 +462,11 @@ impl Model {
             foot: place(j.foot),
             sways: Vec2::from_angle(yaw).rotate(j.sways),
             ..j
+        }));
+        self.flags.extend(other.flags.into_iter().map(|f| Flag {
+            hoist: place(f.hoist),
+            way: f.way.map(|w| Vec2::from_angle(yaw).rotate(w)),
+            ..f
         }));
         self.swings
             .extend(other.swings.into_iter().map(|one| Swing {
@@ -528,6 +537,7 @@ impl Model {
             logos,
             plumes,
             jets,
+            flags,
             swings,
             crew,
             bathers,
@@ -567,6 +577,9 @@ impl Model {
         }
         for j in jets {
             j.foot.y += y;
+        }
+        for f in flags {
+            f.hoist.y += y;
         }
         for one in swings {
             one.pivot.y += y;
@@ -831,6 +844,13 @@ mod tests {
             order: 0.0,
             sways: Vec2::X,
         });
+        m.flags.push(Flag::new(
+            Vec3::new(0.0, 6.5, 0.0),
+            2.0,
+            1.0,
+            0.1,
+            crate::flags::Pattern::Solid([200, 40, 40]),
+        ));
         m.swings.push(Swing {
             pivot: Vec3::new(0.0, 7.0, 0.0),
             yaw: 0.0,
@@ -907,6 +927,7 @@ mod tests {
         assert_eq!(m.logos[0].corners[0].at.y, 4.0 + dy);
         assert_eq!(m.plumes[0].foot.y, 5.0 + dy);
         assert_eq!(m.jets[0].foot.y, 6.0 + dy);
+        assert_eq!(m.flags[0].hoist.y, 6.5 + dy);
         assert_eq!(m.swings[0].pivot.y, 7.0 + dy);
         assert_eq!(m.crew[0].feet.y, 8.0 + dy);
         assert_eq!(m.bathers[0].at.y, 9.0 + dy);

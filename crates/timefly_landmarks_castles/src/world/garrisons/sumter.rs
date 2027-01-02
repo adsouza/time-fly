@@ -358,19 +358,15 @@ fn battery(s: &mut Site, dug: bool) {
     }
 }
 
-/// A flagstaff with the Stars and Stripes, flying to the east.
+/// A flagstaff with the Stars and Stripes, flying in the prevailing wind.
 fn mast(s: &mut Site, p: Vec2, lo: f32, high: f32) {
     s.rod(LINEN, point(p, lo), point(p, lo + high), 0.16);
     s.m.collide(point(p, lo + 0.5 * high), Vec3::new(0.4, high, 0.4));
-    let [wide, tall] = [6.4, 3.4];
-    let foot = lo + high - tall - 0.2;
-    let n = s.steps(13, 7, 3);
-    for i in 0..n {
-        let y = foot + tall * i as f32 / n as f32;
-        let c = if i % 2 == 0 { STRIPE } else { LINEN };
-        let at = [p.x + 0.2 + 0.5 * wide, p.y, wide, 0.05];
-        s.block(c, at, y, y + tall / n as f32);
-    }
-    let blue = [p.x + 0.2 + 0.2 * wide, p.y, 0.4 * wide, 0.09];
-    s.block(CANTON, blue, foot + 0.46 * tall, foot + tall);
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        point(p, lo + high - 0.2),
+        6.4,
+        3.4,
+        0.17,
+        timefly_landmarks_kit::flags::Pattern::us(13, 7, 5, 6, 188, STRIPE, LINEN, CANTON),
+    ));
 }

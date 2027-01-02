@@ -554,7 +554,17 @@ fn landing(s: &mut Site) {
                 _ => [74, 150, 66],
             };
             s.block(BRONZE, [foot.x, z, 0.09, 1.5], foot.y + 11.3, foot.y + 11.4);
-            s.block(cloth, [foot.x, z, 0.05, 1.3], foot.y + 7.6, foot.y + 11.3);
+            s.m.flags.push(
+                timefly_landmarks_kit::flags::Flag::new(
+                    Vec3::new(foot.x, foot.y + 11.3, z - 0.65),
+                    1.3,
+                    3.7,
+                    0.0,
+                    timefly_landmarks_kit::flags::Pattern::Solid(cloth),
+                )
+                .with_shape(timefly_landmarks_kit::flags::Shape::Hanging)
+                .with_way(Vec2::Y),
+            );
         }
     }
 }

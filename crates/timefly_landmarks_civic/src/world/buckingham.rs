@@ -35,12 +35,13 @@ pub(super) fn buckingham_palace(s: &mut Site) {
         0.16,
     );
     if s.near() {
-        let y = [32.6, 35.8].map(|y| Vec3::new(0., y, 51.4));
-        let fly = y.map(|p| p + Vec3::new(5., -0.4, 1.4));
-        let part = s.m.part(FLAG);
-        for out in [Vec3::Z, Vec3::NEG_Z] {
-            face(part, &[y[0], fly[0], fly[1], y[1]], out);
-        }
+        s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+            Vec3::new(0., 35.8, 51.4),
+            5.2,
+            3.2,
+            0.17,
+            timefly_landmarks_kit::flags::Pattern::Solid(FLAG),
+        ));
     }
 }
 

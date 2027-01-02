@@ -476,9 +476,13 @@ pub(super) fn medine(s: &mut Site) {
     } else {
         [[52, 72, 142], [242, 242, 238], [206, 52, 52]]
     };
-    for (k, c) in flag.into_iter().enumerate() {
-        s.block(c, [-2.2 + k as f32, 2., 1., 0.12], y + 11., y + 12.9);
-    }
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        Vec3::new(-3., y + 12.9, 2.),
+        3.0,
+        1.9,
+        0.14,
+        timefly_landmarks_kit::flags::Pattern::VerticalStripes(flag.to_vec()),
+    ));
     let n = if phase == "siege" { 90 } else { 5 };
     for i in 0..n {
         // Six thousand. That's more than the school, all in the yard, for three months.

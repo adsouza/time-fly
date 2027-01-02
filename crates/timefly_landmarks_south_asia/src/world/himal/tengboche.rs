@@ -23,15 +23,13 @@ pub(super) fn gompa(s: &mut Site) {
     gate(s);
     // A tall pole with one long flag on it, in the middle of the court.
     s.rod(OAK, Vec3::new(0., 1.4, 8.), Vec3::new(0., 15.4, 8.), 0.16);
-    let part = s.m.part([232, 226, 214]);
-    let q = [
-        Vec3::new(0.2, 15., 8.),
-        Vec3::new(1.4, 14.6, 8.),
-        Vec3::new(1.4, 5., 8.),
-        Vec3::new(0.2, 5., 8.),
-    ];
-    face(part, &q, Vec3::Z);
-    face(part, &[q[3], q[2], q[1], q[0]], Vec3::NEG_Z);
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        Vec3::new(0., 15., 8.),
+        1.2,
+        10.0,
+        0.17,
+        timefly_landmarks_kit::flags::Pattern::Solid([232, 226, 214]),
+    ));
     chorten(s, Vec2::new(-30., 38.), LOW, 7.4);
     // Monks dance in here once a year, in masks with too many teeth.
     folk(

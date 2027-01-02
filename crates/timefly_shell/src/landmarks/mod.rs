@@ -22,6 +22,7 @@ pub use timefly_landmarks::*;
 pub mod ball_grounds;
 pub mod eyes;
 pub mod falls;
+pub mod flag;
 pub mod fountain;
 pub mod glass;
 pub mod lamps;
@@ -80,6 +81,7 @@ impl Plugin for LandmarksPlugin {
         pond::register(app);
         led_sphere::register(app);
         fountain::register(app);
+        flag::register(app);
         glass::register(app);
         surface::register(app);
         lamps::register(app);
@@ -274,6 +276,7 @@ type ModelAssets<'w> = (
     ResMut<'w, Assets<lamps::LampMaterial>>,
     ResMut<'w, Assets<led_sphere::ScreenMaterial>>,
     ResMut<'w, Assets<fountain::FountainMaterial>>,
+    ResMut<'w, Assets<flag::FlagMaterial>>,
     Option<ResMut<'w, Assets<Image>>>,
 );
 
@@ -303,6 +306,8 @@ struct Materials {
     surface: HashMap<(Look, bool), Handle<surface::SurfaceMaterial>>,
     /// The power plants' logo and steam.
     power: power_signs::Looks,
+    /// Cached flag materials, by pattern.
+    flags: flag::Looks,
     /// Matte looks lit by a landmark's lamps, by the landmark's place in the region's list and
     /// whether they are those of its parts that turn.
     lit: HashMap<(usize, bool, [u8; 3]), Handle<lamps::LampMaterial>>,
@@ -334,6 +339,8 @@ struct Scene {
     fountains: HashMap<(usize, Lod), fountain::Drawn>,
     /// The power plants' logos and steam, by landmark and tier.
     power: HashMap<(usize, Lod), power_signs::Drawn>,
+    /// The landmarks' waving flags, by landmark and tier.
+    flags: HashMap<(usize, Lod), flag::Drawn>,
     /// Reusable scratch buffers for change-guarded obstacle/room publishing.
     obstacles_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
     rooms_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
@@ -350,6 +357,7 @@ impl Scene {
         self.paintings.clear();
         self.fountains.clear();
         self.power.clear();
+        self.flags.clear();
         self.materials.lit.clear();
         self.grid = Weak::new();
     }
@@ -735,6 +743,7 @@ type Apart<'a> = (
     &'a mut HashMap<(usize, Lod), paintings::Gallery>,
     &'a mut HashMap<(usize, Lod), fountain::Drawn>,
     &'a mut HashMap<(usize, Lod), power_signs::Drawn>,
+    &'a mut HashMap<(usize, Lod), flag::Drawn>,
 );
 
 /// The materials of what is drawn apart: the paintings' and the fountains'.
@@ -749,13 +758,16 @@ fn cache_model_meshes(
     m: models::Model,
     meshes: &mut Assets<Mesh>,
     (lamplit, water): ApartLooks<'_>,
-    (paintings, fountains, power): Apart<'_>,
+    (paintings, fountains, power, flags): Apart<'_>,
 ) -> ColourMeshes {
     let hung = paintings::hang(&m.paintings, &shown.lamps, shown.dusk, meshes, lamplit);
     paintings.insert(key, hung);
     fountains.insert(key, fountain::upload(&m.jets, meshes, water));
     if !m.logos.is_empty() || !m.plumes.is_empty() {
         power.insert(key, power_signs::upload(&m, key.1, shown.wind, meshes));
+    }
+    if !m.flags.is_empty() {
+        flags.insert(key, flag::upload(&m.flags, key.1, shown.wind, meshes));
     }
     // The water's colour bands blend by colour; these sites have no glass.
     let blended = |blend: &dyn Fn(&mut ColourParts)| {
@@ -842,13 +854,14 @@ fn spawn_drawn_landmark(
     caches: &mut DrawCaches<'_>,
     assets: &mut ModelAssets<'_>,
 ) -> Entity {
-    let (meshes, materials, glass, falls, pond, surface, lamplit, screen, water, images) = assets;
+    let (meshes, materials, glass, falls, pond, surface, lamplit, screen, water, flag_mats, images) =
+        assets;
     let p = &shown.placed;
     let parts = caches.meshes.entry((i, lod)).or_insert_with(|| {
         model_of(p, lod, &shown.seat)
             .map(|m| {
-                let (pictures, jets, power) = &mut caches.apart;
-                let apart = (&mut **pictures, &mut **jets, &mut **power);
+                let (pictures, jets, power, flags) = &mut caches.apart;
+                let apart = (&mut **pictures, &mut **jets, &mut **power, &mut **flags);
                 cache_model_meshes(
                     (i, lod),
                     shown,
@@ -925,6 +938,14 @@ fn spawn_drawn_landmark(
         caches.apart.2.get(&(i, lod)),
         &mut caches.materials.power,
         materials,
+        images.as_deref_mut(),
+    );
+    flag::spawn(
+        commands,
+        e,
+        caches.apart.3.get(&(i, lod)),
+        &mut caches.materials.flags,
+        flag_mats,
         images.as_deref_mut(),
     );
     if let Some(wheel) = Wheel::of(&p.stage.params) {
@@ -1097,7 +1118,12 @@ fn sync(
                     &mut assets.0,
                     (&mut *assets.6, &mut *assets.8),
                     &mut s.meshes,
-                    (&mut s.paintings, &mut s.fountains, &mut s.power),
+                    (
+                        &mut s.paintings,
+                        &mut s.fountains,
+                        &mut s.power,
+                        &mut s.flags,
+                    ),
                 );
             }
         }
@@ -1119,7 +1145,12 @@ fn sync(
                     materials: &mut s.materials,
                     eye_parts: &mut s.eye_parts,
                     moving_parts: &mut s.moving_parts,
-                    apart: (&mut s.paintings, &mut s.fountains, &mut s.power),
+                    apart: (
+                        &mut s.paintings,
+                        &mut s.fountains,
+                        &mut s.power,
+                        &mut s.flags,
+                    ),
                 };
                 let e = spawn_drawn_landmark(
                     &mut commands,
@@ -1224,6 +1255,7 @@ mod tests {
             .init_asset::<pond::PondMaterial>()
             .init_asset::<led_sphere::ScreenMaterial>()
             .init_asset::<fountain::FountainMaterial>()
+            .init_asset::<flag::FlagMaterial>()
             .init_asset::<surface::SurfaceMaterial>()
             .init_resource::<LandmarkObstacles>()
             .init_resource::<LandmarkRooms>()
@@ -1538,5 +1570,21 @@ mod tests {
             meshes > 1,
             "the pools' water bands are drawn ({meshes} meshes)"
         );
+    }
+
+    #[test]
+    fn sync_draws_fort_mchenrys_waving_flag() {
+        let (mut app, fort) = app_round("baltimore-fort-mchenry", 39.2632, -76.5799, 10.0);
+        app.init_resource::<FlyState>();
+        fly_to(&mut app, fort.centre.x, 40.0, fort.centre.y);
+        let drawn = named(&mut app, "landmark baltimore-fort-mchenry");
+        assert_eq!(drawn.len(), 1);
+        let flag_meshes = app
+            .world_mut()
+            .query::<(&ChildOf, &MeshMaterial3d<flag::FlagMaterial>)>()
+            .iter(app.world())
+            .filter(|(c, _)| c.parent() == drawn[0])
+            .count();
+        assert_eq!(flag_meshes, 1);
     }
 }

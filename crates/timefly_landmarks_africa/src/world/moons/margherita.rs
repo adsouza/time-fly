@@ -157,13 +157,11 @@ fn flag(s: &mut Site, c: Colour) {
         Vec3::new(1.4, HIGH + 2.6, 0.),
         0.07,
     );
-    let part = s.m.part(c);
-    let q = [
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
         Vec3::new(1.4, HIGH + 2.5, 0.),
-        Vec3::new(2.9, HIGH + 2.4, 0.2),
-        Vec3::new(2.9, HIGH + 1.5, 0.2),
-        Vec3::new(1.4, HIGH + 1.6, 0.),
-    ];
-    face(part, &q, Vec3::Z);
-    face(part, &[q[3], q[2], q[1], q[0]], Vec3::NEG_Z);
+        1.5,
+        0.9,
+        0.08,
+        timefly_landmarks_kit::flags::Pattern::Solid(c),
+    ));
 }

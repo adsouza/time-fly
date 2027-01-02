@@ -134,20 +134,16 @@ fn ivy(s: &mut Site, wall: Wall, [from, to]: [f32; 2], [lo, high]: [f32; 2]) {
     }
 }
 
-/// A pole with a banner that flies along `way`.
-fn banner(s: &mut Site, c: Colour, foot: Vec3, high: f32, way: Vec2) {
+/// A pole with a banner that flies in the prevailing wind.
+fn banner(s: &mut Site, c: Colour, foot: Vec3, high: f32, _way: Vec2) {
     s.rod(OAK, foot, foot + Vec3::Y * high, 0.09);
-    let along = point(way, 0.);
-    let top = foot + Vec3::Y * (high - 0.1);
-    let cloth = [
-        top,
-        top + along * 2.6 - Vec3::Y * 0.25,
-        top + along * 2.6 - Vec3::Y * 1.5,
-        top - Vec3::Y * 1.4,
-    ];
-    let side = point(way.perp(), 0.);
-    face(s.m.part(c), &cloth, side);
-    face(s.m.part(c), &cloth, -side);
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        foot + Vec3::Y * (high - 0.1),
+        2.6,
+        1.4,
+        0.10,
+        timefly_landmarks_kit::flags::Pattern::Solid(c),
+    ));
 }
 
 impl Site<'_> {

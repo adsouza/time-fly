@@ -110,11 +110,17 @@ fn flags(s: &mut Site, a: Vec3, b: Vec3) {
     let sag = |t: f32| a.lerp(b, t) - Vec3::Y * (0.12 * a.distance(b) * 4. * t * (1. - t));
     for i in 0..n {
         let [p, q] = [i as f32, i as f32 + 0.74].map(|t| sag(t / n as f32));
-        let down = Vec3::Y * 0.55;
-        let side = (q - p).cross(Vec3::Y);
-        let part = s.m.part(FLAGS[i % 5]);
-        face(part, &[p, q, q - down, p - down], side);
-        face(part, &[p, p - down, q - down, q], -side);
+        s.m.flags.push(
+            timefly_landmarks_kit::flags::Flag::new(
+                p,
+                p.distance(q),
+                0.55,
+                0.0,
+                timefly_landmarks_kit::flags::Pattern::Solid(FLAGS[i % 5]),
+            )
+            .with_shape(timefly_landmarks_kit::flags::Shape::Hanging)
+            .with_way((q - p).xz().normalize_or(Vec2::X)),
+        );
     }
 }
 

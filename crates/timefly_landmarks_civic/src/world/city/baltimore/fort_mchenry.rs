@@ -521,67 +521,28 @@ fn flag(s: &mut Site, phase: Phase) {
         0.15,
     );
     let great = phase == Phase::Banner;
-    let ([fly, hoist], stripes) = if great {
-        ([12.8, 9.1], 15)
+    let ([fly, hoist], stripes, canton_stripes, star_cols, aspect_centi) = if great {
+        ([12.8, 9.1], 15, 8, 3, 141)
     } else {
-        ([8.6, 5.8], 13)
+        ([8.6, 5.8], 13, 7, 6, 148)
     };
-    let [folds, stripes_drawn] = [s.steps(12, 6, 2), if s.near() { stripes } else { 5 }];
-    let top = TRUCK - 0.5;
-    let way = Vec2::new(0.82, -0.57).normalize();
-    let cloth = |u: f32, v: f32| {
-        // Waves run out from the staff and grow toward the fly, which sags a little.
-        let wave = (u * 9. - v).sin() * 0.55 * u;
-        let q = p + way * (0.2 + u * fly) + way.perp() * wave;
-        Vec3::new(q.x, top - v * hoist - 0.9 * u * u, q.y)
-    };
-    let side = point(way.perp(), 0.);
-    let sheet = |s: &mut Site, colour: Colour, [u0, u1, v0, v1]: [f32; 4], lift: f32| {
-        let part = s.m.part(colour);
-        for i in 0..folds {
-            let [a, b] = [i, i + 1].map(|k| u0 + (u1 - u0) * k as f32 / folds as f32);
-            for sign in [-1., 1.] {
-                let off = side * lift * sign;
-                let ring =
-                    [cloth(a, v0), cloth(b, v0), cloth(b, v1), cloth(a, v1)].map(|q| q + off);
-                face(part, &ring[..3], side * sign);
-                face(part, &[ring[0], ring[2], ring[3]], side * sign);
-            }
-        }
-    };
-    for i in 0..stripes_drawn {
-        let v = |k: usize| k as f32 / stripes_drawn as f32;
-        let colour = if i % 2 == 0 { FLAG_RED } else { MARBLE };
-        sheet(s, colour, [0., 1., v(i), v(i + 1)], 0.02);
-    }
-    let union = [0., 0.4, 0., 8. / 15.];
-    sheet(s, FLAG_BLUE, union, 0.07);
-    if s.full() {
-        // Five rows of stars, three to a row at first and six later.
-        let columns = if great { 3 } else { 6 };
-        let r = if great { 0.3 } else { 0.14 };
-        for row in 0..5 {
-            for column in 0..columns {
-                let u = 0.4 * (column as f32 + 0.5) / columns as f32;
-                let v = union[3] * (row as f32 + 0.5) / 5.;
-                let c = cloth(u, v);
-                for sign in [-1., 1.] {
-                    let ring: Vec<_> = (0..5)
-                        .map(|k| {
-                            let q = radial(k, 5) * r;
-                            c + point(way * q.x, q.y) + side * sign * 0.13
-                        })
-                        .collect();
-                    face(s.m.part(WHITE), &ring, side * sign);
-                }
-            }
-        }
-    }
-    let mid = cloth(0.5, 0.5);
-    s.m.collide(
-        mid,
-        Vec3::new(fly * way.x.abs(), hoist, fly * way.y.abs()) * 0.92,
-    );
+    s.m.flags.push(timefly_landmarks_kit::flags::Flag::new(
+        Vec3::new(p.x, TRUCK - 0.5, p.y),
+        fly,
+        hoist,
+        0.16,
+        timefly_landmarks_kit::flags::Pattern::us(
+            stripes,
+            canton_stripes,
+            5,
+            star_cols,
+            aspect_centi,
+            FLAG_RED,
+            MARBLE,
+            FLAG_BLUE,
+        ),
+    ));
+    s.m.collide(Vec3::new(p.x, TRUCK * 0.5, p.y), Vec3::new(0.6, TRUCK, 0.6));
 }
 
 fn tree(s: &mut Site, p: Vec2, r: f32) {
