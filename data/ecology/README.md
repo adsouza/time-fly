@@ -11,11 +11,13 @@ crop turns up, rarity, and where on a tile it stands.
 | `phylacine_ranges.bin` | `crates/timefly_core/src/fauna/phylacine.rs` | PHYLACINE 1.2.1 EPSG:6933 mammal range bitmasks (`Present_natural` and `Current`, [below](#phylacine-121-mammal-ranges)) |
 | `walrus_haulouts.json` | `crates/timefly_core/src/fauna/haulouts.rs` | The beaches where Pacific walruses haul out, from a USGS database ([below](#walrus-haulouts)) |
 | `paddocks.json` | `crates/timefly_core/src/fauna/paddocks.rs` | Fenced meadows where a city keeps a herd: Golden Gate Park's bison ([below](#paddocks)) |
-| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize, rice, sunflowers, tulips, roses, rapeseed and lavender in farm fields |
+| `crops.json` | `crates/timefly_core/src/landuse/crops.rs` | Wheat, maize, rice, sunflowers, tulips, roses, rapeseed and lavender in farm fields |
+| `crops_grid.bin` | `crates/timefly_core/src/landuse/crops_grid.rs` | FAO CROPGRIDS 2020 0.5° global share grid (`[Wheat, Corn, Rice]`) for 1980 CE onward |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples, watermelons, Venus flytraps, and the flowers of meadows, scrub and house walls |
 | `groves.json` | `crates/timefly_core/src/vegetation/cherries.rs` | Groves of flowering cherries people planted, from Mount Yoshino to Washington's Tidal Basin |
 | `fruit_trees.json` | `crates/timefly_core/src/landuse/orchards.rs` | Orchards on the farmland, and the fruit trees of town yards and of the wild |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
+| `livestock_grid.bin` | `crates/timefly_core/src/settlement/livestock_grid.rs` | ESSD AGLW 1974/1991/2021 (GLW4-calibrated) 0.5° TLU-weighted share grid for 1961 CE onward |
 | `troughs.json` | `crates/timefly_core/src/settlement/troughs.rs` | Where horses carried people and goods in towns before cars, and what troughs were made of |
 | `farm_machines.json` | `crates/timefly_core/src/settlement/farm_work/mod.rs` | Tractors and combine harvesters on the fields, and the bales, stooks and haycocks a harvest leaves |
 
@@ -90,6 +92,9 @@ A spot is in a range when any of its boxes holds it.
   code combines them: for example, crops first check `farming`, then `americas` (maize, then colonial
   wheat; the `colonial_` lists count only where and once settlers farm, by the first area of
   `data/culture/contact.json` that holds the place), then `no_farming_yet`, `paddy`, `old_world_maize` and `wheat`.
+  From 1980 CE onward (covering the 1991 and Present stops), after blooming crops and orchards,
+  non-native staple mixes come from the 0.5° FAO CROPGRIDS 2020 share grid (`crops_grid.bin`, CC BY 4.0)
+  where physical crop area in the cell is at least 5 km², falling back to the boxes above elsewhere.
 - `crops.json`, sunflowers: a share of the fields that would else grow maize or wheat, outside the paddies:
   a fifth in `sunflower_belt`, 8 in 100 in `sunflower` and, in the Americas until settlers come, 10 in 100
   in `native_sunflower`. The shares and the boxes' edges are the project's own estimates. What the dates lean on: seeds of the
@@ -209,6 +214,10 @@ A spot is in a range when any of its boxes holds it.
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept
   only once settlers farm the place, by the same contact table. Each pen keeps one of the herd's
   animals, picked by the farm's seed: repeat an animal to make it commoner.
+  From 1961 CE onward, `herd_mix` layers the 0.5° ESSD AGLW 1974/1991/2021 TLU-weighted share grid
+  (`livestock_grid.bin`, CC BY 4.0, calibrated against FAO GLW4) over these boxes where total density
+  is at least 0.05 LU/km², keeping polar exclusions, `settlers` gating, South Asian `Zebu` vs East
+  African `Cattle`+`Zebu` splits, and Andean `Llama` shares from `livestock.json`.
 - `troughs.json`: every stockyard has a trough of water and one of feed, at every date. A street's
   horse troughs follow `horses`: the first row whose boxes hold the place decides (Venice, which
   went by boat, comes before Europe), and they stand there while one of its boxes is in date, up

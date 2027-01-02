@@ -21,6 +21,7 @@
 
 pub mod arrival;
 pub mod crops;
+pub mod crops_grid;
 pub mod frontier;
 pub mod orchards;
 pub mod parcels;

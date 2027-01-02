@@ -148,6 +148,27 @@ Late-Quaternary and modern mammal ranges
   Changes: selected 101 species across 56 mammal groups packed as EPSG:6933 bitmasks
   in data/ecology/phylacine_ranges.bin (Present_natural before 1991 CE, Current from 1991 CE).
 
+Modern farm crops and livestock
+  Crops: Tang, F. H. M., Nguyen, T. H., Conchedda, G., Casse, L., Tubiello, F. N. &
+  Maggi, F. (2024). CROPGRIDS: a global geo-referenced dataset of 173 crops. Scientific
+  Data 11, 413. https://doi.org/10.1038/s41597-024-03247-7
+  FAO (2025). Embedding CROPGRIDS into FAO geodata platforms.
+  https://doi.org/10.4060/cd6325en
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Changes: aggregated 9 physical crop area layers (wheat, barley, oats, rye, triticale,
+  millet, sorghum, maize, rice) onto a 0.5-degree global share grid in
+  data/ecology/crops_grid.bin for modern stops (1980 CE onward).
+
+  Livestock: Du, C., Li, Y., Lin, J., Liu, X. & Zhu, Y. (2025). Annual global gridded
+  livestock mapping from 1961 to 2021. Earth System Science Data 17, 5543-5556.
+  https://doi.org/10.5194/essd-17-5543-2025
+  Zenodo archive: https://doi.org/10.5281/zenodo.17128483
+  Calibrated against FAO Gridded Livestock of the World v4 (GLW4, 2020, CC BY 4.0).
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Changes: aggregated 7 species (cattle, buffalo, horse, sheep, goat, pig, chicken) for
+  1974, 1991 and 2021 onto a 0.5-degree TLU-weighted share grid in
+  data/ecology/livestock_grid.bin, preserving regional zebu cattle and Andean llamas.
+
 Volcanoes
   Smithsonian Institution, Global Volcanism Program, Volcanoes of the World.
   https://volcano.si.edu/ (Holocene and Pleistocene catalogs, 51 systems).

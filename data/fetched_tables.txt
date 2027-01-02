@@ -171,3 +171,5 @@ industry/wind.bin
 golf/index.json
 landuse/ohm/polygons.bin
 power/index.json
+ecology/crops_grid.bin
+ecology/livestock_grid.bin

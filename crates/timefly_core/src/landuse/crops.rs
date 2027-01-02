@@ -328,14 +328,30 @@ fn pick(age: YearsBp, lat: f64, lon: f64, roll: f32, orchards: bool) -> Option<C
     if let Some(field) = flowers.find(|f| f.grow(lat, lon, roll)) {
         return Some(field.crop);
     }
+    if at(&t.no_farming_yet) {
+        return None;
+    }
+    if age.date() >= super::crops_grid::MODERN_CROPS_FROM
+        && !native
+        && let Some([wheat, corn, rice]) = super::crops_grid::shares(lat, lon)
+    {
+        let total = u16::from(wheat) + u16::from(corn) + u16::from(rice);
+        if total > 0 {
+            let q = (roll.clamp(0.0, 0.999_999) * f32::from(total)) as u16;
+            if q < u16::from(rice) {
+                return Some(Rice);
+            }
+            if q < u16::from(rice) + u16::from(corn) {
+                return Some(Corn);
+            }
+            return Some(Wheat);
+        }
+    }
     if at(&t.americas) {
         if !native && at(&t.colonial_wheat) && roll >= 0.65 {
             return Some(Wheat);
         }
         return (at(&t.native_maize) || !native && at(&t.colonial_maize)).then_some(Corn);
-    }
-    if at(&t.no_farming_yet) {
-        return None;
     }
     if at(&t.paddy) && (roll < 0.72 || lat.abs() < 24.) {
         return Some(Rice);
@@ -607,5 +623,38 @@ mod tests {
                 "({lat}, {lon})"
             );
         }
+    }
+
+    #[test]
+    fn modern_staples_follow_cropgrids_and_preserve_history() {
+        let share = |age: YearsBp, lat: f64, lon: f64, crop: Crop| {
+            let rolls = 1_000;
+            let grown = (0..rolls)
+                .filter(|k| choose(age, lat, lon, (*k as f32 + 0.5) / rolls as f32) == Some(crop))
+                .count();
+            grown as f32 / rolls as f32
+        };
+        for age in [YearsBp(0.), YearsBp::of_year(1991)] {
+            assert!(share(age, 42.0, -93.5, Corn) > 0.80, "Iowa corn");
+            assert!(share(age, 38.5, -98.5, Wheat) > 0.60, "Kansas wheat");
+            // Mekong delta reserves 20% of regional parcels for fruit orchards (`fruit_trees.json`),
+            // so `choose` yields ~79% rice while `choose_sown` yields ~99%.
+            assert!(share(age, 10.0, 105.5, Rice) > 0.75, "Mekong rice");
+            let sown_rice = (0..1_000)
+                .filter(|k| {
+                    choose_sown(age, 10.0, 105.5, (*k as f32 + 0.5) / 1_000.0) == Some(Rice)
+                })
+                .count() as f32
+                / 1_000.0;
+            assert!(sown_rice > 0.90, "Mekong sown rice={sown_rice}");
+            assert!(share(age, 30.5, 75.5, Wheat) > 0.40, "Punjab wheat");
+            assert!(share(age, 30.5, 75.5, Rice) > 0.20, "Punjab rice");
+            assert!(share(age, 48.5, 1.5, Wheat) > 0.55, "France wheat");
+        }
+        // Historical stops remain on crops.json rules.
+        assert_eq!(choose(YearsBp::of_year(1950), 38.5, -98.5, 0.1), Some(Corn));
+        assert_eq!(choose(YearsBp::of_year(1929), 38.5, -98.5, 0.1), Some(Corn));
+        assert_eq!(choose(YearsBp::of_year(1526), 19.4, -99.1, 0.9), Some(Corn));
+        assert_eq!(choose(YearsBp(1000.), 48., 3., 0.1), Some(Wheat));
     }
 }

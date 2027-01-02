@@ -15,7 +15,7 @@ use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::city::survey::SurveyGround;
-use timefly_core::settlement::farms::{Livestock, herded};
+use timefly_core::settlement::farms::{Livestock, choose_livestock};
 use timefly_core::settlement::layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE};
 use timefly_core::settlement::troughs::{
     Holds, STREET_SIZE, Size, horses_carry, make_at, pen_troughs, places,
@@ -73,8 +73,7 @@ pub fn pen_animal(grid: &RegionGrid, b: &PlacedBuilding) -> Option<Livestock> {
         &grid.spec.frame().basis(),
         b.building.footprint.centre.into(),
     );
-    let kinds = herded(lat, lon, grid.spec.snapshot);
-    (!kinds.is_empty()).then(|| kinds[b.seed as usize % kinds.len()])
+    choose_livestock(lat, lon, grid.spec.snapshot, b.seed)
 }
 
 /// The height (m) that things in the pen `b` stand at where the drawn ground lies at `ground`: on

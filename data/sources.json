@@ -926,6 +926,212 @@
           "sha256": "13485652f24cb6a0e835feaeccad49f6272b3e353fb1d909810041b5404ccd44"
         }
       ]
+    },
+    {
+      "name": "fao-cropgrids-2020",
+      "release": "FAO CROPGRIDS 2020 (CG-CA)",
+      "licence": "CC BY 4.0 (Tang et al. 2024, doi:10.1038/s41597-024-03247-7; FAO 2025, doi:10.4060/cd6325en)",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "output": "ecology/crops_grid.bin",
+      "output_bytes": 45397,
+      "output_sha256": "0dc1f6fb45e6ff51dabdbf93711526246a56737e540104ee61c788f267e43efe",
+      "files": [
+        {
+          "path": "farmland/cropgrids/FAOSTAT.CG-CA.2020.WHEAT.tif",
+          "url": "https://storage.googleapis.com/fao-gismgr-faostat-data/DATA/FAOSTAT/MAPSET/CG-CA/FAOSTAT.CG-CA.2020.WHEAT.tif",
+          "bytes": 7265531,
+          "sha256": "882d670860aaf8b16658c95b9cbf41e952409d3a1945b2257ecbc6c95bd70069"
+        },
+        {
+          "path": "farmland/cropgrids/FAOSTAT.CG-CA.2020.BARLEY.tif",
+          "url": "https://storage.googleapis.com/fao-gismgr-faostat-data/DATA/FAOSTAT/MAPSET/CG-CA/FAOSTAT.CG-CA.2020.BARLEY.tif",
+          "bytes": 5723456,
+          "sha256": "1e4367871f81d341cf971a628b8666bad4d2d19bd2ddb26b2e5cbbbeb561a618"
+        },
+        {
+          "path": "farmland/cropgrids/FAOSTAT.CG-CA.2020.OATS.tif",
+          "url": "https://storage.googleapis.com/fao-gismgr-faostat-data/DATA/FAOSTAT/MAPSET/CG-CA/FAOSTAT.CG-CA.2020.OATS.tif",
+          "bytes": 5052101,
+          "sha256": "06d76a393b12c678f74b9d991e5b9290fb21d8501fb20dbbb8cd7d97df9eca76"
+        },
+        {
+          "path": "farmland/cropgrids/FAOSTAT.CG-CA.2020.RYE.tif",
+          "url": "https://storage.googleapis.com/fao-gismgr-faostat-data/DATA/FAOSTAT/MAPSET/CG-CA/FAOSTAT.CG-CA.2020.RYE.tif",
+          "bytes": 4590414,
+          "sha256": "d74bd1c6da5200a512d14bc5416d839218936ccc3623d0f80fa1ef926a24caa6"
+        },
+        {
+          "path": "farmland/cropgrids/FAOSTAT.CG-CA.2020.TRITICALE.tif",
+          "url": "https://storage.googleapis.com/fao-gismgr-faostat-data/DATA/FAOSTAT/MAPSET/CG-CA/FAOSTAT.CG-CA.2020.TRITICALE.tif",
+          "bytes": 2400863,
+          "sha256": "412fba27444c4c863f8844516d2167d0e5deb43a2a241a3c0f76eea633e7ee4a"
+        },
+        {
+          "path": "farmland/cropgrids/FAOSTAT.CG-CA.2020.MILLET.tif",
+          "url": "https://storage.googleapis.com/fao-gismgr-faostat-data/DATA/FAOSTAT/MAPSET/CG-CA/FAOSTAT.CG-CA.2020.MILLET.tif",
+          "bytes": 3836686,
+          "sha256": "c0259c7a4127baaf8bc93d5693ac0fd52c7ba5f3c24c5d4a40039ab46a1b0329"
+        },
+        {
+          "path": "farmland/cropgrids/FAOSTAT.CG-CA.2020.SORGHUM.tif",
+          "url": "https://storage.googleapis.com/fao-gismgr-faostat-data/DATA/FAOSTAT/MAPSET/CG-CA/FAOSTAT.CG-CA.2020.SORGHUM.tif",
+          "bytes": 5122236,
+          "sha256": "0c7b9d472bc86470392fe69003d6ddd678e7f5bb6eaa5468b35283a965abb3f2"
+        },
+        {
+          "path": "farmland/cropgrids/FAOSTAT.CG-CA.2020.MAIZE.tif",
+          "url": "https://storage.googleapis.com/fao-gismgr-faostat-data/DATA/FAOSTAT/MAPSET/CG-CA/FAOSTAT.CG-CA.2020.MAIZE.tif",
+          "bytes": 9282534,
+          "sha256": "5bb7716c3d6fcd457cdfe74b0d5108f71d8258e1d0efe00eef230e70dced1ca8"
+        },
+        {
+          "path": "farmland/cropgrids/FAOSTAT.CG-CA.2020.RICE.tif",
+          "url": "https://storage.googleapis.com/fao-gismgr-faostat-data/DATA/FAOSTAT/MAPSET/CG-CA/FAOSTAT.CG-CA.2020.RICE.tif",
+          "bytes": 3687871,
+          "sha256": "b5bd58e0f0e40517f78ba9a3ca1822b64d80e2d7fd3916214f0b413c6e2870f4"
+        }
+      ]
+    },
+    {
+      "name": "aglw-1961-2021",
+      "release": "ESSD AGLW 1961-2021 (epochs 1974, 1991, 2021)",
+      "doi": "10.5281/zenodo.17128483",
+      "archive_url": "https://zenodo.org/api/records/17128483/files/LivestockMap.zip/content",
+      "archive_bytes": 7377312937,
+      "archive_md5": "a6042583181b6715f201618498cb61c1",
+      "licence": "CC BY 4.0 (Du et al. 2025, doi:10.5194/essd-17-5543-2025; calibrated against FAO GLW4 2020)",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "output": "ecology/livestock_grid.bin",
+      "output_bytes": 435906,
+      "output_sha256": "1385bb7b7339fa5377a15785f9cc01de552b4180a775d3ea6f1ed00904d2b6cf",
+      "files": [
+        {
+          "path": "farmland/aglw/Cattl_1974.tif",
+          "member": "LivestockMap/Cattl_1974.tif",
+          "bytes": 20281731,
+          "sha256": "6ae54e4d2d7e8cafe487ec6420bfad3222f925c8c8e92f967d1b0b6152e3ff71"
+        },
+        {
+          "path": "farmland/aglw/Buffa_1974.tif",
+          "member": "LivestockMap/Buffa_1974.tif",
+          "bytes": 4715636,
+          "sha256": "c3a4089a0c8f334cd06ae7c60c91e1e8a98a9996c0d039cd0689d3d8af836504"
+        },
+        {
+          "path": "farmland/aglw/Horse_1974.tif",
+          "member": "LivestockMap/Horse_1974.tif",
+          "bytes": 17333751,
+          "sha256": "77760f84cfe8cc271a8d583741707ec29d364180df03dfb8d8a60cbb19ad31e7"
+        },
+        {
+          "path": "farmland/aglw/Sheep_1974.tif",
+          "member": "LivestockMap/Sheep_1974.tif",
+          "bytes": 18893381,
+          "sha256": "89e55ffca68e83ed906a71a319755399c4f27c7c2e469d554bbb9a32d99dfb8d"
+        },
+        {
+          "path": "farmland/aglw/Goats_1974.tif",
+          "member": "LivestockMap/Goats_1974.tif",
+          "bytes": 16819541,
+          "sha256": "fddc24cd12e2f1b9b7f6348c2c6481d2be26f3770e909b2a2d458b659185541e"
+        },
+        {
+          "path": "farmland/aglw/Swine_1974.tif",
+          "member": "LivestockMap/Swine_1974.tif",
+          "bytes": 13188928,
+          "sha256": "dbc5834db8841502ea37b502caf2604342c437f6f855085fa4d2e15ca47e6d2e"
+        },
+        {
+          "path": "farmland/aglw/Chick_1974.tif",
+          "member": "LivestockMap/Chick_1974.tif",
+          "bytes": 14436880,
+          "sha256": "c0934ab11b65ab87f5d06cdf0d0e3fdc487900d2b0d0c3657b1ba2d2e0cc35f6"
+        },
+        {
+          "path": "farmland/aglw/Cattl_1991.tif",
+          "member": "LivestockMap/Cattl_1991.tif",
+          "bytes": 20187729,
+          "sha256": "70f928a984a5c607ec82485bce772fb68009cc6eab72fdd6705be7ca9cc68958"
+        },
+        {
+          "path": "farmland/aglw/Buffa_1991.tif",
+          "member": "LivestockMap/Buffa_1991.tif",
+          "bytes": 4977292,
+          "sha256": "5ee4a8083648299de5e1ceb0e8d1b9a0677ce977121df9812a5aed59315b5103"
+        },
+        {
+          "path": "farmland/aglw/Horse_1991.tif",
+          "member": "LivestockMap/Horse_1991.tif",
+          "bytes": 17241918,
+          "sha256": "255033ab2d0737145e604fe5fae0c2b5c8e21ad6132e3190763ea575ac021c3b"
+        },
+        {
+          "path": "farmland/aglw/Sheep_1991.tif",
+          "member": "LivestockMap/Sheep_1991.tif",
+          "bytes": 19049409,
+          "sha256": "3e1ce41e9c289ea26cc151996be95f627bee3d5bc87ea51bb4bab90befe66616"
+        },
+        {
+          "path": "farmland/aglw/Goats_1991.tif",
+          "member": "LivestockMap/Goats_1991.tif",
+          "bytes": 17452867,
+          "sha256": "2f24c5367572532654e489186b6ce5ee919644d1e83e7183b58810c144c4d12f"
+        },
+        {
+          "path": "farmland/aglw/Swine_1991.tif",
+          "member": "LivestockMap/Swine_1991.tif",
+          "bytes": 13197610,
+          "sha256": "edf4f0c8cecb73f5a5ebe576fa95b063173e0bd23179f9d514628d9cb52a6aaf"
+        },
+        {
+          "path": "farmland/aglw/Chick_1991.tif",
+          "member": "LivestockMap/Chick_1991.tif",
+          "bytes": 14379604,
+          "sha256": "3e11934efb56baedffda6742335147c2bfdffa6b292362ecf8183311d63b36f1"
+        },
+        {
+          "path": "farmland/aglw/Cattl_2021.tif",
+          "member": "LivestockMap/Cattl_2021.tif",
+          "bytes": 25885680,
+          "sha256": "b2963b58ca12fc913e8ccd1371c5dc4dbdc6f64c1accc2ab3610b9ec3bfc4da7"
+        },
+        {
+          "path": "farmland/aglw/Buffa_2021.tif",
+          "member": "LivestockMap/Buffa_2021.tif",
+          "bytes": 6123217,
+          "sha256": "7bbca35d7987604594018f191352555bcb67ab8514bdec76fa62efcc2e00b09f"
+        },
+        {
+          "path": "farmland/aglw/Horse_2021.tif",
+          "member": "LivestockMap/Horse_2021.tif",
+          "bytes": 22436429,
+          "sha256": "8fce5bb71ec82378daa23bd8f612277d5c64c51c9d1bc30d8709a6f6488b92fd"
+        },
+        {
+          "path": "farmland/aglw/Sheep_2021.tif",
+          "member": "LivestockMap/Sheep_2021.tif",
+          "bytes": 24123252,
+          "sha256": "954355e03552ed0a974c2d6f11f537fcfa4f0de9c00d02b22eafb3ff9f75cfb0"
+        },
+        {
+          "path": "farmland/aglw/Goats_2021.tif",
+          "member": "LivestockMap/Goats_2021.tif",
+          "bytes": 22485673,
+          "sha256": "6b878ae13e4ae9f58044e93d9c00da669d892bcb56e6bfd5245777fc5e595aa4"
+        },
+        {
+          "path": "farmland/aglw/Swine_2021.tif",
+          "member": "LivestockMap/Swine_2021.tif",
+          "bytes": 15404161,
+          "sha256": "9d3c55181c6cb03dd155206c5a19df614d7e0072fa30abcd5b4218643b09fce4"
+        },
+        {
+          "path": "farmland/aglw/Chick_2021.tif",
+          "member": "LivestockMap/Chick_2021.tif",
+          "bytes": 16285223,
+          "sha256": "0b45b03cc4140ab0f1e4b336fe27462d227b4498eb5daa7f35d792f8fb85dd1b"
+        }
+      ]
     }
   ]
 }
