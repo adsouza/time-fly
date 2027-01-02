@@ -81,6 +81,13 @@
     {"id": "lac-saint-pierre", "name": "Lac Saint-Pierre and Sorel's islands, on the St. Lawrence", "bbox": [-73.02, 46.03, -72.45, 46.4], "seeds": [[-72.83, 46.2]], "min_water_m": 130, "river_bank": [-73.02, 46.03, -72.45, 46.4]},
     {"id": "trois-rivieres", "name": "The St. Lawrence from Trois-Rivières to Portneuf", "bbox": [-72.6, 46.28, -71.75, 46.72], "seeds": [[-72.24, 46.49], [-71.88, 46.67]], "min_water_m": 130, "river_bank": [-72.6, 46.28, -71.75, 46.72]},
     {"id": "quebec", "name": "The St. Lawrence from Neuville past Québec to the Île d'Orléans", "bbox": [-71.85, 46.56, -70.8, 47.0], "seeds": [[-71.58, 46.69], [-71.19, 46.81]], "min_water_m": 130, "river_bank": [-71.85, 46.56, -70.8, 47.0]},
-    {"id": "schlei", "name": "The Schlei, the long narrow arm of the Baltic from Schleimünde to Schleswig, with the Haddebyer Noor, Hedeby's harbour", "bbox": [9.5, 54.46, 10.1, 54.72], "seeds": [[9.58, 54.505], [9.5745, 54.488]]}
+    {"id": "schlei", "name": "The Schlei, the long narrow arm of the Baltic from Schleimünde to Schleswig, with the Haddebyer Noor, Hedeby's harbour", "bbox": [9.5, 54.46, 10.1, 54.72], "seeds": [[9.58, 54.505], [9.5745, 54.488]]},
+    {"id": "osaka-bay", "name": "Osaka Bay, the port and the lower Yodo and Aji rivers", "bbox": [135.28, 34.52, 135.56, 34.75], "river_bank": [135.42, 34.62, 135.56, 34.75]},
+    {"id": "buenos-aires", "name": "Buenos Aires, Puerto Madero and the Río de la Plata shore", "bbox": [-58.52, -34.72, -58.22, -34.46], "river_bank": [-58.52, -34.72, -58.22, -34.46]},
+    {"id": "manila", "name": "Manila Bay, the port and the lower Pasig River", "bbox": [120.84, 14.44, 121.08, 14.70], "river_bank": [120.96, 14.54, 121.08, 14.62]},
+    {"id": "jakarta", "name": "Jakarta Bay, Ancol and Tanjung Priok harbour", "bbox": [106.68, -6.16, 107.02, -6.02]},
+    {"id": "washington-dc", "name": "The tidal Potomac and Anacostia rivers through Washington, D.C.", "bbox": [-77.15, 38.70, -76.94, 38.95], "seeds": [[-77.032, 38.805], [-76.996, 38.871]], "channel_ground_m": 100, "river_bank": [-77.15, 38.70, -76.94, 38.95]},
+    {"id": "melbourne", "name": "Hobsons Bay, Port Melbourne, Docklands and the lower Yarra", "bbox": [144.80, -37.94, 145.05, -37.78], "river_bank": [144.86, -37.85, 145.05, -37.78]},
+    {"id": "seoul", "name": "The Han River through Seoul, past Yeouido, Bamseom, Nodeulseom and Seonyudo", "bbox": [126.68, 37.47, 127.18, 37.65], "min_water_m": 80, "seeds": [[126.92, 37.535], [127.02, 37.523]], "river_bank": [126.68, 37.47, 127.18, 37.65], "routes_by_mask": true}
   ]
 }

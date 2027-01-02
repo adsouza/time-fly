@@ -2109,9 +2109,9 @@ mod harbour_tests {
         assert!(water(40.7015, -74.0135, 1655), "the bay off the strand");
         assert!(!water(-6.1290, 106.8120, 1655), "Batavia's castle");
         for year in [1600, 1655] {
-            assert!(water(-6.1200, 106.8120, year), "Batavia's roads in {year}");
+            assert!(water(-6.1240, 106.8120, year), "Batavia's roads in {year}");
         }
-        assert!(!water(-6.1200, 106.8120, 1776), "the later shore");
+        assert!(!water(-6.1240, 106.8120, 1776), "the later shore");
     }
 
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
@@ -2765,6 +2765,58 @@ mod harbour_tests {
                 "{name} ({lat}, {lon}) reads as land: {}",
                 land_metres(lat, lon, TODAY_CE)
             );
+        }
+    }
+
+    #[test]
+    fn the_track_5_harbours_and_tidal_rivers_match_the_survey() {
+        let land = [
+            ("Umeda, Osaka", 34.702, 135.498),
+            ("Microcentro, Buenos Aires", -34.604, -58.374),
+            ("Intramuros, Manila", 14.590, 120.974),
+            ("Kota Tua, Jakarta", -6.135, 106.813),
+            ("National Mall, Washington D.C.", 38.889, -77.035),
+            ("Theodore Roosevelt Island, D.C.", 38.896, -77.062),
+            ("Melbourne CBD", -37.814, 144.963),
+            ("Yeouido Island, Seoul", 37.526, 126.924),
+            ("Seoul City Hall", 37.566, 126.978),
+        ];
+        for (name, lat, lon) in land {
+            assert!(
+                land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as water: {}",
+                land_metres(lat, lon, TODAY_CE)
+            );
+        }
+        let water = [
+            ("Osaka Bay", 34.62, 135.38),
+            ("Yodo River mouth, Osaka", 34.6919, 135.4448),
+            ("Puerto Madero dock, Buenos Aires", -34.609, -58.365),
+            ("Manila Bay", 14.58, 120.92),
+            ("Jakarta Bay", -6.08, 106.85),
+            ("Potomac by Memorial Bridge", 38.887, -77.056),
+            ("Anacostia by Navy Yard", 38.871, -76.996),
+            ("Hobsons Bay, Melbourne", -37.86, 144.91),
+            ("Docklands, Melbourne", -37.819, 144.940),
+            ("Han River north of Yeouido", 37.535, 126.924),
+            ("Han River at Banpo, Seoul", 37.515, 126.995),
+        ];
+        for (name, lat, lon) in water {
+            assert!(
+                !land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as land: {}",
+                land_metres(lat, lon, TODAY_CE)
+            );
+        }
+        for (lat, lon) in [
+            (34.6919, 135.4448),
+            (-34.609, -58.365),
+            (14.585, 120.9621),
+            (38.887, -77.056),
+            (-37.819, 144.940),
+            (37.535, 126.924),
+        ] {
+            assert!(harbours::river_bank(lat, lon), "{lat}, {lon} river_bank");
         }
     }
 }

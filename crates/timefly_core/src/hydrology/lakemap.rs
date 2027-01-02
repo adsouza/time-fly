@@ -877,7 +877,13 @@ mod tests {
         let ids: Vec<&str> = lake_shores::all().iter().map(|b| b.id.as_str()).collect();
         assert_eq!(
             ids,
-            ["thousand-islands", "toronto", "lake-ohrid", "schwerin"]
+            [
+                "thousand-islands",
+                "toronto",
+                "lake-ohrid",
+                "schwerin",
+                "chicago",
+            ]
         );
         for b in lake_shores::all() {
             assert!((map.level(b.lake) - b.level_m).abs() < 0.5, "{}", b.id);
@@ -1051,6 +1057,52 @@ mod tests {
             );
             assert!(
                 was.abs() > 50.0 && is.abs() > 50.0,
+                "{name}: {was} then {is}"
+            );
+        }
+    }
+
+    #[test]
+    fn chicagos_shore_follows_its_dates() {
+        let d = |lat: f64, lon: f64, year: crate::deep_time::CalendarYear| {
+            lake_shores::shore_m(lat, lon, 176.0, year)
+                .expect("the box holds it")
+                .0
+        };
+        for year in [
+            crate::deep_time::CalendarYear(1850),
+            crate::deep_time::CalendarYear(1890),
+            crate::deep_time::CalendarYear(1910),
+            crate::deep_time::CalendarYear(1922),
+            TODAY,
+        ] {
+            assert!(d(41.8789, -87.6359, year) > 500.0, "the Loop in {year}");
+            assert!(
+                d(41.8796, -87.6248, year) > 20.0,
+                "Michigan Ave in {year}: {}",
+                d(41.8796, -87.6248, year)
+            );
+            assert!(
+                d(41.8800, -87.5500, year) < -500.0,
+                "Lake Michigan in {year}"
+            );
+        }
+        let changes = [
+            ("Grant Park West", 41.8790, -87.6215, 1850, 1890, 20.0),
+            ("Streeterville", 41.8940, -87.6180, 1890, 1910, 50.0),
+            ("Navy Pier", 41.8906, -87.6100, 1910, 1922, 10.0),
+            ("Grant Park East", 41.8840, -87.6180, 1910, 1922, 50.0),
+            ("Northerly Island", 41.8608, -87.6082, 1922, 2026, 20.0),
+            ("Lincoln Park North", 41.9640, -87.6360, 1922, 2026, 50.0),
+        ];
+        for (name, lat, lon, before, after, least) in changes {
+            let (was, is) = (
+                d(lat, lon, crate::deep_time::CalendarYear(before)),
+                d(lat, lon, crate::deep_time::CalendarYear(after)),
+            );
+            assert!(was < 0.0 && is > 0.0, "{name}: {was} then {is}");
+            assert!(
+                was.abs() > least && is.abs() > least,
                 "{name}: {was} then {is}"
             );
         }

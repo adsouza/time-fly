@@ -135,6 +135,25 @@ mod tests {
     }
 
     #[test]
+    fn seattles_hills_and_waterfront_stand_where_they_do() {
+        let city = all().iter().find(|c| c.id == "seattle").unwrap();
+        let centre = geo_to_render(latlon_to_geo(47.62, -122.34));
+        let basis = RegionSpec::new(centre, YearsBp(0.0), 1).frame().basis();
+        let ground = FallsGround::new(vec![city.ground(&basis).unwrap()]);
+        let height_at = |lat: f64, lon: f64| {
+            let (x, z) = basis
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap();
+            ground.fold(x as f32, z as f32, 0.0)
+        };
+        assert!(height_at(47.6323, -122.3571) > 110.0, "Queen Anne");
+        assert!(height_at(47.6301, -122.3152) > 125.0, "Capitol Hill");
+        assert!(height_at(47.6095, -122.3260) > 85.0, "First Hill");
+        assert!(height_at(47.6060, -122.3400) < 12.0, "downtown waterfront");
+        assert_eq!(height_at(47.75, -122.34), 0.0, "outside north edge");
+    }
+
+    #[test]
     fn a_table_cut_short_is_refused() {
         let bytes = city_ground_bin();
         assert!(parse(&bytes[..bytes.len() - 1]).is_err());

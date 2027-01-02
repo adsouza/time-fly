@@ -861,4 +861,29 @@ mod tests {
         let dir = crate::geo::geo_to_render(crate::geo::latlon_to_geo(24.0361728, 32.8738705)).0;
         assert!(holds(dir));
     }
+
+    #[test]
+    fn cairo_reach_splices_into_nile_past_tahrir() {
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
+        let cairo = shipped()
+            .iter()
+            .find(|r| r.id == "cairo")
+            .expect("cairo reach present");
+        assert!(cairo.check().is_ok());
+        assert!(cairo.near_line(30.044, 31.230, 120.0));
+        let dir = crate::geo::geo_to_render(crate::geo::latlon_to_geo(30.044, 31.230)).0;
+        assert!(holds(dir));
+        let line: Vec<_> = cairo.points.iter().map(|&[lat, lon]| (lat, lon)).collect();
+        for json in [
+            today_rivers_json(),
+            crate::packed::packed_text!("hydrology/rivers_today.json"),
+        ] {
+            let table = parse_today_rivers(json).unwrap();
+            let spliced = table
+                .iter()
+                .filter(|r| r.name == "Nile")
+                .any(|r| r.points.windows(line.len()).any(|w| w == line));
+            assert!(spliced, "cairo reach did not splice into Nile");
+        }
+    }
 }
