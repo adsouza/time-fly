@@ -7509,6 +7509,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1900, the shape of the top, the stripes, and the frozen-looking waterfall, which is salt as well.
 
+### The Great Wall of Gorgan (rank 3039)
+
+* Guesses and notes: at 500 CE, the year, how high the wall and the fort are, the long houses, the kilns, and the horses; at 2018, which bits are dug out, how high they are, and the fields and the sheep.
+
+### Izadkhast Castle (rank 3040)
+
+* Guesses and notes: at 1650, the year, the shape of the rock, where each house is, the balconies, and how big the inn is; at 2018, how much of each house is left, the shape of the rock, and the trees.
+
+### Narin Castle, Meybod (rank 3041)
+
+* Guesses and notes: at 500 CE, the year, because nobody agrees about it, the rings and the towers, the patterns, and the houses; at 2018, how much of each wall is left, and the houses.
+
+### The Tarikhaneh Mosque, Damghan (rank 3042)
+
+* Guesses and notes: at 1028, how high the roof is, which patterns, the top of the tower, and the houses; at 2018, how high the tower is now, the roof, and the houses.
+
+### Masuleh (rank 3043)
+
+* Guesses and notes: at 1850, the year, where each house is, how many rows, the stairs, and the mosque's hat; at 2018, where each house is, how many rows, the stairs, and the mosque's hat.
+
+### Abyaneh (rank 3044)
+
+* Guesses and notes: at 1350, the year, where each house is, the blue roof, the fort, which is probably younger, and the trees; at 2018, where each house is, the blue roof, the fort, and the trees.
+
+### The Borujerdi House, Kashan (rank 3045)
+
+* Guesses and notes: at 1857, how high the wind towers are, how big the rooms are, and the houses; at 2018, how high the wind towers are, how big the rooms are, and the houses.
+
+### The Marble Palace, Ramsar (rank 3046)
+
+* Guesses and notes: at 1937, the paths, the pond, the trees, the lions, and which way it faces; at 2018, the paths, the pond, the trees, the lions, and which way it faces.
+
+### Taq-e Bostan (rank 3047)
+
+* Guesses and notes: at 620 CE, the year, how high the cliff is, the figures, which are simpler than the real ones, the deer, and the horses; at 2018, how high the cliff is, the figures, the boats, and the trees.
+
+### The Girl's Bridge, Pol-e Dokhtar (rank 3048)
+
+* Guesses and notes: at 270 CE, the year, how wide each arch is, how high the legs are, and the camels; at 2018, which arch it is, how high the stumps are, and the stones.
+
+### Kul-e Farah (rank 3049)
+
+* Guesses and notes: at 800 BCE, the year, where the stones are, how many people are on each one, the shape of the valley, and the fire; at 2018, where the stones are, how many people are on each one, and the shape of the valley.
+
+### Siraf (rank 3050)
+
+* Guesses and notes: at 900 CE, where each house is, how high they are, the mosque's tower, where the sea came to, and the boats; at 1100, the year, which walls are left, and where the sea came to; at 2018, which walls are left, the castle's towers, the new houses, and how many graves.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

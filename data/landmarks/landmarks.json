@@ -282381,6 +282381,787 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gorgan-wall",
+      "outside_city": true,
+      "rank": 3039,
+      "group": "gorgan-wall",
+      "name": "The Great Wall of Gorgan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.2605,
+        55.0103
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          502,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gorgan-wall",
+            "phase": "built"
+          },
+          "caption": "it's two hundred kilometres long and it's red, so people call it the Red Snake. There's a fort every so often, for if the snake needs a sit down",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6199 (the wall, the forts and the bricks)",
+            "https://en.wikipedia.org/wiki/Great_Wall_of_Gorgan (how long, how wide, the ditch and the soldiers)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how high the wall and the fort are, the long houses, the kilns, and the horses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "gorgan-wall",
+            "phase": "now"
+          },
+          "caption": "somebody's taken most of the bricks home. There's houses all round here with a bit of snake in",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6199 (the wall, the forts and the bricks)",
+            "https://en.wikipedia.org/wiki/Great_Wall_of_Gorgan (how long, how wide, the ditch and the soldiers)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which bits are dug out, how high they are, and the fields and the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "izadkhast",
+      "outside_city": true,
+      "rank": 3040,
+      "group": "izadkhast",
+      "name": "Izadkhast Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.51126,
+        52.12746
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          402,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "izadkhast",
+            "phase": "built"
+          },
+          "caption": "it's five floors on top of a rock, and there's only one way in, and they can take it indoors at night",
+          "top_m": 40.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5205 (the town on the rock)",
+            "https://en.wikipedia.org/wiki/Izad-Khast_Castle (the five floors, the trench and the bridge)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the shape of the rock, where each house is, the balconies, and how big the inn is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "izadkhast",
+            "phase": "now"
+          },
+          "caption": "nobody lives in it now, except pigeons. They've got the best rooms. They didn't even have to use the bridge",
+          "top_m": 40.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5205 (the town on the rock)",
+            "https://en.wikipedia.org/wiki/Izad-Khast_Castle (the five floors, the trench and the bridge)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each house is left, the shape of the rock, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "narin-castle",
+      "outside_city": true,
+      "rank": 3041,
+      "group": "narin-castle",
+      "name": "Narin Castle, Meybod",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.226,
+        54.0145
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          322,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "narin-castle",
+            "phase": "built"
+          },
+          "caption": "it's forty metres high and it's made of mud, all the way up. I've made things out of mud. They were smaller",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5193 (the town)",
+            "https://en.wikipedia.org/wiki/Naryn_Castle,_Meybod (how high and how old)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, because nobody agrees about it, the rings and the towers, the patterns, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "narin-castle",
+            "phase": "now"
+          },
+          "caption": "it's melting a bit, but ever so slowly. They put more mud on. It's good that it's easy to match",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5193 (the town)",
+            "https://en.wikipedia.org/wiki/Naryn_Castle,_Meybod (how high and how old)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tarikhaneh",
+      "outside_city": true,
+      "rank": 3042,
+      "group": "tarikhaneh",
+      "name": "The Tarikhaneh Mosque, Damghan",
+      "category": "Religious buildings",
+      "anchor": [
+        36.16444,
+        54.35417
+      ],
+      "yaw_deg": 337,
+      "footprint": {
+        "rect": [
+          222,
+          212
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1028,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tarikhaneh",
+            "phase": "built"
+          },
+          "caption": "the posts are nearly as fat as they're tall. They've just put a new tower next to it, and it's made entirely of patterns",
+          "top_m": 38.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5200 (the mosque)",
+            "https://en.wikipedia.org/wiki/Tarikhaneh (how old, the pillars and the minaret)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the roof is, which patterns, the top of the tower, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tarikhaneh",
+            "phase": "now"
+          },
+          "caption": "the tower's lost its hat. It's a thousand years old, so it's probably just put it down somewhere",
+          "top_m": 29.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5200 (the mosque)",
+            "https://en.wikipedia.org/wiki/Tarikhaneh (how old, the pillars and the minaret)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the tower is now, the roof, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masuleh",
+      "outside_city": true,
+      "rank": 3043,
+      "group": "masuleh",
+      "name": "Masuleh",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        37.155,
+        48.9895
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "masuleh",
+            "phase": "built"
+          },
+          "caption": "the hill's so steep that your roof's somebody else's street. So if you hear feet, it isn't burglars. It's the post",
+          "top_m": 98.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5204 (the village)",
+            "https://en.wikipedia.org/wiki/Masuleh (how high, the yards and the yellow walls)",
+            "https://99percentinvisible.org/article/rooftop-roads-ancient-iranian-town-roofs-serve-public-spaces/ (the roofs, and no cars)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where each house is, how many rows, the stairs, and the mosque's hat"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "masuleh",
+            "phase": "now"
+          },
+          "caption": "there aren't any cars, because they'd go through the ceiling. It's the best reason I've ever heard",
+          "top_m": 98.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5204 (the village)",
+            "https://en.wikipedia.org/wiki/Masuleh (how high, the yards and the yellow walls)",
+            "https://99percentinvisible.org/article/rooftop-roads-ancient-iranian-town-roofs-serve-public-spaces/ (the roofs, and no cars)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house is, how many rows, the stairs, and the mosque's hat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abyaneh",
+      "outside_city": true,
+      "rank": 3044,
+      "group": "abyaneh",
+      "name": "Abyaneh",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.585,
+        51.5905
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          402,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abyaneh",
+            "phase": "built"
+          },
+          "caption": "they made the houses out of the hill, and the hill's red. So from far away there isn't a village. There's just a hill with windows",
+          "top_m": 93.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5197 (the village)",
+            "https://en.wikipedia.org/wiki/Abyaneh (how high, the mosques and the red walls)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where each house is, the blue roof, the fort, which is probably younger, and the trees"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "abyaneh",
+            "phase": "now"
+          },
+          "caption": "the ladies have got white scarves with roses all over. I sat on one for a whole afternoon and I had the wrong idea about it",
+          "top_m": 93.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5197 (the village)",
+            "https://en.wikipedia.org/wiki/Abyaneh (how high, the mosques and the red walls)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house is, the blue roof, the fort, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "borujerdi-house",
+      "outside_city": true,
+      "rank": 3045,
+      "group": "borujerdi-house",
+      "name": "The Borujerdi House, Kashan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.97445,
+        51.4406
+      ],
+      "yaw_deg": 295,
+      "footprint": {
+        "rect": [
+          192,
+          192
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1857,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "borujerdi-house",
+            "phase": "built"
+          },
+          "caption": "it's got chimneys that work backwards. They bring the wind in, and it goes down into the cellar, and then it comes up your trousers",
+          "top_m": 24.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6200 (the houses)",
+            "https://en.wikipedia.org/wiki/Borujerdi_House (the years, the wind towers and the dome)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the wind towers are, how big the rooms are, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "borujerdi-house",
+            "phase": "now"
+          },
+          "caption": "it's for visitors now. They all lie on the floor to look at the ceiling. I was on the ceiling. We had a nice look at each other",
+          "top_m": 24.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6200 (the houses)",
+            "https://en.wikipedia.org/wiki/Borujerdi_House (the years, the wind towers and the dome)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the wind towers are, how big the rooms are, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ramsar-palace",
+      "outside_city": true,
+      "rank": 3046,
+      "group": "ramsar-palace",
+      "name": "The Marble Palace, Ramsar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        36.90353,
+        50.6542
+      ],
+      "yaw_deg": 286,
+      "footprint": {
+        "rect": [
+          332,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ramsar-palace",
+            "phase": "built"
+          },
+          "caption": "it's a palace, but it's only got one upstairs, and it's the roof. The garden's a hundred times bigger than the house. I think he knew which bit was the good bit",
+          "top_m": 34.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5201 (the town and the palace)",
+            "https://en.wikipedia.org/wiki/Ramsar,_Mazandaran (the palace)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the paths, the pond, the trees, the lions, and which way it faces"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ramsar-palace",
+            "phase": "now"
+          },
+          "caption": "it's a museum. The lions are still outside. Nobody's told them they can come in",
+          "top_m": 34.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5201 (the town and the palace)",
+            "https://en.wikipedia.org/wiki/Ramsar,_Mazandaran (the palace)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the paths, the pond, the trees, the lions, and which way it faces"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taq-e-bostan",
+      "outside_city": true,
+      "rank": 3047,
+      "group": "taq-e-bostan",
+      "name": "Taq-e Bostan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.3876,
+        47.132
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 620,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "taq-e-bostan",
+            "phase": "built"
+          },
+          "caption": "there's a king in the cliff on a horse, and he's wearing so much armour that he's only got eyes. All the walls are him hunting. He's in every boat",
+          "top_m": 94.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5182 (the two caves)",
+            "https://en.wikipedia.org/wiki/Taq-e_Bostan (the kings and how big it all is)",
+            "https://www.livius.org/place/taq-e-bostan/taq-e-bostan-large-cave/ (who's in the big cave)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how high the cliff is, the figures, which are simpler than the real ones, the deer, and the horses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "taq-e-bostan",
+            "phase": "now"
+          },
+          "caption": "there's little boats on the pond now, and people eating ice cream at him. He's still got his helmet down",
+          "top_m": 94.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5182 (the two caves)",
+            "https://en.wikipedia.org/wiki/Taq-e_Bostan (the kings and how big it all is)",
+            "https://www.livius.org/place/taq-e-bostan/taq-e-bostan-large-cave/ (who's in the big cave)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the cliff is, the figures, the boats, and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pol-e-dokhtar",
+      "outside_city": true,
+      "rank": 3048,
+      "group": "pol-e-dokhtar",
+      "name": "The Girl's Bridge, Pol-e Dokhtar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.15996,
+        47.71594
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          402,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 270,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pol-e-dokhtar",
+            "phase": "built"
+          },
+          "caption": "it's got eight arches, and the river only needed two. The others were just being supportive",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5273 (the bridges of Lorestan)",
+            "https://www.livius.org/place/pol-e-dokhtar/ (the king, how long, how high, and the one arch)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how wide each arch is, how high the legs are, and the camels"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pol-e-dokhtar",
+            "phase": "now"
+          },
+          "caption": "there's one arch left, and it isn't even over the river. It's still holding itself up in case anybody comes",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5273 (the bridges of Lorestan)",
+            "https://www.livius.org/place/pol-e-dokhtar/ (the king, how long, how high, and the one arch)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which arch it is, how high the stumps are, and the stones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kul-e-farah",
+      "outside_city": true,
+      "rank": 3049,
+      "group": "kul-e-farah",
+      "name": "Kul-e Farah",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.872,
+        49.928
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          362,
+          332
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kul-e-farah",
+            "phase": "built"
+          },
+          "caption": "everybody's going to the party, and there's sheep going as well. The sheep think it's a party",
+          "top_m": 67.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5269 (the valley)",
+            "https://en.wikipedia.org/wiki/Kul-e_Farah (the six pictures and the people)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where the stones are, how many people are on each one, the shape of the valley, and the fire"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kul-e-farah",
+            "phase": "now"
+          },
+          "caption": "the stones are still full of people, all looking the same way. I looked as well. There wasn't anything. Maybe it's late",
+          "top_m": 67.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5269 (the valley)",
+            "https://en.wikipedia.org/wiki/Kul-e_Farah (the six pictures and the people)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where the stones are, how many people are on each one, and the shape of the valley"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "siraf",
+      "outside_city": true,
+      "rank": 3050,
+      "group": "siraf",
+      "name": "Siraf",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        27.665,
+        52.3467
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          442,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "siraf",
+            "phase": "built"
+          },
+          "caption": "the boats go all the way to China, and the houses are made of trees from Africa, and there's hardly any water. They've got everything except a drink",
+          "top_m": 60.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5195 (the harbour)",
+            "https://en.wikipedia.org/wiki/Siraf (the mosque, the teak houses, the graves and the earthquake)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each house is, how high they are, the mosque's tower, where the sea came to, and the boats"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "siraf",
+            "phase": "fallen"
+          },
+          "caption": "the ground shook and the sea jumped up, and then people moved their shops down the coast. Some of the houses went to live in the sea",
+          "top_m": 60.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5195 (the harbour)",
+            "https://en.wikipedia.org/wiki/Siraf (the mosque, the teak houses, the graves and the earthquake)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which walls are left, and where the sea came to"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "siraf",
+            "phase": "now"
+          },
+          "caption": "there's a little castle now, and lots of graves cut in the rock, all empty and all facing the same way. When it rains they're very small ponds",
+          "top_m": 60.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5195 (the harbour)",
+            "https://en.wikipedia.org/wiki/Siraf (the mosque, the teak houses, the graves and the earthquake)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which walls are left, the castle's towers, the new houses, and how many graves"
+          ]
+        }
+      ]
     }
   ]
 }

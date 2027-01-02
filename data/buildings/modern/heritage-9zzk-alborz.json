@@ -1,0 +1,11 @@
+[{"id": "gorgan-wall", "center": [37.2605, 55.0103], "half_width_m": 5000, "sheds": true, "models": ["gorgan-wall"]},
+ {"id": "izadkhast", "center": [31.5113, 52.1275], "half_width_m": 5000, "sheds": true, "models": ["izadkhast"]},
+ {"id": "narin-castle", "center": [32.226, 54.0145], "half_width_m": 5000, "sheds": true, "models": ["narin-castle"]},
+ {"id": "tarikhaneh", "center": [36.1644, 54.3542], "half_width_m": 5000, "sheds": true, "models": ["tarikhaneh"]},
+ {"id": "masuleh", "center": [37.155, 48.9895], "half_width_m": 5000, "sheds": true, "models": ["masuleh"]},
+ {"id": "abyaneh", "center": [33.585, 51.5905], "half_width_m": 5000, "sheds": true, "models": ["abyaneh"]},
+ {"id": "ramsar-palace", "center": [36.9035, 50.6542], "half_width_m": 5000, "sheds": true, "models": ["ramsar-palace"]},
+ {"id": "taq-e-bostan", "center": [34.3876, 47.132], "half_width_m": 5000, "sheds": true, "models": ["taq-e-bostan"]},
+ {"id": "pol-e-dokhtar", "center": [33.16, 47.7159], "half_width_m": 5000, "sheds": true, "models": ["pol-e-dokhtar"]},
+ {"id": "kul-e-farah", "center": [31.872, 49.928], "half_width_m": 5000, "sheds": true, "models": ["kul-e-farah"]},
+ {"id": "siraf", "center": [27.665, 52.3467], "half_width_m": 5000, "sheds": true, "models": ["siraf"]}]

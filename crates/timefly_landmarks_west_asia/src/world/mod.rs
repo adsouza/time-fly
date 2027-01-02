@@ -18,6 +18,7 @@ pub use timefly_landmarks_kit::world::{
     mining, parks, persia as persia_kit, rain_forest as rain_forest_kit, stations,
 };
 
+mod alborz;
 mod anatolia;
 mod arabia;
 mod arwa;
@@ -69,6 +70,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         .or_else(|| arabia::build(s, id))
         .or_else(|| gulf::build(s, id))
         .or_else(|| caucasus::build(s, id))
+        .or_else(|| alborz::build(s, id))
         .or_else(|| zagros::build(s, id))
         .or_else(|| simurgh::build(s, id))
         .or_else(|| magan::build(s, id))

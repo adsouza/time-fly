@@ -2097,6 +2097,12 @@ Sialk, Kashan; Naqsh-e Rostam; The Karaftu Caves; Istakhr; Kuh-e Khwaja; The Mou
 Qeshm; The Lake on Top of Sabalan; and The Jashak Salt Dome. All twelve are in one module. The models are in
 [`world/zagros/`](../../crates/timefly_landmarks_west_asia/src/world/zagros/mod.rs).
 
+**A red snake, a village with streets on its roofs and half a bridge (ranks 3039 to 3050)** is the one hundred and
+forty-third group: The Great Wall of Gorgan; Izadkhast Castle; Narin Castle, Meybod; The Tarikhaneh Mosque, Damghan;
+Masuleh; Abyaneh; The Borujerdi House, Kashan; The Marble Palace, Ramsar; Taq-e Bostan; The Girl's Bridge, Pol-e
+Dokhtar; Kul-e Farah; and Siraf. All twelve are in one module. The models are in
+[`world/alborz/`](../../crates/timefly_landmarks_west_asia/src/world/alborz/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
