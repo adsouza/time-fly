@@ -264,3 +264,100 @@ fn scooters_start_in_1920() {
     assert!(ridden(YearCe(1920.0)));
     assert!(ridden(YearCe::PRESENT));
 }
+
+#[test]
+fn merge_collinear_joins_unique_touching_tracks_and_inherits_wall() {
+    let over = Over::Slab {
+        fallback_rise: 0.38,
+        paved: true,
+    };
+    let tracks = vec![
+        Track {
+            ends: [DVec2::new(0.0, 0.0), DVec2::new(10.0, 0.0)],
+            out: DVec2::ZERO,
+            on_wall: false,
+            over,
+        },
+        Track {
+            ends: [DVec2::new(10.0, 0.0), DVec2::new(25.0, 0.0)],
+            out: DVec2::Y,
+            on_wall: true,
+            over,
+        },
+    ];
+    let merged = merge_collinear(tracks);
+    assert_eq!(merged.len(), 1);
+    assert_eq!(
+        merged[0].ends,
+        [DVec2::new(0.0, 0.0), DVec2::new(25.0, 0.0)]
+    );
+    assert_eq!(merged[0].out, DVec2::Y);
+    assert!(merged[0].on_wall);
+}
+
+#[test]
+fn merge_collinear_skips_ambiguous_long_and_two_cycle_tracks() {
+    let over = Over::Slab {
+        fallback_rise: 0.38,
+        paved: true,
+    };
+    // Ambiguous continuation at x=10.
+    let ambiguous = vec![
+        Track {
+            ends: [DVec2::new(0.0, 0.0), DVec2::new(10.0, 0.0)],
+            out: DVec2::Y,
+            on_wall: true,
+            over,
+        },
+        Track {
+            ends: [DVec2::new(10.0, 0.0), DVec2::new(20.0, 0.0)],
+            out: DVec2::Y,
+            on_wall: true,
+            over,
+        },
+        Track {
+            ends: [DVec2::new(10.0, 0.0), DVec2::new(25.0, 0.0)],
+            out: DVec2::Y,
+            on_wall: true,
+            over,
+        },
+    ];
+    assert_eq!(merge_collinear(ambiguous).len(), 3);
+
+    // Combined length over MAX_MERGE_M.
+    let too_long = vec![
+        Track {
+            ends: [DVec2::new(0.0, 0.0), DVec2::new(MAX_MERGE_M * 0.6, 0.0)],
+            out: DVec2::Y,
+            on_wall: false,
+            over,
+        },
+        Track {
+            ends: [
+                DVec2::new(MAX_MERGE_M * 0.6, 0.0),
+                DVec2::new(MAX_MERGE_M * 1.2, 0.0),
+            ],
+            out: DVec2::Y,
+            on_wall: false,
+            over,
+        },
+    ];
+    assert_eq!(merge_collinear(too_long).len(), 2);
+
+    // Two-cycle where both ends meet within MERGE_GAP_M (0.05 m).
+    let cycle = vec![
+        Track {
+            ends: [DVec2::new(0.0, 0.0), DVec2::new(0.02, 0.0)],
+            out: DVec2::ZERO,
+            on_wall: false,
+            over,
+        },
+        Track {
+            ends: [DVec2::new(0.02, 0.0), DVec2::new(0.04, 0.0)],
+            out: DVec2::ZERO,
+            on_wall: false,
+            over,
+        },
+    ];
+    assert_eq!(merge_collinear(cycle).len(), 2);
+}

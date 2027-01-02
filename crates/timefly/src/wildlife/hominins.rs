@@ -669,6 +669,78 @@ fn sample_loop(legs: &[Leg], round_s: f32, t: f32) -> (Vec2, Vec2, f32, f32) {
     )
 }
 
+fn pose_member(
+    m: &DrawnMember,
+    band: &Band,
+    clock: f32,
+    view: &PlantView,
+    origin: &RenderOrigin,
+    commands: &mut Commands,
+    transforms: &mut Query<&mut Transform, With<BandPart>>,
+) {
+    let t = clock + band.phase_s - m.spec.lag_s;
+    let (off, dir, walk_b, forage_b) = sample_loop(&band.legs, band.round_s, t);
+    let perp = Vec2::new(-dir.y, dir.x);
+    let xz = band.foot.xz() + (off + perp * m.spec.side_m).as_dvec2();
+    let y = drawn_ground_m(&view.grid, &view.settings, xz.x, xz.y, 0);
+    let world = DVec3::new(xz.x, f64::from(y), xz.y);
+    let yaw = (-dir.y).atan2(dir.x);
+    let root = Transform::from_translation(origin.to_render(world))
+        .with_rotation(Quat::from_rotation_y(yaw));
+    let look_at = if forage_b > 0.45 {
+        Vec3::new(1.2, 0.3, 0.0)
+    } else {
+        Vec3::new(4.0, 1.45, 0.0)
+    };
+    let posed = stride_pose(&m.walker, t, band.speed_m_s, walk_b, forage_b, look_at);
+    super::street_animals::put(
+        commands,
+        transforms,
+        m.trunk,
+        root * Transform::from_isometry(posed.trunk),
+    );
+    for (side, pair) in m.arms.iter().enumerate() {
+        for (b, &e) in pair.iter().enumerate() {
+            let (iso, long) = posed.arms[side][b];
+            super::street_animals::put(
+                commands,
+                transforms,
+                e,
+                root * Transform::from_isometry(iso).with_scale(Vec3::new(long, 1.0, 1.0)),
+            );
+        }
+    }
+    for (side, pair) in m.legs.iter().enumerate() {
+        for (b, &e) in pair.iter().enumerate() {
+            let (iso, long) = posed.legs[side][b];
+            super::street_animals::put(
+                commands,
+                transforms,
+                e,
+                root * Transform::from_isometry(iso).with_scale(Vec3::new(long, 1.0, 1.0)),
+            );
+        }
+    }
+    for (side, &e) in m.feet.iter().enumerate() {
+        super::street_animals::put(
+            commands,
+            transforms,
+            e,
+            root * Transform::from_isometry(posed.shoes[side]),
+        );
+    }
+    if let Some(tool_e) = m.tool {
+        let (iso, long) = posed.arms[1][1];
+        let hand = Vec3::X * (0.5 * m.walker.arm_m * m.walker.parts.size * long);
+        super::street_animals::put(
+            commands,
+            transforms,
+            tool_e,
+            root * Transform::from_isometry(iso) * Transform::from_translation(hand),
+        );
+    }
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn draw(
     mut commands: Commands,
@@ -718,67 +790,15 @@ fn draw(
             continue;
         };
         for m in &drawn_band.members {
-            let t = clock + band.phase_s - m.spec.lag_s;
-            let (off, dir, walk_b, forage_b) = sample_loop(&band.legs, band.round_s, t);
-            let perp = Vec2::new(-dir.y, dir.x);
-            let xz = band.foot.xz() + (off + perp * m.spec.side_m).as_dvec2();
-            let y = drawn_ground_m(&view.grid, &view.settings, xz.x, xz.y, 0);
-            let world = DVec3::new(xz.x, f64::from(y), xz.y);
-            let yaw = (-dir.y).atan2(dir.x);
-            let root = Transform::from_translation(origin.to_render(world))
-                .with_rotation(Quat::from_rotation_y(yaw));
-            let look_at = if forage_b > 0.45 {
-                Vec3::new(1.2, 0.3, 0.0)
-            } else {
-                Vec3::new(4.0, 1.45, 0.0)
-            };
-            let posed = stride_pose(&m.walker, t, band.speed_m_s, walk_b, forage_b, look_at);
-            super::street_animals::put(
+            pose_member(
+                m,
+                band,
+                clock,
+                &view,
+                &origin,
                 &mut commands,
                 &mut transforms,
-                m.trunk,
-                root * Transform::from_isometry(posed.trunk),
             );
-            for (side, pair) in m.arms.iter().enumerate() {
-                for b in 0..2 {
-                    let (iso, long) = posed.arms[side][b];
-                    super::street_animals::put(
-                        &mut commands,
-                        &mut transforms,
-                        pair[b],
-                        root * Transform::from_isometry(iso).with_scale(Vec3::new(long, 1.0, 1.0)),
-                    );
-                }
-            }
-            for (side, pair) in m.legs.iter().enumerate() {
-                for b in 0..2 {
-                    let (iso, long) = posed.legs[side][b];
-                    super::street_animals::put(
-                        &mut commands,
-                        &mut transforms,
-                        pair[b],
-                        root * Transform::from_isometry(iso).with_scale(Vec3::new(long, 1.0, 1.0)),
-                    );
-                }
-            }
-            for (side, &e) in m.feet.iter().enumerate() {
-                super::street_animals::put(
-                    &mut commands,
-                    &mut transforms,
-                    e,
-                    root * Transform::from_isometry(posed.shoes[side]),
-                );
-            }
-            if let Some(tool_e) = m.tool {
-                let (iso, long) = posed.arms[1][1];
-                let hand = Vec3::X * (0.5 * m.walker.arm_m * m.walker.parts.size * long);
-                super::street_animals::put(
-                    &mut commands,
-                    &mut transforms,
-                    tool_e,
-                    root * Transform::from_isometry(iso) * Transform::from_translation(hand),
-                );
-            }
         }
     }
 }
@@ -898,5 +918,144 @@ mod tests {
                 "no roaming bands at {age}"
             );
         }
+    }
+
+    #[test]
+    fn dress_for_covers_cold_hot_and_temperate_climates() {
+        let folk = Folk::everyone(CalendarYear(-98_000)).kind(Hominin::Sapiens);
+        let look = |build| {
+            let mut l = Look::new(7, folk);
+            l.build = build;
+            l
+        };
+        // Non-bitter cold: boreal, moderate latitude and elevation.
+        let (mild_cold, mild_hat) = dress_for(
+            Hominin::Neanderthal,
+            &look(timefly_people::Build::Man),
+            Some(BiomeClass::Boreal),
+            45.0,
+            500.0,
+            11,
+        );
+        assert_eq!(mild_cold.top, Surface::Weave);
+        assert_eq!(mild_hat.hat, Hat::Bare);
+
+        // Hot biome: covered for woman/child, bare chest for man.
+        let (hot_woman, hot_hat) = dress_for(
+            Hominin::Sapiens,
+            &look(timefly_people::Build::Woman),
+            Some(BiomeClass::TropicalRainforest),
+            5.0,
+            100.0,
+            12,
+        );
+        assert_eq!(hot_woman.top, Surface::Weave);
+        assert_eq!(hot_hat.hat, Hat::Bare);
+
+        let (hot_man, _) = dress_for(
+            Hominin::Sapiens,
+            &look(timefly_people::Build::Man),
+            Some(BiomeClass::TropicalRainforest),
+            5.0,
+            100.0,
+            13,
+        );
+        assert_eq!(hot_man.top, Surface::Skin);
+
+        // Temperate fallback.
+        let (temp, temp_hat) = dress_for(
+            Hominin::Sapiens,
+            &look(timefly_people::Build::Man),
+            Some(BiomeClass::TemperateRainforest),
+            35.0,
+            100.0,
+            14,
+        );
+        assert_eq!(temp.legs, 0.55);
+        assert_eq!(temp_hat.hat, Hat::Bare);
+    }
+
+    #[test]
+    fn draw_spawns_poses_and_despawns_bands() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<RenderOrigin>()
+            .add_systems(Update, draw);
+
+        // Missing PlantView returns early.
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query_filtered::<Entity, With<BandPart>>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+
+        let mut view = super::super::bank(10.0, 0.08, true);
+        let mut grid = (*view.grid).clone();
+        grid.spec.snapshot = YearsBp(100_000.0);
+        view.grid = std::sync::Arc::new(grid);
+        view.camera_local_m = DVec3::new(10.0, 10.0, 0.0);
+        app.insert_resource(view.clone());
+
+        let band = Band {
+            foot: DVec3::new(10.0, 10.0, 0.0),
+            kind: Hominin::Neanderthal,
+            biome: Some(BiomeClass::Tundra),
+            lat: 48.8,
+            elev_m: 120.0,
+            speed_m_s: 1.0,
+            phase_s: 0.0,
+            legs: vec![Leg {
+                from: Vec2::ZERO,
+                to: Vec2::new(4.0, 0.0),
+                walk_s: 4.0,
+                pause_s: 2.0,
+            }],
+            round_s: 6.0,
+            members: vec![
+                MemberSpec {
+                    seed: 1,
+                    child: false,
+                    lag_s: 0.0,
+                    side_m: 0.0,
+                    tool: Tool::Spear,
+                    skin: Skins::of([20, 40]),
+                    year: CalendarYear(-98_000),
+                },
+                MemberSpec {
+                    seed: 2,
+                    child: true,
+                    lag_s: 4.5,
+                    side_m: 1.0,
+                    tool: Tool::None,
+                    skin: Skins::of([20, 40]),
+                    year: CalendarYear(-98_000),
+                },
+            ],
+        };
+        app.world_mut().spawn(HomininBands(vec![band]));
+        app.update();
+        let spawned = app
+            .world_mut()
+            .query_filtered::<Entity, With<BandPart>>()
+            .iter(app.world())
+            .count();
+        assert!(spawned > 0, "expected band parts to spawn");
+
+        // Move camera past KEEP_M so retain despawns every part.
+        app.insert_resource(PlantView {
+            camera_local_m: DVec3::new(10.0 + KEEP_M + 100.0, 10.0, 0.0),
+            ..view
+        });
+        app.update();
+        let remaining = app
+            .world_mut()
+            .query_filtered::<Entity, With<BandPart>>()
+            .iter(app.world())
+            .count();
+        assert_eq!(remaining, 0, "expected band parts to despawn");
     }
 }

@@ -5,11 +5,12 @@
 # function over complexity 30, no listed one more complex than its baseline) runs in ci.yml's
 # lint job, since it needs no coverage. See tools/dev/crap.py.
 #
-# The run page lists the 30 worst; the full table is the `crap-scores` artifact (CSV). The run
-# takes about an hour: a ci-test build with coverage instrumentation, then the tests, which run
-# slower instrumented. Tests that miss a wall-clock settle limit under that load are re-run on
-# their own, so their coverage still counts; a test that fails again doesn't fail this job (ci.yml
-# is where tests gate), but is listed.
+# The tests run in parallel crate shards so a single runner never approaches the job timeout;
+# each shard exports its lcov report and the `report` job merges them (taking the max hit count
+# per line, matching tools/dev/crap.py) before scoring. The run page lists the 30 worst; the full
+# table is the `crap-scores` artifact (CSV + merged lcov). Tests that miss a wall-clock settle
+# limit under instrumentation load are re-run on their own, so their coverage still counts; a test
+# that fails again doesn't fail this job (ci.yml is where tests gate), but is listed.
 name: crap
 
 on:
@@ -36,9 +37,30 @@ env:
   RUST_BACKTRACE: "0"
 
 jobs:
-  crap:
+  test:
+    name: coverage (${{ matrix.shard }})
     runs-on: ubuntu-22.04
-    timeout-minutes: 180
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: landmarks
+            args: -p timefly_landmarks
+          - shard: mines
+            args: -p timefly_landmarks_mines
+          - shard: timefly
+            args: -p timefly
+          - shard: core-shell
+            args: -p timefly_core -p timefly_shell
+          - shard: rest
+            args: >-
+              --workspace
+              --exclude timefly_landmarks
+              --exclude timefly_landmarks_mines
+              --exclude timefly
+              --exclude timefly_core
+              --exclude timefly_shell
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/world-tables
@@ -58,6 +80,54 @@ jobs:
         with:
           tool: cargo-llvm-cov
 
+      - name: Tests with coverage
+        env:
+          CARGO_ARGS: ${{ matrix.args }}
+        run: |
+          set -o pipefail
+          read -r -a args <<< "$CARGO_ARGS"
+          cargo llvm-cov --locked --profile ci-test "${args[@]}" --lib --tests --no-fail-fast --no-report \
+            2>&1 | tee "$RUNNER_TEMP/tests.log" || true
+
+      - name: Re-run failed tests alone
+        env:
+          CARGO_ARGS: ${{ matrix.args }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          read -r -a args <<< "$CARGO_ARGS"
+          mapfile -t failed < <(sed -n 's/^---- \(.*\) stdout ----$/\1/p' "$RUNNER_TEMP/tests.log" | sort -u)
+          if (( ${#failed[@]} )); then
+            printf 'Re-running %s\n' "${failed[@]}"
+            cargo llvm-cov --locked --profile ci-test "${args[@]}" --lib --tests --no-fail-fast --no-report \
+              -- --exact "${failed[@]}" 2>&1 | tee "$RUNNER_TEMP/rerun.log" || true
+            {
+              echo "### Tests that failed in the coverage run ($SHARD)"
+              printf -- '- `%s`\n' "${failed[@]}"
+              echo
+              echo "Still failing when re-run alone:"
+              sed -n 's/^---- \(.*\) stdout ----$/- `\1`/p' "$RUNNER_TEMP/rerun.log" | sort -u
+            } >>"$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Shard coverage report
+        run: cargo llvm-cov report --profile ci-test --lcov --output-path "$RUNNER_TEMP/lcov-${{ matrix.shard }}.info"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: crap-lcov-${{ matrix.shard }}
+          path: ${{ runner.temp }}/lcov-${{ matrix.shard }}.info
+          if-no-files-found: warn
+
+  report:
+    name: crap
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
       - name: rust-code-analysis-cli (cached)
         uses: actions/cache@v6
         id: rca
@@ -68,30 +138,50 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: cargo install --locked rust-code-analysis-cli --version 0.0.25
 
-      - name: Tests with coverage
-        run: |
-          set -o pipefail
-          cargo llvm-cov --locked --profile ci-test --workspace --lib --tests --no-fail-fast --no-report \
-            2>&1 | tee "$RUNNER_TEMP/tests.log" || true
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: crap-lcov-*
+          path: ${{ runner.temp }}/lcov-shards
+          merge-multiple: true
 
-      - name: Re-run failed tests alone
+      - name: Merge shard lcov files
+        env:
+          EXPECTED_SHARDS: "5"
         run: |
-          mapfile -t failed < <(sed -n 's/^---- \(.*\) stdout ----$/\1/p' "$RUNNER_TEMP/tests.log" | sort -u)
-          if (( ${#failed[@]} )); then
-            printf 'Re-running %s\n' "${failed[@]}"
-            cargo llvm-cov --locked --profile ci-test --workspace --lib --tests --no-fail-fast --no-report \
-              -- --exact "${failed[@]}" 2>&1 | tee "$RUNNER_TEMP/rerun.log" || true
-            {
-              echo "### Tests that failed in the coverage run"
-              printf -- '- `%s`\n' "${failed[@]}"
-              echo
-              echo "Still failing when re-run alone:"
-              sed -n 's/^---- \(.*\) stdout ----$/- `\1`/p' "$RUNNER_TEMP/rerun.log" | sort -u
-            } >>"$GITHUB_STEP_SUMMARY"
-          fi
+          python3 - <<'PY'
+          import collections
+          import glob
+          import os
+          import sys
 
-      - name: Coverage report
-        run: cargo llvm-cov report --profile ci-test --lcov --output-path "$RUNNER_TEMP/lcov.info"
+          shard_dir = os.path.join(os.environ["RUNNER_TEMP"], "lcov-shards")
+          expected = int(os.environ["EXPECTED_SHARDS"])
+          files = sorted(glob.glob(os.path.join(shard_dir, "lcov-*.info")))
+          print(f"Found {len(files)}/{expected} shard lcov files:", [os.path.basename(f) for f in files])
+          if len(files) != expected:
+              sys.exit(f"expected {expected} shard lcov files, got {len(files)}")
+
+          merged = collections.defaultdict(dict)
+          for path in files:
+              cur = None
+              with open(path) as f:
+                  for line in f:
+                      if line.startswith("SF:"):
+                          cur = line[3:].strip()
+                      elif line.startswith("DA:") and cur:
+                          n, c = line[3:].strip().split(",")[:2]
+                          n_int, c_int = int(n), int(float(c))
+                          merged[cur][n_int] = max(merged[cur].get(n_int, 0), c_int)
+
+          out_path = os.path.join(os.environ["RUNNER_TEMP"], "lcov.info")
+          with open(out_path, "w") as out:
+              for src in sorted(merged):
+                  out.write(f"TN:\nSF:{src}\n")
+                  for ln in sorted(merged[src]):
+                      out.write(f"DA:{ln},{merged[src][ln]}\n")
+                  out.write("end_of_record\n")
+          print(f"Merged {len(merged)} source files into {out_path}")
+          PY
 
       - name: CRAP scores against the baseline
         run: |

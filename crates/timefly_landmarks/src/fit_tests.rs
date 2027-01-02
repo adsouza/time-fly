@@ -50,16 +50,152 @@ fn a_box_is_cut_back_to_the_slope_under_it() {
 /// How far (m) to the side of a box's top the model may reach its height: a tile up a steep wall.
 const ASIDE_M: f32 = 5.0;
 
+fn push_max(q: &mut std::collections::VecDeque<(usize, f32)>, idx: usize, val: f32) {
+    if val == f32::NEG_INFINITY {
+        return;
+    }
+    while q.back().is_some_and(|&(_, v)| v <= val) {
+        q.pop_back();
+    }
+    q.push_back((idx, val));
+}
+
 /// The ground (m²) under the boxes, and how much of it has a box with nothing drawn within `rise`
 /// m of its top.
-fn standing(m: &Model, cell: f32, half: f32, rise: f32) -> (f32, f32) {
-    let seen = Tops::drawn(m, cell, half);
+fn standing(seen: &Tops, colliders: &[Collider], rise: f32) -> (f32, f32) {
+    if colliders.is_empty() || seen.n == 0 {
+        return (0.0, 0.0);
+    }
+    let clip = |v: f32| (v.max(0.0) as usize).min(seen.n - 1);
+    let mut x0 = seen.n;
+    let mut z0 = seen.n;
+    let mut x1 = 0usize;
+    let mut z1 = 0usize;
+    for c in colliders {
+        let span = c.half.xz().length();
+        let (lo, hi) = (seen.at(c.centre.xz() - span), seen.at(c.centre.xz() + span));
+        x0 = x0.min(clip(lo.x));
+        z0 = z0.min(clip(lo.y));
+        x1 = x1.max(clip(hi.x));
+        z1 = z1.max(clip(hi.y));
+    }
+    if x0 > x1 || z0 > z1 {
+        return (0.0, 0.0);
+    }
+    let (w, h) = (x1 - x0 + 1, z1 - z0 + 1);
+    let mut felt = vec![f32::NEG_INFINITY; w * h];
+    for c in colliders {
+        let turn = Quat::from_rotation_y(c.yaw).inverse();
+        let span = c.half.xz().length();
+        let (lo, hi) = (seen.at(c.centre.xz() - span), seen.at(c.centre.xz() + span));
+        let top = c.centre.y + c.half.y;
+        for z in clip(lo.y)..=clip(hi.y) {
+            for x in clip(lo.x)..=clip(hi.x) {
+                let p = (Vec2::new(x as f32, z as f32) + 0.5 - seen.n as f32 / 2.0) * seen.cell;
+                let local = turn * (Vec3::new(p.x, 0.0, p.y) - c.centre.with_y(0.0));
+                if local.x.abs() <= c.half.x && local.z.abs() <= c.half.z {
+                    let y = &mut felt[(z - z0) * w + (x - x0)];
+                    *y = y.max(top);
+                }
+            }
+        }
+    }
+    let r = (ASIDE_M / seen.cell).ceil() as usize;
+    let sx0 = x0.saturating_sub(r);
+    let sx1 = (x1 + r).min(seen.n - 1);
+    let sz0 = z0.saturating_sub(r);
+    let sz1 = (z1 + r).min(seen.n - 1);
+    let sh = sz1 - sz0 + 1;
+    // Separable sliding max matching `Tops::within(p, (ASIDE_M / cell).ceil())` in O(w * sh).
+    let mut row_max = vec![f32::NEG_INFINITY; sh * w];
+    let mut q = std::collections::VecDeque::with_capacity(2 * r + 1);
+    for sz in sz0..=sz1 {
+        q.clear();
+        let init_end = (x0 + r).min(sx1);
+        for sx in sx0..=init_end {
+            push_max(&mut q, sx, seen.over(sx, sz));
+        }
+        let row = &mut row_max[(sz - sz0) * w..][..w];
+        for (lx, dst) in row.iter_mut().enumerate() {
+            let x = x0 + lx;
+            if lx > 0 {
+                let right = x + r;
+                if right <= sx1 {
+                    push_max(&mut q, right, seen.over(right, sz));
+                }
+            }
+            let left = x.saturating_sub(r);
+            while q.front().is_some_and(|&(idx, _)| idx < left) {
+                q.pop_front();
+            }
+            *dst = q.front().map_or(f32::NEG_INFINITY, |&(_, v)| v);
+        }
+    }
+    let (mut all, mut empty) = (0u32, 0u32);
+    for lx in 0..w {
+        q.clear();
+        let init_end = (z0 + r).min(sz1);
+        for sz in sz0..=init_end {
+            push_max(&mut q, sz, row_max[(sz - sz0) * w + lx]);
+        }
+        for lz in 0..h {
+            let z = z0 + lz;
+            if lz > 0 {
+                let bot = z + r;
+                if bot <= sz1 {
+                    push_max(&mut q, bot, row_max[(bot - sz0) * w + lx]);
+                }
+            }
+            let top_idx = z.saturating_sub(r);
+            while q.front().is_some_and(|&(idx, _)| idx < top_idx) {
+                q.pop_front();
+            }
+            let top = felt[lz * w + lx];
+            if top <= 0.5 {
+                continue;
+            }
+            all += 1;
+            let drawn = q.front().map_or(f32::NEG_INFINITY, |&(_, v)| v).max(0.0);
+            empty += u32::from(top - drawn > rise);
+        }
+    }
+    let area = seen.cell * seen.cell;
+    (all as f32 * area, empty as f32 * area)
+}
+
+#[test]
+fn standing_sliding_max_matches_within_scan() {
+    let mut m = Model::default();
+    m.part([180; 3]).cuboid(
+        Vec3::new(0.0, 5.0, 0.0),
+        Vec3::new(14.0, 10.0, 10.0),
+        Quat::IDENTITY,
+    );
+    m.colliders = vec![
+        Collider {
+            shell: None,
+            yaw: 0.35,
+            centre: Vec3::new(2.0, 6.0, 1.0),
+            half: Vec3::new(14.0, 6.0, 12.0),
+        },
+        Collider {
+            shell: None,
+            yaw: 0.0,
+            centre: Vec3::new(-28.0, 4.0, 18.0),
+            half: Vec3::new(6.0, 4.0, 6.0),
+        },
+    ];
+    let half = reach(&m.colliders);
+    let cell = 0.5;
+    let seen = Tops::drawn(&m, cell, half);
+    let fast = standing(&seen, &m.colliders, RISE_M + 1.0);
+    // Brute-force oracle using `Tops::within`.
     let mut felt = vec![f32::NEG_INFINITY; seen.n * seen.n];
+    let clip = |v: f32| (v.max(0.0) as usize).min(seen.n - 1);
     for c in &m.colliders {
         let turn = Quat::from_rotation_y(c.yaw).inverse();
         let span = c.half.xz().length();
         let (lo, hi) = (seen.at(c.centre.xz() - span), seen.at(c.centre.xz() + span));
-        let clip = |v: f32| (v.max(0.0) as usize).min(seen.n - 1);
         for z in clip(lo.y)..=clip(hi.y) {
             for x in clip(lo.x)..=clip(hi.x) {
                 let p = (Vec2::new(x as f32, z as f32) + 0.5 - seen.n as f32 / 2.0) * cell;
@@ -80,10 +216,12 @@ fn standing(m: &Model, cell: f32, half: f32, rise: f32) -> (f32, f32) {
             }
             all += 1;
             let p = (Vec2::new(x as f32, z as f32) + 0.5 - seen.n as f32 / 2.0) * cell;
-            empty += u32::from(top - seen.within(p, (ASIDE_M / cell).ceil()).max(0.0) > rise);
+            empty +=
+                u32::from(top - seen.within(p, (ASIDE_M / cell).ceil()).max(0.0) > RISE_M + 1.0);
         }
     }
-    (all as f32 * cell * cell, empty as f32 * cell * cell)
+    let oracle = (all as f32 * cell * cell, empty as f32 * cell * cell);
+    assert_eq!(fast, oracle);
 }
 
 /// The fly is stopped only by what it can see: over every shipped stage, at most a twenty-fifth of
@@ -108,11 +246,19 @@ fn no_landmark_stops_the_fly_with_nothing_there() {
             let Some(mut m) = build(&s.params, &Seat::default(), Lod::Full) else {
                 continue;
             };
-            fit_colliders(&mut m);
+            let fitted_tops = fit_colliders_with_tops(&mut m);
             seen += 1;
             let half = reach(&m.colliders);
             let cell = (half / 400.0).clamp(0.5, 4.0);
-            let (all, empty) = standing(&m, cell, half, RISE_M + 1.0);
+            let owned_tops;
+            let tops = match fitted_tops {
+                Some((ref t, fh, fc)) if fh == half && fc == cell => t,
+                _ => {
+                    owned_tops = Tops::drawn(&m, cell, half);
+                    &owned_tops
+                }
+            };
+            let (all, empty) = standing(tops, &m.colliders, RISE_M + 1.0);
             if empty > 0.04 * all && empty > 30.0 {
                 wrong.push(format!("{} {}: {empty:.0} of {all:.0} m²", e.id, s.from));
             }

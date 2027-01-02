@@ -179,70 +179,71 @@ fn expand_tracks(walks: &[Walk]) -> Vec<Track> {
     tracks
 }
 
-/// Merges touching collinear tracks (such as chunks split across tile seams) when the match is
-/// unique at both ends.
-fn merge_collinear(mut tracks: Vec<Track>) -> Vec<Track> {
-    loop {
-        let starts = Starts::of(&tracks);
-        let mut next_of: Vec<Option<usize>> = vec![None; tracks.len()];
-        let mut prev_count: Vec<usize> = vec![0; tracks.len()];
-        let mut next_count: Vec<usize> = vec![0; tracks.len()];
-        for (i, ti) in tracks.iter().enumerate() {
-            let di = ti.way();
-            let mut found = None;
-            let mut hits = 0usize;
-            for j in starts.near(ti.ends[1], MERGE_GAP_M) {
-                let j = j as usize;
-                if j == i {
-                    continue;
-                }
-                let tj = &tracks[j];
-                let walls_ok = ti.out == DVec2::ZERO
-                    || tj.out == DVec2::ZERO
-                    || (ti.on_wall == tj.on_wall && ti.out.dot(tj.out) > 0.99);
-                if ti.over == tj.over
-                    && walls_ok
-                    && di.dot(tj.way()) > 0.999
-                    && ti.length_m() + tj.length_m() < MAX_MERGE_M
-                {
-                    found = Some(j);
-                    hits += 1;
-                }
-            }
-            if hits == 1
-                && let Some(j) = found
-            {
-                next_of[i] = Some(j);
-                next_count[i] += 1;
-                prev_count[j] += 1;
-            }
+fn unique_next(tracks: &[Track], starts: &Starts, i: usize) -> Option<usize> {
+    let ti = &tracks[i];
+    let di = ti.way();
+    let mut found = None;
+    let mut hits = 0usize;
+    for j in starts.near(ti.ends[1], MERGE_GAP_M) {
+        let j = j as usize;
+        if j == i {
+            continue;
         }
-        let mut merged_into = vec![false; tracks.len()];
-        let mut dead = vec![false; tracks.len()];
-        let mut changed = false;
-        for i in 0..tracks.len() {
-            let Some(j) = next_of[i] else { continue };
-            if dead[i] || dead[j] || merged_into[i] || prev_count[j] != 1 || next_count[i] != 1 {
-                continue;
-            }
-            if next_of[j] == Some(i) {
-                continue;
-            }
-            tracks[i].ends[1] = tracks[j].ends[1];
-            if tracks[i].out == DVec2::ZERO && tracks[j].out != DVec2::ZERO {
-                tracks[i].out = tracks[j].out;
-                tracks[i].on_wall = tracks[j].on_wall;
-            }
-            dead[j] = true;
-            merged_into[i] = true;
-            changed = true;
+        let tj = &tracks[j];
+        let walls_ok = ti.out == DVec2::ZERO
+            || tj.out == DVec2::ZERO
+            || (ti.on_wall == tj.on_wall && ti.out.dot(tj.out) > 0.99);
+        if ti.over == tj.over
+            && walls_ok
+            && di.dot(tj.way()) > 0.999
+            && ti.length_m() + tj.length_m() < MAX_MERGE_M
+        {
+            found = Some(j);
+            hits += 1;
         }
-        if !changed {
-            return tracks;
+    }
+    if hits == 1 { found } else { None }
+}
+
+fn merge_pass(tracks: &mut Vec<Track>) -> bool {
+    let starts = Starts::of(tracks);
+    let mut next_of: Vec<Option<usize>> = vec![None; tracks.len()];
+    let mut prev_count: Vec<usize> = vec![0; tracks.len()];
+    for (i, slot) in next_of.iter_mut().enumerate() {
+        if let Some(j) = unique_next(tracks, &starts, i) {
+            *slot = Some(j);
+            prev_count[j] += 1;
         }
+    }
+    let mut merged_into = vec![false; tracks.len()];
+    let mut dead = vec![false; tracks.len()];
+    let mut changed = false;
+    for i in 0..tracks.len() {
+        let Some(j) = next_of[i] else { continue };
+        if dead[i] || dead[j] || merged_into[i] || prev_count[j] != 1 || next_of[j] == Some(i) {
+            continue;
+        }
+        tracks[i].ends[1] = tracks[j].ends[1];
+        if tracks[i].out == DVec2::ZERO && tracks[j].out != DVec2::ZERO {
+            tracks[i].out = tracks[j].out;
+            tracks[i].on_wall = tracks[j].on_wall;
+        }
+        dead[j] = true;
+        merged_into[i] = true;
+        changed = true;
+    }
+    if changed {
         let mut keep = dead.into_iter();
         tracks.retain(|_| !keep.next().unwrap_or(false));
     }
+    changed
+}
+
+/// Merges touching collinear tracks (such as chunks split across tile seams) when the match is
+/// unique at both ends.
+fn merge_collinear(mut tracks: Vec<Track>) -> Vec<Track> {
+    while merge_pass(&mut tracks) {}
+    tracks
 }
 
 /// Computes mutual 1-to-1 corner intersections between perpendicular/angled sidewalk tracks around

@@ -164,6 +164,21 @@ pub(crate) fn fit_colliders(m: &mut Model) {
         .collect();
 }
 
+#[cfg(test)]
+pub(crate) fn fit_colliders_with_tops(m: &mut Model) -> Option<(Tops, f32, f32)> {
+    if !m.rooms.is_empty() {
+        return None;
+    }
+    let half = reach(&m.colliders);
+    let cell = (half / CELLS).clamp(CELL_M.0, CELL_M.1);
+    let tops = Tops::drawn(m, cell, half);
+    m.colliders = std::mem::take(&mut m.colliders)
+        .into_iter()
+        .flat_map(|c| fitted(c, &tops))
+        .collect();
+    Some((tops, half, cell))
+}
+
 /// `c`, or the boxes that stand for it where the model lies lower.
 fn fitted(c: Collider, tops: &Tops) -> Vec<Collider> {
     // A shell's pieces are cut to what is drawn already.
