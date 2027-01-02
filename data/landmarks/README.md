@@ -1992,6 +1992,13 @@ Plató, Praia; The Square, São Filipe; The Museum of Resistance, Tarrafal; The 
 The Court of the Makoko, Mbé; and Qohaito. All thirteen are in one module. The models are in
 [`world/lume/`](../../crates/timefly_landmarks_africa/src/world/lume/mod.rs).
 
+**A salt lake, a stone lady and a vine bridge from Guinea to Djibouti (ranks 2844 to 2856)** is the one hundred and
+twenty-seventh group: The Lady of Mali, Mount Loura; The Vine Bridge, Bossou; A Pool at Badiar; The Taking of the
+Stone, Glidji; The Granaries in the Cliff, Nok; The Iron Furnaces of Bassar; The Sharpening Stone, Fazao; The Burial
+Mounds of Randa; The Abourma Rock Drawings; Djibouti Station; Lake Assal; The Mangroves of Moucha Island; and Ras
+Siyyan. All thirteen are in one module. The models are in
+[`world/assal/`](../../crates/timefly_landmarks_africa/src/world/assal/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

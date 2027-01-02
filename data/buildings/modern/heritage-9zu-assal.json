@@ -1,0 +1,13 @@
+[{"id": "lady-of-mali", "center": [12.113, -12.2597], "half_width_m": 5000, "sheds": true, "models": ["lady-of-mali"]},
+ {"id": "bossou-bridge", "center": [7.637, -8.5085], "half_width_m": 5000, "sheds": true, "models": ["bossou-bridge"]},
+ {"id": "badiar-pool", "center": [12.6, -13.3], "half_width_m": 5000, "sheds": true, "models": ["badiar-pool"]},
+ {"id": "glidji-stone", "center": [6.2551, 1.5993], "half_width_m": 5000, "sheds": true, "models": ["glidji-stone"]},
+ {"id": "nok-granaries", "center": [10.6815, 0.1199], "half_width_m": 5000, "sheds": true, "models": ["nok-granaries"]},
+ {"id": "bassar-furnaces", "center": [9.2833, 0.8], "half_width_m": 5000, "sheds": true, "models": ["bassar-furnaces"]},
+ {"id": "fazao-elephants", "center": [8.75, 0.85], "half_width_m": 5000, "sheds": true, "models": ["fazao-elephants"]},
+ {"id": "randa-tumuli", "center": [11.842, 42.668], "half_width_m": 5000, "sheds": true, "models": ["randa-tumuli"]},
+ {"id": "abourma-engravings", "center": [11.905, 42.4817], "half_width_m": 5000, "sheds": true, "models": ["abourma-engravings"]},
+ {"id": "djibouti-station", "center": [11.6045, 43.1521], "half_width_m": 5000, "sheds": true, "models": ["djibouti-station"]},
+ {"id": "lake-assal", "center": [11.6297, 42.3932], "half_width_m": 5000, "sheds": true, "models": ["lake-assal"]},
+ {"id": "moucha-mangrove", "center": [11.7255, 43.2083], "half_width_m": 5000, "sheds": true, "models": ["moucha-mangrove"]},
+ {"id": "ras-siyyan", "center": [12.4764, 43.3201], "half_width_m": 5000, "sheds": true, "models": ["ras-siyyan"]}]

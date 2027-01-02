@@ -6677,6 +6677,58 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 500 CE, the year, the roof, the corners, the houses, and what the camels look at; at 2018, which four, and where the bits fell.
 
+### The Lady of Mali, Mount Loura (rank 2844)
+
+* Guesses and notes: at 1937, how high she is, her shape, where on the cliff she stands, and the counting; at 2018, how high she is, her shape and where on the cliff she stands.
+
+### The Vine Bridge, Bossou (rank 2845)
+
+* Guesses and notes: at 1900, which river, how long the bridge is, how high, and the year; at 2018, which river, how long the bridge is, how high, and the names.
+
+### A Pool at Badiar (rank 2846)
+
+* Guesses and notes: at 1800, which pool, how big, how many of each, and breakfast; at 2018, which pool, how big, how many of each, and lunch.
+
+### The Taking of the Stone, Glidji (rank 2847)
+
+* Guesses and notes: at 1750, the year, where the wood is, its fence and gate, and how many people came; at 2018, where the wood is, its fence and gate, how many people came, and it being white.
+
+### The Granaries in the Cliff, Nok (rank 2848)
+
+* Guesses and notes: at 1800, how high the cliff is, how many granaries, the ledge, and the chickens; at 2018, how high the cliff is, how many granaries, the ledge and where the ladder goes.
+
+### The Iron Furnaces of Bassar (rank 2849)
+
+* Guesses and notes: at 1700, where these ones are, how many together, how high, the huts and the heap's shape; at 2018, where these ones are, which have lost their tops, how high, and the heap's shape.
+
+### The Sharpening Stone, Fazao (rank 2850)
+
+* Guesses and notes: at 1800, where the stone is, its size, the scratches, how many elephants, and why they came; at 2018, where the stone is, its size, the scratches, and how many elephants.
+
+### The Burial Mounds of Randa (rank 2851)
+
+* Guesses and notes: at 3000 BCE, where these ones are, how many, and how many people came; at 2018, where these ones are, how many, the hole, and there being no treasure.
+
+### The Abourma Rock Drawings (rank 2852)
+
+* Guesses and notes: at 4000 BCE, the year, which animals are where, how big they are, and the short legs; at 2018, which animals are where, and how big they are.
+
+### Djibouti Station (rank 2853)
+
+* Guesses and notes: at 1917, the building's height, its roofs and clock, the engine and how many carriages; at 2018, the building's height, its roofs and clock, and how much rail is left.
+
+### Lake Assal (rank 2854)
+
+* Guesses and notes: at 1880, how many camels, the heaps of salt, and the egg; at 2018, how many people, the lumps of salt and the hill's shape.
+
+### The Mangroves of Moucha Island (rank 2855)
+
+* Guesses and notes: at 1850, the creek's shape, how many trees, the birds and the turtles; at 2018, the creek's shape, how many trees, the cabins and the boats.
+
+### Ras Siyyan (rank 2856)
+
+* Guesses and notes: at 1850, the hill's shape, the boats, and him being finished; at 2018, the hill's shape and how many trees.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

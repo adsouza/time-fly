@@ -269803,6 +269803,780 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lady-of-mali",
+      "outside_city": true,
+      "rank": 2844,
+      "group": "lady-of-mali",
+      "name": "The Lady of Mali, Mount Loura",
+      "category": "Natural landmarks",
+      "anchor": [
+        12.113,
+        -12.2597
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          462,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lady-of-mali",
+            "phase": "old"
+          },
+          "caption": "she's been stood there since for ever, and then in 1937 two men came to count everybody, and they looked up, and they had to count one more",
+          "top_m": 109.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7040 (the mountains, how high, and the chimpanzees)",
+            "https://guineenews.org/2018/09/14/tourisme-au-coeur-de-la-legende-controversee-de-la-dame-de-mali-grand-reportage/ (who noticed the lady, when, and the story)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high she is, her shape, where on the cliff she stands, and the counting"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lady-of-mali",
+            "phase": "now"
+          },
+          "caption": "nobody made her. There's a story, and it's a sad one, and then there's another story about the same thing and it's different. She isn't saying",
+          "top_m": 109.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/7040 (the mountains, how high, and the chimpanzees)",
+            "https://guineenews.org/2018/09/14/tourisme-au-coeur-de-la-legende-controversee-de-la-dame-de-mali-grand-reportage/ (who noticed the lady, when, and the story)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high she is, her shape and where on the cliff she stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bossou-bridge",
+      "outside_city": true,
+      "rank": 2845,
+      "group": "bossou-bridge",
+      "name": "The Vine Bridge, Bossou",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        7.637,
+        -8.5085
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bossou-bridge",
+            "phase": "old"
+          },
+          "caption": "the bridge is made of plants, and it's all knitted. And there's a chimpanzee over there with two stones and a nut. He puts the nut on one and hits it with the other. I've seen people do it worse",
+          "top_m": 32.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1522 (the vine bridges, the chimpanzees and the nuts)",
+            "Builder's estimates: which river, how long the bridge is, how high, and the year"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bossou-bridge",
+            "phase": "now"
+          },
+          "caption": "they've knitted it again. You have to, or it goes soggy. There's only a few chimpanzees left and they've all got names",
+          "top_m": 32.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1522 (the vine bridges, the chimpanzees and the nuts)",
+            "Builder's estimates: which river, how long the bridge is, how high, and the names"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "badiar-pool",
+      "outside_city": true,
+      "rank": 2846,
+      "group": "badiar-pool",
+      "name": "A Pool at Badiar",
+      "category": "Natural landmarks",
+      "anchor": [
+        12.6,
+        -13.3
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          342,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "badiar-pool",
+            "phase": "old"
+          },
+          "caption": "everybody comes down to the pool, and nobody eats anybody, because it's too hot. The hippo's the only one that got in. He's been in since breakfast",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6819 (the animals and how flat it is)",
+            "Builder's estimates: which pool, how big, how many of each, and breakfast"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "badiar-pool",
+            "phase": "now"
+          },
+          "caption": "it's a park now, and the park next door is Senegal. The antelopes go over to Senegal for lunch and they don't show anybody a passport",
+          "top_m": 20.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6819 (the animals and how flat it is)",
+            "Builder's estimates: which pool, how big, how many of each, and lunch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glidji-stone",
+      "outside_city": true,
+      "rank": 2847,
+      "group": "glidji-stone",
+      "name": "The Taking of the Stone, Glidji",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        6.2551,
+        1.5993
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "glidji-stone",
+            "phase": "old"
+          },
+          "caption": "a man goes into the wood on his own and he comes out with a stone. If it's a good colour it's going to be a good year. Everybody's in white and nobody's breathing",
+          "top_m": 22.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6601 (the festival, the stone and what its colour means)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the year, where the wood is, its fence and gate, and how many people came"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "glidji-stone",
+            "phase": "now"
+          },
+          "caption": "they still do it, every year. It was white this time. You should have heard them",
+          "top_m": 22.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6601 (the festival, the stone and what its colour means)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: where the wood is, its fence and gate, how many people came, and it being white"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nok-granaries",
+      "outside_city": true,
+      "rank": 2848,
+      "group": "nok-granaries",
+      "name": "The Granaries in the Cliff, Nok",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        10.6815,
+        0.1199
+      ],
+      "yaw_deg": 300,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nok-granaries",
+            "phase": "hide"
+          },
+          "caption": "there's people coming to steal them, so they've all gone up the cliff with their tea. You can't see them from the bottom. They've even told the chickens to be quiet",
+          "top_m": 64.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6602 (the cliff, the granaries' size and who hid)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the cliff is, how many granaries, the ledge, and the chickens"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nok-granaries",
+            "phase": "now"
+          },
+          "caption": "there's a ladder now and you can go up and look. The pots are still there, and they're as big as a shed, and there's nothing in them, and that's good, because it means everybody came down again",
+          "top_m": 64.7,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6602 (the cliff, the granaries' size and who hid)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the cliff is, how many granaries, the ledge and where the ladder goes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bassar-furnaces",
+      "outside_city": true,
+      "rank": 2849,
+      "group": "bassar-furnaces",
+      "name": "The Iron Furnaces of Bassar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        9.2833,
+        0.8
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bassar-furnaces",
+            "phase": "iron"
+          },
+          "caption": "you put in red stones and charcoal at the top, and you wait, and iron comes out at the bottom. They've been doing it for two thousand years, so they know how long to wait",
+          "top_m": 15.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6603 (how many furnaces, the heaps and when)",
+            "Builder's estimates: where these ones are, how many together, how high, the huts and the heap's shape"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bassar-furnaces",
+            "phase": "now"
+          },
+          "caption": "the fires went out, because somebody came with a boat full of cheap hoes. The chimneys are still stood there. They look like they're waiting for a bus",
+          "top_m": 15.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6603 (how many furnaces, the heaps and when)",
+            "Builder's estimates: where these ones are, which have lost their tops, how high, and the heap's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fazao-elephants",
+      "outside_city": true,
+      "rank": 2850,
+      "group": "fazao-elephants",
+      "name": "The Sharpening Stone, Fazao",
+      "category": "Natural landmarks",
+      "anchor": [
+        8.75,
+        0.85
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fazao-elephants",
+            "phase": "old"
+          },
+          "caption": "this is the stone where the hunters sharpen their arrows. And those are the elephants. They've come to see what the noise is",
+          "top_m": 52.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6604 (the mountains, the elephants and the sharpening stone)",
+            "Builder's estimates: where the stone is, its size, the scratches, how many elephants, and why they came"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fazao-elephants",
+            "phase": "now"
+          },
+          "caption": "it's got scratches all over, and you can put your finger in them. There's still some elephants. They look at the stone and then they look at you",
+          "top_m": 52.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6604 (the mountains, the elephants and the sharpening stone)",
+            "Builder's estimates: where the stone is, its size, the scratches, and how many elephants"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "randa-tumuli",
+      "outside_city": true,
+      "rank": 2851,
+      "group": "randa-tumuli",
+      "name": "The Burial Mounds of Randa",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        11.842,
+        42.668
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "randa-tumuli",
+            "phase": "old"
+          },
+          "caption": "somebody's died, and they've each brought a stone, and it's a lot of stones, so it was somebody nice. Two tall ones means a man and three means a lady. It's a lady",
+          "top_m": 11.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5956 (the mounds' size, the stones and when)",
+            "Builder's estimates: where these ones are, how many, and how many people came"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "randa-tumuli",
+            "phase": "now"
+          },
+          "caption": "somebody's had a dig in the middle looking for treasure. There wasn't any. It was just her",
+          "top_m": 11.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5956 (the mounds' size, the stones and when)",
+            "Builder's estimates: where these ones are, how many, the hole, and there being no treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abourma-engravings",
+      "outside_city": true,
+      "rank": 2852,
+      "group": "abourma-engravings",
+      "name": "The Abourma Rock Drawings",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        11.90505,
+        42.48165
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abourma-engravings",
+            "phase": "old"
+          },
+          "caption": "there's a man doing a giraffe. He's hitting one rock with another rock. He's got the neck right, and now he's run out of rock for the legs, so it's having short ones",
+          "top_m": 20.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5957 (the rocks, the animals and how long it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which animals are where, how big they are, and the short legs"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "abourma-engravings",
+            "phase": "now"
+          },
+          "caption": "it goes on for three kilometres. Elephants, giraffes, cows. There's nothing here now but stones, so either it used to be greener or he had a very good imagination. It used to be greener",
+          "top_m": 20.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5957 (the rocks, the animals and how long it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which animals are where, and how big they are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "djibouti-station",
+      "outside_city": true,
+      "rank": 2853,
+      "group": "djibouti-station",
+      "name": "Djibouti Station",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        11.6045,
+        43.15205
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          68,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1917,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "djibouti-station",
+            "phase": "trains"
+          },
+          "caption": "the train goes all the way up to Ethiopia. It's got three carriages, and a man with a flag, and it starts when everybody's finished saying goodbye, and that's ages",
+          "top_m": 12.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5958 (the year, the middle and the two wings)",
+            "https://en.wikipedia.org/wiki/Ethio-Djibouti_Railway (when the trains started and stopped)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the building's height, its roofs and clock, the engine and how many carriages"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "djibouti-station",
+            "phase": "now"
+          },
+          "caption": "there isn't a train. There's a new one, but it goes from somewhere else. The clock's still up, and the rails are still there, and they still point at Ethiopia",
+          "top_m": 12.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5958 (the year, the middle and the two wings)",
+            "https://en.wikipedia.org/wiki/Ethio-Djibouti_Railway (when the trains started and stopped)",
+            "OpenStreetMap (where it is)",
+            "Builder's estimates: the building's height, its roofs and clock, and how much rail is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-assal",
+      "outside_city": true,
+      "rank": 2854,
+      "group": "lake-assal",
+      "name": "Lake Assal",
+      "category": "Natural landmarks",
+      "anchor": [
+        11.6297,
+        42.3932
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          602,
+          522
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1880,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lake-assal",
+            "phase": "old"
+          },
+          "caption": "they've walked here with all those camels, and they're filling up the bags with salt, and then they'll walk back. It takes weeks. Somebody in Ethiopia's going to put it on an egg",
+          "top_m": 15.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5959 (how low, how salty, and the camels)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many camels, the heaps of salt, and the egg"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lake-assal",
+            "phase": "now"
+          },
+          "caption": "it's the lowest place in Africa. I'm a hundred and fifty metres under the sea, and I'm flying. You can't sink in it, either. I didn't try. My feet are quite small",
+          "top_m": 15.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5959 (how low, how salty, and the camels)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many people, the lumps of salt and the hill's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moucha-mangrove",
+      "outside_city": true,
+      "rank": 2855,
+      "group": "moucha-mangrove",
+      "name": "The Mangroves of Moucha Island",
+      "category": "Natural landmarks",
+      "anchor": [
+        11.7255,
+        43.2083
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "moucha-mangrove",
+            "phase": "old"
+          },
+          "caption": "this whole island used to be a reef, and then the sea went down and it was an island. So everybody's walking about on fish houses. The turtles still come up the beach like nothing's happened",
+          "top_m": 9.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5960 (the old reef, the mangroves and the turtles)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the creek's shape, how many trees, the birds and the turtles"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moucha-mangrove",
+            "phase": "now"
+          },
+          "caption": "people come on a boat to lie down. The trees are all standing in the sea on tiptoe. I don't know who told them it was cold",
+          "top_m": 7.3,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5960 (the old reef, the mangroves and the turtles)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the creek's shape, how many trees, the cabins and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ras-siyyan",
+      "outside_city": true,
+      "rank": 2856,
+      "group": "ras-siyyan",
+      "name": "Ras Siyyan",
+      "category": "Natural landmarks",
+      "anchor": [
+        12.4764,
+        43.3201
+      ],
+      "yaw_deg": 125,
+      "footprint": {
+        "rect": [
+          1282,
+          962
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ras-siyyan",
+            "phase": "old"
+          },
+          "caption": "there's seven brothers, and six of them are islands, and this one didn't want to get wet. He's a volcano. He's finished",
+          "top_m": 138.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5961 (the seven brothers and the mangroves)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the hill's shape, the boats, and him being finished"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ras-siyyan",
+            "phase": "now"
+          },
+          "caption": "that's Arabia over there. You could nearly shout. All the ships in the world go through the gap, and he just sits here being red",
+          "top_m": 138.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5961 (the seven brothers and the mangroves)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the hill's shape and how many trees"
+          ]
+        }
+      ]
     }
   ]
 }

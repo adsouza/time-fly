@@ -1729,6 +1729,19 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2828 | Raso, 16.6092, -24.5961 | From 2018: a bare brown island above black cliffs, small brown larks and seabirds. |
 | 2829 | The Court of the Makoko, Mbé, -3.306, 15.895 | From 1880: a fenced yard with a thatched hall, a red canopy, drums and a French flag. From 2018: a tin-roofed hall. |
 | 2830 | Qohaito, 14.86647, 39.42995 | From 500 CE: a stone building with twelve pillars on a stepped platform, houses and camels. From 2018: four pillars standing among blocks. |
+| 2844 | The Lady of Mali, Mount Loura, 12.113, -12.2597 | From 1937: a tall rock like a woman standing in front of a long cliff, with trees below. From 2018: the same, with two visitors. |
+| 2845 | The Vine Bridge, Bossou, 7.637, -8.5085 | From 1900: a bridge of woven vines between tall trees over a brown river, and chimpanzees. From 2018: the same with more people. |
+| 2846 | A Pool at Badiar, 12.6, -13.3 | From 1800: a round pool in dry grassland with hippos, elephants, antelopes and birds. From 2018: the same with fewer animals. |
+| 2847 | The Taking of the Stone, Glidji, 6.2551, 1.5993 | From 1750: a half ring of people in white before a fenced wood with a gate. From 2018: the same. |
+| 2848 | The Granaries in the Cliff, Nok, 10.6815, 0.1199 | From 1800: a dark cave high in a red cliff with a row of round clay granaries and people. From 2018: the same with a ladder and no people on the ledge. |
+| 2849 | The Iron Furnaces of Bassar, 9.2833, 0.8 | From 1700: a ring of tall clay furnaces with fire at the top, huts and a dark heap. From 2018: furnaces without fire, some broken, among grass and trees. |
+| 2850 | The Sharpening Stone, Fazao, 8.75, 0.85 | From 1800: a bare grey rock among trees on a hillside, and elephants. From 2018: fewer elephants. |
+| 2851 | The Burial Mounds of Randa, 11.842, 42.668 | From 3000 BCE: round black stone mounds with standing stones, and people round one. From 2018: a hole in the middle of one mound. |
+| 2852 | The Abourma Rock Drawings, 11.90505, 42.48165 | From 4000 BCE: black rocks with pale drawings of elephants, a giraffe and cows. From 2018: the same, with visitors. |
+| 2853 | Djibouti Station, 11.6045, 43.15205 | From 1917: a cream station with red roofs, and a steam train behind it. From 2018: the same without the train. |
+| 2854 | Lake Assal, 11.6297, 42.3932 | From 1880: white salt beside a pale green lake, with a line of camels and heaps of salt. From 2018: the same with visitors. |
+| 2855 | The Mangroves of Moucha Island, 11.7255, 43.2083 | From 1850: a creek lined with mangroves on a sandy island. From 2018: small cabins and white boats. |
+| 2856 | Ras Siyyan, 12.4764, 43.3201 | From 1850: a red cone of a hill on a sandy spit with sea on both sides. From 2018: the same with some mangroves. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

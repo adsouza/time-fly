@@ -48047,18 +48047,265 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-lady-of-mali": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5860,
+      "packs": 1,
+      "buildings": 4438,
+      "heights": {
+        "reported": 0,
+        "floors": 9,
+        "open_buildings_2023": 4426,
+        "ghsl_2018": 3,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bossou-bridge": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5861,
+      "packs": 1,
+      "buildings": 2038,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2034,
+        "ghsl_2018": 4,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-badiar-pool": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5862,
+      "packs": 1,
+      "buildings": 25,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 25,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-glidji-stone": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5863,
+      "packs": 2,
+      "buildings": 17119,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 17021,
+        "ghsl_2018": 96,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-nok-granaries": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5865,
+      "packs": 1,
+      "buildings": 5555,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 5555,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bassar-furnaces": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5866,
+      "packs": 1,
+      "buildings": 8701,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 8682,
+        "ghsl_2018": 19,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-fazao-elephants": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5867,
+      "packs": 1,
+      "buildings": 9,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 9,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-randa-tumuli": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5868,
+      "packs": 1,
+      "buildings": 391,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 391,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-abourma-engravings": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5869,
+      "packs": 1,
+      "buildings": 2,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-djibouti-station": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5870,
+      "packs": 2,
+      "buildings": 28233,
+      "heights": {
+        "reported": 12,
+        "floors": 17,
+        "open_buildings_2023": 28135,
+        "ghsl_2018": 94,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 72,
+        "conflicts": 14,
+        "fitted": 10,
+        "wings": 36
+      }
+    },
+    "model-lake-assal": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5872,
+      "packs": 1,
+      "buildings": 56,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 54,
+        "ghsl_2018": 2,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-moucha-mangrove": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5873,
+      "packs": 1,
+      "buildings": 105,
+      "heights": {
+        "reported": 55,
+        "floors": 0,
+        "open_buildings_2023": 50,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ras-siyyan": {
+      "overture": "2026-12-16.0",
+      "first_pack": 5874,
+      "packs": 1,
+      "buildings": 57,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 0,
+        "default": 57
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 68954657,
-  "records": 70093953,
-  "bytes": 608695043,
+  "buildings": 69021386,
+  "records": 70160708,
+  "bytes": 609260544,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 391986,
-    "conflicts": 136912,
-    "fitted": 104112,
-    "wings": 485382
+    "large": 392060,
+    "conflicts": 136926,
+    "fitted": 104122,
+    "wings": 485418
   },
   "national_heights": {
     "plateau_lod1": "MLIT Project PLATEAU (LOD1 building heights, CC BY 4.0)",
