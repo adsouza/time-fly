@@ -2431,8 +2431,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             let raised = raised_beach_height(coast.margin_m, floor).max(0.001);
             let raised = timefly_core::hydrology::coastmask::harbours::low_land_m(at.dir, raised);
             let raised = timefly_core::hydrology::coastmask::lost_land_m(at.dir, raised, at.year);
-            let fade = smoothstep(0.0, -2.0, at.h0);
-            floor += (raised - floor) * fade;
+            floor = raised;
             // Continue the sea plane beneath the beach. Dry vertices otherwise
             // pull the water triangles below the rising ground at oblique shores.
             ground.beach = coast.margin_m < SURVEY_RAMP_M;
