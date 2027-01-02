@@ -218,6 +218,7 @@ use std::sync::LazyLock;
 /// A harbour that sank, a village like a wheel and a hill made of pencils: 2955–2966.
 /// A town upstairs, a village on a rock and trees that drink the fog: 2967–2978.
 /// A palace made of icing, a lake in a volcano and a house with three sides: 2979–2990.
+/// A house that's mostly rock, a bridge between two mountains and the home of coffee: 2991–3002.
 pub const MAX_RANK: u32 = 4000;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

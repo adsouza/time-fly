@@ -7317,6 +7317,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1900, the year, and that it's drawn at less than half its size; at 2018, the swimmers, and that it's drawn at less than half its size.
 
+### Qana (rank 2991)
+
+* Guesses and notes: at 150 CE, the year, where the houses are, the lamp, the ships, and that the rock's drawn smaller than it is; at 2018, how much of each wall is left, that the rock's drawn smaller than it is, and the crow.
+
+### Queen Arwa's Mosque, Jiblah (rank 2992)
+
+* Guesses and notes: at 1111, the houses, the domes, how high the minarets are, and the palace; at 2018, the houses, the domes, and how high the minarets are.
+
+### The Fort of Bayt al-Faqih (rank 2993)
+
+* Guesses and notes: at 1700, the market, the straw houses, the towers, and how high the walls are; at 2018, how much of each wall is left, the straw houses, and how high the walls are.
+
+### The Sea Houses of Hudaydah (rank 2994)
+
+* Guesses and notes: at 1900, the year, how many houses there are, the wooden boxes, and the boats; at 2018, which houses are broken, the wooden boxes, and the boats.
+
+### The Bridge of Shaharah (rank 2995)
+
+* Guesses and notes: at 1650, the year, which gully it's over, the houses, and the shape of the arch; at 2018, which gully it's over, the houses, and the shape of the arch.
+
+### Sharma Beach (rank 2996)
+
+* Guesses and notes: at 1900, how many turtles there are, how many nests, and that they're here in the daytime so you can see them.
+
+### Wadi Hadramawt (rank 2997)
+
+* Guesses and notes: at 1900, the year, the pools, the palm trees, and how high the cliffs are; at 2018, the pools, the palm trees, how high the cliffs are, and where the caracal is.
+
+### The Ashrafiya, Taizz (rank 2998)
+
+* Guesses and notes: at 1400, the year, the domes, how high the minarets are, the castle's shape, and the houses; at 2018, the domes, the colours, how high the minarets are, the castle's shape, and the houses.
+
+### Mokha (rank 2999)
+
+* Guesses and notes: at 1720, what the mosque looked like, the houses, the sacks, and the story; at 2018, what the mosque looks like, which houses are broken, and the cake.
+
+### Saada (rank 3000)
+
+* Guesses and notes: at 1900, the year, the houses, the mosque's domes, and that it's drawn smaller than it is; at 2018, which houses and bits of wall are broken, the mosque's domes, and that it's drawn smaller than it is.
+
+### The House of the Rock (rank 3001)
+
+* Guesses and notes: at 1790, the rock's shape, where each bit of house sticks out, and the garden; at 2018, the rock's shape, where each bit of house sticks out, and the garden.
+
+### Baraqish (rank 3002)
+
+* Guesses and notes: at 500 BCE, the year, the houses, the temple, and how high the towers are; at 2018, how much of each wall is left, and the goats.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

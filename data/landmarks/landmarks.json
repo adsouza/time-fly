@@ -279529,6 +279529,728 @@
           ]
         }
       ]
+    },
+    {
+      "id": "qana-port",
+      "outside_city": true,
+      "rank": 2991,
+      "group": "qana-port",
+      "name": "Qana",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.0066,
+        48.3265
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          502,
+          462
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qana-port",
+            "phase": "built"
+          },
+          "caption": "all the smells in Arabia came here on a camel and then they had to wait for the wind. There's a castle on top of the old volcano, in case of pirates. Or in case of the smell",
+          "top_m": 90.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6862 (the incense road)",
+            "https://whc.unesco.org/en/tentativelists/6855 (the port, the castle on the rock and its tanks)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, where the houses are, the lamp, the ships, and that the rock's drawn smaller than it is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "qana-port",
+            "phase": "now"
+          },
+          "caption": "it's called the Castle of the Crow now. I met the crow. He's still in charge",
+          "top_m": 81.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6862 (the incense road)",
+            "https://whc.unesco.org/en/tentativelists/6855 (the port, the castle on the rock and its tanks)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, that the rock's drawn smaller than it is, and the crow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jiblah",
+      "outside_city": true,
+      "rank": 2992,
+      "group": "jiblah",
+      "name": "Queen Arwa's Mosque, Jiblah",
+      "category": "Religious buildings",
+      "anchor": [
+        13.9221,
+        44.1459
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1111,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jiblah",
+            "phase": "built"
+          },
+          "caption": "there was a queen, and she was in charge for about fifty years. She gave everybody a mosque. Nobody asked when she'd be finished being queen. She just was it",
+          "top_m": 73.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6863 (the town and its houses)",
+            "https://en.wikipedia.org/wiki/Queen_Arwa_Mosque (the years, the two minarets, the yard and the tomb)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the houses, the domes, how high the minarets are, and the palace"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jiblah",
+            "phase": "now"
+          },
+          "caption": "she's buried in the corner of it. So she's still here, and she's still not finished",
+          "top_m": 73.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6863 (the town and its houses)",
+            "https://en.wikipedia.org/wiki/Queen_Arwa_Mosque (the years, the two minarets, the yard and the tomb)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the houses, the domes, and how high the minarets are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bayt-al-faqih",
+      "outside_city": true,
+      "rank": 2993,
+      "group": "bayt-al-faqih",
+      "name": "The Fort of Bayt al-Faqih",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.5168,
+        43.3284
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bayt-al-faqih",
+            "phase": "old"
+          },
+          "caption": "everybody in the world wants coffee, so they all come here and shout. The castle's to make sure nobody pushes in",
+          "top_m": 25.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6864 (the fort and its year)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the market, the straw houses, the towers, and how high the walls are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bayt-al-faqih",
+            "phase": "now"
+          },
+          "caption": "it's quieter now. The coffee went somewhere else. The castle still looks down its nose at everybody, in case",
+          "top_m": 25.9,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6864 (the fort and its year)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, the straw houses, and how high the walls are"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hudaydah-houses",
+      "outside_city": true,
+      "rank": 2994,
+      "group": "hudaydah-houses",
+      "name": "The Sea Houses of Hudaydah",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        14.7911,
+        42.942
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          222,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hudaydah-houses",
+            "phase": "old"
+          },
+          "caption": "they've got wooden boxes on the front with little holes in. So you can look at everybody, and nobody can look at you. I'd like one for my face",
+          "top_m": 33.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6865 (the houses and what they're made of)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, how many houses there are, the wooden boxes, and the boats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hudaydah-houses",
+            "phase": "now"
+          },
+          "caption": "some of them have sat down. The sea air gets in the bricks. It gets in everything. I had to shake my wings",
+          "top_m": 33.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6865 (the houses and what they're made of)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which houses are broken, the wooden boxes, and the boats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shaharah-bridge",
+      "outside_city": true,
+      "rank": 2995,
+      "group": "shaharah-bridge",
+      "name": "The Bridge of Shaharah",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        16.1845,
+        43.7078
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shaharah-bridge",
+            "phase": "built"
+          },
+          "caption": "there's two mountains with a great big drop in between, and they'd never met. Somebody had to go first. He was carrying a stone",
+          "top_m": 123.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6866 (the town and the bridge)",
+            "https://en.wikipedia.org/wiki/Shaharah_Bridge (how long, how wide, how deep, and who built it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which gully it's over, the houses, and the shape of the arch"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shaharah-bridge",
+            "phase": "now"
+          },
+          "caption": "it's twenty metres long and ninety metres down. It's on the money. I flew under it, and then I flew over it, and it's better over",
+          "top_m": 123.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6866 (the town and the bridge)",
+            "https://en.wikipedia.org/wiki/Shaharah_Bridge (how long, how wide, how deep, and who built it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which gully it's over, the houses, and the shape of the arch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sharma-beach",
+      "outside_city": true,
+      "rank": 2996,
+      "group": "sharma-beach",
+      "name": "Sharma Beach",
+      "category": "Natural landmarks",
+      "anchor": [
+        14.825,
+        50.0361
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          362,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sharma-beach",
+            "phase": "now"
+          },
+          "caption": "the turtles come back to the beach they were born on, and they only saw it once, and it was dark. I can't find my other sock",
+          "top_m": 31.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6867 (the turtles and the beach)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many turtles there are, how many nests, and that they're here in the daytime so you can see them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadi-hadramawt",
+      "outside_city": true,
+      "rank": 2997,
+      "group": "wadi-hadramawt",
+      "name": "Wadi Hadramawt",
+      "category": "Natural landmarks",
+      "anchor": [
+        16.1659,
+        49.1001
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          442,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-hadramawt",
+            "phase": "old"
+          },
+          "caption": "it's brown, and it's brown, and then there's a crack in the brown, and down the crack there's a pool. That's where everybody is",
+          "top_m": 94.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6868 (the valley and its animals)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the pools, the palm trees, and how high the cliffs are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-hadramawt",
+            "phase": "now"
+          },
+          "caption": "there's a caracal. It's like a cat, but somebody drew the ears in a hurry. It watched me. It can jump ever so high, so I left",
+          "top_m": 94.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6868 (the valley and its animals)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the pools, the palm trees, how high the cliffs are, and where the caracal is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ashrafiya",
+      "outside_city": true,
+      "rank": 2998,
+      "group": "ashrafiya",
+      "name": "The Ashrafiya, Taizz",
+      "category": "Religious buildings",
+      "anchor": [
+        13.5692,
+        44.0113
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          302,
+          382
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ashrafiya",
+            "phase": "built"
+          },
+          "caption": "it's got two minarets. So if one of them's asleep you can ask the other one. And there's a castle up there called Cairo. It isn't Cairo. I checked",
+          "top_m": 128.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6869 (the school, the castle and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the domes, how high the minarets are, the castle's shape, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ashrafiya",
+            "phase": "now"
+          },
+          "caption": "it's white outside, and it's all colours inside, like an egg somebody was clever with. Cairo's still up there. It still isn't",
+          "top_m": 128.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6869 (the school, the castle and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the domes, the colours, how high the minarets are, the castle's shape, and the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mokha",
+      "outside_city": true,
+      "rank": 2999,
+      "group": "mokha",
+      "name": "Mokha",
+      "category": "Religious buildings",
+      "anchor": [
+        13.3199,
+        43.2475
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1720,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mokha",
+            "phase": "old"
+          },
+          "caption": "they say the man in this mosque was the first one to drink coffee. He was up all night. Then he told everybody, and now so's everybody",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6870 (the mosque, the port and the coffee)",
+            "https://en.wikipedia.org/wiki/Mokha (the coffee years and what happened after)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: what the mosque looked like, the houses, the sacks, and the story"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mokha",
+            "phase": "now"
+          },
+          "caption": "there's a cake named after it, and a sort of brown. The coffee's gone and the houses have fallen over, and the mosque's still wide awake",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6870 (the mosque, the port and the coffee)",
+            "https://en.wikipedia.org/wiki/Mokha (the coffee years and what happened after)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: what the mosque looks like, which houses are broken, and the cake"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saada",
+      "outside_city": true,
+      "rank": 3000,
+      "group": "saada",
+      "name": "Saada",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        16.94,
+        43.7645
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          352,
+          332
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saada",
+            "phase": "old"
+          },
+          "caption": "there's a wall round it, and it's mud, and it's so fat you can walk about on top. It goes all the way round. So if you keep going you get home, and you've been out",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6871 (the city and its walls)",
+            "https://en.wikipedia.org/wiki/Saada (the wall, and 2015)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the houses, the mosque's domes, and that it's drawn smaller than it is"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saada",
+            "phase": "now"
+          },
+          "caption": "bombs fell on it in 2015, and some of it's gone, and the mosque was hurt. People are putting mud back on. You do it with your hands",
+          "top_m": 39.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6871 (the city and its walls)",
+            "https://en.wikipedia.org/wiki/Saada (the wall, and 2015)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which houses and bits of wall are broken, the mosque's domes, and that it's drawn smaller than it is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dar-al-hajar",
+      "outside_city": true,
+      "rank": 3001,
+      "group": "dar-al-hajar",
+      "name": "The House of the Rock",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        15.441,
+        44.1252
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          170,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1790,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dar-al-hajar",
+            "phase": "built"
+          },
+          "caption": "there was a rock that looked like it wanted a hat, so somebody gave it a house. I don't know where the rock stops. I don't think it does either",
+          "top_m": 49.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6872 (the floors, the well, the tree and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the rock's shape, where each bit of house sticks out, and the garden"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "dar-al-hajar",
+            "phase": "now"
+          },
+          "caption": "there's a well inside that goes down seventy metres, right through the rock. So it's seven floors up and about twenty down. I shouted in it. It said the same thing",
+          "top_m": 49.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6872 (the floors, the well, the tree and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the rock's shape, where each bit of house sticks out, and the garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baraqish",
+      "outside_city": true,
+      "rank": 3002,
+      "group": "baraqish",
+      "name": "Baraqish",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        16.0186,
+        44.8045
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          432,
+          332
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baraqish",
+            "phase": "built"
+          },
+          "caption": "it's got fifty-six towers and one door. They really didn't want anybody to come in, and they really did want them to see the towers",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6873 (the size, the towers, the gate and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the houses, the temple, and how high the towers are"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "baraqish",
+            "phase": "now"
+          },
+          "caption": "everybody went away for a thousand years, and then some people came back, and then they went away as well. The wall waited both times",
+          "top_m": 27.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6873 (the size, the towers, the gate and the years)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and the goats"
+          ]
+        }
+      ]
     }
   ]
 }

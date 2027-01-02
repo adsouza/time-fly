@@ -2072,6 +2072,12 @@ Baws; Shabwa; Timna of Qataban; The Salt Pans of Aden; The Tanks of Aden; Habban
 are in one module. The models are in
 [`world/wahidi/`](../../crates/timefly_landmarks_west_asia/src/world/wahidi/mod.rs).
 
+**A house that's mostly rock, a bridge between two mountains and the home of coffee (ranks 2991 to 3002)** is the one
+hundred and thirty-ninth group: Qana; Queen Arwa's Mosque, Jiblah; The Fort of Bayt al-Faqih; The Sea Houses of
+Hudaydah; The Bridge of Shaharah; Sharma Beach; Wadi Hadramawt; The Ashrafiya, Taizz; Mokha; Saada; The House of the
+Rock; and Baraqish. All twelve are in one module. The models are in
+[`world/arwa/`](../../crates/timefly_landmarks_west_asia/src/world/arwa/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in
