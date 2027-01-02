@@ -2181,20 +2181,26 @@ fn washing(piece: Piece, m: &mut Maker) {
             if fitted(m) && m.dice.chance(0.55) {
                 let c = m.dice.pick(&[0xf0efeb, 0x8d6b45, 0x51606a]);
                 m.cabinet(tint(c), 0.8, [0.1, 0.78], 0.44, 2, 1);
-                m.mid(S::Plain, china, 0.86, [0.78, 0.06], [0.0, 0.48]);
+                m.mid(S::Porcelain, china, 0.86, [0.78, 0.06], [0.0, 0.48]);
             } else {
                 m.turned(
-                    S::Plain,
+                    S::Porcelain,
                     china,
                     [0.0, 0.0, 0.2],
                     10,
                     &[[0.13, 0.0], [0.08, 0.08], [0.09, 0.62], [0.18, 0.72]],
                 );
-                m.mid(S::Plain, china, 0.6, [0.7, 0.14], [0.0, 0.46]);
+                m.mid(S::Porcelain, china, 0.6, [0.7, 0.14], [0.0, 0.46]);
             }
-            m.bowl([0.0, 0.79, 0.25], 0.17, shade(china, 0.96));
             m.turned(
-                S::Plain,
+                S::Porcelain,
+                shade(china, 0.96),
+                [0.0, 0.79, 0.25],
+                10,
+                &[[0.068, 0.0], [0.17, 0.102], [0.153, 0.102], [0.0, 0.0425]],
+            );
+            m.turned(
+                S::Porcelain,
                 shade(china, 0.8),
                 [0.0, 0.838, 0.25],
                 14,
@@ -2218,6 +2224,33 @@ fn washing(piece: Piece, m: &mut Maker) {
     }
 }
 
+/// An oval lid facing +z, `radii` across and high about `center`, `thick` with beveled edges.
+fn oval_lid(m: &mut Maker, s: S, c: Tint, center: [f32; 3], [rx, ry]: [f32; 2], thick: f32) {
+    const SIDES: u8 = 16;
+    let [cx, cy, cz] = center;
+    let half = thick / 2.0;
+    let ring = |(scale, z): (f32, f32)| -> Vec<Vec3> {
+        (0..SIDES)
+            .map(|k| {
+                let a = f32::from(k) / f32::from(SIDES) * TAU;
+                v(cx + rx * scale * a.cos(), cy - ry * scale * a.sin(), cz + z)
+            })
+            .collect()
+    };
+    let rings: Vec<_> = [
+        (0.0, -half),
+        (0.9, -half),
+        (1.0, -half + 0.004),
+        (1.0, half - 0.004),
+        (0.9, half),
+        (0.0, half),
+    ]
+    .into_iter()
+    .map(ring)
+    .collect();
+    skin(s, c, &rings, &mut m.out.patches);
+}
+
 fn toilets(piece: Piece, m: &mut Maker) {
     let (wood, metal, pot) = (m.style.wood, m.style.metal, m.style.pot);
     let china = china();
@@ -2226,7 +2259,7 @@ fn toilets(piece: Piece, m: &mut Maker) {
         Piece::Toilet => {
             let z = if fitted(m) { 0.18 } else { 0.1 };
             m.turned(
-                S::Plain,
+                S::Porcelain,
                 china,
                 [0.0, 0.0, z + 0.27],
                 14,
@@ -2236,13 +2269,31 @@ fn toilets(piece: Piece, m: &mut Maker) {
                     [0.2, 0.36],
                     [0.21, 0.39],
                     [0.15, 0.39],
-                    [0.1, 0.24],
-                    [0.0, 0.22],
                 ],
             );
-            m.mid(S::Plain, china, 0.2, [0.0, 0.36], [0.02, z + 0.12]);
+            m.turned(
+                S::Porcelain,
+                shade(china, 0.84),
+                [0.0, 0.0, z + 0.27],
+                14,
+                &[[0.15, 0.39], [0.1, 0.24], [0.0, 0.22]],
+            );
+            m.turned(
+                S::Porcelain,
+                tint(0x7fa3a8),
+                [0.0, 0.255, z + 0.27],
+                14,
+                &[[0.105, 0.0], [0.0, 0.002]],
+            );
+            m.mid(
+                S::Porcelain,
+                shade(china, 0.94),
+                0.2,
+                [0.0, 0.36],
+                [0.02, z + 0.12],
+            );
             let (stuff, seat) = if fitted(m) {
-                (S::Plain, shade(china, 1.03))
+                (S::Porcelain, shade(china, 0.94))
             } else {
                 (S::Wood, wood)
             };
@@ -2253,23 +2304,62 @@ fn toilets(piece: Piece, m: &mut Maker) {
                 14,
                 &[[0.215, 0.0], [0.215, 0.025], [0.13, 0.025], [0.13, 0.0]],
             );
-            m.mid(stuff, seat, 0.4, [0.41, 0.4], [z + 0.02, 0.025]);
-            if fitted(m) {
-                m.mid(S::Plain, china, 0.42, [0.4, 0.36], [0.0, 0.17]);
-                m.mid(
+            for (x0, x1) in [(-0.09, -0.06), (0.06, 0.09)] {
+                m.block(
                     S::Plain,
+                    chrome,
+                    [x0, 0.405, z + 0.03],
+                    [x1, 0.425, z + 0.06],
+                );
+            }
+            oval_lid(
+                m,
+                stuff,
+                seat,
+                [0.0, 0.585, z + 0.02],
+                [0.185, 0.165],
+                0.022,
+            );
+            if fitted(m) {
+                m.mid(S::Porcelain, china, 0.42, [0.4, 0.37], [0.0, 0.17]);
+                m.mid(
+                    S::Porcelain,
+                    shade(china, 0.85),
+                    0.425,
+                    [0.762, 0.008],
+                    [0.0, 0.175],
+                );
+                m.mid(
+                    S::Porcelain,
                     shade(china, 1.04),
                     0.44,
-                    [0.76, 0.03],
+                    [0.77, 0.03],
                     [0.0, 0.19],
                 );
-                m.mid(S::Plain, chrome, 0.05, [0.79, 0.012], [0.07, 0.05]);
+                m.mid(S::Plain, chrome, 0.055, [0.80, 0.012], [0.068, 0.055]);
+                m.block(
+                    S::Plain,
+                    chrome,
+                    [-0.19, 0.705, 0.17],
+                    [-0.16, 0.735, 0.185],
+                );
+                m.block(
+                    S::Plain,
+                    chrome,
+                    [-0.18, 0.714, 0.185],
+                    [-0.125, 0.728, 0.198],
+                );
             } else {
                 // The tank high on the wall, its pipe and its chain.
                 m.mid(S::Wood, wood, 0.48, [1.75, 0.3], [0.0, 0.18]);
                 m.mid(S::Plain, chrome, 0.04, [0.38, 1.38], [0.03, 0.04]);
                 m.block(S::Plain, chrome, [0.2, 1.05, 0.1], [0.208, 1.78, 0.108]);
-                m.block(S::Plain, china, [0.185, 0.98, 0.085], [0.223, 1.06, 0.123]);
+                m.block(
+                    S::Porcelain,
+                    china,
+                    [0.185, 0.98, 0.085],
+                    [0.223, 1.06, 0.123],
+                );
             }
             let side = if m.dice.chance(0.5) { 1.0 } else { -1.0 };
             paper_holder(m, side * 0.35, 0.72);
@@ -2291,9 +2381,9 @@ fn toilets(piece: Piece, m: &mut Maker) {
             // A china pan let into a step, a tread for each foot, and a tap and jug or a tank.
             let step = tint(m.dice.pick(&[0xd9d9d2, 0xa9bdb8, 0xb9a58c]));
             m.mid(S::Tiles, step, 0.9, [0.0, 0.16], [0.02, 1.0]);
-            m.mid(S::Plain, china, 0.44, [0.16, 0.015], [0.2, 0.66]);
+            m.mid(S::Porcelain, china, 0.44, [0.16, 0.015], [0.2, 0.66]);
             m.mid(
-                S::Plain,
+                S::Porcelain,
                 shade(china, 0.55),
                 0.17,
                 [0.175, 0.003],
@@ -2306,12 +2396,12 @@ fn toilets(piece: Piece, m: &mut Maker) {
                 10,
                 &[[0.06, 0.001], [0.0, 0.002]],
             );
-            m.mid(S::Plain, china, 0.2, [0.16, 0.13], [0.2, 0.07]);
+            m.mid(S::Porcelain, china, 0.2, [0.16, 0.13], [0.2, 0.07]);
             for x in [-0.2, 0.11] {
                 for k in 0..4 {
                     let z = 0.48 + 0.06 * k as f32;
                     m.block(
-                        S::Plain,
+                        S::Porcelain,
                         shade(china, 0.9),
                         [x, 0.175, z],
                         [x + 0.09, 0.187, z + 0.035],
@@ -2319,7 +2409,7 @@ fn toilets(piece: Piece, m: &mut Maker) {
                 }
             }
             if after(m, YearCe(1930.0)) && m.dice.chance(0.6) {
-                m.mid(S::Plain, china, 0.42, [1.5, 0.3], [0.0, 0.16]);
+                m.mid(S::Porcelain, china, 0.42, [1.5, 0.3], [0.0, 0.16]);
                 m.mid(S::Plain, chrome, 0.035, [0.2, 1.3], [0.02, 0.035]);
             }
             let jug = if after(m, YearCe(1960.0)) {
@@ -2505,7 +2595,7 @@ fn hoop([x, y, z]: [f32; 3], r: f32, sides: u8) -> Vec<Vec3> {
 fn paper_holder(m: &mut Maker, x: f32, y: f32) {
     const HALF_M: f32 = 0.05;
     const CORE_M: f32 = 0.02;
-    let metal = chrome(m);
+    let metal = shade(chrome(m), 0.85);
     let paper = tint(0xf6f4ee);
     // Some of it is used.
     let r = m.dice.between(0.036, 0.056);
@@ -2531,21 +2621,39 @@ fn paper_holder(m: &mut Maker, x: f32, y: f32) {
     skin(S::Plain, metal, &bar, &mut m.out.patches);
     // Round, and flat at its ends as far as the core, each its own skin to keep the edge sharp.
     let rings = |of: [(f32, f32); 2]| of.map(|(dx, r)| hoop([x + dx, y, z], r, 16));
-    for (c, of) in [
-        (paper, [(-HALF_M, r), (HALF_M, r)]),
-        (shade(paper, 0.94), [(-HALF_M, CORE_M), (-HALF_M, r)]),
-        (shade(paper, 0.94), [(HALF_M, r), (HALF_M, CORE_M)]),
-        (tint(0xa58a68), [(-HALF_M, 0.0), (-HALF_M, CORE_M)]),
-        (tint(0xa58a68), [(HALF_M, CORE_M), (HALF_M, 0.0)]),
+    for (s, c, of) in [
+        (S::Towelling, paper, [(-HALF_M, r), (HALF_M, r)]),
+        (
+            S::Towelling,
+            shade(paper, 0.88),
+            [(-HALF_M, CORE_M), (-HALF_M, r)],
+        ),
+        (
+            S::Towelling,
+            shade(paper, 0.88),
+            [(HALF_M, r), (HALF_M, CORE_M)],
+        ),
+        (
+            S::Plain,
+            tint(0xa58a68),
+            [(-HALF_M, 0.0), (-HALF_M, CORE_M)],
+        ),
+        (S::Plain, tint(0xa58a68), [(HALF_M, CORE_M), (HALF_M, 0.0)]),
     ] {
-        skin(S::Plain, c, &rings(of), &mut m.out.patches);
+        skin(s, c, &rings(of), &mut m.out.patches);
     }
     let long = m.dice.between(0.07, 0.15);
     m.block(
-        S::Plain,
+        S::Towelling,
         paper,
         [x - HALF_M, y - long, z + r - 0.003],
         [x + HALF_M, y, z + r],
+    );
+    m.block(
+        S::Towelling,
+        shade(paper, 0.78),
+        [x - HALF_M, y - long * 0.5 - 0.0015, z + r],
+        [x + HALF_M, y - long * 0.5 + 0.0015, z + r + 0.001],
     );
 }
 
@@ -2776,8 +2884,8 @@ fn claw_foot_tub(m: &mut Maker, w: f32, full: bool) {
         [0.18, 0.2, 0.1],
         [0.175, HALF_M, 0.1],
     ];
-    skin(S::Plain, paint, &rings(&outside), &mut m.out.patches);
-    skin(S::Plain, china(), &rings(&inside), &mut m.out.patches);
+    skin(S::Porcelain, paint, &rings(&outside), &mut m.out.patches);
+    skin(S::Porcelain, china(), &rings(&inside), &mut m.out.patches);
     if full {
         let top = [[0.38, 0.074, 0.037], [0.38, HALF_M, 0.037]];
         skin(S::Plain, tint(0x7fa3a8), &rings(&top), &mut m.out.patches);
@@ -2848,14 +2956,19 @@ fn baths(piece: Piece, m: &mut Maker) {
             } else {
                 let (tiles, c) = m.style.tiling.wall;
                 m.mid(tiles, c, w, [0.0, 0.52], [0.68, 0.04]);
-                m.mid(S::Plain, china, w, [0.0, 0.1], [0.04, 0.64]);
+                m.mid(S::Porcelain, china, w, [0.0, 0.1], [0.04, 0.64]);
                 for (lo, hi) in [
                     ([-w / 2.0, 0.04], [w / 2.0, 0.1]),
                     ([-w / 2.0, 0.62], [w / 2.0, 0.68]),
                     ([-w / 2.0, 0.04], [-w / 2.0 + 0.07, 0.68]),
                     ([w / 2.0 - 0.07, 0.04], [w / 2.0, 0.68]),
                 ] {
-                    m.block(S::Plain, china, [lo[0], 0.0, lo[1]], [hi[0], 0.56, hi[1]]);
+                    m.block(
+                        S::Porcelain,
+                        china,
+                        [lo[0], 0.0, lo[1]],
+                        [hi[0], 0.56, hi[1]],
+                    );
                 }
                 if full {
                     m.mid(S::Plain, water, w - 0.14, [0.36, 0.004], [0.1, 0.52]);
@@ -2901,7 +3014,7 @@ fn baths(piece: Piece, m: &mut Maker) {
             // Japan's deep tub, with its stool and pail for washing first.
             let modern = after(m, YearCe(1965.0));
             let (s, c) = if modern {
-                (S::Plain, tint(0xa9c4cc))
+                (S::Porcelain, tint(0xa9c4cc))
             } else {
                 (S::Boards, tint(0xb98d5a))
             };
@@ -2929,7 +3042,7 @@ fn baths(piece: Piece, m: &mut Maker) {
             }
         }
         Piece::Shower => {
-            m.mid(S::Plain, china, 0.86, [0.0, 0.1], [0.0, 0.86]);
+            m.mid(S::Porcelain, china, 0.86, [0.0, 0.1], [0.0, 0.86]);
             let (tiles, c) = m.style.tiling.wall;
             m.mid(tiles, c, 0.86, [0.1, 1.95], [0.0, 0.012]);
             for x in [-0.43, 0.41] {
@@ -3132,12 +3245,19 @@ mod tests {
                 continue;
             }
             kept += u32::from(year > 1955.0);
+            let enamel = || model.patches.iter().filter(|p| p.surface == S::Porcelain);
             let iron = || model.patches.iter().filter(|p| p.surface == S::Plain);
-            let points = || iron().flat_map(|p| p.at);
-            let low = points().map(|p| p.y).fold(f32::MAX, f32::min);
+            let low = iron()
+                .flat_map(|p| p.at)
+                .map(|p| p.y)
+                .fold(f32::MAX, f32::min);
             assert!(low.abs() < 1e-3, "{year} {seed}: {low}");
             let end = -model.solids[0][1].x;
-            let body = || points().filter(|p| (0.13..0.57).contains(&p.y));
+            let body = || {
+                enamel()
+                    .flat_map(|p| p.at)
+                    .filter(|p| (0.13..0.57).contains(&p.y))
+            };
             assert!(body().all(|p| p.x > end - 1e-3 && p.z > 0.0 && p.z < 0.74));
             // Its back is round: nothing is in the corners there.
             assert!(!body().any(|p| p.x < end + 0.05 && (p.z - 0.36).abs() > 0.25));
@@ -3182,9 +3302,14 @@ mod tests {
                 }
                 let of = |s: S| model.patches.iter().filter(move |p| p.surface == s);
                 if piece == Piece::Toilet {
-                    let paper = of(S::Plain).filter(|p| p.colour == tint(0xf6f4ee));
+                    assert!(of(S::Porcelain).count() > 50, "{seed}");
+                    let paper: Vec<_> = of(S::Towelling)
+                        .filter(|p| p.colour == tint(0xf6f4ee))
+                        .collect();
+                    assert!(!paper.is_empty(), "{seed}");
                     assert!(
                         paper
+                            .iter()
                             .flat_map(|p| p.at)
                             .all(|p| p.x.abs() > 0.26 && p.y > 0.5)
                     );
@@ -3206,6 +3331,7 @@ mod tests {
             .flat_map(|y| (0..60).map(move |s| (y, s)))
         {
             let (model, _) = tub(year, seed);
+            assert!(model.patches.iter().any(|p| p.surface == S::Porcelain));
             let high = |s: S| {
                 let of = model.patches.iter().filter(|p| p.surface == s);
                 of.flat_map(|p| p.at).any(|p| p.y > 1.8)

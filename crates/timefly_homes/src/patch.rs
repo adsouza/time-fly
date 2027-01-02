@@ -36,6 +36,8 @@ pub enum Surface {
     Frosted,
     /// Terry cloth, all small loops.
     Towelling,
+    /// Glazed ceramic ware (toilets, basins, tubs).
+    Porcelain,
     /// Painted tiles: Portugal's blue ones and its older yellow and blue, Tunisia's, Turkey's,
     /// Holland's and Mexico's; and Morocco's cut ones.
     Azulejo,
@@ -66,7 +68,7 @@ pub enum Surface {
 
 impl Surface {
     /// All but the printed ones, whose sheets are not made here.
-    pub const ALL: [Surface; 41] = [
+    pub const ALL: [Surface; 42] = [
         Surface::Plain,
         Surface::Plaster,
         Surface::Boards,
@@ -81,6 +83,7 @@ impl Surface {
         Surface::Carpet,
         Surface::Frosted,
         Surface::Towelling,
+        Surface::Porcelain,
         Surface::Azulejo,
         Surface::Tapete,
         Surface::Qallaline,
@@ -133,6 +136,7 @@ impl Surface {
             Surface::Carpet => 1.4,
             Surface::Frosted => 0.4,
             Surface::Towelling => 0.24,
+            Surface::Porcelain => 0.36,
             Surface::Azulejo | Surface::Tapete | Surface::Qallaline => 0.28,
             Surface::Iznik | Surface::Zellige | Surface::Seventies => 0.3,
             Surface::Delft => 0.26,
