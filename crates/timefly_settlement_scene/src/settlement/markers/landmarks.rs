@@ -351,8 +351,8 @@ mod tests {
                 "shulgan-tash-cave"
             ]
         );
-        // The panel of the Tsodilo Hills, painted about 900 CE, is the last to come.
-        for (age, count) in [(8_745., 12), (3_645., 29), (0., 36)] {
+        // The pictures of Pobé-Mengao, cut from about 1100 CE, are the last to come.
+        for (age, count) in [(8_745., 13), (3_645., 34), (0., 46)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }
