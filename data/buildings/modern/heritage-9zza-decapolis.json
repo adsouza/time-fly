@@ -1,0 +1,13 @@
+[{"id": "jerash-oval-forum", "center": [32.2775, 35.8907], "half_width_m": 5000, "sheds": true, "models": ["jerash-oval-forum"]},
+ {"id": "gadara", "center": [32.6555, 35.6795], "half_width_m": 5000, "sheds": true, "models": ["gadara"]},
+ {"id": "pella-decapolis", "center": [32.4493, 35.6154], "half_width_m": 5000, "sheds": true, "models": ["pella-decapolis"]},
+ {"id": "abila", "center": [32.6809, 35.8694], "half_width_m": 5000, "sheds": true, "models": ["abila"]},
+ {"id": "qasr-al-mushatta", "center": [31.7379, 36.0102], "half_width_m": 5000, "sheds": true, "models": ["qasr-al-mushatta"]},
+ {"id": "al-qastal", "center": [31.7475, 35.9378], "half_width_m": 5000, "sheds": true, "models": ["al-qastal"]},
+ {"id": "qasr-bshir", "center": [31.3373, 35.9811], "half_width_m": 5000, "sheds": true, "models": ["qasr-bshir"], "bare": true},
+ {"id": "shobak-castle", "center": [30.5315, 35.561], "half_width_m": 5000, "sheds": true, "models": ["shobak-castle"]},
+ {"id": "lots-cave", "center": [31.0468, 35.5028], "half_width_m": 5000, "sheds": true, "models": ["lots-cave"]},
+ {"id": "dana", "center": [30.6745, 35.6095], "half_width_m": 5000, "sheds": true, "models": ["dana"]},
+ {"id": "mujib-gorge", "center": [31.4663, 35.573], "half_width_m": 5000, "sheds": true, "models": ["mujib-gorge"]},
+ {"id": "azraq-wetland", "center": [31.8338, 36.8213], "half_width_m": 5000, "sheds": true, "models": ["azraq-wetland"]},
+ {"id": "jordan-harra", "center": [32.4244, 37.3298], "half_width_m": 5000, "sheds": true, "models": ["jordan-harra"], "bare": true}]

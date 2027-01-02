@@ -1818,6 +1818,19 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2917 | Wadi al-Salam, 32.008, 44.3145 | From 1900: a plain full of small graves and little domed rooms. From 2018: the same with blue and green domes and white headstones. |
 | 2918 | The Mosul Gate, Amedi, 37.0913, 43.4845 | From 1200: a big stone gate in a cliff, with carved people by it and steps and mules going up. From 2018: the same gate with painted houses above. |
 | 2919 | Kirkuk Citadel, 35.4702, 44.396 | From 1900: a round hill covered in flat-roofed houses. From 2018: the same hill nearly bare, with an eight-sided tomb and a mosque. |
+| 2920 | The Oval Plaza, Jerash, 32.27748, 35.89072 | From 170 CE: an egg-shaped plaza with a ring of columns and a roofed walk, a long street, a big temple and a theatre. From 2018: the same with gaps in the ring and half the temple. |
+| 2921 | Gadara, 32.6555, 35.6795 | From 530 CE: a tiled terrace with an eight-sided church, black and white columns, shops underneath and a black theatre. From 2018: the columns and low walls, and small black and white houses. |
+| 2922 | Pella, 32.44929, 35.61537 | From 560 CE: a long church with a red roof and wide steps, and flat-roofed houses by a stream. From 2018: a few columns on a stone floor, low walls, fallen stones and sheep. |
+| 2923 | Abila, 32.6809, 35.8694 | From 720 CE: a long church with a red roof and a porch. From 2018: two rows of black and white columns, some broken, in a field. |
+| 2924 | Qasr al-Mushatta, 31.7379, 36.01025 | From 744 CE: a big square wall half built, with carved triangles at the front and brick rooms at the back. From 2018: low walls, and the brick rooms with most of their roofs gone. |
+| 2925 | Al Qastal, 31.74746, 35.93776 | From 705 CE: a square palace with round towers and a small mosque with a round minaret. From 2018: low broken walls, and the mosque without its roof. |
+| 2926 | Qasr Bshir, 31.3373, 35.9811 | From 305 CE: a square fort with four big towers, rooms round the yard, and horses outside. From 2018: the four towers, and broken walls and rooms. |
+| 2927 | Shobak Castle, 30.53149, 35.56097 | From 1116: a castle with towers, halls and a church on a round hill. From 2018: the same hill with broken walls and towers with a band of writing. |
+| 2928 | The Monastery at Lot's Cave, 31.0468, 35.5028 | From 691 CE: a church with a red roof on a shelf cut in a steep slope, with steps up to it. From 2018: the floor and low walls under a white shelter, and the cave behind. |
+| 2929 | Dana, 30.6745, 35.6095 | From 1900: a stone village at the edge of a deep banded valley, with fields and woods behind. From 2018: the same with some houses fallen down. |
+| 2930 | Mujib, 31.4663, 35.573 | From 1900: a narrow red gorge with a river running out into the sea, palms and wild goats. From 2018: the same with people wading up it. |
+| 2931 | Azraq, 31.83377, 36.82129 | From 1960: a wide blue pool full of birds, with reeds, palms and buffaloes. From 1991: bare brown mud with three boats on it. From 2018: a smaller pool with reeds, a path on posts and a hut. |
+| 2932 | The Black Desert, 32.42439, 37.32981 | From 100 CE: a black stony plain with written stones, a round grave, black tents, camels and goats. From 2018: the same with three visitors and a white tent. |
 | 1689 | Trinity Church, 40.70799, -74.01219 | From 1857 a brown Gothic church with one tall spire at the west end of Wall Street; at 1776 none, for the first burnt. At 1900 a vestry at its back too, from 1929 a black chapel on the north side. At Present its stone is clean |
 | 1690 | St. Paul's Chapel, 40.71132, -74.00921 | At 1776 a grey stone chapel with a columned porch on Broadway. From 1800 a brown wooden spire over its other end |
 | 1691 | St. Patrick's Old Cathedral, 40.72358, -73.99519 | From 1857 a plain stone church behind a brick wall's yard; from 1900 its front is flat and plain with a gable |

@@ -275118,6 +275118,825 @@
           ]
         }
       ]
+    },
+    {
+      "id": "jerash-oval-forum",
+      "outside_city": true,
+      "rank": 2920,
+      "group": "jerash-oval-forum",
+      "name": "The Oval Plaza, Jerash",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.27748,
+        35.89072
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 170,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jerash-oval-forum",
+            "phase": "old"
+          },
+          "caption": "it was going to be a square, and then somebody leaned on it. It's got columns all the way round, so nobody can fall out",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1856 (the plaza, the street, the temple and the theatre)",
+            "https://www.archnet.org/ (Jerash's oval plaza: the columns, how big it is and its century)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how many columns are drawn, the roof over the walk, the painted rings, and how the temple looked"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "jerash-oval-forum",
+            "phase": "now"
+          },
+          "caption": "it's had earthquakes and everything, and most of the columns just stayed where they were. If nobody tells you it's over, you keep going",
+          "top_m": 35.1,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1856 (the plaza, the street, the temple and the theatre)",
+            "https://www.archnet.org/ (Jerash's oval plaza: the columns, how big it is and its century)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which columns stand, and how much of the temple and theatre is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gadara",
+      "outside_city": true,
+      "rank": 2921,
+      "group": "gadara",
+      "name": "Gadara",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.6555,
+        35.6795
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 530,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gadara",
+            "phase": "old"
+          },
+          "caption": "there's black stones and there's white stones, and they've used them both, so nobody gets upset. There's shops downstairs and church upstairs. You can smell the bread in the quiet bits",
+          "top_m": 26.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1558 (the theatres, the shops under the terrace and the village on top)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the church with eight sides, the year, where each thing stands, and the bread"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "gadara",
+            "phase": "now"
+          },
+          "caption": "people built a village out of the bits of the old town. So somebody's kitchen is half a temple. I expect the soup's very serious",
+          "top_m": 26.4,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1558 (the theatres, the shops under the terrace and the village on top)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: where each thing stands, the village houses, and the soup"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pella-decapolis",
+      "outside_city": true,
+      "rank": 2922,
+      "group": "pella-decapolis",
+      "name": "Pella",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.44929,
+        35.61537
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 560,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pella-decapolis",
+            "phase": "old"
+          },
+          "caption": "there's a great big staircase, and then a church, and then you've forgotten what you came in for because of the stairs",
+          "top_m": 32.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1554 (the town and its churches)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, the church's roof and walls, the stairs' shape, and the houses"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pella-decapolis",
+            "phase": "now"
+          },
+          "caption": "the columns all fell over and some people stood them up again. They wouldn't all go. There's sheep now. They've got the best bit",
+          "top_m": 32.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1554 (the town and its churches)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which columns stand, and the sheep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abila",
+      "outside_city": true,
+      "rank": 2923,
+      "group": "abila",
+      "name": "Abila",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        32.6809,
+        35.8694
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 720,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abila",
+            "phase": "old"
+          },
+          "caption": "the church is made of white stones and black stones, like a game. I asked whose turn it was",
+          "top_m": 24.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1557 (the columns, the church, the street and the bridge)",
+            "https://www.ancient-history-sites.com/sites/abila-decapolis/ (two rows of twelve columns, a porch of four, and both kinds of stone)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the year, which columns are black, the roof and the walls, and the hall next door"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "abila",
+            "phase": "now"
+          },
+          "caption": "an earthquake knocked it over, and everybody else was busy. Somebody's ploughing. He goes round the columns. They've known each other for years",
+          "top_m": 24.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1557 (the columns, the church, the street and the bridge)",
+            "https://www.ancient-history-sites.com/sites/abila-decapolis/ (two rows of twelve columns, a porch of four, and both kinds of stone)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the earthquake, which columns stand, which are black, the fields, and who's ploughing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qasr-al-mushatta",
+      "outside_city": true,
+      "rank": 2924,
+      "group": "qasr-al-mushatta",
+      "name": "Qasr al-Mushatta",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.7379,
+        36.01025
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          262,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 744,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-al-mushatta",
+            "phase": "old"
+          },
+          "caption": "somebody's making a palace, and they started with the twiddly bits. There's a lion in there having a drink, and it's only as big as your hand. Then the king died, and everybody put down their hammers",
+          "top_m": 17.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1555 (how big it is, the towers, the bricks, and that it was never finished)",
+            "https://en.wikipedia.org/wiki/Mshatta_Facade (the triangles, the animals, and how it went to Berlin in 1903)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the walls had got, the blocks lying about, how big the lion is, and the camels"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-al-mushatta",
+            "phase": "now"
+          },
+          "caption": "the twiddly bits went to Berlin for a present. So the front's in Germany and the back's here. I've seen both ends now. It's a very long house",
+          "top_m": 17.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1555 (how big it is, the towers, the bricks, and that it was never finished)",
+            "https://en.wikipedia.org/wiki/Mshatta_Facade (the triangles, the animals, and how it went to Berlin in 1903)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how much of each wall is left, and which roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-qastal",
+      "outside_city": true,
+      "rank": 2925,
+      "group": "al-qastal",
+      "name": "Al Qastal",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.74746,
+        35.93776
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          222,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 705,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-qastal",
+            "phase": "old"
+          },
+          "caption": "it's a house with sixteen towers for somebody who didn't have any enemies. And there's a mosque, and it's got a minaret, and they'd hardly been invented, so they did a round one to see",
+          "top_m": 18.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1550 (how big it is, the towers, the mosque with its round minaret and the graves)",
+            "Builder's estimates: just where it is, the rooms, how high it is, and the enemies"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "al-qastal",
+            "phase": "now"
+          },
+          "caption": "there's a big road and an airport, and there's this, in the middle, not in a hurry",
+          "top_m": 18.0,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1550 (how big it is, the towers, the mosque with its round minaret and the graves)",
+            "Builder's estimates: just where it is, and how much of each wall is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qasr-bshir",
+      "outside_city": true,
+      "rank": 2926,
+      "group": "qasr-bshir",
+      "name": "Qasr Bshir",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.3373,
+        35.9811
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          182,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 305,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-bshir",
+            "phase": "old"
+          },
+          "caption": "it's for sixty-nine horses and some Romans. The horses got the downstairs, because of the stairs",
+          "top_m": 16.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1553 (how big it is, the towers, the gate and the mangers)",
+            "https://the-past.com/feature/qasr-bshir-conserving-a-special-roman-fort/ (the years, the towers and the stables)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which way the gate looks, the battlements, and how the rooms are joined"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "qasr-bshir",
+            "phase": "now"
+          },
+          "caption": "nobody took any of it away. There wasn't anybody. So the towers are still up, and there's a room in there that's been waiting for a horse since the Romans",
+          "top_m": 16.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1553 (how big it is, the towers, the gate and the mangers)",
+            "https://the-past.com/feature/qasr-bshir-conserving-a-special-roman-fort/ (the years, the towers and the stables)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: which way the gate looks, and how high each wall is now"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shobak-castle",
+      "outside_city": true,
+      "rank": 2927,
+      "group": "shobak-castle",
+      "name": "Shobak Castle",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        30.53149,
+        35.56097
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          382,
+          442
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1116,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shobak-castle",
+            "phase": "old"
+          },
+          "caption": "a king called Baldwin built it in eighteen days. I had a look at the joins. He wasn't going to stop and talk about it",
+          "top_m": 68.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1552 (who built it, when it fell and who made it bigger)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how the castle looked then, the towers, the church, and the flag"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "shobak-castle",
+            "phase": "now"
+          },
+          "caption": "the next people wrote their names on it in really big letters, all the way round. So it's half a castle and half a birthday card",
+          "top_m": 68.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1552 (who built it, when it fell and who made it bigger)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the band of writing, and which walls are left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lots-cave",
+      "outside_city": true,
+      "rank": 2928,
+      "group": "lots-cave",
+      "name": "The Monastery at Lot's Cave",
+      "category": "Religious buildings",
+      "anchor": [
+        31.0468,
+        35.5028
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          202,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 691,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lots-cave",
+            "phase": "old"
+          },
+          "caption": "Lot ran away from a town that was on fire, and he didn't look back, and he lived in this cave. His wife looked back. She went all salty. They've built him a church, and you get to it through the wall",
+          "top_m": 70.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1551 (the cave, the church, the floors and the hostel)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how high the church was, the steps, and the rooms round it"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "lots-cave",
+            "phase": "now"
+          },
+          "caption": "somebody's put an umbrella over the floor. It's made of ever such tiny stones, and it says who did it and when. I'd have said that too",
+          "top_m": 70.8,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/1551 (the cave, the church, the floors and the hostel)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the shelter's shape, the steps, and how high each wall is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dana",
+      "outside_city": true,
+      "rank": 2929,
+      "group": "dana",
+      "name": "Dana",
+      "category": "Natural landmarks",
+      "anchor": [
+        30.6745,
+        35.6095
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          462,
+          482
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dana",
+            "phase": "old"
+          },
+          "caption": "the village is right on the edge. So everybody's got a lovely view, and nobody's any good at football",
+          "top_m": 112.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5155 (the drop, the plants and the animals)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the houses, how deep the valley is drawn, which is much less than it is, and the football"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dana",
+            "phase": "now"
+          },
+          "caption": "there's a cat down there that lives in the sand and doesn't drink. I said don't you get thirsty, and it said what's thirsty",
+          "top_m": 112.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5155 (the drop, the plants and the animals)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the houses, how deep the valley is drawn, which is much less than it is, and the cat's drinking"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mujib-gorge",
+      "outside_city": true,
+      "rank": 2930,
+      "group": "mujib-gorge",
+      "name": "Mujib",
+      "category": "Natural landmarks",
+      "anchor": [
+        31.4663,
+        35.573
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          522,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mujib-gorge",
+            "phase": "old"
+          },
+          "caption": "it's the lowest river there is. It comes down and down, and it gets to the Dead Sea, and then there isn't any more down",
+          "top_m": 99.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5158 (the gorge, how high it is and the ibex)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the gorge's shape, how high the walls are drawn, and the palms"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mujib-gorge",
+            "phase": "now"
+          },
+          "caption": "people walk up the middle of it in their shoes. They all go in saying ooh it's cold, and they all come out wanting to go again. The goats watch. It's the best thing on",
+          "top_m": 99.6,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/5158 (the gorge, how high it is and the ibex)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the gorge's shape, how high the walls are drawn, the palms and the people"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "azraq-wetland",
+      "outside_city": true,
+      "rank": 2931,
+      "group": "azraq-wetland",
+      "name": "Azraq",
+      "category": "Natural landmarks",
+      "anchor": [
+        31.83377,
+        36.82129
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          502,
+          422
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1960,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "azraq-wetland",
+            "phase": "old"
+          },
+          "caption": "it's the only puddle in the whole desert, and everybody knows about it. There's a third of a million ducks. I couldn't get a seat",
+          "top_m": 15.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Azraq_Wetland_Reserve (the birds, the pumps and the buffaloes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the pools' shape, how many birds are drawn, which kinds, and where the buffaloes stand"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "azraq-wetland",
+            "phase": "dry"
+          },
+          "caption": "the town was thirsty, so they put in a pump, and then another one. And one day the ducks came down and there wasn't any down. Somebody's left a boat",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Azraq_Wetland_Reserve (the birds, the pumps and the buffaloes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: how dry it was by this year, the last springs stopped in 1992; and the boats"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "azraq-wetland",
+            "phase": "now"
+          },
+          "caption": "they're putting some back. It's only a bit, one bath out of ten. But the buffaloes are in it up to their noses, and some of the ducks have told some of the other ducks",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Azraq_Wetland_Reserve (the birds, the pumps and the buffaloes)",
+            "OpenStreetMap (where it is)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the pools' shape, the path and the hut, and how many birds are drawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jordan-harra",
+      "outside_city": true,
+      "rank": 2932,
+      "group": "jordan-harra",
+      "name": "The Black Desert",
+      "category": "Natural landmarks",
+      "anchor": [
+        32.42439,
+        37.32981
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          262
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 0,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jordan-harra",
+            "phase": "old"
+          },
+          "caption": "everybody's got goats, and goats take all day. So they've all learned to write. There's nobody to send it to. They just leave it on a stone, and somebody else comes along with their goats and writes underneath",
+          "top_m": 16.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6425 (the lava, and who wrote on it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the stones' shapes, what's drawn on them, the grave and the tents"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jordan-harra",
+            "phase": "now"
+          },
+          "caption": "it's still all here, seventy thousand of them. Here's my camel. I was sad about my brother. It didn't rain. I read them till it got dark",
+          "top_m": 16.2,
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6425 (the lava, and who wrote on it)",
+            "Copernicus Sentinel-2 pictures (where it is)",
+            "Builder's estimates: the stones' shapes, and what these ones say"
+          ]
+        }
+      ]
     }
   ]
 }

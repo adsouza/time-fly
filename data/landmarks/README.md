@@ -2038,6 +2038,12 @@ Ziggurat of Aqar Quf; Bestansur; The Shrine of Al-Kifl; The Hunchback of Mosul; 
 Amedi; and Kirkuk Citadel. All twelve are in one module. The models are in
 [`world/rafidain/`](../../crates/timefly_landmarks_west_asia/src/world/rafidain/mod.rs).
 
+**An egg made of columns, a fort for horses and a desert you can read (ranks 2920 to 2932)** is the one hundred and
+thirty-third group: The Oval Plaza, Jerash; Gadara; Pella; Abila; Qasr al-Mushatta; Al Qastal; Qasr Bshir; Shobak
+Castle; The Monastery at Lot's Cave; Dana; Mujib; Azraq; and The Black Desert. All thirteen are in one module. The
+models are in
+[`world/decapolis/`](../../crates/timefly_landmarks_west_asia/src/world/decapolis/mod.rs).
+
 **Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
 plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Peppy Koala"
 (owner's requests, 2026-12-28 and 2026-12-31). Its letters are brush strokes in a table of points and widths, traced in

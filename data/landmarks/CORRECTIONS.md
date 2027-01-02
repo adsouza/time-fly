@@ -7033,6 +7033,58 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Guesses and notes: at 1900, where each house stands, how high the hill is drawn, and the lanes; at 2018, how high the hill is drawn, the lanes, and which walls are left.
 
+### The Oval Plaza, Jerash (rank 2920)
+
+* Guesses and notes: at 170 CE, how many columns are drawn, the roof over the walk, the painted rings, and how the temple looked; at 2018, which columns stand, and how much of the temple and theatre is left.
+
+### Gadara (rank 2921)
+
+* Guesses and notes: at 530 CE, the church with eight sides, the year, where each thing stands, and the bread; at 2018, where each thing stands, the village houses, and the soup.
+
+### Pella (rank 2922)
+
+* Guesses and notes: at 560 CE, the year, the church's roof and walls, the stairs' shape, and the houses; at 2018, which columns stand, and the sheep.
+
+### Abila (rank 2923)
+
+* Guesses and notes: at 720 CE, the year, which columns are black, the roof and the walls, and the hall next door; at 2018, the earthquake, which columns stand, which are black, the fields, and who's ploughing.
+
+### Qasr al-Mushatta (rank 2924)
+
+* Guesses and notes: at 744 CE, how high the walls had got, the blocks lying about, how big the lion is, and the camels; at 2018, how much of each wall is left, and which roofs.
+
+### Al Qastal (rank 2925)
+
+* Guesses and notes: at 705 CE, just where it is, the rooms, how high it is, and the enemies; at 2018, just where it is, and how much of each wall is left.
+
+### Qasr Bshir (rank 2926)
+
+* Guesses and notes: at 305 CE, which way the gate looks, the battlements, and how the rooms are joined; at 2018, which way the gate looks, and how high each wall is now.
+
+### Shobak Castle (rank 2927)
+
+* Guesses and notes: at 1116, how the castle looked then, the towers, the church, and the flag; at 2018, the band of writing, and which walls are left.
+
+### The Monastery at Lot's Cave (rank 2928)
+
+* Guesses and notes: at 691 CE, how high the church was, the steps, and the rooms round it; at 2018, the shelter's shape, the steps, and how high each wall is.
+
+### Dana (rank 2929)
+
+* Guesses and notes: at 1900, the houses, how deep the valley is drawn, which is much less than it is, and the football; at 2018, the houses, how deep the valley is drawn, which is much less than it is, and the cat's drinking.
+
+### Mujib (rank 2930)
+
+* Guesses and notes: at 1900, the gorge's shape, how high the walls are drawn, and the palms; at 2018, the gorge's shape, how high the walls are drawn, the palms and the people.
+
+### Azraq (rank 2931)
+
+* Guesses and notes: at 1960, the pools' shape, how many birds are drawn, which kinds, and where the buffaloes stand; at 1991, how dry it was by this year, the last springs stopped in 1992; and the boats; at 2018, the pools' shape, the path and the hut, and how many birds are drawn.
+
+### The Black Desert (rank 2932)
+
+* Guesses and notes: at 100 CE, the stones' shapes, what's drawn on them, the grave and the tents; at 2018, the stones' shapes, and what these ones say.
+
 ### Mausoleum at Halicarnassus (rank 2103)
 
 * Pliny gives the whole height, the 36 columns and the 24 steps. The base's three tiers, eleven columns by nine, and where the statues stood are guesses, as in every modern reconstruction.

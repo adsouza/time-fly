@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 98_184
+    assert len(tiles) == len(pins) == 98_601
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -362,6 +362,8 @@ def test_model_streets_in_shipped_packs():
         "aka-camp",
         # Only paths: a stone village on a marble hill, a village of tall stone.
         "al-jumaymah-pool",
+        # Only paths: Jerash's oval plaza, the Roman towns of Gadara, Pella and.
+        "qasr-bshir",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"
@@ -376,6 +378,8 @@ def test_model_streets_in_shipped_packs():
                 assert _nearby_street(index, lon, lat, path=True), site["id"]
     # These have no mapped way to them: by river, by sea, through the jungle, and over rock.
     assert missing == paths | {
+        # No mapped way: Jerash's oval plaza, the Roman towns of Gadara, Pella and.
+        "jordan-harra",
         # No mapped way: a desert palace, a school's gate, the barracks with the.
         "wasit-gate",
         # No mapped way: a stone village on a marble hill, a village of tall stone.
